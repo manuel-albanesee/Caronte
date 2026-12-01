@@ -21,7 +21,7 @@ AI agents write code fast. Trusting the result is the slow part.
 - **GateGuard integration.** Destructive or unexplained actions are blocked until the agent states what it will do and why. Shell output is filtered at the source through RTK.
 - **ICM runs.** Multi-stage work is resumable: a manifest, a gate before each stage and a check after its outputs, so a new session can restart from the last valid evidence. The native `TaskCreated` and `TaskCompleted` hooks tie the task bar to it: a task marked `[ICM:<run.json>/<stage>]` is rejected if the run or stage does not exist, and cannot be completed until the stage has a valid check receipt.
 - **Skill retrieval.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indexes every installed skill, agent and command. Caronte reads that local BM25 index in a few milliseconds and suggests the relevant ECC tools for a delegation, instead of loading the whole catalogue into the context. The index builds itself in the background at session start and refreshes only when something changed.
-- **Subagent panel.** A sidebar shows what each subagent is doing, with token and cost totals.
+- **Subagent panel.** A sidebar shows what each subagent is doing, grouped by day, with expandable cards, an estimated cost per subagent, a progress bar for kit delivery plans, and token and cost totals.
 - **Local telemetry.** `node .claude/routing/telemetry.cjs dashboard` shows where time and tokens went.
 
 ## How a delegation runs

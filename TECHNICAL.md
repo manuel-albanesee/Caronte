@@ -51,7 +51,7 @@ ICM stages record their dependencies and outputs. When you resume, Caronte shows
 RTK filters supported shell output, and Caronte shortens verbose test and build logs before they reach Claude. Auto-compact windows are configured at 200k for the main session and 100k for bundled workers. Your existing Headroom launch command keeps handling request-side context compression. These are context controls, not spending limits.
 
 ### See everything, live
-A sidebar panel inside Claude Code shows live and completed subagent activity, project totals for input, output, cache-read and cache-write tokens, and the estimated USD cost reported by Claude Code. Closing the session doesn't lose it: Caronte restores the locally recorded activity when you reopen the project.
+A sidebar panel inside Claude Code shows live and completed subagent activity, project totals for input, output, cache-read and cache-write tokens, the USD cost reported by Claude Code, and an estimated cost per subagent. Closing the session doesn't lose it: Caronte restores the locally recorded activity when you reopen the project.
 
 ---
 
@@ -142,7 +142,10 @@ After that, `git pull --ff-only` in the Caronte clone is all you do. The next ti
 Start `claude` from the root of a trusted worktree with Caronte installed. The panel loads with the project and opens automatically when the terminal has enough space.
 
 - `/tui fullscreen` gives you the right-hand sidebar, and `/caronte-panel` toggles it, even in narrow terminals.
-- The pane gives 20% of its height to the logo and GitHub link, 60% to live and completed subagent activity, and 20% to project totals.
+- The pane shows the logo, the subagent cards and project totals (20% of the height). With an active delegation the logo shrinks to one line so the cards get the space.
+- Cards are grouped by day (`Today`-style rows in Italian: `Oggi`, `Ieri`, or the date), active ones pinned on top. Click a card header to expand it: full task, model, start date, all operations, four token lines and the estimated cost.
+- The per-subagent cost is an estimate computed from tokens and model with a built-in price table; unknown models show `$ —`. It is not the invoice, and the footer total is the one reported by Claude Code.
+- Each active card has an orange progress bar. The percentage is real only with a kit delivery plan (writable delegation with `REVIEW_ID` or an ICM run); otherwise the bar is empty with a dash.
 - **↑** / **↓**, or `/caronte-panel prev` and `/caronte-panel next`, page through subagent details and Caronte checkpoints.
 - **ASCII**, or `/caronte-panel ascii`, opens the original artwork. Pan with **←** / **→**, and select **Subagent** to go back.
 
