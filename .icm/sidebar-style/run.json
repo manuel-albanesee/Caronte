@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "runId": "sidebar-style-001",
+  "objective": "Sidebar Caronte: scheda compatta con prima riga arancione (profilo e task), seconda riga con costo arancione e token in grigio, solo ✓ per le concluse, costo visibile durante l'esecuzione.",
+  "stages": [
+    {
+      "id": "01_stile",
+      "contract": ".icm/sidebar-style/01_stile/CONTEXT.md",
+      "inputs": [
+        ".claude/skills/caronte-panel/hooks/history.js",
+        ".claude/skills/caronte-panel/hooks/wordmark.js"
+      ],
+      "outputs": [
+        ".claude/skills/caronte-panel/hooks/view.js",
+        ".claude/skills/caronte-panel/hooks/register.js",
+        "tests/panel.test.cjs",
+        ".icm/sidebar-style/01_stile/output/sidebar-style-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/panel.test.cjs"], "timeoutMs": 120000}
+    }
+  ]
+}

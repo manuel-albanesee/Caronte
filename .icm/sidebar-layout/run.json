@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "runId": "sidebar-layout-001",
+  "objective": "Layout della sidebar Caronte: logo adattivo, schede compatte, paginazione per scheda intera, gestione dei terminali stretti e bassi.",
+  "stages": [
+    {
+      "id": "01_layout",
+      "contract": ".icm/sidebar-layout/01_layout/CONTEXT.md",
+      "inputs": [
+        ".claude/skills/caronte-panel/hooks/register.js",
+        ".claude/skills/caronte-panel/hooks/history.js",
+        ".claude/skills/caronte-panel/hooks/wordmark.js"
+      ],
+      "outputs": [
+        ".claude/skills/caronte-panel/hooks/view.js",
+        "tests/panel.test.cjs",
+        ".icm/sidebar-layout/01_layout/output/sidebar-layout-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/panel.test.cjs"], "timeoutMs": 120000}
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "runId": "sidebar-grey-001",
+  "objective": "Sidebar Caronte: il testo di intestazione verde delle schede concluse diventa grigio chiaro.",
+  "stages": [
+    {
+      "id": "01_grigio",
+      "contract": ".icm/sidebar-grey/01_grigio/CONTEXT.md",
+      "inputs": [
+        ".claude/skills/caronte-panel/hooks/register.js",
+        ".claude/skills/caronte-panel/hooks/history.js"
+      ],
+      "outputs": [
+        ".claude/skills/caronte-panel/hooks/view.js",
+        "tests/panel.test.cjs",
+        ".icm/sidebar-grey/01_grigio/output/sidebar-grey-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/panel.test.cjs"], "timeoutMs": 120000}
+    }
+  ]
+}
