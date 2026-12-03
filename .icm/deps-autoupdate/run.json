@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "runId": "deps-autoupdate-001",
+  "objective": "caronte start aggiorna FastSkillRetrieval, il runtime Headroom del progetto e la CLI Headroom installata con uv prima di avviare il proxy.",
+  "stages": [
+    {
+      "id": "01_start",
+      "contract": ".icm/deps-autoupdate/01_start/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/dependencies.cjs",
+        ".claude/hooks/sync-dependencies.cjs",
+        "headroom-setup.cjs",
+        "fsr-setup.cjs"
+      ],
+      "outputs": [
+        "caronte.cjs",
+        "DIPENDENZE.md",
+        "tests/dependencies.test.cjs",
+        ".icm/deps-autoupdate/01_start/output/deps-autoupdate-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/dependencies.test.cjs"], "timeoutMs": 180000}
+    }
+  ]
+}

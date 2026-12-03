@@ -107,7 +107,16 @@ test('agent di utente e plugin risolti dai file installati', t => {
   write(config, 'plugins/installed_plugins.json', JSON.stringify({ version: 2, plugins: { 'ecc@ecc': [{ scope: 'user', installPath: plugin }] } }));
   const env = { CLAUDE_CONFIG_DIR: config };
   const policy = policyRules.load(root, {});
-  assert.deepEqual(policyRules.agentInfo(root, 'ecc:architect', policy, env), { model: 'opus', effort: null, file: path.join(plugin, 'agents', 'architect.md'), source: 'plugin' });
+  assert.deepEqual(policyRules.agentInfo(root, 'ecc:architect', policy, env), { model: 'opus', effort: null, description: '', file: path.join(plugin, 'agents', 'architect.md'), source: 'plugin' });
+  // Descrizione su una riga, a blocco (>) e con continuazione indentata.
+  write(config, 'agents/uno.md', '---\nname: uno\ndescription: Prima riga.\nmodel: haiku\n---\nx');
+  write(config, 'agents/due.md', '---\nname: due\ndescription: >\n  Primo pezzo\n  secondo pezzo\nmodel: haiku\n---\nx');
+  assert.equal(policyRules.agentInfo(root, 'uno', policy, env).description, 'Prima riga.');
+  assert.equal(policyRules.agentInfo(root, 'due', policy, env).description, 'Primo pezzo secondo pezzo');
+  assert.equal(policyRules.agentInfo(root, 'due', policy, env).model, 'haiku');
+  // La scansione trova per classe gli agent installati dal nome, senza FSR: python-reviewer per revisione, non per ricerca.
+  assert.ok(policyRules.specialistsFor(policy, root, 'revisione', [], env).includes('ecc:python-reviewer'));
+  assert.ok(!policyRules.specialistsFor(policy, root, 'ricerca', [], env).includes('ecc:python-reviewer'));
   assert.equal(policyRules.agentInfo(root, 'mio-scanner', policy, env).source, 'user');
   assert.equal(policyRules.agentInfo(root, 'claude-code-guide', policy, env).model, 'haiku');
   const parsed = cls => ({ constraints: { ROUTING: cls }, meta: {}, stage: null, run: null, plan: null, activeRuns: [] });
@@ -207,14 +216,18 @@ test('soglie del coordinatore: modifiche e letture oltre il limite negate, esenz
   const env = { CLAUDE_PROJECT_DIR: root };
   const ev = (tool_name, tool_input, extra = {}) => ({ hook_event_name: 'PreToolUse', session_id: 's1', cwd: root, tool_name, tool_input, ...extra });
   const lines = n => Array.from({ length: n }, (_, i) => 'riga ' + i).join('\n');
-  assert.equal(budget.run(ev('Write', { file_path: 'a.js', content: lines(30) }), env), null);
-  assert.equal(budget.run(ev('Edit', { file_path: 'b.js', old_string: 'x', new_string: lines(20) }), env), null);
-  assert.equal(budget.run(ev('Write', { file_path: 'docs/nota.md', content: lines(500) }), env), null);
+  // Delega sempre: anche una modifica diretta minima del coordinatore è negata (soglie 0/0 in balanced).
+  assert.equal(budget.run(ev('Write', { file_path: 'a.js', content: lines(1) }), env).hookSpecificOutput.permissionDecision, 'deny');
+  // Le scritture esentano solo i file di controllo; i Markdown e gli altri file di .claude contano come le altre.
+  assert.equal(budget.run(ev('Write', { file_path: 'docs/nota.md', content: lines(5) }), env).hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal(budget.run(ev('Write', { file_path: '.claude/skills/x/SKILL.md', content: lines(5) }), env).hookSpecificOutput.permissionDecision, 'deny');
   assert.equal(budget.run(ev('Write', { file_path: '.icm/task/run.json', content: lines(500) }), env), null);
+  assert.equal(budget.run(ev('Write', { file_path: '.claude/hooks/h.cjs', content: lines(500) }), env), null);
+  assert.equal(budget.run(ev('Write', { file_path: '.claude/routing/policy.json', content: lines(500) }), env), null);
   assert.equal(budget.run(ev('Edit', { file_path: 'c.js', old_string: 'x', new_string: lines(20) }), env).hookSpecificOutput.permissionDecision, 'deny');
   assert.equal(budget.run(ev('Edit', { file_path: 'c.js', old_string: 'x', new_string: 'y' }, { agent_id: 'worker' }), env), null);
   suggest.run({ session_id: 's1', cwd: root, prompt: 'nuovo turno' }, { ...env, CARONTE_SKILL_MODE: 'off' });
-  assert.equal(budget.run(ev('Edit', { file_path: 'c.js', old_string: 'x', new_string: lines(20) }), env), null);
+  assert.equal(budget.run(ev('Edit', { file_path: '.claude/hooks/h.cjs', old_string: 'x', new_string: lines(20) }), env), null);
   for (let i = 0; i < 25; i++) assert.equal(budget.run(ev('Read', { file_path: 'src/f' + i + '.js' }), env), null);
   assert.equal(budget.run(ev('Read', { file_path: '.claude/routing/policy.json' }), env), null);
   assert.equal(budget.run(ev('Read', { file_path: path.join(os.homedir(), 'fuori.txt') }), env), null);
@@ -226,7 +239,10 @@ test('soglie del coordinatore: modifiche e letture oltre il limite negate, esenz
   // off non è più ammesso: CARONTE_DELEGATION=off è ignorato e valgono le soglie di balanced.
   assert.equal(budget.run(ev('Edit', { file_path: 'z.js', old_string: 'x', new_string: lines(80) }), { ...env, CARONTE_DELEGATION: 'off' }).hookSpecificOutput.permissionDecision, 'deny');
   assert.equal(budget.run(ev('Edit', { file_path: 'z.js', old_string: 'x', new_string: 'y' }), { ...env, CARONTE_DELEGATION: 'strict' }).hookSpecificOutput.permissionDecision, 'deny');
-  // Una procedura ECC nativa sospende le soglie in balanced, non in strict.
+  // Una Skill ecc:* chiamata dal modello non apre la finestra nativeFlow: le soglie restano.
+  budget.run(ev('Skill', { skill: 'ecc:tdd-workflow' }), env);
+  assert.equal(budget.run(ev('Edit', { file_path: 'z.js', old_string: 'x', new_string: 'y' }), env).hookSpecificOutput.permissionDecision, 'deny');
+  // Una procedura ECC nativa digitata dall'utente sospende le soglie in balanced, non in strict.
   suggest.run({ session_id: 's1', cwd: root, prompt: '/ecc:tdd aggiungi il caso limite' }, { ...env, CARONTE_SKILL_MODE: 'off' });
   assert.equal(budget.run(ev('Edit', { file_path: 'z.js', old_string: 'x', new_string: lines(200) }), env), null);
   assert.equal(budget.run(ev('Edit', { file_path: 'z.js', old_string: 'x', new_string: 'y' }), { ...env, CARONTE_DELEGATION: 'strict' }).hookSpecificOutput.permissionDecision, 'deny');

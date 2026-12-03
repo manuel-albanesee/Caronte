@@ -58,7 +58,7 @@ async function main() {
   const pending = Object.entries(result)
     .filter(([name, status]) => !status.changed && status.pending && ['fsr', 'headroom'].includes(name))
     .map(([name, status]) => labels[name] + ' ' + status.pending);
-  if (pending.length) messages.push('Disponibili ' + pending.join(', ') + ': esegui caronte update nella root del progetto a sessione chiusa');
+  if (pending.length) messages.push('Disponibili ' + pending.join(', ') + ': si installano al prossimo caronte start (oppure con caronte update a sessione chiusa)');
   const indexing = startIndexing(root);
   if (indexing.started && indexing.firstBuild) {
     messages.push('FastSkillRetrieval: primo indice di skill, agent e comandi in costruzione in background (circa 3 minuti). Poi si aggiorna da solo quando cambia qualcosa');

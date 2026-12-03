@@ -7,7 +7,8 @@ const usage = 'Usage: caronte install-project [--dry-run | --verify] [--ecc-full
   '       caronte update\n' +
   'Installs Caronte, ECC, Headroom, RTK, and FastSkillRetrieval for the current project.\n' +
   'update applies the local Caronte clone to the current project, then updates ECC, RTK,\n' +
-  'FastSkillRetrieval, and the project Headroom runtime from their official repositories.';
+  'FastSkillRetrieval, and the project Headroom runtime from their official repositories.\n' +
+  'start updates FastSkillRetrieval and Headroom (including the uv-installed CLI) before starting the proxy.';
 const [command, ...flags] = process.argv.slice(2);
 
 async function start(args) {
@@ -35,6 +36,14 @@ async function start(args) {
   const configured = settings.env?.CARONTE_HEADROOM_PATH ?? process.env.CARONTE_HEADROOM_PATH;
   const executable = python ?? locateHeadroom(root, configured);
   if (!executable) throw Error('Headroom assente. Esegui caronte install-project nella root del progetto.');
+  try {
+    const results = await require('./.claude/routing/dependencies.cjs').startSync(root, python ?? executable);
+    for (const [name, status] of Object.entries(results)) {
+      if (status.version && (status.changed || status.error || status.pending)) console.error('Caronte | ' + describe(name, status));
+    }
+  } catch (error) {
+    console.error('Caronte | Aggiornamento delle dipendenze non riuscito: ' + error.message);
+  }
   await showLogo();
   console.error('Caronte | Avvio Headroom ' + (python ? 'tramite Python da ' : 'da ') + executable);
   const { caronteEnv } = require('./.claude/routing/caronte-home.cjs');
@@ -62,7 +71,7 @@ async function start(args) {
   });
 }
 
-const labels = { ecc: 'ECC', rtk: 'RTK', fsr: 'FastSkillRetrieval', headroom: 'Headroom' };
+const labels = { ecc: 'ECC', rtk: 'RTK', fsr: 'FastSkillRetrieval', headroom: 'Headroom', headroomCli: 'Headroom (uv)' };
 function describe(name, status) {
   const label = labels[name] || name;
   if (status.changed) return label + ' aggiornato a ' + status.version + '.';
