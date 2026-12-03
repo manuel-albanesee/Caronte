@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "runId": "sidebar-days-001",
+  "objective": "Sidebar Caronte: schede subagent divise e raggruppate per giorno di esecuzione, con intestazione per giorno.",
+  "stages": [
+    {
+      "id": "01_giorni",
+      "contract": ".icm/sidebar-days/01_giorni/CONTEXT.md",
+      "inputs": [
+        ".claude/skills/caronte-panel/hooks/register.js",
+        ".claude/skills/caronte-panel/hooks/history.js"
+      ],
+      "outputs": [
+        ".claude/skills/caronte-panel/hooks/view.js",
+        "tests/panel.test.cjs",
+        ".icm/sidebar-days/01_giorni/output/sidebar-days-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/panel.test.cjs"], "timeoutMs": 120000}
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 ---
 name: implementa
 description: Prepara il brief dalla conversazione e delega una implementazione con verifica.
-disable-model-invocation: true
 ---
 
 Esegui nel contesto del coordinatore. Interpreta la richiesta qui sotto usando i fatti pertinenti della conversazione. Prepara tu il brief a sei campi indicato in CLAUDE.md, controllando prerequisiti, regole applicabili e tool del destinatario. In INPUT elenca i file necessari con INPUT_FILES (array JSON di percorsi relativi al progetto). Se è una fase ICM, aggiungi ICM_RUN e ICM_STAGE come righe separate. In VINCOLI aggiungi ROUTING: <classe> di ../../routing/policy.json; il destinatario può essere qualsiasi agent installato il cui modello resta entro il tetto della classe (elenco: node .claude/routing/policy.cjs). Aggiungi ESCALATION solo per superare il tetto o il modello dell'agent, citando il tentativo precedente e la nuova evidenza. Conserva i letterali nei blocchi di codice. Non chiedere all'utente di compilare il brief.

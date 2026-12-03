@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "runId": "sidebar-docs-001",
+  "objective": "Documentazione della sidebar Caronte allineata al comportamento reale e hash delle versioni precedenti dei file del pannello.",
+  "stages": [
+    {
+      "id": "01_docs",
+      "contract": ".icm/sidebar-docs/01_docs/CONTEXT.md",
+      "inputs": [
+        ".claude/skills/caronte-panel/hooks/view.js",
+        ".claude/skills/caronte-panel/hooks/register.js"
+      ],
+      "outputs": [
+        "GUIDA.md",
+        "README.md",
+        "TECHNICAL.md",
+        "previous-files.json",
+        ".icm/sidebar-docs/01_docs/output/sidebar-docs-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["-e", "const fs=require('fs');const p=JSON.parse(fs.readFileSync('previous-files.json','utf8'));const s=p.sidebarHashes;const ok=s['.claude/skills/caronte-panel/hooks/view.js'].includes('333aed045ab7a1776a8956dea9639cfec48e14fad542808b151561209330b2af')&&s['.claude/skills/caronte-panel/hooks/register.js'].includes('55b9185d6dee1055bd3b002d1a304f41f87f19a1b76f2993b3b3de1dcb0104b3');const g=fs.readFileSync('GUIDA.md','utf8').toLowerCase();const need=['oggi','costo stimato','ieri'];if(!ok||need.some(t=>!g.includes(t))){console.error('verifica documentazione non superata');process.exit(1)}"], "timeoutMs": 60000}
+    }
+  ]
+}

@@ -60,7 +60,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
     if (before && !before.equals(content)) {
       const known = [previous.hashes[rel], previous.v2Hashes[rel], previous.v21Hashes[rel],
         previous.v232Hashes?.[rel], previous.v24Hashes?.[rel], previous.outputFilterHashes?.[rel],
-        previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.preEccFullHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
+        previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.v26Hashes?.[rel], previous.preEccFullHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
       const installedAsset = installedFiles?.get(rel);
       if (installedAsset) known.push(hash(installedAsset), hash(installedAsset.toString('utf8').replace(/\r\n/g, '\n')));
       const digest = hash(before);

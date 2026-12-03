@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "runId": "sidebar-expand-001",
+  "objective": "Sidebar Caronte: click sull'intestazione di una scheda agent per espanderne o comprimerne i dettagli.",
+  "stages": [
+    {
+      "id": "01_espansione",
+      "contract": ".icm/sidebar-expand/01_espansione/CONTEXT.md",
+      "inputs": [
+        ".claude/skills/caronte-panel/hooks/history.js",
+        ".claude/skills/caronte-panel/hooks/wordmark.js"
+      ],
+      "outputs": [
+        ".claude/skills/caronte-panel/hooks/view.js",
+        ".claude/skills/caronte-panel/hooks/register.js",
+        "tests/panel.test.cjs",
+        ".icm/sidebar-expand/01_espansione/output/sidebar-expand-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/panel.test.cjs"], "timeoutMs": 120000}
+    }
+  ]
+}

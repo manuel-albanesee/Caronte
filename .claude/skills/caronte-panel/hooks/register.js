@@ -1,5 +1,5 @@
 import { ferrymanWidth } from './ferryman.js';
-import { agentCards, artworkWindow, combineUsage, drawArtwork, drawPanel, isActive } from './view.js';
+import { agentCards, agentCost, artworkWindow, combineUsage, drawArtwork, drawPanel, isActive } from './view.js';
 import { createHistory, historyDirectory, readHistory, saveRecord, sessionCost, usageTotals } from './history.js';
 
 const pane = 'caronte-panel';
@@ -154,7 +154,8 @@ async function updateBoard($, board, force) {
   for (const card of cards) {
     const done = finished.get(card.id);
     if (!done) continue;
-    const saved = { ...card, status: done.status, usage: usageTotals(done.usage), activity: '',
+    const usage = usageTotals(done.usage);
+    const saved = { ...card, status: done.status, usage, cost: agentCost(done.model, usage), activity: '',
       recordedAt: done.recordedAt, session: identity };
     card.recordedAt = !isActive(card.status) ? saved.recordedAt : undefined;
     if (history) {
@@ -190,7 +191,7 @@ export function register(on) {
   const board = {
     open: false, refreshing: false, cards: [], artOffset: null, page: 0, pageCount: 1,
     plans: new Map(), calls: new Map(), roster: new Map(), finished: new Map(), operations: new Map(),
-    completedTurns: new Set(),
+    completedTurns: new Set(), expanded: new Set(),
   };
 
   on('session.start', async ($, e, next) => {
@@ -226,6 +227,7 @@ export function register(on) {
     board.artOffset = null;
     board.page = 0;
     board.pageCount = 1;
+    board.expanded = new Set();
     if (board.open) $.ui.invalidate('ui.render');
     return next(e);
   });
@@ -358,6 +360,11 @@ export function register(on) {
       projectTotals: board.totals, logoSource,
       openArtwork: () => changeView(initialArtOffset),
       changePage: index => selectPage($, board, index),
+      expanded: board.expanded,
+      toggleCard: key => {
+        if (!board.expanded.delete(key)) board.expanded.add(key);
+        $.ui.invalidate('ui.render');
+      },
     });
     board.page = page;
     board.pageCount = pageCount;

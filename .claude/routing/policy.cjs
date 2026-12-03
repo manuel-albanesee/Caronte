@@ -56,7 +56,15 @@ function frontmatter(file) {
   const head = text.replace(/\r\n?/g, '\n').match(/^---\n([\s\S]*?)\n---/);
   if (!head) return null;
   const field = key => head[1].match(new RegExp('^' + key + ':[ \\t]*(.+)$', 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
-  return { model: field('model') || null, effort: field('effort') || null, file };
+  // description: valore su una riga, oppure blocco (>, |) o continuazione indentata sulle righe seguenti.
+  const lines = head[1].split('\n'), at = lines.findIndex(l => /^description:/.test(l));
+  let description = '';
+  if (at >= 0) {
+    const parts = [lines[at].replace(/^description:[ \t]*/, '').replace(/^[>|][+-]?$/, '')];
+    for (let i = at + 1; i < lines.length && /^[ \t]+\S/.test(lines[i]); i++) parts.push(lines[i].trim());
+    description = parts.join(' ').trim().replace(/^["']|["']$/g, '');
+  }
+  return { model: field('model') || null, effort: field('effort') || null, description, file };
 }
 function configDir(env = process.env) {
   const dir = (env.CLAUDE_CONFIG_DIR || '').trim();
@@ -140,7 +148,7 @@ function cleanupStates(dir, now = Date.now()) {
   try {
     for (const name of fs.readdirSync(dir)) {
       const p = path.join(dir, name);
-      if (/^session-[0-9a-f]{16}\.json$/.test(name) && now - fs.statSync(p).mtimeMs > 3 * 86400000) fs.rmSync(p, { force: true });
+      if (/^session-[0-9a-f]{16}(?:-tree)?\.json$/.test(name) && now - fs.statSync(p).mtimeMs > 3 * 86400000) fs.rmSync(p, { force: true });
     }
   } catch { /* pulizia facoltativa */ }
 }
@@ -164,13 +172,26 @@ function genericAgents(policy) {
   return new Set(Array.isArray(policy.genericAgents) ? policy.genericAgents : GENERIC_AGENTS);
 }
 function isGeneric(policy, name) { return genericAgents(policy).has(name || 'general-purpose'); }
+// Scansione di tutti gli agent installati (progetto, utente, plugin ECC) senza dipendere dalla query FSR:
+// un agent è candidato se il nome contiene come parola uno degli agentHints della classe.
+function scanSpecialists(policy, root, cls, env = process.env) {
+  const hints = (policy.classes[cls]?.agentHints || []).map(h => String(h).toLowerCase());
+  if (!hints.length) return [];
+  const words = text => new Set(String(text).toLowerCase().match(/[a-z0-9]+/g) || []);
+  return listAgents(root, policy, env).filter(a => {
+    if (isGeneric(policy, a.name) || a.source === 'unknown' || a.source === 'builtin') return false;
+    // Solo il nome: le descrizioni citano parole come build o review anche per agent di altri ruoli (falsi positivi).
+    const w = words(a.name);
+    return hints.some(h => w.has(h));
+  }).map(a => a.name);
+}
 // Specialisti installati per la classe: nomi citati in preferred/specialists della classe più gli agent trovati da FSR,
 // esclusi i generici, gli agent non installati e quelli oltre il tetto di modello della classe.
 function specialistsFor(policy, root, cls, fsrAgents = [], env = process.env) {
   const rule = policy.classes[cls] || {};
   const named = [...(rule.specialists || []), ...(rule.preferred || [])].flatMap(text => String(text).match(/[\w][\w:.-]*[\w]/g) || []);
   const found = [];
-  for (const name of new Set([...named, ...fsrAgents])) {
+  for (const name of new Set([...named, ...fsrAgents, ...scanSpecialists(policy, root, cls, env)])) {
     if (isGeneric(policy, name)) continue;
     const info = agentInfo(root, name, policy, env);
     if (info.source === 'unknown') continue;
@@ -296,9 +317,13 @@ function projectRelative(root, event, target) {
   if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) return { absolute, rel: null };
   return { absolute, rel: rel.split(path.sep).join('/') };
 }
-function exempt(policy, rel) {
+// Letture ed estensioni esenti dai limiti. Per le scritture valgono exemptWritePrefixes/exemptWriteExtensions, se presenti:
+// solo i file di controllo che soltanto il coordinatore può scrivere (.icm, .git, .claude/routing, .claude/hooks, settings) restano liberi.
+function exempt(policy, rel, write = false) {
   const c = policy.coordinator || {};
-  return (c.exemptPrefixes || []).some(p => rel.startsWith(p)) || (c.exemptExtensions || []).some(x => rel.toLowerCase().endsWith(x));
+  const prefixes = (write && c.exemptWritePrefixes) || c.exemptPrefixes || [];
+  const extensions = (write && c.exemptWriteExtensions) || c.exemptExtensions || [];
+  return prefixes.some(p => rel.startsWith(p)) || extensions.some(x => rel.toLowerCase().endsWith(x));
 }
 function coordinatorLimits(policy) {
   return policy.coordinator?.[policy.mode] || { maxEditLines: Infinity, maxEditFiles: Infinity, maxReads: Infinity };
@@ -309,10 +334,8 @@ function coordinatorPre(policy, root, event) {
   const holder = readState(root, event.session_id);
   if (!holder) return;
   const { state } = holder, limits = coordinatorLimits(policy), input = event.tool_input || {};
-  if (event.tool_name === 'Skill') {
-    if (nativeFlowName(policy, input.skill || input.name)) { state.nativeFlowAt = Date.now(); writeState(holder); }
-    return;
-  }
+  // La finestra nativeFlow si apre solo da un comando digitato dall'utente (newTurn): una Skill chiamata dal modello non la apre.
+  if (event.tool_name === 'Skill') return;
   // In balanced una procedura ECC nativa avviata da poco (es. /ecc:tdd) segue le proprie regole nel thread principale.
   const window = (policy.nativeFlow?.windowMinutes ?? 30) * 60000;
   if (policy.mode === 'balanced' && state.nativeFlowAt && Date.now() - state.nativeFlowAt <= window) return;
@@ -330,7 +353,7 @@ function coordinatorPre(policy, root, event) {
   }
   if (!['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(event.tool_name)) return;
   const target = projectRelative(root, event, input.file_path ?? input.notebook_path);
-  if (!target || !target.rel || exempt(policy, target.rel)) return;
+  if (!target || !target.rel || exempt(policy, target.rel, true)) return;
   const lines = changedLines(event, target.absolute);
   const files = new Set(state.editFiles); files.add(target.rel);
   if (state.editLines + lines > limits.maxEditLines || files.size > limits.maxEditFiles) {
@@ -355,6 +378,75 @@ function newTurn(policy, root, event) {
   const flow = nativeFlowName(policy, event.prompt);
   holder.state = { ...holder.state, turn: holder.state.turn + 1, reads: 0, editLines: 0, editFiles: [], ...(flow ? { nativeFlowAt: Date.now() } : {}) };
   writeState(holder);
+}
+
+// ---- Controllo di fine turno: vede anche le scritture fatte da shell (sed -i, node, redirezioni) ----
+// Albero Git dello stato corrente del worktree (file tracciati e non ignorati), calcolato su una copia dell'indice reale.
+function workTree(root, env = process.env) {
+  const git = (args, extra = {}) => spawnSync('git', ['--literal-pathspecs', ...args], {
+    cwd: root, env: { ...env, ...extra }, encoding: 'utf8', timeout: 12000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
+  });
+  let dir;
+  try {
+    const located = git(['rev-parse', '--git-path', 'index']);
+    if (located.status !== 0) return null;
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-tree-'));
+    const index = path.join(dir, 'index');
+    try { fs.copyFileSync(path.resolve(root, located.stdout.trim()), index); } catch { /* senza indice: parte da vuoto */ }
+    const extra = { GIT_INDEX_FILE: index };
+    if (git(['add', '-A', '--', '.'], extra).status !== 0) return null;
+    const written = git(['write-tree'], extra);
+    return written.status === 0 ? written.stdout.trim() : null;
+  } catch { return null; } finally { if (dir) fs.rmSync(dir, { recursive: true, force: true }); }
+}
+function treeFile(root, session) {
+  const file = stateFile(root, session);
+  return file && file.replace(/\.json$/, '-tree.json');
+}
+// Salva la baseline: a ogni prompt dell'utente e dopo ogni delega (le modifiche dei worker non sono del coordinatore).
+function markBaseline(root, event, env = process.env) {
+  const file = treeFile(root, event.session_id);
+  if (!file) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  const tmp = file + '.' + crypto.randomUUID() + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify({ tree: workTree(root, env), blocked: false }) + '\n', { mode: 0o600 });
+  try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
+}
+// Restituisce il motivo del blocco se, dopo la baseline, il coordinatore ha cambiato file non esenti oltre le soglie senza delegare.
+function stopCheck(policy, root, event, env = process.env) {
+  if (event.agent_id || event.stop_hook_active) return null;
+  const file = treeFile(root, event.session_id);
+  if (!file) return null;
+  let saved;
+  try { saved = readJSON(file); } catch { return null; }
+  if (!saved.tree || saved.blocked) return null;
+  if (policy.mode === 'balanced' && recentNativeFlow(policy, root, event)) return null;
+  const now = workTree(root, env);
+  if (!now || now === saved.tree) return null;
+  const diff = spawnSync('git', ['--literal-pathspecs', 'diff-tree', '-r', '-z', '--numstat', saved.tree, now], {
+    cwd: root, encoding: 'utf8', timeout: 12000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
+  });
+  if (diff.status !== 0) return null;
+  const changed = [];
+  for (const entry of diff.stdout.split('\0').filter(Boolean)) {
+    const [added, removed, ...name] = entry.split('\t');
+    const rel = name.join('\t');
+    if (!rel || exempt(policy, rel, true)) continue;
+    changed.push({ rel, lines: (Number(added) || 0) + (Number(removed) || 0) });
+  }
+  const limits = coordinatorLimits(policy);
+  const lines = changed.reduce((sum, f) => sum + f.lines, 0);
+  if (!changed.length || (changed.length <= limits.maxEditFiles && lines <= limits.maxEditLines)) return null;
+  saved.blocked = true;
+  const tmp = file + '.' + crypto.randomUUID() + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(saved) + '\n', { mode: 0o600 });
+  try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
+  const list = changed.slice(0, 8).map(f => f.rel).join(', ') + (changed.length > 8 ? ` e altri ${changed.length - 8}` : '');
+  return `In questo turno il coordinatore ha modificato direttamente ${changed.length} file (${lines} righe cambiate; soglia ${limits.maxEditFiles} file e ${limits.maxEditLines} righe, policy ${policy.mode}) senza delegare: ${list}. ` +
+    'Probabile scrittura da shell (sed -i, node, redirezioni) o modifica manuale fuori dal turno: controlla con git diff. ' +
+    'Il lavoro su file del repository va delegato: piano node .claude/routing/delivery.cjs plan, fase ICM (ICM_RUN/ICM_STAGE) e ROUTING: <classe> verso lo specialista adatto. ' +
+    'Un ciclo di misure si delega con un solo brief (itera fino al criterio, riporta la tabella) o come fase ICM dedicata. ' +
+    'Ripeti il lavoro tramite un worker o annulla le modifiche; se è un\'eccezione voluta dall\'utente, dillo esplicitamente. Questo controllo non si ripete nello stesso turno.';
 }
 
 // ---- Classificatore deterministico per il suggerimento all'invio del prompt ----
@@ -409,5 +501,5 @@ if (require.main === module) {
 module.exports = {
   load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, activeRuns, findManifests,
   coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, nativeFlowName, recentNativeFlow, policyError,
-  isGeneric, specialistsFor,
+  isGeneric, specialistsFor, workTree, markBaseline, stopCheck,
 };

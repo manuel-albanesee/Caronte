@@ -7,51 +7,66 @@
     "decisione": {
       "maxModel": "opus",
       "preferred": ["decisione-opus", "il coordinatore stesso se la sessione è già Opus"],
-      "keywords": ["decidi", "scegli", "architettura", "migrazione", "trade-off", "compromesso", "confronta", "strategia", "valuta se", "causa radice", "decide", "architecture", "migration", "root cause"]
+      "keywords": ["decidi", "scegli", "architettura", "migrazione", "trade-off", "compromesso", "confronta", "strategia", "valuta se", "causa radice", "decide", "architecture", "migration", "root cause"],
+      "agentHints": ["decisione", "architect", "planner"]
     },
     "build": {
       "maxModel": "sonnet",
       "preferred": ["il resolver ECC del linguaggio (es. ecc:go-build-resolver)", "ecc-build-error-resolver", "ecc-java-build-resolver"],
-      "keywords": ["build", "compila", "compilazione", "tsc", "maven", "gradle", "errore di tipo", "type error", "non compila", "compile"]
+      "keywords": ["build", "compila", "compilazione", "tsc", "maven", "gradle", "errore di tipo", "type error", "non compila", "compile"],
+      "agentHints": ["build", "resolver"]
     },
     "regressione": {
       "maxModel": "sonnet",
       "preferred": ["ecc-tdd-guide", "implementazione-sonnet"],
-      "keywords": ["regressione", "bug", "correggi", "test fallisce", "test rosso", "rotto", "non funziona", "fix", "failing", "broken", "regression"]
+      "keywords": ["regressione", "bug", "correggi", "test fallisce", "test rosso", "rotto", "non funziona", "fix", "failing", "broken", "regression"],
+      "agentHints": ["tdd", "runner", "hunter", "troubleshooter"]
     },
     "revisione": {
       "maxModel": "sonnet",
       "preferred": ["il reviewer ECC del linguaggio (es. ecc:python-reviewer)", "ecc-code-reviewer"],
-      "keywords": ["review", "revisiona", "rivedi", "revisione", "audit", "controlla il codice"]
+      "keywords": ["review", "revisiona", "rivedi", "revisione", "audit", "controlla il codice"],
+      "agentHints": ["reviewer", "review"]
     },
     "sviluppo": {
       "maxModel": "sonnet",
       "preferred": ["implementazione-sonnet", "ecc-tdd-guide"],
-      "keywords": ["implementa", "aggiungi", "feature", "funzionalità", "refactor", "estendi", "sviluppa", "integra", "implement", "add", "extend"]
+      "keywords": ["implementa", "aggiungi", "feature", "funzionalità", "refactor", "estendi", "sviluppa", "integra", "implement", "add", "extend"],
+      "agentHints": ["implementazione", "implementer", "developer"]
     },
     "meccanica": {
       "maxModel": "sonnet",
       "maxEffort": "low",
       "preferred": ["implementazione-sonnet con effort: low", "implementazione-haiku solo per trasformazioni deterministiche con test"],
-      "keywords": ["rinomina", "sostituisci", "typo", "refuso", "aggiorna versione", "formatta", "sposta", "rename", "replace", "bump", "format"]
+      "keywords": ["rinomina", "sostituisci", "typo", "refuso", "aggiorna versione", "formatta", "sposta", "rename", "replace", "bump", "format"],
+      "agentHints": ["refactor", "cleaner", "simplifier", "updater"]
     },
     "ricerca": {
       "maxModel": "haiku",
       "maxEffort": "low",
       "preferred": ["ricerca-haiku", "Explore"],
-      "keywords": ["trova", "cerca", "dove", "chi chiama", "mappa", "elenca", "analizza", "individua", "find", "search", "where", "locate", "list"]
+      "keywords": ["trova", "cerca", "dove", "chi chiama", "mappa", "elenca", "analizza", "individua", "find", "search", "where", "locate", "list"],
+      "agentHints": ["ricerca", "explore", "lookup"]
     }
   },
   "writeLimits": {
     "haiku": { "maxFiles": 2, "requireTests": true }
   },
-  "builtinModels": { "claude-code-guide": "haiku", "statusline-setup": "sonnet" },
-  "nativeFlow": { "skillPattern": "^ecc:", "windowMinutes": 30 },
+  "builtinModels": {
+    "claude-code-guide": "haiku",
+    "statusline-setup": "sonnet"
+  },
+  "nativeFlow": {
+    "skillPattern": "^ecc:",
+    "windowMinutes": 30
+  },
   "coordinator": {
-    "balanced": { "maxEditLines": 60, "maxEditFiles": 3, "maxReads": 25 },
+    "balanced": { "maxEditLines": 0, "maxEditFiles": 0, "maxReads": 25 },
     "strict": { "maxEditLines": 0, "maxEditFiles": 0, "maxReads": 10 },
     "exemptPrefixes": [".icm/", ".claude/", ".git/", ".claude-routing-backups/"],
-    "exemptExtensions": [".md"]
+    "exemptExtensions": [".md"],
+    "exemptWritePrefixes": [".icm/", ".git/", ".claude-routing-backups/", ".claude/routing/", ".claude/hooks/", ".claude/settings", ".caronte/.rtk/"],
+    "exemptWriteExtensions": []
   },
   "largeTask": {
     "keywords": ["più fasi", "fasi", "pipeline", "migrazione", "end-to-end", "fai tutto", "intero progetto", "riscrivi", "multi-step", "step by step"],

@@ -213,12 +213,51 @@ logo è un SVG dell’ASCII art originale su una griglia da 200 × 100. Nel
 terminale viene mostrata la scritta CARONTE arancione. La versione 3D da 47 × 11
 caratteri compare quando il riquadro è abbastanza grande. Nei riquadri più
 piccoli compare la scritta 3D compatta, oppure la scritta semplice se manca
-spazio per cinque righe. Il 60% centrale mostra le attività in corso,
-le deleghe concluse, gli strumenti usati e i checkpoint. Cambia pagina con
+spazio per cinque righe. Con almeno una delega attiva il logo si riduce a una
+riga con CARONTE e il link GitHub (due righe se l’altezza è almeno 12) e lo
+spazio passa alle schede; senza deleghe attive resta il logo grande. L’area
+centrale mostra l’intestazione `SUBAGENT n/m attivi` (con `· pag a/b` quando
+c’è paginazione) e le schede delle deleghe. Cambia pagina con
 **↑** e **↓**, oppure con `/caronte-panel prev` e `/caronte-panel next`.
 L’ultimo 20% mostra il nome della cartella radice del repository Git, i totali
 per input, output, cache read e cache write, e la stima del costo in USD
 riportata da Claude Code.
+
+Le schede sono raggruppate per giorno di esecuzione (data locale dell’avvio,
+con ripiego sulla data di registrazione). Ogni gruppo ha una riga come
+`Oggi · 3`, `Ieri · 2` o `lun 01/12/2026 · 4`, dal giorno più recente. Le
+attive restano fisse in cima. Le concluse si paginano a schede intere e
+l’intestazione del giorno si ripete in cima alla pagina che lo continua. Sotto
+12 righe di altezza le intestazioni dei giorni non compaiono.
+
+Una scheda attiva mostra `▸ ● Attivo · profilo · modello`, il task, l’attività
+corrente, la barra di avanzamento e una riga con costo e token. Una scheda
+conclusa occupa due righe: `▸ ✓ profilo · task` e `$costo · In x   Out y`. Per
+i falliti e gli interrotti compaiono `×` e `■` in rosso, senza la parola di
+stato. L’intestazione di ogni scheda è cliccabile: la scheda espansa mostra il
+task completo a capo, il modello, la data di avvio o di registrazione, tutte le
+operazioni, quattro righe di token (Input, Output, Cache read, Cache write), il
+`Costo stim.` e la riga dei test. Lo stato di espansione si azzera a fine
+sessione.
+
+Il costo di ogni scheda è un costo stimato: Claude Code riporta solo il costo
+di sessione, quindi il pannello lo calcola dai token e dal modello con un
+listino interno (USD per milione di token, copia della tabella della skill
+`claude-api` aggiornata al 2026-11-03). Riconosce gli id con prefisso `claude-`,
+suffisso data e `[1m]`, e gli alias `opus`, `sonnet` e `haiku`. Per un modello
+sconosciuto mostra `$ —`, mai un valore inventato. Non applica tariffe
+maggiorate per i prompt lunghi su haiku-5-5 né il fast mode. È una stima, non
+la fattura: il totale di sessione nel footer è quello di Claude Code e non la
+somma delle stime. Costo e token si aggiornano mentre l’agent lavora (il
+pannello si ridisegna ogni 900 ms) e si ricalcolano anche per le schede salvate
+senza il campo costo.
+
+I colori: l’importo del costo e la barra di avanzamento sono arancioni, il
+conteggio token In/Out è grigio, la cache e l’intestazione delle concluse sono
+grigio chiaro. Nei terminali stretti, sotto 24 colonne spariscono modello e
+cache; sotto 12 righe restano l’intestazione e le schede attive. Il pannello
+carica il codice all’avvio della sessione: dopo un aggiornamento riapri Claude
+Code o il pannello.
 
 Le schede delle deleghe e i contatori vengono salvati localmente a partire
 dalla prima sessione con questa versione della sidebar. Lo storico usa la
@@ -243,10 +282,15 @@ ECC completo.
 | Stato e attività | Stato nativo dell’agente, descrizione della delega e strumento in esecuzione quando disponibile. |
 | In / Out | Token di input senza cache e token generati, dai contatori di Claude Code per l’agente e dai totali dei turni conclusi. |
 | Cache ↓ / ↑ | Token letti dalla cache e token scritti in cache durante le richieste dell’agente. |
+| Costo stimato | Stima per scheda da token e modello con il listino interno; non è la fattura. |
 | Avanzamento | Checkpoint osservati nel piano Caronte del worktree e della sessione. Uno per l’assegnazione, uno per i test mirati se previsti e uno per la revisione del diff. Se la revisione vede test obsoleti, il relativo checkpoint torna incompleto. |
 
-Un trattino indica che Claude Code non ha ancora fornito contatori o che il
-pannello non ha osservato un piano misurabile per quell’agente. Il 100% indica il
+Ogni scheda attiva mostra sempre la barra di avanzamento, in arancione in ogni
+stato, anche al 100%. La percentuale è reale solo quando esiste un piano di
+consegna del kit (delega scrivibile con `REVIEW_ID` o run ICM). Per gli agent
+senza piano la barra è vuota con un trattino (`────────── —`), senza
+percentuali inventate e senza una barra di attività alternativa. Un trattino
+indica anche che Claude Code non ha ancora fornito contatori. Il 100% indica il
 completamento dei checkpoint previsti dal piano. Il pannello aggiorna la vista
 in memoria, senza chiamate al modello o nuove registrazioni nel dashboard locale.
 Aprilo prima di delegare per seguire anche l’assegnazione del piano.
@@ -341,7 +385,8 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 | Limiti di scrittura | validatore e piano `REVIEW_ID` | `writeLimits`: un worker Haiku accetta al massimo 2 file e richiede un test mirato |
 | Agenti installati | validatore, `node .claude/routing/policy.cjs` | Tutti richiamabili. Il comando elenca ogni agent con modello, origine e classi ammesse. Explore del kit gira su Haiku; general-purpose e Plan ereditano `CLAUDE_CODE_SUBAGENT_MODEL` (sonnet nelle impostazioni di esempio) |
 | Fasi ICM | validatore | `profile` e `class` della fase vincolano la delega, il piano resta negli `outputs` della fase, ogni scrittura richiede `ICM_RUN` e `ICM_STAGE` |
-| Soglie del coordinatore | hook `coordinator-budget.cjs` | Per turno: 60 righe, 3 file, 25 letture in `balanced`; nessuna modifica diretta e 10 letture in `strict`. Le letture si azzerano dopo ogni delega; in `balanced` una procedura ECC nativa avviata da meno di 30 minuti le sospende. `.icm/`, `.claude/`, `.git/` e i file Markdown sono esenti |
+| Soglie del coordinatore | hook `coordinator-budget.cjs` | Per turno: nessuna modifica diretta in entrambe le modalità (si delega sempre, anche i compiti semplici); 25 letture in `balanced`, 10 in `strict`. Le letture si azzerano dopo ogni delega; in `balanced` una procedura ECC nativa digitata dall'utente meno di 30 minuti prima le sospende (una Skill chiamata dal modello non la apre). Le scritture esentano solo i file di controllo (`.icm/`, `.git/`, `.claude/routing/`, `.claude/hooks/`, `.claude/settings*`); le letture esentano anche `.claude/` e i Markdown |
+| Controllo di fine turno | hook `coordinator-stop.cjs` (UserPromptSubmit, PostToolUse Agent/Task, Stop) | Salva a ogni prompt e dopo ogni delega un albero Git del worktree. Allo Stop confronta lo stato attuale: se il coordinatore ha cambiato file non esenti oltre le soglie (anche con `sed -i`, `node` o redirezioni di shell), riapre il turno una volta con l'elenco dei file. Le modifiche dei worker non contano perché la baseline si aggiorna dopo la delega. Non vede i file fuori dal repository; un errore interno non blocca |
 | Suggerimento | hook `suggest-skills.cjs` | A ogni prompt propone classe e profilo, segnala il lavoro ampio da organizzare in un run ICM e la prossima fase di ogni run aperto, anche senza indice FastSkillRetrieval |
 
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.

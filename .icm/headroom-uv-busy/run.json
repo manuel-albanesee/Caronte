@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "runId": "headroom-uv-busy-001",
+  "objective": "caronte start non deve eseguire uv tool upgrade di Headroom su Windows quando processi Headroom sono attivi, per non lasciare l'ambiente uv disinstallato a metà.",
+  "stages": [
+    {
+      "id": "01_fix",
+      "contract": ".icm/headroom-uv-busy/01_fix/CONTEXT.md",
+      "inputs": [
+        "caronte.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/dependencies.cjs",
+        "tests/dependencies.test.cjs",
+        ".icm/headroom-uv-busy/01_fix/output/headroom-uv-busy-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "regressione",
+      "verify": {"command": "node", "args": ["--test", "tests/dependencies.test.cjs"], "timeoutMs": 180000}
+    }
+  ]
+}

@@ -12,7 +12,7 @@ const repositories = {
   fsr: 'manuel-albanesee/FastSkillRetrieval', headroom: 'headroomlabs-ai/headroom',
 };
 // Componenti che la SessionStart aggiorna da sola. FastSkillRetrieval (pip da Git, minuti) e Headroom
-// (eseguibile in uso durante caronte start) sono solo segnalati e si aggiornano con caronte update.
+// (eseguibile in uso a sessione aperta) sono solo segnalati: li aggiorna startSync in caronte start, prima del proxy.
 const sessionApply = ['ecc', 'rtk'];
 const headroomVenv = require('./caronte-home.cjs').relative.headroom + '/.venv';
 const fsrVerify = 'import fastskillretrieval.agent_index, fastskillretrieval.install_agent';
@@ -229,13 +229,82 @@ async function updateHeadroom(root, get, exec, platform, apply) {
   }
   return { version: installed, changed: true };
 }
+// CLI Headroom installata con uv tool: si aggiorna solo se è l'eseguibile che caronte start sta per lanciare.
+function uvHeadroomVersion(exec, root) {
+  const list = exec('uv', ['tool', 'list'], root, 15000);
+  return list.status === 0 ? version(String(list.stdout || '').match(/^headroom-ai\s+(v\d+\.\d+\.\d+)\s*$/m)?.[1]) : null;
+}
+function uvManaged(executable, exec, platform, root) {
+  if (typeof executable !== 'string' || !executable) return false;
+  const norm = value => { const full = path.resolve(value); return platform === 'win32' ? full.toLowerCase() : full; };
+  const target = norm(executable);
+  const bin = exec('uv', ['tool', 'dir', '--bin'], root, 15000);
+  if (bin.status === 0 && String(bin.stdout || '').trim() &&
+      target === norm(path.join(bin.stdout.trim(), platform === 'win32' ? 'headroom.exe' : 'headroom'))) return true;
+  const tools = exec('uv', ['tool', 'dir'], root, 15000);
+  if (tools.status !== 0 || !String(tools.stdout || '').trim()) return false;
+  const relative = path.relative(norm(path.join(tools.stdout.trim(), 'headroom-ai')), target);
+  return Boolean(relative) && !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+async function updateUvHeadroom(executable, get, exec, platform, apply, root) {
+  const current = uvHeadroomVersion(exec, root);
+  if (!current || !uvManaged(executable, exec, platform, root)) return { version: null, changed: false };
+  const candidate = await stableRelease(get, repositories.headroom);
+  if (!newer(candidate.version, current)) return { version: current, changed: false };
+  if (candidate.version.split('.')[0] !== current.split('.')[0]) {
+    throw Error('Headroom ' + candidate.version + ' cambia major. In uso Headroom ' + current + '.');
+  }
+  if (!apply) return { version: current, changed: false, pending: candidate.version };
+  if (platform === 'win32') {
+    // Windows non cancella file caricati da un processo: uv disinstallerebbe a metà l'ambiente e lo lascerebbe rotto.
+    const running = uvHeadroomProcesses(exec, root);
+    if (running !== 0) {
+      return { version: current, changed: false, pending: candidate.version,
+        error: (running === null
+          ? 'non è stato possibile verificare se Headroom è in uso: aggiornamento a ' + candidate.version + ' rimandato.'
+          : 'Headroom è in uso da ' + running + ' processi: aggiornamento a ' + candidate.version + ' rimandato per non danneggiare l’installazione uv.') +
+          ' Chiudi le sessioni Headroom aperte e rilancia caronte start.' };
+    }
+  }
+  const result = exec('uv', ['tool', 'upgrade', 'headroom-ai'], root, 600000);
+  const installed = uvHeadroomVersion(exec, root);
+  if (result.status !== 0 || !installed || !newer(installed, current) || installed.split('.')[0] !== current.split('.')[0]) {
+    const reason = result.status !== 0 ? pipFailure(result).replace(/\.?$/, '.') :'versione installata ' + (installed || 'non leggibile') + '.';
+    return { version: installed || current, changed: false, pending: candidate.version,
+      error: 'Aggiornamento di Headroom con uv non riuscito: ' + reason + ' Chiudi le sessioni Headroom aperte e riprova.' +
+        ' Se Headroom non si avvia più, chiudi le sessioni Headroom ed esegui: uv tool upgrade --reinstall headroom-ai' };
+  }
+  return { version: installed, changed: true };
+}
+// Processi Windows avviati dall'ambiente uv di headroom-ai (proxy, wrap, mcp serve); null se non verificabile.
+function uvHeadroomProcesses(exec, root) {
+  const tools = exec('uv', ['tool', 'dir'], root, 15000);
+  const dir = String(tools.stdout || '').trim();
+  if (tools.status !== 0 || !dir) return null;
+  const prefix = (path.win32.join(dir, 'headroom-ai') + '\\').replace(/'/g, "''");
+  const script = "$p = '" + prefix + "'; @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and " +
+    "$_.ExecutablePath.StartsWith($p, [System.StringComparison]::OrdinalIgnoreCase) }).Count";
+  const result = exec('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], root, 15000);
+  const count = String(result.stdout || '').trim();
+  return result.status === 0 && /^\d+$/.test(count) ? Number(count) : null;
+}
+async function guard(operation) {
+  try { return await operation(); }
+  catch (error) { return { changed: false, error: error.message }; }
+}
+// caronte start, prima di avviare il proxy: niente timeout di hook e nessun eseguibile Headroom in uso da questa sessione.
+// ECC e RTK restano alla SessionStart; status.json resta della SessionStart.
+async function startSync(root, executable, { get = api, exec = run, platform = process.platform, env = process.env } = {}) {
+  return {
+    fsr: await guard(() => updateFsr(env, get, exec, true, root)),
+    headroom: await guard(() => updateHeadroom(root, get, exec, platform, true)),
+    headroomCli: await guard(() => updateUvHeadroom(executable, get, exec, platform, true, root)),
+  };
+}
 async function sync(root, {
   get = api, exec = run, platform = process.platform, cache = cacheDirectory(root), env = process.env, apply = sessionApply,
 } = {}) {
-  const safe = async operation => {
-    try { return await operation(); }
-    catch (error) { return { changed: false, error: error.message }; }
-  };
+  const safe = guard;
   const results = {
     ecc: cache ? await safe(() => updateEcc(cache, get, apply.includes('ecc'))) : { version: bundled.version, changed: false },
     rtk: await safe(() => updateRtk(os.homedir(), get, exec, platform, apply.includes('rtk'))),
@@ -268,4 +337,4 @@ if (require.main === module) {
     .then(result => console.log(JSON.stringify(result, null, 2)))
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }
-module.exports = { sync, profileReference, sessionApply };
+module.exports = { sync, startSync, profileReference, sessionApply };
