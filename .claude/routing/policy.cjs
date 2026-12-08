@@ -8,6 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
+const { fsrHome } = require('./caronte-home.cjs');
 
 const MODES = new Set(['balanced', 'strict']);
 const GENERIC_AGENTS = ['general-purpose', 'claude'];
@@ -381,9 +382,14 @@ function newTurn(policy, root, event) {
 }
 
 // ---- Controllo di fine turno: vede anche le scritture fatte da shell (sed -i, node, redirezioni) ----
-// Albero Git dello stato corrente del worktree (file tracciati e non ignorati), calcolato su una copia dell'indice reale.
+// FSR scrive questo database dagli hook della sessione, anche durante un turno di sola lettura.
+function fsrLearningPaths(root, env) {
+  const database = projectRelative(root, { cwd: root }, path.resolve(root, fsrHome(root, env), 'learning', 'reviews.sqlite3'))?.rel;
+  return database ? ['', '-journal', '-wal', '-shm'].map(suffix => database + suffix) : [];
+}
+// Albero del worktree, calcolato su una copia dell'indice reale senza i file di stato SQLite di FSR.
 function workTree(root, env = process.env) {
-  const git = (args, extra = {}) => spawnSync('git', ['--literal-pathspecs', ...args], {
+  const git = (args, extra = {}) => spawnSync('git', args, {
     cwd: root, env: { ...env, ...extra }, encoding: 'utf8', timeout: 12000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
   });
   let dir;
@@ -394,7 +400,9 @@ function workTree(root, env = process.env) {
     const index = path.join(dir, 'index');
     try { fs.copyFileSync(path.resolve(root, located.stdout.trim()), index); } catch { /* senza indice: parte da vuoto */ }
     const extra = { GIT_INDEX_FILE: index };
-    if (git(['add', '-A', '--', '.'], extra).status !== 0) return null;
+    const exclude = process.platform === 'win32' ? ':(exclude,top,literal,icase)' : ':(exclude,top,literal)';
+    const statePaths = fsrLearningPaths(root, env).map(file => exclude + file);
+    if (git(['add', '-A', '--', '.', ...statePaths], extra).status !== 0) return null;
     const written = git(['write-tree'], extra);
     return written.status === 0 ? written.stdout.trim() : null;
   } catch { return null; } finally { if (dir) fs.rmSync(dir, { recursive: true, force: true }); }
@@ -412,7 +420,7 @@ function markBaseline(root, event, env = process.env) {
   fs.writeFileSync(tmp, JSON.stringify({ tree: workTree(root, env), blocked: false }) + '\n', { mode: 0o600 });
   try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
 }
-// Restituisce il motivo del blocco se, dopo la baseline, il coordinatore ha cambiato file non esenti oltre le soglie senza delegare.
+// Restituisce il motivo del blocco se il worktree cambia oltre le soglie dopo l’ultima baseline.
 function stopCheck(policy, root, event, env = process.env) {
   if (event.agent_id || event.stop_hook_active) return null;
   const file = treeFile(root, event.session_id);
@@ -427,11 +435,13 @@ function stopCheck(policy, root, event, env = process.env) {
     cwd: root, encoding: 'utf8', timeout: 12000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
   });
   if (diff.status !== 0) return null;
+  const normalizedPath = rel => process.platform === 'win32' ? rel.toLowerCase() : rel;
+  const statePaths = new Set(fsrLearningPaths(root, env).map(normalizedPath));
   const changed = [];
   for (const entry of diff.stdout.split('\0').filter(Boolean)) {
     const [added, removed, ...name] = entry.split('\t');
     const rel = name.join('\t');
-    if (!rel || exempt(policy, rel, true)) continue;
+    if (!rel || statePaths.has(normalizedPath(rel)) || exempt(policy, rel, true)) continue;
     changed.push({ rel, lines: (Number(added) || 0) + (Number(removed) || 0) });
   }
   const limits = coordinatorLimits(policy);
@@ -442,8 +452,8 @@ function stopCheck(policy, root, event, env = process.env) {
   fs.writeFileSync(tmp, JSON.stringify(saved) + '\n', { mode: 0o600 });
   try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
   const list = changed.slice(0, 8).map(f => f.rel).join(', ') + (changed.length > 8 ? ` e altri ${changed.length - 8}` : '');
-  return `In questo turno il coordinatore ha modificato direttamente ${changed.length} file (${lines} righe cambiate; soglia ${limits.maxEditFiles} file e ${limits.maxEditLines} righe, policy ${policy.mode}) senza delegare: ${list}. ` +
-    'Probabile scrittura da shell (sed -i, node, redirezioni) o modifica manuale fuori dal turno: controlla con git diff. ' +
+  return `Durante il turno sono cambiati ${changed.length} file (${lines} righe cambiate; soglia ${limits.maxEditFiles} file e ${limits.maxEditLines} righe, policy ${policy.mode}) fuori dalle deleghe osservate: ${list}. ` +
+    'Controlla git status e git diff per distinguere scritture da shell e modifiche concorrenti. ' +
     'Il lavoro su file del repository va delegato: piano node .claude/routing/delivery.cjs plan, fase ICM (ICM_RUN/ICM_STAGE) e ROUTING: <classe> verso lo specialista adatto. ' +
     'Un ciclo di misure si delega con un solo brief (itera fino al criterio, riporta la tabella) o come fase ICM dedicata. ' +
     'Ripeti il lavoro tramite un worker o annulla le modifiche; se è un\'eccezione voluta dall\'utente, dillo esplicitamente. Questo controllo non si ripete nello stesso turno.';

@@ -219,6 +219,7 @@ test('install-project plans the full ECC and Headroom checkouts and preserves an
   const checkout = '.claude/skills/ecc';
   assert.equal(planned.ecc.status, 'planned');
   assert.equal(planned.ecc.plugin, 'ecc@skills-dir');
+  assert.equal(planned.ecc.runtime, 'planned');
   assert.ok(planned.changed.includes(checkout));
   assert.equal(planned.headroom.status, 'planned');
   assert.equal(planned.headroom.runtime, 'planned');
@@ -465,6 +466,33 @@ test('an enabled ECC plugin registered for this project is reused without anothe
   assert.equal(plan.ecc.status, 'external');
   assert.equal(plan.ecc.path, fs.realpathSync(ecc));
   assert.ok(!plan.changed.includes('.claude/skills/ecc'));
+});
+
+test('ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce', t => {
+  const { setupEccRuntime } = require('../ecc-setup.cjs');
+  const root = temporary(t);
+  fs.mkdirSync(path.join(root, '.git'));
+  write(root, 'package.json', '{"dependencies":{"js-yaml":"4.3.2"}}');
+  write(root, 'package-lock.json', JSON.stringify({
+    packages: { '': { dependencies: { 'js-yaml': '4.3.2' } }, 'node_modules/js-yaml': { version: '4.3.2' } },
+  }));
+  const dep = 'node_modules/js-yaml/package.json';
+  write(root, dep, '{"version":"4.2.0"}');
+
+  assert.throws(() => setupEccRuntime(root, { run: () => ({ status: 1, stderr: 'fixture npm non disponibile' }) }), /fixture npm/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, dep), 'utf8')).version, '4.2.0');
+  assert.deepEqual(fs.readdirSync(path.join(root, '.git')), []);
+
+  assert.equal(setupEccRuntime(root, { run(staging) {
+    assert.equal(fs.readFileSync(path.join(staging, 'package-lock.json'), 'utf8'),
+      fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+    write(staging, dep, '{"version":"4.3.2"}');
+    write(staging, 'node_modules/js-yaml/index.js', 'module.exports = {};');
+    return { status: 0 };
+  } }), true);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, dep), 'utf8')).version, '4.3.2');
+  assert.equal(setupEccRuntime(root, { run: () => assert.fail('ECC già pronto') }), false);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.git')), []);
 });
 
 test('RTK outside PATH is reused from a known Windows install location', t => {
