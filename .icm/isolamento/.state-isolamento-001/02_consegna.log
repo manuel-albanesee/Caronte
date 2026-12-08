@@ -1,0 +1,27 @@
+✔ V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni (3697.4306ms)
+﹣ V11 freezeCandidate: scope, limiti e symlink (2829.9149ms) # symlink non creabili su questo host
+﹣ V11 freezeCandidate: bit eseguibile nella patch (0.4432ms) # bit eseguibile non rappresentabile su Windows
+✔ V11 deriveVerifyCopy: stesso digest del candidato (2869.0755ms)
+✔ V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa (2883.1479ms)
+✔ V12 validateReviewReport: report completo e casi non validi (2801.3917ms)
+✔ V12 solo candidato verificato e approvato arriva all'apply (4601.1895ms)
+✔ V13 apply: modifiche estranee e staging preesistente conservati, replay no-op (4430.2942ms)
+✔ V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare (7053.7675ms)
+✔ V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati (7101.6135ms)
+✔ V14 apply concorrenti: il secondo e bloccato dal lock (4111.4079ms)
+✔ V14 lock stantio di un processo morto viene recuperato (3918.3677ms)
+✔ V14 interruzione prima di git apply: journal started, ripartenza consentita (4506.0855ms)
+✔ V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare (4071.5642ms)
+✔ V14 interruzione con stato ambiguo: blocco con decisione esplicita (4040.5938ms)
+✔ confinedSpawnSync: backend assente => errore, nessuna esecuzione (1.2153ms)
+✔ confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (850.8496ms)
+✔ confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo (789.9125ms)
+✔ confinedSpawnSync: timeout => status null, ETIMEDOUT (1443.2045ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 62906.5899

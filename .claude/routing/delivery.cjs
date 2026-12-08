@@ -217,6 +217,17 @@ function enforceWorker(root, event) {
   }
   if (!grant.agent) save(path.join(repo.state, 'active.json'), { ...grant, agent: event.agent_id });
 }
+// Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
+function testSpawn() {
+  if (process.env.CARONTE_ISOLATION !== '1') return spawnSync;
+  const blocked = (error) => () => ({ status: null, signal: null, error, stdout: '', stderr: error.message });
+  const mod = process.env.CARONTE_ISOLATION_MODULE;
+  if (!mod || !path.isAbsolute(mod)) return blocked(new Error('BLOCCATO (modulo-isolamento-mancante): CARONTE_ISOLATION_MODULE deve essere un percorso assoluto'));
+  try {
+    const { confinedSpawnSync } = require(mod);
+    return (command, args, options) => confinedSpawnSync(command, args, { ...options, timeoutMs: options.timeout });
+  } catch (e) { return blocked(new Error('BLOCCATO (modulo-isolamento-non-caricabile): ' + e.message)); }
+}
 function check(root, id) {
   const started = Date.now();
   const repo = locate(root), spec = load(repo, id);
@@ -238,10 +249,11 @@ function check(root, id) {
     try {
       const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en-US' };
       if (test.runner === 'node') delete env.NODE_TEST_CONTEXT;
-      result = spawnSync(command, args, {
+      result = testSpawn()(command, args, {
         cwd, stdio: ['ignore', fd, fd], timeout: 300000, windowsHide: true,
         env,
       });
+      if (typeof result.stdout === 'string') fs.writeSync(fd, result.stdout + (result.stderr || ''));
     } finally { fs.closeSync(fd); }
     let noMatches = false, tail;
     if (['dotnet', 'node'].includes(test.runner) || result.status !== 0) {

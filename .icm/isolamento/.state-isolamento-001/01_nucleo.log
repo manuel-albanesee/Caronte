@@ -1,0 +1,28 @@
+✔ V01 probe: backend assente, probe negativo e positivo (0.9857ms)
+✔ V01 adapter reali: binario assente => BLOCCATO backend-mancante, run non attestato (4.1352ms)
+✔ V01 spawn non avviato con backend assente o probe fallito, senza fallback non confinato (2.1494ms)
+✔ V01 spawn fallito => BLOCCATO spawn-fallito (5.1248ms)
+✔ V06 esportazione: solo commit, niente staging, ignorati, .git; byte e bit eseguibile (3323.8349ms)
+✔ V06 allow limita i file esportati; destinazione non vuota rifiutata (2192.8525ms)
+✔ V06 stato privato per run/attempt: directory distinte, file 0600, retry = nuovo attemptId (4.3772ms)
+ℹ mode 0600 non verificabile su Windows (capacita non attestata)
+✔ manifesto: campi, digest di policy canonico (0.8224ms)
+✔ verifyScope: aggiunti/modificati/cancellati e blocco fuori perimetro (3286.3897ms)
+✔ V07 percorsi: spazi e Unicode validi; traversal, assoluti, drive, riservati rifiutati (0.3687ms)
+✔ V07 symlink e submodule nel commit rifiutati (3280.5912ms)
+✔ V07 collisioni case-insensitive e nomi riservati nel commit rifiutati (4519.7394ms)
+﹣ V07 symlink nel candidato segnalato come violazione (4.621ms) # symlink non creabile (EPERM): capacita non attestata
+✔ minimalEnv: allowlist, nessuna variabile del genitore, TEMP/TMP privati (0.8068ms)
+✔ V08 timeout: albero processi terminato, esito TIMEOUT (3086.7549ms)
+✔ V08 cancel: ANNULLATO, albero terminato; cancel su run inesistente = false (728.6051ms)
+✔ V08 retry: nuovo attemptId distinto dal precedente; duplicato attivo bloccato (1047.7003ms)
+✔ V08 limite output 2 MiB e codice di uscita del figlio (854.4606ms)
+✔ RNF-01 (P0): file esterno e variabile del genitore visibili al controllo non confinato, non al figlio nel backend fake (661.5165ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 23367.9085
