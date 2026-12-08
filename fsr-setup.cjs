@@ -9,7 +9,7 @@ const caronteHome = require('./.claude/routing/caronte-home.cjs');
 const spec = {
   name: 'FastSkillRetrieval',
   repository: 'https://github.com/manuel-albanesee/FastSkillRetrieval.git',
-  revision: '8d8a918cfe40b98e7d54ba480d2f46229f14a304',
+  revision: '1fcf827115c6ccb5221bd4725ba11d422b9171d8',
 };
 const pythonCheck = 'import sys; sys.exit(not sys.version_info[:2] == (3, 13))';
 const verifyCode = 'import fastskillretrieval.agent_index, fastskillretrieval.install_agent';
