@@ -73,3 +73,31 @@ test('fine turno: soglie di policy, finestra nativeFlow dell\'utente e fail open
   t.after(() => fs.rmSync(plain, { recursive: true, force: true }));
   assert.equal(stop.run(ev(plain, 'Stop'), { CLAUDE_PROJECT_DIR: plain }), null);
 });
+
+test('fine turno: le scritture SQLite di FSR non entrano nella baseline né nascondono modifiche al progetto', t => {
+  for (const home of ['.caronte/.fsr', 'runtime FSR [local]']) {
+    const root = project(t);
+    const env = {
+      ...process.env,
+      CLAUDE_PROJECT_DIR: root,
+      FSR_HOME: home.startsWith('.') ? '' : path.join(root, home),
+    };
+    const db = home + '/learning/reviews.sqlite3';
+    assert.equal(stop.run(ev(root, 'UserPromptSubmit'), env), null);
+    for (const suffix of ['', '-journal', '-wal', '-shm']) write(root, db + suffix, 'stato sintetico');
+    assert.equal(stop.run(ev(root, 'Stop'), env), null);
+
+    // L'istantanea Git non deve conservare neppure i byte del database non ancora ignorato.
+    const options = { cwd: root, encoding: 'utf8' };
+    const blob = spawnSync('git', ['hash-object', '--', db], options);
+    assert.equal(blob.status, 0, blob.stderr);
+    assert.notEqual(spawnSync('git', ['cat-file', '-e', blob.stdout.trim()], options).status, 0);
+
+    const unrelated = 'src/reviews.sqlite3';
+    write(root, unrelated, 'file del progetto');
+    const report = stop.run(ev(root, 'Stop'), env);
+    assert.equal(report.decision, 'block');
+    assert.match(report.reason, /src\/reviews\.sqlite3/);
+    assert.ok(!report.reason.includes(db));
+  }
+});

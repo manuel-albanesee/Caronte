@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { showLogo, installationProgress } = require('./terminal-ui.cjs');
 const { filePath } = require('./.claude/routing/icm.cjs');
 const { prepareRtk, removeStandaloneRtk } = require('./rtk-setup.cjs');
-const { location: eccLocation, planEcc } = require('./ecc-setup.cjs');
+const { location: eccLocation, planEcc, setupEccRuntime } = require('./ecc-setup.cjs');
 const { location: headroomLocation, planHeadroom, resolveHeadroomPython, setupHeadroom } = require('./headroom-setup.cjs');
 const { planFsr, setupFsr } = require('./fsr-setup.cjs');
 const { applyRepositories } = require('./repository-setup.cjs');
@@ -60,7 +60,8 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
     if (before && !before.equals(content)) {
       const known = [previous.hashes[rel], previous.v2Hashes[rel], previous.v21Hashes[rel],
         previous.v232Hashes?.[rel], previous.v24Hashes?.[rel], previous.outputFilterHashes?.[rel],
-        previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.v26Hashes?.[rel], previous.preEccFullHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
+        previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.v26Hashes?.[rel],
+        previous.coordinatorStopHashes?.[rel], previous.preEccFullHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
       const installedAsset = installedFiles?.get(rel);
       if (installedAsset) known.push(hash(installedAsset), hash(installedAsset.toString('utf8').replace(/\r\n/g, '\n')));
       const digest = hash(before);
@@ -221,6 +222,14 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
     }
     throw e;
   }
+  if (ecc?.report.runtime === 'planned') {
+    try {
+      setupEccRuntime(ecc.folder, { progress });
+      ecc.report.runtime = 'present';
+    } catch (error) {
+      ecc.report.error = 'Runtime Node di ECC: ' + error.message;
+    }
+  }
   if (headroom?.report.runtime === 'planned') setupHeadroom(root, headroom, false, progress);
   if (fsr?.report.status === 'planned') setupFsr(fsr, { progress });
   return { ...summary, backup: backupName };
@@ -268,7 +277,7 @@ async function cli(args) {
       result.fsr?.status === 'present' && result.rtk.hook === 'reused';
     if (!result.verified) process.exitCode = 1;
   } else if (!dry) {
-    if (result.rtk.error || result.headroom.error || result.fsr?.error) {
+    if (result.ecc?.error || result.rtk.error || result.headroom.error || result.fsr?.error) {
       process.exitCode = 1;
       progress('Installazione incompleta. Il riepilogo indica le dipendenze da verificare.');
     } else {

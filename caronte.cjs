@@ -36,6 +36,8 @@ async function start(args) {
   const configured = settings.env?.CARONTE_HEADROOM_PATH ?? process.env.CARONTE_HEADROOM_PATH;
   const executable = python ?? locateHeadroom(root, configured);
   if (!executable) throw Error('Headroom assente. Esegui caronte install-project nella root del progetto.');
+  const { repairManagedEccRuntime } = require('./ecc-setup.cjs');
+  if (repairManagedEccRuntime(root)) console.error('Caronte | Ripristinate le dipendenze Node di ECC.');
   try {
     const results = await require('./.claude/routing/dependencies.cjs').startSync(root, python ?? executable);
     for (const [name, status] of Object.entries(results)) {
@@ -89,6 +91,12 @@ async function update(args) {
   if (!hasInstallation(root)) throw Error('Caronte non è installato in ' + root + '. Esegui prima caronte install-project nella root del progetto.');
   const kit = updateProject(root);
   console.log('Caronte | ' + (kit ? updateMessage(kit) : 'Kit già alla revisione ' + String(installedRevision(root) || 'sconosciuta').slice(0, 12) + ' del clone locale.'));
+  try {
+    if (require('./ecc-setup.cjs').repairManagedEccRuntime(root)) console.log('Caronte | Ripristinate le dipendenze Node di ECC.');
+  } catch (error) {
+    console.error('Caronte | ' + error.message);
+    process.exitCode = 1;
+  }
   const { sync } = require('./.claude/routing/dependencies.cjs');
   const results = await sync(root, { apply: Object.keys(labels) });
   for (const [name, status] of Object.entries(results)) console.log('Caronte | ' + describe(name, status));

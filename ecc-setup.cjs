@@ -1,6 +1,8 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { createRequire } = require('node:module');
 const { planRepository } = require('./repository-setup.cjs');
 
 const location = '.claude/skills/ecc';
@@ -17,10 +19,17 @@ const spec = {
   },
 };
 
+function readSettings(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return {};
+  }
+}
+
 function enabledPlugin(configDir, settings, project) {
-  const userFile = path.join(configDir, 'settings.json');
-  let user = {};
-  if (fs.existsSync(userFile)) user = JSON.parse(fs.readFileSync(userFile, 'utf8').replace(/^\uFEFF/, ''));
+  const user = readSettings(path.join(configDir, 'settings.json'));
   return Object.entries({ ...user?.enabledPlugins, ...project.enabledPlugins, ...settings.enabledPlugins })
     .find(([id, enabled]) => /^ecc@/.test(id) && id !== plugin && enabled === true)?.[0] ?? plugin;
 }
@@ -62,8 +71,95 @@ function planEcc(root, settings, project, explicitPath) {
     };
   }
   const plan = planRepository(root, spec);
+  if (active === plugin) {
+    plan.report.runtime = plan.report.status === 'present' && runtimeReady(plan.folder) ? 'present' : 'planned';
+  }
   settings.enabledPlugins = { ...settings.enabledPlugins, [plugin]: active === plugin };
   return { ...plan, gateGuard: path.join(plan.folder, gateFile), report: { ...plan.report, plugin: active } };
 }
 
-module.exports = { location, planEcc };
+function runtimeReady(folder) {
+  const lock = readSettings(path.join(folder, 'package-lock.json'));
+  const dependencies = Object.keys(lock.packages?.['']?.dependencies ?? {});
+  const resolve = createRequire(path.join(folder, 'package.json')).resolve;
+  return dependencies.length > 0 && dependencies.every(name => {
+    const entry = 'node_modules/' + name;
+    const directory = path.join(folder, entry);
+    try {
+      const installed = readSettings(path.join(directory, 'package.json'));
+      return typeof installed?.version === 'string' && installed.version === lock.packages[entry]?.version &&
+        resolve(name).startsWith(directory + path.sep);
+    } catch (error) {
+      if (['MODULE_NOT_FOUND', 'ENOENT'].includes(error.code) || error instanceof SyntaxError) return false;
+      throw error;
+    }
+  });
+}
+
+function installNpmRuntime(staging) {
+  const args = ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'];
+  const options = { cwd: staging, encoding: 'utf8', windowsHide: true, timeout: 120000 };
+  return process.platform === 'win32'
+    ? spawnSync('npm.cmd ' + args.join(' '), { ...options, shell: true })
+    : spawnSync('npm', args, options);
+}
+
+function setupEccRuntime(folder, { run = installNpmRuntime, progress } = {}) {
+  if (runtimeReady(folder)) return false;
+  const gitDir = path.join(folder, '.git');
+  const lockFile = path.join(gitDir, 'caronte-npm-runtime.lock');
+  const lock = fs.openSync(lockFile, 'wx');
+  let staging;
+  let preserveBackup = false;
+  try {
+    if (runtimeReady(folder)) return false;
+    progress?.('ECC: installo le dipendenze Node dal lockfile.', undefined, 'ECC');
+    staging = fs.mkdtempSync(path.join(gitDir, 'caronte-npm-'));
+    for (const name of ['package.json', 'package-lock.json']) {
+      fs.copyFileSync(path.join(folder, name), path.join(staging, name));
+    }
+    const result = run(staging);
+    if (result.status !== 0 || !runtimeReady(staging)) {
+      const detail = result.error?.message || result.stderr?.trim().split(/\r?\n/).slice(-3).join(' ');
+      throw Error(detail || 'npm ci non ha preparato le dipendenze dichiarate.');
+    }
+
+    const modules = path.join(folder, 'node_modules');
+    const backup = path.join(staging, 'previous-node_modules');
+    const hadModules = fs.lstatSync(modules, { throwIfNoEntry: false });
+    if (hadModules) fs.renameSync(modules, backup);
+    try {
+      fs.renameSync(path.join(staging, 'node_modules'), modules);
+    } catch (error) {
+      if (hadModules) {
+        try { fs.renameSync(backup, modules); }
+        catch {
+          preserveBackup = true;
+          throw Error('Ripristino delle dipendenze non riuscito. Backup: ' + backup, { cause: error });
+        }
+      }
+      throw error;
+    }
+    return true;
+  } finally {
+    fs.closeSync(lock);
+    fs.rmSync(lockFile, { force: true });
+    if (staging && !preserveBackup) fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+function repairManagedEccRuntime(root) {
+  if (!fs.existsSync(path.join(root, location))) return false;
+  const settings = readSettings(path.join(root, '.claude', 'settings.local.json'));
+  const project = readSettings(path.join(root, '.claude', 'settings.json'));
+  const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+  if (enabledPlugin(configDir, settings, project) !== plugin) return false;
+  const plan = planRepository(fs.realpathSync(root), spec);
+  try {
+    return setupEccRuntime(plan.folder);
+  } catch (error) {
+    throw Error('Runtime Node di ECC: ' + error.message, { cause: error });
+  }
+}
+
+module.exports = { location, planEcc, setupEccRuntime, repairManagedEccRuntime };

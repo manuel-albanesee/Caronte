@@ -4,7 +4,7 @@ Dopo aver installato il kit nel progetto, avvia Claude Code come al solito, anch
 
 | Componente | Come si aggiorna |
 | --- | --- |
-| ECC | Il kit include sette profili adattati da ECC 2.2.3, i sorgenti di riferimento e la licenza MIT. All’avvio recupera le nuove revisioni compatibili degli stessi riferimenti. Verifica commit, hash dei blob e formato, poi attiva il gruppo completo. Le regole, i modelli e i tool del kit restano definiti nei profili locali. |
+| ECC | Il kit include sette profili adattati da ECC 2.2.3, i sorgenti di riferimento e la licenza MIT. All’avvio recupera le nuove revisioni compatibili degli stessi riferimenti. Verifica commit, hash dei blob e formato, poi attiva il gruppo completo. Le regole, i modelli e i tool del kit restano definiti nei profili locali. Per la copia gestita, installazione, avvio e aggiornamento verificano le dipendenze Node del lockfile ECC e le ripristinano se mancano. |
 | RTK | L’installer lo rileva e lo installa se manca. Il binario resta al gestore pacchetti; configurazione, database, recall, tee e audit stanno in `.caronte/.rtk` (`RTK_CONFIG_DIR`, `RTK_DB_PATH`, `RTK_RECALL_DB`, `RTK_TEE_DIR`, `RTK_AUDIT_DIR`). RTK è obbligatorio su Bash e PowerShell. All’avvio, se c’è una release compatibile più recente, tenta l’aggiornamento tramite WinGet, Homebrew o Cargo dove l’installazione è riconosciuta. Una copia installata manualmente resta utilizzabile. |
 | Claude Code | L’installazione nativa ha il proprio canale di aggiornamento. Le installazioni tramite gestore pacchetti seguono il relativo gestore. |
 | Node, Git e Python | Node 22+ esegue il kit, Git scarica i repository delle dipendenze e Python 3.11+ crea l’ambiente di Headroom. |
