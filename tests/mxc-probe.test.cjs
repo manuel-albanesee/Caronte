@@ -55,6 +55,12 @@ test('sonda MXC: matrice A-D e varianti Node', { timeout: 600000 }, (t) => {
   if (matrix.platform.supportError || sup === false) return t.skip(`backend MXC non supportato: ${matrix.platform.supportError || 'IsSupported=false'}`);
 
   const byId = Object.fromEntries(matrix.cases.map((c) => [c.id, c]));
+  // The SDK can report platform support even when ProcessContainer cannot start on this host.
+  const psecUnavailable = ['A', 'B', 'C', 'D', 'E'].every(
+    (id) => byId[id]?.error === 'MxcException: Windows ProcessContainer is unavailable: PSEC is not enabled',
+  );
+  if (psecUnavailable) return t.skip('Windows ProcessContainer non disponibile: PSEC non abilitato');
+
   const get = (id) => { assert.ok(byId[id], `caso ${id} assente`); assert.equal(byId[id].error, undefined, `caso ${id}: ${byId[id].error}`); return byId[id]; };
 
   // A: lettura input ok, scrittura output ok
