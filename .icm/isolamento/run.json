@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "runId": "isolamento-001",
+  "objective": "Isolamento subagenti (CAR-ISO-PLAN): tranche 1 = P0/P2/P3 nucleo con backend simulato; tranche 2 = P5 consegna (candidato, patch, ricevute, review, apply, runner confinato iniettabile). Opt-in, default disattivato. Tranche 3 = collegamento opt-in del runner confinato in delivery.cjs e icm.cjs. Tranche 4 = evidenza P1 MXC riproducibile e indagine sul Node figlio (0xC0000142). P4 (MCP) rinviato per decisione utente.",
+  "stages": [
+    {
+      "id": "01_nucleo",
+      "contract": ".icm/isolamento/01_nucleo/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_Analisi_Funzionale_Isolamento_Subagenti.md",
+        "docs/Caronte_Analisi_Tecnica_Isolamento_Subagenti.md",
+        "docs/Caronte_Piano_Implementazione_Isolamento_Subagenti.md"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        ".icm/isolamento/01_nucleo/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs"
+        ],
+        "timeoutMs": 180000
+      }
+    },
+    {
+      "id": "02_consegna",
+      "contract": ".icm/isolamento/02_consegna/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "docs/Caronte_Analisi_Tecnica_Isolamento_Subagenti.md",
+        "docs/Caronte_Piano_Implementazione_Isolamento_Subagenti.md"
+      ],
+      "outputs": [
+        "isolated-delivery.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/isolamento/02_consegna/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_nucleo"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "03_collegamento",
+      "contract": ".icm/isolamento/03_collegamento/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/icm.cjs",
+        "isolated-delivery.cjs",
+        "isolation.cjs"
+      ],
+      "outputs": [
+        "tests/isolation-wiring.test.cjs",
+        ".icm/isolamento/03_collegamento/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_consegna"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-wiring.test.cjs"
+        ],
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "04_evidenze_mxc",
+      "contract": ".icm/isolamento/04_evidenze_mxc/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "docs/Caronte_Piano_Implementazione_Isolamento_Subagenti.md"
+      ],
+      "outputs": [
+        "tools/mxc-probe/Probe.csproj",
+        "tools/mxc-probe/Program.cs",
+        "tests/mxc-probe.test.cjs",
+        "docs/Caronte_Evidenze_P1_MXC.md",
+        ".icm/isolamento/04_evidenze_mxc/output/isolamento-001/handoff.md",
+        ".icm/isolamento/04_evidenze_mxc/output/isolamento-001/matrix.json"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mxc-probe.test.cjs"
+        ],
+        "timeoutMs": 420000
+      }
+    }
+  ]
+}
