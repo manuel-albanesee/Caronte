@@ -1,19 +1,50 @@
-✔ sonda MXC: matrice A-D e varianti Node (19220.1929ms)
-ℹ N1: exit=-1073741502 timedOut=false 
-ℹ N2: exit=-1073741502 timedOut=false 
-ℹ N3: exit=-1073741502 timedOut=false 
-ℹ N4: exit=-1073741502 timedOut=false 
-ℹ N5: exit=-1073741502 timedOut=false 
-ℹ N6: exit=-1073741502 timedOut=false 
-ℹ N9: exit=0 timedOut=false 
-ℹ N9-check: exit=0 timedOut=false 
-ℹ N7: exit=-1073741502 timedOut=false 
-ℹ N8: exit=-1073741502 timedOut=false 
-ℹ tests 1
-ℹ suites 0
-ℹ pass 1
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 19364.1701
+TAP version 13
+# Subtest: sonda MXC: matrice A-D e varianti Node
+not ok 1 - sonda MXC: matrice A-D e varianti Node
+  ---
+  duration_ms: 16016.1139
+  type: 'test'
+  location: 'C:\\git\\Caronte\\tests\\mxc-probe.test.cjs:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la sonda non ha prodotto JSON (exit 2147516545).
+    stdout: 
+    Benvenuti a .NET 8.0
+    ---------------------
+    Versione SDK: 8.0.428
+    
+    ----------------
+    È stato installato un certificato di sviluppo HTTPS ASP.NET Core.
+    Per considerare attendibile il certificato, eseguire 'dotnet dev-certs https --trust'
+    Informazioni su HTTPS: https://aka.ms/dotnet-https
+    
+    ----------------
+    Scrivere la prima app: https://aka.ms/dotnet-hello-world
+    Scoprire le novità: https://aka.ms/dotnet-whats-new
+    Esplorare la documentazione: https://aka.ms/dotnet-docs
+    Segnalare problemi e trovare l'origine in GitHub: https://github.com/dotnet/core
+    Usare 'dotnet --help' per vedere i comandi disponibili o visitare: https://aka.ms/dotnet-cli
+    --------------------------------------------------------------------------------------
+    
+    stderr: The application to execute does not exist: 'C:\git\Caronte\tools\mxc-probe\bin\Release\net8.0\mxc-probe.dll'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (C:\git\Caronte\tests\mxc-probe.test.cjs:42:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16185.1084
