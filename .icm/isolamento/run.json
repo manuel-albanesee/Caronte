@@ -1,7 +1,7 @@
 {
   "version": 1,
   "runId": "isolamento-001",
-  "objective": "Isolamento subagenti (CAR-ISO-PLAN): tranche 1 = P0/P2/P3 nucleo con backend simulato; tranche 2 = P5 consegna (candidato, patch, ricevute, review, apply, runner confinato iniettabile). Opt-in, default disattivato. Tranche 3 = collegamento opt-in del runner confinato in delivery.cjs e icm.cjs. Tranche 4 = evidenza P1 MXC riproducibile e indagine sul Node figlio (0xC0000142). P4 (MCP) rinviato per decisione utente.",
+  "objective": "Isolamento subagenti (CAR-ISO-PLAN): tranche 1 = P0/P2/P3 nucleo con backend simulato; tranche 2 = P5 consegna (candidato, patch, ricevute, review, apply, runner confinato iniettabile). Opt-in, default disattivato. Tranche 3 = collegamento opt-in del runner confinato in delivery.cjs e icm.cjs. Tranche 4 = evidenza P1 MXC riproducibile e indagine sul Node figlio (0xC0000142). P4 (MCP) rinviato per decisione utente. Tranche 5 = policy UI granulari MXC per Node e PowerShell nel container.",
   "stages": [
     {
       "id": "01_nucleo",
@@ -107,6 +107,36 @@
           "tests/mxc-probe.test.cjs"
         ],
         "timeoutMs": 420000
+      }
+    },
+    {
+      "id": "05_ui_granulare",
+      "contract": ".icm/isolamento/05_ui_granulare/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_Evidenze_P1_MXC.md",
+        "tools/mxc-probe/Program.cs",
+        "tools/mxc-probe/Probe.csproj",
+        "tests/mxc-probe.test.cjs"
+      ],
+      "outputs": [
+        "tools/mxc-probe/Program.cs",
+        "tests/mxc-probe.test.cjs",
+        "docs/Caronte_Evidenze_P1_MXC.md",
+        ".icm/isolamento/05_ui_granulare/output/isolamento-001/handoff.md",
+        ".icm/isolamento/05_ui_granulare/output/isolamento-001/matrix.json"
+      ],
+      "dependsOn": [
+        "04_evidenze_mxc"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mxc-probe.test.cjs"
+        ],
+        "timeoutMs": 600000
       }
     }
   ]
