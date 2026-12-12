@@ -12,7 +12,7 @@ Nel clone permanente di Caronte esegui `npm link` una volta per collegare il com
 caronte install-project
 ```
 
-Il comando installa Caronte, ECC, Headroom, RTK e FastSkillRetrieval nella cartella corrente. FastSkillRetrieval è obbligatorio: viene scaricato dal [repository ufficiale](https://github.com/manuel-albanesee/FastSkillRetrieval) a una revisione fissata in `.caronte/.fsr/venv` e richiede Python 3.13. Senza di lui l’installazione risulta incompleta. All’avvio di ogni sessione costruisce o aggiorna in background l’indice `.caronte/.fsr/index/claude` (la prima volta circa 3 minuti); indicizzazione e suggerimenti non si disattivano.
+Il comando installa Caronte, ECC, Headroom, RTK e FastSkillRetrieval nella cartella corrente. FastSkillRetrieval è obbligatorio: viene scaricato dal [repository ufficiale](https://github.com/manuel-albanesee/FastSkillRetrieval) a una revisione fissata in `.caronte/.fsr/venv` e richiede Python 3.13. Senza di lui l’installazione risulta incompleta. All’avvio di ogni sessione costruisce o aggiorna in background l’indice `.caronte/.fsr/index/claude` (la prima volta circa 3 minuti); indicizzazione e suggerimenti non si disattivano. FastSkillRetrieval è registrato anche come server MCP `fsr` in `.mcp.json` del progetto (modalità registry) da `caronte install-project` e `caronte update`: i tool di lettura (`search_capabilities`, `plan_capabilities`, `prepare_capability_use`, `load_capability`, `read_capability_resource`, `registry_diagnostics`) sono consentiti senza richiesta in `.claude/settings.local.json`; i tool operatore (`discover_capabilities`, `inspect_capability_source`, `submit_capability_descriptor`, `publish_catalog`) chiedono conferma.
 
 Tutti i dati locali delle dipendenze stanno in `.caronte/` nella root del progetto, esclusa da Git con un proprio `.gitignore`: `.caronte/.fsr` (FastSkillRetrieval), `.caronte/.headroom` (runtime, workspace e configurazione di Headroom) e `.caronte/.rtk` (configurazione, database, recall, tee e audit di RTK; il binario resta al gestore pacchetti). L’installer scrive in `.claude/settings.local.json` le variabili che puntano a queste cartelle. Aggiungi `--dry-run` per vedere le modifiche previste oppure `--verify` per verificare l’installazione.
 
@@ -437,3 +437,9 @@ Sul tuo PC completa questi controlli:
 5. Confronta task equivalenti con la tua baseline. Conta anche retry, tutti i subagent e cache. Nessuna percentuale di risparmio del kit è ancora dimostrata.
 
 Fonti tecniche: [hook](https://code.claude.com/docs/en/hooks), [subagent](https://code.claude.com/docs/en/sub-agents), [skill](https://code.claude.com/docs/en/skills), [modelli](https://code.claude.com/docs/en/model-config).
+
+## Isolamento opzionale (opt-in)
+
+L'isolamento del lavoro delegato non è attivo di default. Lo attivi con `caronte isolate enable --backend sandlock|mxc` e lo disattivi con `caronte isolate disable`; `caronte isolate status` mostra lo stato. `install-project` e `update` non lo attivano mai. Il confinamento reale è attestato solo per MXC ProcessContainer su un host Windows build 26200; Sandlock, Windows Sandbox e il canale Claude reale non sono attestati, e il backend simulato `fake` non prova alcun confinamento. Vedi il [dossier di accettazione](docs/Caronte_Dossier_Accettazione_Isolamento.md).
+
+Rollback: `caronte isolate disable` rimuove solo le variabili `CARONTE_ISOLATION*`; il test `tests/isolation-rollback.test.cjs` verifica che `.claude/settings.local.json` torni identico byte a byte (se era già nella forma JSON a 2 spazi del CLI).

@@ -200,7 +200,9 @@ function verifyScope(baseDir, candidateDir, allowedWrite = []) {
     else if (base.get(p).sha !== v.sha || base.get(p).type !== v.type) modified.push(p);
   }
   for (const p of base.keys()) if (!cand.has(p)) deleted.push(p);
-  const violations = [...added, ...modified, ...deleted].filter((p) => !inAllow(p, allowedWrite));
+  // fail-safe: allow vuoto = nessuna scrittura ammessa (a differenza di inAllow, usato da exportCommit)
+  const allowed = Array.isArray(allowedWrite) && allowedWrite.length > 0;
+  const violations = [...added, ...modified, ...deleted].filter((p) => !allowed || !inAllow(p, allowedWrite));
   for (const [p, v] of cand) if (v.type === 'link' && !violations.includes(p)) violations.push(p);
   return { ok: violations.length === 0, added, modified, deleted, violations };
 }
@@ -229,12 +231,27 @@ function buildManifest({ runId, attemptId, baseCommit, baseTree, read = [], writ
 
 // ---------------------------------------------------------------- ambiente
 
+const FORBIDDEN_ENV = /^(NODE_OPTIONS|NODE_PATH|PATH|PATHEXT|COMSPEC|BASH_ENV|ENV|PYTHONPATH|PYTHONSTARTUP|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|GIT_.*|LD_.*|DYLD_.*|NPM_CONFIG_.*)$/i;
+
+/** PATH del figlio costruito dall'host: solo directory di sistema assolute, mai copiato dal genitore. */
+function safeSystemPath() {
+  if (process.platform === 'win32') {
+    const root = process.env.SystemRoot || process.env.SYSTEMROOT || 'C:\\Windows';
+    return [path.join(root, 'System32'), root].join(';');
+  }
+  return '/usr/bin:/bin';
+}
+
 function minimalEnv(allow = [], extra = {}, { parentEnv = process.env, tmpDir } = {}) {
+  for (const k of Object.keys(extra || {})) {
+    if (FORBIDDEN_ENV.test(k)) throw new Error(`minimalEnv: variabile vietata in extra: ${k}`);
+  }
   const env = {};
-  for (const k of allow) if (parentEnv[k] !== undefined) env[k] = parentEnv[k];
+  for (const k of allow) if (!FORBIDDEN_ENV.test(k) && parentEnv[k] !== undefined) env[k] = parentEnv[k];
   if (process.platform === 'win32') {
     env.SystemRoot = parentEnv.SystemRoot || parentEnv.SYSTEMROOT || 'C:\\Windows';
   }
+  env.PATH = safeSystemPath();
   const priv = tmpDir || fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-iso-tmp-'));
   fs.mkdirSync(priv, { recursive: true });
   env.TEMP = priv;
@@ -350,6 +367,9 @@ function createFakeBackend({ available = true, probeOk = true, simulateFs = true
         const roots = [spec.cwd, ...(spec.visibleRoots || []), path.dirname(process.execPath)];
         const env = minimalEnv(spec.envAllow || [], spec.env || {}, { tmpDir: ctx.tmpDir });
         roots.push(env.TEMP);
+        // Cartella privata creata da minimalEnv: appartiene al run e va rimossa a fine run.
+        const ownTmp = ctx.tmpDir ? null : env.TEMP;
+        const cleanTmp = () => { if (ownTmp) fs.rmSync(ownTmp, { recursive: true, force: true }); };
         let guardFile = null;
         if (simulateFs) {
           guardFile = path.join(env.TEMP, 'fake-guard.cjs');
@@ -363,6 +383,7 @@ function createFakeBackend({ available = true, probeOk = true, simulateFs = true
             cwd: spec.cwd, env, detached: process.platform !== 'win32', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
           });
         } catch (err) {
+          cleanTmp();
           resolve(blocked({ phase: 'spawn', category: 'spawn-fallito', detail: err.message, next: 'verificare comando e perimetro' }));
           return;
         }
@@ -388,6 +409,7 @@ function createFakeBackend({ available = true, probeOk = true, simulateFs = true
           done = true;
           clearTimeout(timer);
           active.delete(key);
+          cleanTmp();
           resolve(res);
         };
         child.on('error', (e) => finish(blocked({ phase: 'spawn', category: 'spawn-fallito', detail: e.code || e.message, next: 'verificare comando e perimetro' })));
@@ -396,8 +418,8 @@ function createFakeBackend({ available = true, probeOk = true, simulateFs = true
           if (rec.cancelled) finish({ status: 'ANNULLATO', exitCode: EXIT.CANCELLED, ...base });
           else if (rec.timedOut) finish({ status: 'TIMEOUT', exitCode: EXIT.TIMEOUT, ...base });
           else if (rec.overflow) finish({ status: 'OUTPUT_LIMIT', exitCode: EXIT.OUTPUT_LIMIT, ...base });
-          else if (code === 0) finish({ status: 'OK', exitCode: EXIT.OK, ...base });
-          else finish({ status: 'FALLITO', exitCode: EXIT.FAILED, ...base });
+          else if (code === 0) finish({ status: 'OK', exitCode: EXIT.OK, ...base, attested: false, simulated: true });
+          else finish({ status: 'FALLITO', exitCode: EXIT.FAILED, ...base, attested: false, simulated: true });
         });
       });
     },

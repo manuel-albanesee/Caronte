@@ -9,7 +9,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const OUT = path.join(ROOT, '.icm', 'isolamento', '04_evidenze_mxc', 'output', 'isolamento-001', 'matrix.json');
+const OUT = path.join(ROOT, '.icm', 'isolamento', '05_ui_granulare', 'output', 'isolamento-001', 'matrix.json');
 
 function skipReason() {
   if (process.platform !== 'win32') return 'solo Windows (MXC ProcessContainer)';
@@ -36,8 +36,13 @@ test('sonda MXC: matrice A-D e varianti Node', { timeout: 600000 }, (t) => {
   const art = fs.mkdtempSync(path.join(os.tmpdir(), 'mxc-probe-art-'));
   let matrix;
   try {
-    const r = spawnSync('dotnet', ['run', '--project', path.join('tools', 'mxc-probe'), '-c', 'Release',
-      '--artifacts-path', art, '--nologo'], { cwd: ROOT, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 540000 });
+    // Con SDK 8 `dotnet run` ignora --artifacts-path nel cercare la DLL: build separata, poi esecuzione della DLL.
+    const b = spawnSync('dotnet', ['build', path.join('tools', 'mxc-probe'), '-c', 'Release',
+      '--artifacts-path', art, '--nologo'], { cwd: ROOT, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 300000 });
+    assert.equal(b.status, 0, `build della sonda fallita.\nstdout: ${String(b.stdout).slice(-3000)}\nstderr: ${String(b.stderr).slice(-3000)}`);
+    const dll = path.join(art, 'bin', 'Probe', 'release', 'mxc-probe.dll');
+    assert.ok(fs.existsSync(dll), `DLL della sonda assente: ${dll}`);
+    const r = spawnSync('dotnet', [dll], { cwd: ROOT, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 240000 });
     const line = String(r.stdout || '').split(/\r?\n/).reverse().find((l) => l.startsWith('{'));
     assert.ok(line, `la sonda non ha prodotto JSON (exit ${r.status}).\nstdout: ${String(r.stdout).slice(-3000)}\nstderr: ${String(r.stderr).slice(-3000)}`);
     matrix = JSON.parse(line);
@@ -85,7 +90,7 @@ test('sonda MXC: matrice A-D e varianti Node', { timeout: 600000 }, (t) => {
   if (byId.E) assert.equal(byId.E.listenerHits, 0);
 
   // Varianti Node: esito registrato, non asserito. Se il figlio parte, le negazioni devono reggere.
-  for (const c of matrix.cases.filter((x) => /^N\d+(-check)?$/.test(x.id))) {
+  for (const c of matrix.cases.filter((x) => /^[NP]\d+(-[A-Za-z]+)?d?(-check)?$/.test(x.id))) {
     t.diagnostic(`${c.id}: exit=${c.exitCode} timedOut=${c.timedOut} ${c.error || c.skipped || ''}`);
     assert.equal(c.listenerHits || 0, 0, `${c.id}: il listener locale ha ricevuto connessioni`);
     if (/-check$/.test(c.id) && c.exitCode === 0) {

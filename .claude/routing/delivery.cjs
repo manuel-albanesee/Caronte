@@ -218,16 +218,7 @@ function enforceWorker(root, event) {
   if (!grant.agent) save(path.join(repo.state, 'active.json'), { ...grant, agent: event.agent_id });
 }
 // Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
-function testSpawn() {
-  if (process.env.CARONTE_ISOLATION !== '1') return spawnSync;
-  const blocked = (error) => () => ({ status: null, signal: null, error, stdout: '', stderr: error.message });
-  const mod = process.env.CARONTE_ISOLATION_MODULE;
-  if (!mod || !path.isAbsolute(mod)) return blocked(new Error('BLOCCATO (modulo-isolamento-mancante): CARONTE_ISOLATION_MODULE deve essere un percorso assoluto'));
-  try {
-    const { confinedSpawnSync } = require(mod);
-    return (command, args, options) => confinedSpawnSync(command, args, { ...options, timeoutMs: options.timeout });
-  } catch (e) { return blocked(new Error('BLOCCATO (modulo-isolamento-non-caricabile): ' + e.message)); }
-}
+function testSpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
 function check(root, id) {
   const started = Date.now();
   const repo = locate(root), spec = load(repo, id);
@@ -249,7 +240,7 @@ function check(root, id) {
     try {
       const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en-US' };
       if (test.runner === 'node') delete env.NODE_TEST_CONTEXT;
-      result = testSpawn()(command, args, {
+      result = testSpawn(repo.root)(command, args, {
         cwd, stdio: ['ignore', fd, fd], timeout: 300000, windowsHide: true,
         env,
       });
@@ -272,11 +263,12 @@ function check(root, id) {
     }
     const error = result.error?.code || (noMatches ? 'Filtro senza test corrispondenti' : undefined);
     return { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log,
+      ...(result.simulated ? { simulated: true } : {}),
       ...((result.status !== 0 || error) && tail ? { tail: tail.slice(-1200) } : {}) };
   });
   const unchanged = before === tree(repo.root, spec.inputs);
   const ok = unchanged && results.every(r => r.exitCode === 0 && !r.error);
-  save(receipt, { tree: before, ok, results });
+  save(receipt, { tree: before, ok, ...(results.some(r => r.simulated) ? { simulated: true } : {}), results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
     id, inputTree: before, outcome: !unchanged ? 'stale' : ok ? 'pass' : 'fail',
     durationMs: Date.now() - started, checks: results.length });
@@ -296,7 +288,7 @@ function review(root, id) {
     freshness = report.tree === tree(repo.root, spec.inputs) ? 'current' : 'obsolete';
     checks = freshness === 'obsolete' ? 'stale' : report.ok ? 'pass' : 'fail';
     testEvidence = (report.results || []).map(result => ({
-      runner: result.runner, file: result.file, selector: result.selector || null,
+      runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
       outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
       exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null,
       error: result.error || null,

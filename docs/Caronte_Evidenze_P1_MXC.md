@@ -86,3 +86,46 @@ node --test tests/mxc-probe.test.cjs
 ```
 
 Il test compila la sonda con `dotnet run --project tools/mxc-probe -c Release --artifacts-path <tmpdir>` (nessun bin/obj nel repository; `UseAppHost=false` perché l'esecuzione di `.exe` da temp è bloccata su questo host), asserisce A-D e le negazioni dei casi Node che partono, e scrive `matrix.json`. Salta con motivo se non win32, senza `dotnet` o con backend non supportato. Nella consegna ICM: `node .claude/routing/delivery.cjs check 9ef83549-c727-4099-bbd6-b6de4c17f63e`.
+
+
+## Fase 05: policy UI granulari e PowerShell
+
+Stato: sonda estesa e compilata; varianti NON eseguite su questo host (Windows build 22631, PSEC assente: `MxcContainer` risponde "ProcessContainer requires PSEC", `IsSupported=false`). L'evidenza reale va raccolta sull'host build 26200 con `node --test tests/mxc-probe.test.cjs`; la matrice viene scritta in `.icm/isolamento/05_ui_granulare/output/isolamento-001/matrix.json`.
+
+### Campi reali dei tipi UI (SDK `Microsoft.Mxc.Sdk` 1.2.0)
+
+Fonte: reflection su `~/.nuget/packages/microsoft.mxc.sdk/1.2.0/lib/net8.0/Microsoft.Mxc.Sdk.dll` (script fuori dal repo) e README del pacchetto (nella stessa cartella). Il pacchetto non ha XML doc; il README dice solo che `UiPolicy.Disable` ha default `true` e che clipboard e input injection sono autorizzati separatamente. Il significato dei valori e' dedotto dai nomi, non documentato.
+
+| Tipo | Campo | Valori / default (letto da istanza di default) |
+| --- | --- | --- |
+| `ContainerRequest.Ui` (`UiPolicy`) | `Disable` | bool, default `true` |
+| `UiPolicy` | `Clipboard` | enum `ClipboardPolicy` {None, Read, Write, All}, default `None` |
+| `UiPolicy` | `AllowInputInjection` | bool, default `false` |
+| `Containment.ProcessContainer.Ui` (`ProcessContainerUiPolicy`) | `Isolation` | enum `ProcessContainerUiIsolation` {Desktop, Handles, Atoms, Container}, default `Container` |
+| `ProcessContainerUiPolicy` | `DesktopSystemControl` | bool, default `false` |
+| `ProcessContainerUiPolicy` | `SystemSettings` | enum `ProcessContainerSystemSettings` {All, Parameters, Display, None}, default `None` |
+| `ProcessContainerUiPolicy` | `Ime` | bool, default `false` |
+| `UiCapabilitySupport` | `CanBlock*` (10 bool) | solo capacita' riportate da `Probe`, gia' nel doc |
+
+Non verificato: cosa faccia ciascun valore di `Isolation` e come `UiPolicy.Disable` si componga con `ProcessContainerUiPolicy`; quale policy neghi `ConvertToGui`.
+
+### Varianti aggiunte alla sonda
+
+Filesystem, ambiente e rete restano come N1 (deny-by-default). Per ogni variante in cui il figlio parte la sonda esegue i controlli file esterno / variabile del genitore / rete loopback (caso `<id>-check`).
+
+| Id | Configurazione | Esito |
+| --- | --- | --- |
+| N10 | `Ui = {Disable=false, Clipboard=None, AllowInputInjection=false}` (N9 con campi granulari espliciti) | non eseguito su questo host (PSEC assente) |
+| N11-Container/Atoms/Handles/Desktop | `Ui` di default (`Disable=true`) + `Containment.ProcessContainer.Ui.Isolation=<v>` | non eseguito su questo host (PSEC assente) |
+| N12-Container/Atoms/Handles/Desktop | N10 + `ProcessContainer.Ui.Isolation=<v>` | non eseguito su questo host (PSEC assente) |
+| P1 / P1d | `powershell.exe -Command`, UI come N10 / UI di default; ro: input, System32, %windir% | non eseguito su questo host (PSEC assente) |
+| P2 / P2d | `pwsh.exe` (se nel PATH), come sopra, + ro cartella di pwsh | non eseguito su questo host (PSEC assente) |
+
+Nota: `ProcessContainer.Filesystem/Network` non sono impostati nelle varianti N11/N12; i percorsi restano sulla `ContainerRequest`, come in N1-N9. Se `Containment.ProcessContainer` li ignorasse o li trattasse diversamente, N11/N12 non sono confrontabili con N1: da verificare sull'host 26200.
+
+### Osservato / dedotto / non attestato
+
+- Osservato (fase 04, host 26200, gia' sopra): N1-N8 con UI di default 0xC0000142; N9 (`Disable=false`) fa partire Node, con file esterno, variabile del genitore e rete negati.
+- Osservato in fase 05 su questo host: solo build riuscita e test saltato con motivo "backend MXC non supportato: IsSupported=false".
+- Dedotto: la configurazione minima che fa partire Node resta N9 fino a esecuzione di N10-N12; se N10 parte con `Clipboard=None` e `AllowInputInjection=false`, N9 equivale a N10 con i default dell'SDK.
+- Non attestato: se una configurazione con `Disable=true` e solo `Isolation` diversa faccia partire Node; se PowerShell parta nel container; che clipboard e input injection siano effettivamente bloccati in N9/N10 (la sonda non interagisce con clipboard o input reali).

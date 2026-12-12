@@ -130,16 +130,7 @@ function save(run, id, record) {
   fs.writeFileSync(path.join(run.stateDir, id + '-check.md'), (record.status === 'pass' ? 'pass' : 'fail: ' + record.reason) + '\n\n' + `Run: ${run.data.runId}\nVerifica: ${id}.log\nData: ${record.at}\n`);
 }
 // Opt-in (CARONTE_ISOLATION=1): il verificatore passa dal runner confinato. Senza modulo valido si blocca, senza fallback.
-function verifySpawn() {
-  if (process.env.CARONTE_ISOLATION !== '1') return spawnSync;
-  const blocked = (error) => () => ({ status: null, signal: null, error, stdout: '', stderr: error.message });
-  const mod = process.env.CARONTE_ISOLATION_MODULE;
-  if (!mod || !path.isAbsolute(mod)) return blocked(new Error('BLOCCATO (modulo-isolamento-mancante): CARONTE_ISOLATION_MODULE deve essere un percorso assoluto'));
-  try {
-    const { confinedSpawnSync } = require(mod);
-    return (command, args, options) => confinedSpawnSync(command, args, { ...options, timeoutMs: options.timeout });
-  } catch (e) { return blocked(new Error('BLOCCATO (modulo-isolamento-non-caricabile): ' + e.message)); }
-}
+function verifySpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
 function check(run, id) {
   const s = stage(run, id);
   fs.mkdirSync(run.stateDir, { recursive: true });
@@ -150,7 +141,7 @@ function check(run, id) {
     const before = inputSnapshot(run, s), log = path.join(run.stateDir, id + '.log');
     const logFd = fs.openSync(log, 'w'); let result;
     try {
-      result = verifySpawn()(s.verify.command, s.verify.args, { cwd: run.root, shell: false,
+      result = verifySpawn(run.root)(s.verify.command, s.verify.args, { cwd: run.root, shell: false,
         timeout: s.verify.timeoutMs || 120000, stdio: ['ignore', logFd, logFd], windowsHide: true });
       if (typeof result.stdout === 'string') fs.writeSync(logFd, result.stdout + (result.stderr || ''));
     } finally { fs.closeSync(logFd); }
@@ -158,7 +149,7 @@ function check(run, id) {
     gate(run, id);
     if (before.stamp !== inputSnapshot(run, s).stamp) throw Error('Input modificati durante la verifica; ripetere.');
     const outputs = digestFiles(run, s.outputs);
-    const record = { status: 'pass', at: new Date().toISOString(), inputStamp: before.stamp,
+    const record = { status: 'pass', at: new Date().toISOString(), ...(result.simulated ? { simulated: true } : {}), inputStamp: before.stamp,
       inputFiles: before.files, outputs,
       signature: hash(JSON.stringify({ inputStamp: before.stamp, outputs })) };
     save(run, id, record);

@@ -62,13 +62,14 @@ function prepare({ mutate } = {}) {
     runId: 'run1', attemptId: 'att1', candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest,
     policyDigest: 'p', tests: [{ id: 't', status: 'passed', ran: 3 }], ok: true,
   });
-  const report = {
+  const report = d.signReport(state, {
     patchDigest: frozen.patchDigest, candidateDigest: frozen.candidateDigest, verdict: 'APPROVATO',
     criteria: [{ id: 'C1', outcome: 'APPROVATO' }, { id: 'C2', outcome: 'APPROVATO' }],
-  };
+  });
   const args = {
     repoRoot: repo, patchFile, patchDigest: frozen.patchDigest, baseCommit: exp.commit,
     scopeFiles: frozen.files, receipt, report, confirm: true, journalDir: path.join(state, 'journal'),
+    expectedCandidateDigest: frozen.candidateDigest, criteriaIds: ['C1', 'C2'], stateDir: state,
   };
   return { repo, baseDir, candDir, frozen, state, receipt, report, args, exp };
 }
@@ -115,45 +116,94 @@ test('V11 deriveVerifyCopy: stesso digest del candidato', () => {
 test('V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa', () => {
   const p = prepare();
   const cd = p.frozen.candidateDigest;
-  assert.equal(d.validateReceipt(p.receipt, cd).valid, true);
+  const key = d.loadHostKey(p.state);
+  const pd = p.frozen.patchDigest;
+  const V = (rc, cdig = cd) => d.validateReceipt(rc, { expectedCandidateDigest: cdig, expectedPatchDigest: pd, key });
+  assert.equal(V(p.receipt).valid, true);
   // candidato alterato dopo la ricevuta
   write(p.candDir, 'a.txt', 'alterato\n');
   const altered = iso.digestTree(p.candDir);
   assert.notEqual(altered, cd);
-  const r1 = d.validateReceipt(p.receipt, altered);
+  const r1 = V(p.receipt, altered);
   assert.equal(r1.valid, false);
   assert.ok(r1.reasons.includes('digest del candidato diverso'));
-  const mk = (tests, ok) => d.writeTestReceipt(p.state, { runId: 'run2', attemptId: 'att1', candidateDigest: cd, patchDigest: p.frozen.patchDigest, tests, ok }).receipt;
-  const zero = d.validateReceipt(mk([{ id: 't', status: 'passed', ran: 0 }], true), cd);
+  const mk = (tests, ok) => d.writeTestReceipt(p.state, { runId: 'run2', attemptId: 'att1', candidateDigest: cd, patchDigest: pd, tests, ok }).receipt;
+  const zero = V(mk([{ id: 't', status: 'passed', ran: 0 }], true));
   assert.equal(zero.valid, false);
   assert.match(zero.reasons.join(), /zero test eseguiti/);
-  assert.equal(d.validateReceipt(mk([{ id: 't', status: 'passed', ran: 0, expectMatch: false }], true), cd).valid, true);
-  assert.equal(d.validateReceipt(mk([], true), cd).valid, false);
-  assert.equal(d.validateReceipt(mk([{ id: 't', status: 'failed', ran: 2 }], false), cd).valid, false);
-  assert.equal(d.validateReceipt(mk([{ id: 't', status: 'passed', ran: 2 }], false), cd).valid, false);
+  assert.equal(V(mk([{ id: 't', status: 'passed', ran: 0, expectMatch: false }], true)).valid, true);
+  assert.equal(V(mk([], true)).valid, false);
+  assert.equal(V(mk([{ id: 't', status: 'failed', ran: 2 }], false)).valid, false);
+  assert.equal(V(mk([{ id: 't', status: 'passed', ran: 2 }], false)).valid, false);
   const forged = { ...p.receipt, tests: [{ id: 't', status: 'passed', ran: 99 }] };
-  assert.match(d.validateReceipt(forged, cd).reasons.join(), /alterata/);
-  assert.equal(d.validateReceipt(null, cd).valid, false);
+  assert.equal(V(forged).valid, false);
+  assert.equal(V(null).valid, false);
+});
+
+test('V15 ricevuta forgiata (producer host, digest ricalcolato) e' + " bloccata, nessun file fuori dal journal", () => {
+  const p = prepare();
+  const outside = tmp('caronte-out-');
+  const forged = { ...p.receipt, tests: [{ id: 't', status: 'passed', ran: 99 }], runId: 'run1', attemptId: 'att1' };
+  delete forged.signature;
+  forged.receiptDigest = d.receiptDigestOf(forged);
+  const before = fs.readdirSync(outside).length;
+  const r = d.applyCandidate({ ...p.args, receipt: forged, journalDir: path.join(p.state, 'journal') });
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(r.category, 'ricevuta-non-valida');
+  assert.equal(read(p.repo, 'a.txt'), 'alfa\nbeta\ngamma\n');
+  assert.equal(fs.readdirSync(outside).length, before);
+  assert.equal(fs.existsSync(path.join(p.state, 'journal')), false);
+  // chiave diversa: firma non valida
+  const other = tmp('caronte-key2-');
+  const rc2 = d.writeTestReceipt(other, { runId: 'run1', attemptId: 'att1', candidateDigest: p.frozen.candidateDigest, patchDigest: p.frozen.patchDigest, tests: [{ id: 't', status: 'passed', ran: 3 }], ok: true }).receipt;
+  const r2 = d.applyCandidate({ ...p.args, receipt: rc2 });
+  assert.equal(r2.status, 'BLOCCATO');
+  // chiave host mancante
+  const r3 = d.applyCandidate({ ...p.args, stateDir: tmp('caronte-nokey-') });
+  assert.equal(r3.status, 'BLOCCATO');
+  assert.equal(r3.category, 'chiave-host-mancante');
+});
+
+test('V15 runId con path traversal: bloccato, nessun file creato fuori dal journal', () => {
+  const p = prepare();
+  const rc = { ...p.receipt, runId: 'x/../../../pwn' };
+  const key = d.loadHostKey(p.state);
+  const v = d.validateReceipt(rc, { expectedCandidateDigest: p.frozen.candidateDigest, expectedPatchDigest: p.frozen.patchDigest, key });
+  assert.equal(v.valid, false);
+  assert.match(v.reasons.join(), /runId\/attemptId non validi/);
+  const jd = path.join(p.state, 'sub', 'journal');
+  const r = d.applyCandidate({ ...p.args, receipt: rc, journalDir: jd });
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(fs.existsSync(path.join(p.state, 'pwn')), false);
+  assert.equal(fs.existsSync(path.join(p.state, 'sub')), false);
+  assert.equal(read(p.repo, 'a.txt'), 'alfa\nbeta\ngamma\n');
 });
 
 // ------------------------------------------------------------------ V12
 
 test('V12 validateReviewReport: report completo e casi non validi', () => {
   const p = prepare();
-  const ctx = { patchDigest: p.frozen.patchDigest, candidateDigest: p.frozen.candidateDigest, criteriaIds: ['C1', 'C2'] };
+  const ctx = { patchDigest: p.frozen.patchDigest, candidateDigest: p.frozen.candidateDigest, criteriaIds: ['C1', 'C2'], key: d.loadHostKey(p.state) };
+  const sg = (r) => d.signReport(p.state, r);
   const ok = d.validateReviewReport(p.report, ctx);
+  // criteri vuoti o criteri attesi assenti: mai approvato
+  const empty = d.validateReviewReport(sg({ ...p.report, criteria: [] }), ctx);
+  assert.equal(empty.valid, false);
+  assert.notEqual(empty.approved, true);
+  assert.equal(d.validateReviewReport(p.report, { ...ctx, criteriaIds: [] }).valid, false);
+  assert.equal(d.validateReviewReport({ ...p.report, verdict: 'DA_CORREGGERE' }, ctx).valid, false); // firma non piu valida
   assert.deepEqual({ valid: ok.valid, approved: ok.approved }, { valid: true, approved: true });
-  const incomplete = d.validateReviewReport({ ...p.report, criteria: [p.report.criteria[0]] }, ctx);
+  const incomplete = d.validateReviewReport(sg({ ...p.report, criteria: [p.report.criteria[0]] }), ctx);
   assert.equal(incomplete.valid, false);
   assert.match(incomplete.reasons.join(), /non coperto: C2/);
-  const unknown = d.validateReviewReport({ ...p.report, criteria: [...p.report.criteria, { id: 'X9', outcome: 'APPROVATO' }] }, ctx);
+  const unknown = d.validateReviewReport(sg({ ...p.report, criteria: [...p.report.criteria, { id: 'X9', outcome: 'APPROVATO' }] }), ctx);
   assert.match(unknown.reasons.join(), /sconosciuto: X9/);
-  const other = d.validateReviewReport({ ...p.report, patchDigest: 'a'.repeat(64) }, ctx);
+  const other = d.validateReviewReport(sg({ ...p.report, patchDigest: 'a'.repeat(64) }), ctx);
   assert.match(other.reasons.join(), /patchDigest diverso/);
-  assert.match(d.validateReviewReport({ ...p.report, candidateDigest: 'b'.repeat(64) }, ctx).reasons.join(), /candidateDigest diverso/);
-  assert.equal(d.validateReviewReport({ ...p.report, verdict: 'BOH' }, ctx).valid, false);
-  assert.equal(d.validateReviewReport({ ...p.report, criteria: [{ id: 'C1', outcome: 'DA_CORREGGERE' }, p.report.criteria[1]] }, ctx).valid, false);
-  const fix = d.validateReviewReport({ ...p.report, verdict: 'DA_CORREGGERE' }, ctx);
+  assert.match(d.validateReviewReport(sg({ ...p.report, candidateDigest: 'b'.repeat(64) }), ctx).reasons.join(), /candidateDigest diverso/);
+  assert.equal(d.validateReviewReport(sg({ ...p.report, verdict: 'BOH' }), ctx).valid, false);
+  assert.equal(d.validateReviewReport(sg({ ...p.report, criteria: [{ id: 'C1', outcome: 'DA_CORREGGERE' }, p.report.criteria[1]] }), ctx).valid, false);
+  const fix = d.validateReviewReport(sg({ ...p.report, verdict: 'DA_CORREGGERE' }), ctx);
   assert.deepEqual({ valid: fix.valid, approved: fix.approved }, { valid: true, approved: false });
   assert.equal(d.validateReviewReport(null, ctx).valid, false);
 });
@@ -254,14 +304,24 @@ test('V14 apply concorrenti: il secondo e bloccato dal lock', () => {
   const r = d.applyCandidate({ ...p.args, hooks: { afterLock: () => { inner = d.applyCandidate(p.args); } } });
   assert.equal(r.status, 'APPLIED');
   assert.equal(inner.status, 'BLOCCATO');
-  assert.equal(inner.category, 'lock-occupato');
+  assert.equal(inner.category, 'lock-attivo');
   assert.equal(inner.evidence.holder.pid, process.pid);
 });
 
 test('V14 lock stantio di un processo morto viene recuperato', () => {
   const p = prepare();
-  fs.writeFileSync(path.join(p.repo, '.git', 'caronte-isolation-apply.lock'), JSON.stringify({ pid: 2147483646, at: 'old' }));
+  fs.writeFileSync(path.join(p.repo, '.git', 'caronte-isolation-apply.lock'), JSON.stringify({ pid: 2147483646, at: new Date(Date.now() - 3600e3).toISOString() }));
   assert.equal(d.applyCandidate(p.args).status, 'APPLIED');
+});
+
+test('G lock con PID morto ma recente o senza timestamp valido non viene rubato', () => {
+  for (const at of [new Date().toISOString(), undefined, 'old']) {
+    const p = prepare();
+    fs.writeFileSync(path.join(p.repo, '.git', 'caronte-isolation-apply.lock'), JSON.stringify({ pid: 2147483646, at }));
+    const r = d.applyCandidate(p.args);
+    assert.equal(r.status, 'BLOCCATO');
+    assert.equal(r.category, 'lock-attivo');
+  }
 });
 
 test('V14 interruzione prima di git apply: journal started, ripartenza consentita', () => {
@@ -344,24 +404,199 @@ test('confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non 
 test('confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo', () => {
   const dir = tmp();
   withEnv({ CARONTE_ISOLATION_BACKEND: 'fake', CARONTE_ISOLATION_ALLOW_FAKE: '1', CARONTE_TEST_SEGRETO: 'segreto-sintetico' }, () => {
-    const r = d.confinedSpawnSync(process.execPath, ['-e', 'console.log(JSON.stringify(Object.keys(process.env)));process.exit(3)'], { cwd: dir, timeoutMs: 20000 });
+    const r = d.confinedSpawnSync(process.execPath, ['-e', 'console.log(JSON.stringify(Object.keys(process.env)));process.exit(3)'], { cwd: dir, timeoutMs: 20000, allowFake: true });
     assert.equal(r.error, undefined, String(r.stderr));
+    assert.equal(r.attested, false);
+    assert.equal(r.simulated, true);
     assert.equal(r.status, 3);
     const keys = JSON.parse(r.stdout.trim());
     assert.ok(!keys.includes('CARONTE_TEST_SEGRETO'));
     assert.ok(!keys.includes('CARONTE_ISOLATION_BACKEND'));
     assert.ok(keys.includes('TEMP'));
-    const ok = d.confinedSpawnSync(process.execPath, ['-e', 'console.log("ciao")'], { cwd: dir, timeoutMs: 20000 });
+    const ok = d.confinedSpawnSync(process.execPath, ['-e', 'console.log("ciao")'], { cwd: dir, timeoutMs: 20000, allowFake: true });
     assert.equal(ok.status, 0);
     assert.equal(ok.stdout.trim(), 'ciao');
+  });
+});
+
+test('fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione', () => {
+  const dir = tmp();
+  const marker = path.join(dir, 'marker.txt');
+  const script = `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'eseguito')`;
+  withEnv({ CARONTE_ISOLATION_BACKEND: 'fake', CARONTE_ISOLATION_ALLOW_FAKE: '1', CLAUDE_PROJECT_DIR: dir }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir });
+    assert.equal(r.status, null);
+    assert.ok(r.error);
+    assert.equal(fs.existsSync(marker), false);
+  });
+  // con il flag nelle settings del progetto: ammesso
+  fs.mkdirSync(path.join(dir, '.claude'));
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.local.json'), JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }));
+  withEnv({ CARONTE_ISOLATION_BACKEND: 'fake', CLAUDE_PROJECT_DIR: dir }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', 'process.exit(0)'], { cwd: dir, timeoutMs: 20000 });
+    assert.equal(r.status, 0, String(r.error));
+    assert.equal(r.simulated, true);
   });
 });
 
 test('confinedSpawnSync: timeout => status null, ETIMEDOUT', () => {
   const dir = tmp();
   withEnv({ CARONTE_ISOLATION_BACKEND: 'fake', CARONTE_ISOLATION_ALLOW_FAKE: '1' }, () => {
-    const r = d.confinedSpawnSync(process.execPath, ['-e', 'setTimeout(()=>{},30000)'], { cwd: dir, timeoutMs: 600 });
+    const r = d.confinedSpawnSync(process.execPath, ['-e', 'setTimeout(()=>{},30000)'], { cwd: dir, timeoutMs: 600, allowFake: true });
     assert.equal(r.status, null);
     assert.equal(r.error.code, 'ETIMEDOUT');
   });
+});
+
+// ------------------------------------------------------------------ V16 hardening
+
+test('V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato', () => {
+  const p = prepare();
+  const evil = 'diff --git a/b.txt b/b.txt\n--- a/b.txt\n+++ b/b.txt\n@@ -1,2 +1,2 @@\n-uno\n+PWN\n due\n';
+  const r = d.applyCandidate({ ...p.args, hooks: { afterStarted: () => { fs.writeFileSync(p.args.patchFile, evil); } } });
+  assert.equal(read(p.repo, 'b.txt'), 'uno\ndue\n');
+  assert.equal(r.status, 'APPLIED', JSON.stringify(r));
+  assert.equal(read(p.repo, 'a.txt'), 'alfa\nBETA\ngamma\n');
+});
+
+test('V16 postimage diverso dopo apply: FALLITO con rollback verificato', () => {
+  const p = prepare();
+  const r = d.applyCandidate({ ...p.args, hooks: { afterGitApply: () => { fs.writeFileSync(path.join(p.repo, 'a.txt'), 'alfa\nBETA\ngamma\n'); } } });
+  assert.equal(r.status, 'APPLIED', JSON.stringify(r)); // postimage coerente
+  const q = prepare();
+  const f = d.applyCandidate({ ...q.args, hooks: { afterGitApply: () => { write(q.repo, 'intruso.txt', 'x\n'); git(q.repo, 'add', 'intruso.txt'); } } });
+  assert.equal(f.status, 'FALLITO', JSON.stringify(f));
+  assert.equal(f.evidence.rollbackVerified, true);
+  assert.equal(read(q.repo, 'a.txt'), 'alfa\nbeta\ngamma\n');
+  assert.equal(fs.existsSync(path.join(q.repo, 'sub', 'new.txt')), false);
+});
+
+test('V16 candidato modificato durante il congelamento: bloccato', () => {
+  const p = prepare();
+  assert.throws(() => d.freezeCandidate({ baseDir: p.baseDir, candidateDir: p.candDir, allowedWrite: ['a.txt', 'sub/'], hooks: { afterPatch: () => write(p.candDir, 'a.txt', 'cambiato in corsa\n') } }), /durante il congelamento/);
+});
+
+test('V16 GIT_DIR ereditato ignorato da gitRaw', () => {
+  const p = prepare();
+  const decoy = tmp('caronte-decoy-');
+  withEnv({ GIT_DIR: path.join(decoy, 'nope'), GIT_WORK_TREE: decoy, GIT_INDEX_FILE: path.join(decoy, 'idx') }, () => {
+    const r = d.applyCandidate(p.args);
+    assert.equal(r.status, 'APPLIED', JSON.stringify(r));
+  });
+  assert.equal(read(p.repo, 'a.txt'), 'alfa\nBETA\ngamma\n');
+});
+
+test('V16 hardlink nel candidato rifiutato', (t) => {
+  const p = prepare();
+  try { fs.linkSync(path.join(p.candDir, 'a.txt'), path.join(p.candDir, 'sub', 'hl.txt')); } catch { t.skip('hardlink non creabili'); return; }
+  assert.throws(() => d.freezeCandidate({ baseDir: p.baseDir, candidateDir: p.candDir, allowedWrite: ['a.txt', 'sub/'] }), /hardlink/);
+});
+
+test('V16 solo cambio di modo registrato', (t) => {
+  if (process.platform === 'win32') { t.skip('modo non rappresentabile su Windows'); return; }
+  const p = prepare({ mutate: (c) => fs.chmodSync(path.join(c, 'b.txt'), 0o755) });
+  assert.deepEqual(p.frozen.files.map((f) => `${f.status}:${f.path}`), ['M:b.txt']);
+});
+
+test('V16 .gitattributes fuori perimetro salvo concessione esplicita', () => {
+  const p = prepare();
+  write(p.candDir, '.gitattributes', '* -text\n');
+  assert.throws(() => d.freezeCandidate({ baseDir: p.baseDir, candidateDir: p.candDir, allowedWrite: ['a.txt', 'sub/', '.gitattributes'] }), /file protetto/); // manca allowProtected
+  assert.throws(() => d.freezeCandidate({ baseDir: p.baseDir, candidateDir: p.candDir, allowedWrite: ['a.txt', 'sub/', '.'] }), /configurazione git|fuori perimetro/);
+  const ok = d.freezeCandidate({ baseDir: p.baseDir, candidateDir: p.candDir, allowedWrite: ['a.txt', 'sub/', '.gitattributes'], allowProtected: ['.gitattributes'] });
+  assert.ok(ok.files.some((f) => f.path === '.gitattributes'));
+});
+
+// ------------------------------------------------------------------ fase 11 hardening residui
+
+test('A settings del worker in cwd non abilitano il backend fake', () => {
+  const dir = tmp();
+  write(dir, '.claude/settings.local.json', JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }));
+  withEnv({ CLAUDE_PROJECT_DIR: undefined, CARONTE_ISOLATION_BACKEND: undefined, CARONTE_ISOLATION_ALLOW_FAKE: undefined }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', '0'], { cwd: dir, backendName: 'fake', timeoutMs: 20000 });
+    assert.equal(r.blocked, true);
+    assert.equal(r.category, 'backend-fake-non-ammesso');
+  });
+});
+
+test('A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd', () => {
+  const proj = tmp();
+  const work = tmp();
+  write(proj, '.claude/settings.local.json', JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }));
+  withEnv({ CLAUDE_PROJECT_DIR: undefined, CARONTE_ISOLATION_BACKEND: undefined, CARONTE_ISOLATION_ALLOW_FAKE: undefined }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', '0'], { cwd: work, projectDir: proj, backendName: 'fake', timeoutMs: 20000 });
+    assert.notEqual(r.blocked, true, JSON.stringify(r));
+  });
+  withEnv({ CLAUDE_PROJECT_DIR: proj, CARONTE_ISOLATION_BACKEND: undefined, CARONTE_ISOLATION_ALLOW_FAKE: undefined }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', '0'], { cwd: work, backendName: 'fake', timeoutMs: 20000 });
+    assert.notEqual(r.blocked, true, JSON.stringify(r));
+  });
+});
+
+test('B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti', () => {
+  const protectedFiles = ['.claude/settings.local.json', '.claude/routing/x.cjs', '.mcp.json', 'CLAUDE.md', '.icm/run.json', 'sub/.gitignore', '.CLAUDE/Settings.Local.json', '.git/hooks/pre-commit'];
+  for (const f of protectedFiles) {
+    const repo = mkRepo();
+    const baseDir = path.join(tmp(), 'base');
+    iso.exportCommit(repo, 'HEAD', baseDir);
+    const cand = path.join(tmp(), 'cand');
+    fs.cpSync(baseDir, cand, { recursive: true });
+    write(cand, f, 'x\n');
+    assert.throws(() => d.freezeCandidate({ baseDir, candidateDir: cand, allowedWrite: ['.claude/', '.icm/', '.git/', '.', 'sub/'] }), /file protetto|fuori perimetro/, f);
+    assert.throws(() => d.freezeCandidate({ baseDir, candidateDir: cand, allowedWrite: [f] }), /file protetto|fuori perimetro/, f);
+    assert.throws(() => d.freezeCandidate({ baseDir, candidateDir: cand, allowedWrite: ['.claude/'], allowProtected: [f] }), /file protetto|fuori perimetro/, f);
+  }
+  const repo = mkRepo();
+  const baseDir = path.join(tmp(), 'base');
+  iso.exportCommit(repo, 'HEAD', baseDir);
+  const cand = path.join(tmp(), 'cand');
+  fs.cpSync(baseDir, cand, { recursive: true });
+  write(cand, '.claude/settings.local.json', '{}\n');
+  const ok = d.freezeCandidate({ baseDir, candidateDir: cand, allowedWrite: ['.claude/settings.local.json'], allowProtected: ['.claude/settings.local.json'] });
+  assert.ok(ok.files.some((x) => x.path === '.claude/settings.local.json'));
+});
+
+test('B applyCandidate: percorso protetto bloccato anche con patch costruita a mano', () => {
+  const p = prepare();
+  const prot = [{ path: '.claude/settings.local.json', status: 'A' }];
+  const r = d.applyCandidate({ ...p.args, scopeFiles: [...p.args.scopeFiles, ...prot], allowedWrite: ['.claude/'] });
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(r.category, 'percorso-protetto');
+  assert.equal(read(p.repo, 'a.txt'), 'alfa\nbeta\ngamma\n');
+  assert.equal(d.isProtectedPath('.GIT/config'), true);
+  assert.equal(d.isProtectedPath('a/b/.gitignore'), true);
+  assert.equal(d.isProtectedPath('sub/new.txt'), false);
+});
+
+test('C ricevuta simulata respinta salvo allowSimulated, e firmata', () => {
+  const p = prepare();
+  const { receipt } = d.writeTestReceipt(p.state, {
+    runId: 'run1', attemptId: 'att2', candidateDigest: p.frozen.candidateDigest, patchDigest: p.frozen.patchDigest,
+    policyDigest: 'p', tests: [{ id: 't', status: 'passed', ran: 3 }], ok: true, simulated: true,
+  });
+  assert.equal(receipt.simulated, true);
+  const key = d.loadHostKey(p.state);
+  const ctx = { expectedCandidateDigest: p.frozen.candidateDigest, expectedPatchDigest: p.frozen.patchDigest, key };
+  const v = d.validateReceipt(receipt, ctx);
+  assert.equal(v.valid, false);
+  assert.match(v.reasons.join(), /ricevuta-simulata/);
+  assert.equal(d.validateReceipt(receipt, { ...ctx, allowSimulated: true }).valid, true);
+  assert.equal(d.validateReceipt({ ...receipt, simulated: false }, { ...ctx, allowSimulated: true }).valid, false); // payload firmato
+  const r = d.applyCandidate({ ...p.args, receipt });
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(r.category, 'ricevuta-simulata');
+  assert.equal(d.applyCandidate({ ...p.args, receipt, allowSimulated: true }).status, 'APPLIED');
+});
+
+test('D validateReviewReport: key e digest HEX64 obbligatori', () => {
+  const p = prepare();
+  const key = d.loadHostKey(p.state);
+  const ctx = { patchDigest: p.frozen.patchDigest, candidateDigest: p.frozen.candidateDigest, criteriaIds: ['C1', 'C2'], key };
+  assert.equal(d.validateReviewReport(p.report, ctx).valid, true);
+  assert.equal(d.validateReviewReport(p.report, { ...ctx, key: undefined }).valid, false);
+  const noDig = d.signReport(p.state, { verdict: 'APPROVATO', criteria: p.report.criteria });
+  assert.equal(d.validateReviewReport(noDig, { criteriaIds: ['C1', 'C2'], key }).valid, false);
+  assert.equal(d.validateReviewReport(noDig, { ...ctx, patchDigest: undefined, candidateDigest: undefined }).valid, false);
+  const bad = d.signReport(p.state, { ...noDig, patchDigest: 'zz', candidateDigest: 'zz' });
+  assert.equal(d.validateReviewReport(bad, { ...ctx, patchDigest: 'zz', candidateDigest: 'zz' }).valid, false);
 });

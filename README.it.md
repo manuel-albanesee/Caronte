@@ -51,7 +51,7 @@ Le fasi ICM registrano dipendenze e output. Alla ripresa, Caronte mostra l'obiet
 RTK filtra l'output shell supportato e Caronte accorcia i log verbosi di test e build prima che arrivino a Claude. Le finestre di auto-compact sono configurate a 200k per la sessione principale e 100k per i worker inclusi. Il tuo comando di avvio Headroom continua a gestire la compressione del contesto lato richiesta. Sono controlli sul contesto, non limiti di spesa.
 
 ### Gli strumenti giusti, senza caricare tutto il catalogo
-[FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indicizza skill, agent e comandi installati. Caronte ne legge l'indice BM25 locale in pochi millisecondi e suggerisce all'orchestratore gli strumenti ECC pertinenti a una delega, senza portare l'intero catalogo nel contesto. L'indice si costruisce in background all'avvio della sessione e si aggiorna solo quando qualcosa cambia.
+[FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indicizza skill, agent e comandi installati. Caronte ne legge l'indice BM25 locale in pochi millisecondi e suggerisce all'orchestratore gli strumenti ECC pertinenti a una delega, senza portare l'intero catalogo nel contesto. L'indice si costruisce in background all'avvio della sessione e si aggiorna solo quando qualcosa cambia. FastSkillRetrieval è registrato anche come server MCP `fsr` in `.mcp.json` del progetto (modalità registry) da `caronte install-project` e `caronte update`: i tool di lettura (`search_capabilities`, `plan_capabilities`, `prepare_capability_use`, `load_capability`, `read_capability_resource`, `registry_diagnostics`) sono consentiti senza richiesta in `.claude/settings.local.json`; i tool operatore (`discover_capabilities`, `inspect_capability_source`, `submit_capability_descriptor`, `publish_catalog`) chiedono conferma.
 
 ### Tutto sotto controllo, in tempo reale
 Un pannello laterale dentro Claude Code mostra l'attività dei subagent in corso e completata, i totali di progetto per token di input, output, cache-read e cache-write, e il costo stimato in USD riportato da Claude Code. Chiudere la sessione non fa perdere nulla: Caronte ripristina l'attività registrata localmente quando riapri il progetto.
@@ -178,6 +178,10 @@ node --test tests/*.test.cjs
 - [Politica sui contributi](CONTRIBUTING.md)
 
 ---
+
+## Isolamento opzionale (opt-in)
+
+L'isolamento del lavoro delegato non è attivo di default. Lo attivi con `caronte isolate enable --backend sandlock|mxc` e lo disattivi con `caronte isolate disable`; `caronte isolate status` mostra lo stato. `install-project` e `update` non lo attivano mai. Il confinamento reale è attestato solo per MXC ProcessContainer su un host Windows build 26200; Sandlock, Windows Sandbox e il canale Claude reale non sono attestati, e il backend simulato `fake` non prova alcun confinamento. Vedi il [dossier di accettazione](docs/Caronte_Dossier_Accettazione_Isolamento.md).
 
 ## Licenza
 

@@ -1,27 +1,226 @@
-✔ V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni (3697.4306ms)
-﹣ V11 freezeCandidate: scope, limiti e symlink (2829.9149ms) # symlink non creabili su questo host
-﹣ V11 freezeCandidate: bit eseguibile nella patch (0.4432ms) # bit eseguibile non rappresentabile su Windows
-✔ V11 deriveVerifyCopy: stesso digest del candidato (2869.0755ms)
-✔ V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa (2883.1479ms)
-✔ V12 validateReviewReport: report completo e casi non validi (2801.3917ms)
-✔ V12 solo candidato verificato e approvato arriva all'apply (4601.1895ms)
-✔ V13 apply: modifiche estranee e staging preesistente conservati, replay no-op (4430.2942ms)
-✔ V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare (7053.7675ms)
-✔ V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati (7101.6135ms)
-✔ V14 apply concorrenti: il secondo e bloccato dal lock (4111.4079ms)
-✔ V14 lock stantio di un processo morto viene recuperato (3918.3677ms)
-✔ V14 interruzione prima di git apply: journal started, ripartenza consentita (4506.0855ms)
-✔ V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare (4071.5642ms)
-✔ V14 interruzione con stato ambiguo: blocco con decisione esplicita (4040.5938ms)
-✔ confinedSpawnSync: backend assente => errore, nessuna esecuzione (1.2153ms)
-✔ confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (850.8496ms)
-✔ confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo (789.9125ms)
-✔ confinedSpawnSync: timeout => status null, ETIMEDOUT (1443.2045ms)
-ℹ tests 19
-ℹ suites 0
-ℹ pass 17
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 2
-ℹ todo 0
-ℹ duration_ms 62906.5899
+TAP version 13
+# Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+ok 1 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+  ---
+  duration_ms: 1167.5251
+  type: 'test'
+  ...
+# Subtest: V11 freezeCandidate: scope, limiti e symlink
+ok 2 - V11 freezeCandidate: scope, limiti e symlink # SKIP symlink non creabili su questo host
+  ---
+  duration_ms: 837.8218
+  type: 'test'
+  ...
+# Subtest: V11 freezeCandidate: bit eseguibile nella patch
+ok 3 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
+  ---
+  duration_ms: 0.2041
+  type: 'test'
+  ...
+# Subtest: V11 deriveVerifyCopy: stesso digest del candidato
+ok 4 - V11 deriveVerifyCopy: stesso digest del candidato
+  ---
+  duration_ms: 813.8221
+  type: 'test'
+  ...
+# Subtest: V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
+ok 5 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
+  ---
+  duration_ms: 825.0508
+  type: 'test'
+  ...
+# Subtest: V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
+ok 6 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
+  ---
+  duration_ms: 1120.3645
+  type: 'test'
+  ...
+# Subtest: V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
+ok 7 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
+  ---
+  duration_ms: 1085.1185
+  type: 'test'
+  ...
+# Subtest: V12 validateReviewReport: report completo e casi non validi
+ok 8 - V12 validateReviewReport: report completo e casi non validi
+  ---
+  duration_ms: 1046.1445
+  type: 'test'
+  ...
+# Subtest: V12 solo candidato verificato e approvato arriva all'apply
+ok 9 - V12 solo candidato verificato e approvato arriva all'apply
+  ---
+  duration_ms: 1637.9052
+  type: 'test'
+  ...
+# Subtest: V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
+ok 10 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
+  ---
+  duration_ms: 1529.7573
+  type: 'test'
+  ...
+# Subtest: V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
+ok 11 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
+  ---
+  duration_ms: 2434.0328
+  type: 'test'
+  ...
+# Subtest: V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
+ok 12 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
+  ---
+  duration_ms: 2322.7086
+  type: 'test'
+  ...
+# Subtest: V14 apply concorrenti: il secondo e bloccato dal lock
+ok 13 - V14 apply concorrenti: il secondo e bloccato dal lock
+  ---
+  duration_ms: 1393.5525
+  type: 'test'
+  ...
+# Subtest: V14 lock stantio di un processo morto viene recuperato
+ok 14 - V14 lock stantio di un processo morto viene recuperato
+  ---
+  duration_ms: 1300.9504
+  type: 'test'
+  ...
+# Subtest: G lock con PID morto ma recente o senza timestamp valido non viene rubato
+ok 15 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
+  ---
+  duration_ms: 3125.516
+  type: 'test'
+  ...
+# Subtest: V14 interruzione prima di git apply: journal started, ripartenza consentita
+ok 16 - V14 interruzione prima di git apply: journal started, ripartenza consentita
+  ---
+  duration_ms: 1532.1063
+  type: 'test'
+  ...
+# Subtest: V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
+ok 17 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
+  ---
+  duration_ms: 1436.7709
+  type: 'test'
+  ...
+# Subtest: V14 interruzione con stato ambiguo: blocco con decisione esplicita
+ok 18 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
+  ---
+  duration_ms: 1411.4868
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: backend assente => errore, nessuna esecuzione
+ok 19 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
+  ---
+  duration_ms: 1.3291
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO
+ok 20 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO
+  ---
+  duration_ms: 447.0812
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
+ok 21 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
+  ---
+  duration_ms: 392.4934
+  type: 'test'
+  ...
+# Subtest: fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
+ok 22 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
+  ---
+  duration_ms: 193.7718
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: timeout => status null, ETIMEDOUT
+ok 23 - confinedSpawnSync: timeout => status null, ETIMEDOUT
+  ---
+  duration_ms: 859.3667
+  type: 'test'
+  ...
+# Subtest: V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
+ok 24 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
+  ---
+  duration_ms: 1167.8642
+  type: 'test'
+  ...
+# Subtest: V16 postimage diverso dopo apply: FALLITO con rollback verificato
+ok 25 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
+  ---
+  duration_ms: 2712.6256
+  type: 'test'
+  ...
+# Subtest: V16 candidato modificato durante il congelamento: bloccato
+ok 26 - V16 candidato modificato durante il congelamento: bloccato
+  ---
+  duration_ms: 1357.8503
+  type: 'test'
+  ...
+# Subtest: V16 GIT_DIR ereditato ignorato da gitRaw
+ok 27 - V16 GIT_DIR ereditato ignorato da gitRaw
+  ---
+  duration_ms: 1321.0605
+  type: 'test'
+  ...
+# Subtest: V16 hardlink nel candidato rifiutato
+ok 28 - V16 hardlink nel candidato rifiutato
+  ---
+  duration_ms: 990.2249
+  type: 'test'
+  ...
+# Subtest: V16 solo cambio di modo registrato
+ok 29 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
+  ---
+  duration_ms: 0.2182
+  type: 'test'
+  ...
+# Subtest: V16 .gitattributes fuori perimetro salvo concessione esplicita
+ok 30 - V16 .gitattributes fuori perimetro salvo concessione esplicita
+  ---
+  duration_ms: 1385.329
+  type: 'test'
+  ...
+# Subtest: A settings del worker in cwd non abilitano il backend fake
+ok 31 - A settings del worker in cwd non abilitano il backend fake
+  ---
+  duration_ms: 1.3613
+  type: 'test'
+  ...
+# Subtest: A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
+ok 32 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
+  ---
+  duration_ms: 379.536
+  type: 'test'
+  ...
+# Subtest: B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
+ok 33 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
+  ---
+  duration_ms: 5482.5872
+  type: 'test'
+  ...
+# Subtest: B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
+ok 34 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
+  ---
+  duration_ms: 1045.9283
+  type: 'test'
+  ...
+# Subtest: C ricevuta simulata respinta salvo allowSimulated, e firmata
+ok 35 - C ricevuta simulata respinta salvo allowSimulated, e firmata
+  ---
+  duration_ms: 1444.633
+  type: 'test'
+  ...
+# Subtest: D validateReviewReport: key e digest HEX64 obbligatori
+ok 36 - D validateReviewReport: key e digest HEX64 obbligatori
+  ---
+  duration_ms: 959.5844
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 46011.3879

@@ -30,14 +30,23 @@ function emptyGitConfig() {
   return emptyConfig;
 }
 
+const NULL_PATH = process.platform === 'win32' ? 'NUL' : '/dev/null';
+
+/** Ambiente git dell'host: nessuna variabile GIT_* ereditata (GIT_DIR, GIT_WORK_TREE, GIT_EXEC_PATH, ...). */
+function cleanGitEnv() {
+  const out = {};
+  for (const [k, v] of Object.entries(process.env)) if (!/^GIT_/i.test(k)) out[k] = v;
+  return out;
+}
+
 function gitRaw(cwd, args, { input, env } = {}) {
   const r = spawnSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'core.quotepath=false',
-    '-c', 'core.fsmonitor=false', ...args], {
+    '-c', 'core.fsmonitor=false', '-c', `core.attributesFile=${NULL_PATH}`, '-c', `core.hooksPath=${NULL_PATH}`, ...args], {
     cwd,
     input,
     maxBuffer: 512 * 1024 * 1024,
     windowsHide: true,
-    env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyGitConfig(), LC_ALL: 'C', ...(env || {}) },
+    env: { ...cleanGitEnv(), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyGitConfig(), LC_ALL: 'C', ...(env || {}) },
   });
   return { status: r.error ? -1 : r.status, stdout: r.stdout || Buffer.alloc(0), stderr: String((r.stderr || '')).trim(), error: r.error };
 }
@@ -73,18 +82,67 @@ function modeOf(st) {
  * Congela il candidato: scope, limiti, solo file regolari; deriva la patch dall'host.
  * Lancia un Error con motivo in caso di violazione.
  */
-function freezeCandidate({ baseDir, candidateDir, allowedWrite = [], limits = {} } = {}) {
+const PROTECTED_EXACT = Object.freeze(['.mcp.json', 'claude.md', '.gitattributes', '.gitmodules', '.gitignore']);
+const PROTECTED_PREFIXES = Object.freeze(['.claude/routing', '.claude/hooks', '.claude/agents', '.claude/commands', '.claude/skills', '.icm', '.claude-routing-backups', '.git']);
+const PROTECTED_GIT_NAMES = new Set(['.gitattributes', '.gitmodules', '.gitignore']);
+
+/** Denylist condivisa da freezeCandidate e applyCandidate: percorso normalizzato, case-insensitive. */
+function isProtectedPath(p) {
+  const n = String(p).replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/\/+/g, '/').toLowerCase();
+  if (/^\.claude\/settings[^/]*\.json$/.test(n)) return true;
+  if (PROTECTED_EXACT.includes(n)) return true;
+  if (PROTECTED_PREFIXES.some((x) => n === x || n.startsWith(`${x}/`))) return true;
+  // file git anche in sottocartelle; .git/ annidato
+  if (PROTECTED_GIT_NAMES.has(n.split('/').pop())) return true;
+  if (n.split('/').includes('.git')) return true;
+  return false;
+}
+
+/** Ammesso solo con percorso ESATTO sia in allowedWrite sia in allowProtected. */
+function protectedViolations(paths, allowedWrite = [], allowProtected = []) {
+  const exact = (list, p) => Array.isArray(list) && list.includes(p);
+  return paths.filter((p) => isProtectedPath(p) && !(exact(allowedWrite, p) && exact(allowProtected, p)));
+}
+
+function pathAllowed(p, allow) {
+  if (!allow || allow.length === 0) return true;
+  return allow.some((a) => { const b = a.replace(/\/+$/, ''); return p === b || p.startsWith(`${b}/`); });
+}
+
+/**
+ * IMPORTANTE: il worker deve essere terminato PRIMA del congelamento. Il digest dell'albero viene calcolato
+ * prima e dopo la derivazione della patch: una modifica concorrente blocca il congelamento, ma non sostituisce
+ * la terminazione del worker. hooks.afterPatch esiste solo per i test.
+ */
+function freezeCandidate({ baseDir, candidateDir, allowedWrite = [], allowProtected = [], limits = {}, hooks = {} } = {}) {
   if (!baseDir || !candidateDir) throw new Error('freezeCandidate: baseDir e candidateDir obbligatori');
   const lim = { ...DEFAULT_LIMITS, ...limits };
+  const digestBefore = iso.digestTree(candidateDir);
   const scope = iso.verifyScope(baseDir, candidateDir, allowedWrite);
   if (!scope.ok) throw new Error(`candidato fuori perimetro: ${scope.violations.join(', ')}`);
   const baseStat = listRegular(baseDir);
   const candStat = listRegular(candidateDir);
+  for (const [p, st] of candStat) {
+    if (st.isFile() && st.nlink > 1) throw new Error(`hardlink rifiutato (nlink=${st.nlink}): ${p}`);
+  }
   const changed = [
     ...scope.added.map((p) => ({ path: p, status: 'A' })),
     ...scope.modified.map((p) => ({ path: p, status: 'M' })),
     ...scope.deleted.map((p) => ({ path: p, status: 'D' })),
-  ].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  ];
+  // Solo cambio di bit eseguibile: verifyScope non lo vede (contenuto identico). Registrato come modifica di modo.
+  const known = new Set(changed.map((c) => c.path));
+  for (const [p, bst] of baseStat) {
+    const cst = candStat.get(p);
+    if (!cst || known.has(p) || !bst.isFile() || !cst.isFile()) continue;
+    if (modeOf(bst) !== modeOf(cst)) {
+      if (!pathAllowed(p, allowedWrite)) throw new Error(`candidato fuori perimetro: ${p}`);
+      changed.push({ path: p, status: 'M' });
+    }
+  }
+  const prot = protectedViolations(changed.map((c) => c.path), allowedWrite, allowProtected);
+  if (prot.length) throw new Error(`file protetto fuori perimetro (serve allowedWrite e allowProtected esatti): ${prot.join(', ')}`);
+  changed.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   if (changed.length > lim.maxFiles) throw new Error(`troppi file modificati: ${changed.length} > ${lim.maxFiles}`);
   let total = 0;
   const files = [];
@@ -110,11 +168,12 @@ function freezeCandidate({ baseDir, candidateDir, allowedWrite = [], limits = {}
     });
   }
   if (total > lim.maxTotalBytes) throw new Error(`dimensione totale eccessiva: ${total}`);
-  // File con solo cambio di bit eseguibile: verifyScope non lo vede (contenuto identico); ignorato per scelta.
-
   const patch = buildPatch(baseDir, candidateDir, files);
+  if (hooks.afterPatch) hooks.afterPatch();
+  const digestAfter = iso.digestTree(candidateDir);
+  if (digestAfter !== digestBefore) throw new Error('candidato modificato durante il congelamento');
   return {
-    candidateDigest: iso.digestTree(candidateDir),
+    candidateDigest: digestAfter,
     patch,
     patchDigest: sha256(patch),
     files,
@@ -180,6 +239,20 @@ function deriveVerifyCopy(candidateDir, destDir) {
  * Compatibile con spawnSync: {status, signal, error, stdout, stderr}. Mai fallback non confinato.
  * Backend da opts.backendName o CARONTE_ISOLATION_BACKEND; fake solo con CARONTE_ISOLATION_ALLOW_FAKE=1.
  */
+/**
+ * True solo se .claude/settings.local.json della radice del progetto (opts.projectDir passato dall'host, altrimenti
+ * CLAUDE_PROJECT_DIR) ha ALLOW_FAKE=1. Mai da opts.cwd (controllata dal worker). L'env ereditato non conta.
+ */
+function settingsAllowFake(opts) {
+  const base = opts.projectDir || process.env.CLAUDE_PROJECT_DIR;
+  if (!base) return false;
+  try {
+    const root = fs.realpathSync.native(base);
+    const s = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'settings.local.json'), 'utf8'));
+    return !!(s && s.env && s.env.CARONTE_ISOLATION_ALLOW_FAKE === '1');
+  } catch { return false; }
+}
+
 function confinedSpawnSync(command, args = [], opts = {}) {
   const env = opts.env || process.env;
   const backendName = opts.backendName || env.CARONTE_ISOLATION_BACKEND || '';
@@ -191,8 +264,10 @@ function confinedSpawnSync(command, args = [], opts = {}) {
   };
   if (!backendName) return fail('backend-mancante', 'nessun backend configurato (CARONTE_ISOLATION_BACKEND)');
   if (!['sandlock', 'mxc', 'fake'].includes(backendName)) return fail('backend-sconosciuto', backendName);
-  if (backendName === 'fake' && env.CARONTE_ISOLATION_ALLOW_FAKE !== '1') {
-    return fail('backend-fake-non-ammesso', 'fake richiede CARONTE_ISOLATION_ALLOW_FAKE=1');
+  // fake ammesso solo se il chiamante lo passa esplicitamente (opts.allowFake, da settings scritti da enable --allow-simulated)
+  const allowFake = opts.allowFake === true || settingsAllowFake(opts);
+  if (backendName === 'fake' && !allowFake) {
+    return fail('backend-fake-non-ammesso', 'fake richiede opts.allowFake da settings (enable --allow-simulated)');
   }
   const timeoutMs = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 30000;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-confined-'));
@@ -200,7 +275,7 @@ function confinedSpawnSync(command, args = [], opts = {}) {
   try {
     const spec = {
       backendName,
-      allowFake: env.CARONTE_ISOLATION_ALLOW_FAKE === '1',
+      allowFake,
       runId: opts.runId || 'confined',
       attemptId: opts.attemptId || iso.newAttemptId(),
       role: opts.role || 'verifica',
@@ -242,6 +317,8 @@ function confinedSpawnSync(command, args = [], opts = {}) {
       stderr: res.stderr || '',
       pid: res.pid || 0,
       output: null,
+      attested: res.attested === false ? false : undefined,
+      simulated: res.simulated === true ? true : undefined,
     };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -278,15 +355,47 @@ function finishRun(res) {
 
 // ---------------------------------------------------------------- ricevute host
 
+/**
+ * Chiave HMAC dell'host: 32 byte casuali in stateDir/host.key (0600, flag wx, mai nel repo).
+ * Rischio residuo: un worker NON confinato con lo stesso utente potrebbe leggerla.
+ */
+function loadHostKey(stateDir, { create = false } = {}) {
+  const file = path.join(stateDir, 'host.key');
+  const read = () => { try { const k = fs.readFileSync(file); return k.length === 32 ? k : null; } catch { return null; } };
+  const existing = read();
+  if (existing || !create) return existing;
+  fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+  try {
+    const fd = fs.openSync(file, 'wx', 0o600);
+    try { fs.writeSync(fd, crypto.randomBytes(32)); } finally { fs.closeSync(fd); }
+  } catch (e) { if (e.code !== 'EEXIST') throw e; }
+  return read();
+}
+
+function hmacOf(key, obj) {
+  const { signature, ...rest } = obj;
+  return crypto.createHmac('sha256', key).update(iso.canonicalJson(rest)).digest('hex');
+}
+
+function signatureOk(key, obj) {
+  if (!Buffer.isBuffer(key) || key.length !== 32) return false;
+  if (!obj || typeof obj.signature !== 'string' || !HEX64.test(obj.signature)) return false;
+  const a = Buffer.from(hmacOf(key, obj), 'hex');
+  const b = Buffer.from(obj.signature, 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 function receiptDigestOf(receipt) {
-  const { receiptDigest, ...rest } = receipt;
+  const { receiptDigest, signature, ...rest } = receipt;
   return sha256(iso.canonicalJson(rest));
 }
 
-function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDigest, policyDigest, tests, ok } = {}) {
+function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDigest, policyDigest, tests, ok, simulated } = {}) {
   if (!ID_RE.test(String(runId)) || !ID_RE.test(String(attemptId))) throw new Error('runId/attemptId non validi');
   for (const [k, v] of Object.entries({ candidateDigest, patchDigest })) if (!HEX64.test(String(v))) throw new Error(`ricevuta: ${k} non valido`);
   if (!Array.isArray(tests)) throw new Error('ricevuta: tests deve essere un array');
+  const key = loadHostKey(stateDir, { create: true });
+  if (!key) throw new Error('chiave host non valida');
   const receipt = {
     schemaVersion: iso.SCHEMA_VERSION,
     kind: 'caronte-test-receipt',
@@ -298,23 +407,31 @@ function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDi
     policyDigest: policyDigest || null,
     tests,
     ok: ok === true,
+    simulated: simulated === true,
     createdAt: new Date().toISOString(),
   };
   receipt.receiptDigest = receiptDigestOf(receipt);
-  fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+  receipt.signature = hmacOf(key, receipt);
   const file = path.join(stateDir, `receipt-${runId}-${attemptId}.json`);
   fs.writeFileSync(file, JSON.stringify(receipt, null, 2), { mode: 0o600 });
   return { file, receipt };
 }
 
-/** Test: {id, status:'passed'|'failed', ran:number, expectMatch?:boolean}. Zero test eseguiti dove previsti => non valida. */
-function validateReceipt(receipt, currentCandidateDigest) {
+/**
+ * I digest attesi arrivano dal CHIAMANTE (mai dalla ricevuta). Firma HMAC obbligatoria.
+ * Test: {id, status:'passed'|'failed', ran:number, expectMatch?:boolean}. Zero test eseguiti dove previsti => non valida.
+ */
+function validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated = false } = {}) {
   const reasons = [];
   if (!receipt || typeof receipt !== 'object') return { valid: false, reasons: ['ricevuta assente'] };
   if (receipt.kind !== 'caronte-test-receipt' || receipt.producer !== 'host') reasons.push('ricevuta non prodotta dall\'host');
+  if (!ID_RE.test(String(receipt.runId)) || !ID_RE.test(String(receipt.attemptId))) reasons.push('runId/attemptId non validi');
+  if (!signatureOk(key, receipt)) reasons.push('firma ricevuta non valida o chiave host mancante');
   if (receipt.receiptDigest !== receiptDigestOf(receipt)) reasons.push('ricevuta alterata');
-  if (!HEX64.test(String(currentCandidateDigest)) || receipt.candidateDigest !== currentCandidateDigest) reasons.push('digest del candidato diverso');
+  if (!HEX64.test(String(expectedCandidateDigest)) || receipt.candidateDigest !== expectedCandidateDigest) reasons.push('digest del candidato diverso');
+  if (!HEX64.test(String(expectedPatchDigest)) || receipt.patchDigest !== expectedPatchDigest) reasons.push('digest della patch diverso');
   if (receipt.ok !== true) reasons.push('esito non ok');
+  if (receipt.simulated === true && allowSimulated !== true) reasons.push('ricevuta-simulata: backend simulato non ammesso');
   if (!Array.isArray(receipt.tests) || receipt.tests.length === 0) reasons.push('nessun test registrato');
   else {
     for (const t of receipt.tests) {
@@ -328,17 +445,29 @@ function validateReceipt(receipt, currentCandidateDigest) {
 
 // ---------------------------------------------------------------- report revisore
 
-function reportDigestOf(report) { return sha256(iso.canonicalJson(report)); }
+function reportDigestOf(report) { const { signature, ...rest } = report; return sha256(iso.canonicalJson(rest)); }
 
-function validateReviewReport(report, { patchDigest, candidateDigest, criteriaIds = [] } = {}) {
+/** Il report e firmato dall'host dopo averlo ricevuto dal revisore (coordinatore). */
+function signReport(stateDir, report) {
+  const key = loadHostKey(stateDir, { create: true });
+  if (!key) throw new Error('chiave host non valida');
+  return { ...report, signature: hmacOf(key, report) };
+}
+
+/** criteriaIds: dal piano/orchestratore, mai dal report. Vuoti => report non valido. key: se fornita, firma obbligatoria. */
+function validateReviewReport(report, { patchDigest, candidateDigest, criteriaIds = [], key } = {}) {
   const reasons = [];
   if (!report || typeof report !== 'object') return { valid: false, approved: false, reasons: ['report assente'] };
+  if (!signatureOk(key, report)) reasons.push('firma report non valida o chiave mancante');
+  if (!HEX64.test(String(patchDigest)) || !HEX64.test(String(candidateDigest))) reasons.push('digest attesi non validi');
+  if (!Array.isArray(criteriaIds) || criteriaIds.length === 0) reasons.push('criteri attesi assenti');
   if (report.patchDigest !== patchDigest) reasons.push('patchDigest diverso');
   if (report.candidateDigest !== candidateDigest) reasons.push('candidateDigest diverso');
   if (!OUTCOMES.includes(report.verdict)) reasons.push('verdict non valido');
   if (!Array.isArray(report.criteria)) reasons.push('criteri mancanti');
   else {
-    const known = new Set(criteriaIds);
+    if (report.criteria.length === 0) reasons.push('nessun criterio valutato');
+    const known = new Set(Array.isArray(criteriaIds) ? criteriaIds : []);
     const seen = new Set();
     for (const c of report.criteria) {
       if (!c || typeof c !== 'object' || typeof c.id !== 'string') { reasons.push('criterio non valido'); continue; }
@@ -381,6 +510,8 @@ function pidAlive(pid) {
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
+const LOCK_STALE_MS = 10 * 60 * 1000;
+
 function acquireRepoLock(gitDir) {
   const file = path.join(gitDir, 'caronte-isolation-apply.lock');
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -393,11 +524,12 @@ function acquireRepoLock(gitDir) {
       if (e.code !== 'EEXIST') return { ok: false, detail: e.message };
       let holder = null;
       try { holder = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* lock illeggibile: trattato come occupato */ }
-      if (holder && !pidAlive(holder.pid) && attempt === 0) {
+      const age = holder && holder.at ? Date.now() - Date.parse(holder.at) : NaN;
+      if (holder && !pidAlive(holder.pid) && Number.isFinite(age) && age > LOCK_STALE_MS && attempt === 0) {
         try { fs.unlinkSync(file); } catch { /* conteso */ }
         continue;
       }
-      return { ok: false, detail: 'lock occupato', holder, file };
+      return { ok: false, detail: 'lock occupato', category: 'lock-attivo', holder, file };
     }
   }
   return { ok: false, detail: 'lock occupato' };
@@ -413,9 +545,20 @@ function writeJournal(file, journal) {
   fs.renameSync(tmp, file);
 }
 
-function applyCandidate({ repoRoot, patchFile, patchDigest, baseCommit, scopeFiles, receipt, report, confirm, journalDir, hooks = {} } = {}) {
+/**
+ * patchDigest, expectedCandidateDigest e criteriaIds arrivano dal chiamante (piano/orchestratore).
+ * stateDir contiene host.key: senza chiave valida o con firma errata => BLOCCATO.
+ */
+function applyCandidate({ repoRoot, patchFile, patchDigest, expectedCandidateDigest, criteriaIds, stateDir, baseCommit, scopeFiles, receipt, report, confirm, journalDir, allowedWrite = [], allowProtected = [], allowSimulated = false, hooks = {} } = {}) {
   if (confirm !== true) return applyBlocked('conferma-mancante', 'apply richiede confirm === true', {}, 'confermare esplicitamente');
   if (!repoRoot || !patchFile || !journalDir || !Array.isArray(scopeFiles)) return applyBlocked('parametri-non-validi', 'repoRoot, patchFile, journalDir, scopeFiles obbligatori');
+  if (!stateDir) return applyBlocked('chiave-host-mancante', 'stateDir obbligatorio');
+  {
+    const prot = protectedViolations(scopeFiles.map((f) => f.path), allowedWrite, allowProtected);
+    if (prot.length) return applyBlocked('percorso-protetto', prot.join(', '), { protectedPaths: prot }, 'serve allowedWrite e allowProtected con percorso esatto');
+  }
+  const hostKey = loadHostKey(stateDir);
+  if (!hostKey) return applyBlocked('chiave-host-mancante', 'host.key assente o non valida');
   let root;
   try { root = fs.realpathSync.native(repoRoot); } catch (e) { return applyBlocked('repo-non-valido', e.message); }
   const top = gitRaw(root, ['rev-parse', '--show-toplevel']);
@@ -426,35 +569,39 @@ function applyCandidate({ repoRoot, patchFile, patchDigest, baseCommit, scopeFil
   const gitDir = fs.realpathSync.native(gdir.stdout.toString('utf8').trim());
 
   const lock = acquireRepoLock(gitDir);
-  if (!lock.ok) return applyBlocked('lock-occupato', lock.detail, { holder: lock.holder || null }, 'attendere la fine dell\'apply concorrente');
+  if (!lock.ok) return applyBlocked(lock.category || 'lock-occupato', lock.detail, { holder: lock.holder || null }, 'attendere la fine dell\'apply concorrente');
   try {
     if (hooks.afterLock) hooks.afterLock();
     // ---- evidenza: patch, ricevuta, report
     let patchBuf;
     try { patchBuf = fs.readFileSync(patchFile); } catch (e) { return applyBlocked('patch-illeggibile', e.message); }
     if (!HEX64.test(String(patchDigest)) || sha256(patchBuf) !== patchDigest) return applyBlocked('patch-digest-diverso', 'la patch non corrisponde al digest congelato');
-    if (!receipt || !receipt.candidateDigest) return applyBlocked('ricevuta-non-valida', 'ricevuta assente');
-    const rv = validateReceipt(receipt, receipt.candidateDigest);
-    if (!rv.valid) return applyBlocked('ricevuta-non-valida', rv.reasons.join('; '), { reasons: rv.reasons });
-    if (receipt.patchDigest !== patchDigest) return applyBlocked('ricevuta-non-valida', 'ricevuta associata a un\'altra patch');
-    const criteriaIds = report && Array.isArray(report.criteria) ? report.criteria.map((c) => c && c.id).filter(Boolean) : [];
-    const rp = validateReviewReport(report, { patchDigest, candidateDigest: receipt.candidateDigest, criteriaIds });
+    if (!receipt) return applyBlocked('ricevuta-non-valida', 'ricevuta assente');
+    const rv = validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest: patchDigest, key: hostKey, allowSimulated });
+    if (!rv.valid) return applyBlocked(receipt.simulated === true && allowSimulated !== true ? 'ricevuta-simulata' : 'ricevuta-non-valida', rv.reasons.join('; '), { reasons: rv.reasons });
+    const rp = validateReviewReport(report, { patchDigest, candidateDigest: expectedCandidateDigest, criteriaIds, key: hostKey });
     if (!rp.approved) return applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${report && report.verdict}`, { reasons: rp.reasons });
     const receiptDigest = receipt.receiptDigest;
     const reportDigest = reportDigestOf(report);
 
     // ---- replay / stato precedente
-    fs.mkdirSync(journalDir, { recursive: true, mode: 0o700 });
-    const jfile = path.join(journalDir, `apply-${receipt.runId}-${receipt.attemptId}.json`);
+    if (!ID_RE.test(String(receipt.runId)) || !ID_RE.test(String(receipt.attemptId))) return applyBlocked('id-non-validi', 'runId/attemptId non validi');
+    const jdir = path.resolve(journalDir);
+    const jfile = path.resolve(jdir, `apply-${receipt.runId}-${receipt.attemptId}.json`);
+    if (!jfile.startsWith(jdir.endsWith(path.sep) ? jdir : jdir + path.sep)) return applyBlocked('journal-fuori-cartella', 'percorso del journal fuori da journalDir');
+    fs.mkdirSync(jdir, { recursive: true, mode: 0o700 });
     let journal = null;
     try { journal = JSON.parse(fs.readFileSync(jfile, 'utf8')); } catch { /* nessun journal */ }
     if (journal && journal.state === 'applied' && journal.patchDigest === patchDigest) {
       return { status: 'NOOP', replay: true, journal: jfile, evidence: { appliedAt: journal.appliedAt } };
     }
 
-    const patchArg = path.resolve(patchFile);
+    // Copia privata: la stessa patchBuf verificata dal digest e quella usata da numstat, check, apply e rollback.
+    const privDir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-apply-'));
+    const patchArg = path.join(privDir, 'patch.diff');
+    fs.writeFileSync(patchArg, patchBuf, { mode: 0o600 });
+    try {
     const check = () => gitRaw(root, ['apply', '--check', '--whitespace=nowarn', '--', patchArg]);
-    const checkReverse = () => gitRaw(root, ['apply', '--check', '--reverse', '--whitespace=nowarn', '--', patchArg]);
 
     const head = git(root, ['rev-parse', 'HEAD']).toString('utf8').trim();
     const indexBefore = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
@@ -485,6 +632,8 @@ function applyCandidate({ repoRoot, patchFile, patchDigest, baseCommit, scopeFil
     const allowed = new Set(scopeFiles.map((f) => f.path));
     const outside = touched.filter((p) => !allowed.has(p));
     if (outside.length) return applyBlocked('patch-fuori-scope', outside.join(', '), { outside });
+    const protTouched = protectedViolations(touched, allowedWrite, allowProtected);
+    if (protTouched.length) return applyBlocked('percorso-protetto', protTouched.join(', '), { protectedPaths: protTouched });
     const chk = check();
     if (chk.status !== 0) return applyBlocked('conflitto', `git apply --check fallito: ${chk.stderr}`, { stderr: chk.stderr });
 
@@ -516,11 +665,17 @@ function applyCandidate({ repoRoot, patchFile, patchDigest, baseCommit, scopeFil
     const indexAfter = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
     const mismatch = scopeFiles.filter((f) => after[f.path] !== (f.postimage === undefined ? null : f.postimage)).map((f) => f.path);
     if (mismatch.length || indexAfter !== indexBefore) {
-      writeJournal(jfile, { ...journal, state: 'failed', failedAt: new Date().toISOString(), after: { fingerprints: after, indexDigest: indexAfter }, mismatch });
-      return { status: 'FALLITO', evidence: { mismatch, indexUnchanged: indexAfter === indexBefore }, journal: jfile };
+      const rb = gitRaw(root, ['apply', '--reverse', '--whitespace=nowarn', '--', patchArg]);
+      const afterRb = fingerprints(root, scopeFiles);
+      const rolledBack = rb.status === 0 && scopeFiles.every((f) => afterRb[f.path] === (f.preimage === undefined ? null : f.preimage));
+      writeJournal(jfile, { ...journal, state: 'failed', failedAt: new Date().toISOString(), after: { fingerprints: after, indexDigest: indexAfter }, mismatch, rollback: { attempted: true, verified: rolledBack, fingerprints: afterRb } });
+      return { status: 'FALLITO', evidence: { mismatch, indexUnchanged: indexAfter === indexBefore, rollbackVerified: rolledBack }, journal: jfile };
     }
     writeJournal(jfile, { ...journal, state: 'applied', appliedAt: new Date().toISOString(), after: { head, fingerprints: after, indexDigest: indexAfter } });
     return { status: 'APPLIED', journal: jfile, evidence: { before, after, indexUnchanged: true } };
+    } finally {
+      fs.rmSync(privDir, { recursive: true, force: true });
+    }
   } finally {
     releaseRepoLock(lock);
   }
@@ -530,12 +685,16 @@ module.exports = {
   DEFAULT_LIMITS,
   OUTCOMES,
   freezeCandidate,
+  isProtectedPath,
   deriveVerifyCopy,
   confinedSpawnSync,
   writeTestReceipt,
   validateReceipt,
   validateReviewReport,
+  signReport,
+  loadHostKey,
   reportDigestOf,
+  receiptDigestOf,
   applyCandidate,
   acquireRepoLock,
   releaseRepoLock,

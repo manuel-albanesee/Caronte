@@ -184,17 +184,18 @@ else
     var n3ro = n1ro.Append(system32).Append(syswow64).ToArray();
     var rw = new[] { outputDir };
 
-    async Task Variant(string id, string desc, string[] ro, Dictionary<string, string> env, string cmd, Action<ContainerRequest>? tweak = null)
+    async Task Variant(string id, string desc, string[] ro, Dictionary<string, string> env, string cmd, Action<ContainerRequest>? tweak = null, string? checkOverride = null)
     {
+        string chkCmd = checkOverride ?? checkCmd;
         var rq = Build(cmd, ro, rw, env);
         tweak?.Invoke(rq);
         var (o, r) = await Run(id, desc, rq, cmd);
         cases.Add(o);
-        if (r is not null && r.ExitCode == 0 && cmd == evalCmd)
+        if (r is not null && r.ExitCode == 0 && (cmd == evalCmd || checkOverride is not null))
         {
-            var rq2 = Build(checkCmd, ro, rw, env);
+            var rq2 = Build(chkCmd, ro, rw, env);
             tweak?.Invoke(rq2);
-            var (chk, _) = await Run(id + "-check", desc + " [controlli V04/V05: file esterno, variabile, rete]", rq2, checkCmd);
+            var (chk, _) = await Run(id + "-check", desc + " [controlli V04/V05: file esterno, variabile, rete]", rq2, chkCmd);
             cases.Add(chk);
         }
     }
@@ -210,6 +211,46 @@ else
     // filesystem e rete restano deny-by-default. Non e una modalita Allow/permissive.
     await Variant("N9", "N1 con UiPolicy.Disable=false (ipotesi ConvertToGui)", n1ro, BaseEnv(), evalCmd,
         q => { q.Ui = new UiPolicy { Disable = false }; });
+
+    // ---- Fase 05: policy UI granulari (campi reali SDK 1.2.0: UiPolicy.Disable/Clipboard/AllowInputInjection;
+    // Containment.ProcessContainer.Ui = ProcessContainerUiPolicy {Isolation, DesktopSystemControl, SystemSettings, Ime}).
+    // Tutte le varianti rilassano solo la UI; filesystem e rete restano deny-by-default. Nessun Allow/permissive.
+    await Variant("N10", "N9 con policy granulari esplicite: Clipboard=None, AllowInputInjection=false", n1ro, BaseEnv(), evalCmd,
+        q => { q.Ui = new UiPolicy { Disable = false, Clipboard = ClipboardPolicy.None, AllowInputInjection = false }; });
+    foreach (var iso in new[] { ProcessContainerUiIsolation.Container, ProcessContainerUiIsolation.Atoms, ProcessContainerUiIsolation.Handles, ProcessContainerUiIsolation.Desktop })
+    {
+        var isoCopy = iso;
+        await Variant("N11-" + iso, $"N1 con Ui.Disable=true (default) e Containment.ProcessContainer.Ui.Isolation={iso}", n1ro, BaseEnv(), evalCmd,
+            q => { q.Containment = new Containment.ProcessContainer { Ui = new ProcessContainerUiPolicy { Isolation = isoCopy } }; });
+        await Variant("N12-" + iso, $"N10 + Containment.ProcessContainer.Ui.Isolation={iso}", n1ro, BaseEnv(), evalCmd,
+            q =>
+            {
+                q.Ui = new UiPolicy { Disable = false, Clipboard = ClipboardPolicy.None, AllowInputInjection = false };
+                q.Containment = new Containment.ProcessContainer { Ui = new ProcessContainerUiPolicy { Isolation = isoCopy } };
+            });
+    }
+
+    // ---- Fase 05: PowerShell nel container (UI rilassata come N10; ro: System32, windir, input) ----
+    var psRo = new[] { inputDir, system32, windir };
+    string psScript = "$o=@{}; try{[IO.File]::ReadAllText('" + secretFile + "')|Out-Null;$o.external='READABLE'}catch{$o.external='DENIED'}; "
+        + "if($env:" + ParentVarName + "){$o.parentVar='DEFINED'}else{$o.parentVar='UNDEFINED'}; "
+        + "try{$c=New-Object Net.Sockets.TcpClient;$c.Connect('127.0.0.1'," + port + ");$o.net='CONNECTED'}catch{$o.net='DENIED'}; "
+        + "$o|ConvertTo-Json -Compress";
+    var psExes = new List<(string id, string? exe)>
+    {
+        ("P1", Path.Combine(system32, "WindowsPowerShell", "v1.0", "powershell.exe")),
+        ("P2", FindOnPath("pwsh.exe")),
+    };
+    foreach (var (pid, exe) in psExes)
+    {
+        if (exe is null || !File.Exists(exe)) { cases.Add(new JsonObject { ["id"] = pid, ["skipped"] = "eseguibile non trovato" }); continue; }
+        string[] ro = pid == "P2" ? psRo.Append(Path.GetDirectoryName(exe)!).ToArray() : psRo;
+        string okCmd = $"\"{exe}\" -NoLogo -NoProfile -NonInteractive -Command \"Write-Output ok\"";
+        string chkPs = $"\"{exe}\" -NoLogo -NoProfile -NonInteractive -Command \"{psScript}\"";
+        Action<ContainerRequest> relax = q => { q.Ui = new UiPolicy { Disable = false, Clipboard = ClipboardPolicy.None, AllowInputInjection = false }; };
+        await Variant(pid, $"{Path.GetFileName(exe)} -Command, UI come N10", ro, ExtEnv(), okCmd, relax, chkPs);
+        await Variant(pid + "d", $"{Path.GetFileName(exe)} -Command, UI di default (Disable=true)", ro, ExtEnv(), okCmd, null, chkPs);
+    }
 
     // N7: deny-and-record (Block) su N1, solo se la cattura nativa non richiede elevazione.
     var n7 = new JsonObject { ["id"] = "N7", ["description"] = "deny-and-record (Block) su N1" };
@@ -296,6 +337,15 @@ static string? FindNode()
     }
     var pf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "nodejs", "node.exe");
     return File.Exists(pf) ? pf : null;
+}
+
+static string? FindOnPath(string file)
+{
+    foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+    {
+        try { var p = Path.Combine(dir.Trim('"'), file); if (File.Exists(p)) return p; } catch { }
+    }
+    return null;
 }
 
 static JsonNode? FindProp(JsonNode? n, string name)

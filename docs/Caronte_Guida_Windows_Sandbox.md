@@ -1,0 +1,32 @@
+# Guida: percorso assistito con Windows Sandbox (P6)
+
+Percorso opt-in e manuale. Caronte genera soltanto un profilo `.wsb`: non avvia mai la VM e non esegue codice. Stato della verifica V16: **NON_VERIFICATO** (la VM non e stata avviata da Caronte; nessuna attestazione dell'isolamento reale).
+
+## Provisioning
+1. Windows 10/11 Pro, Enterprise o Education con virtualizzazione abilitata.
+2. Abilita la funzionalita "Windows Sandbox" (Funzionalita di Windows, oppure `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM` da amministratore) e riavvia.
+3. Prepara due cartelle assolute e distinte: una di **input** gia ripulita (copia dei soli file necessari, senza `.git`, segreti o link) e una di **output** vuota.
+4. Genera il profilo:
+
+   `caronte isolate sandbox-profile <input> <output> [--out <cartella>]`
+
+   Senza `--out` il profilo viene creato in una cartella temporanea nuova. Un file esistente non e mai sovrascritto.
+5. Apri tu il file `caronte-sandbox.wsb` con doppio clic. Caronte non lo avvia.
+
+## Cosa disattiva il profilo
+Rete (`Networking`), appunti (`ClipboardRedirection`), `vGPU`, stampanti, ingresso audio e video sono `Disable`; `ProtectedClient` e `Enable`. L'input e mappato `ReadOnly=true` in `C:\Users\WDAGUtilityAccount\Desktop\caronte-input`; l'output e scrivibile in `...\caronte-output`. Nessuna `LogonCommand`: nulla parte da solo.
+
+## Rifiuti (BLOCCATO, codice 78)
+Percorsi relativi, input uguale a output, output dentro input o viceversa, link simbolici/giunzioni (reparse point), cartelle `.git` o che la contengono, radice del repository (o un suo antenato), cartella del profilo sovrapposta alle due cartelle. I caratteri XML (`& < > " '`) nei percorsi sono escapati.
+
+## Raccolta manuale dell'esito
+Dentro la VM lavora solo su `caronte-input` (sola lettura) e scrivi i risultati in `caronte-output`. Chiusa la VM, il contenuto non mappato va perso; sull'host, ispeziona a mano la cartella di output come input non attendibile prima di usarla (nessun eseguibile, nessun link, controlla il diff).
+
+## Senza canale di restituzione
+Se non puoi o non vuoi mappare l'output, non c'e alcun canale: l'esito resta nella VM e va perso alla chiusura. Caronte non ha un percorso automatico di rendicontazione; l'esito del lavoro non e quindi attestato e va considerato `NON_VERIFICATO`.
+
+## Limiti
+- Solo Windows con la funzionalita abilitata; il rilevamento di Caronte e passivo (presenza di `WindowsSandbox.exe`) e non prova che la VM funzioni.
+- `ProtectedClient` e le altre opzioni dipendono dalla build di Windows; non ne e stata verificata l'applicazione effettiva.
+- L'output della VM e dati non attendibili: la cartella scrivibile e un canale d'uscita possibile per contenuto ostile.
+- V16 richiede una prova su host idoneo, non eseguita.

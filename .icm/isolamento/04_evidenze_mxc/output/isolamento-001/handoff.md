@@ -11,3 +11,5 @@ Non attestato: PowerShell, IsolationSession, Windows Sandbox (non abilitato), po
 Correzioni: 1) `UseAppHost=false` (exe da temp bloccato); 2) N9 aggiunta; 3) script di controllo caricato via eval da `-e` (lstat `C:\` EPERM nel loader CJS).
 
 File: tools/mxc-probe/Probe.csproj, tools/mxc-probe/Program.cs, tests/mxc-probe.test.cjs, docs/Caronte_Evidenze_P1_MXC.md, matrix.json.
+
+Correzione (host senza PSEC): in tests/mxc-probe.test.cjs `dotnet run --artifacts-path` sostituito da `dotnet build` + esecuzione di `<art>/bin/Probe/release/mxc-probe.dll` (SDK 8 ignora --artifacts-path in run); il test ora salta con motivo (IsSupported=false) invece di fallire.

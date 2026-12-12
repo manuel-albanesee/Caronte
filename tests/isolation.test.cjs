@@ -5,16 +5,22 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+
+// Radice temporanea unica del file, rimossa a fine esecuzione.
+const TEST_TMP_ROOT = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'caronte-iso-root-'));
+for (const k of ['TMPDIR', 'TEMP', 'TMP']) process.env[k] = TEST_TMP_ROOT;
+const cleanupTestTmpRoot = () => fs.rmSync(TEST_TMP_ROOT, { recursive: true, force: true });
+process.on('exit', cleanupTestTmpRoot);
 const iso = require('../isolation.cjs');
 
 const NODE = process.execPath;
 const tmpRoots = [];
 function tmp(label) {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), `caronte-iso-${label}-`));
+  const d = fs.mkdtempSync(path.join(TEST_TMP_ROOT, `caronte-iso-${label}-`));
   tmpRoots.push(d);
   return d;
 }
-test.after(() => { for (const d of tmpRoots) fs.rmSync(d, { recursive: true, force: true }); });
+test.after(() => { for (const d of tmpRoots) fs.rmSync(d, { recursive: true, force: true }); cleanupTestTmpRoot(); });
 
 function g(cwd, args, input) {
   const r = spawnSync('git', args, { cwd, input, encoding: input ? 'utf8' : 'utf8', windowsHide: true });
@@ -240,7 +246,8 @@ test('minimalEnv: allowlist, nessuna variabile del genitore, TEMP/TMP privati', 
   assert.equal(env.LANG, 'C');
   assert.equal(env.EXTRA, '1');
   assert.equal(env.SEGRETO_FITTIZIO, undefined);
-  assert.equal(env.PATH, undefined);
+  assert.notEqual(env.PATH, '/bin'); // E: PATH costruito dall'host, mai copiato dal genitore
+  assert.ok(env.PATH && env.PATH.length > 0);
   assert.equal(env.TEMP, tmpDir);
   assert.equal(env.TMP, tmpDir);
   if (process.platform === 'win32') assert.equal(env.SystemRoot, 'C:\\Windows');
@@ -360,4 +367,32 @@ process.stdout.write(r.stdout);
   } finally {
     delete process.env[VAR];
   }
+});
+
+test('E minimalEnv: la allow list non fa passare variabili vietate e PATH e costruito dall\'host', () => {
+  const names = ['NODE_OPTIONS', 'NODE_PATH', 'PATH', 'PATHEXT', 'ComSpec', 'BASH_ENV', 'ENV', 'PYTHONPATH', 'PYTHONSTARTUP', 'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'GIT_DIR', 'LD_PRELOAD', 'DYLD_INSERT_LIBRARIES', 'npm_config_registry', 'NPM_CONFIG_PREFIX'];
+  const parent = {};
+  for (const n of names) parent[n] = 'pwn';
+  const env = iso.minimalEnv(names, {}, { parentEnv: parent, tmpDir: tmp('envE') });
+  for (const n of names) if (n !== 'PATH') assert.equal(env[n], undefined, n);
+  assert.notEqual(env.PATH, 'pwn');
+  assert.ok(env.PATH && !/pwn/.test(env.PATH));
+  for (const n of ['NODE_PATH', 'BASH_ENV', 'PYTHONPATH', 'npm_config_x', 'JAVA_TOOL_OPTIONS']) {
+    assert.throws(() => iso.minimalEnv([], { [n]: 'x' }, { parentEnv: {}, tmpDir: tmp('envE2') }), undefined, n);
+  }
+});
+
+test('fake: la cartella TEMP privata creata dal run viene rimossa; quella fornita dal chiamante resta', async () => {
+  const dir = tmp('fakeown');
+  const script = 'process.stdout.write(process.env.TEMP)';
+  const base = { runId: 'rown', attemptId: 'a1', cwd: dir, command: NODE, args: ['-e', script], timeoutMs: 20000 };
+  const own = await iso.createFakeBackend().run(base, {});
+  assert.equal(own.status, 'OK');
+  assert.ok(own.stdout.length > 0);
+  assert.equal(fs.existsSync(own.stdout), false);
+  const given = tmp('fakegiven');
+  const res = await iso.createFakeBackend().run({ ...base, attemptId: 'a2' }, { tmpDir: given });
+  assert.equal(res.status, 'OK');
+  assert.equal(path.resolve(res.stdout), path.resolve(given));
+  assert.equal(fs.existsSync(given), true);
 });
