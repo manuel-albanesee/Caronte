@@ -188,6 +188,14 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   } else if (automatic) {
     removeStandaloneRtk(settings);
   }
+  if (fsr) {
+    // Registra FastSkillRetrieval come server MCP "fsr" del progetto; caricato solo qui, dove la dipendenza è gestita.
+    const fsrMcp = require('./fsr-mcp.cjs');
+    const mcpPath = filePath(root, '.mcp.json');
+    const mcp = fs.existsSync(mcpPath) ? JSON.parse(fs.readFileSync(mcpPath, 'utf8').replace(/^\uFEFF/, '')) : undefined;
+    plan('.mcp.json', Buffer.from(JSON.stringify(fsrMcp.mergeMcp(mcp, fsrMcp.serverEntry(root)), null, 2) + '\n'));
+    fsrMcp.mergeSettings(settings);
+  }
   plan(localSettingsFile, Buffer.from(JSON.stringify(settings, null, 2) + '\n'));
   if (snapshot) plan(installationFile, Buffer.from(JSON.stringify({ revision: snapshot.revision }) + '\n'));
   summary.changed = changes.map(x => x.rel);

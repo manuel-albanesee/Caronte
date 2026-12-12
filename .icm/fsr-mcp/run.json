@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "runId": "fsr-mcp-001",
+  "objective": "Registrare FastSkillRetrieval come server MCP 'fsr' in .mcp.json del progetto durante install-project e update, con allow dei soli tool di lettura.",
+  "stages": [
+    {
+      "id": "01_registrazione",
+      "contract": ".icm/fsr-mcp/01_registrazione/CONTEXT.md",
+      "inputs": ["fsr-setup.cjs", "install.cjs", ".claude/routing/caronte-home.cjs", ".claude/routing/fsr-index.cjs", "tests/fsr.test.cjs"],
+      "outputs": ["fsr-mcp.cjs", "install.cjs", "tests/fsr.test.cjs", "README.md", "README.it.md", "GUIDA.md", ".icm/fsr-mcp/01_registrazione/output/fsr-mcp-001/handoff.md"],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/fsr.test.cjs"], "timeoutMs": 180000}
+    }
+  ]
+}

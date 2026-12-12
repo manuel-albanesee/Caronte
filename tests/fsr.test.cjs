@@ -4,11 +4,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+
+// Radice temporanea unica del file, rimossa a fine esecuzione.
+const TEST_TMP_ROOT = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'caronte-fsr-root-'));
+const cleanupTestTmpRoot = () => fs.rmSync(TEST_TMP_ROOT, { recursive: true, force: true });
+process.on('exit', cleanupTestTmpRoot);
 const { defaultIndex, displayName } = require('../.claude/routing/skill-suggest.cjs');
 const { startIndexing, fsrPython } = require('../.claude/routing/fsr-index.cjs');
 const { spec, planFsr, setupFsr } = require('../fsr-setup.cjs');
 
-const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-fsr-'));
+const temp = () => fs.mkdtempSync(path.join(TEST_TMP_ROOT, 'caronte-fsr-'));
 const venvBin = home => path.join(home, 'venv', process.platform === 'win32' ? 'Scripts' : 'bin');
 const pythonName = process.platform === 'win32' ? 'python.exe' : 'python';
 const fakeVenv = home => {
@@ -120,4 +125,45 @@ test('planFsr con root usa <root>/.caronte/.fsr; FSR_HOME esplicito ha la preced
   assert.equal(plan.report.status, 'planned');
   const explicit = path.join(root, 'altro');
   assert.equal(planFsr({ root, env: { FSR_HOME: explicit }, run }).location.venv, path.join(explicit, 'venv'));
+});
+
+const fsrMcp = require('../fsr-mcp.cjs');
+
+test('serverEntry costruisce il comando registry con opzioni globali prima di serve', () => {
+  const root = temp();
+  const entry = fsrMcp.serverEntry(root, {}, process.platform);
+  const home = path.join(root, '.caronte', '.fsr');
+  assert.equal(entry.command, path.join(home, 'venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'));
+  assert.deepEqual(entry.args, ['-I', '-m', 'fastskillretrieval', '--state', path.join(home, 'index', 'claude'),
+    '--source-root', path.join(home, 'sources', 'claude'), '--registry', 'serve']);
+  assert.deepEqual(entry.env, { FSR_HOME: home, PYTHONDONTWRITEBYTECODE: '1' });
+});
+
+test('mergeMcp crea la voce, preserva gli altri server, ripara la voce diversa ed è idempotente', () => {
+  const entry = fsrMcp.serverEntry(temp(), {});
+  const created = fsrMcp.mergeMcp(undefined, entry);
+  assert.deepEqual(created, { mcpServers: { fsr: entry } });
+  const other = { mcpServers: { altro: { command: 'x' }, fsr: { command: 'sbagliato' } }, extra: 1 };
+  const repaired = fsrMcp.mergeMcp(other, entry);
+  assert.deepEqual(repaired.mcpServers.altro, { command: 'x' });
+  assert.deepEqual(repaired.mcpServers.fsr, entry);
+  assert.equal(repaired.extra, 1);
+  assert.deepEqual(fsrMcp.mergeMcp(repaired, entry), repaired);
+  assert.deepEqual(Object.keys(repaired.mcpServers), ['altro', 'fsr']);
+  assert.throws(() => fsrMcp.mergeMcp([], entry), /oggetto/);
+});
+
+test('mergeSettings consente solo i tool di lettura, senza duplicati e senza toccare il resto', () => {
+  const settings = fsrMcp.mergeSettings({ permissions: { allow: ['Bash(ls)', 'mcp__fsr__search_capabilities'], deny: ['x'] } });
+  const again = fsrMcp.mergeSettings(JSON.parse(JSON.stringify(settings)));
+  assert.deepEqual(again, settings);
+  assert.deepEqual(settings.permissions.deny, ['x']);
+  assert.equal(settings.permissions.allow[0], 'Bash(ls)');
+  const fsrRules = settings.permissions.allow.filter(rule => rule.startsWith('mcp__fsr__'));
+  assert.deepEqual([...fsrRules].sort(), [...fsrMcp.allowRules].sort());
+  assert.equal(fsrRules.length, 6);
+  for (const name of ['discover_capabilities', 'inspect_capability_source', 'submit_capability_descriptor', 'publish_catalog']) {
+    assert.ok(!settings.permissions.allow.includes('mcp__fsr__' + name));
+  }
+  assert.deepEqual(settings.enabledMcpjsonServers, ['fsr']);
 });
