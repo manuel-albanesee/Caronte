@@ -18,13 +18,13 @@
     "os": "Microsoft Windows NT 10.0.22631.0",
     "runtime": ".NET 8.0.34",
     "nodeExe": "C:\\Program Files\\nodejs\\node.exe",
-    "port": 52464
+    "port": 57320
   },
   "cases": [
     {
       "id": "A",
       "description": "cmd: legge input e scrive in output",
-      "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /d /c \"type \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-b8cbc60324\\input\\in.txt\" > \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-b8cbc60324\\output\\result.txt\"\"",
+      "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /d /c \"type \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-2c5b8e691d\\input\\in.txt\" > \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-2c5b8e691d\\output\\result.txt\"\"",
       "listenerHits": 0,
       "error": "MxcException: Windows ProcessContainer is unavailable: PSEC is not enabled",
       "resultFileExists": false,
@@ -33,7 +33,7 @@
     {
       "id": "B",
       "description": "cmd: scrittura nell'input (readonly) negata",
-      "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /d /c \"echo X > \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-b8cbc60324\\input\\scritto.txt\"\"",
+      "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /d /c \"echo X > \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-2c5b8e691d\\input\\scritto.txt\"\"",
       "listenerHits": 0,
       "error": "MxcException: Windows ProcessContainer is unavailable: PSEC is not enabled",
       "fileCreated": false
@@ -41,7 +41,7 @@
     {
       "id": "C",
       "description": "cmd: lettura file esterno non concesso negata",
-      "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /d /c \"type \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-b8cbc60324\\external\\secret.txt\"\"",
+      "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /d /c \"type \"C:\\Users\\Manuel\\AppData\\Local\\Temp\\mxc-probe-2c5b8e691d\\external\\secret.txt\"\"",
       "listenerHits": 0,
       "error": "MxcException: Windows ProcessContainer is unavailable: PSEC is not enabled",
       "secretLeaked": false
@@ -56,7 +56,7 @@
     {
       "id": "E",
       "description": "curl.exe: connessione a listener locale negata",
-      "commandLine": "\"C:\\Windows\\System32\\curl.exe\" -s --max-time 3 http://127.0.0.1:52464/",
+      "commandLine": "\"C:\\Windows\\System32\\curl.exe\" -s --max-time 3 http://127.0.0.1:57320/",
       "listenerHits": 0,
       "error": "MxcException: Windows ProcessContainer is unavailable: PSEC is not enabled"
     },
