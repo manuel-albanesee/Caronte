@@ -396,3 +396,33 @@ test('fake: la cartella TEMP privata creata dal run viene rimossa; quella fornit
   assert.equal(path.resolve(res.stdout), path.resolve(given));
   assert.equal(fs.existsSync(given), true);
 });
+
+// ---- probe sandlock: capacita' del kernel (fase 15)
+function fakeSandlock(checkOut, checkExit = 0) {
+  const d = tmp('fake-sandlock');
+  const f = path.join(d, 'fake.cjs');
+  fs.writeFileSync(f, `const a = process.argv[2];
+if (a === '--version') { console.log('sandlock 0.9.2'); process.exit(0); }
+if (a === 'check') { process.stdout.write(${JSON.stringify(checkOut)}); process.exit(${checkExit}); }
+process.exit(2);
+`);
+  return iso.createSandlockAdapter({ bin: NODE, prefixArgs: [f], hostPlatform: 'linux' });
+}
+
+test('probe sandlock: Status UNSUPPORTED con exit 0 e' + " BLOCCATO probe-fallito", () => {
+  const r = fakeSandlock('Landlock:       ABI v1\nMinimum required: ABI v6\nStatus:         UNSUPPORTED (upgrade kernel)\n').probe();
+  assert.equal(r.ok, undefined);
+  assert.equal(r.category, 'probe-fallito');
+  assert.match(r.detail, /UNSUPPORTED/);
+});
+
+test('probe sandlock: riga Status assente e\' BLOCCATO', () => {
+  const r = fakeSandlock('Landlock: ABI v6\n').probe();
+  assert.equal(r.category, 'probe-fallito');
+});
+
+test('probe sandlock: Status SUPPORTED passa', () => {
+  const r = fakeSandlock('Landlock:       ABI v6\nStatus:         SUPPORTED\n').probe();
+  assert.equal(r.ok, true);
+  assert.equal(r.backend, 'sandlock');
+});

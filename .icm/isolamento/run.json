@@ -396,6 +396,58 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "14_test_linux",
+      "contract": ".icm/isolamento/14_test_linux/CONTEXT.md",
+      "inputs": [
+        "isolated-delivery.cjs",
+        "tests/isolated-delivery.test.cjs"
+      ],
+      "outputs": [
+        "tests/isolated-delivery.test.cjs",
+        ".icm/isolamento/14_test_linux/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "13_pulizia_runner"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "15_probe_sandlock",
+      "contract": ".icm/isolamento/15_probe_sandlock/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        ".icm/isolamento/15_probe_sandlock/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "14_test_linux"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }

@@ -43,7 +43,7 @@ function mkRepo() {
 }
 
 /** Prepara un candidato modificando a.txt, aggiungendo sub/new.txt, cancellando sub/c.txt. */
-function prepare({ mutate } = {}) {
+function prepare({ mutate, allowedWrite = ['a.txt', 'sub/'] } = {}) {
   const repo = mkRepo();
   const baseDir = path.join(tmp(), 'base');
   const exp = iso.exportCommit(repo, 'HEAD', baseDir);
@@ -54,7 +54,7 @@ function prepare({ mutate } = {}) {
     write(candDir, 'sub/new.txt', 'nuovo\n');
     fs.rmSync(path.join(candDir, 'sub', 'c.txt'));
   }
-  const frozen = d.freezeCandidate({ baseDir, candidateDir: candDir, allowedWrite: ['a.txt', 'sub/'] });
+  const frozen = d.freezeCandidate({ baseDir, candidateDir: candDir, allowedWrite });
   const state = tmp('caronte-state-');
   const patchFile = path.join(state, 'cand.patch');
   fs.writeFileSync(patchFile, frozen.patch);
@@ -494,8 +494,14 @@ test('V16 hardlink nel candidato rifiutato', (t) => {
 
 test('V16 solo cambio di modo registrato', (t) => {
   if (process.platform === 'win32') { t.skip('modo non rappresentabile su Windows'); return; }
-  const p = prepare({ mutate: (c) => fs.chmodSync(path.join(c, 'b.txt'), 0o755) });
+  const p = prepare({ mutate: (c) => fs.chmodSync(path.join(c, 'b.txt'), 0o755), allowedWrite: ['b.txt'] });
   assert.deepEqual(p.frozen.files.map((f) => `${f.status}:${f.path}`), ['M:b.txt']);
+});
+
+test('V16 cambio di modo fuori perimetro rifiutato', (t) => {
+  if (process.platform === 'win32') { t.skip('modo non rappresentabile su Windows'); return; }
+  // prepare() congela con allowedWrite di default (a.txt, sub/): b.txt e' fuori perimetro
+  assert.throws(() => prepare({ mutate: (c) => fs.chmodSync(path.join(c, 'b.txt'), 0o755) }), /fuori perimetro/);
 });
 
 test('V16 .gitattributes fuori perimetro salvo concessione esplicita', () => {

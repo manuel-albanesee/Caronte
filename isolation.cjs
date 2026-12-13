@@ -292,11 +292,11 @@ function killTree(child) {
 
 // ---------------------------------------------------------------- adapter
 
-function probeBinary(bin, args, platform, label) {
-  if (platform && process.platform !== platform) {
+function probeBinary(bin, args, platform, label, { prefixArgs = [], hostPlatform = process.platform } = {}) {
+  if (platform && hostPlatform !== platform) {
     return blocked({ category: 'backend-mancante', detail: `${label} richiede ${platform}`, next: 'usare un host supportato' });
   }
-  const r = spawnSync(bin, args, { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+  const r = spawnSync(bin, [...prefixArgs, ...args], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
   if (r.error) {
     return blocked({ category: 'backend-mancante', detail: `${label}: ${r.error.code || r.error.message}`, next: `installare ${label} e rieseguire il probe` });
   }
@@ -310,10 +310,26 @@ function notAttested(label) {
   return blocked({ phase: 'run', category: 'run-non-attestato', detail: `${label}: run reale non attestato in questa tranche`, next: 'completare P1 su host rappresentativo' });
 }
 
-function createSandlockAdapter({ bin = 'sandlock' } = {}) {
+// Verifica la capacita' del kernel: `sandlock check` esce 0 anche se UNSUPPORTED.
+// Mai --allow-degraded: un kernel non idoneo deve restare bloccato.
+function probeSandlock(bin, prefixArgs, hostPlatform) {
+  const opts = { prefixArgs, hostPlatform };
+  const v = probeBinary(bin, ['--version'], 'linux', 'sandlock', opts);
+  if (!v.ok) return v;
+  const r = spawnSync(bin, [...prefixArgs, 'check'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+  const fail = (detail) => blocked({ category: 'probe-fallito', detail: `sandlock check: ${detail}`, next: 'usare un kernel Linux con Landlock ABI >= 6 (>= 6.12)' });
+  if (r.error) return fail(r.error.code || r.error.message);
+  if (r.status !== 0) return fail(`uscito con ${r.status}`);
+  const m = /^\s*Status:\s*(.*?)\s*$/im.exec(String(r.stdout || ''));
+  if (!m) return fail('riga Status assente');
+  if (!/^(supported|ok|ready)\b/i.test(m[1])) return fail(`Status: ${m[1]}`);
+  return v;
+}
+
+function createSandlockAdapter({ bin = 'sandlock', prefixArgs = [], hostPlatform = process.platform } = {}) {
   return {
     name: 'sandlock',
-    probe: () => probeBinary(bin, ['--version'], 'linux', 'sandlock'),
+    probe: () => probeSandlock(bin, prefixArgs, hostPlatform),
     run: async () => notAttested('sandlock'),
     cancel: () => false,
   };
