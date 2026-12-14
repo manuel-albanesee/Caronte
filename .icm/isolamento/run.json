@@ -448,6 +448,32 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "16_evidenza_wsb",
+      "contract": ".icm/isolamento/16_evidenza_wsb/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "docs/Caronte_Guida_Windows_Sandbox.md"
+      ],
+      "outputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "docs/Caronte_Guida_Windows_Sandbox.md",
+        ".icm/isolamento/16_evidenza_wsb/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "15_probe_sandlock"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-sandbox.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }

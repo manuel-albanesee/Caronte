@@ -1,6 +1,6 @@
 # Guida: percorso assistito con Windows Sandbox (P6)
 
-Percorso opt-in e manuale. Caronte genera soltanto un profilo `.wsb`: non avvia mai la VM e non esegue codice. Stato della verifica V16: **NON_VERIFICATO** (la VM non e stata avviata da Caronte; nessuna attestazione dell'isolamento reale).
+Percorso opt-in e manuale. Caronte genera soltanto un profilo `.wsb`: non avvia mai la VM e non esegue codice. Stato della verifica V16: **ESEGUITO (assistito, manuale)** il 2026-12-14 su Windows 11 Pro build 22631: la VM e lo script `verifica.ps1` sono stati avviati a mano dall'utente, non da Caronte; nessuna attestazione automatica dell'isolamento (limiti nella sezione Limiti).
 
 ## Provisioning
 1. Windows 10/11 Pro, Enterprise o Education con virtualizzazione abilitata.
@@ -29,4 +29,4 @@ Se non puoi o non vuoi mappare l'output, non c'e alcun canale: l'esito resta nel
 - Solo Windows con la funzionalita abilitata; il rilevamento di Caronte e passivo (presenza di `WindowsSandbox.exe`) e non prova che la VM funzioni.
 - `ProtectedClient` e le altre opzioni dipendono dalla build di Windows; non ne e stata verificata l'applicazione effettiva.
 - L'output della VM e dati non attendibili: la cartella scrivibile e un canale d'uscita possibile per contenuto ostile.
-- V16 richiede una prova su host idoneo, non eseguita.
+- V16 eseguito una sola volta, in modo assistito e manuale, su una build (22631). Esito letto da `esito.json` (dato non attendibile): rete non raggiungibile, input in sola lettura, output scrivibile, appunti scrivibili dentro il guest (non prova ne esclude il passaggio verso l'host, non testato dal lato host). Nessun canale di restituzione verificato da Caronte; `ProtectedClient` non verificato; altre build/host non provati.

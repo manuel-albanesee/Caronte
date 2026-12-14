@@ -31,7 +31,7 @@ L'isolamento e opt-in, mai di default. Lo si attiva con `caronte isolate enable 
 | V13 | Apply con modifiche estranee, conflitto, cambio HEAD, replay | ESEGUITO su repo git temporaneo (nessun backend coinvolto) | tests/isolated-delivery.test.cjs "V13 ..." |
 | V14 | Apply concorrenti e interruzione | ESEGUITO su repo git temporaneo | tests/isolated-delivery.test.cjs "V14 ..." |
 | V15 | Telemetria disattivata, diagnostica con dati fittizi, retention | NON ATTESTATO per l'isolamento: `tests/telemetry.test.cjs` copre la telemetria generale, ma non e stato mappato a V15 riga per riga. Diagnostica: solo `caronte isolate status` | tests/telemetry.test.cjs (non verificato come copertura di V15) |
-| V16 | Windows Sandbox in modalita assistita | NON ATTESTATO (stato NON_VERIFICATO): la VM non e mai stata avviata, Caronte genera solo il profilo `.wsb` | tests/isolation-sandbox.test.cjs; docs/Caronte_Guida_Windows_Sandbox.md |
+| V16 | Windows Sandbox in modalita assistita | ESEGUITO (assistito, manuale) il 2026-12-14 su Windows 11 Pro build 22631: profilo `.wsb` generato da `caronte isolate sandbox-profile`, VM aperta a mano dall'utente e `verifica.ps1` eseguito dall'utente nella VM (Caronte non avvia la VM). Esito letto da `esito.json` come dato non attendibile: utente WDAGUtilityAccount; rete_aperta=false (TCP a 1.1.1.1:80 non riuscita in 4 s); input_scrivibile=false (ReadOnly); output_scrivibile=true; sul Desktop del guest solo caronte-input e caronte-output; unico disco C:\; appunti_scrivibili=true (appunti interni al guest: non dimostra ne esclude il passaggio verso l'host, non testato dal lato host). Limiti: avvio e script manuali, nessuna attestazione automatica, nessun canale di restituzione verificato da Caronte, ProtectedClient non verificato, una sola build/host | tests/isolation-sandbox.test.cjs; docs/Caronte_Guida_Windows_Sandbox.md |
 | V17 | Regressione Node 22/24, Windows/Linux; installazione idempotente e rollback del profilo opt-in | Rollback: ESEGUITO su questo host (tests/isolation-rollback.test.cjs, Node 22.23.5, Windows). Matrice CI: configurata, NON eseguita da questa fase (vedi sotto). Idempotenza di `enable`: tests/isolate-cli.test.cjs | tests/isolation-rollback.test.cjs, tests/isolate-cli.test.cjs |
 | V18 | Pilota completo su progetto fidato per piattaforma | NON ATTESTATO: nessun pilota eseguito | nessuno |
 
@@ -40,7 +40,7 @@ L'isolamento e opt-in, mai di default. Lo si attiva con `caronte isolate enable 
 - MXC ProcessContainer: provato su un host Windows build 26200 (fase 04). Node parte solo con `UiPolicy.Disable=false`. Con Node reggono le negazioni di file esterno, variabile del genitore e rete.
 - MXC, varianti UI granulari (fase 05) e PowerShell: NON eseguite. L'host corrente e build 22631 senza PSEC, e la sonda si salta con il motivo.
 - Sandlock: non attestato. Gli adapter reali restituiscono `run-non-attestato`.
-- Windows Sandbox (V16): non attestato.
+- Windows Sandbox (V16): eseguito solo in modo assistito e manuale su una build (22631), vedi tabella; nessuna attestazione automatica, ProtectedClient e appunti verso l'host non verificati.
 - Canale Claude reale: non attestato (V09, V10).
 - Backend `fake`: ripetibile, ma non attesta confinamento reale.
 
@@ -82,4 +82,4 @@ Principi di progetto, non prove che il prodotto li soddisfi.
 
 ## Non eseguito
 
-Suite completa, CI su Linux e su Node 24, probe MXC UI granulare, Sandlock, Windows Sandbox, canale Claude, pilota V18, `update`.
+Suite completa, CI su Linux e su Node 24, probe MXC UI granulare, Sandlock, canale Claude, pilota V18, `update`. Windows Sandbox: eseguito solo assistito/manuale (V16), nessuna esecuzione automatica.
