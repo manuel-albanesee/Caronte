@@ -116,14 +116,15 @@ test('(5) fail-closed: isolamento richiesto ma modulo non valido nega anche stru
   denied(run(root, baseEnv(), worker('ecc:tdd-guide', 'Read', { file_path: 'README.md' })));
 });
 
-test('(6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento resta lecito', t => {
+test('(6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato', t => {
   const root = temporary(t);
   denied(run(root, isolatedEnv(), worker('ecc:tdd-guide', 'mcp__x__do', { a: 1 })));
   denied(run(root, isolatedEnv(), worker('ecc:code-reviewer', 'mcp__x__do', { a: 1 })));
   // Controllo di non regressione: senza CARONTE_ISOLATION il comportamento è invariato.
   const plain = baseEnv();
   assert.equal(run(root, plain, worker('ecc:tdd-guide', 'mcp__x__do', { a: 1 })), null);
-  assert.equal(run(root, plain, worker('ecc:tdd-guide', 'WebFetch', { url: 'https://example.com' })), null);
+  // Regola web: WebFetch e negato sempre a ogni agent diverso da ricerca-web-haiku, anche senza isolamento.
+  denied(run(root, plain, worker('ecc:tdd-guide', 'WebFetch', { url: 'https://example.com' })));
   assert.equal(run(root, plain, worker('ecc:tdd-guide', 'Read', { file_path: '.env' })), null);
   assert.equal(run(root, { ...plain, CARONTE_ECC_FULL: '1' }, worker('ecc:tdd-guide', 'Bash', { command: 'npm test' })), null);
   // Il thread principale (senza agent_id) non è un worker: non viene toccato.

@@ -775,6 +775,35 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "27_regola_web",
+      "contract": ".icm/isolamento/27_regola_web/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/delivery.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        ".claude/agents/ricerca-web-haiku.md",
+        "tests/isolation-enforce.test.cjs"
+      ],
+      "outputs": [
+        "tests/isolation-enforce.test.cjs",
+        "tests/web-rule.test.cjs",
+        ".icm/isolamento/27_regola_web/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "26_dossier_rete_enforce"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-enforce.test.cjs",
+          "tests/web-rule.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }

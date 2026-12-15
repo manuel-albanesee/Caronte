@@ -9,7 +9,7 @@ const { filePath } = require('./icm.cjs');
 const runner = 'node .claude/routing/delivery.cjs';
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const writingProfiles = new Set(['implementazione-haiku', 'implementazione-sonnet', 'ecc-tdd-guide', 'ecc-build-error-resolver', 'ecc-java-build-resolver']);
-const readingProfiles = new Set(['ricerca-haiku', 'decisione-opus', 'ecc-typescript-reviewer', 'ecc-java-reviewer', 'ecc-csharp-reviewer', 'ecc-code-reviewer']);
+const readingProfiles = new Set(['ricerca-haiku', 'ricerca-web-haiku', 'decisione-opus', 'ecc-typescript-reviewer', 'ecc-java-reviewer', 'ecc-csharp-reviewer', 'ecc-code-reviewer']);
 const eccFull = () => process.env.CARONTE_ECC_FULL === '1';
 const isKitProfile = profile => writingProfiles.has(profile) || readingProfiles.has(profile);
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -214,8 +214,39 @@ function enforceStrictTool(event) {
   if (/^mcp__fsr__/.test(name)) return true;
   throw Error('Modalità isolata: strumento non consentito al worker (' + name + ').');
 }
+// Strumenti web: solo il profilo di sola lettura dedicato, solo con isolamento attivo e valido. Per ogni altro subagent sono negati sempre.
+const WEB_PROFILE = 'ricerca-web-haiku';
+const WEB_TOOLS = new Set(['WebFetch', 'WebSearch']);
+const WEB_PROFILE_TOOLS = new Set(['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch']);
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|.*\.localhost)$|^\[|^\d{1,3}(\.\d{1,3}){3}$|^0x|^\d+$/i;
+function webInputProblem(event) {
+  const input = event.tool_input || {};
+  if (event.tool_name === 'WebSearch') {
+    if (typeof input.query !== 'string' || !input.query.trim()) return 'query mancante';
+    if (input.query.length > 300) return 'query oltre 300 caratteri (limite anti-esfiltrazione)';
+    return null;
+  }
+  let url;
+  try { url = new URL(String(input.url)); } catch { return 'URL non valido'; }
+  if (url.protocol !== 'https:') return 'solo https';
+  if (url.username || url.password) return 'credenziali nell\'URL non ammesse';
+  if (PRIVATE_HOST.test(url.hostname)) return 'host locale, privato o numerico non ammesso';
+  if (String(input.url).length > 1024) return 'URL oltre 1024 caratteri (limite anti-esfiltrazione)';
+  if (typeof input.prompt === 'string' && input.prompt.length > 2000) return 'prompt oltre 2000 caratteri';
+  return null;
+}
+function enforceWeb(root, event) {
+  if (!isolationStrict(root)) throw Error('Strumenti web negati: richiedono la modalità isolata attiva (caronte isolate enable).');
+  if (event.agent_type !== WEB_PROFILE) throw Error('Strumenti web negati: solo il profilo ' + WEB_PROFILE + ' (sola lettura) può usarli.');
+  const why = webInputProblem(event);
+  if (why) throw Error('Strumento web negato: ' + why + '.');
+}
 function enforceWorker(root, event) {
   if (!event.agent_id) return;
+  if (WEB_TOOLS.has(event.tool_name)) { enforceWeb(root, event); return; }
+  if (event.agent_type === WEB_PROFILE && !WEB_PROFILE_TOOLS.has(event.tool_name) && !/^mcp__fsr__/.test(String(event.tool_name))) {
+    throw Error('Il profilo ' + WEB_PROFILE + ' è di sola lettura: strumento non consentito (' + event.tool_name + ').');
+  }
   const strict = isolationStrict(root);
   if (!strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) return;
   if (strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) { enforceStrictTool(event); return; }

@@ -105,6 +105,12 @@ function validate(event, root) {
   const policy = policyRules.load(root);
   const coexist = eccFull();
   const kitProfile = isKitProfile(profile);
+  // Il profilo con accesso al web esiste solo in modalità isolata e valida (opt-in): altrimenti la delega è rifiutata.
+  if (profile === 'ricerca-web-haiku') {
+    const loaded = require('../routing/isolation-guard.cjs').loadIsolation(root);
+    if (!loaded.active) throw Error('ricerca-web-haiku richiede la modalità isolata attiva (caronte isolate enable).');
+    if (loaded.error) throw loaded.error;
+  }
   if (coexist) {
     const managedCaller = isManagedWorker(root, event);
     if (managedCaller && !kitProfile) throw Error('Usa un profilo Caronte per una sotto-delega gestita dal kit.');
