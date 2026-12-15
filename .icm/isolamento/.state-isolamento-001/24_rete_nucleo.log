@@ -2,506 +2,506 @@ TAP version 13
 # Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
 ok 1 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
   ---
-  duration_ms: 1840.6586
+  duration_ms: 1952.881
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: scope, limiti e symlink
 ok 2 - V11 freezeCandidate: scope, limiti e symlink # SKIP symlink non creabili su questo host
   ---
-  duration_ms: 1278.7289
+  duration_ms: 1355.1126
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: bit eseguibile nella patch
 ok 3 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
   ---
-  duration_ms: 0.4238
+  duration_ms: 0.409
   type: 'test'
   ...
 # Subtest: V11 deriveVerifyCopy: stesso digest del candidato
 ok 4 - V11 deriveVerifyCopy: stesso digest del candidato
   ---
-  duration_ms: 1238.5158
+  duration_ms: 1305.524
   type: 'test'
   ...
 # Subtest: V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
 ok 5 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
   ---
-  duration_ms: 1224.5172
+  duration_ms: 1411.3588
   type: 'test'
   ...
 # Subtest: V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
 ok 6 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
   ---
-  duration_ms: 1431.5036
+  duration_ms: 1556.682
   type: 'test'
   ...
 # Subtest: V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
 ok 7 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
   ---
-  duration_ms: 1322.9508
+  duration_ms: 1400.2839
   type: 'test'
   ...
 # Subtest: V12 validateReviewReport: report completo e casi non validi
 ok 8 - V12 validateReviewReport: report completo e casi non validi
   ---
-  duration_ms: 946.8408
+  duration_ms: 1031.0276
   type: 'test'
   ...
 # Subtest: V12 solo candidato verificato e approvato arriva all'apply
 ok 9 - V12 solo candidato verificato e approvato arriva all'apply
   ---
-  duration_ms: 1557.4282
+  duration_ms: 1658.2501
   type: 'test'
   ...
 # Subtest: V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
 ok 10 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
   ---
-  duration_ms: 1799.581
+  duration_ms: 1893.1488
   type: 'test'
   ...
 # Subtest: V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
 ok 11 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
   ---
-  duration_ms: 2839.7219
+  duration_ms: 2977.4981
   type: 'test'
   ...
 # Subtest: V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
 ok 12 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
   ---
-  duration_ms: 2853.1234
+  duration_ms: 2894.3966
   type: 'test'
   ...
 # Subtest: V14 apply concorrenti: il secondo e bloccato dal lock
 ok 13 - V14 apply concorrenti: il secondo e bloccato dal lock
   ---
-  duration_ms: 1672.042
+  duration_ms: 1851.556
   type: 'test'
   ...
 # Subtest: V14 lock stantio di un processo morto viene recuperato
 ok 14 - V14 lock stantio di un processo morto viene recuperato
   ---
-  duration_ms: 1262.2693
+  duration_ms: 1349.703
   type: 'test'
   ...
 # Subtest: G lock con PID morto ma recente o senza timestamp valido non viene rubato
 ok 15 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
   ---
-  duration_ms: 3340.7429
+  duration_ms: 3842.0287
   type: 'test'
   ...
 # Subtest: V14 interruzione prima di git apply: journal started, ripartenza consentita
 ok 16 - V14 interruzione prima di git apply: journal started, ripartenza consentita
   ---
-  duration_ms: 1860.2189
+  duration_ms: 2017.2963
   type: 'test'
   ...
 # Subtest: V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
 ok 17 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
   ---
-  duration_ms: 1710.6914
+  duration_ms: 1801.4715
   type: 'test'
   ...
 # Subtest: V14 interruzione con stato ambiguo: blocco con decisione esplicita
 ok 18 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
   ---
-  duration_ms: 1637.7681
+  duration_ms: 1610.3447
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: backend assente => errore, nessuna esecuzione
 ok 19 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
   ---
-  duration_ms: 1.3483
+  duration_ms: 1.3589
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
 ok 20 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
   ---
-  duration_ms: 409.9332
+  duration_ms: 409.7332
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata
 ok 21 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
   ---
-  duration_ms: 0.2266
+  duration_ms: 0.2224
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
 ok 22 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
   ---
-  duration_ms: 369.7439
+  duration_ms: 380.9082
   type: 'test'
   ...
 # Subtest: fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
 ok 23 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
   ---
-  duration_ms: 178.1552
+  duration_ms: 187.9849
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: timeout => status null, ETIMEDOUT
 ok 24 - confinedSpawnSync: timeout => status null, ETIMEDOUT
   ---
-  duration_ms: 805.1591
+  duration_ms: 819.5418
   type: 'test'
   ...
 # Subtest: V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
 ok 25 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
   ---
-  duration_ms: 1076.4651
+  duration_ms: 1229.8009
   type: 'test'
   ...
 # Subtest: V16 postimage diverso dopo apply: FALLITO con rollback verificato
 ok 26 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
   ---
-  duration_ms: 2507.5754
+  duration_ms: 2707.0471
   type: 'test'
   ...
 # Subtest: V16 candidato modificato durante il congelamento: bloccato
 ok 27 - V16 candidato modificato durante il congelamento: bloccato
   ---
-  duration_ms: 1277.4358
+  duration_ms: 1356.3772
   type: 'test'
   ...
 # Subtest: V16 GIT_DIR ereditato ignorato da gitRaw
 ok 28 - V16 GIT_DIR ereditato ignorato da gitRaw
   ---
-  duration_ms: 1209.9183
+  duration_ms: 1418.3187
   type: 'test'
   ...
 # Subtest: V16 hardlink nel candidato rifiutato
 ok 29 - V16 hardlink nel candidato rifiutato
   ---
-  duration_ms: 937.0704
+  duration_ms: 1088.3826
   type: 'test'
   ...
 # Subtest: V16 solo cambio di modo registrato
 ok 30 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.2214
+  duration_ms: 0.2425
   type: 'test'
   ...
 # Subtest: V16 cambio di modo fuori perimetro rifiutato
 ok 31 - V16 cambio di modo fuori perimetro rifiutato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.143
+  duration_ms: 0.1608
   type: 'test'
   ...
 # Subtest: V16 .gitattributes fuori perimetro salvo concessione esplicita
 ok 32 - V16 .gitattributes fuori perimetro salvo concessione esplicita
   ---
-  duration_ms: 1305.2756
+  duration_ms: 1508.0603
   type: 'test'
   ...
 # Subtest: A settings del worker in cwd non abilitano il backend fake
 ok 33 - A settings del worker in cwd non abilitano il backend fake
   ---
-  duration_ms: 1.5853
+  duration_ms: 1.6792
   type: 'test'
   ...
 # Subtest: A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
 ok 34 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
   ---
-  duration_ms: 390.5162
+  duration_ms: 427.6255
   type: 'test'
   ...
 # Subtest: B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
 ok 35 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
   ---
-  duration_ms: 5172.5099
+  duration_ms: 5872.3628
   type: 'test'
   ...
 # Subtest: B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
 ok 36 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
   ---
-  duration_ms: 902.3285
+  duration_ms: 1063.3897
   type: 'test'
   ...
 # Subtest: C ricevuta simulata respinta salvo allowSimulated, e firmata
 ok 37 - C ricevuta simulata respinta salvo allowSimulated, e firmata
   ---
-  duration_ms: 1299.5568
+  duration_ms: 1598.0967
   type: 'test'
   ...
 # Subtest: D validateReviewReport: key e digest HEX64 obbligatori
 ok 38 - D validateReviewReport: key e digest HEX64 obbligatori
   ---
-  duration_ms: 914.5532
+  duration_ms: 1079.1013
   type: 'test'
   ...
 # Subtest: F23 isSecretPath: denylist su qualunque profondita, case-insensitive
 ok 39 - F23 isSecretPath: denylist su qualunque profondita, case-insensitive
   ---
-  duration_ms: 0.2661
+  duration_ms: 0.2759
   type: 'test'
   ...
 # Subtest: F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
 ok 40 - F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
   ---
-  duration_ms: 0.7193
+  duration_ms: 0.6777
   type: 'test'
   ...
 # Subtest: F23 exportCommit salta i segreti e li elenca in skippedSecrets
 ok 41 - F23 exportCommit salta i segreti e li elenca in skippedSecrets
   ---
-  duration_ms: 505.0529
+  duration_ms: 551.5931
   type: 'test'
   ...
 # Subtest: F23 freezeCandidate rifiuta un candidato che contiene un segreto
 ok 42 - F23 freezeCandidate rifiuta un candidato che contiene un segreto
   ---
-  duration_ms: 573.0493
+  duration_ms: 602.597
   type: 'test'
   ...
 # Subtest: F23 deriveVerifyCopy non copia segreti e il digest resta coerente
 ok 43 - F23 deriveVerifyCopy non copia segreti e il digest resta coerente
   ---
-  duration_ms: 910.5764
+  duration_ms: 1069.1195
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
 ok 44 - confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
   ---
-  duration_ms: 102.1424
+  duration_ms: 109.9981
   type: 'test'
   ...
 # Subtest: V01 probe: backend assente, probe negativo e positivo
 ok 45 - V01 probe: backend assente, probe negativo e positivo
   ---
-  duration_ms: 3.2961
+  duration_ms: 2.1403
   type: 'test'
   ...
 # Subtest: V01 adapter reali: binario assente => BLOCCATO backend-mancante, run non attestato
 ok 46 - V01 adapter reali: binario assente => BLOCCATO backend-mancante, run non attestato
   ---
-  duration_ms: 7.0983
+  duration_ms: 8.5601
   type: 'test'
   ...
 # Subtest: V01 spawn non avviato con backend assente o probe fallito, senza fallback non confinato
 ok 47 - V01 spawn non avviato con backend assente o probe fallito, senza fallback non confinato
   ---
-  duration_ms: 1.2181
+  duration_ms: 1.6887
   type: 'test'
   ...
 # Subtest: V01 spawn fallito => BLOCCATO spawn-fallito
 ok 48 - V01 spawn fallito => BLOCCATO spawn-fallito
   ---
-  duration_ms: 8.4097
+  duration_ms: 10.575
   type: 'test'
   ...
 # Subtest: V06 esportazione: solo commit, niente staging, ignorati, .git; byte e bit eseguibile
 ok 49 - V06 esportazione: solo commit, niente staging, ignorati, .git; byte e bit eseguibile
   ---
-  duration_ms: 1783.7641
+  duration_ms: 1874.5852
   type: 'test'
   ...
 # Subtest: V06 allow limita i file esportati; destinazione non vuota rifiutata
 ok 50 - V06 allow limita i file esportati; destinazione non vuota rifiutata
   ---
-  duration_ms: 1059.7114
+  duration_ms: 1135.97
   type: 'test'
   ...
 # Subtest: V06 stato privato per run/attempt: directory distinte, file 0600, retry = nuovo attemptId
 ok 51 - V06 stato privato per run/attempt: directory distinte, file 0600, retry = nuovo attemptId
   ---
-  duration_ms: 5.5426
+  duration_ms: 6.5764
   type: 'test'
   ...
 # mode 0600 non verificabile su Windows (capacita non attestata)
 # Subtest: manifesto: campi, digest di policy canonico
 ok 52 - manifesto: campi, digest di policy canonico
   ---
-  duration_ms: 1.9446
+  duration_ms: 1.4671
   type: 'test'
   ...
 # Subtest: verifyScope: aggiunti/modificati/cancellati e blocco fuori perimetro
 ok 53 - verifyScope: aggiunti/modificati/cancellati e blocco fuori perimetro
   ---
-  duration_ms: 1617.8791
+  duration_ms: 1745.053
   type: 'test'
   ...
 # Subtest: V07 percorsi: spazi e Unicode validi; traversal, assoluti, drive, riservati rifiutati
 ok 54 - V07 percorsi: spazi e Unicode validi; traversal, assoluti, drive, riservati rifiutati
   ---
-  duration_ms: 1.0246
+  duration_ms: 1.2012
   type: 'test'
   ...
 # Subtest: V07 symlink e submodule nel commit rifiutati
 ok 55 - V07 symlink e submodule nel commit rifiutati
   ---
-  duration_ms: 1462.5664
+  duration_ms: 1705.3869
   type: 'test'
   ...
 # Subtest: V07 collisioni case-insensitive e nomi riservati nel commit rifiutati
 ok 56 - V07 collisioni case-insensitive e nomi riservati nel commit rifiutati
   ---
-  duration_ms: 2116.8193
+  duration_ms: 2282.8626
   type: 'test'
   ...
 # Subtest: V07 symlink nel candidato segnalato come violazione
 ok 57 - V07 symlink nel candidato segnalato come violazione # SKIP symlink non creabile (EPERM): capacita non attestata
   ---
-  duration_ms: 3.4011
+  duration_ms: 2.9515
   type: 'test'
   ...
 # Subtest: minimalEnv: allowlist, nessuna variabile del genitore, TEMP/TMP privati
 ok 58 - minimalEnv: allowlist, nessuna variabile del genitore, TEMP/TMP privati
   ---
-  duration_ms: 1.5976
+  duration_ms: 1.8979
   type: 'test'
   ...
 # Subtest: V08 timeout: albero processi terminato, esito TIMEOUT
 ok 59 - V08 timeout: albero processi terminato, esito TIMEOUT
   ---
-  duration_ms: 2680.3497
+  duration_ms: 2685.646
   type: 'test'
   ...
 # Subtest: V08 cancel: ANNULLATO, albero terminato; cancel su run inesistente = false
 ok 60 - V08 cancel: ANNULLATO, albero terminato; cancel su run inesistente = false
   ---
-  duration_ms: 278.6811
+  duration_ms: 308.0932
   type: 'test'
   ...
 # Subtest: V08 retry: nuovo attemptId distinto dal precedente; duplicato attivo bloccato
 ok 61 - V08 retry: nuovo attemptId distinto dal precedente; duplicato attivo bloccato
   ---
-  duration_ms: 580.663
+  duration_ms: 618.9094
   type: 'test'
   ...
 # Subtest: V08 limite output 2 MiB e codice di uscita del figlio
 ok 62 - V08 limite output 2 MiB e codice di uscita del figlio
   ---
-  duration_ms: 404.0673
+  duration_ms: 454.5721
   type: 'test'
   ...
 # Subtest: RNF-01 (P0): file esterno e variabile del genitore visibili al controllo non confinato, non al figlio nel backend fake
 ok 63 - RNF-01 (P0): file esterno e variabile del genitore visibili al controllo non confinato, non al figlio nel backend fake
   ---
-  duration_ms: 447.7664
+  duration_ms: 473.294
   type: 'test'
   ...
 # Subtest: E minimalEnv: la allow list non fa passare variabili vietate e PATH e costruito dall'host
 ok 64 - E minimalEnv: la allow list non fa passare variabili vietate e PATH e costruito dall'host
   ---
-  duration_ms: 3.3762
+  duration_ms: 4.1097
   type: 'test'
   ...
 # Subtest: fake: la cartella TEMP privata creata dal run viene rimossa; quella fornita dal chiamante resta
 ok 65 - fake: la cartella TEMP privata creata dal run viene rimossa; quella fornita dal chiamante resta
   ---
-  duration_ms: 236.8381
+  duration_ms: 244.4657
   type: 'test'
   ...
 # Subtest: probe sandlock: Status UNSUPPORTED con exit 0 e BLOCCATO probe-fallito
 ok 66 - probe sandlock: Status UNSUPPORTED con exit 0 e BLOCCATO probe-fallito
   ---
-  duration_ms: 232.9013
+  duration_ms: 244.8617
   type: 'test'
   ...
 # Subtest: probe sandlock: riga Status assente e' BLOCCATO
 ok 67 - probe sandlock: riga Status assente e' BLOCCATO
   ---
-  duration_ms: 225.6166
+  duration_ms: 249.2439
   type: 'test'
   ...
 # Subtest: probe sandlock: Status SUPPORTED passa
 ok 68 - probe sandlock: Status SUPPORTED passa
   ---
-  duration_ms: 246.383
+  duration_ms: 240.282
   type: 'test'
   ...
 # Subtest: sandlock run: argv a array con flag attesi, senza --net-allow ne --allow-degraded
 ok 69 - sandlock run: argv a array con flag attesi, senza --net-allow ne --allow-degraded
   ---
-  duration_ms: 376.6782
+  duration_ms: 395.2428
   type: 'test'
   ...
 # Subtest: sandlock run: memoria default 4096M, spec.memoryMb valido sovrascrive, fuori limite e spec-non-valida
 ok 70 - sandlock run: memoria default 4096M, spec.memoryMb valido sovrascrive, fuori limite e spec-non-valida
   ---
-  duration_ms: 1880.6284
+  duration_ms: 1993.9146
   type: 'test'
   ...
 # Subtest: sandlock run: argv ammette process.execPath --test <file>
 ok 71 - sandlock run: argv ammette process.execPath --test <file>
   ---
-  duration_ms: 367.5922
+  duration_ms: 384.0436
   type: 'test'
   ...
 # Subtest: sandlock run: concede in lettura /etc/ssl (se esiste) e mai /etc
 ok 72 - sandlock run: concede in lettura /etc/ssl (se esiste) e mai /etc
   ---
-  duration_ms: 602.2267
+  duration_ms: 636.7419
   type: 'test'
   ...
 # Subtest: sandlock run: la cartella TEMP privata del run viene rimossa; quella fornita resta
 ok 73 - sandlock run: la cartella TEMP privata del run viene rimossa; quella fornita resta
   ---
-  duration_ms: 741.1185
+  duration_ms: 731.1302
   type: 'test'
   ...
 # Subtest: sandlock run: cwd relativo, inesistente o che inizia per - e' spec-non-valida senza spawn
 ok 74 - sandlock run: cwd relativo, inesistente o che inizia per - e' spec-non-valida senza spawn
   ---
-  duration_ms: 1041.1795
+  duration_ms: 1026.4418
   type: 'test'
   ...
 # Subtest: sandlock run: variabili vietate in env => spec-non-valida
 ok 75 - sandlock run: variabili vietate in env => spec-non-valida
   ---
-  duration_ms: 232.8995
+  duration_ms: 252.9752
   type: 'test'
   ...
 # Subtest: sandlock run: exit non zero => FALLITO attestato
 ok 76 - sandlock run: exit non zero => FALLITO attestato
   ---
-  duration_ms: 381.7119
+  duration_ms: 407.2071
   type: 'test'
   ...
 # Subtest: sandlock run: "confinement failed" senza output => BLOCCATO confinamento-fallito
 ok 77 - sandlock run: "confinement failed" senza output => BLOCCATO confinamento-fallito
   ---
-  duration_ms: 371.7921
+  duration_ms: 420.2519
   type: 'test'
   ...
 # Subtest: sandlock run: probe bloccato => nessuno spawn
 ok 78 - sandlock run: probe bloccato => nessuno spawn
   ---
-  duration_ms: 250.9876
+  duration_ms: 264.3352
   type: 'test'
   ...
 # Subtest: sandlock run: timeout e cancel
 ok 79 - sandlock run: timeout e cancel
   ---
-  duration_ms: 3763.7721
+  duration_ms: 3884.0641
   type: 'test'
   ...
 # Subtest: sandlock reale: confinamento di filesystem, rete e figli
 ok 80 - sandlock reale: confinamento di filesystem, rete e figli # SKIP sandlock non utilizzabile su questo host: piattaforma win32
   ---
-  duration_ms: 0.8442
+  duration_ms: 1.3647
   type: 'test'
   ...
 # Subtest: netAllow: --net-allow solo se richiesto, mai --allow-degraded
 ok 81 - netAllow: --net-allow solo se richiesto, mai --allow-degraded
   ---
-  duration_ms: 1043.5969
+  duration_ms: 1206.3718
   type: 'test'
   ...
 # Subtest: netAllow: voci non valide danno spec-non-valida
 ok 82 - netAllow: voci non valide danno spec-non-valida
   ---
-  duration_ms: 4700.8924
+  duration_ms: 5031.6554
   type: 'test'
   ...
 # Subtest: netAllow: fake e mxc falliscono chiusi con rete-non-supportata
 ok 83 - netAllow: fake e mxc falliscono chiusi con rete-non-supportata
   ---
-  duration_ms: 1.4083
+  duration_ms: 1.4249
   type: 'test'
   ...
 # Subtest: sandlock reale: --net-allow apre solo la porta indicata
 ok 84 - sandlock reale: --net-allow apre solo la porta indicata # SKIP sandlock non utilizzabile su questo host: piattaforma win32
   ---
-  duration_ms: 0.4647
+  duration_ms: 0.4689
   type: 'test'
   ...
 1..84
@@ -512,4 +512,4 @@ ok 84 - sandlock reale: --net-allow apre solo la porta indicata # SKIP sandlock 
 # cancelled 0
 # skipped 8
 # todo 0
-# duration_ms 51563.9988
+# duration_ms 56350.572

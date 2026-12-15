@@ -17,7 +17,7 @@ delete process.env.CLAUDE_CODE_SUBAGENT_MODEL;
 process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte config vuota-'));
 const fsrDir = makeIndex();
 process.env.CARONTE_SKILL_INDEX = fsrDir;
-test.after(() => { fs.rmSync(fsrDir, { recursive: true, force: true }); fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true }); });
+test.after(() => { fs.rmSync(fsrDir, { recursive: true, force: true }); fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true }); if (stubDir) fs.rmSync(stubDir, { recursive: true, force: true }); });
 const kit = path.resolve(__dirname, '..');
 const brief = 'OBIETTIVO: trova il chiamante\nINPUT: nessuno\nFATTI: errore riproducibile\nVINCOLI: sola lettura\nUSCITA: percorso e riga\nVERIFICA: identifica il chiamante e fermati';
 function temporary(t) { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'routing test-')); t.after(() => fs.rmSync(p, { recursive: true, force: true })); return p; }
@@ -25,10 +25,12 @@ function temporary(t) { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'routing
 const win = process.platform === 'win32';
 const exeSuffix = win ? '.exe' : '';
 let stubFile;
+let stubDir;
 const stubBlocked = t => win && !stubExecutable() && (t.skip('Windows blocca gli eseguibili non firmati su questa macchina.'), true);
 function stubExecutable() {
   if (stubFile !== undefined) return stubFile;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-stub-'));
+  stubDir = dir;
   const source = path.join(dir, 'stub.cs');
   fs.writeFileSync(source, fs.readFileSync(path.join(__dirname, 'fixtures', 'stub.cs'), 'utf8').replaceAll('__NODE__', JSON.stringify(process.execPath)));
   const csc = path.join(process.env.SystemRoot || 'C:\Windows', 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe');

@@ -804,6 +804,30 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "28_pulizia_stub",
+      "contract": ".icm/isolamento/28_pulizia_stub/CONTEXT.md",
+      "inputs": [
+        "tests/routing.test.cjs"
+      ],
+      "outputs": [
+        "tests/routing.test.cjs",
+        ".icm/isolamento/28_pulizia_stub/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "27_regola_web"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
     }
   ]
 }
