@@ -702,6 +702,8 @@ module.exports = {
   applyCandidate,
   acquireRepoLock,
   releaseRepoLock,
+  exportCommit: iso.exportCommit,
+  digestTree: iso.digestTree,
 };
 
 if (require.main === module && process.argv[2] === 'run-confined') {

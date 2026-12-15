@@ -104,6 +104,79 @@ function testCommand(root, test) {
   }
 }
 
+// ---------------------------------------------------------------- consegna isolata (opt-in, vedi .icm/isolamento/DESIGN-L3.md)
+// Con CARONTE_ISOLATION=1 il worker scrive solo in una copia candidata fuori dal repository; check e review congelano il
+// candidato, apply (solo coordinatore) applica la patch verificata. Senza isolamento nulla di questo viene eseguito.
+function isolationModule(root) {
+  const loaded = require('./isolation-guard.cjs').loadIsolation(root);
+  if (!loaded.active) return null;
+  if (loaded.error) throw loaded.error;
+  return loaded.module;
+}
+const within = (child, parent) => {
+  const rel = path.relative(parent, child);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+};
+// Percorso reale anche se il file non esiste ancora: risolve l'antenato esistente più profondo (segue i symlink).
+function realResolve(target) {
+  let current = path.resolve(target);
+  const tail = [];
+  while (!fs.existsSync(current)) {
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    tail.unshift(path.basename(current));
+    current = parent;
+  }
+  return path.join(fs.realpathSync.native(current), ...tail);
+}
+function candidateRoot(repo) {
+  const given = process.env.CARONTE_ISOLATION_WORK;
+  if (given && path.isAbsolute(given) && !within(realResolve(given), repo.root)) return path.resolve(given);
+  const home = os.homedir();
+  const base = process.platform === 'win32' ? (process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'))
+    : (process.env.XDG_STATE_HOME || path.join(home, '.local', 'state'));
+  return path.join(base, 'caronte', 'candidates');
+}
+function hostStateDir(repo) {
+  const dir = path.join(repo.state, 'isolation');
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  return dir;
+}
+function prepareCandidate(repo, mod, spec, files, id) {
+  if (!spec.tests.length) throw Error('Modalità isolata: il piano richiede almeno un test mirato.');
+  if (!Array.isArray(spec.criteria) || !spec.criteria.length) throw Error('Modalità isolata: il piano richiede criteri di accettazione.');
+  const inHead = new Set(git(repo.root, ['ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', ...files]).split('\0').filter(Boolean));
+  for (const name of files) {
+    if (mod.isProtectedPath(name) || SECRET_PATH.test(name)) throw Error('Modalità isolata: file protetto o segreto non scrivibile da un worker: ' + name);
+    if (fs.existsSync(filePath(repo.root, name)) && !inHead.has(name)) throw Error('Modalità isolata: il file non è in HEAD (esegui il commit prima del piano): ' + name);
+  }
+  const tracked = files.filter(name => inHead.has(name));
+  const dirty = tracked.length ? git(repo.root, ['diff', '--name-only', '-z', 'HEAD', '--', ...tracked]).split('\0').filter(Boolean) : [];
+  if (dirty.length) throw Error('Modalità isolata: file con modifiche non committate (esegui il commit prima del piano): ' + dirty.join(', '));
+  const base = candidateRoot(repo);
+  fs.mkdirSync(base, { recursive: true, mode: 0o700 });
+  const hash = require('node:crypto').createHash('sha256').update(repo.root).digest('hex').slice(0, 8);
+  const candidateDir = fs.mkdtempSync(path.join(base, hash + '-' + id.slice(0, 8) + '-'));
+  try {
+    fs.chmodSync(candidateDir, 0o700);
+    const baseCommit = git(repo.root, ['rev-parse', '--verify', 'HEAD^{commit}']).trim();
+    mod.exportCommit(repo.root, baseCommit, candidateDir);
+    return { candidateDir: fs.realpathSync.native(candidateDir), baseCommit, exportDigest: mod.digestTree(candidateDir) };
+  } catch (error) {
+    fs.rmSync(candidateDir, { recursive: true, force: true });
+    throw error;
+  }
+}
+// fresh: la copia deve essere ancora quella esportata (prima della delega); altrimenti basta che esista (ripresa).
+function verifyCandidate(root, spec, fresh = true) {
+  const mod = isolationModule(root);
+  if (!mod) throw Error('Isolamento disattivato a metà consegna: ricrea il piano.');
+  if (!fs.existsSync(spec.isolation.candidateDir)) throw Error('Copia candidata mancante: ricrea il piano.');
+  if (fresh && mod.digestTree(spec.isolation.candidateDir) !== spec.isolation.exportDigest) {
+    throw Error('La copia candidata è stata modificata prima della delega: ricrea il piano.');
+  }
+}
+
 function plan(root, spec) {
   const repo = locate(root);
   if (!spec || typeof spec.profile !== 'string' || !/^[\w:.-]+$/.test(spec.profile) || readingProfiles.has(spec.profile)) throw Error('Profilo di scrittura mancante.');
@@ -125,9 +198,11 @@ function plan(root, spec) {
   const id = randomUUID();
   const baseline = tree(repo.root, files);
   for (const input of inputs) relativeFile(repo.root, input);
+  const mod = isolationModule(repo.root);
+  const isolation = mod ? prepareCandidate(repo, mod, spec, files, id) : null;
   fs.mkdirSync(path.join(repo.state, id), { recursive: true, mode: 0o700 });
-  save(path.join(repo.state, id, 'plan.json'), { ...spec, id, files, inputs, baseline });
-  return { id, files, tests: spec.tests, command: runner + ' check ' + id };
+  save(path.join(repo.state, id, 'plan.json'), { ...spec, id, files, inputs, baseline, ...(isolation ? { isolation } : {}) });
+  return { id, files, tests: spec.tests, command: runner + ' check ' + id, ...(isolation ? { candidateDir: isolation.candidateDir } : {}) };
 }
 function handoff(root, id, report) {
   const repo = locate(root), spec = load(repo, id);
@@ -187,6 +262,7 @@ function authorize(root, id, event) {
   if (spec.profile !== event.tool_input?.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
   if (fs.existsSync(path.join(repo.state, id, 'review.json'))) throw Error('Piano già revisionato. Prepara un nuovo REVIEW_ID.');
   const grant = active(repo);
+  if (spec.isolation) verifyCandidate(root, spec, !grant?.agent);
   if (grant?.id === id && grant.session === event.session_id && !grant.agent) return;
   if (grant) throw Error('Chiudi la delega scrivibile precedente con review ' + grant.id + '.');
   if (spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
@@ -202,12 +278,21 @@ function isolationStrict(root) {
   if (loaded.error) throw loaded.error;
   return true;
 }
-function enforceStrictTool(event) {
+function enforceStrictTool(event, root) {
   const name = String(event.tool_name || '');
   if (['Read', 'Grep', 'Glob'].includes(name)) {
     const input = event.tool_input || {};
     for (const key of ['file_path', 'path', 'pattern', 'glob']) {
       if (typeof input[key] === 'string' && SECRET_PATH.test(input[key])) throw Error('Modalità isolata: percorso di segreti non leggibile dal worker (' + key + ').');
+    }
+    // Lo stato host (.git: chiave HMAC, ricevute) non è leggibile dal worker, anche con percorso relativo o symlink.
+    if (root) {
+      const gitDir = realResolve(git(root, ['rev-parse', '--absolute-git-dir']).trim());
+      for (const key of ['file_path', 'path']) {
+        if (typeof input[key] === 'string' && within(realResolve(path.resolve(event.cwd || root, input[key])), gitDir)) {
+          throw Error('Modalità isolata: lo stato host (.git) non è leggibile dal worker (' + key + ').');
+        }
+      }
     }
     return true;
   }
@@ -249,7 +334,7 @@ function enforceWorker(root, event) {
   }
   const strict = isolationStrict(root);
   if (!strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) return;
-  if (strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) { enforceStrictTool(event); return; }
+  if (strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) { enforceStrictTool(event, root); return; }
   const repo = locate(root);
   const assignment = assignmentFor(repo, event);
   if (!strict && eccFull() && !isKitProfile(event.agent_type) && !matchesAssignment(assignment, event)) return;
@@ -259,12 +344,37 @@ function enforceWorker(root, event) {
   if (!assignment) throw Error('Nessun piano scrivibile attivo per questo worker.');
   const { grant, spec } = assignment;
   if (spec.profile !== event.agent_type || (grant.agent && grant.agent !== event.agent_id)) throw Error('Il piano è assegnato a un altro worker.');
-  if (shell) {
+  if (spec.isolation && !strict) throw Error('Isolamento disattivato a metà consegna: il piano è isolato, ricrealo.');
+  if (strict && !spec.isolation) throw Error('Modalità isolata attiva ma il piano non è isolato: ricrea il piano.');
+  const removePrefix = runner + ' remove ' + grant.id + ' ';
+  if (shell && spec.isolation && String(event.tool_input?.command).startsWith(removePrefix)) {
+    const rel = String(event.tool_input.command).slice(removePrefix.length);
+    if (!spec.files.includes(rel)) throw Error('Cancellazione fuori dal perimetro del piano: ' + rel);
+    if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il comando dalla root del piano.');
+    if (event.tool_input?.run_in_background) throw Error('Il comando deve terminare prima della consegna.');
+  } else if (shell) {
     if (!spec.tests.length || event.tool_input?.command !== runner + ' check ' + grant.id) {
       throw Error('Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.');
     }
     if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il test dalla root del piano.');
     if (event.tool_input?.run_in_background) throw Error('Il test mirato deve terminare prima della consegna.');
+  } else if (spec.isolation) {
+    // Isolamento: si scrive solo nella copia candidata, sui file del piano; mai nell'albero reale.
+    const target = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
+    if (typeof target !== 'string') throw Error('Percorso di modifica mancante.');
+    const candidate = spec.isolation.candidateDir;
+    const absolute = path.resolve(event.cwd || repo.root, target);
+    const real = realResolve(absolute);
+    if (!within(real, candidate)) throw Error('Modalità isolata: si scrive solo nella copia candidata (' + candidate + '): ' + target);
+    const rel = path.relative(candidate, real).split(path.sep).join('/');
+    if (!rel || !spec.files.includes(rel)) throw Error('File fuori dal perimetro scrivibile: ' + rel);
+    if (SECRET_PATH.test(rel) || isolationModule(root).isProtectedPath(rel)) throw Error('Modalità isolata: percorso protetto o segreto: ' + rel);
+    try {
+      if (fs.lstatSync(absolute).isSymbolicLink()) throw Error('Modalità isolata: symlink non ammesso: ' + rel);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+    verifyCandidate(root, spec, !grant.agent);
   } else {
     const target = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
     if (typeof target !== 'string') throw Error('Percorso di modifica mancante.');
@@ -273,6 +383,133 @@ function enforceWorker(root, event) {
   }
   if (!grant.agent) save(path.join(repo.state, 'active.json'), { ...grant, agent: event.agent_id });
 }
+// Cancellazione di un file del piano nella copia candidata (il worker non ha altri strumenti per cancellare).
+function remove(root, id, rel) {
+  const repo = locate(root), spec = load(repo, id);
+  const grant = active(repo);
+  if (!spec.isolation) throw Error('Il piano non è isolato: cancella con lo strumento di modifica.');
+  if (grant?.id !== id || !grant.agent) throw Error('Nessuna delega scrivibile attiva per questo piano.');
+  if (!spec.files.includes(rel)) throw Error('File fuori dal perimetro del piano: ' + rel);
+  verifyCandidate(root, spec, false);
+  const target = path.join(spec.isolation.candidateDir, ...rel.split('/'));
+  if (!within(realResolve(target), spec.isolation.candidateDir)) throw Error('Percorso fuori dalla copia candidata.');
+  if (!fs.existsSync(target)) return { removed: false, file: rel };
+  if (fs.lstatSync(target).isSymbolicLink() || !fs.lstatSync(target).isFile()) throw Error('Solo i file regolari si cancellano: ' + rel);
+  fs.rmSync(target);
+  return { removed: true, file: rel };
+}
+// Congela la copia candidata rispetto a un export pulito del commit di base. Il worker deve essere terminato (review) o fermo
+// sulla Bash sincrona (check). Ritorna il congelamento e la funzione che rimuove la cartella temporanea di base.
+function freezeIsolated(mod, repo, spec, dir) {
+  const baseDir = fs.mkdtempSync(path.join(dir, 'base-'));
+  try {
+    const tree = path.join(baseDir, 'tree');
+    mod.exportCommit(repo.root, spec.isolation.baseCommit, tree);
+    const frozen = mod.freezeCandidate({ baseDir: tree, candidateDir: spec.isolation.candidateDir, allowedWrite: spec.files });
+    return { frozen, cleanup: () => fs.rmSync(baseDir, { recursive: true, force: true }) };
+  } catch (error) {
+    fs.rmSync(baseDir, { recursive: true, force: true });
+    throw error;
+  }
+}
+const testId = test => test.file + (test.selector ? '#' + test.selector : '');
+// Numero di test eseguiti letto dall'output TAP di node; per gli altri runner il filtro senza corrispondenze è già un errore.
+function ranCount(test, tail) {
+  if (test.runner !== 'node') return 1;
+  const match = /^# pass (\d+)\r?$/m.exec(tail || '');
+  return match ? Number(match[1]) : 0;
+}
+function checkIsolated(repo, spec, grant, mod, started) {
+  const dir = path.join(repo.state, spec.id);
+  const hostDir = hostStateDir(repo);
+  const receipt = path.join(dir, 'test.json');
+  fs.rmSync(receipt, { force: true });
+  const { frozen, cleanup } = freezeIsolated(mod, repo, spec, dir);
+  const verify = path.join(dir, 'verify-' + Date.now().toString(36));
+  let results;
+  try {
+    mod.deriveVerifyCopy(spec.isolation.candidateDir, verify);
+    const runDir = fs.mkdtempSync(path.join(dir, 'check-'));
+    results = spec.tests.map((test, index) => {
+      const [command, args, cwd] = testCommand(verify, test);
+      const report = path.join(runDir, (index + 1) + '.json');
+      if (test.runner === 'vitest') args.push('--reporter=json', '--outputFile', report);
+      if (test.runner === 'jest') args.push('--json', '--outputFile', report);
+      const log = path.join(runDir, (index + 1) + '.log');
+      const fd = fs.openSync(log, 'w', 0o600);
+      let result;
+      try {
+        const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en-US' };
+        if (test.runner === 'node') delete env.NODE_TEST_CONTEXT;
+        result = testSpawn(repo.root)(command, args, { cwd, stdio: ['ignore', fd, fd], timeout: 300000, windowsHide: true, env });
+        if (typeof result.stdout === 'string') fs.writeSync(fd, result.stdout + (result.stderr || ''));
+      } finally { fs.closeSync(fd); }
+      const end = fs.statSync(log).size, n = Math.min(end, 8192), last = Buffer.alloc(n), stream = fs.openSync(log, 'r');
+      try { fs.readSync(stream, last, 0, n, end - n); } finally { fs.closeSync(stream); }
+      const tail = last.toString('utf8');
+      let noMatches = false;
+      if (test.runner === 'node') noMatches = /^1\.\.0\r?$/m.test(tail) || !/^# pass [1-9]\d*\r?$/m.test(tail);
+      if (test.runner === 'dotnet') noMatches = /no test matches|no test is available|total:\s*0\b/i.test(tail);
+      if (result.status === 0 && ['vitest', 'jest'].includes(test.runner)) noMatches = !fs.existsSync(report) || !(read(report).numPassedTests > 0);
+      const error = result.error?.code || (noMatches ? 'Filtro senza test corrispondenti' : undefined);
+      return { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log,
+        ran: ranCount(test, tail), ...(result.simulated ? { simulated: true } : {}),
+        ...((result.status !== 0 || error) ? { tail: tail.slice(-1200) } : {}) };
+    });
+  } finally {
+    fs.rmSync(verify, { recursive: true, force: true });
+    cleanup();
+  }
+  const ok = results.every(r => r.exitCode === 0 && !r.error);
+  const simulated = results.some(r => r.simulated);
+  const attemptId = 'chk-' + Date.now().toString(36);
+  const { file: receiptFile } = mod.writeTestReceipt(hostDir, {
+    runId: spec.id, attemptId, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest,
+    tests: results.map((r, i) => ({ id: testId(spec.tests[i]), status: r.exitCode === 0 && !r.error ? 'passed' : 'failed', ran: r.ran })),
+    ok, simulated,
+  });
+  save(receipt, { isolated: true, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest, receiptFile, ok,
+    ...(simulated ? { simulated: true } : {}), results });
+  deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
+    id: spec.id, inputTree: frozen.candidateDigest, outcome: ok ? 'pass' : 'fail', durationMs: Date.now() - started, checks: results.length });
+  return { ok, unchanged: true, isolated: true, candidateDigest: frozen.candidateDigest, results, receipt };
+}
+// Review di una consegna isolata: congelamento definitivo, patch e ricevuta firmata; mai il diff dell'albero reale.
+function reviewIsolated(repo, spec, mod, dir) {
+  const hostDir = hostStateDir(repo);
+  const patch = path.join(dir, 'candidate.patch');
+  let frozenResult;
+  const reject = reason => {
+    const result = { isolated: true, patch: null, changed: [], diff: 'rejected', checks: 'not-run', reason, testEvidence: [], suite: 'not-run',
+      freshness: 'unverified', nextCheck: 'ispezionare la copia candidata: ' + spec.isolation.candidateDir, noTestsReason: spec.noTestsReason };
+    return result;
+  };
+  try { frozenResult = freezeIsolated(mod, repo, spec, dir); } catch (error) { return { rejected: reject(error.message) }; }
+  const { frozen, cleanup } = frozenResult;
+  cleanup();
+  fs.writeFileSync(patch, frozen.patch, { mode: 0o600 });
+  save(path.join(dir, 'frozen.json'), { baseCommit: spec.isolation.baseCommit, candidateDigest: frozen.candidateDigest,
+    patchDigest: frozen.patchDigest, files: frozen.files });
+  let checks = 'not-run', freshness = 'unverified', testEvidence = [], receiptPath;
+  const record = path.join(dir, 'test.json');
+  if (fs.existsSync(record)) {
+    const report = read(record);
+    receiptPath = report.receiptFile;
+    let receipt = null;
+    try { receipt = read(report.receiptFile); } catch {}
+    const key = mod.loadHostKey(hostDir);
+    const verdict = receipt ? mod.validateReceipt(receipt, { expectedCandidateDigest: frozen.candidateDigest,
+      expectedPatchDigest: frozen.patchDigest, key, allowSimulated: true }) : { valid: false };
+    freshness = report.candidateDigest === frozen.candidateDigest && report.patchDigest === frozen.patchDigest ? 'current' : 'obsolete';
+    checks = freshness === 'obsolete' ? 'stale' : verdict.valid ? 'pass' : report.ok ? 'fail' : 'fail';
+    testEvidence = (report.results || []).map(result => ({
+      runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
+      outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
+      exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null, error: result.error || null, log: result.log }));
+  }
+  return { patch, changed: frozen.files.map(file => file.path), checks, freshness, testEvidence, receiptPath,
+    candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest };
+}
 // Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
 function testSpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
 function check(root, id) {
@@ -280,6 +517,7 @@ function check(root, id) {
   const repo = locate(root), spec = load(repo, id);
   const grant = active(repo);
   if (grant?.id !== id || !grant.agent || !spec.tests.length) throw Error('Nessun test mirato autorizzato per questo piano.');
+  if (spec.isolation) return checkIsolated(repo, spec, grant, isolationModule(root), started);
   const dir = path.join(repo.state, id);
   const receipt = path.join(dir, 'test.json');
   fs.rmSync(receipt, { force: true });
@@ -333,25 +571,39 @@ function check(root, id) {
 function review(root, id) {
   const repo = locate(root), spec = load(repo, id);
   const dir = path.join(repo.state, id);
-  const current = tree(repo.root, spec.files);
-  const patch = path.join(dir, 'review.diff');
-  fs.writeFileSync(patch, git(repo.root, ['diff', '--no-ext-diff', '--no-textconv', '--binary', spec.baseline, current]), { mode: 0o600 });
-  let checks = 'not-run', freshness = 'unverified', testEvidence = [];
-  const receipt = path.join(dir, 'test.json');
-  if (!spec.tests.length) checks = 'not-applicable';
-  else if (fs.existsSync(receipt)) {
-    const report = read(receipt);
-    freshness = report.tree === tree(repo.root, spec.inputs) ? 'current' : 'obsolete';
-    checks = freshness === 'obsolete' ? 'stale' : report.ok ? 'pass' : 'fail';
-    testEvidence = (report.results || []).map(result => ({
-      runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
-      outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
-      exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null,
-      error: result.error || null,
-      log: result.log,
-    }));
+  const iso = spec.isolation ? reviewIsolated(repo, spec, isolationModule(root), dir) : null;
+  if (iso?.rejected) {
+    save(path.join(dir, 'review.json'), iso.rejected);
+    const open = active(repo);
+    if (open?.id === id) fs.unlinkSync(path.join(repo.state, 'active.json'));
+    return iso.rejected;
   }
-  const changed = git(repo.root, ['diff', '--name-only', '-z', spec.baseline, current]).split('\0').filter(Boolean);
+  let current, patch, checks, freshness, testEvidence, changed, receipt;
+  if (iso) {
+    ({ patch, changed, checks, freshness, testEvidence } = iso);
+    current = iso.candidateDigest;
+    receipt = path.join(dir, 'test.json');
+  } else {
+    current = tree(repo.root, spec.files);
+    patch = path.join(dir, 'review.diff');
+    fs.writeFileSync(patch, git(repo.root, ['diff', '--no-ext-diff', '--no-textconv', '--binary', spec.baseline, current]), { mode: 0o600 });
+    checks = 'not-run'; freshness = 'unverified'; testEvidence = [];
+    receipt = path.join(dir, 'test.json');
+    if (!spec.tests.length) checks = 'not-applicable';
+    else if (fs.existsSync(receipt)) {
+      const report = read(receipt);
+      freshness = report.tree === tree(repo.root, spec.inputs) ? 'current' : 'obsolete';
+      checks = freshness === 'obsolete' ? 'stale' : report.ok ? 'pass' : 'fail';
+      testEvidence = (report.results || []).map(result => ({
+        runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
+        outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
+        exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null,
+        error: result.error || null,
+        log: result.log,
+      }));
+    }
+    changed = git(repo.root, ['diff', '--name-only', '-z', spec.baseline, current]).split('\0').filter(Boolean);
+  }
   const result = {
     patch, changed, diff: changed.length ? 'present' : 'empty', checks,
     testEvidence,
@@ -361,6 +613,7 @@ function review(root, id) {
       : checks === 'stale' ? 'ripetere i test mirati dopo le modifiche successive'
         : checks === 'fail' ? 'risolvere il fallimento e ripetere i test mirati'
           : spec.tests.length ? 'eseguire i test mirati dichiarati nel piano' : 'nessun test applicativo: ' + (spec.noTestsReason || 'motivo non disponibile'),
+    ...(iso ? { isolated: true, candidateDigest: iso.candidateDigest, patchDigest: iso.patchDigest } : {}),
     ...(fs.existsSync(receipt) ? { receipt } : {}), noTestsReason: spec.noTestsReason,
   };
   if (Array.isArray(spec.criteria) && spec.criteria.length) {
@@ -395,15 +648,19 @@ if (require.main === module) {
       result = check(root, value);
       if (!result.ok) process.exitCode = 1;
     } else if (action === 'review') result = review(root, value);
+    else if (action === 'remove') {
+      if (!reportPath) throw Error('Uso: ' + runner + ' remove <id> <percorso>');
+      result = remove(root, value, reportPath);
+    }
     else if (action === 'handoff') {
       if (!reportPath) throw Error('Uso: ' + runner + ' handoff <id> <file.json>');
       result = handoff(root, value, read(reportPath));
     }
-    else throw Error('Uso: ' + runner + ' plan <file.json|-> | check <id> | handoff <id> <file.json> | review <id>');
+    else throw Error('Uso: ' + runner + ' plan <file.json|-> | check <id> | handoff <id> <file.json> | review <id> | remove <id> <percorso>');
     console.log(JSON.stringify(result, null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, check, handoff, review, readingProfiles, writingProfiles,
+  plan, authorize, enforceWorker, check, handoff, review, remove, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan,
 };

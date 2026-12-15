@@ -828,6 +828,102 @@
         ],
         "timeoutMs": 600000
       }
+    },
+    {
+      "id": "29_candidato_enforce",
+      "contract": ".icm/isolamento/29_candidato_enforce/CONTEXT.md",
+      "inputs": [
+        ".icm/isolamento/DESIGN-L3.md",
+        ".claude/routing/delivery.cjs",
+        "isolated-delivery.cjs",
+        "isolation.cjs"
+      ],
+      "outputs": [
+        "isolated-delivery.cjs",
+        "tests/isolation-candidate.test.cjs",
+        ".icm/isolamento/29_candidato_enforce/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "28_pulizia_stub"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-candidate.test.cjs",
+          "tests/isolation-enforce.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "30_check_review_isolati",
+      "contract": ".icm/isolamento/30_check_review_isolati/CONTEXT.md",
+      "inputs": [
+        ".icm/isolamento/DESIGN-L3.md",
+        ".claude/routing/delivery.cjs",
+        "isolated-delivery.cjs",
+        "isolation.cjs",
+        "tests/isolation-candidate.test.cjs"
+      ],
+      "outputs": [
+        "tests/isolation-candidate.test.cjs",
+        ".icm/isolamento/30_check_review_isolati/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "29_candidato_enforce"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-candidate.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolation.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "31_apply_cleanup_docs",
+      "contract": ".icm/isolamento/31_apply_cleanup_docs/CONTEXT.md",
+      "inputs": [
+        ".icm/isolamento/DESIGN-L3.md",
+        ".claude/routing/delivery.cjs",
+        "isolated-delivery.cjs",
+        "isolation.cjs",
+        "tests/isolation-candidate.test.cjs",
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".claude/routing/CONSEGNA.md"
+      ],
+      "outputs": [
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/CONSEGNA.md",
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "tests/isolation-candidate.test.cjs",
+        ".icm/isolamento/31_apply_cleanup_docs/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "30_check_review_isolati"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-candidate.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
     }
   ]
 }
