@@ -16,6 +16,14 @@ function tmp(prefix = 'caronte-deliv-') {
 }
 process.on('exit', () => { for (const p of tmpRoots) { try { fs.rmSync(p, { recursive: true, force: true }); } catch { /* best effort */ } } });
 
+function sandlockUsable() {
+  if (process.platform !== 'linux') return false;
+  const r = spawnSync('sandlock', ['check'], { encoding: 'utf8', timeout: 15000 });
+  if (r.error) return false;
+  const m = /^\s*Status:\s*(.*?)\s*$/im.exec(String(r.stdout || ''));
+  return !!m && /^(supported|ok|ready)\b/i.test(m[1]);
+}
+
 function git(cwd, ...args) {
   const r = spawnSync('git', ['-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
   assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
@@ -378,12 +386,14 @@ test('confinedSpawnSync: backend assente => errore, nessuna esecuzione', () => {
   });
 });
 
-test('confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO', () => {
+test('confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)', () => {
   const dir = tmp();
   const marker = path.join(dir, 'marker.txt');
   const script = `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'eseguito')`;
   withEnv({ CARONTE_ISOLATION_ALLOW_FAKE: undefined }, () => {
-    for (const name of ['fake', 'inventato', 'sandlock', 'mxc']) {
+    // 'sandlock' resta bloccato solo se l'host non lo rende usabile: con Sandlock reale il run e' legittimo
+    const senzaFake = sandlockUsable() ? ['fake', 'inventato', 'mxc'] : ['fake', 'inventato', 'sandlock', 'mxc'];
+    for (const name of senzaFake) {
       const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir, backendName: name });
       assert.equal(r.status, null, name);
       assert.ok(r.error, name);
@@ -392,12 +402,29 @@ test('confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non 
   });
   // reali con ALLOW_FAKE=1: restano BLOCCATI (probe o run non attestato)
   withEnv({ CARONTE_ISOLATION_ALLOW_FAKE: '1' }, () => {
-    for (const name of ['sandlock', 'mxc']) {
+    const reali = sandlockUsable() ? ['mxc'] : ['sandlock', 'mxc'];
+    for (const name of reali) {
       const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir, backendName: name });
       assert.equal(r.status, null, name);
       assert.equal(r.blocked, true, name);
       assert.equal(fs.existsSync(marker), false, name);
     }
+  });
+});
+
+test('confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata', (t) => {
+  if (!sandlockUsable()) { t.skip('sandlock non utilizzabile su questo host'); return; }
+  const dir = tmp();
+  const outside = path.join(tmp('caronte-out-'), 'fuga.txt');
+  const script = `const fs=require('node:fs');fs.writeFileSync('marker.txt','eseguito');try{fs.writeFileSync(${JSON.stringify(outside)},'fuga')}catch(e){}`;
+  withEnv({ CARONTE_ISOLATION_ALLOW_FAKE: undefined }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir, backendName: 'sandlock', timeoutMs: 30000 });
+    assert.equal(r.error, undefined, String(r.stderr));
+    assert.equal(r.status, 0, String(r.stderr));
+    assert.notEqual(r.simulated, true);
+    assert.notEqual(r.attested, false);
+    assert.equal(fs.existsSync(path.join(dir, 'marker.txt')), true);
+    assert.equal(fs.existsSync(outside), false);
   });
 });
 

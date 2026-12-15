@@ -10,6 +10,9 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const SCHEMA_VERSION = 1;
 const OUTPUT_LIMIT = 2 * 1024 * 1024;
+// node --test lancia un processo figlio Node: con -m 1024M non parte (misurato)
+const SANDLOCK_DEFAULT_MEMORY_MB = 4096;
+const SANDLOCK_MAX_MEMORY_MB = 16384;
 const EXIT = Object.freeze({
   OK: 0,
   FAILED: 1,
@@ -326,12 +329,172 @@ function probeSandlock(bin, prefixArgs, hostPlatform) {
   return v;
 }
 
+const SANDLOCK_SYSTEM_RO = ['/usr', '/lib', '/lib64', '/bin'];
+// Solo certificati pubblici e openssl.cnf: Node li legge all'avvio. Niente altro sotto /etc.
+const SANDLOCK_SYSTEM_RO_EXTRA = ['/etc/ssl'];
+const SANDLOCK_EXTRA_REAL_OK = ['/etc/ssl', '/usr/share/ca-certificates'];
+const SANDLOCK_FAIL_RE =/confinement failed|sandlock child:/i;
+
+function underPath(p, base) {
+  const a = path.resolve(p);
+  const b = path.resolve(base);
+  const fa = process.platform === 'win32' ? a.toLowerCase() : a;
+  const fb = process.platform === 'win32' ? b.toLowerCase() : b;
+  return fa === fb || fa.startsWith(fb.endsWith(path.sep) ? fb : fb + path.sep);
+}
+
+/** Ritorna il motivo di rifiuto di un percorso di perimetro sandlock, o null. */
+function sandlockPathProblem(p, { mustExist = true } = {}) {
+  if (typeof p !== 'string' || p === '') return 'vuoto';
+  if (p.startsWith('-')) return 'inizia-per-trattino';
+  if (p.includes('\0')) return 'nul';
+  if (!path.isAbsolute(p)) return 'relativo';
+  if (p.split(/[\\/]/).some((c) => c.toLowerCase() === '.git')) return 'git-dir';
+  if (underPath(p, '/etc')) return 'etc';
+  const home = os.homedir();
+  if (home && (path.resolve(p) === path.resolve(home) || underPath(p, path.join(home, '.claude')))) return 'home';
+  if (mustExist) {
+    let st;
+    try { st = fs.statSync(p); } catch { return 'inesistente'; }
+    if (!st.isDirectory()) return 'non-directory';
+  }
+  return null;
+}
+
+/** Costruisce l'argv di sandlock (solo array, mai shell). Lancia Error se la specifica non e valida. */
+function buildSandlockArgv(spec, env, prefixArgs) {
+  const bad = (what, why) => { const e = new Error(`${what}: ${why}`); e.specInvalid = true; throw e; };
+  let why = sandlockPathProblem(spec.cwd);
+  if (why) bad('cwd', why);
+  const ro = [];
+  const addRo = (p) => { if (!ro.includes(p)) ro.push(p); };
+  for (const p of SANDLOCK_SYSTEM_RO) if (fs.existsSync(p)) addRo(p);
+  for (const p of SANDLOCK_SYSTEM_RO_EXTRA) {
+    let real;
+    try { real = fs.realpathSync(p); } catch { continue; }
+    if (SANDLOCK_EXTRA_REAL_OK.some((base) => underPath(real, base))) addRo(real);
+  }
+  for (const p of spec.visibleRoots || []) {
+    why = sandlockPathProblem(p);
+    if (why) bad(`visibleRoots ${p}`, why);
+    addRo(p);
+  }
+  if (path.isAbsolute(spec.command) && !underPath(spec.command, '/usr')) {
+    const dir = path.dirname(spec.command);
+    why = sandlockPathProblem(dir);
+    if (why) bad('directory del comando', why);
+    addRo(dir);
+  }
+  why = sandlockPathProblem(env.TEMP);
+  if (why) bad('TEMP', why);
+  const rw = [spec.cwd];
+  if (env.TEMP !== spec.cwd) rw.push(env.TEMP);
+  if (spec.memoryMb !== undefined && spec.memoryMb !== null
+    && !(Number.isInteger(spec.memoryMb) && spec.memoryMb > 0 && spec.memoryMb <= SANDLOCK_MAX_MEMORY_MB)) {
+    bad('memoryMb', `deve essere un intero tra 1 e ${SANDLOCK_MAX_MEMORY_MB}`);
+  }
+  const memMb = spec.memoryMb || SANDLOCK_DEFAULT_MEMORY_MB;
+  const procs = Number.isInteger(spec.maxProcs) && spec.maxProcs > 0 ? spec.maxProcs : 64;
+  const secs = Math.max(1, Math.ceil((spec.timeoutMs || 30000) / 1000));
+  const argv = [...prefixArgs, 'run', '--clean-env'];
+  for (const p of ro) argv.push('-r', p);
+  for (const p of rw) argv.push('-w', p);
+  argv.push('-m', `${memMb}M`, '-P', String(procs), '-t', String(secs));
+  for (const [k, v] of Object.entries(env)) argv.push('--env', `${k}=${v}`);
+  argv.push('--', spec.command, ...(spec.args || []).map(String));
+  return argv;
+}
+
 function createSandlockAdapter({ bin = 'sandlock', prefixArgs = [], hostPlatform = process.platform } = {}) {
+  const active = new Map();
   return {
     name: 'sandlock',
     probe: () => probeSandlock(bin, prefixArgs, hostPlatform),
-    run: async () => notAttested('sandlock'),
-    cancel: () => false,
+    run(spec, ctx = {}) {
+      const p = probeSandlock(bin, prefixArgs, hostPlatform);
+      if (!p.ok) return Promise.resolve({ ...p, phase: 'probe' });
+      const key = `${spec.runId}/${spec.attemptId}`;
+      return new Promise((resolve) => {
+        const timeoutMs = spec.timeoutMs || 30000;
+        let env;
+        try {
+          env = minimalEnv(spec.envAllow || [], spec.env || {}, { tmpDir: ctx.tmpDir });
+        } catch (e) {
+          resolve(blocked({ phase: 'spec', category: 'spec-non-valida', detail: e.message, next: 'correggere la specifica' }));
+          return;
+        }
+        const ownTmp = ctx.tmpDir ? null : env.TEMP;
+        const cleanTmp = () => { if (ownTmp) fs.rmSync(ownTmp, { recursive: true, force: true }); };
+        let argv;
+        try {
+          argv = buildSandlockArgv(spec, env, prefixArgs);
+        } catch (e) {
+          cleanTmp();
+          resolve(blocked({ phase: 'spec', category: 'spec-non-valida', detail: e.message, next: 'correggere la specifica' }));
+          return;
+        }
+        const hostEnv = { PATH: process.env.PATH || '' };
+        if (process.platform === 'win32') hostEnv.SystemRoot = process.env.SystemRoot || 'C:\\Windows';
+        let child;
+        try {
+          child = spawn(bin, argv, {
+            cwd: spec.cwd, env: hostEnv, shell: false, detached: process.platform !== 'win32', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+          });
+        } catch (e) {
+          cleanTmp();
+          resolve(blocked({ phase: 'spawn', category: 'confinamento-fallito', detail: e.message, next: 'verificare sandlock e perimetro' }));
+          return;
+        }
+        const rec = { child, cancelled: false, timedOut: false, overflow: false };
+        active.set(key, rec);
+        let out = Buffer.alloc(0);
+        let err = Buffer.alloc(0);
+        let size = 0;
+        const collect = (which) => (chunk) => {
+          size += chunk.length;
+          if (size > OUTPUT_LIMIT) {
+            if (!rec.overflow) { rec.overflow = true; killTree(child); }
+            return;
+          }
+          if (which === 'out') out = Buffer.concat([out, chunk]); else err = Buffer.concat([err, chunk]);
+        };
+        child.stdout.on('data', collect('out'));
+        child.stderr.on('data', collect('err'));
+        // Timer host oltre a -t di sandlock: rete di sicurezza.
+        const timer = setTimeout(() => { rec.timedOut = true; killTree(child); }, timeoutMs + 500);
+        let done = false;
+        const finish = (res) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          active.delete(key);
+          cleanTmp();
+          resolve(res);
+        };
+        child.on('error', (e) => finish(blocked({ phase: 'spawn', category: 'confinamento-fallito', detail: e.code || e.message, next: 'verificare sandlock e perimetro' })));
+        child.on('close', (code, signal) => {
+          const stderrText = err.toString('utf8');
+          const base = { childExit: code, signal, stdout: out.toString('utf8'), stderr: stderrText, pid: child.pid };
+          if (rec.cancelled) finish({ status: 'ANNULLATO', exitCode: EXIT.CANCELLED, ...base });
+          else if (rec.timedOut) finish({ status: 'TIMEOUT', exitCode: EXIT.TIMEOUT, ...base });
+          else if (rec.overflow) finish({ status: 'OUTPUT_LIMIT', exitCode: EXIT.OUTPUT_LIMIT, ...base });
+          else if (out.length === 0 && SANDLOCK_FAIL_RE.test(stderrText)) {
+            finish(blocked({ phase: 'spawn', category: 'confinamento-fallito', detail: stderrText.trim().split('\n')[0].slice(0, 300), next: 'usare un kernel Linux con Landlock ABI >= 6 (>= 6.12)' }));
+          } else {
+            const att = { attested: true, simulated: false, backend: 'sandlock', sandlockVersion: p.version || null };
+            if (code === 0) finish({ status: 'OK', exitCode: EXIT.OK, ...base, ...att });
+            else finish({ status: 'FALLITO', exitCode: EXIT.FAILED, ...base, ...att });
+          }
+        });
+      });
+    },
+    cancel(runId, attemptId) {
+      const rec = active.get(`${runId}/${attemptId}`);
+      if (!rec) return false;
+      rec.cancelled = true;
+      killTree(rec.child);
+      return true;
+    },
   };
 }
 

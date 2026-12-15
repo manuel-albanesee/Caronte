@@ -54,7 +54,7 @@ Version 2.4.0. The suite was validated on Linux with Claude Code 2.1.327 and a s
 
 ## Optional isolation (opt-in)
 
-Isolation of delegated work is off by default. You turn it on with `caronte isolate enable --backend sandlock|mxc` and turn it off with `caronte isolate disable`; `caronte isolate status` shows the current state. `install-project` and `update` never enable it. Real confinement is attested only for MXC ProcessContainer on one Windows build 26200 host; Sandlock, Windows Sandbox and the real Claude channel are not attested, and the simulated `fake` backend proves nothing about confinement. See [the acceptance dossier](docs/Caronte_Dossier_Accettazione_Isolamento.md).
+Isolation of delegated work is off by default. You turn it on with `caronte isolate enable --backend sandlock|mxc` and turn it off with `caronte isolate disable`; `caronte isolate status` shows the current state. `install-project` and `update` never enable it. Real confinement is attested only for MXC ProcessContainer on one Windows build 26200 host; Windows Sandbox and the real Claude channel are not attested; Sandlock is attested only on one WSL2 kernel 6.18 host and requires Linux kernel >= 6.12 (Landlock ABI v6+), otherwise the probe blocks it, and the simulated `fake` backend proves nothing about confinement. See [the acceptance dossier](docs/Caronte_Dossier_Accettazione_Isolamento.md).
 
 ## License
 

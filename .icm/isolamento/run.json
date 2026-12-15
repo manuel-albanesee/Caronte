@@ -474,6 +474,161 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "17_run_sandlock",
+      "contract": ".icm/isolamento/17_run_sandlock/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolate-cli.test.cjs",
+        "tests/isolation-wiring.test.cjs",
+        "tests/isolated-delivery.test.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolate-cli.test.cjs",
+        "tests/isolation-wiring.test.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/isolamento/17_run_sandlock/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "16_evidenza_wsb"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolate-cli.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "18_node_in_sandlock",
+      "contract": ".icm/isolamento/18_node_in_sandlock/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        ".icm/isolamento/18_node_in_sandlock/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "17_run_sandlock"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolate-cli.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "19_test_host_consapevoli",
+      "contract": ".icm/isolamento/19_test_host_consapevoli/CONTEXT.md",
+      "inputs": [
+        "tests/isolated-delivery.test.cjs",
+        "tests/isolation-wiring.test.cjs",
+        "tests/isolation.test.cjs"
+      ],
+      "outputs": [
+        "tests/isolated-delivery.test.cjs",
+        "tests/isolation-wiring.test.cjs",
+        ".icm/isolamento/19_test_host_consapevoli/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "18_node_in_sandlock"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolated-delivery.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolation.test.cjs",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "20_limite_memoria",
+      "contract": ".icm/isolamento/20_limite_memoria/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolated-delivery.test.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/isolamento/20_limite_memoria/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "19_test_host_consapevoli"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolated-delivery.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "21_evidenza_sandlock",
+      "contract": ".icm/isolamento/21_evidenza_sandlock/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "README.md",
+        "README.it.md",
+        "GUIDA.md"
+      ],
+      "outputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "README.md",
+        "README.it.md",
+        "GUIDA.md",
+        ".icm/isolamento/21_evidenza_sandlock/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "20_limite_memoria"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }

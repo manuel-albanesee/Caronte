@@ -76,7 +76,8 @@ test('V01 adapter reali: binario assente => BLOCCATO backend-mancante, run non a
     assert.equal(p.exitCode, iso.EXIT.BLOCCATO);
     assert.ok(p.role && p.phase && p.next);
     const r = await adapter.run({});
-    assert.equal(r.category, 'run-non-attestato');
+    // sandlock: run richiama il probe e non parte; mxc resta non attestato
+    assert.equal(r.category, adapter.name === 'mxc' ? 'run-non-attestato' : 'backend-mancante');
   }
 });
 
@@ -425,4 +426,247 @@ test('probe sandlock: Status SUPPORTED passa', () => {
   const r = fakeSandlock('Landlock:       ABI v6\nStatus:         SUPPORTED\n').probe();
   assert.equal(r.ok, true);
   assert.equal(r.backend, 'sandlock');
+});
+
+// ---- run sandlock (fase 17): binario finto che registra l'argv ricevuto
+function fakeRunSandlock(mode, extraArgs = {}) {
+  const d = tmp('fake-sl-run');
+  const rec = path.join(d, 'argv.json');
+  const f = path.join(d, 'fake.cjs');
+  fs.writeFileSync(f, `const fs = require('node:fs');
+const a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('sandlock 0.9.2'); process.exit(0); }
+if (a[0] === 'check') { process.stdout.write('Status:         OK\\n'); process.exit(0); }
+fs.writeFileSync(${JSON.stringify(rec)}, JSON.stringify(a));
+const mode = ${JSON.stringify(mode)};
+if (mode === 'ok') { process.stdout.write('ciao'); process.exit(0); }
+if (mode === 'fail') { process.stdout.write('x'); process.exit(3); }
+if (mode === 'confine') { process.stderr.write('sandlock child: confinement failed: required protection FsRefer is not available\\n'); process.exit(1); }
+if (mode === 'sleep') { setInterval(() => {}, 1000); }
+`);
+  const adapter = iso.createSandlockAdapter({ bin: NODE, prefixArgs: [f], hostPlatform: 'linux', ...extraArgs });
+  return { adapter, argv: () => JSON.parse(fs.readFileSync(rec, 'utf8')) };
+}
+
+function slSpec(over = {}) {
+  return { runId: 'rsl', attemptId: 'a1', cwd: tmp('slcwd'), command: NODE, args: ['-e', '1'], timeoutMs: 20000, ...over };
+}
+
+test('sandlock run: argv a array con flag attesi, senza --net-allow ne --allow-degraded', async () => {
+  const { adapter, argv } = fakeRunSandlock('ok');
+  const spec = slSpec({ args: ['-e', 'a b; rm -rf /'] });
+  const r = await adapter.run(spec, {});
+  assert.equal(r.status, 'OK');
+  assert.equal(r.attested, true);
+  assert.equal(r.simulated, false);
+  assert.equal(r.backend, 'sandlock');
+  assert.match(r.sandlockVersion, /0\.9\.2/);
+  assert.equal(r.stdout, 'ciao');
+  const a = argv();
+  assert.equal(a[0], 'run');
+  assert.equal(a[1], '--clean-env');
+  assert.ok(!a.includes('--net-allow'));
+  assert.ok(!a.includes('--allow-degraded'));
+  const sep = a.indexOf('--');
+  assert.ok(sep > 0);
+  assert.deepEqual(a.slice(sep + 1), [NODE, '-e', 'a b; rm -rf /']);
+  assert.ok(a.indexOf('--env') < sep);
+  const wi = a.reduce((acc, v, i) => (v === '-w' ? [...acc, a[i + 1]] : acc), []);
+  assert.ok(wi.includes(spec.cwd));
+  assert.equal(wi.length, 2);
+  assert.ok(!a.some((v) => /(^|[\\/])\.git([\\/]|$)/.test(v)));
+  for (const f of ['-m', '-P', '-t']) assert.ok(a.includes(f), f);
+});
+
+test('sandlock run: memoria default 4096M, spec.memoryMb valido sovrascrive, fuori limite e spec-non-valida', async () => {
+  const val = (a) => a[a.indexOf('-m') + 1];
+  const d1 = fakeRunSandlock('ok');
+  assert.equal((await d1.adapter.run(slSpec(), {})).status, 'OK');
+  assert.equal(val(d1.argv()), '4096M');
+  const d2 = fakeRunSandlock('ok');
+  assert.equal((await d2.adapter.run(slSpec({ memoryMb: 2048 }), {})).status, 'OK');
+  assert.equal(val(d2.argv()), '2048M');
+  for (const memoryMb of [99999, 16385, -1, 1.5, '4096']) {
+    const d3 = fakeRunSandlock('ok');
+    const r = await d3.adapter.run(slSpec({ memoryMb }), {});
+    assert.equal(r.category, 'spec-non-valida', String(memoryMb));
+    assert.throws(() => d3.argv(), /ENOENT/);
+  }
+});
+
+test('sandlock run: argv ammette process.execPath --test <file>', async () => {
+  const { adapter, argv } = fakeRunSandlock('ok');
+  const cwd = tmp('slcwd');
+  const f = path.join(cwd, 'a.test.cjs');
+  fs.writeFileSync(f, '');
+  const r = await adapter.run(slSpec({ cwd, args: ['--test', f] }), {});
+  assert.equal(r.status, 'OK');
+  const a = argv();
+  assert.deepEqual(a.slice(a.indexOf('--') + 1), [NODE, '--test', f]);
+});
+
+test('sandlock run: concede in lettura /etc/ssl (se esiste) e mai /etc', async () => {
+  const { adapter, argv } = fakeRunSandlock('ok');
+  const r = await adapter.run(slSpec(), {});
+  assert.equal(r.status, 'OK');
+  const a = argv();
+  const ro = a.reduce((acc, v, i) => (v === '-r' ? [...acc, a[i + 1]] : acc), []);
+  assert.ok(!ro.includes('/etc'));
+  assert.ok(!ro.some((p) => p.startsWith('/etc/') && !/^\/etc\/ssl(\/|$)/.test(p)), ro.join(','));
+  let real = null;
+  try { real = fs.realpathSync('/etc/ssl'); } catch { /* assente */ }
+  const okReal = real && [/^\/etc\/ssl(\/|$)/, /^\/usr\/share\/ca-certificates(\/|$)/].some((re) => re.test(real));
+  if (okReal) assert.ok(ro.includes(real), `atteso -r ${real}`);
+  else assert.ok(!ro.some((p) => p.startsWith('/etc')));
+  const bad = await adapter.run(slSpec({ attemptId: 'a3', visibleRoots: ['/etc'] }), {});
+  assert.equal(bad.status, 'BLOCCATO');
+  assert.equal(bad.category, 'spec-non-valida');
+});
+
+test('sandlock run: la cartella TEMP privata del run viene rimossa; quella fornita resta', async () => {
+  const { adapter, argv } = fakeRunSandlock('ok');
+  const r = await adapter.run(slSpec(), {});
+  assert.equal(r.status, 'OK');
+  const a = argv();
+  const envs = a.filter((v, i) => a[i - 1] === '--env');
+  const tmpEntry = envs.find((e) => e.startsWith('TEMP='));
+  assert.ok(tmpEntry);
+  assert.equal(fs.existsSync(tmpEntry.slice(5)), false);
+  const given = tmp('slgiven');
+  const r2 = await adapter.run(slSpec({ attemptId: 'a2' }), { tmpDir: given });
+  assert.equal(r2.status, 'OK');
+  assert.equal(fs.existsSync(given), true);
+});
+
+test('sandlock run: cwd relativo, inesistente o che inizia per - e\' spec-non-valida senza spawn', async () => {
+  const { adapter, argv } = fakeRunSandlock('ok');
+  for (const cwd of ['relativo/dir', '-x', path.join(tmp('slmiss'), 'non-esiste')]) {
+    const r = await adapter.run(slSpec({ cwd }), {});
+    assert.equal(r.status, 'BLOCCATO', cwd);
+    assert.equal(r.category, 'spec-non-valida', cwd);
+  }
+  const r =await adapter.run(slSpec({ visibleRoots: ['-r'] }), {});
+  assert.equal(r.category, 'spec-non-valida');
+  assert.throws(() => argv(), /ENOENT/, 'sandlock run non deve essere partito');
+});
+
+test('sandlock run: variabili vietate in env => spec-non-valida', async () => {
+  const { adapter } = fakeRunSandlock('ok');
+  const r = await adapter.run(slSpec({ env: { LD_PRELOAD: 'x' } }), {});
+  assert.equal(r.category, 'spec-non-valida');
+});
+
+test('sandlock run: exit non zero => FALLITO attestato', async () => {
+  const { adapter } = fakeRunSandlock('fail');
+  const r = await adapter.run(slSpec(), {});
+  assert.equal(r.status, 'FALLITO');
+  assert.equal(r.childExit, 3);
+  assert.equal(r.attested, true);
+});
+
+test('sandlock run: "confinement failed" senza output => BLOCCATO confinamento-fallito', async () => {
+  const { adapter } = fakeRunSandlock('confine');
+  const r = await adapter.run(slSpec(), {});
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(r.category, 'confinamento-fallito');
+  assert.equal(r.phase, 'spawn');
+  assert.notEqual(r.status, 'FALLITO');
+});
+
+test('sandlock run: probe bloccato => nessuno spawn', async () => {
+  const d = tmp('slprobe');
+  const f = path.join(d, 'fake.cjs');
+  const marker = path.join(d, 'ran.txt');
+  fs.writeFileSync(f, `const a = process.argv[2];
+if (a === '--version') { console.log('sandlock 0.9.2'); process.exit(0); }
+if (a === 'check') { process.stdout.write('Status: UNSUPPORTED\\n'); process.exit(0); }
+require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x');
+`);
+  const adapter = iso.createSandlockAdapter({ bin: NODE, prefixArgs: [f], hostPlatform: 'linux' });
+  const r = await adapter.run(slSpec(), {});
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(r.category, 'probe-fallito');
+  assert.equal(fs.existsSync(marker), false);
+});
+
+test('sandlock run: timeout e cancel', async () => {
+  const { adapter } = fakeRunSandlock('sleep');
+  const t = await adapter.run(slSpec({ timeoutMs: 1000 }), {});
+  assert.equal(t.status, 'TIMEOUT');
+  assert.equal(t.exitCode, iso.EXIT.TIMEOUT);
+  const p = adapter.run(slSpec({ attemptId: 'a9', timeoutMs: 20000 }), {});
+  await new Promise((res) => setTimeout(res, 1500));
+  assert.equal(adapter.cancel('rsl', 'a9'), true);
+  const c = await p;
+  assert.equal(c.status, 'ANNULLATO');
+  assert.equal(adapter.cancel('rsl', 'a9'), false);
+});
+
+// ---- integrazione reale con il vero sandlock (solo Linux con kernel idoneo)
+function realSandlockSkipReason() {
+  if (process.platform !== 'linux') return `piattaforma ${process.platform}`;
+  const r = spawnSync('sandlock', ['check'], { encoding: 'utf8', timeout: 15000 });
+  if (r.error) return r.error.code || r.error.message;
+  const m = /^\s*Status:\s*(.*?)\s*$/im.exec(String(r.stdout || ''));
+  if (!m || !/^(supported|ok|ready)\b/i.test(m[1])) return `Status: ${m ? m[1] : 'assente'}`;
+  return null;
+}
+
+test('sandlock reale: confinamento di filesystem, rete e figli', async (t) => {
+  const why = realSandlockSkipReason();
+  if (why) { t.skip(`sandlock non utilizzabile su questo host: ${why}`); return; }
+  const adapter = iso.createSandlockAdapter();
+  const work = tmp('slreal-work');
+  const outside = tmp('slreal-out');
+  const secret = path.join(outside, 'segreto.txt');
+  fs.writeFileSync(secret, 'SEGRETO-FUORI');
+  const sh = (script, n) => adapter.run({ runId: 'real', attemptId: `a${n}`, cwd: work, command: '/bin/sh', args: ['-c', script], timeoutMs: 20000 }, {});
+
+  // Node deve partire (prima era exit 13 per /etc/ssl/openssl.cnf) e /etc resta chiuso
+  const nodeRun = (code, n) => adapter.run({ runId: 'real', attemptId: `n${n}`, cwd: work, command: process.execPath, args: ['-e', code], timeoutMs: 20000 }, {});
+  const nk = await nodeRun("console.log('NODE-OK')", 1);
+  assert.equal(nk.status, 'OK', nk.stderr);
+  assert.match(nk.stdout, /NODE-OK/);
+  const pw = await nodeRun("try{require('node:fs').readFileSync('/etc/passwd');console.log('LETTO')}catch(e){console.log('NEGATO '+e.code)}", 2);
+  assert.match(pw.stdout, /NEGATO (EACCES|EPERM)/, `${pw.status} ${pw.stderr}`);
+  assert.ok(!pw.stdout.includes('LETTO'));
+  for (const [f, n] of [['/etc/shadow', 3], ['/etc/resolv.conf', 6]]) {
+    const dn = await nodeRun(`try{require('node:fs').readFileSync('${f}');console.log('LETTO')}catch(e){console.log('NEGATO '+e.code)}`, n);
+    assert.match(dn.stdout, /NEGATO (EACCES|EPERM)/, `${f} ${dn.status} ${dn.stderr}`);
+  }
+  // Sandlock VIRTUALIZZA /etc/hostname e /etc/hosts (es. "sandbox-NNNN-1"): la lettura puo' riuscire
+  // senza essere una falla, ma non deve mai esporre il nome reale dell'host.
+  const hn = await nodeRun("try{console.log('H:'+require('node:fs').readFileSync('/etc/hostname','utf8').trim())}catch(e){console.log('NEGATO '+e.code)}", 7);
+  assert.ok(!String(hn.stdout).trim().endsWith(`H:${os.hostname()}`), `hostname reale esposto: ${hn.stdout}`);
+
+  const w = await sh('echo dentro > "$PWD/ok.txt" && cat "$PWD/ok.txt"', 1);
+  assert.equal(w.status, 'OK', w.stderr);
+  assert.match(w.stdout, /dentro/);
+
+  const rd = await sh(`cat ${JSON.stringify(secret)}`, 2);
+  assert.notEqual(rd.status, 'OK');
+  assert.ok(!rd.stdout.includes('SEGRETO-FUORI'));
+
+  const target = path.join(outside, 'scritto.txt');
+  const wr = await sh(`echo x > ${JSON.stringify(target)}`, 3);
+  assert.notEqual(wr.status, 'OK');
+  assert.equal(fs.existsSync(target), false);
+
+  const net = require('node:net');
+  const server = net.createServer((s) => s.end('aperta'));
+  await new Promise((res) => server.listen(0, '127.0.0.1', res));
+  try {
+    const port = server.address().port;
+    const code = `const s=require('node:net').connect(${port},'127.0.0.1');s.on('connect',()=>{console.log('CONNESSO');process.exit(0)});s.on('error',(e)=>{console.log('NEGATO '+e.code);process.exit(1)})`;
+    const nr = await adapter.run({ runId: 'real', attemptId: 'a4', cwd: work, command: process.execPath, args: ['-e', code], timeoutMs: 20000 }, {});
+    assert.match(String(nr.stdout), /NEGATO (EACCES|EPERM)/, `${nr.status} ${nr.stderr}`);
+    assert.ok(!String(nr.stdout).includes('CONNESSO'));
+    // controllo positivo: fuori dalla sandbox la stessa connessione riesce
+    const out = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8', timeout: 15000 });
+    assert.match(String(out.stdout), /CONNESSO/);
+  } finally { server.close(); }
+
+  const ch = await sh(`sh -c ${JSON.stringify(`cat ${secret}`)}`, 5);
+  assert.notEqual(ch.status, 'OK');
+  assert.ok(!ch.stdout.includes('SEGRETO-FUORI'));
 });

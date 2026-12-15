@@ -181,7 +181,7 @@ node --test tests/*.test.cjs
 
 ## Isolamento opzionale (opt-in)
 
-L'isolamento del lavoro delegato non è attivo di default. Lo attivi con `caronte isolate enable --backend sandlock|mxc` e lo disattivi con `caronte isolate disable`; `caronte isolate status` mostra lo stato. `install-project` e `update` non lo attivano mai. Il confinamento reale è attestato solo per MXC ProcessContainer su un host Windows build 26200; Sandlock, Windows Sandbox e il canale Claude reale non sono attestati, e il backend simulato `fake` non prova alcun confinamento. Vedi il [dossier di accettazione](docs/Caronte_Dossier_Accettazione_Isolamento.md).
+L'isolamento del lavoro delegato non è attivo di default. Lo attivi con `caronte isolate enable --backend sandlock|mxc` e lo disattivi con `caronte isolate disable`; `caronte isolate status` mostra lo stato. `install-project` e `update` non lo attivano mai. Il confinamento reale è attestato solo per MXC ProcessContainer su un host Windows build 26200; Windows Sandbox e il canale Claude reale non sono attestati; Sandlock è attestato solo su un host WSL2 con kernel 6.18 e richiede kernel Linux >= 6.12 (Landlock ABI v6+), altrimenti il probe lo blocca, e il backend simulato `fake` non prova alcun confinamento. Vedi il [dossier di accettazione](docs/Caronte_Dossier_Accettazione_Isolamento.md).
 
 ## Licenza
 

@@ -20,6 +20,16 @@ const { moduleDigest } = require('../.claude/routing/isolation-guard.cjs');
 const DIGEST = moduleDigest(kit);
 const CHILD_OUT = 'WIRING_CHILD_STDOUT_OK';
 
+// Host con Sandlock realmente utilizzabile (stessa logica di realSandlockSkipReason in isolation.test.cjs)
+function sandlockUsable() {
+  if (process.platform !== 'linux') return false;
+  const r = spawnSync('sandlock', ['check'], { encoding: 'utf8', timeout: 15000 });
+  if (r.error) return false;
+  const m = /^\s*Status:\s*(.*?)\s*$/im.exec(String(r.stdout || ''));
+  return !!m && /^(supported|ok|ready)\b/i.test(m[1]);
+}
+const SANDLOCK_USABLE = sandlockUsable();
+
 function tmp(prefix) {
   return fs.realpathSync.native(fs.mkdtempSync(path.join(TEST_TMP_ROOT, prefix)));
 }
@@ -49,12 +59,14 @@ function allowFakeSettings(dir) {
 }
 
 // ---------------------------------------------------------------- ICM
-function icmFixture() {
+function icmFixture(outside) {
   const dir = tmp('caronte-wiring-icm-');
   fs.mkdirSync(path.join(dir, 'run'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'run', 'CONTEXT.md'), '# contratto\n');
   fs.writeFileSync(path.join(dir, 'run', 'out.txt'), 'output\n');
-  const code = `require('fs').writeFileSync('marker.txt','x');console.log('${CHILD_OUT}')`;
+  const code = outside
+    ? `require('fs').writeFileSync('marker.txt','x');try{require('fs').writeFileSync(${JSON.stringify(outside)},'fuga')}catch(e){}console.log('${CHILD_OUT}')`
+    : `require('fs').writeFileSync('marker.txt','x');console.log('${CHILD_OUT}')`;
   fs.writeFileSync(path.join(dir, 'run', 'run.json'), JSON.stringify({
     version: 1, runId: 'wiring', stages: [{
       id: 's1', dependsOn: [], contract: 'run/CONTEXT.md', inputs: [], outputs: ['run/out.txt'],
@@ -78,6 +90,20 @@ test('1 ICM senza opt-in: check passa come prima', () => {
 });
 
 for (const [name, extra, expected] of blockedScenarios) {
+  if (name === '6a backend sandlock' && SANDLOCK_USABLE) {
+    test(`${name}: ICM confinato davvero, scrittura fuori dalla cwd negata`, () => {
+      const outside = path.join(tmp('caronte-wiring-out-'), 'fuga.txt');
+      const fx = icmFixture(outside);
+      try {
+        const r = icmCheck(fx, extra);
+        assert.equal(r.status, 0, r.stderr + r.stdout);
+        assert.ok(fs.existsSync(fx.marker), 'il verificatore deve girare confinato');
+        assert.equal(fs.existsSync(outside), false, 'scrittura fuori dalla cwd avvenuta');
+        assert.equal(JSON.parse(fs.readFileSync(fx.state, 'utf8')).status, 'pass');
+      } finally { fs.rmSync(fx.dir, { recursive: true, force: true }); }
+    });
+    continue;
+  }
   test(`${name}: ICM fail-closed, verificatore non eseguito`, () => {
     const fx = icmFixture();
     try {
@@ -108,13 +134,13 @@ function git(cwd, args) {
   assert.equal(r.status, 0, r.stderr);
   return r.stdout.trim();
 }
-function deliveryFixture() {
+function deliveryFixture(outside) {
   const dir = tmp('caronte-wiring-del-');
   git(dir, ['init', '-q']);
   fs.writeFileSync(path.join(dir, 'src.txt'), 'src\n');
   fs.writeFileSync(path.join(dir, 'wiring.test.cjs'),
     `const t=require('node:test');const fs=require('node:fs');const path=require('node:path');
-t.test('marker',()=>{fs.writeFileSync(path.join(__dirname,'marker.txt'),'x');console.log('${CHILD_OUT}');});\n`);
+t.test('marker',()=>{fs.writeFileSync(path.join(__dirname,'marker.txt'),'x');${outside ? `try{fs.writeFileSync(${JSON.stringify(outside)},'fuga')}catch(e){}` : ''}console.log('${CHILD_OUT}');});\n`);
   const specFile = path.join(dir, 'plan-input.json');
   fs.writeFileSync(specFile, JSON.stringify({
     profile: 'implementazione-sonnet', files: ['src.txt'],
@@ -142,6 +168,22 @@ test('1 delivery senza opt-in: check passa come prima', () => {
 });
 
 for (const [name, extra] of blockedScenarios) {
+  if (name === '6a backend sandlock' && SANDLOCK_USABLE) {
+    test(`${name}: delivery confinata davvero, scrittura fuori dalla cwd negata`, () => {
+      const outside = path.join(tmp('caronte-wiring-out-'), 'fuga.txt');
+      const fx = deliveryFixture(outside);
+      try {
+        const r = deliveryCheck(fx, extra);
+        assert.equal(r.status, 0, r.stderr + r.stdout);
+        assert.ok(fs.existsSync(fx.marker), 'il test deve girare confinato');
+        assert.equal(fs.existsSync(outside), false, 'scrittura fuori dalla cwd avvenuta');
+        const receipt = JSON.parse(fs.readFileSync(fx.receipt, 'utf8'));
+        assert.equal(receipt.ok, true);
+        assert.match(fs.readFileSync(receipt.results[0].log, 'utf8'), new RegExp(CHILD_OUT));
+      } finally { fs.rmSync(fx.dir, { recursive: true, force: true }); }
+    });
+    continue;
+  }
   test(`${name}: delivery fail-closed, test non eseguito`, () => {
     const fx = deliveryFixture();
     try {

@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: default: nessun file scritto, status dice non attivo
+ok 1 - default: nessun file scritto, status dice non attivo
+  ---
+  duration_ms: 5.1101
+  type: 'test'
+  ...
+# Subtest: install.cjs e caronte.cjs non impostano mai le variabili di isolamento
+ok 2 - install.cjs e caronte.cjs non impostano mai le variabili di isolamento
+  ---
+  duration_ms: 0.6846
+  type: 'test'
+  ...
+# Subtest: CLI reale: status in cartella vuota non attivo, sottocomando sconosciuto = 64
+ok 3 - CLI reale: status in cartella vuota non attivo, sottocomando sconosciuto = 64
+  ---
+  duration_ms: 222.2302
+  type: 'test'
+  ...
+# Subtest: probe: backend assente = BLOCCATO 78, senza --backend = errore uso
+ok 4 - probe: backend assente = BLOCCATO 78, senza --backend = errore uso
+  ---
+  duration_ms: 8.4747
+  type: 'test'
+  ...
+# Subtest: enable: richiede --backend e backend supportato, nessuna scrittura
+ok 5 - enable: richiede --backend e backend supportato, nessuna scrittura
+  ---
+  duration_ms: 1.9257
+  type: 'test'
+  ...
+# Subtest: enable: probe fallito = 78 e nessuna scrittura
+ok 6 - enable: probe fallito = 78 e nessuna scrittura
+  ---
+  duration_ms: 1.5848
+  type: 'test'
+  ...
+# Subtest: enable: scrive le tre chiavi, preserva il resto, backup, idempotente; disable ripristina
+ok 7 - enable: scrive le tre chiavi, preserva il resto, backup, idempotente; disable ripristina
+  ---
+  duration_ms: 39.1771
+  type: 'test'
+  ...
+# Subtest: disable: rimuove env se resta vuoto e non tocca altre chiavi CARONTE_
+ok 8 - disable: rimuove env se resta vuoto e non tocca altre chiavi CARONTE_
+  ---
+  duration_ms: 18.2864
+  type: 'test'
+  ...
+# Subtest: simulato: richiede --allow-simulated, segnato non attestato
+ok 9 - simulato: richiede --allow-simulated, segnato non attestato
+  ---
+  duration_ms: 7.9178
+  type: 'test'
+  ...
+# Subtest: settings corrotto: errore, file intatto
+ok 10 - settings corrotto: errore, file intatto
+  ---
+  duration_ms: 9.0631
+  type: 'test'
+  ...
+# Subtest: run: isolamento non attivo = BLOCCATO, nessuno spawn
+ok 11 - run: isolamento non attivo = BLOCCATO, nessuno spawn
+  ---
+  duration_ms: 5.489
+  type: 'test'
+  ...
+# Subtest: run: esegue via runner confinato con backend da settings ed env minimo
+ok 12 - run: esegue via runner confinato con backend da settings ed env minimo
+  ---
+  duration_ms: 8.7464
+  type: 'test'
+  ...
+# Subtest: run: tool inatteso = BLOCCATO 78, nessuno spawn
+ok 13 - run: tool inatteso = BLOCCATO 78, nessuno spawn
+  ---
+  duration_ms: 6.7952
+  type: 'test'
+  ...
+# Subtest: run: rifiuta override e spec non valide (65), nessuno spawn
+ok 14 - run: rifiuta override e spec non valide (65), nessuno spawn
+  ---
+  duration_ms: 32.329
+  type: 'test'
+  ...
+# Subtest: run: cwd relativo valido accettato, link rifiutato
+ok 15 - run: cwd relativo valido accettato, link rifiutato
+  ---
+  duration_ms: 10.7415
+  type: 'test'
+  ...
+# Subtest: run: backend bloccato dal runner = 78
+ok 16 - run: backend bloccato dal runner = 78
+  ---
+  duration_ms: 6.9008
+  type: 'test'
+  ...
+# Subtest: fix5: node.exe piantato nella cwd/repo non viene eseguito, comando assoluto fuori dal repo
+ok 17 - fix5: node.exe piantato nella cwd/repo non viene eseguito, comando assoluto fuori dal repo
+  ---
+  duration_ms: 21.8752
+  type: 'test'
+  ...
+# Subtest: fix5: tools vengono dai settings, non dalla spec
+ok 18 - fix5: tools vengono dai settings, non dalla spec
+  ---
+  duration_ms: 8.3782
+  type: 'test'
+  ...
+# Subtest: fix1: enable salva SHA256 del modulo, status segnala divergenza, disable la rimuove
+ok 19 - fix1: enable salva SHA256 del modulo, status segnala divergenza, disable la rimuove
+  ---
+  duration_ms: 32.6717
+  type: 'test'
+  ...
+# Subtest: fix1: enable rifiuta un modulo dentro il repository
+ok 20 - fix1: enable rifiuta un modulo dentro il repository
+  ---
+  duration_ms: 3.1384
+  type: 'test'
+  ...
+# Subtest: fix3: run con fake passa allowFake da settings; status dice NON attestato
+ok 21 - fix3: run con fake passa allowFake da settings; status dice NON attestato
+  ---
+  duration_ms: 9.207
+  type: 'test'
+  ...
+# Subtest: fix7: settings preservati, nessun .tmp residuo, backup creato
+ok 22 - fix7: settings preservati, nessun .tmp residuo, backup creato
+  ---
+  duration_ms: 10.2746
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 609.9572
