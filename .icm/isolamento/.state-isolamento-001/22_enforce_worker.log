@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+ok 1 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+  ---
+  duration_ms: 15217.248
+  type: 'test'
+  ...
+# Subtest: (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+ok 2 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+  ---
+  duration_ms: 1016.7976
+  type: 'test'
+  ...
+# Subtest: (3) mcp__fsr__* consentito
+ok 3 - (3) mcp__fsr__* consentito
+  ---
+  duration_ms: 357.3387
+  type: 'test'
+  ...
+# Subtest: (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+ok 4 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+  ---
+  duration_ms: 7260.5559
+  type: 'test'
+  ...
+# Subtest: (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+ok 5 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+  ---
+  duration_ms: 1452.396
+  type: 'test'
+  ...
+# Subtest: (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento resta lecito
+ok 6 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento resta lecito
+  ---
+  duration_ms: 648.8507
+  type: 'test'
+  ...
+# Subtest: (7) nessuna cartella residua in os.tmpdir()
+ok 7 - (7) nessuna cartella residua in os.tmpdir()
+  ---
+  duration_ms: 225.1399
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26282.8905

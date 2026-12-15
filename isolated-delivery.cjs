@@ -122,6 +122,8 @@ function freezeCandidate({ baseDir, candidateDir, allowedWrite = [], allowProtec
   if (!scope.ok) throw new Error(`candidato fuori perimetro: ${scope.violations.join(', ')}`);
   const baseStat = listRegular(baseDir);
   const candStat = listRegular(candidateDir);
+  const secrets = [...candStat.keys()].filter((p) => iso.isSecretPath(p));
+  if (secrets.length) throw new Error(`candidato contiene segreti (rifiutato): ${secrets.join(', ')}`);
   for (const [p, st] of candStat) {
     if (st.isFile() && st.nlink > 1) throw new Error(`hardlink rifiutato (nlink=${st.nlink}): ${p}`);
   }
@@ -221,6 +223,7 @@ function deriveVerifyCopy(candidateDir, destDir) {
       const to = path.join(dest, ...r.split('/'));
       const st = fs.lstatSync(from);
       if (st.isSymbolicLink()) throw new Error(`symlink rifiutato: ${r}`);
+      if (iso.isSecretPath(r)) throw new Error(`segreto rifiutato nella copia derivata: ${r}`);
       if (st.isDirectory()) { fs.mkdirSync(to, { recursive: true }); copy(r); } else {
         fs.copyFileSync(from, to);
         if (process.platform !== 'win32') fs.chmodSync(to, st.mode & 0o777);

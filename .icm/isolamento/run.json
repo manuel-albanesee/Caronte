@@ -629,6 +629,61 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "22_enforce_worker",
+      "contract": ".icm/isolamento/22_enforce_worker/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/delivery.cjs",
+        ".claude/hooks/enforce-worker.cjs",
+        ".claude/settings.routing.example.json",
+        "tests/routing.test.cjs"
+      ],
+      "outputs": [
+        "tests/isolation-enforce.test.cjs",
+        ".icm/isolamento/22_enforce_worker/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "21_evidenza_sandlock"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-enforce.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "23_copia_senza_segreti",
+      "contract": ".icm/isolamento/23_copia_senza_segreti/CONTEXT.md",
+      "inputs": [
+        "isolated-delivery.cjs",
+        "isolation.cjs",
+        "tests/isolated-delivery.test.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "isolated-delivery.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/isolamento/23_copia_senza_segreti/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "22_enforce_worker"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }

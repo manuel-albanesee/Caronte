@@ -2,237 +2,267 @@ TAP version 13
 # Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
 ok 1 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
   ---
-  duration_ms: 1651.6919
+  duration_ms: 1099.1345
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: scope, limiti e symlink
 ok 2 - V11 freezeCandidate: scope, limiti e symlink # SKIP symlink non creabili su questo host
   ---
-  duration_ms: 1186.0546
+  duration_ms: 760.7325
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: bit eseguibile nella patch
 ok 3 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
   ---
-  duration_ms: 0.2527
+  duration_ms: 0.2171
   type: 'test'
   ...
 # Subtest: V11 deriveVerifyCopy: stesso digest del candidato
 ok 4 - V11 deriveVerifyCopy: stesso digest del candidato
   ---
-  duration_ms: 1200.5646
+  duration_ms: 741.6092
   type: 'test'
   ...
 # Subtest: V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
 ok 5 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
   ---
-  duration_ms: 1167.016
+  duration_ms: 743.9428
   type: 'test'
   ...
 # Subtest: V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
 ok 6 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
   ---
-  duration_ms: 1358.9001
+  duration_ms: 894.1678
   type: 'test'
   ...
 # Subtest: V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
 ok 7 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
   ---
-  duration_ms: 1293.2432
+  duration_ms: 858.7832
   type: 'test'
   ...
 # Subtest: V12 validateReviewReport: report completo e casi non validi
 ok 8 - V12 validateReviewReport: report completo e casi non validi
   ---
-  duration_ms: 1114.4571
+  duration_ms: 797.2226
   type: 'test'
   ...
 # Subtest: V12 solo candidato verificato e approvato arriva all'apply
 ok 9 - V12 solo candidato verificato e approvato arriva all'apply
   ---
-  duration_ms: 1797.6364
+  duration_ms: 1504.3872
   type: 'test'
   ...
 # Subtest: V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
 ok 10 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
   ---
-  duration_ms: 1707.9439
+  duration_ms: 1418.3758
   type: 'test'
   ...
 # Subtest: V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
 ok 11 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
   ---
-  duration_ms: 2715.8889
+  duration_ms: 2180.4169
   type: 'test'
   ...
 # Subtest: V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
 ok 12 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
   ---
-  duration_ms: 2610.1765
+  duration_ms: 2132.6979
   type: 'test'
   ...
 # Subtest: V14 apply concorrenti: il secondo e bloccato dal lock
 ok 13 - V14 apply concorrenti: il secondo e bloccato dal lock
   ---
-  duration_ms: 1590.4286
+  duration_ms: 1274.4349
   type: 'test'
   ...
 # Subtest: V14 lock stantio di un processo morto viene recuperato
 ok 14 - V14 lock stantio di un processo morto viene recuperato
   ---
-  duration_ms: 1472.4171
+  duration_ms: 1196.9153
   type: 'test'
   ...
 # Subtest: G lock con PID morto ma recente o senza timestamp valido non viene rubato
 ok 15 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
   ---
-  duration_ms: 3556.9762
+  duration_ms: 2903.6588
   type: 'test'
   ...
 # Subtest: V14 interruzione prima di git apply: journal started, ripartenza consentita
 ok 16 - V14 interruzione prima di git apply: journal started, ripartenza consentita
   ---
-  duration_ms: 1748.1468
+  duration_ms: 1419.1407
   type: 'test'
   ...
 # Subtest: V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
 ok 17 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
   ---
-  duration_ms: 1649.8399
+  duration_ms: 1315.8903
   type: 'test'
   ...
 # Subtest: V14 interruzione con stato ambiguo: blocco con decisione esplicita
 ok 18 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
   ---
-  duration_ms: 1640.1873
+  duration_ms: 1316.659
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: backend assente => errore, nessuna esecuzione
 ok 19 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
   ---
-  duration_ms: 1.4888
+  duration_ms: 1.3171
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
 ok 20 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
   ---
-  duration_ms: 476.1122
+  duration_ms: 397.074
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata
 ok 21 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
   ---
-  duration_ms: 0.2481
+  duration_ms: 0.2399
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
 ok 22 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
   ---
-  duration_ms: 469.0277
+  duration_ms: 358.2232
   type: 'test'
   ...
 # Subtest: fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
 ok 23 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
   ---
-  duration_ms: 215.4407
+  duration_ms: 175.1107
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: timeout => status null, ETIMEDOUT
 ok 24 - confinedSpawnSync: timeout => status null, ETIMEDOUT
   ---
-  duration_ms: 846.743
+  duration_ms: 795.6206
   type: 'test'
   ...
 # Subtest: V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
 ok 25 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
   ---
-  duration_ms: 1415.149
+  duration_ms: 1129.5625
   type: 'test'
   ...
 # Subtest: V16 postimage diverso dopo apply: FALLITO con rollback verificato
 ok 26 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
   ---
-  duration_ms: 3247.0046
+  duration_ms: 2473.9984
   type: 'test'
   ...
 # Subtest: V16 candidato modificato durante il congelamento: bloccato
 ok 27 - V16 candidato modificato durante il congelamento: bloccato
   ---
-  duration_ms: 1655.396
+  duration_ms: 1232.9996
   type: 'test'
   ...
 # Subtest: V16 GIT_DIR ereditato ignorato da gitRaw
 ok 28 - V16 GIT_DIR ereditato ignorato da gitRaw
   ---
-  duration_ms: 1579.5772
+  duration_ms: 1207.5161
   type: 'test'
   ...
 # Subtest: V16 hardlink nel candidato rifiutato
 ok 29 - V16 hardlink nel candidato rifiutato
   ---
-  duration_ms: 1165.6038
+  duration_ms: 887.198
   type: 'test'
   ...
 # Subtest: V16 solo cambio di modo registrato
 ok 30 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.2399
+  duration_ms: 0.2148
   type: 'test'
   ...
 # Subtest: V16 cambio di modo fuori perimetro rifiutato
 ok 31 - V16 cambio di modo fuori perimetro rifiutato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.1638
+  duration_ms: 0.1555
   type: 'test'
   ...
 # Subtest: V16 .gitattributes fuori perimetro salvo concessione esplicita
 ok 32 - V16 .gitattributes fuori perimetro salvo concessione esplicita
   ---
-  duration_ms: 1621.2828
+  duration_ms: 1270.7492
   type: 'test'
   ...
 # Subtest: A settings del worker in cwd non abilitano il backend fake
 ok 33 - A settings del worker in cwd non abilitano il backend fake
   ---
-  duration_ms: 1.3981
+  duration_ms: 1.4214
   type: 'test'
   ...
 # Subtest: A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
 ok 34 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
   ---
-  duration_ms: 515.7173
+  duration_ms: 409.8279
   type: 'test'
   ...
 # Subtest: B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
 ok 35 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
   ---
-  duration_ms: 6327.7103
+  duration_ms: 5038.044
   type: 'test'
   ...
 # Subtest: B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
 ok 36 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
   ---
-  duration_ms: 1121.4111
+  duration_ms: 876.6432
   type: 'test'
   ...
 # Subtest: C ricevuta simulata respinta salvo allowSimulated, e firmata
 ok 37 - C ricevuta simulata respinta salvo allowSimulated, e firmata
   ---
-  duration_ms: 1629.1046
+  duration_ms: 1271.6027
   type: 'test'
   ...
 # Subtest: D validateReviewReport: key e digest HEX64 obbligatori
 ok 38 - D validateReviewReport: key e digest HEX64 obbligatori
   ---
-  duration_ms: 1218.06
+  duration_ms: 888.8594
   type: 'test'
   ...
-1..38
-# tests 38
+# Subtest: F23 isSecretPath: denylist su qualunque profondita, case-insensitive
+ok 39 - F23 isSecretPath: denylist su qualunque profondita, case-insensitive
+  ---
+  duration_ms: 0.2625
+  type: 'test'
+  ...
+# Subtest: F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
+ok 40 - F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
+  ---
+  duration_ms: 0.644
+  type: 'test'
+  ...
+# Subtest: F23 exportCommit salta i segreti e li elenca in skippedSecrets
+ok 41 - F23 exportCommit salta i segreti e li elenca in skippedSecrets
+  ---
+  duration_ms: 444.5307
+  type: 'test'
+  ...
+# Subtest: F23 freezeCandidate rifiuta un candidato che contiene un segreto
+ok 42 - F23 freezeCandidate rifiuta un candidato che contiene un segreto
+  ---
+  duration_ms: 536.4977
+  type: 'test'
+  ...
+# Subtest: F23 deriveVerifyCopy non copia segreti e il digest resta coerente
+ok 43 - F23 deriveVerifyCopy non copia segreti e il digest resta coerente
+  ---
+  duration_ms: 878.2583
+  type: 'test'
+  ...
+1..43
+# tests 43
 # suites 0
-# pass 33
+# pass 38
 # fail 0
 # cancelled 0
 # skipped 5
 # todo 0
-# duration_ms 53985.2439
+# duration_ms 43663.756

@@ -74,6 +74,13 @@ function validateRelPath(p) {
   return null;
 }
 
+const SECRET_PATH = /(^|[\\/])(\.env(\.(?!example$|sample$|template$)[^\\/]*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*|[^\\/]*\.(pem|key|p12|pfx|kdbx)|credentials(\.json)?|\.aws|\.ssh|\.gnupg)([\\/]|$)/i;
+
+/** Funzione pura: true se il percorso relativo (qualunque profondità) è un segreto da non copiare in sandbox. */
+function isSecretPath(relPosix) {
+  return typeof relPosix === 'string' && SECRET_PATH.test(relPosix);
+}
+
 function foldKey(p) { return p.normalize('NFC').toLowerCase(); }
 
 // ---------------------------------------------------------------- git / export
@@ -108,12 +115,14 @@ function exportCommit(repoRoot, rev = 'HEAD', destDir, { allow } = {}) {
   const tree = git(repoRoot, ['rev-parse', '--verify', `${commit}^{tree}`]).toString().trim();
   const raw = git(repoRoot, ['ls-tree', '-r', '-z', commit]).toString('utf8');
   const entries = [];
+  const skippedSecrets = [];
   for (const rec of raw.split('\0')) {
     if (!rec) continue;
     const tab = rec.indexOf('\t');
     const [mode, type, sha] = rec.slice(0, tab).split(' ');
     const p = rec.slice(tab + 1);
     if (!inAllow(p, allow)) continue;
+    if (isSecretPath(p)) { skippedSecrets.push(p); continue; }
     entries.push({ mode, type, sha, path: p });
   }
 
@@ -153,7 +162,7 @@ function exportCommit(repoRoot, rev = 'HEAD', destDir, { allow } = {}) {
     if (e.mode === '100755') fs.chmodSync(target, 0o755);
     files.push({ path: e.path, mode: e.mode, sha: e.sha });
   }
-  return { commit, tree, files };
+  return { commit, tree, files, skippedSecrets };
 }
 
 // ---------------------------------------------------------------- digest / scope
@@ -662,6 +671,7 @@ module.exports = {
   OUTPUT_LIMIT,
   EXIT,
   validateRelPath,
+  isSecretPath,
   exportCommit,
   digestTree,
   verifyScope,

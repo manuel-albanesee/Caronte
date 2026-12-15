@@ -633,3 +633,58 @@ test('D validateReviewReport: key e digest HEX64 obbligatori', () => {
   const bad = d.signReport(p.state, { ...noDig, patchDigest: 'zz', candidateDigest: 'zz' });
   assert.equal(d.validateReviewReport(bad, { ...ctx, patchDigest: 'zz', candidateDigest: 'zz' }).valid, false);
 });
+
+// ---------------------------------------------------------------- fase 23: nessun segreto nella copia
+
+const SECRET_FIXTURE = ['.env', 'sub/.env.local', 'id_rsa', 'a.pem', '.aws/credentials'];
+const SAFE_FIXTURE = ['.env.example', 'src/app.js'];
+
+test('F23 isSecretPath: denylist su qualunque profondita, case-insensitive', () => {
+  for (const p of [...SECRET_FIXTURE, 'X/.ENV', 'k/server.KEY', 'a/b/id_ed25519.pub', '.npmrc', '.ssh/config', 'c/credentials.json', 'd/.gnupg/x', 'x.p12', 'x.pfx', 'x.kdbx', '.netrc', '.pypirc']) {
+    assert.equal(iso.isSecretPath(p), true, p);
+  }
+  for (const p of [...SAFE_FIXTURE, '.env.sample', 'sub/.env.template', 'src/keyboard.js', 'credentials-doc.md', 'environment.js']) {
+    assert.equal(iso.isSecretPath(p), false, p);
+  }
+});
+
+test('F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', '.claude', 'routing', 'delivery.cjs'), 'utf8');
+  const m = /const SECRET_PATH = (\/.*\/i);/.exec(src);
+  assert.ok(m, 'SECRET_PATH non trovata');
+  // eslint-disable-next-line no-new-func
+  const ref = new Function(`return ${m[1]}`)();
+  const probes = [...SECRET_FIXTURE, ...SAFE_FIXTURE, '.env.production', 'a/.ENV.x', 'ID_RSA', 'k.PEM', '.aws', 'x/.ssh/y', 'credentials', 'credentials.json', 'foo.txt', 'envfile', '.envrc'];
+  for (const p of probes) assert.equal(iso.isSecretPath(p), ref.test(p), p);
+});
+
+test('F23 exportCommit salta i segreti e li elenca in skippedSecrets', () => {
+  const repo = fs.realpathSync(tmp('caronte-repo-'));
+  git(repo, 'init', '-q'); git(repo, 'config', 'user.email', 't@example.invalid'); git(repo, 'config', 'user.name', 'T');
+  for (const p of [...SECRET_FIXTURE, ...SAFE_FIXTURE]) write(repo, p, 'x\n');
+  git(repo, 'add', '-f', '-A'); git(repo, 'commit', '-q', '-m', 'b');
+  const dest = path.join(tmp(), 'out');
+  const exp = iso.exportCommit(repo, 'HEAD', dest);
+  assert.deepEqual([...exp.skippedSecrets].sort(), [...SECRET_FIXTURE].sort());
+  assert.deepEqual(exp.files.map((f) => f.path).sort(), [...SAFE_FIXTURE].sort());
+  for (const p of SECRET_FIXTURE) assert.equal(fs.existsSync(path.join(dest, ...p.split('/'))), false, p);
+  for (const p of SAFE_FIXTURE) assert.equal(fs.existsSync(path.join(dest, ...p.split('/'))), true, p);
+});
+
+test('F23 freezeCandidate rifiuta un candidato che contiene un segreto', () => {
+  const baseDir = path.join(tmp(), 'base');
+  iso.exportCommit(mkRepo(), 'HEAD', baseDir);
+  const candDir = path.join(tmp(), 'cand');
+  fs.cpSync(baseDir, candDir, { recursive: true });
+  write(candDir, 'a.txt', 'alfa\nX\ngamma\n');
+  write(candDir, 'sub/.env.local', 'TOKEN=1\n');
+  assert.throws(() => d.freezeCandidate({ baseDir, candidateDir: candDir, allowedWrite: ['a.txt', 'sub/'] }), /segreti.*sub\/\.env\.local/);
+});
+
+test('F23 deriveVerifyCopy non copia segreti e il digest resta coerente', () => {
+  const p = prepare();
+  const ok = d.deriveVerifyCopy(p.candDir, path.join(tmp(), 'v'));
+  assert.equal(ok.candidateDigest, iso.digestTree(p.candDir));
+  write(p.candDir, '.aws/credentials', 's\n');
+  assert.throws(() => d.deriveVerifyCopy(p.candDir, path.join(tmp(), 'v2')), /segreto/);
+});

@@ -192,11 +192,36 @@ function authorize(root, id, event) {
   if (spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
   fs.writeFileSync(path.join(repo.state, 'active.json'), JSON.stringify({ id, session: event.session_id }), { flag: 'wx', mode: 0o600 });
 }
+// Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
+// Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).
+const LEGACY_WORKER_TOOLS = new Set(['Bash', 'PowerShell', 'Monitor', 'Skill', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+const SECRET_PATH = /(^|[\\/])(\.env(\.(?!example$|sample$|template$)[^\\/]*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*|[^\\/]*\.(pem|key|p12|pfx|kdbx)|credentials(\.json)?|\.aws|\.ssh|\.gnupg)([\\/]|$)/i;
+function isolationStrict(root) {
+  const loaded = require('./isolation-guard.cjs').loadIsolation(root);
+  if (!loaded.active) return false;
+  if (loaded.error) throw loaded.error;
+  return true;
+}
+function enforceStrictTool(event) {
+  const name = String(event.tool_name || '');
+  if (['Read', 'Grep', 'Glob'].includes(name)) {
+    const input = event.tool_input || {};
+    for (const key of ['file_path', 'path', 'pattern', 'glob']) {
+      if (typeof input[key] === 'string' && SECRET_PATH.test(input[key])) throw Error('Modalità isolata: percorso di segreti non leggibile dal worker (' + key + ').');
+    }
+    return true;
+  }
+  if (/^mcp__fsr__/.test(name)) return true;
+  throw Error('Modalità isolata: strumento non consentito al worker (' + name + ').');
+}
 function enforceWorker(root, event) {
   if (!event.agent_id) return;
+  const strict = isolationStrict(root);
+  if (!strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) return;
+  if (strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) { enforceStrictTool(event); return; }
   const repo = locate(root);
   const assignment = assignmentFor(repo, event);
-  if (eccFull() && !isKitProfile(event.agent_type) && !matchesAssignment(assignment, event)) return;
+  if (!strict && eccFull() && !isKitProfile(event.agent_type) && !matchesAssignment(assignment, event)) return;
   const shell = ['Bash', 'PowerShell'].includes(event.tool_name);
   const edit = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(event.tool_name);
   if (!shell && !edit) throw Error('Usa gli strumenti del profilo; per shell e test usa il piano mirato dell’orchestratore.');
