@@ -26,6 +26,7 @@ Dentro la VM lavora solo su `caronte-input` (sola lettura) e scrivi i risultati 
 Se non puoi o non vuoi mappare l'output, non c'e alcun canale: l'esito resta nella VM e va perso alla chiusura. Caronte non ha un percorso automatico di rendicontazione; l'esito del lavoro non e quindi attestato e va considerato `NON_VERIFICATO`.
 
 ## Limiti
+- Rete tutto-o-niente: `Networking` e `Enable` o `Disable`, senza elenco di host. La fase `install` con rete limitata (`--net-allow`) NON e disponibile su Windows Sandbox; solo il backend Sandlock la offre.
 - Solo Windows con la funzionalita abilitata; il rilevamento di Caronte e passivo (presenza di `WindowsSandbox.exe`) e non prova che la VM funzioni.
 - `ProtectedClient` e le altre opzioni dipendono dalla build di Windows; non ne e stata verificata l'applicazione effettiva.
 - L'output della VM e dati non attendibili: la cartella scrivibile e un canale d'uscita possibile per contenuto ostile.

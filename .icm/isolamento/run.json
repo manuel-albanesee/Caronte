@@ -684,6 +684,97 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "24_rete_nucleo",
+      "contract": ".icm/isolamento/24_rete_nucleo/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "isolated-delivery.cjs",
+        "tests/isolation.test.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "isolated-delivery.cjs",
+        "tests/isolation.test.cjs",
+        ".icm/isolamento/24_rete_nucleo/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "23_copia_senza_segreti"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "25_rete_cli",
+      "contract": ".icm/isolamento/25_rete_cli/CONTEXT.md",
+      "inputs": [
+        "isolate-cli.cjs",
+        "isolation.cjs",
+        "tests/isolate-cli.test.cjs"
+      ],
+      "outputs": [
+        "isolate-cli.cjs",
+        "tests/isolate-cli.test.cjs",
+        ".icm/isolamento/25_rete_cli/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "24_rete_nucleo"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolate-cli.test.cjs",
+          "tests/isolation-wiring.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "26_dossier_rete_enforce",
+      "contract": ".icm/isolamento/26_dossier_rete_enforce/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "docs/Caronte_Analisi_Funzionale_Isolamento_Subagenti.md",
+        "docs/Caronte_Guida_Windows_Sandbox.md",
+        "README.md",
+        "README.it.md",
+        "GUIDA.md"
+      ],
+      "outputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        "docs/Caronte_Analisi_Funzionale_Isolamento_Subagenti.md",
+        "docs/Caronte_Guida_Windows_Sandbox.md",
+        "README.md",
+        "README.it.md",
+        "GUIDA.md",
+        ".icm/isolamento/26_dossier_rete_enforce/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "25_rete_cli"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }

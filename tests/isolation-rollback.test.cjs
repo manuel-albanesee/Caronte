@@ -15,7 +15,7 @@ function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdi
 function okBackend(name) { return () => ({ name, probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function harness(dir) {
   const log = { out: [], err: [] };
-  const deps = { cwd: dir, out: (s) => log.out.push(s), err: (s) => log.err.push(s), backends: { fake: okBackend('fake'), mxc: okBackend('mxc') } };
+  const deps = { cwd: dir, out: (s) => log.out.push(s), err: (s) => log.err.push(s), backends: { fake: okBackend('fake'), mxc: okBackend('mxc'), sandlock: okBackend('sandlock') } };
   return { log, run: (...argv) => cli.main(argv, deps) };
 }
 function cleanEnv() {
@@ -44,7 +44,8 @@ for (const [label, initial] of Object.entries(INITIALS)) {
         assert.match(h.log.out.join('\n'), /non attivo \(default\)/);
         assert.equal(h.run('enable', '--backend', 'fake', '--allow-simulated'), 0, h.log.err.join('\n'));
         const env = JSON.parse(fs.readFileSync(file, 'utf8')).env;
-        for (const k of OWNED) assert.ok(k in env, `manca ${k}`);
+        for (const k of OWNED) { if (k !== 'CARONTE_ISOLATION_NET_ALLOW') assert.ok(k in env, `manca ${k}`); }
+        assert.equal('CARONTE_ISOLATION_NET_ALLOW' in env, false);
         assert.equal(env.CARONTE_ISOLATION, '1');
         assert.equal(env.CARONTE_ISOLATION_BACKEND, 'fake');
         assert.equal(h.run('disable'), 0);
@@ -55,6 +56,26 @@ for (const [label, initial] of Object.entries(INITIALS)) {
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 }
+
+test('rollback byte a byte con --net-allow, ripetibile su due cicli', () => {
+  const dir = tmp();
+  try {
+    const file = path.join(dir, '.claude', 'settings.local.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, INITIALS['altre chiavi ed env propria']);
+    const before = fs.readFileSync(file);
+    const h = harness(dir);
+    for (let cycle = 0; cycle < 2; cycle += 1) {
+      assert.equal(h.run('enable', '--backend', 'sandlock', '--net-allow', 'registry.npmjs.org:443'), 0, h.log.err.join('\n'));
+      const env = JSON.parse(fs.readFileSync(file, 'utf8')).env;
+      for (const k of OWNED) { if (k !== 'CARONTE_ISOLATION_ALLOW_FAKE') assert.ok(k in env, `manca ${k}`); }
+      assert.equal(env.CARONTE_ISOLATION_NET_ALLOW, 'registry.npmjs.org:443');
+      assert.equal(h.run('disable'), 0);
+      assert.deepEqual(fs.readFileSync(file), before);
+      assert.equal('CARONTE_ISOLATION_NET_ALLOW' in JSON.parse(fs.readFileSync(file, 'utf8')).env, false);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 
 test('rollback senza settings iniziale: dopo disable resta solo un oggetto vuoto, nessuna variabile di isolamento', () => {
   const dir = tmp();

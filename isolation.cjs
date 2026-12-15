@@ -370,6 +370,38 @@ function sandlockPathProblem(p, { mustExist = true } = {}) {
   return null;
 }
 
+const NET_ALLOW_MAX = 8;
+const DNS_HOST_RE = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i;
+const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+
+/** Valida spec.netAllow (assente/vuoto => null). Ritorna { list } oppure { problem }. */
+function validateNetAllow(netAllow) {
+  if (netAllow === undefined || netAllow === null) return { list: [] };
+  if (!Array.isArray(netAllow)) return { problem: 'deve essere un array' };
+  if (netAllow.length > NET_ALLOW_MAX) return { problem: `massimo ${NET_ALLOW_MAX} voci` };
+  const seen = new Set();
+  for (const e of netAllow) {
+    if (typeof e !== 'string' || e === '') return { problem: 'voce non stringa o vuota' };
+    if (e.startsWith('-')) return { problem: `voce ${e}: inizia per trattino` };
+    const m = /^([A-Za-z0-9.-]+):([0-9]{1,5})$/.exec(e);
+    if (!m) return { problem: `voce ${e}: formato atteso host:porta` };
+    const [, host, portStr] = m;
+    const port = Number(portStr);
+    if (!(port >= 1 && port <= 65535)) return { problem: `voce ${e}: porta fuori 1..65535` };
+    const ip = IPV4_RE.exec(host);
+    if (ip) {
+      if (ip.slice(1).some((o) => Number(o) > 255)) return { problem: `voce ${e}: IPv4 non valido` };
+      if (host === '0.0.0.0') return { problem: `voce ${e}: 0.0.0.0 vietato` };
+    } else if (!DNS_HOST_RE.test(host) || /^[0-9.]+$/.test(host)) {
+      return { problem: `voce ${e}: host non valido` };
+    }
+    const key = `${host.toLowerCase()}:${port}`;
+    if (seen.has(key)) return { problem: `voce ${e}: duplicata` };
+    seen.add(key);
+  }
+  return { list: [...netAllow] };
+}
+
 /** Costruisce l'argv di sandlock (solo array, mai shell). Lancia Error se la specifica non e valida. */
 function buildSandlockArgv(spec, env, prefixArgs) {
   const bad = (what, why) => { const e = new Error(`${what}: ${why}`); e.specInvalid = true; throw e; };
@@ -409,6 +441,9 @@ function buildSandlockArgv(spec, env, prefixArgs) {
   for (const p of ro) argv.push('-r', p);
   for (const p of rw) argv.push('-w', p);
   argv.push('-m', `${memMb}M`, '-P', String(procs), '-t', String(secs));
+  const net = validateNetAllow(spec.netAllow);
+  if (net.problem) bad('netAllow', net.problem);
+  for (const e of net.list) argv.push('--net-allow', e);
   for (const [k, v] of Object.entries(env)) argv.push('--env', `${k}=${v}`);
   argv.push('--', spec.command, ...(spec.args || []).map(String));
   return argv;
@@ -507,11 +542,18 @@ function createSandlockAdapter({ bin = 'sandlock', prefixArgs = [], hostPlatform
   };
 }
 
+function netRequested(spec) {
+  return !!spec && spec.netAllow !== undefined && spec.netAllow !== null
+    && !(Array.isArray(spec.netAllow) && spec.netAllow.length === 0);
+}
+
 function createMxcAdapter({ bin = 'wxc-exec.exe' } = {}) {
   return {
     name: 'mxc',
     probe: () => probeBinary(bin, ['--probe'], 'win32', 'mxc'),
-    run: async () => notAttested('mxc'),
+    run: async (spec) => (netRequested(spec)
+      ? blocked({ phase: 'spec', category: 'rete-non-supportata', detail: 'netAllow non supportato dal backend mxc', next: 'usare sandlock' })
+      : notAttested('mxc')),
     cancel: () => false,
   };
 }
@@ -550,6 +592,9 @@ function createFakeBackend({ available = true, probeOk = true, simulateFs = true
     },
     run(spec, ctx = {}) {
       const key = `${spec.runId}/${spec.attemptId}`;
+      if (netRequested(spec)) {
+        return Promise.resolve(blocked({ phase: 'spec', category: 'rete-non-supportata', detail: 'netAllow non supportato dal backend fake', next: 'usare sandlock' }));
+      }
       return new Promise((resolve) => {
         const timeoutMs = spec.timeoutMs || 30000;
         const roots = [spec.cwd, ...(spec.visibleRoots || []), path.dirname(process.execPath)];
@@ -685,6 +730,7 @@ module.exports = {
   probe,
   run,
   cancel,
+  validateNetAllow,
   createSandlockAdapter,
   createMxcAdapter,
   createFakeBackend,

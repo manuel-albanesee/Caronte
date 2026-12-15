@@ -15,6 +15,8 @@ Il primo rilascio riguarda progetti Git locali, avvio esplicito, un implementato
 
 L’impostazione segue ISO/IEC/IEEE 29148:2018 per contesto, interfacce, requisiti verificabili, criteri di verifica e tracciabilità. La specifica è una proposta di progetto. Le priorità e le assunzioni esplicite richiedono validazione del maintainer. [ISO/IEC/IEEE 29148:2018](https://www.iso.org/standard/72089.html)
 
+Nota di aggiornamento (15 dicembre 2026, fase 26): il modello d'uso verificato e il seguente. Il worker Claude resta sull'host; i comandi (o una copia del progetto) girano nella sandbox; Caronte valuta l'esito; il revert e scartare la sandbox o la copia. In modalita isolata un hook PreToolUse applica default-deny ai subagent (Bash/PowerShell senza piano scrivibile, scritture MCP, web, percorsi di segreti) e la copia del progetto esclude i segreti. Le affermazioni di questo documento che presuppongono worker Claude confinati dentro il backend (sezioni 1, 3 UC-02, RNF-01, RNF-03) restano come cronologia ma sono superate da questo modello. Sul punto RNF-03: la rete e negata di default; una fase `install` opt-in con rete limitata (`--net-allow`, solo Sandlock, `--ignore-scripts`) e stata aggiunta e misurata in WSL; su Windows Sandbox la rete e tutto-o-niente e la fase install non e disponibile. L'isolamento resta opt-in, mai di default. Esiti e lacune: dossier di accettazione.
+
 ## 2. Attori e obiettivi
 
 | Attore | Responsabilità | Risultato atteso |

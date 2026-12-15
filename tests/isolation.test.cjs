@@ -670,3 +670,78 @@ test('sandlock reale: confinamento di filesystem, rete e figli', async (t) => {
   assert.notEqual(ch.status, 'OK');
   assert.ok(!ch.stdout.includes('SEGRETO-FUORI'));
 });
+
+// ---- fase 24: rete con destinazioni esplicite (spec.netAllow)
+test('netAllow: --net-allow solo se richiesto, mai --allow-degraded', async () => {
+  const none = fakeRunSandlock('ok');
+  await none.adapter.run(slSpec(), {});
+  assert.ok(!none.argv().includes('--net-allow'));
+  const empty = fakeRunSandlock('ok');
+  await empty.adapter.run(slSpec({ netAllow: [] }), {});
+  assert.ok(!empty.argv().includes('--net-allow'));
+  const yes = fakeRunSandlock('ok');
+  const r = await yes.adapter.run(slSpec({ netAllow: ['127.0.0.1:8080', 'registry.npmjs.org:443'] }), {});
+  assert.equal(r.status, 'OK');
+  const a = yes.argv();
+  const vals = a.reduce((acc, v, i) => (v === '--net-allow' ? [...acc, a[i + 1]] : acc), []);
+  assert.deepEqual(vals, ['127.0.0.1:8080', 'registry.npmjs.org:443']);
+  assert.ok(a.indexOf('--net-allow') < a.indexOf('--'));
+  assert.ok(!a.includes('--allow-degraded'));
+});
+
+test('netAllow: voci non valide danno spec-non-valida', async () => {
+  const bads = ['*:80', 'a b:80', 'http://x:80', 'x:0', 'x:65536', 'x:80/path', '-x:80', '--x:80', '0.0.0.0:80', '', 'x', 'x:', ':80', '999.1.1.1:80', 5];
+  for (const b of bads) {
+    const { adapter } = fakeRunSandlock('ok');
+    const r = await adapter.run(slSpec({ netAllow: [b] }), {});
+    assert.equal(r.status, 'BLOCCATO', JSON.stringify(b));
+    assert.equal(r.category, 'spec-non-valida', JSON.stringify(b));
+  }
+  for (const v of [['x.org:80', 'x.org:80'], Array.from({ length: 9 }, (_, i) => `h${i}.org:80`), 'x:80']) {
+    const { adapter } = fakeRunSandlock('ok');
+    const r = await adapter.run(slSpec({ netAllow: v }), {});
+    assert.equal(r.category, 'spec-non-valida');
+  }
+  const { adapter } = fakeRunSandlock('ok');
+  const ok8 = await adapter.run(slSpec({ netAllow: Array.from({ length: 8 }, (_, i) => `h${i}.org:80`) }), {});
+  assert.equal(ok8.status, 'OK');
+});
+
+test('netAllow: fake e mxc falliscono chiusi con rete-non-supportata', async () => {
+  for (const be of [iso.createFakeBackend(), iso.createMxcAdapter({ bin: 'caronte-binario-inesistente' })]) {
+    const r = await be.run(slSpec({ netAllow: ['127.0.0.1:80'] }), {});
+    assert.equal(r.status, 'BLOCCATO');
+    assert.equal(r.category, 'rete-non-supportata');
+  }
+});
+
+test('sandlock reale: --net-allow apre solo la porta indicata', async (t) => {
+  const why = realSandlockSkipReason();
+  if (why) { t.skip(`sandlock non utilizzabile su questo host: ${why}`); return; }
+  const adapter = iso.createSandlockAdapter();
+  const work = tmp('slnet-work');
+  const net = require('node:net');
+  const socks = new Set();
+  const mk = () => net.createServer((s) => { socks.add(s); s.on('error', () => {}); s.end('aperta'); }).on('error', () => {});
+  const s1 = mk(); const s2 = mk();
+  await new Promise((res) => s1.listen(0, '127.0.0.1', res));
+  await new Promise((res) => s2.listen(0, '127.0.0.1', res));
+  try {
+    const p1 = s1.address().port; const p2 = s2.address().port;
+    const code = (p) => `const s=require('node:net').connect(${p},'127.0.0.1');s.on('connect',()=>{console.log('CONNESSO');process.exit(0)});s.on('error',(e)=>{console.log('NEGATO '+e.code);process.exit(1)})`;
+    const go = (p, n, netAllow) => adapter.run({ runId: 'net', attemptId: `n${n}`, cwd: work, command: process.execPath, args: ['-e', code(p)], timeoutMs: 20000, ...(netAllow ? { netAllow } : {}) }, {});
+    const pos = spawnSync(process.execPath, ['-e', code(p1)], { encoding: 'utf8', timeout: 15000 });
+    assert.match(String(pos.stdout), /CONNESSO/);
+    const d = await go(p1, 1);
+    assert.match(String(d.stdout), /NEGATO (EACCES|EPERM)/, `${d.status} ${d.stderr}`);
+    const a = await go(p1, 2, [`127.0.0.1:${p1}`]);
+    assert.equal(a.status, 'OK', `${a.status} ${a.stderr}`);
+    assert.match(String(a.stdout), /CONNESSO/);
+    const o = await go(p2, 3, [`127.0.0.1:${p1}`]);
+    assert.match(String(o.stdout), /NEGATO (EACCES|EPERM|ECONNREFUSED)/, `${o.status} ${o.stderr}`);
+    assert.ok(!String(o.stdout).includes('CONNESSO'));
+  } finally {
+    for (const k of socks) k.destroy();
+    await Promise.all([s1, s2].map((s) => new Promise((r) => s.close(r))));
+  }
+});

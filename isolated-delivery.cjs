@@ -290,6 +290,7 @@ function confinedSpawnSync(command, args = [], opts = {}) {
       env: opts.extraEnv || {},
       visibleRoots: opts.visibleRoots || [],
     };
+    if (opts.netAllow !== undefined && opts.netAllow !== null) spec.netAllow = opts.netAllow;
     fs.writeFileSync(specFile, JSON.stringify(spec), { mode: 0o600 });
     const hostEnv = {};
     for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR']) if (env[k] !== undefined) hostEnv[k] = env[k];

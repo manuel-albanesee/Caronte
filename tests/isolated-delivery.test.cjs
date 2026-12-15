@@ -688,3 +688,15 @@ test('F23 deriveVerifyCopy non copia segreti e il digest resta coerente', () => 
   write(p.candDir, '.aws/credentials', 's\n');
   assert.throws(() => d.deriveVerifyCopy(p.candDir, path.join(tmp(), 'v2')), /segreto/);
 });
+
+test('confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata', () => {
+  const dir = tmp();
+  const marker = path.join(dir, 'marker.txt');
+  const script = `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'eseguito')`;
+  withEnv({ CARONTE_ISOLATION_ALLOW_FAKE: '1' }, () => {
+    const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir, backendName: 'fake', allowFake: true, netAllow: ['127.0.0.1:80'] });
+    assert.equal(r.status, null);
+    assert.equal(fs.existsSync(marker), false);
+    assert.match(JSON.stringify(r), /rete-non-supportata/);
+  });
+});

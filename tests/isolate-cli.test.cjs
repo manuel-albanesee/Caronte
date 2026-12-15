@@ -343,3 +343,130 @@ test('fix7: settings preservati, nessun .tmp residuo, backup creato', () => {
     assert.ok(fs.existsSync(path.join(h.dir, '.claude-routing-backups')));
   } finally { h.done(); }
 });
+
+// ---------------------------------------------------------------- fase 25: rete opt-in (install/run)
+
+const npmSpec = (args) => ({ command: 'npm', args });
+function netHarness(netFlags = ['--net-allow', 'registry.npmjs.org:443'], backend = 'sandlock') {
+  const dir = path.join(tmp(), 'bin');
+  fs.mkdirSync(dir);
+  for (const n of ['npm.exe', 'npm.com', 'npm']) fs.writeFileSync(path.join(dir, n), '');
+  const h = harness({ hostEnv: { PATH: dir } });
+  h.binDir = dir;
+  const origDone = h.done;
+  h.done = () => { origDone(); fs.rmSync(path.dirname(dir), { recursive: true, force: true }); };
+  const extra = backend === 'fake' ? ['--allow-simulated'] : [];
+  assert.equal(h.run('enable', '--backend', backend, ...extra, ...netFlags), 0);
+  // npm deve essere nei tool consentiti (solo da settings)
+  const s = h.readSettings(); s.env.CARONTE_ISOLATION_TOOLS = 'node,git,npm';
+  fs.writeFileSync(h.settingsFile, JSON.stringify(s));
+  return h;
+}
+
+test('fase25: enable senza --net-allow non scrive CARONTE_ISOLATION_NET_ALLOW', () => {
+  const h = harness();
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock'), 0);
+    assert.equal(h.readSettings().env.CARONTE_ISOLATION_NET_ALLOW, undefined);
+  } finally { h.done(); }
+});
+
+test('fase25: enable --net-allow ripetibile, validato; disable rimuove; status mostra', () => {
+  const h = harness();
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock', '--net-allow', 'registry.npmjs.org:443', '--net-allow=example.org:80'), 0);
+    assert.equal(h.readSettings().env.CARONTE_ISOLATION_NET_ALLOW, 'registry.npmjs.org:443,example.org:80');
+    assert.equal(h.run('status'), 0);
+    assert.match(h.log.out.join('\n'), /Rete \(solo fase install\): registry\.npmjs\.org:443, example\.org:80/);
+    assert.equal(h.run('disable'), 0);
+    assert.equal(fs.existsSync(h.settingsFile) ? h.readSettings().env : undefined, undefined);
+  } finally { h.done(); }
+});
+
+test('fase25: enable --net-allow non valido = 64 e nessuna scrittura; piu di 8 voci = 64', () => {
+  const h = harness();
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock', '--net-allow', 'http://x:80'), 64);
+    assert.equal(h.run('enable', '--backend', 'sandlock', '--net-allow', '-x:80'), 64);
+    assert.equal(h.run('enable', '--backend', 'sandlock', '--net-allow'), 64);
+    const many = []; for (let i = 0; i < 9; i += 1) many.push('--net-allow', `h${i}.org:443`);
+    assert.equal(h.run('enable', '--backend', 'sandlock', ...many), 64);
+    assert.equal(fs.existsSync(h.settingsFile), false);
+  } finally { h.done(); }
+});
+
+test('fase25: run di default e fase run non concedono mai rete; spec non puo portare chiavi di rete', () => {
+  const h = netHarness();
+  try {
+    assert.equal(h.run('run', specFile(h, npmSpec(['install', '--ignore-scripts']))), 0);
+    assert.deepEqual(h.log.spawned[0].opts.netAllow, []);
+    assert.equal(h.run('run', specFile(h, npmSpec(['install', '--ignore-scripts'])), '--phase', 'run'), 0);
+    assert.deepEqual(h.log.spawned[1].opts.netAllow, []);
+    assert.equal(h.run('run', specFile(h, { command: 'npm', args: ['install', '--ignore-scripts'], netAllow: ['a.org:1'] }), '--phase', 'install'), 65);
+    assert.equal(h.run('run', specFile(h, npmSpec(['i'])), '--phase', 'altra'), 64);
+    assert.equal(h.log.spawned.length, 2);
+  } finally { h.done(); }
+});
+
+test('fase25: install ammessa passa netAllow dai settings al runner', () => {
+  const h = netHarness();
+  try {
+    assert.equal(h.run('run', specFile(h, npmSpec(['ci', '--ignore-scripts'])), '--phase', 'install'), 0);
+    assert.equal(h.log.spawned.length, 1);
+    assert.deepEqual(h.log.spawned[0].opts.netAllow, ['registry.npmjs.org:443']);
+  } finally { h.done(); }
+});
+
+test('fase25: install BLOCCATA (78) senza spawn per ogni condizione violata', () => {
+  const cases = [
+    ['senza --ignore-scripts', npmSpec(['install'])],
+    ['--ignore-scripts non esatto', npmSpec(['install', '--ignore-scripts=false'])],
+    ['sottocomando non ammesso', npmSpec(['run', '--ignore-scripts'])],
+    ['--registry=http://x', npmSpec(['install', '--ignore-scripts', '--registry=http://x'])],
+    ['--registry separato', npmSpec(['install', '--ignore-scripts', '--registry', 'x'])],
+    ['--userconfig', npmSpec(['install', '--ignore-scripts', '--userconfig=/x'])],
+    ['--globalconfig', npmSpec(['install', '--ignore-scripts', '--globalconfig', '/x'])],
+    ['--prefix', npmSpec(['install', '--ignore-scripts', '--prefix=/x'])],
+    ['URL negli args', npmSpec(['install', '--ignore-scripts', 'git+https://x/y.git'])],
+    ['comando non gestore di pacchetti', { command: 'node', args: ['install', '--ignore-scripts'] }],
+  ];
+  const h = netHarness();
+  try {
+    for (const [label, spec] of cases) {
+      assert.equal(h.run('run', specFile(h, spec), '--phase', 'install'), 78, label);
+    }
+    assert.equal(h.log.spawned.length, 0);
+    assert.match(h.log.err.join('\n'), /fase-install-non-ammessa/);
+  } finally { h.done(); }
+});
+
+test('fase25: install BLOCCATA se npm non e in CARONTE_ISOLATION_TOOLS, senza NET_ALLOW, con fake o mxc', () => {
+  const h1 = netHarness();
+  try {
+    const s = h1.readSettings(); s.env.CARONTE_ISOLATION_TOOLS = 'node,git'; fs.writeFileSync(h1.settingsFile, JSON.stringify(s));
+    assert.equal(h1.run('run', specFile(h1, npmSpec(['install', '--ignore-scripts'])), '--phase', 'install'), 78);
+    assert.equal(h1.log.spawned.length, 0);
+  } finally { h1.done(); }
+  const h2 = netHarness([]);
+  try {
+    assert.equal(h2.run('run', specFile(h2, npmSpec(['install', '--ignore-scripts'])), '--phase', 'install'), 78);
+    assert.match(h2.log.err.join('\n'), /NET_ALLOW/);
+    assert.equal(h2.log.spawned.length, 0);
+  } finally { h2.done(); }
+  for (const backend of ['fake', 'mxc']) {
+    const h = netHarness(['--net-allow', 'registry.npmjs.org:443'], backend);
+    try {
+      assert.equal(h.run('run', specFile(h, npmSpec(['install', '--ignore-scripts'])), '--phase', 'install'), 78, backend);
+      assert.equal(h.log.spawned.length, 0, backend);
+    } finally { h.done(); }
+  }
+});
+
+test('fase25: NET_ALLOW nei settings corrotto = nessuna rete (install bloccata)', () => {
+  const h = netHarness();
+  try {
+    const s = h.readSettings(); s.env.CARONTE_ISOLATION_NET_ALLOW = 'http://x:80'; fs.writeFileSync(h.settingsFile, JSON.stringify(s));
+    assert.equal(h.run('run', specFile(h, npmSpec(['install', '--ignore-scripts'])), '--phase', 'install'), 78);
+    assert.equal(h.log.spawned.length, 0);
+  } finally { h.done(); }
+});

@@ -16,7 +16,12 @@ const KEY_SHA = 'CARONTE_ISOLATION_MODULE_SHA256';
 const KEY_TOOLS = 'CARONTE_ISOLATION_TOOLS';
 // Default minimi e documentati dei comandi eseguibili da `isolate run`; si cambiano solo in settings (CARONTE_ISOLATION_TOOLS, separati da virgola), mai dalla spec.
 const DEFAULT_TOOLS = ['node', 'git'];
-const OWNED_KEYS = [KEY_ON, KEY_MODULE, KEY_BACKEND, KEY_FAKE, KEY_SHA];
+const KEY_NET = 'CARONTE_ISOLATION_NET_ALLOW';
+const OWNED_KEYS = [KEY_ON, KEY_MODULE, KEY_BACKEND, KEY_FAKE, KEY_SHA, KEY_NET];
+// Fase install (rete limitata, opt-in): solo questi gestori di pacchetti e sottocomandi.
+const PKG_MANAGERS = ['npm', 'pnpm', 'yarn'];
+const INSTALL_SUBCOMMANDS = ['install', 'ci', 'i', 'add'];
+const FORBIDDEN_ARG_PREFIXES = ['--registry', '--userconfig', '--globalconfig', '--prefix'];
 const REAL_BACKENDS = ['sandlock', 'mxc'];
 const SIMULATED = 'fake';
 const SPEC_KEYS = ['command', 'args', 'cwd', 'timeoutMs'];
@@ -25,9 +30,9 @@ const MAX_SPEC_BYTES = 64 * 1024;
 
 const usage = 'Uso: caronte isolate status\n' +
   '       caronte isolate probe [--backend sandlock|mxc] [--allow-simulated]\n' +
-  '       caronte isolate enable --backend sandlock|mxc [--allow-simulated --backend fake]\n' +
+  '       caronte isolate enable --backend sandlock|mxc [--allow-simulated --backend fake] [--net-allow host:porta ...]\n' +
   '       caronte isolate disable\n' +
-  '       caronte isolate run <spec.json>\n' +
+  '       caronte isolate run <spec.json> [--phase install|run]\n' +
   '       caronte isolate sandbox-profile <input> <output> [--out <cartella>]\n' +
   'L\'isolamento non e mai attivo di default: lo attivi tu con enable e lo ripristini con disable.\n' +
   'Codici: 0 ok, 1 fallito, 64 uso errato, 65 spec non valida, 78 BLOCCATO.';
@@ -126,6 +131,14 @@ function writeSettings(root, before, next, mutate) {
   return backup;
 }
 
+/** Lista host:porta dai settings; valore non valido = nessuna rete (fail-closed). Riusa la validazione di isolation.cjs. */
+function parseNetAllowSetting(value) {
+  if (typeof value !== 'string' || value.trim() === '') return [];
+  const list = value.split(',').map((t) => t.trim());
+  const r = require('./isolation.cjs').validateNetAllow(list);
+  return r.problem ? [] : r.list;
+}
+
 function isolationState(settings) {
   const env = settings.env || {};
   return {
@@ -135,6 +148,7 @@ function isolationState(settings) {
     simulated: env[KEY_FAKE] === '1' || env[KEY_BACKEND] === SIMULATED,
     allowFake: env[KEY_FAKE] === '1',
     sha: typeof env[KEY_SHA] === 'string' ? env[KEY_SHA] : null,
+    netAllow: parseNetAllowSetting(env[KEY_NET]),
     tools: typeof env[KEY_TOOLS] === 'string' ? env[KEY_TOOLS].split(',').map((t) => t.trim()).filter((t) => TOOL_RE.test(t)) : DEFAULT_TOOLS,
   };
 }
@@ -207,6 +221,7 @@ function cmdStatus(ctx, args) {
   if (st.module && sameOrInside(realOr(st.module), ctx.root)) ctx.out('Attenzione: il modulo di isolamento e dentro il repository: il guard lo rifiuta.');
   ctx.out(`Backend: ${st.backend || 'nessuno'}${st.simulated ? ' (simulato, NON attestato)' : ''}`);
   ctx.out(`Modulo: ${st.module || 'nessuno'}`);
+  ctx.out(`Rete (solo fase install): ${st.netAllow.length ? st.netAllow.join(', ') : 'nessuna'}`);
   if (st.module && path.resolve(st.module) !== path.resolve(ctx.moduleFile)) ctx.out(`Attenzione: il modulo non coincide con quello di questo kit (${ctx.moduleFile}).`);
   if (!st.backend) { ctx.out('Probe: non eseguito (nessun backend scelto).'); return EXIT.OK; }
   const p = runProbe(ctx, st.backend);
@@ -226,7 +241,28 @@ function cmdProbe(ctx, args) {
   return p.ok ? EXIT.OK : EXIT.BLOCKED;
 }
 
-function cmdEnable(ctx, args) {
+/** Estrae i --net-allow (ripetibili) prima di parseFlags, che rifiuta i flag duplicati. */
+function extractNetAllow(args) {
+  const rest = []; const list = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === '--net-allow') {
+      const v = args[++i];
+      if (v === undefined || v.startsWith('--')) throw usageError('--net-allow richiede un valore host:porta');
+      list.push(v);
+    } else if (a.startsWith('--net-allow=')) {
+      list.push(a.slice('--net-allow='.length));
+    } else rest.push(a);
+  }
+  return { rest, list };
+}
+
+function cmdEnable(ctx, rawArgs) {
+  const { rest: args, list: netList } = extractNetAllow(rawArgs);
+  if (netList.length) {
+    const r = require('./isolation.cjs').validateNetAllow(netList);
+    if (r.problem) throw usageError(`--net-allow non valido: ${r.problem}`);
+  }
   const { flags } = parseFlags(args, { valued: ['--backend'], boolean: ['--allow-simulated'] });
   if (flags['--backend'] === undefined) throw usageError('enable richiede --backend sandlock|mxc');
   const name = backendChoice(flags['--backend'], flags['--allow-simulated'] === true);
@@ -238,6 +274,7 @@ function cmdEnable(ctx, args) {
   const { raw, settings } = readSettings(ctx.root);
   const wanted = { [KEY_ON]: '1', [KEY_MODULE]: path.resolve(ctx.moduleFile), [KEY_BACKEND]: name, [KEY_SHA]: moduleDigestOf(ctx) };
   if (name === SIMULATED) wanted[KEY_FAKE] = '1';
+  if (netList.length) wanted[KEY_NET] = netList.join(',');
   const env = { ...(settings.env || {}) };
   for (const k of OWNED_KEYS) delete env[k];
   Object.assign(env, wanted);
@@ -304,21 +341,42 @@ function validateSpec(spec, root) {
   return { command, args, cwdAbs, timeoutMs };
 }
 
+/** Motivo del blocco se la fase install non e ammessa, altrimenti null. La rete non viene mai concessa dalla spec. */
+function installBlockReason(st, v) {
+  if (st.backend !== 'sandlock') return `il backend e "${st.backend}": la fase install richiede sandlock (simulato e mxc non ammessi)`;
+  if (!PKG_MANAGERS.includes(v.command)) return `command "${v.command}" non e tra ${PKG_MANAGERS.join(', ')}`;
+  if (!st.tools.includes(v.command)) return `"${v.command}" non e in CARONTE_ISOLATION_TOOLS`;
+  if (!INSTALL_SUBCOMMANDS.includes(v.args[0])) return `il primo argomento deve essere uno tra ${INSTALL_SUBCOMMANDS.join(', ')}`;
+  if (!v.args.includes('--ignore-scripts')) return 'manca --ignore-scripts';
+  const bad = v.args.find((a) => FORBIDDEN_ARG_PREFIXES.some((p) => a.startsWith(p)) || a.includes('://'));
+  if (bad !== undefined) return `argomento non ammesso (${bad}): niente URL ne configurazioni alternative`;
+  if (!st.netAllow.length) return 'nessuna voce in CARONTE_ISOLATION_NET_ALLOW (usa enable --net-allow host:porta)';
+  return null;
+}
+
 function cmdRun(ctx, args) {
-  const { positional } = parseFlags(args, { maxPositional: 1 });
+  const { flags, positional } = parseFlags(args, { valued: ['--phase'], maxPositional: 1 });
   if (positional.length !== 1) throw usageError('run richiede <spec.json>');
+  const phase = flags['--phase'] === undefined ? 'run' : flags['--phase'];
+  if (phase !== 'install' && phase !== 'run') throw usageError('--phase ammette install|run');
   const v = validateSpec(loadSpec(positional[0]), ctx.root);
   const { settings } = readSettings(ctx.root);
   const st = isolationState(settings);
   if (!st.active || !st.backend) { ctx.err('BLOCCATO (isolamento-non-attivo): esegui prima caronte isolate enable. Nessuna esecuzione non confinata.'); return EXIT.BLOCKED; }
   if (!st.tools.includes(v.command)) { ctx.err(`BLOCCATO (tool-non-elencato): "${v.command}" non e tra i tool consentiti da settings/host [${st.tools.join(', ')}].`); return EXIT.BLOCKED; }
+  let netAllow = [];
+  if (phase === 'install') {
+    const why = installBlockReason(st, v);
+    if (why) { ctx.err(`BLOCCATO (fase-install-non-ammessa): ${why}. Nessuna rete concessa.`); return EXIT.BLOCKED; }
+    netAllow = st.netAllow;
+  }
   const abs = resolveCommand(v.command, ctx.hostEnv, ctx.root);
   if (!abs) { ctx.err(`BLOCCATO (comando-non-risolto): "${v.command}" non trovato nel PATH dell'host fuori dal repository.`); return EXIT.BLOCKED; }
   // Backend e policy vengono solo dal settings del progetto, mai dalla spec. Env host minimo.
   const env = { [KEY_BACKEND]: st.backend };
   if (st.backend === SIMULATED) env[KEY_FAKE] = '1';
   for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR']) if (ctx.hostEnv[k] !== undefined) env[k] = ctx.hostEnv[k];
-  const r = ctx.confinedSpawnSync(abs, v.args, { allowFake: st.allowFake, env, cwd: v.cwdAbs, timeoutMs: v.timeoutMs, role: 'worker', runId: 'isolate-cli', envAllow: [], extraEnv: {}, visibleRoots: [] });
+  const r = ctx.confinedSpawnSync(abs, v.args, { allowFake: st.allowFake, env, cwd: v.cwdAbs, timeoutMs: v.timeoutMs, role: 'worker', runId: 'isolate-cli', envAllow: [], extraEnv: {}, visibleRoots: [], netAllow });
   if (r.blocked) { ctx.err(r.stderr || 'BLOCCATO'); return EXIT.BLOCKED; }
   if (r.stdout) process.stdout.write(r.stdout.endsWith('\n') ? r.stdout : `${r.stdout}\n`);
   if (r.stderr) process.stderr.write(r.stderr.endsWith('\n') ? r.stderr : `${r.stderr}\n`);
