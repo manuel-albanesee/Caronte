@@ -139,3 +139,22 @@ test('(7) nessuna cartella residua in os.tmpdir()', t => {
   const leaked = fs.readdirSync(os.tmpdir()).filter(n => !before.has(n) && /^caronte-enforce-(?!config)/.test(n));
   assert.deepEqual(leaked, []);
 });
+
+// D2/D3: segreti e .git raggiunti da Read/Grep/Glob con enforceStrictTool.
+const { enforceStrictTool } = require('../.claude/routing/delivery.cjs');
+const strict = (tool_name, tool_input) => enforceStrictTool({ tool_name, tool_input, cwd: kit }, kit);
+
+test('(D2) Read di file di credenziali negato, file normale ammesso', () => {
+  for (const file_path of ['C:/Users/x/.claude/.credentials.json', '/h/.git-credentials', '/h/.docker/config.json']) {
+    assert.throws(() => strict('Read', { file_path }), undefined, file_path);
+  }
+  assert.doesNotThrow(() => strict('Read', { file_path: 'src/a.js' }));
+});
+
+test('(D3) Grep e Glob verso .git negati, pattern legittimi ammessi', () => {
+  for (const glob of ['.git/**', '**/.git/**']) assert.throws(() => strict('Grep', { pattern: 'x', glob }), undefined, glob);
+  for (const pattern of ['.git/*', '**/*.git*']) assert.throws(() => strict('Glob', { pattern }), undefined, pattern);
+  assert.doesNotThrow(() => strict('Glob', { pattern: 'src/**/*.js' }));
+  assert.doesNotThrow(() => strict('Glob', { pattern: '**/.gitignore' }));
+  assert.doesNotThrow(() => strict('Grep', { pattern: 'x', glob: '*.js' }));
+});

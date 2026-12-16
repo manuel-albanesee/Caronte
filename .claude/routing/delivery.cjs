@@ -11,7 +11,10 @@ const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 const writingProfiles = new Set(['implementazione-haiku', 'implementazione-sonnet', 'ecc-tdd-guide', 'ecc-build-error-resolver', 'ecc-java-build-resolver']);
 const readingProfiles = new Set(['ricerca-haiku', 'ricerca-web-haiku', 'decisione-opus', 'ecc-typescript-reviewer', 'ecc-java-reviewer', 'ecc-csharp-reviewer', 'ecc-code-reviewer']);
 const eccFull = () => process.env.CARONTE_ECC_FULL === '1';
-const isKitProfile = profile => writingProfiles.has(profile) || readingProfiles.has(profile);
+// Profilo che esegue una catena ICM: sola lettura più i comandi icm.cjs status|gate|check (checkpoint di avanzamento).
+const CHAIN_PROFILE = 'catena-icm';
+const CHAIN_COMMAND = /^node \.claude\/routing\/icm\.cjs (status|gate|check) [\w@+=:,.\/-]+\.json(?: [\w.-]+)?$/;
+const isKitProfile = profile => writingProfiles.has(profile) || readingProfiles.has(profile) || profile === CHAIN_PROFILE;
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 function save(file, data) {
   const tmp = file + '.' + randomUUID() + '.tmp';
@@ -271,7 +274,7 @@ function authorize(root, id, event) {
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
 // Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).
 const LEGACY_WORKER_TOOLS = new Set(['Bash', 'PowerShell', 'Monitor', 'Skill', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
-const SECRET_PATH = /(^|[\\/])(\.env(\.(?!example$|sample$|template$)[^\\/]*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*|[^\\/]*\.(pem|key|p12|pfx|kdbx)|credentials(\.json)?|\.aws|\.ssh|\.gnupg)([\\/]|$)/i;
+const SECRET_PATH = /(^|[\\/])(\.env(\.(?!example$|sample$|template$)[^\\/]*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*|[^\\/]*\.(pem|key|p12|pfx|kdbx)|\.?credentials(\.json)?|\.git-credentials|\.docker|\.aws|\.ssh|\.gnupg)([\\/]|$)/i;
 function isolationStrict(root) {
   const loaded = require('./isolation-guard.cjs').loadIsolation(root);
   if (!loaded.active) return false;
@@ -284,6 +287,12 @@ function enforceStrictTool(event, root) {
     const input = event.tool_input || {};
     for (const key of ['file_path', 'path', 'pattern', 'glob']) {
       if (typeof input[key] === 'string' && SECRET_PATH.test(input[key])) throw Error('Modalità isolata: percorso di segreti non leggibile dal worker (' + key + ').');
+    }
+    // Glob.pattern e Grep.glob sono glob di percorsi: un segmento .git (anche con caratteri jolly) raggiungerebbe lo stato host.
+    for (const key of name === 'Glob' ? ['pattern'] : name === 'Grep' ? ['glob'] : []) {
+      if (typeof input[key] === 'string' && /(^|[\\/*?{,[])\.?\*?git(\*|[\\/*?},\]]|$)/i.test(input[key])) {
+        throw Error('Modalità isolata: lo stato host (.git) non è raggiungibile dal worker (' + key + ').');
+      }
     }
     // Lo stato host (.git: chiave HMAC, ricevute) non è leggibile dal worker, anche con percorso relativo o symlink.
     if (root) {
@@ -326,8 +335,19 @@ function enforceWeb(root, event) {
   const why = webInputProblem(event);
   if (why) throw Error('Strumento web negato: ' + why + '.');
 }
+function enforceChain(root, event) {
+  const name = String(event.tool_name || '');
+  if (['Read', 'Grep', 'Glob'].includes(name) || /^mcp__fsr__/.test(name)) { if (isolationStrict(root)) enforceStrictTool(event, root); return; }
+  if (!['Bash', 'PowerShell'].includes(name)) throw Error('Il profilo ' + CHAIN_PROFILE + ' può solo leggere ed eseguire icm.cjs status|gate|check: strumento non consentito (' + name + ').');
+  if (typeof event.tool_input?.command !== 'string' || !CHAIN_COMMAND.test(event.tool_input.command)) {
+    throw Error('Il profilo ' + CHAIN_PROFILE + ' esegue solo: node .claude/routing/icm.cjs status|gate|check <manifest> [fase], senza altro.');
+  }
+  if (event.tool_input?.run_in_background) throw Error('Il comando di fase deve terminare in primo piano.');
+  if (fs.realpathSync.native(event.cwd || root) !== fs.realpathSync.native(root)) throw Error('Esegui il comando dalla root del progetto.');
+}
 function enforceWorker(root, event) {
   if (!event.agent_id) return;
+  if (event.agent_type === CHAIN_PROFILE) { enforceChain(root, event); return; }
   if (WEB_TOOLS.has(event.tool_name)) { enforceWeb(root, event); return; }
   if (event.agent_type === WEB_PROFILE && !WEB_PROFILE_TOOLS.has(event.tool_name) && !/^mcp__fsr__/.test(String(event.tool_name))) {
     throw Error('Il profilo ' + WEB_PROFILE + ' è di sola lettura: strumento non consentito (' + event.tool_name + ').');
@@ -350,6 +370,7 @@ function enforceWorker(root, event) {
   if (shell && spec.isolation && String(event.tool_input?.command).startsWith(removePrefix)) {
     const rel = String(event.tool_input.command).slice(removePrefix.length);
     if (!spec.files.includes(rel)) throw Error('Cancellazione fuori dal perimetro del piano: ' + rel);
+    if (!/^[\w@+=:,./-]+$/.test(rel)) throw Error('Nome file con caratteri non ammessi nel comando remove: ' + rel);
     if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il comando dalla root del piano.');
     if (event.tool_input?.run_in_background) throw Error('Il comando deve terminare prima della consegna.');
   } else if (shell) {
@@ -699,6 +720,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, enforceWorker, enforceStrictTool, CHAIN_PROFILE, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan,
 };

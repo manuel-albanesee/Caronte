@@ -1,0 +1,282 @@
+TAP version 13
+# (node:11776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: (a) catena-icm: comandi icm ammessi
+ok 1 - (a) catena-icm: comandi icm ammessi
+  ---
+  duration_ms: 32.9887
+  type: 'test'
+  ...
+# Subtest: (a) catena-icm: comandi e strumenti negati
+ok 2 - (a) catena-icm: comandi e strumenti negati
+  ---
+  duration_ms: 4.5958
+  type: 'test'
+  ...
+# Subtest: (b) validatore: catena-icm con ICM_RUN senza ICM_STAGE e ROUTING catena
+ok 3 - (b) validatore: catena-icm con ICM_RUN senza ICM_STAGE e ROUTING catena
+  ---
+  duration_ms: 105.8347
+  type: 'test'
+  ...
+# Subtest: (c) policy: classe catena
+ok 4 - (c) policy: classe catena
+  ---
+  duration_ms: 3.8831
+  type: 'test'
+  ...
+# Subtest: C1 isolated-delivery.cjs riesporta exportCommit e digestTree
+ok 5 - C1 isolated-delivery.cjs riesporta exportCommit e digestTree
+  ---
+  duration_ms: 4.4925
+  type: 'test'
+  ...
+# Subtest: V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
+ok 6 - V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
+  ---
+  duration_ms: 1757.2185
+  type: 'test'
+  ...
+# Subtest: V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
+ok 7 - V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
+  ---
+  duration_ms: 2833.253
+  type: 'test'
+  ...
+# Subtest: V10c modulo manomesso: piano e Edit negati (fail-closed)
+ok 8 - V10c modulo manomesso: piano e Edit negati (fail-closed)
+  ---
+  duration_ms: 2771.5244
+  type: 'test'
+  ...
+# Subtest: V10d isolamento disattivato a metà consegna: Edit negato
+ok 9 - V10d isolamento disattivato a metà consegna: Edit negato
+  ---
+  duration_ms: 2436.2471
+  type: 'test'
+  ...
+# Subtest: V02 reviewer in isolamento: Edit e Write sulla copia negati
+ok 10 - V02 reviewer in isolamento: Edit e Write sulla copia negati
+  ---
+  duration_ms: 2571.0066
+  type: 'test'
+  ...
+# Subtest: V02 implementer: file della copia fuori da spec.files e stato .git negati
+ok 11 - V02 implementer: file della copia fuori da spec.files e stato .git negati
+  ---
+  duration_ms: 2835.841
+  type: 'test'
+  ...
+# Subtest: perimetro: percorso con .. negato
+ok 12 - perimetro: percorso con .. negato
+  ---
+  duration_ms: 2787.6245
+  type: 'test'
+  ...
+# Subtest: perimetro: symlink nella copia negato
+ok 13 - perimetro: symlink nella copia negato # SKIP symlink non consentiti su questo sistema: EPERM
+  ---
+  duration_ms: 1798.3051
+  type: 'test'
+  ...
+# Subtest: perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
+ok 14 - perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
+  ---
+  duration_ms: 3624.2196
+  type: 'test'
+  ...
+# Subtest: piano isolato: senza test o senza criteri è un errore e non lascia copie
+ok 15 - piano isolato: senza test o senza criteri è un errore e non lascia copie
+  ---
+  duration_ms: 2247.4139
+  type: 'test'
+  ...
+# Subtest: piano isolato: file protetto o segreto è un errore
+ok 16 - piano isolato: file protetto o segreto è un errore
+  ---
+  duration_ms: 1753.4691
+  type: 'test'
+  ...
+# Subtest: piano isolato: file con modifiche non committate è un errore
+ok 17 - piano isolato: file con modifiche non committate è un errore
+  ---
+  duration_ms: 1213.6385
+  type: 'test'
+  ...
+# Subtest: remove cancella solo i file di spec.files nella copia
+ok 18 - remove cancella solo i file di spec.files nella copia
+  ---
+  duration_ms: 3072.3806
+  type: 'test'
+  ...
+# Subtest: nessuna cartella residua nella radice temporanea
+ok 19 - nessuna cartella residua nella radice temporanea
+  ---
+  duration_ms: 0.5254
+  type: 'test'
+  ...
+# Subtest: V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
+ok 20 - V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
+  ---
+  duration_ms: 4389.8919
+  type: 'test'
+  ...
+# Subtest: check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
+ok 21 - check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
+  ---
+  duration_ms: 4592.6637
+  type: 'test'
+  ...
+# Subtest: review: pass con ricevuta valida e prove simulate; stale dopo un cambio
+ok 22 - review: pass con ricevuta valida e prove simulate; stale dopo un cambio
+  ---
+  duration_ms: 7551.7057
+  type: 'test'
+  ...
+# Subtest: review: senza check il risultato è not-run
+ok 23 - review: senza check il risultato è not-run
+  ---
+  duration_ms: 3544.4111
+  type: 'test'
+  ...
+# Subtest: review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
+ok 24 - review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
+  ---
+  duration_ms: 2704.2709
+  type: 'test'
+  ...
+# Subtest: nessuna cartella residua nella radice temporanea (fase 30)
+ok 25 - nessuna cartella residua nella radice temporanea (fase 30)
+  ---
+  duration_ms: 0.3272
+  type: 'test'
+  ...
+# Subtest: V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
+ok 26 - V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
+  ---
+  duration_ms: 6142.8631
+  type: 'test'
+  ...
+# Subtest: V03 apply ripetuto: NOOP e file reali invariati
+ok 27 - V03 apply ripetuto: NOOP e file reali invariati
+  ---
+  duration_ms: 6194.5631
+  type: 'test'
+  ...
+# Subtest: V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
+ok 28 - V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
+  ---
+  duration_ms: 7374.6301
+  type: 'test'
+  ...
+# Subtest: V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
+ok 29 - V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
+  ---
+  duration_ms: 5452.4114
+  type: 'test'
+  ...
+# Subtest: V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
+ok 30 - V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
+  ---
+  duration_ms: 5915.6743
+  type: 'test'
+  ...
+# Subtest: V10 discard: rimuove la copia, libera active.json, albero reale invariato
+ok 31 - V10 discard: rimuove la copia, libera active.json, albero reale invariato
+  ---
+  duration_ms: 2003.823
+  type: 'test'
+  ...
+# Subtest: V10 discard e apply su piano non isolato: errore e nulla di rimosso
+ok 32 - V10 discard e apply su piano non isolato: errore e nulla di rimosso
+  ---
+  duration_ms: 1286.2008
+  type: 'test'
+  ...
+# Subtest: V10 enforce-worker: il worker non può lanciare apply né discard
+ok 33 - V10 enforce-worker: il worker non può lanciare apply né discard
+  ---
+  duration_ms: 2464.7304
+  type: 'test'
+  ...
+# Subtest: nessuna cartella residua nella radice temporanea (fase 31)
+ok 34 - nessuna cartella residua nella radice temporanea (fase 31)
+  ---
+  duration_ms: 0.3461
+  type: 'test'
+  ...
+# Subtest: D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
+ok 35 - D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
+  ---
+  duration_ms: 1721.9354
+  type: 'test'
+  ...
+# Subtest: nessuna cartella residua nella radice temporanea (D4)
+ok 36 - nessuna cartella residua nella radice temporanea (D4)
+  ---
+  duration_ms: 1.3107
+  type: 'test'
+  ...
+# Subtest: (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+ok 37 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+  ---
+  duration_ms: 28075.1851
+  type: 'test'
+  ...
+# Subtest: (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+ok 38 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+  ---
+  duration_ms: 1870.466
+  type: 'test'
+  ...
+# Subtest: (3) mcp__fsr__* consentito
+ok 39 - (3) mcp__fsr__* consentito
+  ---
+  duration_ms: 680.0192
+  type: 'test'
+  ...
+# Subtest: (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+ok 40 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+  ---
+  duration_ms: 15177.7576
+  type: 'test'
+  ...
+# Subtest: (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+ok 41 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+  ---
+  duration_ms: 2794.6118
+  type: 'test'
+  ...
+# Subtest: (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
+ok 42 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
+  ---
+  duration_ms: 1193.151
+  type: 'test'
+  ...
+# Subtest: (7) nessuna cartella residua in os.tmpdir()
+ok 43 - (7) nessuna cartella residua in os.tmpdir()
+  ---
+  duration_ms: 387.2679
+  type: 'test'
+  ...
+# Subtest: (D2) Read di file di credenziali negato, file normale ammesso
+ok 44 - (D2) Read di file di credenziali negato, file normale ammesso
+  ---
+  duration_ms: 71.189
+  type: 'test'
+  ...
+# Subtest: (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+ok 45 - (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+  ---
+  duration_ms: 239.8221
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 93284.5914

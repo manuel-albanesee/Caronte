@@ -64,14 +64,14 @@ async function refreshPlans($, state, session, agents, plans) {
     if (found?.id !== grant.id) {
       const spec = await readJson($, state + '/' + grant.id + '/plan.json');
       if (spec?.id === grant.id && Array.isArray(spec.tests)) {
-        plans.set(grant.agent, { id: grant.id, tests: spec.tests.length });
+        plans.set(grant.agent, { id: grant.id, tests: spec.tests.length, chain: found?.chain });
       }
     }
   }
 
   await Promise.all(agents.map(async ({ id }) => {
     const plan = plans.get(id);
-    if (!plan || plan.closed) return;
+    if (!plan || plan.closed || !plan.id) return;
     const folder = state + '/' + plan.id;
     const review = grant?.id === plan.id ? null : await readJson($, folder + '/review.json');
     if (Array.isArray(review?.changed)) {
@@ -81,6 +81,51 @@ async function refreshPlans($, state, session, agents, plans) {
     } else if (plan.tests) {
       const receipt = await readJson($, folder + '/test.json');
       plan.checks = receipt ? (receipt.ok === true ? 'pass' : 'fail') : 'not-run';
+    }
+  }));
+}
+
+const chainMarker = /\[ICM:([^\]\s]+)\]/;
+const stageName = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
+
+function chainManifest(description) {
+  const manifest = chainMarker.exec(String(description ?? ''))?.[1];
+  if (!manifest || !manifest.endsWith('/run.json') || /^(?:[A-Za-z]:)?[\\/]/.test(manifest) ||
+    manifest.includes('\\') || manifest.split('/').some(part => part === '..' || part === '')) return null;
+  return manifest;
+}
+
+// Avanzamento di una catena ICM: ogni fase con ricevuta pass dopo l'avvio dell'agente e' un checkpoint.
+async function refreshChains($, root, agents, plans) {
+  await Promise.all(agents.map(async agent => {
+    const manifest = chainManifest(agent.description);
+    if (!manifest) return;
+    const existing = plans.get(agent.id);
+    if (existing?.chain && !isActive(agent.status)) return;
+    try {
+      const run = await readJson($, root + '/' + manifest);
+      const stages = Array.isArray(run?.stages) ? run.stages.map(stage => stage?.id) : [];
+      if (typeof run?.runId !== 'string' || !stageName.test(run.runId) || !stages.length ||
+        !stages.every(id => typeof id === 'string' && stageName.test(id))) return;
+      const dir = root + '/' + manifest.slice(0, -'/run.json'.length) + '/.state-' + run.runId;
+      const started = Number(agent.startTime) || 0;
+      const receipts = await Promise.all(stages.map(id => readJson($, dir + '/' + id + '.json')));
+      let done = 0;
+      let current;
+      let failed;
+      receipts.forEach((receipt, index) => {
+        const at = Date.parse(receipt?.at);
+        const fresh = Number.isFinite(at) && at >= started;
+        if (fresh && receipt.status === 'pass') done++;
+        else {
+          current ??= stages[index];
+          if (fresh && receipt.status === 'fail') failed ??= stages[index];
+        }
+      });
+      const chain = { done, total: stages.length, current, failed };
+      plans.set(agent.id, existing ? { ...existing, chain } : { closed: true, chain });
+    } catch {
+      // Nessun record: la scheda resta senza barra.
     }
   }));
 }
@@ -147,6 +192,7 @@ async function updateBoard($, board, force) {
   if (agents.length) {
     if (board.state === undefined) board.state = await workState($, board.root);
     if (board.state) await refreshPlans($, board.state, identity, agents, plans);
+    await refreshChains($, board.root, agents, plans);
   }
   if (board.plans !== plans || board.session !== identity) return;
   const cards = agentCards(agents, calls, plans, operations);

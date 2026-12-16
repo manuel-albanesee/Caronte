@@ -501,3 +501,15 @@ test('V10 enforce-worker: il worker non può lanciare apply né discard', t => {
 test('nessuna cartella residua nella radice temporanea (fase 31)', () => {
   assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
 });
+
+test('D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)', t => {
+  const fx = fixture(t), env = envFor(fx, { isolated: true });
+  const p = plan(fx, env, { files: ['src.txt', 'a;b.txt'] });
+  grant(fx, p.id, 'w1');
+  const reason = denied(runHook(fx, env, asWorker('Bash', { command: 'node .claude/routing/delivery.cjs remove ' + p.id + ' a;b.txt' })));
+  assert.match(String(reason), /caratteri non ammessi/);
+});
+
+test('nessuna cartella residua nella radice temporanea (D4)', () => {
+  assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
+});

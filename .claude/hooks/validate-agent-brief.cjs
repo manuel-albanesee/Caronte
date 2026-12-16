@@ -128,7 +128,12 @@ function validate(event, root) {
     for (const f of files) filePath(root, f, true);
   }
   let stage = null, run = null;
-  if (meta.ICM_RUN !== undefined || meta.ICM_STAGE !== undefined) {
+  if (profile === 'catena-icm') {
+    // La catena si esegue per intero: basta il manifest (ICM_STAGE facoltativo, ammesso solo se pronto).
+    if (!meta.ICM_RUN) throw Error('catena-icm richiede ICM_RUN: percorso/run.json.');
+    run = loadRun(root, meta.ICM_RUN);
+    if (meta.ICM_STAGE) stage = gate(run, meta.ICM_STAGE);
+  } else if (meta.ICM_RUN !== undefined || meta.ICM_STAGE !== undefined) {
     if (!meta.ICM_RUN || !meta.ICM_STAGE) throw Error('Specifica sia ICM_RUN sia ICM_STAGE.');
     run = loadRun(root, meta.ICM_RUN);
     stage = gate(run, meta.ICM_STAGE);

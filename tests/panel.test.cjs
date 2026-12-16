@@ -843,3 +843,100 @@ test('the day header repeats on the page that continues a day and no page ends w
   assert.equal(seen.size, 12);
   assert.ok(repeated >= 2, 'header repeated on the continuing page');
 });
+
+async function chainBoard(files, agents) {
+  const { register } = await mod;
+  const hooks = new Map();
+  register((event, match, handler) => hooks.set(event, handler || match));
+  let tick;
+  let paneOpen;
+  let opens = 0;
+  const api = {
+    agent: { list: async () => agents },
+    session: {
+      id: async () => 'session', root: async () => '/repo', repo: async () => null,
+      info: async () => ({}), usage: async () => ({}),
+    },
+    fs: {
+      stat: async () => { throw Error('Unavailable'); },
+      read: async file => {
+        if (!files.has(file)) throw Error('missing');
+        return files.get(file);
+      },
+    },
+    command: { register: async () => {} },
+    clock: { every: (period, callback) => { tick = callback; } },
+    ui: {
+      open: async args => {
+        paneOpen = { id: args.id, isPlaced: ++opens > 1 };
+        return { isPlaced: paneOpen.isPlaced };
+      },
+      close: async () => { paneOpen = false; },
+      panes: async () => paneOpen ? [paneOpen] : [],
+      resolve: () => ({ Box: box, Text: text, Button: button, Link: link }),
+      invalidate: () => {},
+    },
+  };
+  const next = async () => ({});
+  await hooks.get('session.start')(api, { isInteractive: true, surface: 'terminal' }, next);
+  await hooks.get('command.run')(api, { args: '' });
+  return async () => {
+    await tick();
+    return lines(await hooks.get('ui.render')(api, { requestId: 'caronte-panel', props: { bodyColumns: 60 } }, next)).join('\n');
+  };
+}
+
+function chainFiles(manifest, receipts) {
+  const dir = manifest.slice(0, -'/run.json'.length);
+  const files = new Map([
+    ['/repo/' + manifest, JSON.stringify({ runId: 'r1', stages: [{ id: '01_a' }, { id: '02_b' }, { id: '03_c' }, { id: '04_d' }] })],
+  ]);
+  for (const [stage, status, at] of receipts) {
+    files.set('/repo/' + dir + '/.state-r1/' + stage + '.json', JSON.stringify({ status, at }));
+  }
+  return files;
+}
+
+const chainAgent = (description, status = 'running') => ({
+  id: 'chain', type: 'catena-icm', status, startTime: Date.parse('2026-01-01T10:00:00Z'), description,
+});
+const chainManifestPath = '.icm/x/run.json';
+const chainLater = '2026-01-01T10:05:00Z';
+const chainEarlier = '2026-01-01T09:00:00Z';
+const chainReceipt = (files, stage, status, at) =>
+  files.set('/repo/.icm/x/.state-r1/' + stage + '.json', JSON.stringify({ status, at }));
+
+test('the ICM chain bar shows 0%, half and 100% from the passed stage receipts', async () => {
+  const agents = [chainAgent('Catena [ICM:' + chainManifestPath + ']')];
+  const files = chainFiles(chainManifestPath, []);
+  const render = await chainBoard(files, agents);
+  assert.match(await render(), /─{10} 0% · 0\/4 · 01_a/);
+  chainReceipt(files, '01_a', 'pass', chainLater);
+  chainReceipt(files, '02_b', 'pass', chainLater);
+  assert.match(await render(), /━{5}─{5} 50% · 2\/4 · 03_c/);
+  chainReceipt(files, '03_c', 'pass', chainLater);
+  chainReceipt(files, '04_d', 'pass', chainLater);
+  assert.match(await render(), /━{10} 100% · 4\/4/);
+});
+
+test('the ICM chain ignores receipts older than the agent start and reports failed stages', async () => {
+  const agents = [chainAgent('Catena [ICM:' + chainManifestPath + ']')];
+  const files = chainFiles(chainManifestPath, [['01_a', 'pass', chainEarlier], ['02_b', 'pass', chainEarlier]]);
+  const render = await chainBoard(files, agents);
+  assert.match(await render(), /0% · 0\/4 · 01_a/);
+  chainReceipt(files, '01_a', 'pass', chainLater);
+  chainReceipt(files, '02_b', 'fail', chainLater);
+  assert.match(await render(), /25% · 1\/4 · fallita: 02_b/);
+});
+
+test('invalid ICM manifests and agents without marker keep the card without a bar', async () => {
+  for (const manifest of ['../x/run.json', '/abs/run.json', 'C:/abs/run.json', '.icm/x/other.json', 'run.json']) {
+    const files = chainFiles(chainManifestPath, [['01_a', 'pass', chainLater]]);
+    const render = await chainBoard(files, [chainAgent('Catena [ICM:' + manifest + ']')]);
+    const output = await render();
+    assert.match(output, /─{10} —/, manifest);
+    assert.doesNotMatch(output, /\d+% ·/, manifest);
+  }
+  const render = await chainBoard(chainFiles(chainManifestPath, [['01_a', 'pass', chainLater]]), [chainAgent('Catena senza marcatore')]);
+  assert.match(await render(), /─{10} —/);
+});

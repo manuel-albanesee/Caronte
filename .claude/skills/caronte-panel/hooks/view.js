@@ -97,6 +97,11 @@ export function combineUsage(previous = [], usage) {
 
 function checkpoints(plan) {
   if (!plan) return null;
+  if (plan.chain) {
+    const { done, total, current, failed } = plan.chain;
+    if (!(total > 0)) return null;
+    return { done, total, percent: Math.floor(done * 100 / total), chain: true, current, failed };
+  }
   const total = plan.tests ? 3 : 2;
   const done = 1 + Number(plan.tests > 0 && plan.checks === 'pass') + Number(!!plan.reviewed);
   return { done, total, percent: Math.floor(done * 100 / total), tests: plan.tests, checks: plan.checks };
@@ -152,6 +157,12 @@ function wrap(value, width) {
   return rows;
 }
 
+function chainSuffix(progress) {
+  if (!progress.chain) return '';
+  if (progress.failed) return ' · fallita: ' + progress.failed;
+  return progress.current ? ' · ' + progress.current : '';
+}
+
 function testDetail(progress) {
   const { done, tests, checks } = progress;
   const passed = Number(tests > 0 && checks === 'pass');
@@ -182,12 +193,12 @@ function cardLines(card, line, narrow, head, expanded = false, width = 38, rich 
       if (card.progress) {
         const { done, total, percent } = card.progress;
         const filled = Math.floor(done * 10 / total);
-        rows.push(line(`${'━'.repeat(filled)}${'─'.repeat(10 - filled)} ${percent}% · ${done}/${total}`, orange));
+        rows.push(line(`${'━'.repeat(filled)}${'─'.repeat(10 - filled)} ${percent}% · ${done}/${total}${chainSuffix(card.progress)}`, orange));
       } else {
         rows.push(line('────────── —', orange));
       }
     }
-    if (card.progress) rows.push(line(...testDetail(card.progress)));
+    if (card.progress && !card.progress.chain) rows.push(line(...testDetail(card.progress)));
     if (card.usage) {
       const [input, output, read, write] = card.usage.map(value => number.format(value));
       rows.push(line('Input        ' + input, slate), line('Output       ' + output, slate),
@@ -209,7 +220,7 @@ function cardLines(card, line, narrow, head, expanded = false, width = 38, rich 
     const { done, total, percent, checks } = card.progress;
     const filled = Math.floor(done * 10 / total);
     const bar = '━'.repeat(filled) + '─'.repeat(10 - filled);
-    rows.push(line(`${bar} ${percent}% · ${done}/${total}`, orange));
+    rows.push(line(`${bar} ${percent}% · ${done}/${total}${chainSuffix(card.progress)}`, orange));
     if (['fail', 'stale'].includes(checks)) rows.push(line(checkLabels[checks], red));
   } else {
     rows.push(line('────────── —', orange));
