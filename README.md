@@ -2,15 +2,61 @@
 
 # Caronte
 
-**Orchestrate Claude Code subagents and verify their changes against Git and test results.**
+**Multi-agent orchestration for Claude Code**
 
-[Quick start](#quick-start) · [Example](#example) · [Documentation](#documentation) · [Italiano](README.it.md)
+[Model routing](#model-routing) · [Context engineering](#context-engineering) · [Verification](#verification-and-recovery) · [Isolation](#agent-isolation) · [Observability](#observability) · [Install](#quick-start) · [Italiano](README.it.md)
 
 </div>
 
-A subagent fixes a parser, runs the test, then edits the parser again. Does the passing test still count?
+Caronte gives Claude Code a project-level **agent harness**. You describe the change. A coordinator splits the work among specialists, decides which model and tools each one needs, and checks their patches against Git and test results. Hooks enforce the rules at the point where an agent starts or calls a tool.
 
-Caronte records which files the test covered and fingerprints their contents. If a tracked input changes, the coordinator needs a fresh result before it can accept the work. You can review the patch separately from edits you had already made.
+> A CI build fails after a parser change. Should the most expensive model read the entire build log, find the failing test, write the fix and review its own patch?
+
+## Model routing
+
+The [routing policy](.claude/routing/policy.json) sets a **model ceiling** for each task class. Here is how the coordinator could split that build failure.
+
+| Assignment | Specialist’s job | Model ceiling |
+| --- | --- | --- |
+| Research | Trace the failure to a trailing newline in the input. Read only. | Haiku |
+| Implementation | Patch the parser and add a regression test. | Sonnet |
+| Independent review | Check whether the patch also strips meaningful whitespace. | Sonnet |
+| Design decision | Decide whether to change the input contract across all clients. | Opus |
+
+The last step only matters if the fix changes the contract. A cheaper model can handle any step within its ceiling. Going above the ceiling requires a reason. Before delegation, a hook checks the assignment for a goal, evidence, constraints, expected output and a verification plan.
+
+## Context engineering
+
+**Skill retrieval & MCP.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indexes installed skills, agents and commands locally. A BM25 search narrows the ECC catalogue to candidates for the current task. Through the `fsr` MCP server, agents can inspect a match and load its instructions on demand. The full catalogue stays out of the prompt.
+
+**Token budget.** Headroom manages context as a proxy for Claude Code. RTK filters shell output, then Caronte can further condense build and test logs. The kit also sets turn limits by role. Its research profile gets five turns, while its Sonnet implementation profile gets twelve.
+
+## Verification and recovery
+
+**What if the agent changes the parser after the test passes?** Caronte fingerprints the declared files and test inputs. A change to any of them invalidates the receipt. The coordinator needs a fresh result for the patch under review.
+
+1. **Before editing**, the coordinator records the current files, including uncommitted changes, without touching your Git staging area.
+2. **During implementation**, one worker at a time writes in the worktree and runs the targeted tests in the plan.
+3. **During review**, the coordinator reads the actual diff, including the test assertions, and checks the receipt before running the full suite.
+
+**Long-running tasks.** [ICM](.claude/routing/ICM.md) records each stage’s inputs, outputs and checks in a manifest. After an interruption, a new session can identify which checks still hold and where to resume. Claude Code blocks completion of linked tasks until the corresponding stage has a valid receipt.
+
+## Agent isolation
+
+**GateGuard** checks the original Bash command before RTK rewrites it. Read-only specialists can inspect a patch without editing it. For stronger separation, optional sandboxing supports Sandlock on Linux and MXC on Windows, with network access denied by default in isolated mode.
+
+**Worker isolation is off by default.** Check `caronte isolate status` before relying on confinement. Read the [tested configurations and limitations](docs/Caronte_Dossier_Accettazione_Isolamento.md) before enabling either backend.
+
+## Observability
+
+Open `/caronte-panel` in Claude Code to see active subagents, progress and estimated costs. The local dashboard lets you compare the size of build and test output before and after filtering. Use those measurements to see how much log text reached the model in your own project.
+
+<details>
+<summary>View the subagent panel with activity, token usage and estimated costs</summary>
+
+![Subagent activity and project totals](docs/images/caronte-subagent-panel.png)
+
+</details>
 
 ## Quick start
 
@@ -42,39 +88,9 @@ caronte start
 
 The first session builds the local search index in the background. This can take a few minutes.
 
-## Example
-
-In a TypeScript project using Vitest, try a request like this one.
-
-> Update `src/parser.ts` to accept a trailing newline. Add a regression test in `tests/parser.test.ts`. Keep the public API unchanged and show me the diff and the test result.
-
-| Step | What happens |
-| --- | --- |
-| Plan | The coordinator records the current contents of both files, including uncommitted edits. Your Git staging area stays intact. |
-| Delegate | A hook checks the brief, specialist and model. Only one worker at a time gets a write assignment in this worktree. |
-| Test | The worker runs the targeted Vitest test. The receipt includes fingerprints for the declared files and any extra inputs, such as `vitest.config.ts`. |
-| Review | The coordinator inspects the diff, including the test itself, and checks the receipt against the current files before running the full suite. |
-
-**Review still matters.** A current receipt tells you which inputs were tested. Read the assertion to see whether it actually checks the parsed value or merely checks that the parser did not throw.
-
-## Inside a session
-
-- **Routing.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) searches a local index of skills, agents and commands. The coordinator picks a specialist from the results. Project policy limits the model for each task class and requires a reason for escalation.
-- **Context.** Headroom wraps Claude Code. RTK filters shell output before it reaches the conversation. ECC supplies specialist profiles and GateGuard checks sensitive actions.
-- **Recovery.** Caronte divides work into [ICM stages](.claude/routing/ICM.md). After an interruption, a new session can use the saved checks to identify where to resume.
-
-<details>
-<summary>View the subagent panel with activity, token usage and estimated costs</summary>
-
-![Subagent activity and project totals](docs/images/caronte-subagent-panel.png)
-
-</details>
-
 ## Project settings
 
 **Local telemetry is on by default.** Run `/caronte-telemetry-off` in Claude Code to disable it for this worktree or `/caronte-telemetry-on` to restore it. To inspect usage, run `node .claude/routing/telemetry.cjs dashboard` from the project root.
-
-**Worker isolation is off by default.** Check `caronte isolate status` before relying on confinement. Support for Sandlock on Linux and MXC on Windows depends on the host. Read the [tested configurations and limitations](docs/Caronte_Dossier_Accettazione_Isolamento.md) before enabling either backend.
 
 **Project files.** Installation configures Claude Code in `.claude/` and registers the `fsr` MCP server in `.mcp.json`. FSR read tools run without a prompt. Operator tools require confirmation. Local dependency data lives in the Git-ignored `.caronte/` directory.
 
