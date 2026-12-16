@@ -2,15 +2,61 @@
 
 # Caronte
 
-**Coordina i subagenti di Claude Code e verifica le modifiche con Git e i risultati dei test.**
+**Orchestrazione multi-agente per Claude Code**
 
-[Installazione](#installazione) · [Esempio](#esempio) · [Documentazione](#documentazione) · [English](README.md)
+[Routing](#routing-dei-modelli) · [Context engineering](#context-engineering) · [Verifica](#verifica-e-ripresa) · [Isolamento](#isolamento-degli-agenti) · [Osservabilità](#osservabilità) · [Installazione](#installazione) · [English](README.md)
 
 </div>
 
-Un subagente corregge un parser, esegue il test e poi modifica di nuovo il parser. Quel test superato è ancora valido?
+Caronte aggiunge a Claude Code un **agent harness**, un insieme di regole e controlli che configuri per progetto. Tu descrivi la modifica. Un coordinatore distribuisce il lavoro tra specialisti, sceglie modelli e strumenti e verifica le patch con Git e i risultati dei test. Gli hook applicano le regole quando parte un agente o viene invocato uno strumento.
 
-Caronte registra i file inclusi nella verifica e salva un’impronta del loro contenuto. Se uno di quei file cambia, il coordinatore deve ottenere un nuovo risultato prima di accettare il lavoro. Puoi esaminare la patch separatamente dalle modifiche che avevi già fatto.
+> Una modifica al parser blocca la build in CI. Serve davvero il modello più costoso per leggere tutto il log, trovare il test fallito, scrivere la correzione e poi revisionare la propria patch?
+
+## Routing dei modelli
+
+La [policy di routing](.claude/routing/policy.json) stabilisce un **modello massimo** per ogni tipo di attività. Per il problema di build, il coordinatore potrebbe dividere il lavoro così.
+
+| Incarico | Compito dello specialista | Modello massimo |
+| --- | --- | --- |
+| Ricerca | Individuare il ritorno a capo finale che causa l’errore, in sola lettura. | Haiku |
+| Sviluppo | Correggere il parser e aggiungere un test di regressione. | Sonnet |
+| Revisione indipendente | Verificare se la patch elimina anche spazi significativi. | Sonnet |
+| Decisione architetturale | Valutare se cambiare il contratto di input per tutti i client. | Opus |
+
+L’ultima decisione serve solo se la correzione cambia il contratto. Il coordinatore può scegliere un modello meno costoso e deve motivare eventuali eccezioni al limite. Prima della delega, un hook verifica che il mandato specifichi obiettivo, dati disponibili, vincoli, risultato atteso e modalità di verifica.
+
+## Context engineering
+
+**Skill retrieval e MCP.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indicizza in locale skill, agenti e comandi installati. Una ricerca BM25 seleziona dal catalogo ECC i candidati pertinenti. Tramite il server MCP `fsr`, l’agente può esaminare un risultato e caricarne le istruzioni quando servono. Il catalogo completo resta fuori dal prompt.
+
+**Budget di token.** Headroom gestisce il contesto come proxy di Claude Code. RTK filtra l’output della shell e Caronte può ridurre ulteriormente i log di build e test. Il kit limita anche i turni in base al ruolo. Il profilo di ricerca ne ha cinque, quello di implementazione con Sonnet dodici.
+
+## Verifica e ripresa
+
+**E se l’agente modifica il parser dopo aver superato il test?** Caronte salva un’impronta dei file dichiarati e degli input del test. Se uno di questi cambia, la ricevuta perde validità. Il coordinatore deve ottenere un nuovo risultato per la patch in revisione.
+
+1. **Prima delle modifiche**, il coordinatore salva lo stato dei file, comprese le modifiche senza commit, lasciando intatto lo staging di Git.
+2. **Durante lo sviluppo**, un solo agente alla volta scrive nel worktree ed esegue i test mirati previsti dal piano.
+3. **In revisione**, il coordinatore legge il diff effettivo, comprese le asserzioni dei test, e verifica la ricevuta prima di eseguire la suite completa.
+
+**Attività su più sessioni.** [ICM](.claude/routing/ICM.md) registra in un manifest gli input, gli output e le verifiche di ogni fase. Dopo un’interruzione, una nuova sessione può stabilire quali controlli sono ancora validi e da dove ripartire. Claude Code blocca il completamento delle attività collegate finché la fase corrispondente non ha una ricevuta valida.
+
+## Isolamento degli agenti
+
+**GateGuard** controlla il comando Bash originale prima che RTK lo riscriva. Gli specialisti in sola lettura possono esaminare una patch senza modificarla. Per separare ulteriormente i processi, Caronte supporta sandbox opzionali con Sandlock su Linux e MXC su Windows. In modalità isolata l’accesso alla rete è negato per impostazione predefinita.
+
+**L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo.
+
+## Osservabilità
+
+Con `/caronte-panel` in Claude Code puoi seguire i subagenti attivi, l’avanzamento e i costi stimati. La dashboard locale confronta le dimensioni dei log di build e test prima e dopo il filtro. Puoi così misurare quanto testo dei log arriva al modello nel tuo progetto.
+
+<details>
+<summary>Mostra il pannello dei subagenti con attività, token e costi stimati</summary>
+
+![Attività dei subagenti e totali del progetto](docs/images/caronte-subagent-panel.png)
+
+</details>
 
 ## Installazione
 
@@ -42,39 +88,9 @@ caronte start
 
 Durante la prima sessione Caronte costruisce in background l’indice di ricerca locale. Potrebbe richiedere qualche minuto.
 
-## Esempio
-
-In un progetto TypeScript con Vitest puoi provare una richiesta come questa.
-
-> Modifica `src/parser.ts` per accettare un ritorno a capo finale. Aggiungi un test di regressione in `tests/parser.test.ts`. Mantieni invariata l’API pubblica e mostrami il diff e l’esito del test.
-
-| Fase | Cosa succede |
-| --- | --- |
-| Piano | Il coordinatore salva lo stato dei due file, incluse le modifiche senza commit. Lo staging di Git resta intatto. |
-| Delega | Un hook controlla le istruzioni, lo specialista e il modello scelto. Nel worktree il coordinatore assegna le modifiche a un solo agente alla volta. |
-| Test | L’agente esegue il test mirato con Vitest. La ricevuta include le impronte dei file dichiarati e degli eventuali input aggiuntivi, come `vitest.config.ts`. |
-| Revisione | Il coordinatore esamina il diff, comprese le modifiche al test, e confronta la ricevuta con i file attuali prima di eseguire la suite completa. |
-
-**La revisione resta essenziale.** Una ricevuta valida indica su quali input è stato eseguito il test. Leggi l’asserzione per capire se verifica il valore restituito dal parser o si limita a controllare che non ci siano eccezioni.
-
-## Durante una sessione
-
-- **Scelta del modello.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) cerca skill, agenti e comandi in un indice locale. Il coordinatore sceglie uno specialista tra i risultati. Le regole del progetto fissano un limite al modello per tipo di attività e richiedono una motivazione per superarlo.
-- **Contesto.** Caronte avvia Claude Code tramite Headroom. RTK filtra l’output della shell prima che arrivi in chat. ECC fornisce i profili degli specialisti e GateGuard controlla le operazioni sensibili.
-- **Ripresa.** Caronte suddivide il lavoro in [fasi ICM](.claude/routing/ICM.md). Dopo un’interruzione, la nuova sessione può usare le verifiche salvate per capire da dove ripartire.
-
-<details>
-<summary>Mostra il pannello dei subagenti con attività, token e costi stimati</summary>
-
-![Attività dei subagenti e totali del progetto](docs/images/caronte-subagent-panel.png)
-
-</details>
-
 ## Impostazioni del progetto
 
 **La telemetria locale è attiva per impostazione predefinita.** Usa `/caronte-telemetry-off` in Claude Code per disattivarla nel worktree corrente e `/caronte-telemetry-on` per riattivarla. Per consultare i consumi esegui `node .claude/routing/telemetry.cjs dashboard` dalla cartella principale del progetto.
-
-**L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Il supporto per Sandlock su Linux e MXC su Windows dipende dal sistema. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo.
 
 **File del progetto.** L’installazione configura Claude Code in `.claude/` e registra il server MCP `fsr` in `.mcp.json`. Gli strumenti di lettura di FSR funzionano senza conferma. Quelli di gestione la richiedono. I dati locali delle dipendenze restano in `.caronte/`, esclusa da Git.
 
