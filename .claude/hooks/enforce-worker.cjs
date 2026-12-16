@@ -10,7 +10,7 @@ try {
 } catch (error) {
   if (event && root) {
     const reason = ['Bash', 'PowerShell', 'Monitor', 'Skill'].includes(event.tool_name) ? 'worker_command' : 'worker_scope';
-    toolEvent(root, event, 'blocked', reason);
+    try { toolEvent(root, event, 'blocked', reason); } catch { /* la telemetria non deve impedire il diniego */ }
   }
   process.stdout.write(JSON.stringify({ hookSpecificOutput: {
     hookEventName: 'PreToolUse',

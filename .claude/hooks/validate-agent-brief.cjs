@@ -163,7 +163,7 @@ function main() {
       const message = error.message;
       const reason = error.reason || (/ICM|manifest|dipendenz/i.test(message) ? 'icm_gate'
         : /REVIEW_ID|piano|baseline|orchestratore|delega scrivibile/i.test(message) ? 'review_plan' : 'brief_invalid');
-      toolEvent(root, event, 'blocked', reason);
+      try { toolEvent(root, event, 'blocked', reason); } catch { /* la telemetria non deve impedire il diniego */ }
     }
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `${error.message} Brief: ${fields.join(', ')}. Conserva i letterali in blocchi di codice.` } }));
   }
