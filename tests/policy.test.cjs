@@ -19,7 +19,10 @@ const { makeIndex } = require('./helpers/fsr-index.cjs');
 // Indice FSR di prova: la query dei brief non produce hit, quindi ECC_TOOLS: [] è valido.
 const fsrDir = makeIndex([{ name: 'ecc:java-reviewer', kind: 'agent', description: 'java spring reviewer agent' }]);
 process.env.CARONTE_SKILL_INDEX = fsrDir;
-test.after(() => fs.rmSync(fsrDir, { recursive: true, force: true }));
+test.after(() => {
+  fs.rmSync(fsrDir, { recursive: true, force: true });
+  fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true });
+});
 
 const kit = path.resolve(__dirname, '..');
 const base = 'OBIETTIVO: trova il chiamante\nINPUT: nessuno\nFATTI: errore riproducibile\nVINCOLI: sola lettura\nUSCITA: percorso e riga\nVERIFICA: identifica il chiamante e fermati';

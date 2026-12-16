@@ -241,3 +241,263 @@ test('nessuna cartella residua nella radice temporanea', () => {
   // Le fixture si rimuovono in t.after: a questo punto la radice del file deve essere vuota.
   assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
 });
+
+// ---- Fase 30: check e review isolati (V03 congelamento) ----
+const { loadHostKey, validateReceipt } = require('../isolated-delivery.cjs');
+const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const realFiles = (fx, names) => Object.fromEntries(names.map(n => [n, fs.existsSync(path.join(fx.repo, n)) ? fs.readFileSync(path.join(fx.repo, n), 'utf8') : null]));
+// Json dell'azione del CLI (check, review e remove stampano un oggetto JSON).
+function run(fx, env, action, ...args) {
+  const r = cli(fx, [action, ...args], env);
+  assert.equal(r.status, 0, action + ': ' + r.stderr + r.stdout);
+  return JSON.parse(r.stdout);
+}
+// Repo con a.txt e b.txt tracciati; c.txt è nel piano ma non esiste in HEAD. Delega aperta con agent.
+function v03Ready(t, { tests } = {}) {
+  const fx = fixture(t, { files: ['a.txt', 'b.txt', 'c.txt'] }), env = envFor(fx, { isolated: true });
+  fs.writeFileSync(path.join(fx.repo, 'a.txt'), 'a\n');
+  fs.writeFileSync(path.join(fx.repo, 'b.txt'), 'b\n');
+  if (tests) for (const [name, body] of Object.entries(tests)) fs.writeFileSync(path.join(fx.repo, name), body(fx));
+  git(fx.repo, ['add', 'a.txt', 'b.txt', ...Object.keys(tests || {})]);
+  git(fx.repo, ['commit', '-q', '-m', 'v03']);
+  const p = plan(fx, env, tests ? { tests: Object.keys(tests).map(file => ({ runner: 'node', file, because: 'prova' })) } : {});
+  grant(fx, p.id, 'w1');
+  return { fx, env, p, cand: p.candidateDir, dir: path.join(fx.state, p.id) };
+}
+
+test('V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato', t => {
+  const { fx, env, p, cand, dir } = v03Ready(t);
+  const before = realFiles(fx, ['a.txt', 'b.txt', 'c.txt']);
+  const porcelain = git(fx.repo, ['status', '--porcelain']);
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  fs.writeFileSync(path.join(cand, 'c.txt'), 'c nuovo\n');
+  assert.equal(run(fx, env, 'remove', p.id, 'b.txt').removed, true);
+  const review = run(fx, env, 'review', p.id);
+  assert.deepEqual([...review.changed].sort(), ['a.txt', 'b.txt', 'c.txt']);
+  assert.equal(review.isolated, true);
+  assert.equal(review.diff, 'present');
+  assert.equal(fs.existsSync(path.join(dir, 'candidate.patch')), true);
+  assert.equal(path.resolve(review.patch), path.join(dir, 'candidate.patch'));
+  const patch = fs.readFileSync(path.join(dir, 'candidate.patch'), 'utf8');
+  for (const name of ['a.txt', 'b.txt', 'c.txt']) assert.ok(patch.includes(name), name);
+  const frozen = readJson(path.join(dir, 'frozen.json'));
+  assert.equal(frozen.baseCommit, git(fx.repo, ['rev-parse', 'HEAD']));
+  const by = Object.fromEntries(frozen.files.map(f => [f.path, f]));
+  assert.equal(by['a.txt'].status, 'M');
+  assert.equal(by['b.txt'].status, 'D');
+  assert.equal(by['c.txt'].status, 'A');
+  assert.ok(by['a.txt'].preimage && by['a.txt'].postimage && by['a.txt'].preimage !== by['a.txt'].postimage);
+  assert.ok(by['b.txt'].preimage && by['b.txt'].postimage === null);
+  assert.ok(by['c.txt'].preimage === null && by['c.txt'].postimage);
+  assert.equal(frozen.candidateDigest, review.candidateDigest);
+  assert.equal(frozen.patchDigest, review.patchDigest);
+  // Albero reale invariato.
+  assert.deepEqual(realFiles(fx, ['a.txt', 'b.txt', 'c.txt']), before);
+  assert.equal(git(fx.repo, ['status', '--porcelain']), porcelain);
+  assert.equal(git(fx.repo, ['status', '--porcelain', '--untracked-files=no']), '');
+  assert.equal(fs.existsSync(path.join(fx.state, 'active.json')), false, 'la review rilascia la delega');
+  assert.deepEqual(fs.readdirSync(dir).filter(n => /^base-/.test(n)), [], 'cartella base rimossa');
+});
+
+test('check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse', t => {
+  const cwdTest = fx => "const assert = require('node:assert/strict');\nconst fs = require('node:fs');\nconst path = require('node:path');\n" +
+    "require('node:test').test('cwd', () => {\n  const cwd = fs.realpathSync.native(process.cwd());\n" +
+    '  assert.notEqual(cwd, ' + JSON.stringify(fx.repo) + ');\n  assert.match(path.basename(cwd), /^verify-/);\n});\n';
+  const { fx, env, p, cand, dir } = v03Ready(t, { tests: { 'cwd.test.cjs': cwdTest } });
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  const out = run(fx, env, 'check', p.id);
+  assert.equal(out.ok, true, JSON.stringify(out.results));
+  assert.equal(out.isolated, true);
+  const record = readJson(path.join(dir, 'test.json'));
+  assert.equal(record.candidateDigest, out.candidateDigest);
+  assert.ok(record.patchDigest);
+  assert.equal(record.simulated, true);
+  const isoDir = path.join(fx.state, 'isolation');
+  const receipts = fs.readdirSync(isoDir).filter(n => new RegExp('^receipt-' + p.id + '-chk-.*\\.json$').test(n));
+  assert.equal(receipts.length, 1);
+  assert.equal(path.resolve(record.receiptFile), path.join(isoDir, receipts[0]));
+  const receipt = readJson(path.join(isoDir, receipts[0]));
+  const key = loadHostKey(isoDir);
+  const good = validateReceipt(receipt, { expectedCandidateDigest: record.candidateDigest, expectedPatchDigest: record.patchDigest, key, allowSimulated: true });
+  assert.equal(good.valid, true, JSON.stringify(good));
+  const bad = validateReceipt(receipt, { expectedCandidateDigest: 'f'.repeat(64), expectedPatchDigest: record.patchDigest, key, allowSimulated: true });
+  assert.equal(bad.valid, false);
+  assert.deepEqual(fs.readdirSync(dir).filter(n => /^(verify|base)-/.test(n)), [], 'verify-* e base-* rimosse');
+  assert.equal(fs.readFileSync(path.join(fx.repo, 'a.txt'), 'utf8'), 'a\n');
+});
+
+test('review: pass con ricevuta valida e prove simulate; stale dopo un cambio', t => {
+  const { fx, env, p, cand } = v03Ready(t);
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  run(fx, env, 'check', p.id);
+  const pass = run(fx, env, 'review', p.id);
+  assert.equal(pass.checks, 'pass');
+  assert.equal(pass.freshness, 'current');
+  assert.equal(pass.testEvidence.length, 1);
+  assert.equal(pass.testEvidence[0].outcome, 'pass');
+  assert.equal(pass.testEvidence[0].simulated, true);
+  // Candidato cambiato dopo il check: la ricevuta non vale più.
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'cambiato ancora\n');
+  const stale = run(fx, env, 'review', p.id);
+  assert.equal(stale.checks, 'stale');
+  assert.equal(stale.freshness, 'obsolete');
+});
+
+test('review: senza check il risultato è not-run', t => {
+  const { fx, env, p, cand } = v03Ready(t);
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  const out = run(fx, env, 'review', p.id);
+  assert.equal(out.checks, 'not-run');
+  assert.equal(out.freshness, 'unverified');
+  assert.deepEqual(out.testEvidence, []);
+});
+
+test('review: file fuori da spec.files nella copia è rifiutato e rilascia active.json', t => {
+  const { fx, env, p, cand } = v03Ready(t);
+  fs.writeFileSync(path.join(cand, 'other.txt'), 'fuori perimetro\n');
+  assert.equal(fs.existsSync(path.join(fx.state, 'active.json')), true);
+  const out = run(fx, env, 'review', p.id);
+  assert.equal(out.diff, 'rejected');
+  assert.equal(out.patch, null);
+  assert.ok(out.reason, 'motivo presente');
+  assert.equal(fs.existsSync(path.join(fx.state, 'active.json')), false);
+  assert.equal(fs.readFileSync(path.join(fx.repo, 'other.txt'), 'utf8'), 'other\n');
+});
+
+test('nessuna cartella residua nella radice temporanea (fase 30)', () => {
+  assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
+});
+
+// ---- Fase 31: apply e discard della consegna isolata (V02 report, V03 apply, V10 enforcing) ----
+const indexState = fx => git(fx.repo, ['ls-files', '-s']) + '\n' + git(fx.repo, ['diff', '--cached', '--stat']);
+// Piano isolato con M (a), A (c), D (b), check e review eseguiti: pronto per apply.
+function applyReady(t) {
+  const ctx = v03Ready(t);
+  const { fx, env, p, cand } = ctx;
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  fs.writeFileSync(path.join(cand, 'c.txt'), 'c nuovo\n');
+  assert.equal(run(fx, env, 'remove', p.id, 'b.txt').removed, true);
+  assert.equal(run(fx, env, 'check', p.id).ok, true);
+  const review = run(fx, env, 'review', p.id);
+  assert.equal(review.checks, 'pass');
+  return { ...ctx, review, report: { patchDigest: review.patchDigest, candidateDigest: review.candidateDigest,
+    verdict: 'APPROVATO', criteria: CRITERIA.map(c => ({ id: c.id, outcome: 'APPROVATO' })) } };
+}
+function applyCli(ctx, report, { confirm = true } = {}) {
+  const file = path.join(ctx.fx.base, 'report-' + Math.random().toString(36).slice(2) + '.json');
+  fs.writeFileSync(file, JSON.stringify(report));
+  const r = cli(ctx.fx, ['apply', ctx.p.id, file, ...(confirm ? ['--confirm'] : [])], ctx.env);
+  let out = null;
+  try { out = JSON.parse(r.stdout); } catch { /* uscita non JSON */ }
+  return { status: r.status, out, stderr: r.stderr };
+}
+const untouched = ctx => {
+  assert.deepEqual(realFiles(ctx.fx, ['a.txt', 'b.txt', 'c.txt']), { 'a.txt': 'a\n', 'b.txt': 'b\n', 'c.txt': null });
+};
+
+test('V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa', t => {
+  const ctx = applyReady(t);
+  const { fx, cand, dir } = ctx;
+  const index = indexState(fx);
+  assert.equal(fs.existsSync(cand), true);
+  const r = applyCli(ctx, ctx.report);
+  assert.equal(r.status, 0, r.stderr + JSON.stringify(r.out));
+  assert.equal(r.out.status, 'APPLIED');
+  assert.deepEqual(realFiles(fx, ['a.txt', 'b.txt', 'c.txt']), { 'a.txt': 'a modificato\n', 'b.txt': null, 'c.txt': 'c nuovo\n' });
+  assert.equal(indexState(fx), index, 'indice git invariato');
+  assert.equal(readJson(path.join(dir, 'apply.json')).status, 'APPLIED');
+  assert.equal(fs.existsSync(cand), false, 'copia candidata rimossa');
+});
+
+test('V03 apply ripetuto: NOOP e file reali invariati', t => {
+  const ctx = applyReady(t);
+  assert.equal(applyCli(ctx, ctx.report).out.status, 'APPLIED');
+  const after = realFiles(ctx.fx, ['a.txt', 'b.txt', 'c.txt']);
+  const again = applyCli(ctx, ctx.report);
+  assert.equal(again.status, 0, again.stderr + JSON.stringify(again.out));
+  assert.equal(again.out.status, 'NOOP');
+  assert.deepEqual(realFiles(ctx.fx, ['a.txt', 'b.txt', 'c.txt']), after);
+});
+
+test('V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato', t => {
+  const ctx = applyReady(t);
+  const index = indexState(ctx.fx);
+  const variants = {
+    'patchDigest alterato': { ...ctx.report, patchDigest: 'f'.repeat(64) },
+    'candidateDigest alterato': { ...ctx.report, candidateDigest: 'e'.repeat(64) },
+    'criterio mancante': { ...ctx.report, criteria: [] },
+    'criterio sconosciuto': { ...ctx.report, criteria: [{ id: 'C9', outcome: 'APPROVATO' }] },
+    'verdict diverso': { ...ctx.report, verdict: 'RESPINTO' },
+  };
+  for (const [name, report] of Object.entries(variants)) {
+    const r = applyCli(ctx, report);
+    assert.equal(r.status, 1, name);
+    assert.equal(r.out.status, 'BLOCCATO', name);
+    assert.equal(r.out.category, 'report-non-approvato', name + ': ' + JSON.stringify(r.out));
+    untouched(ctx);
+    assert.equal(indexState(ctx.fx), index, name);
+  }
+  assert.equal(fs.existsSync(ctx.cand), true, 'la copia resta dopo un blocco');
+});
+
+test('V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato', t => {
+  const ctx = applyReady(t);
+  const r = applyCli(ctx, ctx.report, { confirm: false });
+  assert.equal(r.status, 1);
+  assert.equal(r.out.status, 'BLOCCATO');
+  assert.equal(r.out.category, 'conferma-mancante');
+  untouched(ctx);
+  assert.equal(fs.existsSync(ctx.cand), true);
+});
+
+test('V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato', t => {
+  const ctx = applyReady(t);
+  fs.writeFileSync(path.join(ctx.fx.repo, 'other.txt'), 'other cambiato\n');
+  git(ctx.fx.repo, ['add', 'other.txt']);
+  git(ctx.fx.repo, ['commit', '-q', '-m', 'head nuovo']);
+  const r = applyCli(ctx, ctx.report);
+  assert.equal(r.status, 1, JSON.stringify(r.out));
+  assert.equal(r.out.status, 'BLOCCATO');
+  assert.equal(r.out.category, 'head-cambiato');
+  untouched(ctx);
+});
+
+test('V10 discard: rimuove la copia, libera active.json, albero reale invariato', t => {
+  const { fx, env, p, cand } = v03Ready(t);
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  assert.equal(fs.existsSync(path.join(fx.state, 'active.json')), true);
+  const out = run(fx, env, 'discard', p.id);
+  assert.equal(out.discarded, true);
+  assert.equal(fs.existsSync(cand), false);
+  assert.equal(fs.existsSync(path.join(fx.state, 'active.json')), false);
+  assert.deepEqual(realFiles(fx, ['a.txt', 'b.txt', 'c.txt']), { 'a.txt': 'a\n', 'b.txt': 'b\n', 'c.txt': null });
+  assert.equal(git(fx.repo, ['status', '--porcelain', '--untracked-files=no']), '');
+});
+
+test('V10 discard e apply su piano non isolato: errore e nulla di rimosso', t => {
+  const fx = fixture(t), env = envFor(fx);
+  const p = plan(fx, env);
+  const d = cli(fx, ['discard', p.id], env);
+  assert.equal(d.status, 1);
+  assert.match(d.stderr, /non è isolato/);
+  const reportFile = path.join(fx.base, 'r.json');
+  fs.writeFileSync(reportFile, '{}');
+  const a = cli(fx, ['apply', p.id, reportFile, '--confirm'], env);
+  assert.equal(a.status, 1);
+  assert.match(a.stderr, /non è isolato/);
+  assert.equal(fs.readFileSync(path.join(fx.repo, 'src.txt'), 'utf8'), 'src\n');
+});
+
+test('V10 enforce-worker: il worker non può lanciare apply né discard', t => {
+  const ctx = v03Ready(t);
+  const { fx, env, p } = ctx;
+  const cmd = 'node .claude/routing/delivery.cjs';
+  denied(runHook(fx, env, asWorker('Bash', { command: `${cmd} apply ${p.id} report.json --confirm` }, 'implementazione-sonnet', 'w1')));
+  denied(runHook(fx, env, asWorker('Bash', { command: `${cmd} discard ${p.id}` }, 'implementazione-sonnet', 'w1')));
+  denied(runHook(fx, env, asWorker('PowerShell', { command: `${cmd} apply ${p.id} report.json --confirm` }, 'implementazione-sonnet', 'w1')));
+  assert.equal(fs.existsSync(ctx.cand), true);
+});
+
+test('nessuna cartella residua nella radice temporanea (fase 31)', () => {
+  assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
+});

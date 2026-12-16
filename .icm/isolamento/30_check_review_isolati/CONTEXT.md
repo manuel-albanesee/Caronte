@@ -13,3 +13,5 @@ Casi:
 Se un presupposto non regge, NON correggere delivery.cjs: riporta nell'handoff evento e uscita osservata. Nessuna cartella lasciata in os.tmpdir(). Verifica: `node .claude/routing/delivery.cjs check <REVIEW_ID>`.
 
 Handoff: `.icm/isolamento/30_check_review_isolati/output/isolamento-001/handoff.md`.
+
+Correzione aggiuntiva (stesso perimetro di consegna): `tests/policy.test.cjs` riga 11 crea con mkdtempSync una cartella `caronte config vuota-*` in os.tmpdir() (CLAUDE_CONFIG_DIR) e non la rimuove. Estendi il `test.after` di riga 22 perché rimuova anche `process.env.CLAUDE_CONFIG_DIR` (come già fa tests/routing.test.cjs). Misura prima/dopo con `node --test tests/policy.test.cjs`: nessuna nuova cartella `caronte config vuota-*` deve restare in os.tmpdir() (rimuovi con percorso letterale quelle preesistenti prima di misurare).

@@ -2,99 +2,99 @@ TAP version 13
 # Subtest: (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
 ok 1 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
   ---
-  duration_ms: 20979.845
+  duration_ms: 25313.778
   type: 'test'
   ...
 # Subtest: (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
 ok 2 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
   ---
-  duration_ms: 1093.5611
+  duration_ms: 1320.209
   type: 'test'
   ...
 # Subtest: (3) mcp__fsr__* consentito
 ok 3 - (3) mcp__fsr__* consentito
   ---
-  duration_ms: 375.4413
+  duration_ms: 480.1715
   type: 'test'
   ...
 # Subtest: (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
 ok 4 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
   ---
-  duration_ms: 8769.1471
+  duration_ms: 11050.041
   type: 'test'
   ...
 # Subtest: (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
 ok 5 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
   ---
-  duration_ms: 1600.0306
+  duration_ms: 1886.9108
   type: 'test'
   ...
 # Subtest: (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
 ok 6 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
   ---
-  duration_ms: 700.2398
+  duration_ms: 876.306
   type: 'test'
   ...
 # Subtest: (7) nessuna cartella residua in os.tmpdir()
 ok 7 - (7) nessuna cartella residua in os.tmpdir()
   ---
-  duration_ms: 236.9074
+  duration_ms: 308.8281
   type: 'test'
   ...
-# (node:14624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti
 ok 8 - (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti
   ---
-  duration_ms: 387.5815
+  duration_ms: 458.8722
   type: 'test'
   ...
 # Subtest: (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato
 ok 9 - (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato
   ---
-  duration_ms: 783.0977
+  duration_ms: 892.7169
   type: 'test'
   ...
 # Subtest: (c) ogni altro agent e negato per WebFetch/WebSearch, con e senza isolamento
 ok 10 - (c) ogni altro agent e negato per WebFetch/WebSearch, con e senza isolamento
   ---
-  duration_ms: 3840.3503
+  duration_ms: 4522.837
   type: 'test'
   ...
 # Subtest: (d) limiti di input per ricerca-web-haiku in isolamento
 ok 11 - (d) limiti di input per ricerca-web-haiku in isolamento
   ---
-  duration_ms: 3023.336
+  duration_ms: 3196.6976
   type: 'test'
   ...
 # Subtest: (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento
 ok 12 - (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento
   ---
-  duration_ms: 3043.8612
+  duration_ms: 3807.5957
   type: 'test'
   ...
 # Subtest: (f) il coordinatore (senza agent_id) non e toccato dalla regola web
 ok 13 - (f) il coordinatore (senza agent_id) non e toccato dalla regola web
   ---
-  duration_ms: 606.6214
+  duration_ms: 668.9393
   type: 'test'
   ...
 # Subtest: (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura
 ok 14 - (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura
   ---
-  duration_ms: 639.4228
+  duration_ms: 659.9227
   type: 'test'
   ...
 # Subtest: (h) il profilo e il solo agent con strumenti web, con tools esatti
 ok 15 - (h) il profilo e il solo agent con strumenti web, con tools esatti
   ---
-  duration_ms: 4.1819
+  duration_ms: 4.331
   type: 'test'
   ...
 # Subtest: (i) nessuna cartella residua in os.tmpdir()
 ok 16 - (i) nessuna cartella residua in os.tmpdir()
   ---
-  duration_ms: 248.9471
+  duration_ms: 290.3665
   type: 'test'
   ...
 1..16
@@ -105,4 +105,4 @@ ok 16 - (i) nessuna cartella residua in os.tmpdir()
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 33908.678
+# duration_ms 41410.0881

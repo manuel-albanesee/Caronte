@@ -57,3 +57,13 @@ Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa 
 4. Dopo il controllo, solo l’orchestratore può avviare la suite completa. Se la fase usa ICM, l’orchestratore esegue il check ICM e salva l’handoff con i riferimenti necessari.
 
 `review` chiude il piano attivo anche se il worker si è fermato prima di completare. Per proseguire con un’altra modifica, crea un nuovo piano. I diff e i log vengono conservati nei metadati Git sotto `claude-routing-work`. I controlli riguardano gli hook nativi registrati e i runner scelti. Un MCP o un hook esterno con un proprio esecutore segue la configurazione di quel componente.
+
+## Consegna isolata (opt-in)
+
+Con la modalità isolata attiva (`caronte isolate enable`, mai attiva di default) la consegna cambia così; senza isolamento resta tutto quanto sopra, identico.
+
+1. `plan` richiede almeno un test mirato e almeno un criterio di accettazione, file in HEAD e senza modifiche non committate, nessun file protetto o segreto. Esporta HEAD senza segreti in una **copia candidata fuori dal repository** (`CARONTE_ISOLATION_WORK` se assoluta e fuori dal repo; altrimenti `%LOCALAPPDATA%\caronte\candidates` o `$XDG_STATE_HOME/caronte/candidates`) e scrive in `plan.json` la chiave `isolation` (`candidateDir`, `baseCommit`, `exportDigest`). Il risultato riporta `candidateDir`: va nel brief del worker.
+2. Il worker scrive **solo** nella copia candidata, sui file del piano, con Edit/Write; le scritture nell'albero reale sono negate, così `.git` (chiave HMAC e ricevute dell'host) non è leggibile e i segreti restano fuori. Per cancellare un file del piano usa `node .claude/routing/delivery.cjs remove <id> <percorso>`. Come shell ha soltanto `check` e `remove`.
+3. `check` congela il candidato, esegue i test in una copia di verifica (confinata se il backend lo prevede) e scrive una ricevuta firmata HMAC legata ai digest del candidato e della patch; le copie temporanee vengono rimosse.
+4. `review` ricongela il candidato a worker concluso e produce `candidate.patch` e `frozen.json`. `checks` è `pass` solo con ricevuta valida per quei digest, `stale` se il candidato è cambiato dopo il check, `not-run` senza check. Un file fuori dal piano dà `diff: rejected` e la copia resta da ispezionare.
+5. Dopo la revisione del diff e il report del revisore, solo l'orchestratore esegue `node .claude/routing/delivery.cjs apply <id> <report.json> --confirm`: firma il report con la chiave host e applica la patch congelata al repository reale, rifiutando HEAD cambiato, conflitti sui file e report non approvati; poi rimuove la copia. `discard <id>` abbandona la consegna e rimuove la copia. Un `apply` ripetuto restituisce NOOP; un'interruzione a metà viene ripresa dal journal.

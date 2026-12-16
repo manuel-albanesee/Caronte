@@ -510,6 +510,39 @@ function reviewIsolated(repo, spec, mod, dir) {
   return { patch, changed: frozen.files.map(file => file.path), checks, freshness, testEvidence, receiptPath,
     candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest };
 }
+// Applica al repository reale la patch congelata e verificata (solo coordinatore, con --confirm). Mai chiamabile dal worker:
+// l'hook gli consente soltanto check e remove.
+function applyIsolated(root, id, reportFile, confirm) {
+  const repo = locate(root), spec = load(repo, id);
+  if (!spec.isolation) throw Error('Il piano non è isolato: non c\'è nulla da applicare.');
+  const mod = isolationModule(root);
+  if (!mod) throw Error('Isolamento disattivato: apply richiede la modalità isolata attiva.');
+  const dir = path.join(repo.state, id);
+  const hostDir = hostStateDir(repo);
+  if (!fs.existsSync(path.join(dir, 'frozen.json'))) throw Error('Esegui prima review: manca il congelamento (frozen.json).');
+  const frozen = read(path.join(dir, 'frozen.json'));
+  const record = read(path.join(dir, 'test.json'));
+  const receipt = record.receiptFile ? read(record.receiptFile) : null;
+  const report = mod.signReport(hostDir, read(reportFile));
+  const result = mod.applyCandidate({
+    repoRoot: repo.root, patchFile: path.join(dir, 'candidate.patch'), patchDigest: frozen.patchDigest,
+    expectedCandidateDigest: frozen.candidateDigest, criteriaIds: spec.criteria.map(item => item.id), stateDir: hostDir,
+    baseCommit: frozen.baseCommit, scopeFiles: frozen.files, receipt, report, confirm: confirm === true,
+    journalDir: path.join(dir, 'journal'), allowedWrite: spec.files, allowProtected: [], allowSimulated: true,
+  });
+  save(path.join(dir, 'apply.json'), result);
+  if (['APPLIED', 'NOOP', 'RECOVERED'].includes(result.status)) fs.rmSync(spec.isolation.candidateDir, { recursive: true, force: true });
+  return result;
+}
+// Abbandona una consegna isolata: rimuove la copia candidata e libera la delega attiva.
+function discard(root, id) {
+  const repo = locate(root), spec = load(repo, id);
+  if (!spec.isolation) throw Error('Il piano non è isolato.');
+  fs.rmSync(spec.isolation.candidateDir, { recursive: true, force: true });
+  const grant = active(repo);
+  if (grant?.id === id) fs.unlinkSync(path.join(repo.state, 'active.json'));
+  return { discarded: true, candidateDir: spec.isolation.candidateDir };
+}
 // Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
 function testSpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
 function check(root, id) {
@@ -648,6 +681,11 @@ if (require.main === module) {
       result = check(root, value);
       if (!result.ok) process.exitCode = 1;
     } else if (action === 'review') result = review(root, value);
+    else if (action === 'apply') {
+      if (!reportPath) throw Error('Uso: ' + runner + ' apply <id> <report.json> --confirm');
+      result = applyIsolated(root, value, reportPath, process.argv.includes('--confirm'));
+      if (result.status !== 'APPLIED' && result.status !== 'NOOP' && result.status !== 'RECOVERED') process.exitCode = 1;
+    } else if (action === 'discard') result = discard(root, value);
     else if (action === 'remove') {
       if (!reportPath) throw Error('Uso: ' + runner + ' remove <id> <percorso>');
       result = remove(root, value, reportPath);
@@ -656,11 +694,11 @@ if (require.main === module) {
       if (!reportPath) throw Error('Uso: ' + runner + ' handoff <id> <file.json>');
       result = handoff(root, value, read(reportPath));
     }
-    else throw Error('Uso: ' + runner + ' plan <file.json|-> | check <id> | handoff <id> <file.json> | review <id> | remove <id> <percorso>');
+    else throw Error('Uso: ' + runner + ' plan <file.json|-> | check <id> | handoff <id> <file.json> | review <id> | remove <id> <percorso> | apply <id> <report.json> --confirm | discard <id>');
     console.log(JSON.stringify(result, null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, check, handoff, review, remove, readingProfiles, writingProfiles,
+  plan, authorize, enforceWorker, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan,
 };
