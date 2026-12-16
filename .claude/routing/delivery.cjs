@@ -548,7 +548,7 @@ function reviewIsolated(repo, spec, mod, dir) {
 }
 // Applica al repository reale la patch congelata e verificata (solo coordinatore, con --confirm). Mai chiamabile dal worker:
 // l'hook gli consente soltanto check e remove.
-function applyIsolated(root, id, reportFile, confirm) {
+function applyIsolated(root, id, reportFile, confirm, allowSimulated = false) {
   const repo = locate(root), spec = load(repo, id);
   if (!spec.isolation) throw Error('Il piano non è isolato: non c\'è nulla da applicare.');
   const mod = isolationModule(root);
@@ -572,7 +572,7 @@ function applyIsolated(root, id, reportFile, confirm) {
     repoRoot: repo.root, patchFile: path.join(dir, 'candidate.patch'), patchDigest: frozen.patchDigest,
     expectedCandidateDigest: frozen.candidateDigest, criteriaIds: spec.criteria.map(item => item.id), stateDir: hostDir,
     baseCommit: frozen.baseCommit, scopeFiles: frozen.files, receipt, report, confirm: confirm === true,
-    journalDir: path.join(dir, 'journal'), allowedWrite: spec.files, allowProtected: [], allowSimulated: true,
+    journalDir: path.join(dir, 'journal'), allowedWrite: spec.files, allowProtected: [], allowSimulated: allowSimulated === true,
   });
   save(path.join(dir, 'apply.json'), result);
   if (['APPLIED', 'NOOP', 'RECOVERED'].includes(result.status)) fs.rmSync(spec.isolation.candidateDir, { recursive: true, force: true });
@@ -726,8 +726,8 @@ if (require.main === module) {
       if (!result.ok) process.exitCode = 1;
     } else if (action === 'review') result = review(root, value);
     else if (action === 'apply') {
-      if (!reportPath) throw Error('Uso: ' + runner + ' apply <id> <report.json> --confirm');
-      result = applyIsolated(root, value, reportPath, process.argv.includes('--confirm'));
+      if (!reportPath) throw Error('Uso: ' + runner + ' apply <id> <report.json> --confirm [--allow-simulated]');
+      result = applyIsolated(root, value, reportPath, process.argv.includes('--confirm'), process.argv.includes('--allow-simulated'));
       if (result.status !== 'APPLIED' && result.status !== 'NOOP' && result.status !== 'RECOVERED') process.exitCode = 1;
     } else if (action === 'discard') result = discard(root, value);
     else if (action === 'remove') {

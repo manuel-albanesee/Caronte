@@ -179,6 +179,13 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
     const retained = old.map(group => ({ ...group, hooks: (group.hooks || []).filter(h => !ownNames.some(n => (h.args || []).some(a => a.replaceAll('\\', '/').endsWith('/' + n)))) })).filter(g => g.hooks.length);
     settings.hooks[event] = [...retained, ...incoming];
   }
+  if (sample.permissions?.ask?.length) {
+    if (settings.permissions !== undefined && (!settings.permissions || Array.isArray(settings.permissions) || typeof settings.permissions !== 'object')) throw Error('permissions non valido.');
+    settings.permissions ??= {};
+    const ask = settings.permissions.ask ?? [];
+    if (!Array.isArray(ask)) throw Error('permissions.ask non valido.');
+    settings.permissions.ask = [...ask, ...sample.permissions.ask.filter(rule => !ask.includes(rule))];
+  }
   if (configureRtk) {
     progress?.('Controllo RTK e il collegamento a GateGuard.', 1, 'RTK', 0);
     const { entry, ...status } = configureRtk({ dry, settings, project, bundledGateGuard: ecc?.gateGuard, progress, rtkPath: configuredPaths.rtk });

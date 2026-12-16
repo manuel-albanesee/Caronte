@@ -383,10 +383,10 @@ function applyReady(t) {
   return { ...ctx, review, report: { patchDigest: review.patchDigest, candidateDigest: review.candidateDigest,
     verdict: 'APPROVATO', criteria: CRITERIA.map(c => ({ id: c.id, outcome: 'APPROVATO' })) } };
 }
-function applyCli(ctx, report, { confirm = true } = {}) {
+function applyCli(ctx, report, { confirm = true, allowSimulated = true } = {}) {
   const file = path.join(ctx.fx.base, 'report-' + Math.random().toString(36).slice(2) + '.json');
   fs.writeFileSync(file, JSON.stringify(report));
-  const r = cli(ctx.fx, ['apply', ctx.p.id, file, ...(confirm ? ['--confirm'] : [])], ctx.env);
+  const r = cli(ctx.fx, ['apply', ctx.p.id, file, ...(confirm ? ['--confirm'] : []), ...(allowSimulated ? ['--allow-simulated'] : [])], ctx.env);
   let out = null;
   try { out = JSON.parse(r.stdout); } catch { /* uscita non JSON */ }
   return { status: r.status, out, stderr: r.stderr };
@@ -407,6 +407,18 @@ test('V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply
   assert.equal(indexState(fx), index, 'indice git invariato');
   assert.equal(readJson(path.join(dir, 'apply.json')).status, 'APPLIED');
   assert.equal(fs.existsSync(cand), false, 'copia candidata rimossa');
+});
+
+test('V03 apply senza --allow-simulated: ricevuta simulata rifiutata, repo invariato; con il flag APPLIED', t => {
+  const ctx = applyReady(t);
+  const denied = applyCli(ctx, ctx.report, { allowSimulated: false });
+  assert.notEqual(denied.status, 0, JSON.stringify(denied.out));
+  assert.notEqual(denied.out?.status, 'APPLIED');
+  if (fs.existsSync(path.join(ctx.dir, 'apply.json'))) {
+    assert.notEqual(readJson(path.join(ctx.dir, 'apply.json')).status, 'APPLIED');
+  }
+  untouched(ctx);
+  assert.equal(applyCli(ctx, ctx.report).out.status, 'APPLIED');
 });
 
 test('V03 apply ripetuto: NOOP e file reali invariati', t => {

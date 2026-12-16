@@ -24,7 +24,7 @@
         ]
       },
       {
-        "matcher": "^(Bash|PowerShell|Monitor|Skill|Write|Edit|MultiEdit|NotebookEdit|Read|Grep|Glob|WebFetch|WebSearch|mcp__.*)$",
+        "matcher": ".*",
         "hooks": [
           {
             "type": "command",
@@ -252,6 +252,18 @@
           }
         ]
       }
+    ]
+  },
+  "permissions": {
+    "ask": [
+      "Bash(node .claude/routing/delivery.cjs apply:*)",
+      "PowerShell(node .claude/routing/delivery.cjs apply:*)",
+      "Bash(caronte isolate disable:*)",
+      "Bash(caronte isolate enable:*)",
+      "Bash(node caronte.cjs isolate disable:*)",
+      "Bash(node caronte.cjs isolate enable:*)",
+      "PowerShell(caronte isolate disable:*)",
+      "PowerShell(caronte isolate enable:*)"
     ]
   }
 }

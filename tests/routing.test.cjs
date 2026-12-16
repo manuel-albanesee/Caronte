@@ -388,7 +388,8 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   const result = update(target, false, null, true);
   const settings = JSON.parse(fs.readFileSync(path.join(target, settingsFile), 'utf8'));
   assert.equal(settings.model, projectSettings.model);
-  assert.deepEqual(settings.permissions, projectSettings.permissions);
+  assert.deepEqual(settings.permissions.allow, projectSettings.permissions.allow);
+  assert.ok(settings.permissions.ask.includes('Bash(node .claude/routing/delivery.cjs apply:*)'));
   assert.deepEqual(settings.enabledPlugins, projectSettings.enabledPlugins);
   assert.deepEqual(settings.env, { ...projectSettings.env, CARONTE_ECC_FULL: '1', ...require('../.claude/routing/caronte-home.cjs').caronteEnv(fs.realpathSync(target)) });
   assert.equal(fs.readFileSync(path.join(target, result.backup, settingsFile), 'utf8'), targetSettings);
@@ -555,6 +556,28 @@ test('installer imposta finestra orchestratore e mantiene le altre impostazioni 
   assert.deepEqual(settings.env, { CLAUDE_CODE_FORK_SUBAGENT: '0', CLAUDE_CODE_SUBAGENT_MODEL: 'sonnet', ANTHROPIC_BASE_URL: 'http://localhost:8787', ...require('../.claude/routing/caronte-home.cjs').caronteEnv(fs.realpathSync(root)) });
   assert.equal(settings.hooks.PreCompact[0].matcher, 'auto');
   assert.equal(install(root).changed.length, 0);
+});
+
+test('installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati', t => {
+  const root = temporary(t);
+  const old = { matcher: '^(Bash|Edit)$', hooks: [{ type: 'command', command: 'node', args: ['${CLAUDE_PROJECT_DIR}/.claude/hooks/enforce-worker.cjs'] }] };
+  write(root, '.claude/settings.local.json', JSON.stringify({
+    hooks: { PreToolUse: [old] },
+    permissions: { allow: ['Bash(ls:*)'], deny: ['Read(.env)'], ask: ['Bash(utente:*)', 'Bash(caronte isolate enable:*)'] },
+  }));
+  install(root);
+  const read = () => JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8'));
+  const s = read();
+  const enforce = s.hooks.PreToolUse.filter(e => JSON.stringify(e).includes('enforce-worker.cjs'));
+  assert.equal(enforce.length, 1);
+  assert.equal(enforce[0].matcher, '.*');
+  assert.deepEqual(s.permissions.allow, ['Bash(ls:*)']);
+  assert.deepEqual(s.permissions.deny, ['Read(.env)']);
+  assert.ok(s.permissions.ask.includes('Bash(utente:*)'));
+  assert.ok(s.permissions.ask.includes('Bash(node .claude/routing/delivery.cjs apply:*)'));
+  assert.equal(s.permissions.ask.length, new Set(s.permissions.ask).size);
+  assert.equal(install(root).changed.length, 0);
+  assert.deepEqual(read(), s);
 });
 
 test('installer segnala un override del wrapper senza cancellarlo', t => {

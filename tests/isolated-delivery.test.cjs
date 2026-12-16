@@ -729,3 +729,9 @@ test('confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-su
     assert.match(JSON.stringify(r), /rete-non-supportata/);
   });
 });
+
+test('backend sandlock senza chiavi fissate: BLOCCATO sandlock-non-fissato', () => {
+  const d = require('../isolated-delivery.cjs');
+  const r = d.confinedSpawnSync(process.execPath, ['-e', '0'], { cwd: process.cwd(), backendName: 'sandlock', env: {}, projectDir: require('node:os').tmpdir() });
+  assert.match(JSON.stringify(r), /sandlock-non-fissato/);
+});

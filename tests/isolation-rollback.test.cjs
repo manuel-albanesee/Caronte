@@ -12,7 +12,7 @@ const kit = path.resolve(__dirname, '..');
 const OWNED = cli.OWNED_KEYS;
 
 function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-rollback-'))); }
-function okBackend(name) { return () => ({ name, probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
+function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function harness(dir) {
   const log = { out: [], err: [] };
   const deps = { cwd: dir, out: (s) => log.out.push(s), err: (s) => log.err.push(s), backends: { fake: okBackend('fake'), mxc: okBackend('mxc'), sandlock: okBackend('sandlock') } };
@@ -44,7 +44,7 @@ for (const [label, initial] of Object.entries(INITIALS)) {
         assert.match(h.log.out.join('\n'), /non attivo \(default\)/);
         assert.equal(h.run('enable', '--backend', 'fake', '--allow-simulated'), 0, h.log.err.join('\n'));
         const env = JSON.parse(fs.readFileSync(file, 'utf8')).env;
-        for (const k of OWNED) { if (k !== 'CARONTE_ISOLATION_NET_ALLOW') assert.ok(k in env, `manca ${k}`); }
+        for (const k of OWNED) { if (k !== 'CARONTE_ISOLATION_NET_ALLOW' && !k.startsWith('CARONTE_ISOLATION_SANDLOCK_')) assert.ok(k in env, `manca ${k}`); }
         assert.equal('CARONTE_ISOLATION_NET_ALLOW' in env, false);
         assert.equal(env.CARONTE_ISOLATION, '1');
         assert.equal(env.CARONTE_ISOLATION_BACKEND, 'fake');

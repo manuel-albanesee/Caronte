@@ -96,11 +96,11 @@ Probe MXC UI granulare, pilota V18, `update`, Node 22 con Sandlock reale, CI osp
 Rischi residui riconosciuti dalla revisione del 2026-12-16:
 
 - La sonda Sandlock accetta qualsiasi binario `sandlock` nel PATH che stampi "Status: supported" (nessun percorso assoluto o impronta): l'esecuzione puo essere non confinata pur risultando attestata.
-- `git` e `taskkill` sono lanciati per nome semplice (ricerca libuv nella cwd su Windows).
-- `fake` e esecuzione reale non confinata, attivabile da un file di settings.
+- CHIUSO (dichiarato dal coordinatore): `git` e `taskkill` non sono piu lanciati per nome semplice.
+- CHIUSO per l'apply: `apply` rifiuta ricevute simulate senza `--allow-simulated` (test in tests/isolation-candidate.test.cjs). Resta che `fake` e esecuzione reale non confinata, attivabile da un file di settings.
 - Nessuna quota disco; dopo un timeout resta un runner orfano.
-- Il default-deny dell'hook e limitato al matcher degli strumenti: gli strumenti fuori dal matcher non sono coperti.
-- Prompt injection verso il coordinatore: apply, `--confirm` e `isolate disable` sono azioni del coordinatore senza consenso meccanico.
+- CHIUSO: il matcher dell'hook enforce-worker e `.*` (esempio di settings) e l'installer aggiorna il matcher vecchio dei progetti esistenti (test in tests/routing.test.cjs). Non verificato su una sessione Claude reale.
+- CHIUSO: `permissions.ask` richiede il consenso dell'utente per `apply` della consegna e `isolate enable|disable`; l'installer unisce le regole senza duplicati (test in tests/routing.test.cjs). Il consenso dipende dal motore dei permessi di Claude Code, non provato dal vivo; altri percorsi di invocazione non elencati nelle regole non sono coperti.
 
 ## Requisiti Sandlock
 

@@ -95,8 +95,50 @@ function cleanGitEnv(base = process.env) {
 
 const GIT_NULL_PATH = process.platform === 'win32' ? 'NUL' : '/dev/null';
 
+/**
+ * Percorso ASSOLUTO e reale di un eseguibile dell'host, cercato solo nelle cartelle assolute del PATH
+ * (mai cwd, mai cartelle relative, mai dentro repoRoot). Su win32 solo .exe/.com; taskkill e <SystemRoot>\System32\taskkill.exe.
+ * Ritorna null se non trovato.
+ */
+function hostTool(name, { env = process.env, repoRoot = null } = {}) {
+  if (typeof name !== 'string' || name === '' || /[\\/\0]/.test(name)) return null;
+  const win = process.platform === 'win32';
+  const inside = (child, parent) => {
+    const f = (p) => (win ? path.resolve(p).toLowerCase() : path.resolve(p));
+    const c = f(child); const p = f(parent);
+    return c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep);
+  };
+  const realOrSelf = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
+  const root = repoRoot ? realOrSelf(repoRoot) : null;
+  if (win && name.toLowerCase() === 'taskkill') {
+    const sr = env.SystemRoot || env.SYSTEMROOT || env.systemroot || 'C:\\Windows';
+    const cand = path.join(sr, 'System32', 'taskkill.exe');
+    try { return fs.statSync(cand).isFile() ? fs.realpathSync.native(cand) : null; } catch { return null; }
+  }
+  const pathVar = env.PATH !== undefined ? env.PATH : env.Path;
+  if (typeof pathVar !== 'string') return null;
+  const exts = win ? ['.exe', '.com'] : [''];
+  for (const dir of pathVar.split(path.delimiter)) {
+    if (!dir || !path.isAbsolute(dir)) continue;
+    const realDir = realOrSelf(dir);
+    if (root && (inside(realDir, root) || inside(dir, root))) continue;
+    for (const ext of exts) {
+      const cand = path.join(realDir, name + ext);
+      try {
+        if (!fs.statSync(cand).isFile()) continue;
+        const real = fs.realpathSync.native(cand);
+        if (root && inside(real, root)) continue;
+        return real;
+      } catch { /* prossimo */ }
+    }
+  }
+  return null;
+}
+
 function git(repoRoot, args, opts = {}) {
-  const r = spawnSync('git', ['-c', 'core.fsmonitor=false', '-c', `core.hooksPath=${GIT_NULL_PATH}`, '--literal-pathspecs', '-C', repoRoot, ...args], {
+  const gitBin = hostTool('git', { repoRoot });
+  if (!gitBin) throw new Error('git non trovato nel PATH assoluto dell\'host');
+  const r = spawnSync(gitBin, ['-c', 'core.fsmonitor=false', '-c', `core.hooksPath=${GIT_NULL_PATH}`, '--literal-pathspecs', '-C', repoRoot, ...args], {
     maxBuffer: 512 * 1024 * 1024,
     windowsHide: true,
     ...opts,
@@ -307,7 +349,8 @@ function writeState(file, obj) {
 function killTree(child) {
   if (!child || child.pid === undefined) return;
   if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
+    const tk = hostTool('taskkill');
+    if (tk) spawnSync(tk, ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
   } else {
     try { process.kill(-child.pid, 'SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch { /* gia terminato */ } }
   }
@@ -460,13 +503,24 @@ function buildSandlockArgv(spec, env, prefixArgs) {
   return argv;
 }
 
-function createSandlockAdapter({ bin = 'sandlock', prefixArgs = [], hostPlatform = process.platform } = {}) {
+/** Se expectedSha256 e dato, ricalcola lo sha256 del file bin: null se coincide, altrimenti un blocco `binario-alterato`. */
+function checkPinnedBinary(bin, expectedSha256) {
+  if (expectedSha256 === undefined || expectedSha256 === null) return null;
+  const alt = (detail) => blocked({ category: 'binario-alterato', detail, next: 'rilanciare caronte isolate enable' });
+  let actual;
+  try { actual = crypto.createHash('sha256').update(fs.readFileSync(bin)).digest('hex'); } catch (e) { return alt(`sandlock: binario illeggibile (${e.code || e.message})`); }
+  if (String(expectedSha256).toLowerCase() !== actual) return alt('sandlock: impronta del binario diversa da quella fissata');
+  return null;
+}
+
+function createSandlockAdapter({ bin = 'sandlock', prefixArgs = [], hostPlatform = process.platform, expectedSha256 } = {}) {
   const active = new Map();
+  const probeChecked = () => checkPinnedBinary(bin, expectedSha256) || probeSandlock(bin, prefixArgs, hostPlatform);
   return {
     name: 'sandlock',
-    probe: () => probeSandlock(bin, prefixArgs, hostPlatform),
+    probe: () => probeChecked(),
     run(spec, ctx = {}) {
-      const p = probeSandlock(bin, prefixArgs, hostPlatform);
+      const p = probeChecked();
       if (!p.ok) return Promise.resolve({ ...p, phase: 'probe' });
       const key = `${spec.runId}/${spec.attemptId}`;
       return new Promise((resolve) => {
@@ -744,6 +798,7 @@ module.exports = {
   cancel,
   validateNetAllow,
   createSandlockAdapter,
+  hostTool,
   createMxcAdapter,
   createFakeBackend,
   blocked,

@@ -765,3 +765,40 @@ test('sandlock reale: --net-allow apre solo la porta indicata', async (t) => {
     await Promise.all([s1, s2].map((s) => new Promise((r) => s.close(r))));
   }
 });
+
+test('hostTool: esclude relativi, cwd, repo e .cmd; taskkill assoluto su win32', () => {
+  const iso = require('../isolation.cjs');
+  const fsx = require('node:fs'); const osx = require('node:os'); const pathx = require('node:path');
+  const repo = fsx.realpathSync.native(fsx.mkdtempSync(pathx.join(osx.tmpdir(), 'caronte-ht-')));
+  const ext = process.platform === 'win32' ? '.exe' : '';
+  try {
+    fsx.writeFileSync(pathx.join(repo, 'fakebin' + ext), 'x');
+    fsx.chmodSync(pathx.join(repo, 'fakebin' + ext), 0o755);
+    assert.equal(iso.hostTool('fakebin', { env: { PATH: repo }, repoRoot: repo }), null);
+    assert.equal(iso.hostTool('fakebin', { env: { PATH: '.' + pathx.delimiter + 'rel' }, repoRoot: repo }), null);
+    assert.equal(iso.hostTool('fakebin', { env: { PATH: repo } }), pathx.join(repo, 'fakebin' + ext));
+    assert.equal(iso.hostTool('../x', { env: { PATH: repo } }), null);
+    if (process.platform === 'win32') {
+      fsx.writeFileSync(pathx.join(repo, 'onlycmd.cmd'), 'x');
+      assert.equal(iso.hostTool('onlycmd', { env: { PATH: repo } }), null);
+      assert.equal(iso.hostTool('taskkill', { env: { PATH: repo, SystemRoot: 'C:\\Windows' } }), 'C:\\Windows\\System32\\taskkill.exe');
+    }
+  } finally { fsx.rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('adapter sandlock con expectedSha256 errato: binario-alterato in probe e run', async () => {
+  const iso = require('../isolation.cjs');
+  const fsx = require('node:fs'); const osx = require('node:os'); const pathx = require('node:path');
+  const d = fsx.mkdtempSync(pathx.join(osx.tmpdir(), 'caronte-sl-'));
+  const bin = pathx.join(d, 'sandlock');
+  fsx.writeFileSync(bin, 'finto');
+  try {
+    const a = iso.createSandlockAdapter({ bin, expectedSha256: 'f'.repeat(64) });
+    const p = await a.probe();
+    assert.equal(p.status, 'BLOCCATO');
+    assert.equal(p.category, 'binario-alterato');
+    assert.match(p.next, /caronte isolate enable/);
+    const gone = iso.createSandlockAdapter({ bin: pathx.join(d, 'assente'), expectedSha256: 'a'.repeat(64) });
+    assert.equal((await gone.probe()).category, 'binario-alterato');
+  } finally { fsx.rmSync(d, { recursive: true, force: true }); }
+});

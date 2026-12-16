@@ -12,7 +12,7 @@ const kit = path.resolve(__dirname, '..');
 const OWNED = cli.OWNED_KEYS;
 
 function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-isolate-'))); }
-function okBackend(name) { return () => ({ name, probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
+function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function badBackend(name) {
   return () => ({ name, probe: () => ({ status: 'BLOCCATO', category: 'backend-mancante', detail: `${name} assente`, next: 'installare' }) });
 }
@@ -482,4 +482,43 @@ test('fase25: NET_ALLOW nei settings corrotto = nessuna rete (install bloccata)'
     assert.equal(h.run('run', specFile(h, npmSpec(['install', '--ignore-scripts'])), '--phase', 'install'), 78);
     assert.equal(h.log.spawned.length, 0);
   } finally { h.done(); }
+});
+
+test('enable sandlock fissa percorso e sha256 del binario; status li mostra; disable li rimuove', () => {
+  const h = harness();
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock'), 0, h.log.err.join('\n'));
+    const env = h.readSettings().env;
+    assert.equal(env.CARONTE_ISOLATION_SANDLOCK_BIN, process.execPath);
+    const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex');
+    assert.equal(env.CARONTE_ISOLATION_SANDLOCK_SHA256, sha);
+    h.log.out.length = 0;
+    h.run('status');
+    assert.match(h.log.out.join('\n'), new RegExp(sha));
+    assert.equal(h.run('disable'), 0);
+    const after = fs.existsSync(h.settingsFile) ? (h.readSettings().env || {}) : {};
+    assert.equal(after.CARONTE_ISOLATION_SANDLOCK_BIN, undefined);
+    assert.equal(after.CARONTE_ISOLATION_SANDLOCK_SHA256, undefined);
+  } finally { h.done(); }
+});
+
+test('enable sandlock senza binario assoluto e BLOCCATO 78', () => {
+  const h = harness({ backends: { sandlock: () => ({ name: 'sandlock', probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 'test', runAttested: false }) }) } });
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock'), 78);
+    assert.equal(fs.existsSync(h.settingsFile), false);
+  } finally { h.done(); }
+});
+
+test('enable sandlock rifiuta un binario scrivibile da altri (POSIX)', (t) => {
+  if (process.platform === 'win32') return t.skip('POSIX only');
+  const d = tmp();
+  const bin = path.join(d, 'sandlock');
+  fs.writeFileSync(bin, '#!/bin/sh\n'); fs.chmodSync(bin, 0o777);
+  const h = harness({ backends: { sandlock: () => ({ name: 'sandlock', bin, probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 'test', runAttested: false }) }) } });
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock'), 78);
+    assert.match(h.log.err.join('\n'), /binario-non-sicuro/);
+    assert.equal(fs.existsSync(h.settingsFile), false);
+  } finally { h.done(); fs.rmSync(d, { recursive: true, force: true }); }
 });

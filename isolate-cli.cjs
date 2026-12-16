@@ -17,7 +17,9 @@ const KEY_TOOLS = 'CARONTE_ISOLATION_TOOLS';
 // Default minimi e documentati dei comandi eseguibili da `isolate run`; si cambiano solo in settings (CARONTE_ISOLATION_TOOLS, separati da virgola), mai dalla spec.
 const DEFAULT_TOOLS = ['node', 'git'];
 const KEY_NET = 'CARONTE_ISOLATION_NET_ALLOW';
-const OWNED_KEYS = [KEY_ON, KEY_MODULE, KEY_BACKEND, KEY_FAKE, KEY_SHA, KEY_NET];
+const KEY_SANDLOCK_BIN = 'CARONTE_ISOLATION_SANDLOCK_BIN';
+const KEY_SANDLOCK_SHA = 'CARONTE_ISOLATION_SANDLOCK_SHA256';
+const OWNED_KEYS = [KEY_ON, KEY_MODULE, KEY_BACKEND, KEY_FAKE, KEY_SHA, KEY_NET, KEY_SANDLOCK_BIN, KEY_SANDLOCK_SHA];
 // Fase install (rete limitata, opt-in): solo questi gestori di pacchetti e sottocomandi.
 const PKG_MANAGERS = ['npm', 'pnpm', 'yarn'];
 const INSTALL_SUBCOMMANDS = ['install', 'ci', 'i', 'add'];
@@ -37,10 +39,19 @@ const usage = 'Uso: caronte isolate status\n' +
   'L\'isolamento non e mai attivo di default: lo attivi tu con enable e lo ripristini con disable.\n' +
   'Codici: 0 ok, 1 fallito, 64 uso errato, 65 spec non valida, 78 BLOCCATO.';
 
-function defaultBackends() {
+function defaultBackends(hostEnv = process.env, root = process.cwd()) {
   const iso = require('./isolation.cjs');
   return {
-    sandlock: () => iso.createSandlockAdapter(),
+    sandlock: () => {
+      const bin = iso.hostTool('sandlock', { env: hostEnv, repoRoot: root });
+      if (!bin) return { name: 'sandlock', probe: () => iso.blocked({ category: 'backend-mancante', detail: 'sandlock: non trovato nel PATH assoluto dell\'host', next: 'installare sandlock e rieseguire il probe' }), run: () => Promise.resolve(iso.blocked({ category: 'backend-mancante', detail: 'sandlock non trovato', next: 'installare sandlock' })) };
+      let expectedSha256;
+      try { expectedSha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(bin)).digest('hex'); } catch { expectedSha256 = '0'; }
+      const adapter = iso.createSandlockAdapter({ bin, expectedSha256 });
+      adapter.bin = bin;
+      adapter.sha256 = expectedSha256;
+      return adapter;
+    },
     mxc: () => iso.createMxcAdapter(),
     [SIMULATED]: () => iso.createFakeBackend(),
   };
@@ -52,7 +63,7 @@ function ctxOf(deps = {}) {
   const root = fs.realpathSync.native(deps.cwd || process.cwd());
   return {
     root, out, err,
-    backends: deps.backends || defaultBackends(),
+    backends: deps.backends || defaultBackends(deps.hostEnv || process.env, root),
     moduleFile: deps.moduleFile || path.join(__dirname, 'isolated-delivery.cjs'),
     confinedSpawnSync: deps.confinedSpawnSync || ((...a) => require('./isolated-delivery.cjs').confinedSpawnSync(...a)),
     hostEnv: deps.hostEnv || process.env,
@@ -148,6 +159,8 @@ function isolationState(settings) {
     simulated: env[KEY_FAKE] === '1' || env[KEY_BACKEND] === SIMULATED,
     allowFake: env[KEY_FAKE] === '1',
     sha: typeof env[KEY_SHA] === 'string' ? env[KEY_SHA] : null,
+    sandlockBin: typeof env[KEY_SANDLOCK_BIN] === 'string' ? env[KEY_SANDLOCK_BIN] : null,
+    sandlockSha: typeof env[KEY_SANDLOCK_SHA] === 'string' ? env[KEY_SANDLOCK_SHA] : null,
     netAllow: parseNetAllowSetting(env[KEY_NET]),
     tools: typeof env[KEY_TOOLS] === 'string' ? env[KEY_TOOLS].split(',').map((t) => t.trim()).filter((t) => TOOL_RE.test(t)) : DEFAULT_TOOLS,
   };
@@ -164,23 +177,16 @@ function moduleDigestOf(ctx) { return require('./.claude/routing/isolation-guard
 
 /** Risolve command in un percorso ASSOLUTO fuori dal repository cercando solo nel PATH dell'host (mai cwd, mai cartelle relative o dentro il repo). */
 function resolveCommand(command, hostEnv, root) {
-  const pathVar = hostEnv.PATH !== undefined ? hostEnv.PATH : hostEnv.Path;
-  if (typeof pathVar !== 'string') return null;
-  const exts = process.platform === 'win32' ? ['.exe', '.com'] : [''];
-  for (const dir of pathVar.split(path.delimiter)) {
-    if (!dir || !path.isAbsolute(dir)) continue;
-    const realDir = realOr(dir);
-    if (sameOrInside(realDir, root) || sameOrInside(dir, root) || sameOrInside(realDir, process.cwd()) && sameOrInside(realDir, root)) continue;
-    for (const ext of exts) {
-      const cand = path.join(realDir, command + ext);
-      try {
-        const st = fs.statSync(cand);
-        if (!st.isFile()) continue;
-        const real = fs.realpathSync.native(cand);
-        if (sameOrInside(real, root)) continue;
-        return real;
-      } catch { /* prossimo */ }
-    }
+  return require('./isolation.cjs').hostTool(command, { env: hostEnv, repoRoot: root });
+}
+
+/** Su POSIX il binario e la sua cartella non devono essere scrivibili da gruppo/altri. Ritorna il motivo o null. */
+function insecureBinaryReason(bin) {
+  if (process.platform === 'win32') return null;
+  for (const p of [bin, path.dirname(bin)]) {
+    let st;
+    try { st = fs.statSync(p); } catch (e) { return `${p}: ${e.code || e.message}`; }
+    if (st.mode & 0o022) return `${p} e scrivibile da altri utenti`;
   }
   return null;
 }
@@ -221,6 +227,7 @@ function cmdStatus(ctx, args) {
   if (st.module && sameOrInside(realOr(st.module), ctx.root)) ctx.out('Attenzione: il modulo di isolamento e dentro il repository: il guard lo rifiuta.');
   ctx.out(`Backend: ${st.backend || 'nessuno'}${st.simulated ? ' (simulato, NON attestato)' : ''}`);
   ctx.out(`Modulo: ${st.module || 'nessuno'}`);
+  if (st.backend === 'sandlock') ctx.out(`Binario sandlock fissato: ${st.sandlockBin || 'nessuno'} sha256=${st.sandlockSha || 'nessuno'}`);
   ctx.out(`Rete (solo fase install): ${st.netAllow.length ? st.netAllow.join(', ') : 'nessuna'}`);
   if (st.module && path.resolve(st.module) !== path.resolve(ctx.moduleFile)) ctx.out(`Attenzione: il modulo non coincide con quello di questo kit (${ctx.moduleFile}).`);
   if (!st.backend) { ctx.out('Probe: non eseguito (nessun backend scelto).'); return EXIT.OK; }
@@ -273,6 +280,15 @@ function cmdEnable(ctx, rawArgs) {
   if (!p.ok) { ctx.err(`${describeProbe(p)} Nessuna modifica scritta.`); return EXIT.BLOCKED; }
   const { raw, settings } = readSettings(ctx.root);
   const wanted = { [KEY_ON]: '1', [KEY_MODULE]: path.resolve(ctx.moduleFile), [KEY_BACKEND]: name, [KEY_SHA]: moduleDigestOf(ctx) };
+  if (name === 'sandlock') {
+    let bin = null;
+    try { const a = ctx.backends[name](); bin = a && typeof a.bin === 'string' ? a.bin : null; } catch { bin = null; }
+    if (!bin || !path.isAbsolute(bin)) { ctx.err('BLOCCATO (backend-mancante): sandlock non trovato nel PATH assoluto dell\'host. Nessuna modifica scritta.'); return EXIT.BLOCKED; }
+    const bad = insecureBinaryReason(bin);
+    if (bad) { ctx.err(`BLOCCATO (binario-non-sicuro): ${bad}. Nessuna modifica scritta.`); return EXIT.BLOCKED; }
+    try { wanted[KEY_SANDLOCK_SHA] = require('node:crypto').createHash('sha256').update(fs.readFileSync(bin)).digest('hex'); } catch (e) { ctx.err(`BLOCCATO (binario-non-sicuro): ${bin} illeggibile (${e.code || e.message}). Nessuna modifica scritta.`); return EXIT.BLOCKED; }
+    wanted[KEY_SANDLOCK_BIN] = bin;
+  }
   if (name === SIMULATED) wanted[KEY_FAKE] = '1';
   if (netList.length) wanted[KEY_NET] = netList.join(',');
   const env = { ...(settings.env || {}) };

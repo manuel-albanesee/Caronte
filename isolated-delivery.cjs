@@ -38,7 +38,9 @@ function cleanGitEnv() {
 }
 
 function gitRaw(cwd, args, { input, env } = {}) {
-  const r = spawnSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'core.quotepath=false',
+  const gitBin = iso.hostTool('git', { repoRoot: cwd });
+  if (!gitBin) return { status: -1, stdout: Buffer.alloc(0), stderr: 'git non trovato nel PATH assoluto dell\'host', error: new Error('git non trovato') };
+  const r = spawnSync(gitBin, ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'core.quotepath=false',
     '-c', 'core.fsmonitor=false', '-c', `core.attributesFile=${NULL_PATH}`, '-c', `core.hooksPath=${NULL_PATH}`, ...args], {
     cwd,
     input,
@@ -254,6 +256,20 @@ function settingsAllowFake(opts) {
   } catch { return false; }
 }
 
+/** Legge una chiave da opts.env (o process.env) e, se assente, da .claude/settings.local.json della radice del progetto. */
+function settingFor(opts, key) {
+  const env = opts.env || process.env;
+  if (typeof env[key] === 'string' && env[key] !== '') return env[key];
+  const base = opts.projectDir || process.env.CLAUDE_PROJECT_DIR;
+  if (!base) return '';
+  try {
+    const root = fs.realpathSync.native(base);
+    const s = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'settings.local.json'), 'utf8'));
+    const v = s && s.env && s.env[key];
+    return typeof v === 'string' ? v : '';
+  } catch { return ''; }
+}
+
 function confinedSpawnSync(command, args = [], opts = {}) {
   const env = opts.env || process.env;
   const backendName = opts.backendName || env.CARONTE_ISOLATION_BACKEND || '';
@@ -270,6 +286,13 @@ function confinedSpawnSync(command, args = [], opts = {}) {
   if (backendName === 'fake' && !allowFake) {
     return fail('backend-fake-non-ammesso', 'fake richiede opts.allowFake da settings (enable --allow-simulated)');
   }
+  let sandlockBin = '';
+  let sandlockSha = '';
+  if (backendName === 'sandlock') {
+    sandlockBin = settingFor(opts, 'CARONTE_ISOLATION_SANDLOCK_BIN');
+    sandlockSha = settingFor(opts, 'CARONTE_ISOLATION_SANDLOCK_SHA256');
+    if (!sandlockBin || !sandlockSha) return fail('sandlock-non-fissato', 'rilancia caronte isolate enable per fissare il binario');
+  }
   const timeoutMs = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 30000;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-confined-'));
   const specFile = path.join(dir, 'spec.json');
@@ -277,6 +300,8 @@ function confinedSpawnSync(command, args = [], opts = {}) {
     const spec = {
       backendName,
       allowFake,
+      sandlockBin,
+      sandlockSha256: sandlockSha,
       runId: opts.runId || 'confined',
       attemptId: opts.attemptId || iso.newAttemptId(),
       role: opts.role || 'verifica',
@@ -327,8 +352,11 @@ function confinedSpawnSync(command, args = [], opts = {}) {
   }
 }
 
-function backendFor(name, allowFake) {
-  if (name === 'sandlock') return iso.createSandlockAdapter();
+function backendFor(name, allowFake, pin = {}) {
+  if (name === 'sandlock') {
+    if (!pin.bin || !pin.sha256 || !path.isAbsolute(pin.bin)) return null;
+    return iso.createSandlockAdapter({ bin: pin.bin, expectedSha256: pin.sha256 });
+  }
   if (name === 'mxc') return iso.createMxcAdapter();
   if (name === 'fake' && allowFake) return iso.createFakeBackend();
   return null;
@@ -338,9 +366,9 @@ function runConfinedMain(specFile) {
   let out;
   try {
     const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
-    const backend = backendFor(spec.backendName, spec.allowFake === true);
+    const backend = backendFor(spec.backendName, spec.allowFake === true, { bin: spec.sandlockBin, sha256: spec.sandlockSha256 });
     if (!backend) {
-      out = iso.blocked({ role: 'launcher', phase: 'probe', category: 'backend-mancante', detail: String(spec.backendName), next: 'configurare un backend' });
+      out = iso.blocked({ role: 'launcher', phase: 'probe', category: spec.backendName === 'sandlock' ? 'sandlock-non-fissato' : 'backend-mancante', detail: String(spec.backendName), next: 'configurare un backend' });
     } else {
       iso.run(spec, backend, {}).then((res) => finishRun(res), (e) => finishRun(iso.blocked({ category: 'spawn-fallito', detail: e.message })));
       return;
