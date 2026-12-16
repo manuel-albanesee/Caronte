@@ -63,10 +63,18 @@ function changedInputFiles(run, s, before) {
     catch { return true; }
   });
 }
-function valid(run, id) {
+// `memo` (facoltativa) vale solo per una singola valutazione: evita di rivalutare le stesse dipendenze
+// per ogni fase di una catena lunga (costo quadratico a ogni prompt) senza cambiare il risultato.
+function valid(run, id, memo) {
+  if (memo && memo.has(id)) return memo.get(id);
+  const result = validUncached(run, id, memo);
+  if (memo) memo.set(id, result);
+  return result;
+}
+function validUncached(run, id, memo) {
   try {
     const s = stage(run, id);
-    for (const d of s.dependsOn) if (!valid(run, d).ok) return { ok: false, reason: 'dipendenza non valida: ' + d };
+    for (const d of s.dependsOn) if (!valid(run, d, memo).ok) return { ok: false, reason: 'dipendenza non valida: ' + d };
     const f = stateFile(run, id);
     if (!fs.existsSync(f)) return { ok: false, reason: 'mai verificata' };
     const record = readJSON(f);
@@ -78,8 +86,9 @@ function valid(run, id) {
   } catch (e) { return { ok: false, reason: e.message }; }
 }
 function status(run) {
+  const memo = new Map();
   const stages = run.data.stages.map(s => {
-    const result = valid(run, s.id);
+    const result = valid(run, s.id, memo);
     let record = null;
     try { record = readJSON(stateFile(run, s.id)); } catch {}
     const changed = result.ok && record?.inputFiles ? [] : changedInputFiles(run, s, record?.inputFiles);

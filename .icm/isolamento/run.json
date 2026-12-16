@@ -923,6 +923,30 @@
         ],
         "timeoutMs": 600000
       }
+    },
+    {
+      "id": "32_collaudo_v10",
+      "contract": ".icm/isolamento/32_collaudo_v10/CONTEXT.md",
+      "inputs": [
+        ".icm/isolamento/32_collaudo_v10/CONTEXT.md"
+      ],
+      "outputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".icm/isolamento/32_collaudo_v10/output/isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "31_apply_cleanup_docs"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-candidate.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }
