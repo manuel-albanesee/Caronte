@@ -299,7 +299,8 @@ function cmdDisable(ctx, args) {
   if (Object.keys(rest).length) next.env = rest; else delete next.env;
   const strip = (cur) => { const e = { ...(cur.env || {}) }; for (const k of OWNED_KEYS) delete e[k]; const n = { ...cur }; if (Object.keys(e).length) n.env = e; else delete n.env; return n; };
   const backup = writeSettings(ctx.root, raw, next, strip);
-  ctx.out('Isolamento disattivato: rimosse solo le variabili CARONTE_ISOLATION*.');
+  ctx.out(`Isolamento disattivato: rimosse le chiavi ${OWNED_KEYS.join(', ')}. ${KEY_TOOLS} resta nel file (non rimossa).`);
+  ctx.out('Riavvia la sessione di Claude Code: l\'ambiente del processo in corso può mantenere l\'isolamento attivo.');
   if (backup) ctx.out(`Backup: ${backup}`);
   return EXIT.OK;
 }

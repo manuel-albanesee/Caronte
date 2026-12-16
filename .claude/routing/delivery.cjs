@@ -281,12 +281,23 @@ function isolationStrict(root) {
   if (loaded.error) throw loaded.error;
   return true;
 }
+// Cartelle dell'utente (relative alla home) mai leggibili dal worker isolato: trascrizioni, cronologia, configurazioni e credenziali.
+const HOME_PRIVATE = ['.claude/projects', '.claude/history.jsonl', '.claude/settings.json', '.claude/settings.local.json', '.claude/.credentials.json', '.claude.json', '.config/gh', '.gitconfig', '.kube', '.terraform.d'];
+// Stessi strumenti di sola lettura che fsr-mcp.cjs ammette senza conferma (READ_TOOLS).
+const FSR_READ_TOOLS = new Set(['search_capabilities', 'plan_capabilities', 'prepare_capability_use', 'load_capability', 'read_capability_resource', 'registry_diagnostics']);
 function enforceStrictTool(event, root) {
   const name = String(event.tool_name || '');
   if (['Read', 'Grep', 'Glob'].includes(name)) {
     const input = event.tool_input || {};
     for (const key of ['file_path', 'path', 'pattern', 'glob']) {
       if (typeof input[key] === 'string' && SECRET_PATH.test(input[key])) throw Error('Modalità isolata: percorso di segreti non leggibile dal worker (' + key + ').');
+    }
+    for (const key of ['file_path', 'path']) {
+      if (typeof input[key] !== 'string') continue;
+      const target = realResolve(path.resolve(event.cwd || root || process.cwd(), input[key]));
+      if (HOME_PRIVATE.some(rel => within(target, path.join(os.homedir(), ...rel.split('/'))))) {
+        throw Error('Modalità isolata: dati privati dell\'utente non leggibili dal worker (' + key + ').');
+      }
     }
     // Glob.pattern e Grep.glob sono glob di percorsi: un segmento .git (anche con caratteri jolly) raggiungerebbe lo stato host.
     for (const key of name === 'Glob' ? ['pattern'] : name === 'Grep' ? ['glob'] : []) {
@@ -305,7 +316,10 @@ function enforceStrictTool(event, root) {
     }
     return true;
   }
-  if (/^mcp__fsr__/.test(name)) return true;
+  if (/^mcp__fsr__/.test(name)) {
+    if (FSR_READ_TOOLS.has(name.slice('mcp__fsr__'.length))) return true;
+    throw Error('Modalità isolata: strumento FSR non di sola lettura negato al worker (' + name + ').');
+  }
   throw Error('Modalità isolata: strumento non consentito al worker (' + name + ').');
 }
 // Strumenti web: solo il profilo di sola lettura dedicato, solo con isolamento attivo e valido. Per ogni altro subagent sono negati sempre.
@@ -449,7 +463,8 @@ function checkIsolated(repo, spec, grant, mod, started) {
   const verify = path.join(dir, 'verify-' + Date.now().toString(36));
   let results;
   try {
-    mod.deriveVerifyCopy(spec.isolation.candidateDir, verify);
+    const derived = mod.deriveVerifyCopy(spec.isolation.candidateDir, verify);
+    if (derived.candidateDigest !== frozen.candidateDigest) throw Error('Il candidato è cambiato durante il check: ripeti il check.');
     const runDir = fs.mkdtempSync(path.join(dir, 'check-'));
     results = spec.tests.map((test, index) => {
       const [command, args, cwd] = testCommand(verify, test);
@@ -544,6 +559,14 @@ function applyIsolated(root, id, reportFile, confirm) {
   const frozen = read(path.join(dir, 'frozen.json'));
   const record = read(path.join(dir, 'test.json'));
   const receipt = record.receiptFile ? read(record.receiptFile) : null;
+  // Il report firmato qui deve provenire dal revisore, mai da un percorso scrivibile dal worker.
+  const reportReal = realResolve(path.resolve(reportFile));
+  if (within(reportReal, realResolve(candidateRoot(repo)))) throw Error('Il report non può stare nelle copie candidate: salvalo fuori dalla radice dei candidati.');
+  if (!Array.isArray(frozen.files) || !frozen.files.every(file => spec.files.includes(file && file.path))) throw Error('Il congelamento tocca file fuori dal piano: rifai review.');
+  if (receipt) {
+    const want = spec.tests.map(testId).sort().join('\n'), got = (receipt.tests || []).map(t => t && t.id).sort().join('\n');
+    if (receipt.runId !== spec.id || want !== got) throw Error('La ricevuta dei test non corrisponde a questo piano: ripeti il check.');
+  }
   const report = mod.signReport(hostDir, read(reportFile));
   const result = mod.applyCandidate({
     repoRoot: repo.root, patchFile: path.join(dir, 'candidate.patch'), patchDigest: frozen.patchDigest,

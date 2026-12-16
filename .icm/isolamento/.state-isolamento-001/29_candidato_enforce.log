@@ -1,652 +1,724 @@
 TAP version 13
-# Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
-ok 1 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+# Subtest: revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi
+ok 1 - revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi
   ---
-  duration_ms: 3317.0565
+  duration_ms: 1460.0373
+  type: 'test'
+  ...
+# Subtest: revisione: validateReceipt con expectedRunId diverso e non valida
+ok 2 - revisione: validateReceipt con expectedRunId diverso e non valida
+  ---
+  duration_ms: 1424.865
+  type: 'test'
+  ...
+# Subtest: revisione: lock scaduto sostituito senza file stale residui
+ok 3 - revisione: lock scaduto sostituito senza file stale residui
+  ---
+  duration_ms: 14.3658
+  type: 'test'
+  ...
+# Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+ok 4 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+  ---
+  duration_ms: 2079.6486
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: scope, limiti e symlink
-ok 2 - V11 freezeCandidate: scope, limiti e symlink # SKIP symlink non creabili su questo host
+ok 5 - V11 freezeCandidate: scope, limiti e symlink # SKIP symlink non creabili su questo host
   ---
-  duration_ms: 2442.9508
+  duration_ms: 1492.0635
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: bit eseguibile nella patch
-ok 3 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
+ok 6 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
   ---
-  duration_ms: 0.5277
+  duration_ms: 0.3855
   type: 'test'
   ...
 # Subtest: V11 deriveVerifyCopy: stesso digest del candidato
-ok 4 - V11 deriveVerifyCopy: stesso digest del candidato
+ok 7 - V11 deriveVerifyCopy: stesso digest del candidato
   ---
-  duration_ms: 2166.1047
+  duration_ms: 1452.4069
   type: 'test'
   ...
 # Subtest: V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
-ok 5 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
+ok 8 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
   ---
-  duration_ms: 2189.9634
+  duration_ms: 1492.4346
   type: 'test'
   ...
 # Subtest: V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
-ok 6 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
+ok 9 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
   ---
-  duration_ms: 2526.9899
+  duration_ms: 1696.4734
   type: 'test'
   ...
 # Subtest: V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
-ok 7 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
+ok 10 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
   ---
-  duration_ms: 2227.1658
+  duration_ms: 1569.2226
   type: 'test'
   ...
 # Subtest: V12 validateReviewReport: report completo e casi non validi
-ok 8 - V12 validateReviewReport: report completo e casi non validi
+ok 11 - V12 validateReviewReport: report completo e casi non validi
   ---
-  duration_ms: 2147.4754
+  duration_ms: 1448.6117
   type: 'test'
   ...
 # Subtest: V12 solo candidato verificato e approvato arriva all'apply
-ok 9 - V12 solo candidato verificato e approvato arriva all'apply
+ok 12 - V12 solo candidato verificato e approvato arriva all'apply
   ---
-  duration_ms: 3342.996
+  duration_ms: 2528.1956
   type: 'test'
   ...
 # Subtest: V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
-ok 10 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
+ok 13 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
   ---
-  duration_ms: 2944.8169
+  duration_ms: 2321.9282
   type: 'test'
   ...
 # Subtest: V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
-ok 11 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
+ok 14 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
   ---
-  duration_ms: 4632.1824
+  duration_ms: 3585.7101
   type: 'test'
   ...
 # Subtest: V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
-ok 12 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
+ok 15 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
   ---
-  duration_ms: 4403.0489
+  duration_ms: 3450.5425
   type: 'test'
   ...
 # Subtest: V14 apply concorrenti: il secondo e bloccato dal lock
-ok 13 - V14 apply concorrenti: il secondo e bloccato dal lock
+ok 16 - V14 apply concorrenti: il secondo e bloccato dal lock
   ---
-  duration_ms: 2700.554
+  duration_ms: 2062.7687
   type: 'test'
   ...
 # Subtest: V14 lock stantio di un processo morto viene recuperato
-ok 14 - V14 lock stantio di un processo morto viene recuperato
+ok 17 - V14 lock stantio di un processo morto viene recuperato
   ---
-  duration_ms: 2584.8623
+  duration_ms: 1790.0816
   type: 'test'
   ...
 # Subtest: G lock con PID morto ma recente o senza timestamp valido non viene rubato
-ok 15 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
+ok 18 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
   ---
-  duration_ms: 5361.3778
+  duration_ms: 4107.4529
   type: 'test'
   ...
 # Subtest: V14 interruzione prima di git apply: journal started, ripartenza consentita
-ok 16 - V14 interruzione prima di git apply: journal started, ripartenza consentita
+ok 19 - V14 interruzione prima di git apply: journal started, ripartenza consentita
   ---
-  duration_ms: 2701.3568
+  duration_ms: 2063.1744
   type: 'test'
   ...
 # Subtest: V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
-ok 17 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
+ok 20 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
   ---
-  duration_ms: 2549.2778
+  duration_ms: 1941.2759
   type: 'test'
   ...
 # Subtest: V14 interruzione con stato ambiguo: blocco con decisione esplicita
-ok 18 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
+ok 21 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
   ---
-  duration_ms: 2471.4403
+  duration_ms: 1916.0631
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: backend assente => errore, nessuna esecuzione
-ok 19 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
+ok 22 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
   ---
-  duration_ms: 2.386
+  duration_ms: 2.1116
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
-ok 20 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
+ok 23 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
   ---
-  duration_ms: 799.1347
+  duration_ms: 672.1314
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata
-ok 21 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
+ok 24 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
   ---
-  duration_ms: 0.4846
+  duration_ms: 0.4683
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
-ok 22 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
+ok 25 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
   ---
-  duration_ms: 908.4128
+  duration_ms: 593.0502
   type: 'test'
   ...
 # Subtest: fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
-ok 23 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
+ok 26 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
   ---
-  duration_ms: 381.8537
+  duration_ms: 286.1077
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: timeout => status null, ETIMEDOUT
-ok 24 - confinedSpawnSync: timeout => status null, ETIMEDOUT
+ok 27 - confinedSpawnSync: timeout => status null, ETIMEDOUT
   ---
-  duration_ms: 1096.8465
+  duration_ms: 997.4419
   type: 'test'
   ...
 # Subtest: V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
-ok 25 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
+ok 28 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
   ---
-  duration_ms: 2199.3985
+  duration_ms: 1748.6222
   type: 'test'
   ...
 # Subtest: V16 postimage diverso dopo apply: FALLITO con rollback verificato
-ok 26 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
+ok 29 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
   ---
-  duration_ms: 4729.4363
+  duration_ms: 3684.2779
   type: 'test'
   ...
 # Subtest: V16 candidato modificato durante il congelamento: bloccato
-ok 27 - V16 candidato modificato durante il congelamento: bloccato
+ok 30 - V16 candidato modificato durante il congelamento: bloccato
   ---
-  duration_ms: 2508.7744
+  duration_ms: 1967.9494
   type: 'test'
   ...
 # Subtest: V16 GIT_DIR ereditato ignorato da gitRaw
-ok 28 - V16 GIT_DIR ereditato ignorato da gitRaw
+ok 31 - V16 GIT_DIR ereditato ignorato da gitRaw
   ---
-  duration_ms: 2201.0428
+  duration_ms: 1869.8913
   type: 'test'
   ...
 # Subtest: V16 hardlink nel candidato rifiutato
-ok 29 - V16 hardlink nel candidato rifiutato
+ok 32 - V16 hardlink nel candidato rifiutato
   ---
-  duration_ms: 1536.7697
+  duration_ms: 1272.9451
   type: 'test'
   ...
 # Subtest: V16 solo cambio di modo registrato
-ok 30 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
+ok 33 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.5294
+  duration_ms: 0.3618
   type: 'test'
   ...
 # Subtest: V16 cambio di modo fuori perimetro rifiutato
-ok 31 - V16 cambio di modo fuori perimetro rifiutato # SKIP modo non rappresentabile su Windows
+ok 34 - V16 cambio di modo fuori perimetro rifiutato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.3665
+  duration_ms: 0.2939
   type: 'test'
   ...
 # Subtest: V16 .gitattributes fuori perimetro salvo concessione esplicita
-ok 32 - V16 .gitattributes fuori perimetro salvo concessione esplicita
+ok 35 - V16 .gitattributes fuori perimetro salvo concessione esplicita
   ---
-  duration_ms: 2044.1588
+  duration_ms: 1821.3777
   type: 'test'
   ...
 # Subtest: A settings del worker in cwd non abilitano il backend fake
-ok 33 - A settings del worker in cwd non abilitano il backend fake
+ok 36 - A settings del worker in cwd non abilitano il backend fake
   ---
-  duration_ms: 2.356
+  duration_ms: 2.4388
   type: 'test'
   ...
 # Subtest: A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
-ok 34 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
+ok 37 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
   ---
-  duration_ms: 641.3612
+  duration_ms: 589.384
   type: 'test'
   ...
 # Subtest: B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
-ok 35 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
+ok 38 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
   ---
-  duration_ms: 8428.9866
+  duration_ms: 6570.2881
   type: 'test'
   ...
 # Subtest: B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
-ok 36 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
+ok 39 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
   ---
-  duration_ms: 1700.9628
+  duration_ms: 1139.4521
   type: 'test'
   ...
 # Subtest: C ricevuta simulata respinta salvo allowSimulated, e firmata
-ok 37 - C ricevuta simulata respinta salvo allowSimulated, e firmata
+ok 40 - C ricevuta simulata respinta salvo allowSimulated, e firmata
   ---
-  duration_ms: 2026.8581
+  duration_ms: 1618.9933
   type: 'test'
   ...
 # Subtest: D validateReviewReport: key e digest HEX64 obbligatori
-ok 38 - D validateReviewReport: key e digest HEX64 obbligatori
+ok 41 - D validateReviewReport: key e digest HEX64 obbligatori
   ---
-  duration_ms: 1412.6916
+  duration_ms: 1123.3129
   type: 'test'
   ...
 # Subtest: F23 isSecretPath: denylist su qualunque profondita, case-insensitive
-ok 39 - F23 isSecretPath: denylist su qualunque profondita, case-insensitive
+ok 42 - F23 isSecretPath: denylist su qualunque profondita, case-insensitive
   ---
-  duration_ms: 0.286
+  duration_ms: 0.2985
   type: 'test'
   ...
 # Subtest: F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
-ok 40 - F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
+ok 43 - F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
   ---
-  duration_ms: 0.9508
+  duration_ms: 2.3101
   type: 'test'
   ...
 # Subtest: F23 exportCommit salta i segreti e li elenca in skippedSecrets
-ok 41 - F23 exportCommit salta i segreti e li elenca in skippedSecrets
+ok 44 - F23 exportCommit salta i segreti e li elenca in skippedSecrets
   ---
-  duration_ms: 722.644
+  duration_ms: 547.8935
   type: 'test'
   ...
 # Subtest: F23 freezeCandidate rifiuta un candidato che contiene un segreto
-ok 42 - F23 freezeCandidate rifiuta un candidato che contiene un segreto
+ok 45 - F23 freezeCandidate rifiuta un candidato che contiene un segreto
   ---
-  duration_ms: 877.0224
+  duration_ms: 642.3814
   type: 'test'
   ...
 # Subtest: F23 deriveVerifyCopy non copia segreti e il digest resta coerente
-ok 43 - F23 deriveVerifyCopy non copia segreti e il digest resta coerente
+ok 46 - F23 deriveVerifyCopy non copia segreti e il digest resta coerente
   ---
-  duration_ms: 1479.1059
+  duration_ms: 1110.2357
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
-ok 44 - confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
+ok 47 - confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
   ---
-  duration_ms: 172.2921
+  duration_ms: 126.6148
   type: 'test'
   ...
 # Subtest: C1 isolated-delivery.cjs riesporta exportCommit e digestTree
-ok 45 - C1 isolated-delivery.cjs riesporta exportCommit e digestTree
+ok 48 - C1 isolated-delivery.cjs riesporta exportCommit e digestTree
   ---
-  duration_ms: 2.9147
+  duration_ms: 4.03
   type: 'test'
   ...
 # Subtest: V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
-ok 46 - V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
+ok 49 - V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
   ---
-  duration_ms: 2272.0071
+  duration_ms: 1454.9563
   type: 'test'
   ...
 # Subtest: V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
-ok 47 - V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
+ok 50 - V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
   ---
-  duration_ms: 4116.1356
+  duration_ms: 2637.2384
   type: 'test'
   ...
 # Subtest: V10c modulo manomesso: piano e Edit negati (fail-closed)
-ok 48 - V10c modulo manomesso: piano e Edit negati (fail-closed)
+ok 51 - V10c modulo manomesso: piano e Edit negati (fail-closed)
   ---
-  duration_ms: 4005.2161
+  duration_ms: 2728.1388
   type: 'test'
   ...
 # Subtest: V10d isolamento disattivato a metà consegna: Edit negato
-ok 49 - V10d isolamento disattivato a metà consegna: Edit negato
+ok 52 - V10d isolamento disattivato a metà consegna: Edit negato
   ---
-  duration_ms: 3878.6793
+  duration_ms: 2634.8761
   type: 'test'
   ...
 # Subtest: V02 reviewer in isolamento: Edit e Write sulla copia negati
-ok 50 - V02 reviewer in isolamento: Edit e Write sulla copia negati
+ok 53 - V02 reviewer in isolamento: Edit e Write sulla copia negati
   ---
-  duration_ms: 3887.7333
+  duration_ms: 2630.5339
   type: 'test'
   ...
 # Subtest: V02 implementer: file della copia fuori da spec.files e stato .git negati
-ok 51 - V02 implementer: file della copia fuori da spec.files e stato .git negati
+ok 54 - V02 implementer: file della copia fuori da spec.files e stato .git negati
   ---
-  duration_ms: 3776.4603
+  duration_ms: 3037.7302
   type: 'test'
   ...
 # Subtest: perimetro: percorso con .. negato
-ok 52 - perimetro: percorso con .. negato
+ok 55 - perimetro: percorso con .. negato
   ---
-  duration_ms: 3386.1674
+  duration_ms: 2677.662
   type: 'test'
   ...
 # Subtest: perimetro: symlink nella copia negato
-ok 53 - perimetro: symlink nella copia negato # SKIP symlink non consentiti su questo sistema: EPERM
+ok 56 - perimetro: symlink nella copia negato # SKIP symlink non consentiti su questo sistema: EPERM
   ---
-  duration_ms: 2520.9572
+  duration_ms: 1904.3489
   type: 'test'
   ...
 # Subtest: perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
-ok 54 - perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
+ok 57 - perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
   ---
-  duration_ms: 4764.9536
+  duration_ms: 3774.2137
   type: 'test'
   ...
 # Subtest: piano isolato: senza test o senza criteri è un errore e non lascia copie
-ok 55 - piano isolato: senza test o senza criteri è un errore e non lascia copie
+ok 58 - piano isolato: senza test o senza criteri è un errore e non lascia copie
   ---
-  duration_ms: 2967.4286
+  duration_ms: 2425.6399
   type: 'test'
   ...
 # Subtest: piano isolato: file protetto o segreto è un errore
-ok 56 - piano isolato: file protetto o segreto è un errore
+ok 59 - piano isolato: file protetto o segreto è un errore
   ---
-  duration_ms: 2372.2333
+  duration_ms: 1951.5171
   type: 'test'
   ...
 # Subtest: piano isolato: file con modifiche non committate è un errore
-ok 57 - piano isolato: file con modifiche non committate è un errore
+ok 60 - piano isolato: file con modifiche non committate è un errore
   ---
-  duration_ms: 1416.057
+  duration_ms: 1221.0334
   type: 'test'
   ...
 # Subtest: remove cancella solo i file di spec.files nella copia
-ok 58 - remove cancella solo i file di spec.files nella copia
+ok 61 - remove cancella solo i file di spec.files nella copia
   ---
-  duration_ms: 3661.6334
+  duration_ms: 2940.3672
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea
-ok 59 - nessuna cartella residua nella radice temporanea
+ok 62 - nessuna cartella residua nella radice temporanea
   ---
-  duration_ms: 0.6348
+  duration_ms: 0.5914
   type: 'test'
   ...
 # Subtest: V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
-ok 60 - V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
+ok 63 - V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
   ---
-  duration_ms: 5432.0915
+  duration_ms: 4130.4623
   type: 'test'
   ...
 # Subtest: check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
-ok 61 - check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
+ok 64 - check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
   ---
-  duration_ms: 5540.6345
+  duration_ms: 4151.8131
   type: 'test'
   ...
 # Subtest: review: pass con ricevuta valida e prove simulate; stale dopo un cambio
-ok 62 - review: pass con ricevuta valida e prove simulate; stale dopo un cambio
+ok 65 - review: pass con ricevuta valida e prove simulate; stale dopo un cambio
   ---
-  duration_ms: 9399.9785
+  duration_ms: 6749.8889
   type: 'test'
   ...
 # Subtest: review: senza check il risultato è not-run
-ok 63 - review: senza check il risultato è not-run
+ok 66 - review: senza check il risultato è not-run
   ---
-  duration_ms: 4244.2515
+  duration_ms: 3741.1423
   type: 'test'
   ...
 # Subtest: review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
-ok 64 - review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
+ok 67 - review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
   ---
-  duration_ms: 3223.1953
+  duration_ms: 2896.1706
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (fase 30)
-ok 65 - nessuna cartella residua nella radice temporanea (fase 30)
+ok 68 - nessuna cartella residua nella radice temporanea (fase 30)
   ---
-  duration_ms: 0.7266
+  duration_ms: 0.5951
   type: 'test'
   ...
 # Subtest: V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
-ok 66 - V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
+ok 69 - V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
   ---
-  duration_ms: 7748.006
+  duration_ms: 6511.1823
   type: 'test'
   ...
 # Subtest: V03 apply ripetuto: NOOP e file reali invariati
-ok 67 - V03 apply ripetuto: NOOP e file reali invariati
+ok 70 - V03 apply ripetuto: NOOP e file reali invariati
   ---
-  duration_ms: 8072.1434
+  duration_ms: 6265.3812
   type: 'test'
   ...
 # Subtest: V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
-ok 68 - V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
+ok 71 - V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
   ---
-  duration_ms: 8704.8857
+  duration_ms: 7134.5816
   type: 'test'
   ...
 # Subtest: V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
-ok 69 - V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
+ok 72 - V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
   ---
-  duration_ms: 5367.1239
+  duration_ms: 4510.1485
   type: 'test'
   ...
 # Subtest: V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
-ok 70 - V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
+ok 73 - V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
   ---
-  duration_ms: 5309.1603
+  duration_ms: 4767.3582
   type: 'test'
   ...
 # Subtest: V10 discard: rimuove la copia, libera active.json, albero reale invariato
-ok 71 - V10 discard: rimuove la copia, libera active.json, albero reale invariato
+ok 74 - V10 discard: rimuove la copia, libera active.json, albero reale invariato
   ---
-  duration_ms: 1923.0066
+  duration_ms: 1626.774
   type: 'test'
   ...
 # Subtest: V10 discard e apply su piano non isolato: errore e nulla di rimosso
-ok 72 - V10 discard e apply su piano non isolato: errore e nulla di rimosso
+ok 75 - V10 discard e apply su piano non isolato: errore e nulla di rimosso
   ---
-  duration_ms: 1234.1968
+  duration_ms: 966.2855
   type: 'test'
   ...
 # Subtest: V10 enforce-worker: il worker non può lanciare apply né discard
-ok 73 - V10 enforce-worker: il worker non può lanciare apply né discard
+ok 76 - V10 enforce-worker: il worker non può lanciare apply né discard
   ---
-  duration_ms: 2401.2011
+  duration_ms: 1811.5698
+  type: 'test'
+  ...
+# Subtest: REV apply: report dentro la radice dei candidati rifiutato, repo invariato
+ok 77 - REV apply: report dentro la radice dei candidati rifiutato, repo invariato
+  ---
+  duration_ms: 3831.1608
+  type: 'test'
+  ...
+# Subtest: REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato
+ok 78 - REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato
+  ---
+  duration_ms: 3802.5067
+  type: 'test'
+  ...
+# Subtest: REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato
+ok 79 - REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato
+  ---
+  duration_ms: 3798.9631
+  type: 'test'
+  ...
+# Subtest: REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)
+ok 80 - REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)
+  ---
+  duration_ms: 3681.487
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (fase 31)
-ok 74 - nessuna cartella residua nella radice temporanea (fase 31)
+ok 81 - nessuna cartella residua nella radice temporanea (fase 31)
   ---
-  duration_ms: 0.316
+  duration_ms: 0.3362
+  type: 'test'
+  ...
+# Subtest: D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
+ok 82 - D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
+  ---
+  duration_ms: 1227.1496
+  type: 'test'
+  ...
+# Subtest: nessuna cartella residua nella radice temporanea (D4)
+ok 83 - nessuna cartella residua nella radice temporanea (D4)
+  ---
+  duration_ms: 0.3213
   type: 'test'
   ...
 # Subtest: (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
-ok 75 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+ok 84 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
   ---
-  duration_ms: 38811.6412
+  duration_ms: 29406.4583
   type: 'test'
   ...
 # Subtest: (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
-ok 76 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+ok 85 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
   ---
-  duration_ms: 2234.9076
+  duration_ms: 1886.2792
   type: 'test'
   ...
 # Subtest: (3) mcp__fsr__* consentito
-ok 77 - (3) mcp__fsr__* consentito
+ok 86 - (3) mcp__fsr__* consentito
   ---
-  duration_ms: 847.2829
+  duration_ms: 5278.8337
   type: 'test'
   ...
 # Subtest: (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
-ok 78 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+ok 87 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
   ---
-  duration_ms: 18633.2775
+  duration_ms: 15382.4527
   type: 'test'
   ...
 # Subtest: (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
-ok 79 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+ok 88 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
   ---
-  duration_ms: 3495.9929
+  duration_ms: 2724.0668
   type: 'test'
   ...
 # Subtest: (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
-ok 80 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
+ok 89 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
   ---
-  duration_ms: 1515.2694
+  duration_ms: 1149.6917
   type: 'test'
   ...
 # Subtest: (7) nessuna cartella residua in os.tmpdir()
-ok 81 - (7) nessuna cartella residua in os.tmpdir()
+ok 90 - (7) nessuna cartella residua in os.tmpdir()
   ---
-  duration_ms: 447.6344
+  duration_ms: 393.0114
+  type: 'test'
+  ...
+# Subtest: (D2) Read di file di credenziali negato, file normale ammesso
+ok 91 - (D2) Read di file di credenziali negato, file normale ammesso
+  ---
+  duration_ms: 68.785
+  type: 'test'
+  ...
+# Subtest: (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+ok 92 - (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+  ---
+  duration_ms: 205.6228
+  type: 'test'
+  ...
+# Subtest: (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi
+ok 93 - (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi
+  ---
+  duration_ms: 140.3372
   type: 'test'
   ...
 # Subtest: 1 ICM senza opt-in: check passa come prima
-ok 82 - 1 ICM senza opt-in: check passa come prima
+ok 94 - 1 ICM senza opt-in: check passa come prima
   ---
-  duration_ms: 559.6553
+  duration_ms: 314.9868
   type: 'test'
   ...
 # Subtest: 2 modulo mancante: ICM fail-closed, verificatore non eseguito
-ok 83 - 2 modulo mancante: ICM fail-closed, verificatore non eseguito
+ok 95 - 2 modulo mancante: ICM fail-closed, verificatore non eseguito
   ---
-  duration_ms: 321.6811
+  duration_ms: 201.3301
   type: 'test'
   ...
 # Subtest: 3a modulo non assoluto: ICM fail-closed, verificatore non eseguito
-ok 84 - 3a modulo non assoluto: ICM fail-closed, verificatore non eseguito
+ok 96 - 3a modulo non assoluto: ICM fail-closed, verificatore non eseguito
   ---
-  duration_ms: 379.5394
+  duration_ms: 216.2108
   type: 'test'
   ...
 # Subtest: 3b modulo inesistente: ICM fail-closed, verificatore non eseguito
-ok 85 - 3b modulo inesistente: ICM fail-closed, verificatore non eseguito
+ok 97 - 3b modulo inesistente: ICM fail-closed, verificatore non eseguito
   ---
-  duration_ms: 342.2068
+  duration_ms: 217.643
   type: 'test'
   ...
 # Subtest: 4 backend mancante: ICM fail-closed, verificatore non eseguito
-ok 86 - 4 backend mancante: ICM fail-closed, verificatore non eseguito
+ok 98 - 4 backend mancante: ICM fail-closed, verificatore non eseguito
   ---
-  duration_ms: 297.4833
+  duration_ms: 232.1262
   type: 'test'
   ...
 # Subtest: 6a backend sandlock: ICM fail-closed, verificatore non eseguito
-ok 87 - 6a backend sandlock: ICM fail-closed, verificatore non eseguito
+ok 99 - 6a backend sandlock: ICM fail-closed, verificatore non eseguito
   ---
-  duration_ms: 583.8334
+  duration_ms: 420.5788
   type: 'test'
   ...
 # Subtest: 6b backend mxc: ICM fail-closed, verificatore non eseguito
-ok 88 - 6b backend mxc: ICM fail-closed, verificatore non eseguito
+ok 100 - 6b backend mxc: ICM fail-closed, verificatore non eseguito
   ---
-  duration_ms: 674.2716
+  duration_ms: 411.042
   type: 'test'
   ...
 # Subtest: 5 ICM backend fake ammesso: check passa, stdout nel log, ricevuta pass
-ok 89 - 5 ICM backend fake ammesso: check passa, stdout nel log, ricevuta pass
+ok 101 - 5 ICM backend fake ammesso: check passa, stdout nel log, ricevuta pass
   ---
-  duration_ms: 975.1048
+  duration_ms: 586.3274
   type: 'test'
   ...
 # Subtest: 1 delivery senza opt-in: check passa come prima
-ok 90 - 1 delivery senza opt-in: check passa come prima
+ok 102 - 1 delivery senza opt-in: check passa come prima
   ---
-  duration_ms: 3313.6771
+  duration_ms: 2173.1087
   type: 'test'
   ...
 # Subtest: 2 modulo mancante: delivery fail-closed, test non eseguito
-ok 91 - 2 modulo mancante: delivery fail-closed, test non eseguito
+ok 103 - 2 modulo mancante: delivery fail-closed, test non eseguito
   ---
-  duration_ms: 2477.4212
+  duration_ms: 1766.1205
   type: 'test'
   ...
 # Subtest: 3a modulo non assoluto: delivery fail-closed, test non eseguito
-ok 92 - 3a modulo non assoluto: delivery fail-closed, test non eseguito
+ok 104 - 3a modulo non assoluto: delivery fail-closed, test non eseguito
   ---
-  duration_ms: 2496.1656
+  duration_ms: 1777.1213
   type: 'test'
   ...
 # Subtest: 3b modulo inesistente: delivery fail-closed, test non eseguito
-ok 93 - 3b modulo inesistente: delivery fail-closed, test non eseguito
+ok 105 - 3b modulo inesistente: delivery fail-closed, test non eseguito
   ---
-  duration_ms: 2420.7415
+  duration_ms: 1738.54
   type: 'test'
   ...
 # Subtest: 4 backend mancante: delivery fail-closed, test non eseguito
-ok 94 - 4 backend mancante: delivery fail-closed, test non eseguito
+ok 106 - 4 backend mancante: delivery fail-closed, test non eseguito
   ---
-  duration_ms: 2465.7047
+  duration_ms: 1799.9893
   type: 'test'
   ...
 # Subtest: 6a backend sandlock: delivery fail-closed, test non eseguito
-ok 95 - 6a backend sandlock: delivery fail-closed, test non eseguito
+ok 107 - 6a backend sandlock: delivery fail-closed, test non eseguito
   ---
-  duration_ms: 2525.8054
+  duration_ms: 1952.6779
   type: 'test'
   ...
 # Subtest: 6b backend mxc: delivery fail-closed, test non eseguito
-ok 96 - 6b backend mxc: delivery fail-closed, test non eseguito
+ok 108 - 6b backend mxc: delivery fail-closed, test non eseguito
   ---
-  duration_ms: 2364.4697
+  duration_ms: 1986.2431
   type: 'test'
   ...
 # Subtest: 5 delivery backend fake ammesso: check passa, stdout nel log, ricevuta pass
-ok 97 - 5 delivery backend fake ammesso: check passa, stdout nel log, ricevuta pass
+ok 109 - 5 delivery backend fake ammesso: check passa, stdout nel log, ricevuta pass
   ---
-  duration_ms: 2968.4343
+  duration_ms: 2402.0735
   type: 'test'
   ...
 # Subtest: fix1 modulo nel repository: ICM BLOCCATO, verificatore non eseguito
-ok 98 - fix1 modulo nel repository: ICM BLOCCATO, verificatore non eseguito
+ok 110 - fix1 modulo nel repository: ICM BLOCCATO, verificatore non eseguito
   ---
-  duration_ms: 295.5781
+  duration_ms: 216.6996
   type: 'test'
   ...
 # Subtest: fix1 modulo nel repository: delivery BLOCCATO, test non eseguito
-ok 99 - fix1 modulo nel repository: delivery BLOCCATO, test non eseguito
+ok 111 - fix1 modulo nel repository: delivery BLOCCATO, test non eseguito
   ---
-  duration_ms: 2194.3058
+  duration_ms: 1788.5503
   type: 'test'
   ...
 # Subtest: fix1 digest mancante: ICM BLOCCATO, verificatore non eseguito
-ok 100 - fix1 digest mancante: ICM BLOCCATO, verificatore non eseguito
+ok 112 - fix1 digest mancante: ICM BLOCCATO, verificatore non eseguito
   ---
-  duration_ms: 306.937
+  duration_ms: 208.1829
   type: 'test'
   ...
 # Subtest: fix1 digest mancante: delivery BLOCCATO, test non eseguito
-ok 101 - fix1 digest mancante: delivery BLOCCATO, test non eseguito
+ok 113 - fix1 digest mancante: delivery BLOCCATO, test non eseguito
   ---
-  duration_ms: 2200.6787
+  duration_ms: 1777.8369
   type: 'test'
   ...
 # Subtest: fix1 digest alterato: ICM BLOCCATO, verificatore non eseguito
-ok 102 - fix1 digest alterato: ICM BLOCCATO, verificatore non eseguito
+ok 114 - fix1 digest alterato: ICM BLOCCATO, verificatore non eseguito
   ---
-  duration_ms: 260.9525
+  duration_ms: 207.0249
   type: 'test'
   ...
 # Subtest: fix1 digest alterato: delivery BLOCCATO, test non eseguito
-ok 103 - fix1 digest alterato: delivery BLOCCATO, test non eseguito
+ok 115 - fix1 digest alterato: delivery BLOCCATO, test non eseguito
   ---
-  duration_ms: 2078.942
+  duration_ms: 1786.6052
   type: 'test'
   ...
 # Subtest: fix2 env mancante con settings attive: ICM BLOCCATO, verificatore non eseguito
-ok 104 - fix2 env mancante con settings attive: ICM BLOCCATO, verificatore non eseguito
+ok 116 - fix2 env mancante con settings attive: ICM BLOCCATO, verificatore non eseguito
   ---
-  duration_ms: 271.6792
+  duration_ms: 208.4143
   type: 'test'
   ...
 # Subtest: fix2 env mancante con settings attive: delivery BLOCCATO, test non eseguito
-ok 105 - fix2 env mancante con settings attive: delivery BLOCCATO, test non eseguito
+ok 117 - fix2 env mancante con settings attive: delivery BLOCCATO, test non eseguito
   ---
-  duration_ms: 2187.0821
+  duration_ms: 1785.8416
   type: 'test'
   ...
 # Subtest: fix3 fake con ALLOW_FAKE solo da env: ICM BLOCCATO, verificatore non eseguito
-ok 106 - fix3 fake con ALLOW_FAKE solo da env: ICM BLOCCATO, verificatore non eseguito
+ok 118 - fix3 fake con ALLOW_FAKE solo da env: ICM BLOCCATO, verificatore non eseguito
   ---
-  duration_ms: 290.8188
+  duration_ms: 225.4532
   type: 'test'
   ...
 # Subtest: fix3 fake con ALLOW_FAKE solo da env: delivery BLOCCATO, test non eseguito
-ok 107 - fix3 fake con ALLOW_FAKE solo da env: delivery BLOCCATO, test non eseguito
+ok 119 - fix3 fake con ALLOW_FAKE solo da env: delivery BLOCCATO, test non eseguito
   ---
-  duration_ms: 2161.7912
+  duration_ms: 1794.6185
   type: 'test'
   ...
-1..107
-# tests 107
+1..119
+# tests 119
 # suites 0
-# pass 101
+# pass 113
 # fail 0
 # cancelled 0
 # skipped 6
 # todo 0
-# duration_ms 111843.9305
+# duration_ms 103811.8089

@@ -13,6 +13,26 @@ const cleanupTestTmpRoot = () => fs.rmSync(TEST_TMP_ROOT, { recursive: true, for
 process.on('exit', cleanupTestTmpRoot);
 const iso = require('../isolation.cjs');
 
+test('revisione: nomi riservati CONIN$/CONOUT$ e nomi 8.3 rifiutati', () => {
+  assert.ok(iso.validateRelPath('CONIN$'));
+  assert.ok(iso.validateRelPath('x/CONOUT$'));
+  assert.equal(iso.validateRelPath('PROGRA~1/a.txt'), 'nome-8.3');
+  assert.equal(iso.validateRelPath('src/GIT~1'), 'nome-8.3');
+  assert.equal(iso.validateRelPath('src/a~b.txt'), null);
+});
+
+test('revisione: isSecretPath copre credenziali cloud e non rifiuta .env.example', () => {
+  for (const p of ['.git-credentials', 'a/.docker/config.json', 'kubeconfig', '.kube/config', 'infra/x.tfvars', 'infra/terraform.tfstate', 'service-account-prod.json', '.yarnrc.yml']) {
+    assert.equal(iso.isSecretPath(p), true, p);
+  }
+  assert.equal(iso.isSecretPath('.env.example'), false);
+  assert.equal(iso.isSecretPath('src/index.js'), false);
+});
+
+test('revisione: cleanGitEnv rimuove GIT_*', () => {
+  assert.deepEqual(iso.cleanGitEnv({ GIT_DIR: 'x', git_work_tree: 'y', PATH: 'p' }), { PATH: 'p' });
+});
+
 const NODE = process.execPath;
 const tmpRoots = [];
 function tmp(label) {

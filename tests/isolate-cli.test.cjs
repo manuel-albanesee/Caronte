@@ -125,6 +125,19 @@ test('enable: scrive le tre chiavi, preserva il resto, backup, idempotente; disa
   } finally { h.done(); }
 });
 
+test('disable: il messaggio elenca le chiavi rimosse, dice cosa resta e avvisa del riavvio', () => {
+  const h = harness();
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock'), 0);
+    h.log.out.length = 0;
+    assert.equal(h.run('disable'), 0);
+    const out = h.log.out.join('\n');
+    assert.match(out, /CARONTE_ISOLATION_BACKEND/);
+    assert.match(out, /CARONTE_ISOLATION_TOOLS resta nel file/);
+    assert.match(out, /Riavvia la sessione di Claude Code/);
+  } finally { h.done(); }
+});
+
 test('disable: rimuove env se resta vuoto e non tocca altre chiavi CARONTE_', () => {
   const h = harness();
   try {

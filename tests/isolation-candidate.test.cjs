@@ -498,6 +498,55 @@ test('V10 enforce-worker: il worker non può lanciare apply né discard', t => {
   assert.equal(fs.existsSync(ctx.cand), true);
 });
 
+// ---- Revisione avversariale: applyIsolated ----
+test('REV apply: report dentro la radice dei candidati rifiutato, repo invariato', t => {
+  const ctx = applyReady(t);
+  const file = path.join(ctx.cand, 'report.json');
+  fs.writeFileSync(file, JSON.stringify(ctx.report));
+  const r = cli(ctx.fx, ['apply', ctx.p.id, file, '--confirm'], ctx.env);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /Il report non può stare nelle copie candidate/);
+  untouched(ctx);
+  assert.equal(fs.existsSync(path.join(ctx.dir, 'apply.json')), false);
+});
+
+test('REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato', t => {
+  const ctx = applyReady(t);
+  const record = readJson(path.join(ctx.dir, 'test.json'));
+  const receipt = readJson(record.receiptFile);
+  receipt.runId = 'altro-piano';
+  fs.writeFileSync(record.receiptFile, JSON.stringify(receipt));
+  const r = applyCli(ctx, ctx.report);
+  assert.notEqual(r.status, 0, JSON.stringify(r.out));
+  assert.ok(!(r.out && ['APPLIED', 'NOOP', 'RECOVERED'].includes(r.out.status)), JSON.stringify(r.out));
+  untouched(ctx);
+  assert.equal(fs.existsSync(ctx.cand), true);
+});
+
+test('REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato', t => {
+  const ctx = applyReady(t);
+  const file = path.join(ctx.dir, 'frozen.json');
+  const frozen = readJson(file);
+  frozen.files.push({ path: 'other.txt', status: 'M', preimage: null, postimage: null });
+  fs.writeFileSync(file, JSON.stringify(frozen));
+  const r = applyCli(ctx, ctx.report);
+  assert.notEqual(r.status, 0, JSON.stringify(r.out));
+  assert.match(r.stderr, /fuori dal piano/);
+  untouched(ctx);
+  assert.equal(fs.readFileSync(path.join(ctx.fx.repo, 'other.txt'), 'utf8'), 'other\n');
+});
+
+test('REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)', t => {
+  const ctx = applyReady(t);
+  const { deriveVerifyCopy } = require('../isolated-delivery.cjs');
+  const frozen = readJson(path.join(ctx.dir, 'frozen.json'));
+  const same = deriveVerifyCopy(ctx.cand, path.join(ctx.fx.base, 'verify-1'));
+  assert.equal(same.candidateDigest, frozen.candidateDigest);
+  fs.writeFileSync(path.join(ctx.cand, 'a.txt'), 'cambiato dopo il congelamento\n');
+  const changed = deriveVerifyCopy(ctx.cand, path.join(ctx.fx.base, 'verify-2'));
+  assert.notEqual(changed.candidateDigest, frozen.candidateDigest);
+});
+
 test('nessuna cartella residua nella radice temporanea (fase 31)', () => {
   assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
 });

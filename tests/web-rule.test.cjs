@@ -107,7 +107,7 @@ test('(e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione n
   assert.equal(run(root, env, worker(web, 'Read', { file_path: 'README.md' })), null);
   assert.equal(run(root, env, worker(web, 'Grep', { pattern: 'x', path: 'src' })), null);
   assert.equal(run(root, env, worker(web, 'Glob', { pattern: '**/*.js' })), null);
-  assert.equal(run(root, env, worker(web, 'mcp__fsr__search', { query: 'x' })), null);
+  assert.equal(run(root, env, worker(web, 'mcp__fsr__search_capabilities', { query: 'x' })), null);
 });
 
 test('(f) il coordinatore (senza agent_id) non e toccato dalla regola web', t => {

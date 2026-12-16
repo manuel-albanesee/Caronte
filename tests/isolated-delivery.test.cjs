@@ -77,10 +77,39 @@ function prepare({ mutate, allowedWrite = ['a.txt', 'sub/'] } = {}) {
   const args = {
     repoRoot: repo, patchFile, patchDigest: frozen.patchDigest, baseCommit: exp.commit,
     scopeFiles: frozen.files, receipt, report, confirm: true, journalDir: path.join(state, 'journal'),
-    expectedCandidateDigest: frozen.candidateDigest, criteriaIds: ['C1', 'C2'], stateDir: state,
+    expectedCandidateDigest: frozen.candidateDigest, criteriaIds: ['C1', 'C2'], stateDir: state, allowedWrite,
   };
   return { repo, baseDir, candDir, frozen, state, receipt, report, args, exp };
 }
+
+test('revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi', () => {
+  const p = prepare();
+  const r = d.applyCandidate({ ...p.args, allowedWrite: [] });
+  assert.equal(r.status, 'BLOCCATO');
+  assert.equal(r.category, 'parametri-non-validi');
+});
+
+test('revisione: validateReceipt con expectedRunId diverso e non valida', () => {
+  const p = prepare();
+  const key = d.loadHostKey(p.state);
+  const base = { expectedCandidateDigest: p.frozen.candidateDigest, expectedPatchDigest: p.frozen.patchDigest, key };
+  assert.equal(d.validateReceipt(p.receipt, { ...base, expectedRunId: 'run1' }).valid, true);
+  const bad = d.validateReceipt(p.receipt, { ...base, expectedRunId: 'altro-run' });
+  assert.equal(bad.valid, false);
+  assert.ok(bad.reasons.some((x) => /runId diverso/.test(x)));
+});
+
+test('revisione: lock scaduto sostituito senza file stale residui', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-lock-'));
+  try {
+    const file = path.join(dir, 'caronte-isolation-apply.lock');
+    fs.writeFileSync(file, JSON.stringify({ pid: 2147483646, at: new Date(Date.now() - 3600 * 1000).toISOString() }));
+    assert.equal(d.acquireRepoLock(dir).ok, true);
+    assert.deepEqual(fs.readdirSync(dir).filter((n) => n.includes('.stale-')), []);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).pid, process.pid);
+    assert.equal(d.acquireRepoLock(dir).ok, false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 
 // ------------------------------------------------------------------ V11
 

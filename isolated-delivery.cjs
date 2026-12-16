@@ -34,9 +34,7 @@ const NULL_PATH = process.platform === 'win32' ? 'NUL' : '/dev/null';
 
 /** Ambiente git dell'host: nessuna variabile GIT_* ereditata (GIT_DIR, GIT_WORK_TREE, GIT_EXEC_PATH, ...). */
 function cleanGitEnv() {
-  const out = {};
-  for (const [k, v] of Object.entries(process.env)) if (!/^GIT_/i.test(k)) out[k] = v;
-  return out;
+  return iso.cleanGitEnv(process.env);
 }
 
 function gitRaw(cwd, args, { input, env } = {}) {
@@ -425,9 +423,10 @@ function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDi
  * I digest attesi arrivano dal CHIAMANTE (mai dalla ricevuta). Firma HMAC obbligatoria.
  * Test: {id, status:'passed'|'failed', ran:number, expectMatch?:boolean}. Zero test eseguiti dove previsti => non valida.
  */
-function validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated = false } = {}) {
+function validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated = false, expectedRunId } = {}) {
   const reasons = [];
   if (!receipt || typeof receipt !== 'object') return { valid: false, reasons: ['ricevuta assente'] };
+  if (expectedRunId !== undefined && receipt.runId !== expectedRunId) reasons.push('runId diverso da quello atteso');
   if (receipt.kind !== 'caronte-test-receipt' || receipt.producer !== 'host') reasons.push('ricevuta non prodotta dall\'host');
   if (!ID_RE.test(String(receipt.runId)) || !ID_RE.test(String(receipt.attemptId))) reasons.push('runId/attemptId non validi');
   if (!signatureOk(key, receipt)) reasons.push('firma ricevuta non valida o chiave host mancante');
@@ -530,7 +529,18 @@ function acquireRepoLock(gitDir) {
       try { holder = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* lock illeggibile: trattato come occupato */ }
       const age = holder && holder.at ? Date.now() - Date.parse(holder.at) : NaN;
       if (holder && !pidAlive(holder.pid) && Number.isFinite(age) && age > LOCK_STALE_MS && attempt === 0) {
-        try { fs.unlinkSync(file); } catch { /* conteso */ }
+        const stale = `${file}.stale-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
+        let moved = false;
+        try { fs.renameSync(file, stale); moved = true; } catch { /* conteso: riprova senza cancellare */ }
+        if (moved) {
+          let same = false;
+          try { const h2 = JSON.parse(fs.readFileSync(stale, 'utf8')); same = h2.pid === holder.pid && h2.at === holder.at; } catch { /* illeggibile */ }
+          if (same) { try { fs.unlinkSync(stale); } catch { /* best effort */ } } else {
+            // era un lock nuovo: ripristino se possibile, altrimenti occupato
+            try { fs.linkSync(stale, file); fs.unlinkSync(stale); } catch { try { fs.unlinkSync(stale); } catch { /* */ } }
+            return { ok: false, detail: 'lock occupato', category: 'lock-attivo', holder, file };
+          }
+        }
         continue;
       }
       return { ok: false, detail: 'lock occupato', category: 'lock-attivo', holder, file };
@@ -556,6 +566,7 @@ function writeJournal(file, journal) {
 function applyCandidate({ repoRoot, patchFile, patchDigest, expectedCandidateDigest, criteriaIds, stateDir, baseCommit, scopeFiles, receipt, report, confirm, journalDir, allowedWrite = [], allowProtected = [], allowSimulated = false, hooks = {} } = {}) {
   if (confirm !== true) return applyBlocked('conferma-mancante', 'apply richiede confirm === true', {}, 'confermare esplicitamente');
   if (!repoRoot || !patchFile || !journalDir || !Array.isArray(scopeFiles)) return applyBlocked('parametri-non-validi', 'repoRoot, patchFile, journalDir, scopeFiles obbligatori');
+  if (scopeFiles.length > 0 && (!Array.isArray(allowedWrite) || allowedWrite.length === 0)) return applyBlocked('parametri-non-validi', 'allowedWrite vuoto: perimetro di scrittura obbligatorio');
   if (!stateDir) return applyBlocked('chiave-host-mancante', 'stateDir obbligatorio');
   {
     const prot = protectedViolations(scopeFiles.map((f) => f.path), allowedWrite, allowProtected);

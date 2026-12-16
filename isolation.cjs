@@ -55,7 +55,7 @@ function blocked({ role = 'launcher', phase = 'probe', category, detail = '', ne
 
 const WIN_RESERVED = new Set(['CON', 'PRN', 'AUX', 'NUL',
   ...Array.from({ length: 9 }, (_, i) => `COM${i + 1}`),
-  ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`)]);
+  ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`), 'CONIN$', 'CONOUT$']);
 
 /** Ritorna null se il percorso (relativo, separatore "/") e accettabile, altrimenti il motivo. */
 function validateRelPath(p) {
@@ -65,6 +65,7 @@ function validateRelPath(p) {
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f<>:"|?*]/.test(p)) return 'carattere-non-ammesso';
   for (const part of p.split('/')) {
+    if (/~\d/.test(part)) return 'nome-8.3';
     if (part === '' || part === '.') return 'componente-vuoto';
     if (part === '..') return 'parent-traversal';
     if (part.toLowerCase() === '.git') return 'git-dir';
@@ -74,7 +75,7 @@ function validateRelPath(p) {
   return null;
 }
 
-const SECRET_PATH = /(^|[\\/])(\.env(\.(?!example$|sample$|template$)[^\\/]*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*|[^\\/]*\.(pem|key|p12|pfx|kdbx)|credentials(\.json)?|\.aws|\.ssh|\.gnupg)([\\/]|$)/i;
+const SECRET_PATH = /(^|[\\/])(\.env(\.(?!example$|sample$|template$)[^\\/]*)?|\.npmrc|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*|[^\\/]*\.(pem|key|p12|pfx|kdbx)|credentials(\.json)?|\.aws|\.ssh|\.gnupg|\.git-credentials|\.docker|\.kube|kubeconfig[^\\/]*|[^\\/]*\.(tfvars|tfstate)(\.backup)?|service-account[^\\/]*\.json|\.yarnrc\.yml)([\\/]|$)/i;
 
 /** Funzione pura: true se il percorso relativo (qualunque profondità) è un segreto da non copiare in sandbox. */
 function isSecretPath(relPosix) {
@@ -85,11 +86,21 @@ function foldKey(p) { return p.normalize('NFC').toLowerCase(); }
 
 // ---------------------------------------------------------------- git / export
 
+/** Ambiente git dell'host: nessuna variabile GIT_* ereditata (GIT_DIR, GIT_WORK_TREE, GIT_EXEC_PATH, ...). Unico punto di definizione. */
+function cleanGitEnv(base = process.env) {
+  const out = {};
+  for (const [k, v] of Object.entries(base)) if (!/^GIT_/i.test(k)) out[k] = v;
+  return out;
+}
+
+const GIT_NULL_PATH = process.platform === 'win32' ? 'NUL' : '/dev/null';
+
 function git(repoRoot, args, opts = {}) {
-  const r = spawnSync('git', ['--literal-pathspecs', '-C', repoRoot, ...args], {
+  const r = spawnSync('git', ['-c', 'core.fsmonitor=false', '-c', `core.hooksPath=${GIT_NULL_PATH}`, '--literal-pathspecs', '-C', repoRoot, ...args], {
     maxBuffer: 512 * 1024 * 1024,
     windowsHide: true,
     ...opts,
+    env: { ...cleanGitEnv(opts.env || process.env), GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
   });
   if (r.error || r.status !== 0) {
     const msg = r.error ? r.error.message : String(r.stderr || '').trim();
@@ -717,6 +728,7 @@ module.exports = {
   EXIT,
   validateRelPath,
   isSecretPath,
+  cleanGitEnv,
   exportCommit,
   digestTree,
   verifyScope,

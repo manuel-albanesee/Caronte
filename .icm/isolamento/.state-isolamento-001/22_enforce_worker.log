@@ -2,51 +2,69 @@ TAP version 13
 # Subtest: (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
 ok 1 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
   ---
-  duration_ms: 25971.1881
+  duration_ms: 15008.9309
   type: 'test'
   ...
 # Subtest: (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
 ok 2 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
   ---
-  duration_ms: 1520.5093
+  duration_ms: 1018.5928
   type: 'test'
   ...
 # Subtest: (3) mcp__fsr__* consentito
 ok 3 - (3) mcp__fsr__* consentito
   ---
-  duration_ms: 464.0924
+  duration_ms: 2818.7764
   type: 'test'
   ...
 # Subtest: (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
 ok 4 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
   ---
-  duration_ms: 11195.7616
+  duration_ms: 8139.5777
   type: 'test'
   ...
 # Subtest: (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
 ok 5 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
   ---
-  duration_ms: 2320.3041
+  duration_ms: 1476.2587
   type: 'test'
   ...
 # Subtest: (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
 ok 6 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
   ---
-  duration_ms: 1045.9045
+  duration_ms: 659.8055
   type: 'test'
   ...
 # Subtest: (7) nessuna cartella residua in os.tmpdir()
 ok 7 - (7) nessuna cartella residua in os.tmpdir()
   ---
-  duration_ms: 288.1484
+  duration_ms: 220.1967
   type: 'test'
   ...
-1..7
-# tests 7
+# Subtest: (D2) Read di file di credenziali negato, file normale ammesso
+ok 8 - (D2) Read di file di credenziali negato, file normale ammesso
+  ---
+  duration_ms: 47.1936
+  type: 'test'
+  ...
+# Subtest: (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+ok 9 - (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+  ---
+  duration_ms: 124.1564
+  type: 'test'
+  ...
+# Subtest: (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi
+ok 10 - (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi
+  ---
+  duration_ms: 93.0427
+  type: 'test'
+  ...
+1..10
+# tests 10
 # suites 0
-# pass 7
+# pass 10
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 42988.8999
+# duration_ms 29726.6312

@@ -63,7 +63,12 @@ test('(2) strumenti di scrittura MCP, WebFetch e WebSearch negati', t => {
 test('(3) mcp__fsr__* consentito', t => {
   const root = temporary(t), env = isolatedEnv();
   for (const type of agents) {
-    assert.equal(run(root, env, worker(type, 'mcp__fsr__search', { query: 'node test' })), null);
+    for (const tool of ['search_capabilities', 'plan_capabilities', 'prepare_capability_use', 'load_capability', 'read_capability_resource', 'registry_diagnostics']) {
+      assert.equal(run(root, env, worker(type, 'mcp__fsr__' + tool, { query: 'node test' })), null, tool);
+    }
+    for (const tool of ['submit_capability', 'discover_capabilities', 'publish_capability']) {
+      denied(run(root, env, worker(type, 'mcp__fsr__' + tool, { query: 'x' })));
+    }
   }
 });
 
@@ -106,7 +111,7 @@ test('(5) fail-closed: isolamento richiesto ma modulo non valido nega anche stru
     }
     for (const event of [
       worker('ecc:tdd-guide', 'Read', { file_path: 'README.md' }),
-      worker('ricerca-haiku', 'mcp__fsr__search', { query: 'x' }),
+      worker('ricerca-haiku', 'mcp__fsr__search_capabilities', { query: 'x' }),
       worker('ecc-tdd-guide', 'Bash', { command: 'npm test' }),
     ]) denied(run(root, env, event));
   }
@@ -157,4 +162,19 @@ test('(D3) Grep e Glob verso .git negati, pattern legittimi ammessi', () => {
   assert.doesNotThrow(() => strict('Glob', { pattern: 'src/**/*.js' }));
   assert.doesNotThrow(() => strict('Glob', { pattern: '**/.gitignore' }));
   assert.doesNotThrow(() => strict('Grep', { pattern: 'x', glob: '*.js' }));
+});
+
+test('(REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi', () => {
+  const home = os.homedir();
+  const rels = ['.claude/projects/p/t.jsonl', '.claude/history.jsonl', '.claude/settings.json', '.claude/settings.local.json', '.claude/.credentials.json',
+    '.claude.json', '.config/gh/hosts.yml', '.gitconfig', '.kube/config', '.terraform.d/credentials.tfrc.json'];
+  for (const rel of rels) {
+    const target = path.join(home, ...rel.split('/'));
+    // .credentials.json è fermato prima da SECRET_PATH (messaggio "percorso di segreti"): il diniego è comunque atteso.
+    assert.throws(() => strict('Read', { file_path: target }), /dati privati dell'utente|percorso di segreti/, rel);
+    assert.throws(() => strict('Grep', { pattern: 'x', path: target }), /dati privati dell'utente|percorso di segreti/, rel);
+  }
+  assert.throws(() => strict('Glob', { pattern: '*', path: path.join(home, '.claude', 'projects') }), /dati privati dell'utente/);
+  assert.doesNotThrow(() => strict('Read', { file_path: path.join(home, '.claude', 'skills', 'x', 'SKILL.md') }));
+  assert.doesNotThrow(() => strict('Read', { file_path: 'src/a.js' }));
 });
