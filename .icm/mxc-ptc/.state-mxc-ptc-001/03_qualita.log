@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: due tool_use programmatici nello stesso turno: un solo user di soli tool_result
+ok 1 - due tool_use programmatici nello stesso turno: un solo user di soli tool_result
+  ---
+  duration_ms: 1.730577
+  type: 'test'
+  ...
+# Subtest: tool_use con caller direct gestito
+ok 2 - tool_use con caller direct gestito
+  ---
+  duration_ms: 0.276445
+  type: 'test'
+  ...
+# Subtest: eccezione e timeout producono tool_result di errore e il ciclo prosegue
+ok 3 - eccezione e timeout producono tool_result di errore e il ciclo prosegue
+  ---
+  duration_ms: 21.839427
+  type: 'test'
+  ...
+# Subtest: maxTurns superato -> errore
+ok 4 - maxTurns superato -> errore
+  ---
+  duration_ms: 0.845447
+  type: 'test'
+  ...
+# Subtest: richiesta iniziale senza strict/tool_choice/disable_parallel e con allowed_callers
+ok 5 - richiesta iniziale senza strict/tool_choice/disable_parallel e con allowed_callers
+  ---
+  duration_ms: 0.212315
+  type: 'test'
+  ...
+# Subtest: modello Haiku 4.5 rifiutato
+ok 6 - modello Haiku 4.5 rifiutato
+  ---
+  duration_ms: 0.235746
+  type: 'test'
+  ...
+# Subtest: read_doc rifiuta path traversal e legge solo docs
+ok 7 - read_doc rifiuta path traversal e legge solo docs
+  ---
+  duration_ms: 1.986546
+  type: 'test'
+  ...
+# Subtest: --dry-run non usa la rete
+ok 8 - --dry-run non usa la rete
+  ---
+  duration_ms: 29.348124
+  type: 'test'
+  ...
+# Subtest: runTool: tool sconosciuto -> tool_result di errore
+ok 9 - runTool: tool sconosciuto -> tool_result di errore
+  ---
+  duration_ms: 0.353401
+  type: 'test'
+  ...
+# Subtest: runTool: oggetto serializzato in JSON, stringa invariata, input assente -> {}
+ok 10 - runTool: oggetto serializzato in JSON, stringa invariata, input assente -> {}
+  ---
+  duration_ms: 0.422662
+  type: 'test'
+  ...
+# Subtest: runTool: executor che lancia (anche non-Error) e timeout
+ok 11 - runTool: executor che lancia (anche non-Error) e timeout
+  ---
+  duration_ms: 11.245961
+  type: 'test'
+  ...
+# Subtest: --check con cartella vuota elenca i tre tool mancanti
+ok 12 - --check con cartella vuota elenca i tre tool mancanti
+  ---
+  duration_ms: 29.977604
+  type: 'test'
+  ...
+# Subtest: --check con tre cartelle finte non segnala mancanze
+ok 13 - --check con tre cartelle finte non segnala mancanze
+  ---
+  duration_ms: 22.743655
+  type: 'test'
+  ...
+# Subtest: --plan filtra test e documentazione e usa il percorso assoluto del tool
+ok 14 - --plan filtra test e documentazione e usa il percorso assoluto del tool
+  ---
+  duration_ms: 23.593456
+  type: 'test'
+  ...
+# Subtest: --plan scarta i file senza estensione supportata con messaggio
+ok 15 - --plan scarta i file senza estensione supportata con messaggio
+  ---
+  duration_ms: 24.579891
+  type: 'test'
+  ...
+# Subtest: buildPlan e puro e dryer riceve solo le sue estensioni
+ok 16 - buildPlan e puro e dryer riceve solo le sue estensioni
+  ---
+  duration_ms: 0.703169
+  type: 'test'
+  ...
+# Subtest: buildPlan senza file per dryer omette il comando dryer
+ok 17 - buildPlan senza file per dryer omette il comando dryer
+  ---
+  duration_ms: 0.11317
+  type: 'test'
+  ...
+# Subtest: --run esegue i tool con cwd nella radice del progetto
+ok 18 - --run esegue i tool con cwd nella radice del progetto
+  ---
+  duration_ms: 31.028309
+  type: 'test'
+  ...
+# Subtest: --check stampa la nota sul pin di tree-sitter-language-pack
+ok 19 - --check stampa la nota sul pin di tree-sitter-language-pack
+  ---
+  duration_ms: 44.776612
+  type: 'test'
+  ...
+# Subtest: buildPlan senza file utili non produce comandi
+ok 20 - buildPlan senza file utili non produce comandi
+  ---
+  duration_ms: 0.287452
+  type: 'test'
+  ...
+# Subtest: --run con tool mancanti non esegue nulla
+ok 21 - --run con tool mancanti non esegue nulla
+  ---
+  duration_ms: 22.833816
+  type: 'test'
+  ...
+# Subtest: CLAUDE.md cita ub-mode
+ok 22 - CLAUDE.md cita ub-mode
+  ---
+  duration_ms: 0.215774
+  type: 'test'
+  ...
+# Subtest: SKILL.md non contiene "main line" fuori dalla nota di adattamento
+ok 23 - SKILL.md non contiene "main line" fuori dalla nota di adattamento
+  ---
+  duration_ms: 0.116192
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 250.636496
