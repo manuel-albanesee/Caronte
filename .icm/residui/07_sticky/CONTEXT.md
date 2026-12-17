@@ -1,0 +1,7 @@
+# 07_sticky — eccezione sticky+root mancante in insecureBinaryReason
+
+CI ubuntu: `BLOCCATO (binario-non-sicuro): /tmp e scrivibile da altri utenti`. In isolate-cli.cjs `insecureBinaryReason` (righe ~187-201) rifiuta ogni elemento della catena con `st.mode & 0o022`, ma `/tmp` è `1777` (sticky) di proprietà root: su Linux è lo standard e un file creato dall'utente in una sua sottocartella 0700 non è sostituibile da altri. Il contratto della fase 04 prevedeva già l'eccezione e non è stata implementata.
+
+Correzione: per gli elementi della catena che sono CARTELLE (tutti tranne `bin` stesso) accetta `mode & 0o022` se `(st.mode & 0o1000) !== 0` e `st.uid === 0` (sticky, root). Per `bin` (il file) nessuna eccezione: `mode & 0o022` resta rifiuto. Il controllo del proprietario resta invariato. Per distinguere file e cartelle nella catena usa l'indice (il primo elemento è bin) senza chiamare `isDirectory` (gli stat simulati dei test potrebbero non averlo).
+Test (tests/isolate-cli.test.cjs, accanto ai test C3 con statSync simulato e `env.platform`/`env.getuid` iniettati): (a) antenato `/tmp` con mode 0o41777 e uid 0 → accettato (null); (b) antenato con mode 0o40777 senza sticky → rifiutato; (c) antenato 0o41777 ma proprietario non root e non utente → rifiutato per proprietario; (d) bin stesso con 0o100777 → rifiutato anche se la cartella è sticky. I test devono girare anche su Windows (platform iniettato 'linux').
+Non cambiare altro. Verifica: `node --test tests/isolate-cli.test.cjs`.

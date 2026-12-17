@@ -82,6 +82,26 @@ test('C3 enable rifiuta proprietario non fidato o antenato scrivibile (stat simu
   try { assert.equal(h.run('enable', '--backend', 'sandlock'), 78); assert.match(h.log.err.join('\n'), /scrivibile/); } finally { h.done(); }
 });
 
+test('C3b antenato sticky di root accettato; senza sticky, non root o sul binario rifiutato', () => {
+  const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex');
+  const be = () => ({ name: 'sandlock', bin: '/usr/local/bin/sandlock', sha256: sha, probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 't', runAttested: false }) });
+  const mk = (statSync) => harness({ backends: { sandlock: be }, platform: 'linux', getuid: () => 1000, statSync });
+  const ends = (p, s) => p.replace(/\\/g, '/').endsWith(s);
+  const attempt = (statSync) => { const h = mk(statSync); try { const code = h.run('enable', '--backend', 'sandlock'); return { code, err: h.log.err.join('\n') }; } finally { h.done(); } };
+  // (a) cartella 1777 root: nessun rifiuto di sicurezza
+  let r = attempt((p) => ({ uid: 0, mode: ends(p, '/usr') ? 0o41777 : 0o40755 }));
+  assert.doesNotMatch(r.err, /binario-non-sicuro/);
+  // (b) 0777 senza sticky: rifiutato
+  r = attempt((p) => ({ uid: 0, mode: ends(p, '/usr') ? 0o40777 : 0o40755 }));
+  assert.equal(r.code, 78); assert.match(r.err, /scrivibile/);
+  // (c) sticky ma proprietario non fidato: rifiutato per proprietario
+  r = attempt((p) => ({ uid: ends(p, '/usr') ? 4242 : 0, mode: ends(p, '/usr') ? 0o41777 : 0o40755 }));
+  assert.equal(r.code, 78); assert.match(r.err, /proprietario/);
+  // (d) il binario stesso 0777 e rifiutato anche con cartella sticky
+  r = attempt((p) => ({ uid: 0, mode: ends(p, '/sandlock') ? 0o100777 : (ends(p, '/usr') ? 0o41777 : 0o40755) }));
+  assert.equal(r.code, 78); assert.match(r.err, /scrivibile/);
+});
+
 test('install.cjs e caronte.cjs non impostano mai le variabili di isolamento', () => {
   assert.equal(/CARONTE_ISOLATION/.test(fs.readFileSync(path.join(kit, 'install.cjs'), 'utf8')), false);
   const src = fs.readFileSync(path.join(kit, 'caronte.cjs'), 'utf8');

@@ -191,11 +191,14 @@ function insecureBinaryReason(bin, env = {}) {
   const uid = env.getuid ? env.getuid() : (typeof process.getuid === 'function' ? process.getuid() : null);
   const chain = [bin];
   for (let d = path.dirname(bin); ; d = path.dirname(d)) { chain.push(d); if (path.dirname(d) === d) break; }
-  for (const p of chain) {
+  for (let i = 0; i < chain.length; i++) {
+    const p = chain[i];
     let st;
     try { st = stat(p); } catch (e) { return `${p}: ${e.code || e.message}`; }
     if (uid !== null && st.uid !== 0 && st.uid !== uid) return `${p} ha un proprietario non fidato (uid ${st.uid})`;
-    if (st.mode & 0o022) return `${p} e scrivibile da altri utenti`;
+    // Cartella sticky di root (come /tmp): gli altri non possono sostituire file altrui. Mai per il binario (indice 0).
+    const stickyRoot = i > 0 && (st.mode & 0o1000) !== 0 && st.uid === 0;
+    if ((st.mode & 0o022) && !stickyRoot) return `${p} e scrivibile da altri utenti`;
   }
   return null;
 }
