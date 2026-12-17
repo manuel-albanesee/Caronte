@@ -119,3 +119,16 @@ Domande aperte:
 3. Claude Code prevede di esporre `allowed_callers`? Se sì, con quale calendario?
 4. Chi gestisce la chiave API e dove vive il runner (fuori dal repository o dentro `.claude/routing/`)?
 5. Quali punti marcati "da verificare sulla pagina" sono determinanti per la decisione?
+
+## 7. PoC
+
+**Stato.** Runner opzionale dell'opzione B in `tools/ptc-poc/ptc-runner.cjs` (CommonJS, senza dipendenze), con test in `tests/ptc-poc.test.cjs` che usano solo un trasporto simulato. Non tocca hook, routing, policy o settings ed è fuori dal percorso di default.
+
+**Come eseguire.**
+- Test: `node --test tests/ptc-poc.test.cjs`.
+- Richiesta iniziale senza rete: `node tools/ptc-poc/ptc-runner.cjs --dry-run`.
+- Prova reale: `ANTHROPIC_API_KEY=... node tools/ptc-poc/ptc-runner.cjs --live` (la chiave non viene stampata né scritta).
+
+**Limiti.** Executor di esempio solo `list_docs` e `read_doc` (sola lettura su `docs/`). Rifiuta in anticipo Haiku 4.5; per gli altri modelli non decide (verificare `capabilities.code_execution.supported`). Nessuna telemetria propria. Gli errori e i timeout (270 s) dei tool diventano `tool_result` testuali.
+
+**Cosa resta.** La prova reale con chiave API: da questa sessione `api.anthropic.com` non è raggiungibile e manca la chiave, quindi il formato è verificato solo contro un trasporto simulato. Restano inoltre le fasi 01, 02 e 04 del piano (verifica della pagina, decisione ZDR, misura dei token).
