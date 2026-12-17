@@ -331,6 +331,8 @@ Scrivi normalmente il lavoro da fare. CLAUDE.md indica al coordinatore come sceg
 |---|---|---|
 | ricerca-haiku | Ricerca estesa con ritorno breve | Lettura |
 | decisione-opus | Decisione tecnica precisa | Lettura |
+| architetto-icm | Scrive la catena ICM (run.json, CONTEXT.md, input) con Opus; default per la catena | Lettura, scrittura solo in .icm del run, `icm.cjs status\|gate` |
+| catena-icm | Esegue i check della catena in ordine con Haiku e alimenta la barra della sidebar | Lettura, `icm.cjs status\|gate\|check` |
 | implementazione-haiku | Modifica meccanica, scope ristretto e test noto | Lettura, scrittura, Bash/PowerShell |
 | implementazione-sonnet | Implementazione circoscritta più articolata | Lettura, scrittura, Bash/PowerShell |
 
