@@ -32,3 +32,7 @@
 
   install e snapshotAt erano già sopra soglia prima della fase e non peggiorano; il refactoring resta fuori perimetro.
 - Mutator non eseguito.
+
+## Correzione per il mutator
+- Azione: in `tests/ptc-local-install.test.cjs` la copia del kit usa `dereference: true` in `fs.cpSync`; filtro su `.git`, `node_modules`, `target` invariato.
+- Motivo: nelle copie di lavoro del mutator la root e `tests/` sono symlink; senza dereferenziazione il commit li registrava come link e `snapshotAt` falliva («File Caronte non regolare»), rendendo rosso il baseline.

@@ -40,7 +40,7 @@ Fixture sintetiche scritte dal test in una cartella temporanea, mai transcript r
 
 ## Vincoli di qualità
 - ub-mode: TDD prima; ogni funzione con CRAP<10.
-- Il worker esegue solo `node --test tests/ptc-local-token-usage.test.cjs`. L'orchestratore, dopo la revisione del diff, esegue crapper e mutator su `tools/ptc-local/token-usage.cjs` con lo stesso test command; i sopravvissuti si chiudono prima della fase.
+- Il worker esegue solo `node --test tests/ptc-local-token-usage.test.cjs`. L'orchestratore, dopo la revisione del diff, esegue crapper e mutator su `tools/ptc-local/token-usage.cjs` con test command `node --test tests/ptc-local-token-usage.test.cjs`. Il mutator si lancia sempre con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`: le copie di lavoro collegano `tests/` con un symlink e senza queste opzioni i `require` risolvono i sorgenti originali (punteggio falso 0%). I sopravvissuti si chiudono con test o rimozione di codice morto, oppure si motivano come equivalenti nell'handoff, prima della fase.
 
 ## Handoff
 `.icm/ptc-locale-v2/03_token/output/ptc-locale-v2-001/handoff.md`: formula con un esempio numerico, interfaccia CLI, limiti noti (pesi di prezzo fissi, attribuzione per gruppo), esito dei test, log azioni e motivi.

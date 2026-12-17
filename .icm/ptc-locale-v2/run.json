@@ -8,11 +8,13 @@
       "contract": ".icm/ptc-locale-v2/01_grammatica/CONTEXT.md",
       "inputs": [
         ".icm/ptc-locale/03_misura/output/ptc-locale-001/misura.md",
-        "tests/ptc-local.test.cjs"
+        "tests/ptc-local.test.cjs",
+        ".icm/ptc-locale-v2/01_grammatica/input/mutanti-sopravvissuti.tsv"
       ],
       "outputs": [
         "tools/ptc-local/ptc-local.cjs",
         "tests/ptc-local-grammar.test.cjs",
+        "tests/ptc-local-mutants.test.cjs",
         "docs/Caronte_PTC_Locale_Contratto.md",
         ".icm/ptc-locale-v2/01_grammatica/output/ptc-locale-v2-001/handoff.md"
       ],
@@ -23,10 +25,11 @@
         "command": "node",
         "args": [
           "--test",
+          "tests/ptc-local-mutants.test.cjs",
           "tests/ptc-local-grammar.test.cjs",
           "tests/ptc-local.test.cjs"
         ],
-        "timeoutMs": 180000
+        "timeoutMs": 240000
       }
     },
     {

@@ -27,7 +27,7 @@ Nella v1 `pendingPtcCalls` in `.claude/routing/policy.cjs` somma il campo `calls
 
 ## Vincoli di qualità
 - ub-mode: TDD prima; le funzioni toccate in `policy.cjs` restano con CRAP<10.
-- Il worker esegue solo `node --test tests/ptc-local-budget.test.cjs`. L'orchestratore esegue il verify della fase e, dopo la revisione del diff, crapper e mutator limitati a `.claude/routing/policy.cjs` con test command `node --test tests/ptc-local-budget.test.cjs tests/policy.test.cjs`; i mutanti sopravvissuti nelle righe toccate si chiudono prima della fase.
+- Il worker esegue solo `node --test tests/ptc-local-budget.test.cjs`. L'orchestratore esegue il verify della fase e, dopo la revisione del diff, crapper e mutator limitati a `.claude/routing/policy.cjs` con test command `node --test tests/ptc-local-budget.test.cjs tests/policy.test.cjs` (routing escluso: troppo lento per ogni mutante). Il mutator si lancia sempre con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`: le copie di lavoro collegano `tests/` con un symlink e senza queste opzioni i `require` risolvono i sorgenti originali (punteggio falso 0%). I mutanti sopravvissuti nelle righe toccate si chiudono prima della fase.
 
 ## Handoff
 `.icm/ptc-locale-v2/02_budget/output/ptc-locale-v2-001/handoff.md`: test aggiunti o adattati con motivo, diff atteso in `policy.cjs`, esito dei test, log azioni e motivi.

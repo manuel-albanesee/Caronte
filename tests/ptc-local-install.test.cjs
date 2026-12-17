@@ -53,7 +53,7 @@ test('runner personalizzato: conflitto e nessuna modifica', t => {
 
 test('aggiornamento da revisione Git: porta il runner, non tests/', t => {
   const copy = temporary(t, 'ptc kit copy-');
-  fs.cpSync(kit, copy, { recursive: true, filter: src => !['.git', 'node_modules', 'target'].includes(path.basename(src)) });
+  fs.cpSync(kit, copy, { recursive: true, dereference: true, filter: src => !['.git', 'node_modules', 'target'].includes(path.basename(src)) });
   const git = (...args) => {
     const r = spawnSync('git', ['-C', copy, '-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
