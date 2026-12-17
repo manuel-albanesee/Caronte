@@ -526,7 +526,7 @@ function reviewIsolated(repo, spec, mod, dir) {
   fs.writeFileSync(patch, frozen.patch, { mode: 0o600 });
   save(path.join(dir, 'frozen.json'), { baseCommit: spec.isolation.baseCommit, candidateDigest: frozen.candidateDigest,
     patchDigest: frozen.patchDigest, files: frozen.files });
-  let checks = 'not-run', freshness = 'unverified', testEvidence = [], receiptPath;
+  let checks = 'not-run', freshness = 'unverified', testEvidence = [], receiptPath, simulated = false;
   const record = path.join(dir, 'test.json');
   if (fs.existsSync(record)) {
     const report = read(record);
@@ -537,13 +537,14 @@ function reviewIsolated(repo, spec, mod, dir) {
     const verdict = receipt ? mod.validateReceipt(receipt, { expectedCandidateDigest: frozen.candidateDigest,
       expectedPatchDigest: frozen.patchDigest, key, allowSimulated: true }) : { valid: false };
     freshness = report.candidateDigest === frozen.candidateDigest && report.patchDigest === frozen.patchDigest ? 'current' : 'obsolete';
-    checks = freshness === 'obsolete' ? 'stale' : verdict.valid ? 'pass' : report.ok ? 'fail' : 'fail';
+    simulated = !!(receipt && receipt.simulated === true);
+    checks = freshness === 'obsolete' ? 'stale' : verdict.valid ? 'pass' : 'fail';
     testEvidence = (report.results || []).map(result => ({
       runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
       outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
       exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null, error: result.error || null, log: result.log }));
   }
-  return { patch, changed: frozen.files.map(file => file.path), checks, freshness, testEvidence, receiptPath,
+  return { patch, changed: frozen.files.map(file => file.path), checks, simulated, freshness, testEvidence, receiptPath,
     candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest };
 }
 // Applica al repository reale la patch congelata e verificata (solo coordinatore, con --confirm). Mai chiamabile dal worker:
@@ -683,6 +684,7 @@ function review(root, id) {
   }
   const result = {
     patch, changed, diff: changed.length ? 'present' : 'empty', checks,
+    simulated: iso ? iso.simulated === true : false,
     testEvidence,
     suite: 'not-run',
     freshness,

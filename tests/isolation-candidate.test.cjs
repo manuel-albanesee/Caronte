@@ -343,6 +343,21 @@ test('review: pass con ricevuta valida e prove simulate; stale dopo un cambio', 
   assert.equal(stale.freshness, 'obsolete');
 });
 
+test('review: simulated true con ricevuta del backend simulato', t => {
+  const { fx, env, p, cand } = v03Ready(t);
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  run(fx, env, 'check', p.id);
+  const out = run(fx, env, 'review', p.id);
+  assert.equal(out.simulated, true);
+  assert.equal(out.checks, 'pass');
+});
+
+test('review: simulated false senza ricevuta dei test', t => {
+  const { fx, env, p, cand } = v03Ready(t);
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  assert.equal(run(fx, env, 'review', p.id).simulated, false);
+});
+
 test('review: senza check il risultato è not-run', t => {
   const { fx, env, p, cand } = v03Ready(t);
   fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');

@@ -67,6 +67,9 @@ function ctxOf(deps = {}) {
     moduleFile: deps.moduleFile || path.join(__dirname, 'isolated-delivery.cjs'),
     confinedSpawnSync: deps.confinedSpawnSync || ((...a) => require('./isolated-delivery.cjs').confinedSpawnSync(...a)),
     hostEnv: deps.hostEnv || process.env,
+    statSync: deps.statSync || fs.statSync,
+    getuid: deps.getuid || (typeof process.getuid === 'function' ? () => process.getuid() : null),
+    platform: deps.platform || process.platform,
   };
 }
 
@@ -181,11 +184,17 @@ function resolveCommand(command, hostEnv, root) {
 }
 
 /** Su POSIX il binario e la sua cartella non devono essere scrivibili da gruppo/altri. Ritorna il motivo o null. */
-function insecureBinaryReason(bin) {
-  if (process.platform === 'win32') return null;
-  for (const p of [bin, path.dirname(bin)]) {
+function insecureBinaryReason(bin, env = {}) {
+  const platform = env.platform || process.platform;
+  if (platform === 'win32') return null;
+  const stat = env.statSync || fs.statSync;
+  const uid = env.getuid ? env.getuid() : (typeof process.getuid === 'function' ? process.getuid() : null);
+  const chain = [bin];
+  for (let d = path.dirname(bin); ; d = path.dirname(d)) { chain.push(d); if (path.dirname(d) === d) break; }
+  for (const p of chain) {
     let st;
-    try { st = fs.statSync(p); } catch (e) { return `${p}: ${e.code || e.message}`; }
+    try { st = stat(p); } catch (e) { return `${p}: ${e.code || e.message}`; }
+    if (uid !== null && st.uid !== 0 && st.uid !== uid) return `${p} ha un proprietario non fidato (uid ${st.uid})`;
     if (st.mode & 0o022) return `${p} e scrivibile da altri utenti`;
   }
   return null;
@@ -193,11 +202,11 @@ function insecureBinaryReason(bin) {
 
 // ---------------------------------------------------------------- probe
 
-function runProbe(ctx, name) {
+function runProbe(ctx, name, given = null) {
   const factory = ctx.backends[name];
   if (typeof factory !== 'function') return { ok: false, category: 'backend-sconosciuto', detail: String(name) };
   try {
-    const adapter = factory();
+    const adapter = given || factory();
     const res = require('./isolation.cjs').probe({}, adapter);
     if (res && res.ok) return { ok: true, backend: name, version: res.version || null, tier: res.tier || null, runAttested: res.runAttested === true, raw: res };
     return { ok: false, category: (res && res.category) || 'probe-fallito', detail: (res && res.detail) || '', next: (res && res.next) || '' };
@@ -276,17 +285,20 @@ function cmdEnable(ctx, rawArgs) {
   if (flags['--allow-simulated'] === true && name !== SIMULATED) throw usageError('--allow-simulated vale solo con --backend fake');
   if (!fs.existsSync(ctx.moduleFile)) { ctx.err(`BLOCCATO (modulo-isolamento-mancante): ${ctx.moduleFile}`); return EXIT.BLOCKED; }
   if (moduleInRepo(ctx)) { ctx.err(`BLOCCATO (modulo-isolamento-nel-repository): ${ctx.moduleFile} e dentro il repository; usa una copia installata fuori dal progetto.`); return EXIT.BLOCKED; }
-  const p = runProbe(ctx, name);
+  let adapter = null;
+  try { adapter = typeof ctx.backends[name] === 'function' ? ctx.backends[name]() : null; } catch { adapter = null; }
+  const p = adapter ? runProbe(ctx, name, adapter) : runProbe(ctx, name);
   if (!p.ok) { ctx.err(`${describeProbe(p)} Nessuna modifica scritta.`); return EXIT.BLOCKED; }
   const { raw, settings } = readSettings(ctx.root);
   const wanted = { [KEY_ON]: '1', [KEY_MODULE]: path.resolve(ctx.moduleFile), [KEY_BACKEND]: name, [KEY_SHA]: moduleDigestOf(ctx) };
   if (name === 'sandlock') {
-    let bin = null;
-    try { const a = ctx.backends[name](); bin = a && typeof a.bin === 'string' ? a.bin : null; } catch { bin = null; }
+    const bin = adapter && typeof adapter.bin === 'string' ? adapter.bin : null;
+    const sha = adapter && typeof adapter.sha256 === 'string' ? adapter.sha256 : null;
     if (!bin || !path.isAbsolute(bin)) { ctx.err('BLOCCATO (backend-mancante): sandlock non trovato nel PATH assoluto dell\'host. Nessuna modifica scritta.'); return EXIT.BLOCKED; }
-    const bad = insecureBinaryReason(bin);
+    if (!sha || !/^[0-9a-f]{64}$/.test(sha)) { ctx.err('BLOCCATO (binario-non-sicuro): impronta del binario non disponibile. Nessuna modifica scritta.'); return EXIT.BLOCKED; }
+    const bad = insecureBinaryReason(bin, ctx);
     if (bad) { ctx.err(`BLOCCATO (binario-non-sicuro): ${bad}. Nessuna modifica scritta.`); return EXIT.BLOCKED; }
-    try { wanted[KEY_SANDLOCK_SHA] = require('node:crypto').createHash('sha256').update(fs.readFileSync(bin)).digest('hex'); } catch (e) { ctx.err(`BLOCCATO (binario-non-sicuro): ${bin} illeggibile (${e.code || e.message}). Nessuna modifica scritta.`); return EXIT.BLOCKED; }
+    wanted[KEY_SANDLOCK_SHA] = sha;
     wanted[KEY_SANDLOCK_BIN] = bin;
   }
   if (name === SIMULATED) wanted[KEY_FAKE] = '1';
@@ -298,6 +310,15 @@ function cmdEnable(ctx, rawArgs) {
   const apply = (cur) => { const e = { ...(cur.env || {}) }; for (const k of OWNED_KEYS) delete e[k]; Object.assign(e, wanted); return { ...cur, env: e }; };
   if (same) { ctx.out(`Isolamento gia attivo con backend ${name}: nessuna modifica.`); return EXIT.OK; }
   const backup = writeSettings(ctx.root, raw, { ...settings, env }, apply);
+  if (name === 'sandlock') {
+    let after = null;
+    try { after = require('node:crypto').createHash('sha256').update(fs.readFileSync(wanted[KEY_SANDLOCK_BIN])).digest('hex'); } catch { after = null; }
+    if (after !== wanted[KEY_SANDLOCK_SHA]) {
+      ctx.err('BLOCCATO (binario-alterato): il binario sandlock e cambiato durante enable. Ripristino delle impostazioni precedenti.');
+      try { writeSettings(ctx.root, readSettings(ctx.root).raw, settings, (cur) => { const e = { ...(cur.env || {}) }; for (const k of OWNED_KEYS) delete e[k]; const n = { ...cur }; if (Object.keys(e).length) n.env = e; else delete n.env; return n; }); } catch { /* best effort */ }
+      return EXIT.BLOCKED;
+    }
+  }
   ctx.out(`Isolamento attivato con backend ${name}${name === SIMULATED ? ' (simulato, NON attestato)' : ''}. ${describeProbe(p)}`);
   if (!p.runAttested) ctx.out('Nota: il probe non attesta l\'esecuzione reale confinata; i comandi eseguiti in isolamento possono ancora risultare BLOCCATI.');
   if (backup) ctx.out(`Backup: ${backup}`);

@@ -735,3 +735,20 @@ test('backend sandlock senza chiavi fissate: BLOCCATO sandlock-non-fissato', () 
   const r = d.confinedSpawnSync(process.execPath, ['-e', '0'], { cwd: process.cwd(), backendName: 'sandlock', env: {}, projectDir: require('node:os').tmpdir() });
   assert.match(JSON.stringify(r), /sandlock-non-fissato/);
 });
+
+test('C1 pin sandlock in env ignorato: conta solo settings.local.json', () => {
+  const d = require('../isolated-delivery.cjs');
+  const dir = tmp();
+  const marker = path.join(dir, 'marker.txt');
+  const fake = path.join(dir, 'fake.js');
+  fs.writeFileSync(fake, `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x');`);
+  const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex');
+  const env = { CARONTE_ISOLATION_SANDLOCK_BIN: process.execPath, CARONTE_ISOLATION_SANDLOCK_SHA256: sha };
+  for (const settings of [null, { env: { CARONTE_ISOLATION_SANDLOCK_BIN: process.execPath, CARONTE_ISOLATION_SANDLOCK_SHA256: '0'.repeat(64) } }]) {
+    const proj = tmp();
+    if (settings) write(proj, '.claude/settings.local.json', JSON.stringify(settings));
+    const r = d.confinedSpawnSync(process.execPath, [fake], { cwd: dir, backendName: 'sandlock', env, projectDir: proj });
+    assert.match(JSON.stringify(r), /sandlock-non-fissato|binario-alterato/);
+    assert.equal(fs.existsSync(marker), false);
+  }
+});

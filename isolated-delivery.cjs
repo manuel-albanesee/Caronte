@@ -256,10 +256,8 @@ function settingsAllowFake(opts) {
   } catch { return false; }
 }
 
-/** Legge una chiave da opts.env (o process.env) e, se assente, da .claude/settings.local.json della radice del progetto. */
+/** Legge una chiave SOLO da .claude/settings.local.json della radice del progetto: mai da opts.env ne da process.env. */
 function settingFor(opts, key) {
-  const env = opts.env || process.env;
-  if (typeof env[key] === 'string' && env[key] !== '') return env[key];
   const base = opts.projectDir || process.env.CLAUDE_PROJECT_DIR;
   if (!base) return '';
   try {

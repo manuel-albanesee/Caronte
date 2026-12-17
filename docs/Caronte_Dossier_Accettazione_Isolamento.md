@@ -95,12 +95,13 @@ Probe MXC UI granulare, pilota V18, `update`, Node 22 con Sandlock reale, CI osp
 
 Rischi residui riconosciuti dalla revisione del 2026-12-16:
 
-- La sonda Sandlock accetta qualsiasi binario `sandlock` nel PATH che stampi "Status: supported" (nessun percorso assoluto o impronta): l'esecuzione puo essere non confinata pur risultando attestata.
+- MITIGATO (pin solo da settings.local.json, ricalcolo sha a ogni probe/run, binario non scrivibile da altri su POSIX): il binario `sandlock` non e piu preso dal PATH. Resta l'intervallo tra ricalcolo e spawn (nessuna esecuzione per descrittore) e la verifica con un sandlock reale su Linux non eseguita.
+- Finding della code review Opus del 2026-12-17: (a) pin letto da env: affrontato con il pin solo da settings.local.json, MITIGATO; (b) TOCTOU tra ricalcolo sha e spawn: APERTO, accettato; (c) regole `ask` per prefisso: estese a piu forme (`./`, backslash, `node *delivery.cjs apply`, PowerShell, `caronte`/`node caronte.cjs`/`node *caronte.cjs`) con test sull'esempio, ma forme non elencate restano scoperte, MITIGATO; (d) matcher `.*` con fail-closed: l'hook ora esce 0 senza negare per eventi senza `agent_id` e nega per worker o evento illeggibile; testato come processo solo per i casi raggiungibili da input (l'errore interno su evento non worker non e forzabile da un test), MITIGATO.
 - CHIUSO (dichiarato dal coordinatore): `git` e `taskkill` non sono piu lanciati per nome semplice.
 - CHIUSO per l'apply: `apply` rifiuta ricevute simulate senza `--allow-simulated` (test in tests/isolation-candidate.test.cjs). Resta che `fake` e esecuzione reale non confinata, attivabile da un file di settings.
 - Nessuna quota disco; dopo un timeout resta un runner orfano.
 - CHIUSO: il matcher dell'hook enforce-worker e `.*` (esempio di settings) e l'installer aggiorna il matcher vecchio dei progetti esistenti (test in tests/routing.test.cjs). Non verificato su una sessione Claude reale.
-- CHIUSO: `permissions.ask` richiede il consenso dell'utente per `apply` della consegna e `isolate enable|disable`; l'installer unisce le regole senza duplicati (test in tests/routing.test.cjs). Il consenso dipende dal motore dei permessi di Claude Code, non provato dal vivo; altri percorsi di invocazione non elencati nelle regole non sono coperti.
+- MITIGATO e non verificato su una sessione reale (non si sa se un hook che risponde allow salta l'ask): `permissions.ask` richiede il consenso dell'utente per `apply` della consegna e `isolate enable|disable`; l'installer unisce le regole senza duplicati (test in tests/routing.test.cjs). Il consenso dipende dal motore dei permessi di Claude Code, non provato dal vivo; altri percorsi di invocazione non elencati nelle regole non sono coperti.
 
 ## Requisiti Sandlock
 

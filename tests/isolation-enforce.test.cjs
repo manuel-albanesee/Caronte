@@ -51,6 +51,25 @@ test('(1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent', t 
   }
 });
 
+function raw(root, env, input) {
+  const result = spawnSync(process.execPath, [hook], { cwd: root, env: { ...env, CLAUDE_PROJECT_DIR: root }, input, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+test('(1b) hook: non worker passa con stdout vuoto, worker in errore e stdin illeggibile negati', t => {
+  const root = temporary(t), env = isolatedEnv();
+  // Evento valido senza agent_id (coordinatore): nessun diniego, stdout vuoto, exit 0.
+  assert.equal(raw(root, env, JSON.stringify({ session_id: 's', cwd: root, tool_name: 'Bash', tool_input: { command: 'rm -rf /' } })), '');
+  assert.equal(raw(root, env, JSON.stringify({ session_id: 's', cwd: 123, tool_name: 'Edit', tool_input: {} })), '');
+  // Worker con errore interno (nessun piano scrivibile): deny.
+  const workerOut = JSON.parse(raw(root, env, JSON.stringify({ session_id: 's', cwd: root, ...worker('ricerca-haiku', 'Bash', { command: 'ls' }) }))).hookSpecificOutput;
+  denied(workerOut);
+  // stdin non JSON o evento null: fail-closed.
+  denied(JSON.parse(raw(root, env, 'non json {')).hookSpecificOutput);
+  denied(JSON.parse(raw(root, env, 'null')).hookSpecificOutput);
+});
+
 test('(2) strumenti di scrittura MCP, WebFetch e WebSearch negati', t => {
   const root = temporary(t), env = isolatedEnv();
   for (const type of agents) {

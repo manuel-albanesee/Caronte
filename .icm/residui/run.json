@@ -84,6 +84,71 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "04_pinning_solo_settings",
+      "contract": ".icm/residui/04_pinning_solo_settings/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "isolate-cli.cjs",
+        "isolated-delivery.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "isolate-cli.cjs",
+        "isolated-delivery.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolate-cli.test.cjs",
+        "tests/isolated-delivery.test.cjs",
+        "tests/isolation-rollback.test.cjs",
+        ".icm/residui/04_pinning_solo_settings/output/residui-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_test_rollback"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolate-cli.test.cjs",
+          "tests/isolated-delivery.test.cjs",
+          "tests/isolation-rollback.test.cjs"
+        ],
+        "timeoutMs": 500000
+      }
+    },
+    {
+      "id": "05_test_hook_dossier",
+      "contract": ".icm/residui/05_test_hook_dossier/CONTEXT.md",
+      "inputs": [
+        ".claude/hooks/enforce-worker.cjs",
+        ".claude/routing/delivery.cjs"
+      ],
+      "outputs": [
+        "tests/isolation-enforce.test.cjs",
+        "tests/isolation-candidate.test.cjs",
+        "tests/routing.test.cjs",
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".icm/residui/05_test_hook_dossier/output/residui-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_pinning_solo_settings"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-enforce.test.cjs",
+          "tests/isolation-candidate.test.cjs",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 500000
+      }
     }
   ]
 }

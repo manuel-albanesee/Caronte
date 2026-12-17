@@ -12,7 +12,7 @@ const kit = path.resolve(__dirname, '..');
 const OWNED = cli.OWNED_KEYS;
 
 function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-rollback-'))); }
-function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
+function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath, sha256: require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(process.execPath)).digest('hex') } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function harness(dir) {
   const log = { out: [], err: [] };
   const deps = { cwd: dir, out: (s) => log.out.push(s), err: (s) => log.err.push(s), backends: { fake: okBackend('fake'), mxc: okBackend('mxc'), sandlock: okBackend('sandlock') } };

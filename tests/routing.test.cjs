@@ -22,6 +22,16 @@ const kit = path.resolve(__dirname, '..');
 const brief = 'OBIETTIVO: trova il chiamante\nINPUT: nessuno\nFATTI: errore riproducibile\nVINCOLI: sola lettura\nUSCITA: percorso e riga\nVERIFICA: identifica il chiamante e fermati';
 function temporary(t) { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'routing test-')); t.after(() => fs.rmSync(p, { recursive: true, force: true })); return p; }
 // Windows cannot run shebang scripts: Headroom/Python fixtures are real .exe stubs that run a sibling "<exe>.js" with this Node.
+test('regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati', () => {
+  const ask = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'settings.routing.example.json'), 'utf8')).permissions.ask;
+  assert.equal(new Set(ask).size, ask.length, 'nessun duplicato');
+  for (const tool of ['Bash', 'PowerShell']) {
+    for (const needle of ['delivery.cjs apply', 'isolate enable', 'isolate disable']) {
+      assert.ok(ask.some(rule => rule.startsWith(tool + '(') && rule.includes(needle)), tool + ' ' + needle);
+    }
+  }
+});
+
 const win = process.platform === 'win32';
 const exeSuffix = win ? '.exe' : '';
 let stubFile;

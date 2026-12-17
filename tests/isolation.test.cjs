@@ -802,3 +802,20 @@ test('adapter sandlock con expectedSha256 errato: binario-alterato in probe e ru
     assert.equal((await gone.probe()).category, 'binario-alterato');
   } finally { fsx.rmSync(d, { recursive: true, force: true }); }
 });
+
+test('C4 hostTool taskkill ignora SystemRoot dell\'ambiente (win32)', (t) => {
+  if (process.platform !== 'win32') return t.skip('solo win32');
+  const r = iso.hostTool('taskkill', { PATH: '', SystemRoot: 'C:\\evil' });
+  assert.ok(!/evil/i.test(String(r)));
+  assert.match(String(r), /system32[\\/]taskkill\.exe$/i);
+});
+
+test('C5 sandlock run: sha ricalcolato, binario con sha errato non viene eseguito', async () => {
+  const f = path.join(tmp('c5'), 'sl.js');
+  const rec = f + '.ran';
+  fs.writeFileSync(f, `require('node:fs').writeFileSync(${JSON.stringify(rec)}, 'x');`);
+  const a = iso.createSandlockAdapter({ bin: NODE, prefixArgs: [f], hostPlatform: 'linux', expectedSha256: '1'.repeat(64) });
+  const r = await a.run(slSpec(), {});
+  assert.match(JSON.stringify(r), /binario-alterato/);
+  assert.equal(fs.existsSync(rec), false);
+});

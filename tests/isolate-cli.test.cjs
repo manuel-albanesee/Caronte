@@ -12,7 +12,7 @@ const kit = path.resolve(__dirname, '..');
 const OWNED = cli.OWNED_KEYS;
 
 function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-isolate-'))); }
-function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
+function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath, sha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex') } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function badBackend(name) {
   return () => ({ name, probe: () => ({ status: 'BLOCCATO', category: 'backend-mancante', detail: `${name} assente`, next: 'installare' }) });
 }
@@ -42,6 +42,30 @@ test('default: nessun file scritto, status dice non attivo', () => {
     assert.match(h.log.out.join('\n'), /non attivo \(default\)/);
     assert.equal(fs.existsSync(h.settingsFile), false);
   } finally { h.done(); }
+});
+
+test('C2 enable sandlock: una sola istanza adapter, sha dichiarato diverso dal file = 78 e nessun pin', () => {
+  let calls = 0;
+  const be = () => { calls += 1; return { name: 'sandlock', bin: process.execPath, sha256: 'ab'.repeat(32), probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 't', runAttested: false }) }; };
+  const h = harness({ backends: { sandlock: be } });
+  try {
+    assert.equal(h.run('enable', '--backend', 'sandlock'), 78);
+    assert.equal(calls, 1);
+    assert.match(h.log.err.join('\n'), /binario-alterato/);
+    const env = fs.existsSync(h.settingsFile) ? (h.readSettings().env || {}) : {};
+    assert.equal(env.CARONTE_ISOLATION_SANDLOCK_SHA256, undefined);
+  } finally { h.done(); }
+});
+
+test('C3 enable rifiuta proprietario non fidato o antenato scrivibile (stat simulato)', () => {
+  const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex');
+  const be = () => ({ name: 'sandlock', bin: '/usr/local/bin/sandlock', sha256: sha, probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 't', runAttested: false }) });
+  const mk = (statSync) => harness({ backends: { sandlock: be }, platform: 'linux', getuid: () => 1000, statSync });
+  const ends = (p, s) => p.replace(/\\/g, '/').endsWith(s);
+  let h = mk((p) => ({ uid: ends(p, '/usr/local') ? 4242 : 0, mode: 0o755 }));
+  try { assert.equal(h.run('enable', '--backend', 'sandlock'), 78); assert.match(h.log.err.join('\n'), /proprietario/); assert.equal(fs.existsSync(h.settingsFile), false); } finally { h.done(); }
+  h = mk((p) => ({ uid: 0, mode: ends(p, '/usr') ? 0o777 : 0o755 }));
+  try { assert.equal(h.run('enable', '--backend', 'sandlock'), 78); assert.match(h.log.err.join('\n'), /scrivibile/); } finally { h.done(); }
 });
 
 test('install.cjs e caronte.cjs non impostano mai le variabili di isolamento', () => {

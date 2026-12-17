@@ -111,7 +111,8 @@ function hostTool(name, { env = process.env, repoRoot = null } = {}) {
   const realOrSelf = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
   const root = repoRoot ? realOrSelf(repoRoot) : null;
   if (win && name.toLowerCase() === 'taskkill') {
-    const sr = env.SystemRoot || env.SYSTEMROOT || env.systemroot || 'C:\\Windows';
+    // SystemRoot dell'ambiente ignorato (controllabile): unita di node.exe + \Windows.
+    const sr = path.join(path.parse(process.execPath).root || 'C:\\', 'Windows');
     const cand = path.join(sr, 'System32', 'taskkill.exe');
     try { return fs.statSync(cand).isFile() ? fs.realpathSync.native(cand) : null; } catch { return null; }
   }
@@ -544,6 +545,10 @@ function createSandlockAdapter({ bin = 'sandlock', prefixArgs = [], hostPlatform
         }
         const hostEnv = { PATH: process.env.PATH || '' };
         if (process.platform === 'win32') hostEnv.SystemRoot = process.env.SystemRoot || 'C:\\Windows';
+        // TOCTOU residuo dichiarato: lo sha e ricalcolato subito prima dello spawn, ma tra il ricalcolo e l'exec
+        // un processo con diritti di scrittura sul binario potrebbe ancora sostituirlo. Nessuna ulteriore misura.
+        const pre = checkPinnedBinary(bin, expectedSha256);
+        if (pre) { cleanTmp(); resolve({ ...pre, phase: 'probe' }); return; }
         let child;
         try {
           child = spawn(bin, argv, {
