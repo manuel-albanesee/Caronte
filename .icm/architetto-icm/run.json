@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "runId": "architetto-icm-001",
+  "objective": "Nuovo profilo architetto-icm (Opus) che scrive per default la catena ICM (run.json e contratti CONTEXT.md) su delega del coordinatore; catena-icm resta invariato (check e barra della sidebar).",
+  "stages": [
+    {
+      "id": "01_profilo",
+      "contract": ".icm/architetto-icm/01_profilo/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/delivery.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/policy.json",
+        ".claude/agents/catena-icm.md",
+        "tests/chain-profile.test.cjs"
+      ],
+      "outputs": [
+        ".claude/agents/architetto-icm.md",
+        ".claude/routing/delivery.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        ".claude/routing/policy.json",
+        "tests/architect-profile.test.cjs",
+        ".icm/architetto-icm/01_profilo/output/architetto-icm-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/architect-profile.test.cjs",
+          "tests/chain-profile.test.cjs",
+          "tests/policy.test.cjs",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_regole",
+      "contract": ".icm/architetto-icm/02_regole/CONTEXT.md",
+      "inputs": [
+        ".claude/agents/architetto-icm.md",
+        "CLAUDE.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        "GUIDA.md"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        "GUIDA.md",
+        ".icm/architetto-icm/02_regole/output/architetto-icm-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_profilo"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require(\"fs\");for(const f of [\"CLAUDE.md\",\".claude/skills/sviluppo-icm/SKILL.md\",\"GUIDA.md\"]){const t=fs.readFileSync(f,\"utf8\");if(!t.includes(\"architetto-icm\")){console.error(\"manca architetto-icm in \"+f);process.exit(1)}}const c=fs.readFileSync(\"CLAUDE.md\",\"utf8\");if(!c.includes(\"catena-icm\")){console.error(\"CLAUDE.md deve citare catena-icm\");process.exit(1)}"
+        ],
+        "timeoutMs": 60000
+      }
+    }
+  ]
+}
