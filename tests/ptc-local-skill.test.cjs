@@ -31,6 +31,18 @@ test('contenuto: quando usarla, solo coordinatore, determinismo', () => {
   assert.match(t, /opt-in/i);
 });
 
+test('grammatica v2: values, concat e budget 1 lettura per invocazione', () => {
+  const t = text();
+  assert.match(t, /`values`/);
+  assert.match(t, /`concat`/);
+  assert.match(t, /1 lettura per invocazione/i);
+  assert.doesNotMatch(t, /1 lettura (nel budget[^.]*)?per chiamata interna|Ogni chiamata interna costa 1 lettura/i);
+  assert.doesNotMatch(t, /nessuna op(erazione)? di unione|non ha un'operazione che unisca/i);
+  const blocks = jsonBlocks();
+  assert.ok(blocks.some((b) => /"values"/.test(b) && /"each"/.test(b) && /"icmStatus"/.test(b)), 'esempio stato di piu run');
+  assert.ok(blocks.some((b) => /"op": "concat"/.test(b)), 'esempio concat');
+});
+
 test('ogni blocco json e un piano valido (validatePlan)', () => {
   const blocks = jsonBlocks();
   assert.ok(blocks.length >= 1, 'serve almeno un esempio di piano');

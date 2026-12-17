@@ -391,6 +391,8 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 | Controllo di fine turno | hook `coordinator-stop.cjs` (UserPromptSubmit, PostToolUse Agent/Task, Stop) | Salva a ogni prompt e dopo ogni delega un albero Git del worktree. Allo Stop confronta lo stato attuale: se il coordinatore ha cambiato file non esenti oltre le soglie (anche con `sed -i`, `node` o redirezioni di shell), riapre il turno una volta con l'elenco dei file. Le modifiche dei worker non contano perché la baseline si aggiorna dopo la delega. Non vede i file fuori dal repository; un errore interno non blocca |
 | Suggerimento | hook `suggest-skills.cjs` | A ogni prompt propone classe e profilo, segnala il lavoro ampio da organizzare in un run ICM e la prossima fase di ogni run aperto, anche senza indice FastSkillRetrieval |
 
+I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (implementazione-sonnet o ecc-tdd-guide) e lavorano sempre dentro una fase della catena ICM. Haiku resta per i casi meccanici già previsti, Opus per architettura e decisioni. Dopo ogni consegna che modifica codice l'orchestratore esegue sempre crapper e mutator sui file di codice del piano (`NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`, test command con i soli test mirati); un mutator non eseguito lascia aperto il controllo di qualità.
+
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.
 
 ## Copertura reale
@@ -436,7 +438,7 @@ node tools/ptc-local/ptc-local.cjs --validate <piano.json|->
 node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->
 ```
 
-`--validate` controlla il piano senza eseguire chiamate; `--expect <hash>` riesegue il piano e fallisce con E_EXPECT se l'hash dell'output differisce, così verifica il determinismo. Le chiamate interne contano 1 lettura ciascuna nel budget letture del coordinatore. Una cartella `tools/ptc-local/` già presente e diversa nel progetto è un conflitto, non una migrazione.
+`--validate` controlla il piano senza eseguire chiamate; `--expect <hash>` riesegue il piano e fallisce con E_EXPECT se l'hash dell'output differisce, così verifica il determinismo. Un'invocazione costa 1 lettura di budget per invocazione, qualunque sia il numero di chiamate interne. La grammatica v2 aggiunge il passo `values` (array letterale, 0 chiamate) e l'operazione `concat` (unisce liste e scalari), per esempio per lo stato di più run con `values` + `each` + `icmStatus`. Per misurare i token fatturati di un compito usa `tools/ptc-local/token-usage.cjs <transcript.jsonl>`; nella misura v2 la riduzione mediana è 63,8% sui byte e 82,9% sui token fatturati, e lo stato di più run costa 1 lettura invece di 24. Una cartella `tools/ptc-local/` già presente e diversa nel progetto è un conflitto, non una migrazione.
 
 ## Verifiche e limiti della consegna
 
