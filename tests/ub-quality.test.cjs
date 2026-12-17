@@ -87,7 +87,7 @@ test('buildPlan senza file per dryer omette il comando dryer', () => {
   assert.deepEqual(p.commands.map((c) => c.tool), ['crapper', 'mutator']);
 });
 
-test('--run esegue i tool con cwd nella radice del progetto', () => {
+test('--run esegue i tool con cwd nella radice del progetto', { skip: process.platform === 'win32' ? 'tool finti POSIX (#!/bin/sh)' : false }, () => {
   const dir = tmp();
   const out = path.join(dir, 'log.txt');
   for (const t of ['crapper', 'dryer', 'mutator']) {

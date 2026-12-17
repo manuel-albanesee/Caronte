@@ -82,6 +82,31 @@
         ],
         "timeoutMs": 120000
       }
+    },
+    {
+      "id": "04_ci_windows",
+      "contract": ".icm/mxc-ptc/04_ci_windows/CONTEXT.md",
+      "inputs": [
+        ".github/workflows/tests.yml"
+      ],
+      "outputs": [
+        "tests/ub-quality.test.cjs",
+        "docs/Caronte_Esito_Test_MXC.md",
+        ".icm/mxc-ptc/04_ci_windows/output/mxc-ptc-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_qualita"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process');const r=spawnSync(process.execPath,['--test','tests/ub-quality.test.cjs'],{encoding:'utf8'});const t=require('fs').readFileSync('docs/Caronte_Esito_Test_MXC.md','utf8');if(r.status!==0||!t.includes('Esito CI GitHub Actions')||!t.includes('PSEC non abilitato')){process.exit(1)}"
+        ],
+        "timeoutMs": 120000
+      }
     }
   ]
 }

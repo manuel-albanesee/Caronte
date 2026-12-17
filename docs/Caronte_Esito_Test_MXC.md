@@ -48,9 +48,16 @@ Conteggio complessivo: **passati 3694, falliti 8, saltati/ignorati 26** (più le
 - **Questi risultati non dimostrano la fattibilità di MXC su Windows.** Non si dichiara qui ProcessContainer fattibile né non fattibile. Le sole evidenze su Windows sono quelle di `docs/Caronte_Evidenze_P1_MXC.md` (host build 26200: Node figlio con 0xC0000142 con `UiPolicy.Disable = true`, parte con `Disable = false`), mentre la fase 05 non ha avuto un host con PSEC.
 - Per decidere serve l'esito del Runbook Windows.
 
+## Esito CI GitHub Actions (windows-latest)
+
+- Workflow `.github/workflows/tests.yml`: esegue `node --test tests/*.test.cjs` su ubuntu-latest e windows-latest (Node 22 e 24) a ogni push. Il test `tests/mxc-probe.test.cjs` gira quindi già su windows-latest.
+- Run 50026238083 (branch claude/mxc-esito-test-ptc-poc, 2026-12-17), job 154212091300 "test (windows-latest, 22)": `ok 270 - sonda MXC: matrice A-D e varianti Node # SKIP Windows ProcessContainer non disponibile: PSEC non abilitato` (34 s: sonda compilata e interrogata).
+- Significato: su un runner GitHub-hosted ProcessContainer non è disponibile, quindi i casi A-E e N1-N9 non vengono eseguiti e non c'è alcun dato sul problema 0xC0000142. La fattibilità di MXC resta non verificabile in questa CI: serve un host con PSEC (runner self-hosted o macchina reale). Coerente con upstream, dove i test E2E con sandbox reali sono condizionati a `MXC_E2E_PSEC_CAPABLE_HOST` e girano su pool dedicati.
+- Altro fallimento della stessa CI, estraneo a MXC: su windows-latest il test `--run esegue i tool con cwd nella radice del progetto` di `tests/ub-quality.test.cjs` falliva (`1 !== 0`) perché usa tool finti `#!/bin/sh`. Ora è saltato su win32 con motivo esplicito. Resto della suite: 425 passati, 8 saltati.
+
 ## Runbook Windows
 
-Esito Windows: DA ESEGUIRE
+Esito Windows: sonda eseguita su windows-latest (GitHub Actions) ma saltata per PSEC non abilitato; l'esito su un host con PSEC resta DA ESEGUIRE.
 
 ### Prerequisiti
 
