@@ -426,6 +426,18 @@ Cambiare contratto non svuota la cronologia. Mantieni il contesto caldo quando u
 
 Per controllare i link nascosti usa esplicitamente `python .claude/skills/icm-architect/scripts/links.py .icm`. Lo script originale ICM non è stato alterato.
 
+## PTC locale
+
+Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale. Serve per fan-out su molte letture quando il modello non ha bisogno dei valori intermedi. Nella v1 lo usa solo il coordinatore, via Bash con RTK. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
+
+```
+node tools/ptc-local/ptc-local.cjs <piano.json|->
+node tools/ptc-local/ptc-local.cjs --validate <piano.json|->
+node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->
+```
+
+`--validate` controlla il piano senza eseguire chiamate; `--expect <hash>` riesegue il piano e fallisce con E_EXPECT se l'hash dell'output differisce, così verifica il determinismo. Le chiamate interne contano 1 lettura ciascuna nel budget letture del coordinatore. Una cartella `tools/ptc-local/` già presente e diversa nel progetto è un conflitto, non una migrazione.
+
 ## Verifiche e limiti della consegna
 
 I test inclusi esercitano parser, metadati, hook tramite stdin, invalidazione delle dipendenze, log, esiti falliti, timeout, ripresa in processo nuovo e installer. Leggi [VERIFICA.md](VERIFICA.md) per l'esito della versione consegnata. Non equivalgono a una sessione Claude Code autenticata o a una prova del comportamento del modello.
