@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "runId": "mxc-ptc-001",
+  "objective": "Esito dei test mxc (Linux piu' runbook Windows) e PoC del programmatic tool calling in Caronte.",
+  "stages": [
+    {
+      "id": "01_esito_test",
+      "contract": ".icm/mxc-ptc/01_esito_test/CONTEXT.md",
+      "inputs": ["docs/Caronte_Riferimento_MXC_Upstream.md", "docs/Caronte_Evidenze_P1_MXC.md"],
+      "outputs": ["docs/Caronte_Esito_Test_MXC.md", ".icm/mxc-ptc/01_esito_test/output/mxc-ptc-001/handoff.md"],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["-e", "const t=require('fs').readFileSync('docs/Caronte_Esito_Test_MXC.md','utf8');if(!t.includes('Runbook Windows')||!t.includes('DA ESEGUIRE')||!/Linux/.test(t)||!t.includes('bdced11')){process.exit(1)}"], "timeoutMs": 60000}
+    },
+    {
+      "id": "02_poc_ptc",
+      "contract": ".icm/mxc-ptc/02_poc_ptc/CONTEXT.md",
+      "inputs": ["docs/Caronte_Programmatic_Tool_Calling.md", ".icm/mxc-ptc/01_esito_test/output/mxc-ptc-001/handoff.md"],
+      "outputs": ["tools/ptc-poc/ptc-runner.cjs", "tests/ptc-poc.test.cjs", "docs/Caronte_Programmatic_Tool_Calling.md", ".icm/mxc-ptc/02_poc_ptc/output/mxc-ptc-001/handoff.md"],
+      "dependsOn": ["01_esito_test"],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["--test", "tests/ptc-poc.test.cjs"], "timeoutMs": 120000}
+    }
+  ]
+}
