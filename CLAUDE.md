@@ -19,6 +19,15 @@
 - /indaga, /decisione e /implementa preparano il mandato nel coordinatore e delegano via Agent. Non avviare processi Claude o fork alternativi per aggirare il validatore. Su ripresa dello stesso agente trasmetti solo il delta e il riferimento al mandato; se cambia lo scope prepara un nuovo mandato completo.
 - Richiedi esito, evidenze, verifica e ostacoli. Su BLOCCATO integra una sola volta il requisito mancante o cambia strategia usando le evidenze già raccolte. Il coordinatore dotato di scrittura registra gli handoff dei lettori. Non dichiarare un controllo eseguito se non lo è.
 
+## Metodo di sviluppo: ub-mode (default)
+
+- Lo sviluppo in Caronte segue per default ub-mode (`.claude/skills/ub-mode/SKILL.md`, da unclebob/ub-mode, MIT): prima farlo funzionare con TDD, poi farlo bene con crapper (CRAP<10), dryer (>=0.8) e mutator. Wrapper: `tools/ub-quality/ub-quality.cjs` (`--check`, `--plan`, `--run`; tool in `UB_TOOLS_DIR`, default `~/.caronte/ub-tools`).
+- Il push avviene sul branch di lavoro della sessione, mai su main e senza PR se non richiesta.
+- Il worker esegue solo i test mirati del piano; suite completa e tool di qualità li lancia l'orchestratore sui soli file cambiati (`--changed`), dopo la revisione del diff. Il mutator è lento al primo giro: limitalo ai file del piano.
+- ub-mode non scavalca ICM, routing, delega, RTK, GateGuard né il divieto di scrittura diretta del coordinatore: vale dentro le deleghe come metodo del worker e come criterio di revisione.
+- Il log di azioni e motivi (Keep a Log) va nell'handoff della fase, non in un file nuovo.
+- Documentazione o configurazione senza logica non richiedono i tool di qualità; il brief lo dichiara con un motivo esplicito.
+
 ## Chat principale
 
 - Raggruppa gli aggiornamenti ordinari ai passaggi di fase. Se cambia chi può scrivere, dove avviene la modifica o chi verifica, indica il ruolo, il worktree osservato (o «da confermare») e il prossimo controllo. Comunica subito i blocchi che richiedono una decisione. Per un blocco GateGuard spiega l’effetto previsto del comando, il motivo ricevuto e il passo utile per riprendere.

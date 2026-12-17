@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "runId": "ptc-doc-001",
+  "objective": "Documento su programmatic tool calling e sulla sua implementazione in Caronte.",
+  "stages": [
+    {
+      "id": "01_doc",
+      "contract": ".icm/ptc-doc/01_doc/CONTEXT.md",
+      "inputs": ["docs/Caronte_Riferimento_MXC_Upstream.md"],
+      "outputs": ["docs/Caronte_Programmatic_Tool_Calling.md", ".icm/ptc-doc/01_doc/output/ptc-doc-001/handoff.md"],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {"command": "node", "args": ["-e", "const t=require('fs').readFileSync('docs/Caronte_Programmatic_Tool_Calling.md','utf8');if(!t.includes('programmatic-tool-calling')||!t.includes('allowed_callers')||!t.includes('code_execution_20260120')){process.exit(1)}"], "timeoutMs": 60000}
+    }
+  ]
+}
