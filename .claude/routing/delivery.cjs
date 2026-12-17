@@ -14,7 +14,10 @@ const eccFull = () => process.env.CARONTE_ECC_FULL === '1';
 // Profilo che esegue una catena ICM: sola lettura più i comandi icm.cjs status|gate|check (checkpoint di avanzamento).
 const CHAIN_PROFILE = 'catena-icm';
 const CHAIN_COMMAND = /^node \.claude\/routing\/icm\.cjs (status|gate|check) [\w@+=:,.\/-]+\.json(?: [\w.-]+)?$/;
-const isKitProfile = profile => writingProfiles.has(profile) || readingProfiles.has(profile) || profile === CHAIN_PROFILE;
+// Profilo che scrive la catena ICM (Opus): solo run.json, CONTEXT.md e input sotto .icm, più icm.cjs status|gate.
+const ARCHITECT_PROFILE = 'architetto-icm';
+const ARCHITECT_COMMAND = /^node \.claude\/routing\/icm\.cjs (status|gate) [\w@+=:,.\/-]+\.json(?: [\w.-]+)?$/;
+const isKitProfile = profile => writingProfiles.has(profile) || readingProfiles.has(profile) || profile === CHAIN_PROFILE || profile === ARCHITECT_PROFILE;
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 function save(file, data) {
   const tmp = file + '.' + randomUUID() + '.tmp';
@@ -359,9 +362,78 @@ function enforceChain(root, event) {
   if (event.tool_input?.run_in_background) throw Error('Il comando di fase deve terminare in primo piano.');
   if (fs.realpathSync.native(event.cwd || root) !== fs.realpathSync.native(root)) throw Error('Esegui il comando dalla root del progetto.');
 }
+// Realpath di un percorso che può non esistere: risolve l'antenato esistente più vicino (symlink compresi).
+// Un symlink pendente esiste per lstat ma non per realpath: l'errore nega la scrittura.
+function realTarget(target) {
+  const missing = [];
+  let current = target;
+  while (!lexists(current)) {
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    missing.unshift(path.basename(current));
+    current = parent;
+  }
+  return path.join(fs.realpathSync.native(current), ...missing);
+}
+function lexists(file) {
+  try { fs.lstatSync(file); return true; } catch { return false; }
+}
+// Parti di .icm/<run>/... del percorso reale, o null se fuori da un run o in output/.state-* (senza distinzione di maiuscole).
+function architectParts(root, target) {
+  if (typeof target !== 'string' || !target || /\x00/.test(target)) return null;
+  const base = fs.realpathSync.native(root);
+  const relative = path.relative(base, realTarget(path.resolve(base, target)));
+  const parts = relative.split(path.sep);
+  if (path.isAbsolute(relative) || parts[0] !== '.icm' || parts.length < 3 || parts.some(forbiddenPart)) return null;
+  return parts;
+}
+function forbiddenPart(part) {
+  const lower = part.toLowerCase();
+  return lower === '..' || lower === 'output' || lower.startsWith('.state-');
+}
+// Run registrati dal validatore per i brief di architetto-icm: cartella .icm/<run> -> istante di registrazione.
+const ARCHITECT_TTL_MS = 4 * 60 * 60 * 1000;
+const architectRunsFile = root => path.join(locate(root).state, 'architect-runs.json');
+function architectRuns(root, now = Date.now()) {
+  let runs = {};
+  try { runs = read(architectRunsFile(root)); } catch { /* nessun run registrato */ }
+  return Object.fromEntries(Object.entries(runs).filter(([, at]) => typeof at === 'number' && now - at <= ARCHITECT_TTL_MS));
+}
+function registerArchitectRun(root, runPath, now = Date.now()) {
+  const parts = String(runPath).split('/');
+  if (parts[0] !== '.icm' || parts.length < 3 || parts.at(-1) !== 'run.json' || parts.some(p => ['', '.', '..'].includes(p))) {
+    throw Error('Percorso del run non valido: ' + runPath);
+  }
+  const file = architectRunsFile(root);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  save(file, { ...architectRuns(root), [parts[0] + '/' + parts[1]]: now });
+}
+function enforceArchitectWrite(root, event) {
+  if (isolationStrict(root)) throw Error('Isolamento strict attivo: il profilo ' + ARCHITECT_PROFILE + ' non scrive; la catena ICM la scrive il coordinatore.');
+  const parts = architectParts(root, event.tool_input?.file_path);
+  if (!parts) throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo run.json, CONTEXT.md e input sotto .icm/<run>/, mai in output o .state-*.');
+  if (!(parts[0] + '/' + parts[1] in architectRuns(root))) {
+    throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo nel run del brief: ' + parts[0] + '/' + parts[1] + ' non è registrato o è scaduto.');
+  }
+}
+function enforceArchitectShell(root, event) {
+  if (typeof event.tool_input?.command !== 'string' || !ARCHITECT_COMMAND.test(event.tool_input.command)) {
+    throw Error('Il profilo ' + ARCHITECT_PROFILE + ' esegue solo: node .claude/routing/icm.cjs status|gate <manifest> [fase], senza altro.');
+  }
+  if (event.tool_input?.run_in_background) throw Error('Il comando deve terminare in primo piano.');
+  if (fs.realpathSync.native(event.cwd || root) !== fs.realpathSync.native(root)) throw Error('Esegui il comando dalla root del progetto.');
+}
+function enforceArchitect(root, event) {
+  const name = String(event.tool_name || '');
+  if (['Read', 'Grep', 'Glob'].includes(name) || /^mcp__fsr__/.test(name)) { if (isolationStrict(root)) enforceStrictTool(event, root); return; }
+  if (['Write', 'Edit', 'MultiEdit'].includes(name)) { enforceArchitectWrite(root, event); return; }
+  if (['Bash', 'PowerShell'].includes(name)) { enforceArchitectShell(root, event); return; }
+  throw Error('Il profilo ' + ARCHITECT_PROFILE + ' può leggere, scrivere la catena in .icm ed eseguire icm.cjs status|gate: strumento non consentito (' + name + ').');
+}
 function enforceWorker(root, event) {
   if (!event.agent_id) return;
   if (event.agent_type === CHAIN_PROFILE) { enforceChain(root, event); return; }
+  if (event.agent_type === ARCHITECT_PROFILE) { enforceArchitect(root, event); return; }
   if (WEB_TOOLS.has(event.tool_name)) { enforceWeb(root, event); return; }
   if (event.agent_type === WEB_PROFILE && !WEB_PROFILE_TOOLS.has(event.tool_name) && !/^mcp__fsr__/.test(String(event.tool_name))) {
     throw Error('Il profilo ' + WEB_PROFILE + ' è di sola lettura: strumento non consentito (' + event.tool_name + ').');
@@ -745,6 +817,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, enforceStrictTool, CHAIN_PROFILE, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, enforceWorker, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan,
 };

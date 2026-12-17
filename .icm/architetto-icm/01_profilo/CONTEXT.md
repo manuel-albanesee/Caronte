@@ -14,8 +14,11 @@ Comandi dalla root. Sviluppo test-first (ub-mode). Richiesta dell'utente (2026-1
 4. `.claude/routing/policy.json`: nuova classe `catena-architettura` (o nome equivalente motivato) con `maxModel: "opus"`, `preferred: ["architetto-icm"]`, parole chiave (es. "crea la catena icm", "scrivi la catena", "manifest icm", "contratti icm", "nuovo run icm") e `agentHints`. Non toccare la classe `catena`. Verifica che le parole chiave non rubino il routing della classe `catena` (es. "rifai la catena", "verifica la catena").
 5. `tests/architect-profile.test.cjs` (`node:test`, stessa impostazione di `tests/chain-profile.test.cjs`): scritture ammesse in `.icm/<run>/run.json` e `.icm/<run>/<fase>/CONTEXT.md`; negate fuori da `.icm`, in `.state-*`, in `output/`, tramite symlink verso l'esterno, con `..`; `icm.cjs status|gate` ammessi, `check` e altri comandi negati; web negato; validazione del brief (ICM_RUN obbligatorio e sotto `.icm`, ICM_STAGE/REVIEW_ID vietati, CAPABILITY: icm obbligatoria, CAPABILITY: icm rifiutata per altri profili); routing: la classe nuova accetta il profilo Opus; isolamento strict nega la scrittura.
 
+## Divisione del lavoro (vincolo del kit)
+`.claude/routing/*` e `.claude/hooks/*` sono file di controllo riservati all'orchestratore: `delivery.cjs plan` rifiuta di affidarli a un worker. Quindi: (a) il worker (ecc-tdd-guide) scrive PRIMA i test `tests/architect-profile.test.cjs` (rossi, per i motivi giusti: profilo/classe/rami mancanti) e l'agent `.claude/agents/architetto-icm.md`, piu' l'handoff; (b) l'orchestratore implementa i punti 2-4 nei file di controllo fino a far passare i test, senza modificare i test; (c) revisione del diff dell'orchestratore da parte di un reviewer in sola lettura.
+
 ## Vincoli
-- File modificabili: solo gli output della fase. Nessuna modifica a `catena-icm.md`, alla classe `catena` ne' ai test esistenti (devono restare verdi: `tests/chain-profile.test.cjs`, `tests/policy.test.cjs`, `tests/routing.test.cjs`).
+- File modificabili: solo gli output della fase, secondo la divisione sopra. Nessuna modifica a `catena-icm.md`, alla classe `catena` ne' ai test esistenti (devono restare verdi: `tests/chain-profile.test.cjs`, `tests/policy.test.cjs`, `tests/routing.test.cjs`).
 - Nessuna dipendenza npm. Qualita' (orchestratore, dopo la revisione): CRAP < 10 sulle funzioni nuove o cambiate.
 
 ## Handoff

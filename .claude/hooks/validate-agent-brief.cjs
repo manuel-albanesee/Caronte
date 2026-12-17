@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const { toolEvent } = require('../routing/telemetry.cjs');
 const { gate, loadRun, filePath } = require('../routing/icm.cjs');
-const { authorize, writingProfiles, readingProfiles, eccFull, isKitProfile, isManagedWorker, loadPlan } = require('../routing/delivery.cjs');
+const { authorize, writingProfiles, readingProfiles, eccFull, isKitProfile, isManagedWorker, loadPlan, ARCHITECT_PROFILE, registerArchitectRun } = require('../routing/delivery.cjs');
 const policyRules = require('../routing/policy.cjs');
 const fields = ['OBIETTIVO', 'INPUT', 'FATTI', 'VINCOLI', 'USCITA', 'VERIFICA'];
 const empty = /^(?:todo|tbd|n\/?a|da (?:definire|compilare)|placeholder|\.{3}|…|\?|<[^>]+>|\{[^}]+\})[.!]?$/i;
@@ -98,6 +98,20 @@ function checkFsr(meta, sections, root, env = process.env) {
   }
   return hits.filter(h => h.kind === 'agent').map(h => h.name);
 }
+// architetto-icm crea il run: basta un percorso run.json sotto .icm (il file può non esistere), senza fase.
+function checkArchitectRun(meta) {
+  const target = String(meta.ICM_RUN || '');
+  const parts = target.split('/');
+  const valid = parts[0] === '.icm' && parts.length >= 3 && parts.at(-1) === 'run.json'
+    && !parts.some(p => ['', '.', '..'].includes(p)) && !/[\\\x00-\x1f]/.test(target);
+  if (!valid) throw Error(ARCHITECT_PROFILE + ' richiede ICM_RUN: .icm/<run>/run.json (il file può non esistere).');
+  if (meta.ICM_STAGE !== undefined) throw Error(ARCHITECT_PROFILE + ' scrive la catena intera: ICM_STAGE non è ammesso.');
+}
+// CAPABILITY: icm è il solo permesso del profilo e vale solo per lui.
+function checkArchitectCapability(architect, { CAPABILITY, REVIEW_ID }) {
+  if (architect && (CAPABILITY !== 'icm' || REVIEW_ID !== undefined)) throw Error(ARCHITECT_PROFILE + ' richiede CAPABILITY: icm in VINCOLI, senza REVIEW_ID.');
+  if (!architect && CAPABILITY === 'icm') throw Error('CAPABILITY: icm è riservata al profilo ' + ARCHITECT_PROFILE + '.');
+}
 function validate(event, root) {
   if (!['Agent', 'Task'].includes(event.tool_name)) return;
   const { subagent_type: profile, prompt } = event.tool_input || {};
@@ -128,7 +142,10 @@ function validate(event, root) {
     for (const f of files) filePath(root, f, true);
   }
   let stage = null, run = null;
-  if (profile === 'catena-icm') {
+  const architect = profile === ARCHITECT_PROFILE;
+  if (architect) {
+    checkArchitectRun(meta);
+  } else if (profile === 'catena-icm') {
     // La catena si esegue per intero: basta il manifest (ICM_STAGE facoltativo, ammesso solo se pronto).
     if (!meta.ICM_RUN) throw Error('catena-icm richiede ICM_RUN: percorso/run.json.');
     run = loadRun(root, meta.ICM_RUN);
@@ -140,6 +157,7 @@ function validate(event, root) {
   }
   const constraints = inputMetadata(sections.VINCOLI, ['CAPABILITY', 'REVIEW_ID', 'ROUTING', 'ESCALATION']);
   const { CAPABILITY, REVIEW_ID } = constraints;
+  checkArchitectCapability(architect, constraints);
   if (writingProfiles.has(profile) && CAPABILITY !== 'write') throw Error('Il profilo di sviluppo richiede CAPABILITY: write e REVIEW_ID.');
   const write = CAPABILITY === 'write' || REVIEW_ID !== undefined;
   if (write) {
@@ -151,6 +169,8 @@ function validate(event, root) {
   if (write) { try { plan = loadPlan(root, REVIEW_ID); } catch { /* il piano mancante è segnalato da authorize */ } }
   policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents });
   if (write) authorize(root, REVIEW_ID, event);
+  // Lega le scritture di architetto-icm al run del brief; senza Git la registrazione manca e le scritture restano negate.
+  if (architect) { try { registerArchitectRun(root, meta.ICM_RUN); } catch { /* scritture negate dal controllo del worker */ } }
 }
 function main() {
   let event, root;
