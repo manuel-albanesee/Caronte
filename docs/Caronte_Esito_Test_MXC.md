@@ -55,6 +55,39 @@ Conteggio complessivo: **passati 3694, falliti 8, saltati/ignorati 26** (più le
 - Significato: su un runner GitHub-hosted ProcessContainer non è disponibile, quindi i casi A-E e N1-N9 non vengono eseguiti e non c'è alcun dato sul problema 0xC0000142. La fattibilità di MXC resta non verificabile in questa CI: serve un host con PSEC (runner self-hosted o macchina reale). Coerente con upstream, dove i test E2E con sandbox reali sono condizionati a `MXC_E2E_PSEC_CAPABLE_HOST` e girano su pool dedicati.
 - Altro fallimento della stessa CI, estraneo a MXC: su windows-latest il test `--run esegue i tool con cwd nella radice del progetto` di `tests/ub-quality.test.cjs` falliva (`1 !== 0`) perché usa tool finti `#!/bin/sh`. Ora è saltato su win32 con motivo esplicito. Resto della suite: 425 passati, 8 saltati.
 
+## Runner self-hosted con PSEC
+
+Workflow: `.github/workflows/mxc-windows-psec.yml` (`mxc-windows-psec`), job `probe` su `runs-on: [self-hosted, windows, psec]`. Esegue `node --test tests/mxc-probe.test.cjs`, fallisce se `matrix.json` manca (sonda saltata: PSEC non abilitato su questo runner) e carica come artefatti `matrix.json` e il log. Non è stato eseguito dalla sessione che lo ha scritto (container Linux); il test statico è `tests/mxc-windows-workflow.test.cjs`.
+
+### Prerequisiti della macchina
+
+- Windows 11 con PSEC abilitato, come da `docs/development/build-and-test/ci-validation-infrastructure.md` e `docs/backends/process-container/os-version-support.md` del clone mxc.
+- Git installato.
+- Runner GitHub installato come servizio.
+
+### Registrazione
+
+Settings > Actions > Runners > New self-hosted runner, poi dalla cartella del runner:
+
+```
+./config.cmd --url <repo> --labels self-hosted,windows,psec
+```
+
+Le label devono includere `self-hosted`, `windows` e `psec` (`--labels psec` aggiunge la sola `psec`; le altre sono predefinite). Installare e avviare il servizio (`./svc.cmd install`, `./svc.cmd start`).
+
+### Sicurezza
+
+- Il workflow parte solo con `workflow_dispatch`, con permessi `contents: read` e senza segreti.
+- Non abilitare il runner su PR da fork. Usare un repository privato o un gruppo di runner dedicato.
+
+### Uso e esito
+
+```
+gh workflow run mxc-windows-psec.yml --ref <branch>
+```
+
+L'esito si legge nel summary del run (righe SKIP/ok della sonda) e negli artefatti `mxc-probe` (`matrix.json`, `probe.log`). Riportare i risultati nella tabella del Runbook Windows qui sotto.
+
 ## Runbook Windows
 
 Esito Windows: sonda eseguita su windows-latest (GitHub Actions) ma saltata per PSEC non abilitato; l'esito su un host con PSEC resta DA ESEGUIRE.

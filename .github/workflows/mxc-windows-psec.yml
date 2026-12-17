@@ -1,0 +1,59 @@
+name: mxc-windows-psec
+# Solo avvio manuale: un runner self-hosted non deve eseguire codice di PR altrui.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: [self-hosted, windows, psec]
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Versioni
+        run: |
+          node --version
+          dotnet --version
+          cmd /c ver
+      - name: Rimuovi matrix.json versionato
+        run: |
+          Remove-Item -Force -ErrorAction SilentlyContinue ".icm/isolamento/05_ui_granulare/output/isolamento-001/matrix.json"
+      - name: Sonda MXC
+        run: |
+          New-Item -ItemType Directory -Force -Path probe-out | Out-Null
+          node --test tests/mxc-probe.test.cjs *>&1 | Tee-Object -FilePath probe-out/probe.log
+          exit 0
+      - name: Verifica sonda non saltata
+        run: |
+          if (-not (Test-Path ".icm/isolamento/05_ui_granulare/output/isolamento-001/matrix.json")) {
+            Write-Host "sonda saltata: PSEC non abilitato su questo runner"
+            exit 1
+          }
+      - name: Riepilogo
+        if: always()
+        run: |
+          "### Sonda MXC (PSEC)" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          if (Test-Path probe-out/probe.log) {
+            Select-String -Path probe-out/probe.log -Pattern "SKIP|^ok |^not ok " |
+              ForEach-Object { "- " + $_.Line.Trim() } |
+              Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          }
+      - name: Artefatti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mxc-probe
+          if-no-files-found: warn
+          path: |
+            .icm/isolamento/05_ui_granulare/output/isolamento-001/matrix.json
+            probe-out/probe.log

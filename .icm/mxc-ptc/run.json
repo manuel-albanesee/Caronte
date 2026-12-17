@@ -107,6 +107,33 @@
         ],
         "timeoutMs": 120000
       }
+    },
+    {
+      "id": "05_workflow_psec",
+      "contract": ".icm/mxc-ptc/05_workflow_psec/CONTEXT.md",
+      "inputs": [
+        ".github/workflows/tests.yml",
+        "tests/mxc-probe.test.cjs"
+      ],
+      "outputs": [
+        ".github/workflows/mxc-windows-psec.yml",
+        "tests/mxc-windows-workflow.test.cjs",
+        "docs/Caronte_Esito_Test_MXC.md",
+        ".icm/mxc-ptc/05_workflow_psec/output/mxc-ptc-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_ci_windows"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mxc-windows-workflow.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
     }
   ]
 }
