@@ -139,21 +139,50 @@ const OP_SPECS = {
   count: { keys: [], check: () => {} },
   take: { keys: ['n'], check: (s) => { if (!int(s.n, 0, MAX_LIST)) fail('E_SCHEMA', 'take.n fuori intervallo 0..1000', s.id); } },
   flatten: { keys: [], check: () => {} },
+  concat: { keys: [], check: () => {} },
   lines: { keys: ['start', 'end'], check: (s) => { for (const k of ['start', 'end']) if (has(s, k) && !int(s[k], 1, 1e9)) fail('E_SCHEMA', `lines.${k} non valido`, s.id); } },
 };
+const MAX_VALUES = 200;
+function checkFromRef(ref, seen, id) {
+  if (typeof ref !== 'string' || !seen.has(ref.split('.')[0])) fail('E_REF', `from verso id sconosciuto o successivo: ${ref}`, id);
+}
+function checkFrom(step, seen) {
+  if (step.op !== 'concat') {
+    if (Array.isArray(step.from)) fail('E_SCHEMA', 'from come lista e ammesso solo per concat', step.id);
+    return checkFromRef(step.from, seen, step.id);
+  }
+  if (!Array.isArray(step.from) || !step.from.length) fail('E_SCHEMA', 'concat.from deve essere una lista non vuota', step.id);
+  for (const ref of step.from) {
+    if (typeof ref !== 'string') fail('E_SCHEMA', 'concat.from: riferimento non valido', step.id);
+    checkFromRef(ref, seen, step.id);
+  }
+  return undefined;
+}
 function validateOpStep(step, seen) {
   if (!has(OP_SPECS, step.op)) fail('E_SCHEMA', `op fuori whitelist: ${step.op}`, step.id);
   const spec = OP_SPECS[step.op];
   onlyKeys(step, ['id', 'op', 'from', ...spec.keys], `passo ${step.id}`, step.id);
-  if (typeof step.from !== 'string' || !seen.has(step.from.split('.')[0])) fail('E_REF', `from verso id sconosciuto o successivo: ${step.from}`, step.id);
+  checkFrom(step, seen);
   spec.check(step);
+}
+function validateValuesStep(step) {
+  onlyKeys(step, ['id', 'values'], `passo ${step.id}`, step.id);
+  if (!Array.isArray(step.values) || !step.values.length || step.values.length > MAX_VALUES) fail('E_SCHEMA', `values: lista da 1 a ${MAX_VALUES} elementi`, step.id);
+}
+function validateStepKind(step, seen) {
+  if (has(step, 'values')) {
+    if (has(step, 'tool') || has(step, 'op')) fail('E_SCHEMA', 'values non si combina con tool o op', step.id);
+    validateValuesStep(step);
+  } else {
+    if (has(step, 'tool') === has(step, 'op')) fail('E_SCHEMA', 'un passo ha tool oppure op', step.id);
+    if (has(step, 'tool')) validateToolStep(step, seen); else validateOpStep(step, seen);
+  }
 }
 function validateStep(step, seen) {
   if (!isObj(step)) fail('E_SCHEMA', 'passo non valido');
   if (typeof step.id !== 'string' || !ID.test(step.id)) fail('E_SCHEMA', 'id di passo non conforme');
   if (seen.has(step.id)) fail('E_SCHEMA', `id duplicato: ${step.id}`, step.id);
-  if (has(step, 'tool') === has(step, 'op')) fail('E_SCHEMA', 'un passo ha tool oppure op', step.id);
-  if (has(step, 'tool')) validateToolStep(step, seen); else validateOpStep(step, seen);
+  validateStepKind(step, seen);
   seen.add(step.id);
 }
 function checkPlanShape(plan) {
@@ -496,15 +525,30 @@ function renderOutput(value, limits, truncate) {
     if (Buffer.byteLength(out) <= limits.maxOutputBytes || cut === 0) return out;
   }
 }
-function runStep(st, env, step, applyFrom) {
+function opConcat(step, env) {
+  const out = [];
+  for (const ref of step.from) {
+    const v = getPath(env, ref);
+    if (v === undefined) toolErr(`concat: riferimento senza valore: ${ref}`);
+    if (Array.isArray(v)) out.push(...v); else out.push(v);
+  }
+  return out.slice(0, MAX_LIST);
+}
+function computeStep(st, env, step) {
+  if (step.values) return step.values;
+  if (step.tool) return runToolStep(st, step, env);
+  if (step.op === 'concat') return opConcat(step, env);
+  return applyOp(step, getPath(env, step.from));
+}
+function runStep(st, env, step) {
   try {
-    env[step.id] = step.tool ? runToolStep(st, step, env) : applyOp(step, applyFrom);
+    env[step.id] = computeStep(st, env, step);
   } catch (e) { if (e instanceof PtcError && e.step === null) e.step = step.id; throw e; }
 }
 function runSteps(st, plan, env) {
   for (const step of plan.steps) {
     checkClock(st, step.id);
-    runStep(st, env, step, step.tool ? undefined : getPath(env, step.from));
+    runStep(st, env, step);
   }
 }
 function newState(limits, opts) {

@@ -1,0 +1,346 @@
+TAP version 13
+# Subtest: values + each + icmStatus su 2 manifest in root temporanea: 2 chiamate, nessuna per values
+ok 1 - values + each + icmStatus su 2 manifest in root temporanea: 2 chiamate, nessuna per values
+  ---
+  duration_ms: 5.652768
+  type: 'test'
+  ...
+# Subtest: values non consuma maxCalls
+ok 2 - values non consuma maxCalls
+  ---
+  duration_ms: 0.296377
+  type: 'test'
+  ...
+# Subtest: values accetta elementi JSON arbitrari e id per op
+ok 3 - values accetta elementi JSON arbitrari e id per op
+  ---
+  duration_ms: 0.295127
+  type: 'test'
+  ...
+# Subtest: concat: due liste, lista + scalare, ordine e duplicati
+ok 4 - concat: due liste, lista + scalare, ordine e duplicati
+  ---
+  duration_ms: 0.594788
+  type: 'test'
+  ...
+# Subtest: concat con un solo riferimento
+ok 5 - concat con un solo riferimento
+  ---
+  duration_ms: 0.20116
+  type: 'test'
+  ...
+# Subtest: errori di grammatica e codici
+ok 6 - errori di grammatica e codici
+  ---
+  duration_ms: 1.73552
+  type: 'test'
+  ...
+# Subtest: values: ordine e riferimenti di each
+ok 7 - values: ordine e riferimenti di each
+  ---
+  duration_ms: 0.2143
+  type: 'test'
+  ...
+# Subtest: exit code v1 per gli errori nuovi (runPlan)
+ok 8 - exit code v1 per gli errori nuovi (runPlan)
+  ---
+  duration_ms: 0.537219
+  type: 'test'
+  ...
+# Subtest: determinismo: stesso hash e --expect
+ok 9 - determinismo: stesso hash e --expect
+  ---
+  duration_ms: 1.345877
+  type: 'test'
+  ...
+# Subtest: retrocompatibilita: i piani v1 mantengono l hash di output
+ok 10 - retrocompatibilita: i piani v1 mantengono l hash di output
+  ---
+  duration_ms: 6.257472
+  type: 'test'
+  ...
+# Subtest: concat: riferimento senza valore e tetto MAX_LIST
+ok 11 - concat: riferimento senza valore e tetto MAX_LIST
+  ---
+  duration_ms: 0.49746
+  type: 'test'
+  ...
+# Subtest: cmpStr/compareBy/rank: stabilita sulle parita e ordine tra tipi
+ok 12 - cmpStr/compareBy/rank: stabilita sulle parita e ordine tra tipi
+  ---
+  duration_ms: 3.873107
+  type: 'test'
+  ...
+# Subtest: setKey: proprieta create con tutti i flag attivi
+ok 13 - setKey: proprieta create con tutti i flag attivi
+  ---
+  duration_ms: 0.172198
+  type: 'test'
+  ...
+# Subtest: getPath: riferimenti attraverso null e scalari
+ok 14 - getPath: riferimenti attraverso null e scalari
+  ---
+  duration_ms: 0.561322
+  type: 'test'
+  ...
+# Subtest: validateLimits: estremi e non interi
+ok 15 - validateLimits: estremi e non interi
+  ---
+  duration_ms: 0.272117
+  type: 'test'
+  ...
+# Subtest: walkRefs: oggetti ref malformati
+ok 16 - walkRefs: oggetti ref malformati
+  ---
+  duration_ms: 0.238556
+  type: 'test'
+  ...
+# Subtest: checkEach: ogni condizione da sola
+ok 17 - checkEach: ogni condizione da sola
+  ---
+  duration_ms: 0.183207
+  type: 'test'
+  ...
+# Subtest: int e take/lines: estremi
+ok 18 - int e take/lines: estremi
+  ---
+  duration_ms: 0.227089
+  type: 'test'
+  ...
+# Subtest: validateStep: id non conforme
+ok 19 - validateStep: id non conforme
+  ---
+  duration_ms: 0.093335
+  type: 'test'
+  ...
+# Subtest: checkPlanShape/parsePlanText: 65536 byte e 50 passi
+ok 20 - checkPlanShape/parsePlanText: 65536 byte e 50 passi
+  ---
+  duration_ms: 1.650757
+  type: 'test'
+  ...
+# Subtest: normalizeInput e secure: messaggi e percorsi negati
+ok 21 - normalizeInput e secure: messaggi e percorsi negati
+  ---
+  duration_ms: 1.534806
+  type: 'test'
+  ...
+# Subtest: fsCall: messaggio con codice errno
+ok 22 - fsCall: messaggio con codice errno
+  ---
+  duration_ms: 0.56392
+  type: 'test'
+  ...
+# Subtest: glob: token, caratteri speciali e pattern non validi
+ok 23 - glob: token, caratteri speciali e pattern non validi
+  ---
+  duration_ms: 5.534831
+  type: 'test'
+  ...
+# Subtest: dirEntries/isRegularInside/matchFiles/stat/listDir
+ok 24 - dirEntries/isRegularInside/matchFiles/stat/listDir
+  ---
+  duration_ms: 1.532382
+  type: 'test'
+  ...
+# Subtest: capList e walkFiles: tetti MAX_LIST e MAX_WALK
+ok 25 - capList e walkFiles: tetti MAX_LIST e MAX_WALK
+  ---
+  duration_ms: 76.031899
+  type: 'test'
+  ...
+# Subtest: grep: capList e truncated
+ok 26 - grep: capList e truncated
+  ---
+  duration_ms: 3.069418
+  type: 'test'
+  ...
+# Subtest: walkFiles: MAX_WALK a 20000 file
+ok 27 - walkFiles: MAX_WALK a 20000 file
+  ---
+  duration_ms: 915.453024
+  type: 'test'
+  ...
+# Subtest: readFile: intervalli, limiti dimensione e messaggi
+ok 28 - readFile: intervalli, limiti dimensione e messaggi
+  ---
+  duration_ms: 17.723087
+  type: 'test'
+  ...
+# Subtest: grep: regex, maxPerFile e limite di dimensione
+ok 29 - grep: regex, maxPerFile e limite di dimensione
+  ---
+  duration_ms: 6.110386
+  type: 'test'
+  ...
+# Subtest: icmStatus: reason mantenuta e stage
+ok 30 - icmStatus: reason mantenuta e stage
+  ---
+  duration_ms: 1.395416
+  type: 'test'
+  ...
+# Subtest: asList: each su glob/listDir, oggetti non liste
+ok 31 - asList: each su glob/listDir, oggetti non liste
+  ---
+  duration_ms: 0.830573
+  type: 'test'
+  ...
+# Subtest: where: sameType e confronti
+ok 32 - where: sameType e confronti
+  ---
+  duration_ms: 0.297504
+  type: 'test'
+  ...
+# Subtest: checkClock: confronto stretto sulla scadenza
+ok 33 - checkClock: confronto stretto sulla scadenza
+  ---
+  duration_ms: 0.184166
+  type: 'test'
+  ...
+# Subtest: renderOutput: limite esatto e troncamento
+ok 34 - renderOutput: limite esatto e troncamento
+  ---
+  duration_ms: 0.434784
+  type: 'test'
+  ...
+# Subtest: runStep/executePlan: errori con step e E_INTERNAL
+ok 35 - runStep/executePlan: errori con step e E_INTERNAL
+  ---
+  duration_ms: 0.329517
+  type: 'test'
+  ...
+# Subtest: runPlan: errori, exit code, log e worker
+ok 36 - runPlan: errori, exit code, log e worker
+  ---
+  duration_ms: 55.905569
+  type: 'test'
+  ...
+# Subtest: CLI: --validate, --expect e uso
+ok 37 - CLI: --validate, --expect e uso
+  ---
+  duration_ms: 198.712629
+  type: 'test'
+  ...
+# Subtest: validazione: piano valido e piani non validi
+ok 38 - validazione: piano valido e piani non validi
+  ---
+  duration_ms: 1.577508
+  type: 'test'
+  ...
+# Subtest: tool: listDir, glob, stat, readFile
+ok 39 - tool: listDir, glob, stat, readFile
+  ---
+  duration_ms: 6.057941
+  type: 'test'
+  ...
+# Subtest: tool: readFile oltre il massimo senza intervallo e con intervallo
+ok 40 - tool: readFile oltre il massimo senza intervallo e con intervallo
+  ---
+  duration_ms: 6.215003
+  type: 'test'
+  ...
+# Subtest: tool: grep ordinato, maxPerFile, errori
+ok 41 - tool: grep ordinato, maxPerFile, errori
+  ---
+  duration_ms: 1.50961
+  type: 'test'
+  ...
+# Subtest: tool: icmStatus proietta runId, next e fasi
+ok 42 - tool: icmStatus proietta runId, next e fasi
+  ---
+  duration_ms: 1.468686
+  type: 'test'
+  ...
+# Subtest: operazioni chiuse
+ok 43 - operazioni chiuse
+  ---
+  duration_ms: 1.647826
+  type: 'test'
+  ...
+# Subtest: each, ref con percorso e from con percorso
+ok 44 - each, ref con percorso e from con percorso
+  ---
+  duration_ms: 0.945694
+  type: 'test'
+  ...
+# Subtest: determinismo: output identico byte per byte
+ok 45 - determinismo: output identico byte per byte
+  ---
+  duration_ms: 1.264505
+  type: 'test'
+  ...
+# Subtest: E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+ok 46 - E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+  ---
+  duration_ms: 1.78408
+  type: 'test'
+  ...
+# Subtest: limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+ok 47 - limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+  ---
+  duration_ms: 6.892733
+  type: 'test'
+  ...
+# Subtest: scadenza su regex bloccata via worker_thread
+ok 48 - scadenza su regex bloccata via worker_thread
+  ---
+  duration_ms: 354.141887
+  type: 'test'
+  ...
+# Subtest: runPlan: --expect, errori, exit code, validate
+ok 49 - runPlan: --expect, errori, exit code, validate
+  ---
+  duration_ms: 2.257421
+  type: 'test'
+  ...
+# Subtest: log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+ok 50 - log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+  ---
+  duration_ms: 2.22939
+  type: 'test'
+  ...
+# Subtest: resolveGitDir: cartella, file gitdir, assente
+ok 51 - resolveGitDir: cartella, file gitdir, assente
+  ---
+  duration_ms: 1.424075
+  type: 'test'
+  ...
+# Subtest: CLI: piano da stdin, --validate, --expect, exit code
+ok 52 - CLI: piano da stdin, --validate, --expect, exit code
+  ---
+  duration_ms: 223.391917
+  type: 'test'
+  ...
+# Subtest: sorgente: niente eval, new Function, vm, processi figli, rete
+ok 53 - sorgente: niente eval, new Function, vm, processi figli, rete
+  ---
+  duration_ms: 0.358249
+  type: 'test'
+  ...
+# Subtest: validazione: where, sort, aggregati e piano (rami di errore)
+ok 54 - validazione: where, sort, aggregati e piano (rami di errore)
+  ---
+  duration_ms: 0.770361
+  type: 'test'
+  ...
+# Subtest: log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+ok 55 - log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+  ---
+  duration_ms: 2.492914
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato, --expect senza valore, file inesistente, piano da file
+ok 56 - CLI: uso errato, --expect senza valore, file inesistente, piano da file
+  ---
+  duration_ms: 168.214072
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1340.223208

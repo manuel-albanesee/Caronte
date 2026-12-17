@@ -42,9 +42,10 @@ Campi:
 
 - `version`: intero, deve valere 1.
 - `limits`: facoltativo; può solo abbassare i default e non superare i tetti (sezione 5).
-- `steps`: lista ordinata e non vuota (massimo 50 passi). Ogni passo ha un `id` univoco (`^[a-zA-Z][a-zA-Z0-9_]{0,31}$`) ed è o una chiamata a tool o un'operazione, mai entrambe.
+- `steps`: lista ordinata e non vuota (massimo 50 passi). Ogni passo ha un `id` univoco (`^[a-zA-Z][a-zA-Z0-9_]{0,31}$`) ed è o una chiamata a tool, o un'operazione, o un passo `values`, mai una combinazione.
 - Chiamata a tool: `tool` (nome della whitelist), `args` (oggetto). Con `each: <id>` e `as: <nome>` il tool viene chiamato una volta per elemento della lista prodotta dal passo `<id>`; l'elemento è referenziabile come `as`. Il risultato del passo è la lista dei risultati, nello stesso ordine della lista di partenza. Ogni chiamata del fan-out conta in `maxCalls`.
-- Operazione: `op` (sezione 3), `from` (id di un passo precedente) e i parametri dell'operazione.
+- Operazione: `op` (sezione 3), `from` (id di un passo precedente) e i parametri dell'operazione. Solo per `concat`, `from` è una lista non vuota di riferimenti (`"a"` o `"b.items"`); per ogni altra operazione `from` resta una stringa e una lista è `E_SCHEMA`.
+- Passo `values`: `{ "id": "runs", "values": [ ... ] }`, solo le chiavi `id` e `values`. `values` è un array non vuoto di al massimo 200 elementi JSON; il valore del passo è l'array stesso. Costa 0 chiamate (non conta in `maxCalls`, nessuna riga in `calls`). Combinarlo con `tool` o `op`, o fornire un array vuoto, non array o oltre 200 elementi, è `E_SCHEMA`. `each` resta invariato: accetta solo l'id di un passo e `as` è obbligatorio.
 - Riferimento: `{ "ref": "id" }` oppure `{ "ref": "id.campo.0" }` (percorso con punti; indici numerici per le liste). Un riferimento può puntare solo a un passo che lo precede, oppure al nome `as` del passo corrente. Così i cicli sono impossibili per costruzione.
 - `output`: id del passo il cui valore viene restituito, serializzato in JSON canonico (sezione 7).
 
@@ -89,16 +90,18 @@ Schema (JSON Schema draft 2020-12, sintesi della forma; i controlli sui riferime
       "required": ["id"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
+        "values": { "type": "array", "minItems": 1, "maxItems": 200 },
         "tool": { "enum": ["listDir", "glob", "readFile", "grep", "stat", "icmStatus"] },
         "args": { "type": "object" },
         "each": { "$ref": "#/$defs/id" },
         "as": { "$ref": "#/$defs/id" },
-        "op": { "enum": ["filter", "pick", "sort", "unique", "group", "count", "take", "flatten", "lines"] },
-        "from": { "$ref": "#/$defs/id" }
+        "op": { "enum": ["filter", "pick", "sort", "unique", "group", "count", "take", "flatten", "lines", "concat"] },
+        "from": { "oneOf": [ { "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } } ] }
       },
       "oneOf": [
-        { "required": ["tool", "args"], "not": { "required": ["op"] } },
-        { "required": ["op", "from"], "not": { "required": ["tool"] } }
+        { "required": ["tool", "args"], "not": { "anyOf": [ { "required": ["op"] }, { "required": ["values"] } ] } },
+        { "required": ["op", "from"], "not": { "required": ["tool", "values"] } },
+        { "required": ["values"], "not": { "anyOf": [ { "required": ["tool"] }, { "required": ["op"] } ] } }
       ],
       "dependentRequired": { "each": ["as"], "as": ["each"] }
     }
@@ -122,6 +125,7 @@ Insieme chiuso. Ogni operazione prende il valore del passo `from` e produce un n
 | `count` | lista, oggetto o stringa | nessuno | intero (elementi, chiavi, righe) | `{"id":"a","op":"count","from":"m"}` |
 | `take` | lista | `n` (intero 0..1000) | primi `n` elementi | `{"id":"a","op":"take","from":"m","n":10}` |
 | `flatten` | lista di liste | nessuno | lista piatta di un livello | `{"id":"a","op":"flatten","from":"m"}` |
+| `concat` | liste o valori | `from`: lista non vuota di riferimenti (unica operazione con `from` a lista) | lista unica: gli elementi delle liste, un elemento per ogni valore non lista, nell'ordine dato, senza deduplicare, massimo 1000 | `{"id":"a","op":"concat","from":["x","y.items"]}` |
 | `lines` | stringa | `start`, `end` (1-based, inclusi) | lista di `{n, text}` | `{"id":"a","op":"lines","from":"t","start":1,"end":1}` |
 
 Dettagli:
@@ -276,7 +280,7 @@ Interfaccia proposta (requisito della fase 02):
 
 1. Il runner scrive, a fine esecuzione, anche un record di conteggio in `<git-dir>/claude-routing-work/ptc-local/calls.jsonl`: `{ "at": <epoch ms>, "calls": <n>, "planHash": "..." }`. Il tempo è un dato di log e non entra negli hash.
 2. `coordinatorPre` in `policy.cjs` (non il file del hook) legge, a ogni `Read`, `Grep` e `Bash` del thread principale, i record con `at` successivo al marcatore `ptcSeenAt` del file di sessione, somma `calls` a `state.reads` e aggiorna `ptcSeenAt`. Il marcatore evita doppi conteggi. Se il file manca o è illeggibile, fail open (come gli altri errori interni del hook).
-3. Il costo di una chiamata interna sul budget è `calls` (ciascuna conta come una lettura diretta), per non favorire il runner come scorciatoia. Un valore di conversione diverso (ad esempio 1 lettura ogni 5 chiamate) è una decisione dell'utente, da prendere con i dati della fase 03.
+3. Il costo sul budget è 1 lettura per invocazione del runner, qualunque sia `calls`, comprese le invocazioni che falliscono dopo la validazione. `calls` resta nel log come telemetria. La scelta riconosce che l'invocazione è una sola chiamata del coordinatore; l'implementazione è della fase 02.
 4. In fase 02: aggiungere i campi a `readState` (`ptcSeenAt`), estendere il matcher del hook a `Bash` (oggi non è tra i comandi contati) e aggiungere un test che dimostri che un piano con 30 chiamate supera `maxReads`.
 5. Telemetria: il runner non scrive nella cartella `caronte-telemetry`; il consolidamento in `summarize` è facoltativo e rinviato.
 
@@ -290,7 +294,7 @@ node tools/ptc-local/ptc-local.cjs --validate <piano.json|->  solo validazione, 
 node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->  esegue e confronta outputHash
 ```
 
-Chi lo invoca (v1): il coordinatore tramite Bash, dopo GateGuard e passando da RTK, e i worker che hanno Bash. I profili in sola lettura (ricerca-haiku, Explore, decisione-opus, i reviewer) non hanno Bash e restano fuori; un tool MCP per loro è rinviato (sezione 14).
+Chi lo invoca (v1): solo il coordinatore, tramite Bash, dopo GateGuard e passando da RTK; i worker non lo invocano. I profili in sola lettura (ricerca-haiku, Explore, decisione-opus, i reviewer) non hanno Bash e restano fuori; un tool MCP per loro è rinviato (sezione 14).
 
 Quando usarlo: fan-out o aggregazioni su almeno 5 letture (titoli di molti doc, conteggi per file, intestazioni da più file) dove i valori intermedi non servono al modello. Quando no: lookup singolo (una `Read` o un `Grep` mirati bastano e sono più semplici), compiti in cui il modello deve vedere il contenuto, e qualsiasi scrittura.
 
@@ -351,6 +355,35 @@ Esempio (c): stato delle fasi di un run ICM (`icmStatus` è incluso).
 Output atteso (forma): `{"next":"01_contratto","stages":[{"id":"01_contratto","ok":false,"reason":"mai verificata"}, ...]}`.
 
 In (c) `pick` su un oggetto restituisce un oggetto; il passo `st` è la proiezione ridotta di `status` (sezione 4).
+
+Esempio (d): stato di 2 run con `values` + `each` + `icmStatus` (2 chiamate, il passo `runs` costa 0).
+
+```json
+{
+  "version": 1,
+  "steps": [
+    { "id": "runs", "values": [".icm/ptc-locale/run.json", ".icm/ptc-locale-v2/run.json"] },
+    { "id": "st", "tool": "icmStatus", "each": "runs", "as": "r", "args": { "run": { "ref": "r" } } }
+  ],
+  "output": "st"
+}
+```
+
+Esempio (e): `concat` di liste e scalari (l'ordine dato, nessuna deduplicazione).
+
+```json
+{
+  "version": 1,
+  "steps": [
+    { "id": "a", "values": [1, 2] },
+    { "id": "b", "values": [{ "items": [3] }] },
+    { "id": "tutto", "op": "concat", "from": ["a", "b.0.items"] }
+  ],
+  "output": "tutto"
+}
+```
+
+Output atteso: `[1,2,3]`.
 
 ## 13. Misura (fase 03)
 
