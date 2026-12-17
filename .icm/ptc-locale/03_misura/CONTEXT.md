@@ -2,8 +2,12 @@
 
 Comandi dalla root. Input: contratto `docs/Caronte_PTC_Locale_Contratto.md` (sezione Misura) e runner `tools/ptc-local/ptc-local.cjs`.
 
-## Prerequisito
-Prima del gate, l'utente conferma i 2-3 compiti di riferimento e la soglia (proposta: almeno 20% di byte in meno). Senza conferma la fase non parte.
+## Decisioni dell'utente (confermate il 2026-12-17, rivedibili dopo la misura)
+L'utente conferma "per il momento" i parametri qui sotto e si riserva di rivalutarne la correttezza dopo la misura: riportalo nella Decisione.
+- Compiti di riferimento: (1) titoli (prima riga) dei documenti in `docs/`; (2) le 10 occorrenze piu' frequenti di un termine per file; (3) stato di due run ICM (`icmStatus`). Controllo: un lookup singolo, dove il runner non dovrebbe convenire.
+- Soglia: riduzione di almeno il 20% dei byte che entrano nel contesto (runner contro letture dirette equivalenti). Se la mediana dei tre compiti resta sotto soglia, la catena si ferma e il runner non viene distribuito (niente 04 e 06).
+- Costo nel budget: una chiamata interna = una lettura diretta.
+- Limiti di default (tetto): maxCalls 50 (200), deadlineMs 10000 (30000), maxOutputBytes 16384 (65536).
 
 ## Cosa fare
 - Per ogni compito: (a) esecuzione con il runner, misurando i byte del piano scritto dal modello (input del comando) piu' i byte stampati; (b) equivalente con letture dirette (Read/Grep/Glob), misurando i byte che quei tool restituirebbero nel contesto. Le misure si calcolano con script deterministici sugli stessi file e sullo stesso commit; nessuna chiamata a modelli o API.
