@@ -104,6 +104,76 @@
         ],
         "timeoutMs": 120000
       }
+    },
+    {
+      "id": "05_budget",
+      "contract": ".icm/ptc-locale/05_budget/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        "tools/ptc-local/ptc-local.cjs",
+        ".claude/routing/policy.json",
+        ".claude/hooks/coordinator-budget.cjs",
+        "tests/policy.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        ".claude/settings.routing.example.json",
+        "tests/ptc-local-budget.test.cjs",
+        ".icm/ptc-locale/05_budget/output/ptc-locale-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_runner"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-local-budget.test.cjs",
+          "tests/policy.test.cjs",
+          "tests/ptc-local.test.cjs",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "06_distribuzione",
+      "contract": ".icm/ptc-locale/06_distribuzione/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        "tools/ptc-local/ptc-local.cjs",
+        ".claude/skills/ptc-locale/SKILL.md",
+        ".claude/settings.routing.example.json",
+        "tests/routing.test.cjs",
+        "tests/auto-update.test.cjs"
+      ],
+      "outputs": [
+        "install.cjs",
+        "auto-update.cjs",
+        "GUIDA.md",
+        "tests/ptc-local-install.test.cjs",
+        ".icm/ptc-locale/06_distribuzione/output/ptc-locale-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_integrazione",
+        "05_budget"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-local-install.test.cjs",
+          "tests/routing.test.cjs",
+          "tests/auto-update.test.cjs",
+          "tests/ptc-local.test.cjs",
+          "tests/ptc-local-skill.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
     }
   ]
 }
