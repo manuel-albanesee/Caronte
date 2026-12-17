@@ -42,16 +42,23 @@ function withTimeout(promise, ms, name) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+function toContent(out) {
+  return typeof out === 'string' ? out : JSON.stringify(out);
+}
+
+function errorContent(err) {
+  return 'Error: ' + (err && err.message ? err.message : String(err));
+}
+
+async function execute(block, executors, timeoutMs) {
+  const exec = (executors || {})[block.name];
+  if (!exec) throw new Error('tool sconosciuto: ' + block.name);
+  const out = await withTimeout(Promise.resolve().then(() => exec(block.input || {})), timeoutMs, block.name);
+  return toContent(out);
+}
+
 async function runTool(block, executors, timeoutMs) {
-  const exec = executors && executors[block.name];
-  let content;
-  try {
-    if (!exec) throw new Error('tool sconosciuto: ' + block.name);
-    const out = await withTimeout(Promise.resolve().then(() => exec(block.input || {})), timeoutMs, block.name);
-    content = typeof out === 'string' ? out : JSON.stringify(out);
-  } catch (err) {
-    content = 'Error: ' + (err && err.message ? err.message : String(err));
-  }
+  const content = await execute(block, executors, timeoutMs).catch(errorContent);
   return { type: 'tool_result', tool_use_id: block.id, content };
 }
 
@@ -142,7 +149,7 @@ async function main(argv, env) {
   return 2;
 }
 
-module.exports = { runPtc, buildRequest, createFetchTransport, createDocTools, assertModelSupported };
+module.exports = { runPtc, runTool, buildRequest, createFetchTransport, createDocTools, assertModelSupported };
 
 if (require.main === module) {
   main(process.argv.slice(2), process.env).then((c) => { process.exitCode = c; }, (e) => {

@@ -10,6 +10,9 @@ const { spawnSync } = require('node:child_process');
 
 const TOOLS = ['crapper', 'dryer', 'mutator'];
 const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java']);
+const DRYER_EXT = new Set(['.clj', '.cljc', '.cljs', '.cljd', '.bb', '.java', '.go', '.ts', '.tsx', '.mts', '.cts', '.rs', '.py', '.swift']);
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+const PIN_NOTE = 'Nota: se compare ImportError su `download`, nel .venv del tool eseguire: pip install "tree-sitter-language-pack<2"';
 const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$/;
 
 function defaultToolsDir(env = process.env) {
@@ -25,13 +28,18 @@ function isRelevant(file) {
   return SUPPORTED.has(path.extname(file).toLowerCase()) && !TEST_PATTERN.test(file);
 }
 
-function buildPlan({ files, toolsDir }) {
+function supportsTool(tool, file) {
+  return tool !== 'dryer' || DRYER_EXT.has(path.extname(file).toLowerCase());
+}
+
+function buildPlan({ files, toolsDir, root = PROJECT_ROOT }) {
   const kept = files.filter(isRelevant);
   const skipped = files.filter((f) => !isRelevant(f));
-  const commands = kept.length
-    ? TOOLS.map((tool) => ({ tool, cwd: path.join(toolsDir, tool), args: kept.slice() }))
-    : [];
-  return { commands, skipped };
+  const notes = kept.filter((f) => !supportsTool('dryer', f)).map((f) => `dryer: non supporta ${f}`);
+  const commands = TOOLS
+    .map((tool) => ({ tool, bin: path.join(toolsDir, tool), cwd: root, args: kept.filter((f) => supportsTool(tool, f)) }))
+    .filter((c) => c.args.length > 0);
+  return { commands, skipped, notes };
 }
 
 function cloneLines(missing) {
@@ -39,28 +47,34 @@ function cloneLines(missing) {
 }
 
 function formatCommand(c) {
-  return `./${c.tool} ${c.args.join(' ')}`;
+  return `${c.bin} ${c.args.join(' ')}`;
 }
 
 function describeSkipped(skipped) {
   return skipped.map((f) => `scartato (test, documentazione o estensione non supportata): ${f}`);
 }
 
+function describePlan(plan) {
+  return [...describeSkipped(plan.skipped), ...plan.notes];
+}
+
 function cmdCheck(toolsDir, out) {
   const r = checkTools(toolsDir);
   if (r.ok) {
     out(`Tool presenti in ${toolsDir}`);
+    out(PIN_NOTE);
     return 0;
   }
   out(`Tool mancanti in ${toolsDir}: ${r.missing.join(', ')}`);
   out(`Da eseguire a mano in ${toolsDir} (mutator richiede crapper accanto):`);
   cloneLines(r.missing).forEach(out);
+  out(PIN_NOTE);
   return 1;
 }
 
 function cmdPlan(files, toolsDir, out) {
   const plan = buildPlan({ files, toolsDir });
-  describeSkipped(plan.skipped).forEach(out);
+  describePlan(plan).forEach(out);
   plan.commands.forEach((c) => out(formatCommand(c)));
   return 0;
 }
@@ -72,11 +86,11 @@ function cmdRun(files, toolsDir, out) {
     return 1;
   }
   const plan = buildPlan({ files, toolsDir });
-  describeSkipped(plan.skipped).forEach(out);
+  describePlan(plan).forEach(out);
   let status = 0;
   for (const c of plan.commands) {
     out(`> ${formatCommand(c)}`);
-    const res = spawnSync(path.join(c.cwd, c.tool), c.args, { cwd: c.cwd, stdio: 'inherit' });
+    const res = spawnSync(c.bin, c.args, { cwd: c.cwd, stdio: 'inherit' });
     if (res.status !== 0) status = res.status || 1;
   }
   return status;

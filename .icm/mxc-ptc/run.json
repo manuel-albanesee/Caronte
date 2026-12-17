@@ -6,22 +6,82 @@
     {
       "id": "01_esito_test",
       "contract": ".icm/mxc-ptc/01_esito_test/CONTEXT.md",
-      "inputs": ["docs/Caronte_Riferimento_MXC_Upstream.md", "docs/Caronte_Evidenze_P1_MXC.md"],
-      "outputs": ["docs/Caronte_Esito_Test_MXC.md", ".icm/mxc-ptc/01_esito_test/output/mxc-ptc-001/handoff.md"],
+      "inputs": [
+        "docs/Caronte_Riferimento_MXC_Upstream.md",
+        "docs/Caronte_Evidenze_P1_MXC.md"
+      ],
+      "outputs": [
+        "docs/Caronte_Esito_Test_MXC.md",
+        ".icm/mxc-ptc/01_esito_test/output/mxc-ptc-001/handoff.md"
+      ],
       "dependsOn": [],
       "profile": "implementazione-sonnet",
       "class": "sviluppo",
-      "verify": {"command": "node", "args": ["-e", "const t=require('fs').readFileSync('docs/Caronte_Esito_Test_MXC.md','utf8');if(!t.includes('Runbook Windows')||!t.includes('DA ESEGUIRE')||!/Linux/.test(t)||!t.includes('bdced11')){process.exit(1)}"], "timeoutMs": 60000}
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const t=require('fs').readFileSync('docs/Caronte_Esito_Test_MXC.md','utf8');if(!t.includes('Runbook Windows')||!t.includes('DA ESEGUIRE')||!/Linux/.test(t)||!t.includes('bdced11')){process.exit(1)}"
+        ],
+        "timeoutMs": 60000
+      }
     },
     {
       "id": "02_poc_ptc",
       "contract": ".icm/mxc-ptc/02_poc_ptc/CONTEXT.md",
-      "inputs": ["docs/Caronte_Programmatic_Tool_Calling.md", ".icm/mxc-ptc/01_esito_test/output/mxc-ptc-001/handoff.md"],
-      "outputs": ["tools/ptc-poc/ptc-runner.cjs", "tests/ptc-poc.test.cjs", "docs/Caronte_Programmatic_Tool_Calling.md", ".icm/mxc-ptc/02_poc_ptc/output/mxc-ptc-001/handoff.md"],
-      "dependsOn": ["01_esito_test"],
+      "inputs": [
+        "docs/Caronte_Programmatic_Tool_Calling.md",
+        ".icm/mxc-ptc/01_esito_test/output/mxc-ptc-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-poc/ptc-runner.cjs",
+        "tests/ptc-poc.test.cjs",
+        "docs/Caronte_Programmatic_Tool_Calling.md",
+        ".icm/mxc-ptc/02_poc_ptc/output/mxc-ptc-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_esito_test"
+      ],
       "profile": "implementazione-sonnet",
       "class": "sviluppo",
-      "verify": {"command": "node", "args": ["--test", "tests/ptc-poc.test.cjs"], "timeoutMs": 120000}
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-poc.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "03_qualita",
+      "contract": ".icm/mxc-ptc/03_qualita/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-poc/ptc-runner.cjs",
+        "tools/ub-quality/ub-quality.cjs"
+      ],
+      "outputs": [
+        "tools/ptc-poc/ptc-runner.cjs",
+        "tests/ptc-poc.test.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".icm/mxc-ptc/03_qualita/output/mxc-ptc-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_poc_ptc"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-poc.test.cjs",
+          "tests/ub-quality.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
     }
   ]
 }

@@ -122,3 +122,32 @@ test('--dry-run non usa la rete', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('runTool: tool sconosciuto -> tool_result di errore', async () => {
+  const r = await ptc.runTool({ id: 'u', name: 'nope', input: {} }, {}, 50);
+  assert.deepStrictEqual(r, { type: 'tool_result', tool_use_id: 'u', content: 'Error: tool sconosciuto: nope' });
+  const r2 = await ptc.runTool({ id: 'v', name: 'nope' }, undefined, 50);
+  assert.strictEqual(r2.content, 'Error: tool sconosciuto: nope');
+});
+
+test('runTool: oggetto serializzato in JSON, stringa invariata, input assente -> {}', async () => {
+  let seen;
+  const executors = { o: async (i) => { seen = i; return { a: 1 }; }, s: () => 'testo' };
+  const r = await ptc.runTool({ id: 'o', name: 'o' }, executors, 50);
+  assert.strictEqual(r.content, '{"a":1}');
+  assert.deepStrictEqual(seen, {});
+  assert.strictEqual((await ptc.runTool({ id: 's', name: 's', input: {} }, executors, 50)).content, 'testo');
+});
+
+test('runTool: executor che lancia (anche non-Error) e timeout', async () => {
+  const executors = {
+    e: () => { throw new Error('rotto'); },
+    p: () => Promise.reject('stringa'),
+    n: () => Promise.reject(null),
+    slow: () => new Promise(() => {}),
+  };
+  assert.strictEqual((await ptc.runTool({ id: '1', name: 'e' }, executors, 50)).content, 'Error: rotto');
+  assert.strictEqual((await ptc.runTool({ id: '2', name: 'p' }, executors, 50)).content, 'Error: stringa');
+  assert.strictEqual((await ptc.runTool({ id: '3', name: 'n' }, executors, 50)).content, 'Error: null');
+  assert.match((await ptc.runTool({ id: '4', name: 'slow' }, executors, 10)).content, /^Error: timeout dopo 10 ms in slow/);
+});

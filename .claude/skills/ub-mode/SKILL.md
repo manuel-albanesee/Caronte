@@ -163,3 +163,4 @@ Wrapper: `tools/ub-quality/ub-quality.cjs` (`--check`, `--plan <file...>`, `--ru
 3. ub-mode non scavalca ICM, routing, delega, RTK, GateGuard ne' la regola "il coordinatore non modifica file": vale dentro le deleghe come metodo del worker (TDD prima) e come criterio di revisione dell'orchestratore.
 4. Keep a Log: il log di azioni e motivi va nell'handoff della fase, non in un file nuovo.
 5. Le modifiche solo documentazione o configurazione senza logica non richiedono i tool di qualita'; il brief lo dichiara con un motivo esplicito.
+6. Limiti dei tool: dryer non analizza .js/.cjs/.mjs (solo clj, java, go, ts, rs, py, swift; il wrapper lo salta con una nota); lanciare i tool dalla radice del progetto con percorso assoluto del binario; crapper richiede `tree-sitter-language-pack<2` nel .venv (`pip install "tree-sitter-language-pack<2"` se compare ImportError su `download`).
