@@ -330,7 +330,7 @@ function coordinatorLimits(policy) {
   return policy.coordinator?.[policy.mode] || { maxEditLines: Infinity, maxEditFiles: Infinity, maxReads: Infinity };
 }
 
-// ---- Chiamate interne del runner PTC locale (tools/ptc-local): ognuna costa una lettura del coordinatore ----
+// ---- Runner PTC locale (tools/ptc-local): ogni invocazione costa una lettura del coordinatore, qualunque sia il numero di chiamate interne ----
 // Il runner accoda {at, calls, planHash} a <git-dir>/claude-routing-work/ptc-local/calls.jsonl; ptcSeenAt evita doppi conteggi.
 // Qualsiasi comando che nomini il runner (anche con ;, |, $(), cd o ./) conta come avvio del runner.
 const PTC_RUNNER = /ptc-local\.cjs/;
@@ -341,21 +341,21 @@ function ptcRecord(line, now) {
     return Number.isFinite(r?.at) && r.at <= now && Number.isInteger(r.calls) && r.calls >= 0 ? r : null;
   } catch { return null; }
 }
-// Somma le chiamate registrate dopo ptcSeenAt e lo avanza; senza marcatore parte da ora (niente addebiti retroattivi). Fail open.
-function pendingPtcCalls(holder) {
+// Conta le invocazioni registrate dopo ptcSeenAt (1 lettura ciascuna) e lo avanza; senza marcatore parte da ora (niente addebiti retroattivi). Fail open.
+function pendingPtcRuns(holder) {
   const { state } = holder;
   if (typeof state.ptcSeenAt !== 'number') { state.ptcSeenAt = Date.now(); return 0; }
   let text;
   try { text = fs.readFileSync(path.join(path.dirname(path.dirname(holder.file)), 'claude-routing-work', 'ptc-local', 'calls.jsonl'), 'utf8'); } catch { return 0; }
-  let calls = 0, seen = state.ptcSeenAt;
+  let runs = 0, seen = state.ptcSeenAt;
   const now = Date.now();
   for (const record of text.split('\n').map(line => ptcRecord(line, now))) {
     if (!record || record.at <= state.ptcSeenAt) continue;
-    calls += record.calls;
+    runs += 1;
     seen = Math.max(seen, record.at);
   }
   state.ptcSeenAt = seen;
-  return calls;
+  return runs;
 }
 function readBudgetError(policy, limits) {
   return policyError(`Il coordinatore ha superato ${limits.maxReads} letture dirette dall'ultima delega in questo turno (policy ${policy.mode}). ` +
@@ -408,7 +408,7 @@ function coordinatorPre(policy, root, event) {
   // La finestra nativeFlow si apre solo da un comando digitato dall'utente (newTurn): una Skill chiamata dal modello non la apre.
   if (!holder || event.tool_name === 'Skill') return;
   // Le chiamate PTC dentro la finestra nativeFlow non si addebitano, ma il marcatore avanza.
-  const pending = pendingPtcCalls(holder), flow = inNativeFlow(policy, holder.state);
+  const pending = pendingPtcRuns(holder), flow = inNativeFlow(policy, holder.state);
   if (!flow) holder.state.reads += pending;
   writeState(holder);
   const check = flow ? null : COORDINATOR_CHECKS[event.tool_name];

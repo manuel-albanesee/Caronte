@@ -32,6 +32,8 @@ const ev = (p, tool_name, tool_input, extra = {}) => ({ hook_event_name: 'PreToo
 const read = (p, n = 'a', extra = {}) => ev(p, 'Read', { file_path: 'src/' + n + '.js' }, extra);
 const bash = (p, command, extra = {}) => ev(p, 'Bash', { command }, extra);
 const record = (at, calls) => JSON.stringify({ at, calls, planHash: 'h' }) + '\n';
+// n record validi con lo stesso numero di chiamate interne (nella v2 ogni record costa 1 lettura, qualunque sia calls).
+const many = (n, calls = 0, at = Date.now()) => Array.from({ length: n }, () => record(at, calls));
 function addRecords(p, ...recs) { fs.mkdirSync(p.callsDir, { recursive: true }); fs.appendFileSync(p.calls, recs.join('')); }
 function sleep(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
 function state(p, session = 's1') {
@@ -50,38 +52,74 @@ function started(t, env = {}) {
   return p;
 }
 
-test('un record successivo a ptcSeenAt entra nel budget: deny oltre 25 in balanced', t => {
+test('un record successivo a ptcSeenAt entra nel budget: deny oltre 25 invocazioni in balanced', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   const out = budget.run(read(p, 'b'), p.env);
   assert.equal(decision(out), 'deny');
   assert.match(reason(out), /ricerca-haiku/);
   assert.equal(typeof state(p).ptcSeenAt, 'number');
 });
 
-test('in strict 30 chiamate interne superano 10', t => {
+test('in strict 12 invocazioni del runner superano 10', t => {
   const p = started(t, { CARONTE_DELEGATION: 'strict' });
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(12));
   assert.equal(decision(budget.run(read(p, 'b'), p.env)), 'deny');
 });
 
-test('sotto soglia nessun deny e le chiamate si sommano a reads', t => {
+test('un record con calls 30 vale 1 lettura, non 30: nessun deny', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 5));
+  addRecords(p, record(Date.now(), 30));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
-  assert.equal(state(p).reads, 1 + 5 + 1);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+});
+
+test('in strict un solo record con calls 30 non supera 10', t => {
+  const p = started(t, { CARONTE_DELEGATION: 'strict' });
+  addRecords(p, record(Date.now(), 30));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+});
+
+test('tre record con calls 0, 1, 24 aggiungono 3 letture', t => {
+  const p = started(t);
+  addRecords(p, record(Date.now(), 0), record(Date.now(), 1), record(Date.now(), 24));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 3 + 1);
+});
+
+test('un record con calls 0 (piano fallito dopo l\'avvio) costa 1 lettura', t => {
+  const p = started(t);
+  addRecords(p, record(Date.now(), 0));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+});
+
+test('un record con at <= ptcSeenAt non conta', t => {
+  const p = started(t);
+  const seen = state(p).ptcSeenAt;
+  addRecords(p, record(seen, 5), record(seen - 1000, 5));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1);
+});
+
+test('sotto soglia nessun deny e ogni record si somma a reads come 1', t => {
+  const p = started(t);
+  addRecords(p, record(Date.now(), 5), record(Date.now(), 5));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 2 + 1);
 });
 
 test('nessun doppio conteggio: due Read addebitano il record una sola volta', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 10));
+  addRecords(p, record(Date.now(), 10), record(Date.now(), 10));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
   const first = state(p);
   assert.equal(budget.run(read(p, 'c'), p.env), null);
   const second = state(p);
   assert.equal(second.ptcSeenAt, first.ptcSeenAt);
   assert.equal(second.reads, first.reads + 1);
-  assert.equal(first.reads, 1 + 10 + 1);
+  assert.equal(first.reads, 1 + 2 + 1);
 });
 
 test('prima valutazione senza ptcSeenAt: i record vecchi non si addebitano', t => {
@@ -106,12 +144,12 @@ test('riga malformata: si salta e le righe valide si contano', t => {
   const at = Date.now();
   addRecords(p, record(at, 3), 'non json {{{\n', '{"at":"x","calls":"y"}\n', record(at, 4));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
-  assert.equal(state(p).reads, 1 + 3 + 4 + 1);
+  assert.equal(state(p).reads, 1 + 2 + 1);
 });
 
-test('riga malformata con record valido grande: il deny viene dai record validi', t => {
+test('riga malformata tra molti record validi: il deny viene dai record validi', t => {
   const p = started(t);
-  addRecords(p, 'rotto\n', record(Date.now(), 30));
+  addRecords(p, 'rotto\n', ...many(30));
   assert.equal(decision(budget.run(read(p, 'b'), p.env)), 'deny');
 });
 
@@ -126,7 +164,7 @@ const grep = p => ev(p, 'Grep', { pattern: 'x', path: 'src' });
 
 test('azzeramento dopo Agent (PostToolUse): i record precedenti non si contano più', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   sleep(15);
   budget.run({ hook_event_name: 'PostToolUse', session_id: 's1', cwd: p.root, tool_name: 'Agent', tool_input: {} }, p.env);
   assert.equal(state(p).reads, 0);
@@ -134,13 +172,13 @@ test('azzeramento dopo Agent (PostToolUse): i record precedenti non si contano p
   assert.equal(budget.run(read(p, 'b'), p.env), null);
   assert.equal(state(p).reads, 1);
   // i record successivi alla delega tornano a contare
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   assert.equal(decision(budget.run(read(p, 'c'), p.env)), 'deny');
 });
 
 test('azzeramento con un nuovo turno: i record precedenti non si contano più', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   sleep(15);
   suggest.run({ session_id: 's1', cwd: p.root, prompt: 'nuovo turno' }, { ...p.env, CARONTE_SKILL_MODE: 'off' });
   assert.equal(state(p).reads, 0);
@@ -163,7 +201,7 @@ test('finestra nativeFlow in balanced: non si conta ma ptcSeenAt avanza', t => {
 
 test('Bash con il runner a budget esaurito: deny coordinator_budget', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   const out = budget.run(bash(p, RUNNER), p.env);
   assert.equal(decision(out), 'deny');
   assert.match(reason(out), /ricerca-haiku/);
@@ -171,7 +209,7 @@ test('Bash con il runner a budget esaurito: deny coordinator_budget', t => {
 
 test('Bash generico a budget esaurito: nessun deny e nessun +1', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   assert.equal(budget.run(bash(p, 'git status'), p.env), null);
   assert.equal(state(p).reads, 1 + 30);
   assert.equal(budget.run(bash(p, 'node .claude/routing/icm.cjs status .icm/x/run.json'), p.env), null);
@@ -182,7 +220,7 @@ test('Bash con il runner sotto budget: nessun deny e nessun +1', t => {
   const p = started(t);
   addRecords(p, record(Date.now(), 5));
   assert.equal(budget.run(bash(p, RUNNER), p.env), null);
-  assert.equal(state(p).reads, 1 + 5);
+  assert.equal(state(p).reads, 1 + 1);
 });
 
 test('Bash accumula i record nuovi senza doppio conteggio con la Read successiva', t => {
@@ -190,7 +228,7 @@ test('Bash accumula i record nuovi senza doppio conteggio con la Read successiva
   addRecords(p, record(Date.now(), 10));
   assert.equal(budget.run(bash(p, 'git status'), p.env), null);
   assert.equal(budget.run(read(p, 'b'), p.env), null);
-  assert.equal(state(p).reads, 1 + 10 + 1);
+  assert.equal(state(p).reads, 1 + 1 + 1);
 });
 
 test('evento con agent_id: nessun accumulo e nessun deny', t => {
@@ -212,7 +250,7 @@ test('il matcher PreToolUse di coordinator-budget include Bash, Read e Grep', ()
 
 test('Bash a budget esaurito: il runner è negato con ;, |, $() e cd && davanti', t => {
   const p = started(t);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   for (const cmd of [
     'node tools/ptc-local/ptc-local.cjs piano.json; echo ok',
     'node tools/ptc-local/ptc-local.cjs piano.json | head',
@@ -227,6 +265,134 @@ test('record con at nel futuro: scartato, non nasconde i record validi successiv
   assert.equal(budget.run(read(p, 'b'), p.env), null);
   assert.equal(state(p).reads, 1 + 1);
   sleep(15);
-  addRecords(p, record(Date.now(), 30));
+  addRecords(p, ...many(30));
   assert.equal(decision(budget.run(read(p, 'c'), p.env)), 'deny');
+});
+
+// ---- Soglie esatte e rami limite delle funzioni del budget toccate dal runner ----
+function setPolicy(p, patch) {
+  const file = path.join(p.root, '.claude', 'routing', 'policy.json');
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  patch(data);
+  fs.writeFileSync(file, JSON.stringify(data));
+}
+function setState(p, patch, session = 's1') {
+  const dir = path.join(p.gitDir, 'caronte-routing');
+  const file = path.join(dir, 'session-' + crypto.createHash('sha256').update(session).digest('hex').slice(0, 16) + '.json');
+  fs.writeFileSync(file, JSON.stringify({ ...state(p, session), ...patch }) + '\n');
+}
+function withNow(t, now) {
+  const real = Date.now;
+  Date.now = () => now;
+  t.after(() => { Date.now = real; });
+}
+const edit = (p, file, lines, tool = 'Edit') => ev(p, tool, { file_path: file, old_string: 'x', new_string: Array.from({ length: lines }, () => 'riga').join('\n') });
+
+test('un record con at uguale a now è valido', t => {
+  const p = started(t);
+  const now = Date.now() + 100;
+  setState(p, { ptcSeenAt: now - 10 });
+  withNow(t, now);
+  addRecords(p, record(now, 1));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+  assert.equal(state(p).ptcSeenAt, now);
+});
+
+test('una riga JSON null o un record senza at sono ignorati', t => {
+  const p = started(t);
+  addRecords(p, 'null\n', '{"calls":1}\n', record(Date.now(), 1));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+});
+
+test('Bash del runner con reads == maxReads è negato, con reads == maxReads - 1 no', t => {
+  const p = started(t);
+  setState(p, { reads: 24 });
+  assert.equal(budget.run(bash(p, RUNNER), p.env), null);
+  setState(p, { reads: 25 });
+  assert.equal(decision(budget.run(bash(p, RUNNER), p.env)), 'deny');
+});
+
+test('Bash senza tool_input: nessun deny e nessun crash', t => {
+  const p = started(t);
+  setState(p, { reads: 25 });
+  assert.equal(budget.run({ hook_event_name: 'PreToolUse', session_id: 's1', cwd: p.root, tool_name: 'Bash' }, p.env), null);
+});
+
+test('Grep con path esente (.claude/routing): non conta; con file_path esente e path non esente conta il file_path', t => {
+  const p = started(t);
+  assert.equal(budget.run(ev(p, 'Grep', { pattern: 'x', path: '.claude/routing' }), p.env), null);
+  assert.equal(state(p).reads, 1);
+  assert.equal(budget.run(ev(p, 'Read', { file_path: 'docs/x.md', path: 'src' }), p.env), null);
+  assert.equal(state(p).reads, 1);
+});
+
+test('Skill del modello: esce subito, nessun addebito e ptcSeenAt fermo', t => {
+  const p = started(t);
+  const before = state(p);
+  addRecords(p, ...many(30));
+  assert.equal(budget.run(ev(p, 'Skill', { skill: 'x' }), p.env), null);
+  assert.deepEqual(state(p), before);
+});
+
+test('policy senza nativeFlow: i record si addebitano con finestra di 30 minuti predefinita', t => {
+  const p = started(t);
+  setPolicy(p, d => { delete d.nativeFlow; });
+  addRecords(p, record(Date.now(), 1), record(Date.now(), 1));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 2 + 1);
+});
+
+test('nativeFlow.windowMinutes 0: la finestra è chiusa, i record si addebitano', t => {
+  const p = started(t);
+  setPolicy(p, d => { d.nativeFlow.windowMinutes = 0; });
+  setState(p, { nativeFlowAt: Date.now() - 60000 });
+  sleep(15);
+  addRecords(p, record(Date.now(), 1));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+});
+
+test('nativeFlow: a età pari alla finestra la procedura è ancora in corso (non si addebita)', t => {
+  const p = started(t);
+  setPolicy(p, d => { d.nativeFlow.windowMinutes = 0; });
+  const now = Date.now() + 100;
+  setState(p, { nativeFlowAt: now, ptcSeenAt: now - 10 });
+  withNow(t, now);
+  addRecords(p, record(now, 1));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1);
+});
+
+test('edit: soglia di righe esatta ammessa, oltre negata con messaggio completo', t => {
+  const p = started(t);
+  setPolicy(p, d => { d.coordinator.balanced.maxEditLines = 3; d.coordinator.balanced.maxEditFiles = 5; });
+  assert.equal(budget.run(edit(p, 'src/a.js', 3), p.env), null);
+  assert.equal(state(p).editLines, 3);
+  const out = budget.run(edit(p, 'src/a.js', 1), p.env);
+  assert.equal(decision(out), 'deny');
+  assert.match(reason(out), /Modifica diretta oltre la soglia del coordinatore \(4\/3 righe, 1\/5 file in questo turno, policy balanced\)/);
+  assert.match(reason(out), /Prepara il piano con node \.claude\/routing\/delivery\.cjs plan/);
+  assert.match(reason(out), /preferendo lo specialista installato più adatto\. In un run ICM usa il profile della fase\./);
+});
+
+test('edit: soglia di file esatta ammessa, oltre negata anche con righe sotto soglia', t => {
+  const p = started(t);
+  setPolicy(p, d => { d.coordinator.balanced.maxEditLines = 100; d.coordinator.balanced.maxEditFiles = 2; });
+  assert.equal(budget.run(edit(p, 'src/a.js', 1), p.env), null);
+  assert.equal(budget.run(edit(p, 'src/b.js', 1, 'Write'), p.env), null);
+  assert.deepEqual(state(p).editFiles, ['src/a.js', 'src/b.js']);
+  assert.equal(decision(budget.run(edit(p, 'src/c.js', 1), p.env)), 'deny');
+});
+
+test('edit: con limite di righe superato ma file entro soglia è negato', t => {
+  const p = started(t);
+  setPolicy(p, d => { d.coordinator.balanced.maxEditLines = 1; d.coordinator.balanced.maxEditFiles = 5; });
+  assert.equal(decision(budget.run(edit(p, 'src/a.js', 2), p.env)), 'deny');
+});
+
+test('NotebookEdit con file_path vuoto: non ricade su notebook_path', t => {
+  const p = started(t);
+  assert.equal(budget.run(ev(p, 'NotebookEdit', { file_path: '', notebook_path: 'src/n.ipynb', new_source: 'x' }), p.env), null);
 });
