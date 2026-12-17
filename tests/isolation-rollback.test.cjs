@@ -12,7 +12,22 @@ const kit = path.resolve(__dirname, '..');
 const OWNED = cli.OWNED_KEYS;
 
 function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-rollback-'))); }
-function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath, sha256: require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(process.execPath)).digest('hex') } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
+// Finto binario sandlock privato (mkdtemp 0700, file 0700): su Linux il controllo POSIX rifiuta process.execPath (antenati scrivibili).
+let fakeSl = null;
+function fakeSandlock() {
+  if (fakeSl) return fakeSl;
+  const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-fakebin-'));
+  const bin = path.join(dir, 'sandlock');
+  const content = 'caronte fake sandlock\n';
+  fs.writeFileSync(bin, content, { mode: 0o700 });
+  fs.chmodSync(bin, 0o700);
+  const sha256 = require('node:crypto').createHash('sha256').update(content).digest('hex');
+  process.on('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* best effort */ } });
+  fakeSl = { bin, sha256 };
+  return fakeSl;
+}
+function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { ...fakeSandlock() } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function harness(dir) {
   const log = { out: [], err: [] };
   const deps = { cwd: dir, out: (s) => log.out.push(s), err: (s) => log.err.push(s), backends: { fake: okBackend('fake'), mxc: okBackend('mxc'), sandlock: okBackend('sandlock') } };

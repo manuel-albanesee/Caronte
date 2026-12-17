@@ -12,7 +12,21 @@ const kit = path.resolve(__dirname, '..');
 const OWNED = cli.OWNED_KEYS;
 
 function tmp() { return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-isolate-'))); }
-function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { bin: process.execPath, sha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex') } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
+// Finto binario sandlock privato (mkdtemp 0700, file 0700): su Linux il controllo POSIX rifiuta process.execPath (antenati scrivibili).
+let fakeSl = null;
+function fakeSandlock() {
+  if (fakeSl) return fakeSl;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-fakebin-'));
+  const bin = path.join(dir, 'sandlock');
+  const content = 'caronte fake sandlock\n';
+  fs.writeFileSync(bin, content, { mode: 0o700 });
+  fs.chmodSync(bin, 0o700);
+  const sha256 = require('node:crypto').createHash('sha256').update(content).digest('hex');
+  process.on('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* best effort */ } });
+  fakeSl = { bin, sha256 };
+  return fakeSl;
+}
+function okBackend(name) { return () => ({ name, ...(name === 'sandlock' ? { ...fakeSandlock() } : {}), probe: () => ({ ok: true, backend: name, version: 'v1', tier: 'test', runAttested: false }) }); }
 function badBackend(name) {
   return () => ({ name, probe: () => ({ status: 'BLOCCATO', category: 'backend-mancante', detail: `${name} assente`, next: 'installare' }) });
 }
@@ -46,7 +60,7 @@ test('default: nessun file scritto, status dice non attivo', () => {
 
 test('C2 enable sandlock: una sola istanza adapter, sha dichiarato diverso dal file = 78 e nessun pin', () => {
   let calls = 0;
-  const be = () => { calls += 1; return { name: 'sandlock', bin: process.execPath, sha256: 'ab'.repeat(32), probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 't', runAttested: false }) }; };
+  const be = () => { calls += 1; return { name: 'sandlock', bin: fakeSandlock().bin, sha256: 'ab'.repeat(32), probe: () => ({ ok: true, backend: 'sandlock', version: 'v1', tier: 't', runAttested: false }) }; };
   const h = harness({ backends: { sandlock: be } });
   try {
     assert.equal(h.run('enable', '--backend', 'sandlock'), 78);
@@ -513,8 +527,8 @@ test('enable sandlock fissa percorso e sha256 del binario; status li mostra; dis
   try {
     assert.equal(h.run('enable', '--backend', 'sandlock'), 0, h.log.err.join('\n'));
     const env = h.readSettings().env;
-    assert.equal(env.CARONTE_ISOLATION_SANDLOCK_BIN, process.execPath);
-    const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex');
+    assert.equal(env.CARONTE_ISOLATION_SANDLOCK_BIN, fakeSandlock().bin);
+    const sha = fakeSandlock().sha256;
     assert.equal(env.CARONTE_ISOLATION_SANDLOCK_SHA256, sha);
     h.log.out.length = 0;
     h.run('status');

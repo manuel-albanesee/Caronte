@@ -149,6 +149,32 @@
         ],
         "timeoutMs": 500000
       }
+    },
+    {
+      "id": "06_test_linux",
+      "contract": ".icm/residui/06_test_linux/CONTEXT.md",
+      "inputs": [
+        "isolate-cli.cjs"
+      ],
+      "outputs": [
+        "tests/isolate-cli.test.cjs",
+        "tests/isolation-rollback.test.cjs",
+        ".icm/residui/06_test_linux/output/residui-001/handoff.md"
+      ],
+      "dependsOn": [
+        "05_test_hook_dossier"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolate-cli.test.cjs",
+          "tests/isolation-rollback.test.cjs"
+        ],
+        "timeoutMs": 400000
+      }
     }
   ]
 }
