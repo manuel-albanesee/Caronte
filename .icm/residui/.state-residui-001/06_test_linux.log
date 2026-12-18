@@ -2,259 +2,259 @@ TAP version 13
 # Subtest: default: nessun file scritto, status dice non attivo
 ok 1 - default: nessun file scritto, status dice non attivo
   ---
-  duration_ms: 4.6351
+  duration_ms: 10.89
   type: 'test'
   ...
 # Subtest: C2 enable sandlock: una sola istanza adapter, sha dichiarato diverso dal file = 78 e nessun pin
 ok 2 - C2 enable sandlock: una sola istanza adapter, sha dichiarato diverso dal file = 78 e nessun pin
   ---
-  duration_ms: 30.4499
+  duration_ms: 61.3245
   type: 'test'
   ...
 # Subtest: C3 enable rifiuta proprietario non fidato o antenato scrivibile (stat simulato)
 ok 3 - C3 enable rifiuta proprietario non fidato o antenato scrivibile (stat simulato)
   ---
-  duration_ms: 316.2695
+  duration_ms: 850.2777
   type: 'test'
   ...
 # Subtest: C3b antenato sticky di root accettato; senza sticky, non root o sul binario rifiutato
 ok 4 - C3b antenato sticky di root accettato; senza sticky, non root o sul binario rifiutato
   ---
-  duration_ms: 358.8363
+  duration_ms: 792.3338
   type: 'test'
   ...
 # Subtest: install.cjs e caronte.cjs non impostano mai le variabili di isolamento
 ok 5 - install.cjs e caronte.cjs non impostano mai le variabili di isolamento
   ---
-  duration_ms: 0.7384
+  duration_ms: 4.1841
   type: 'test'
   ...
 # Subtest: CLI reale: status in cartella vuota non attivo, sottocomando sconosciuto = 64
 ok 6 - CLI reale: status in cartella vuota non attivo, sottocomando sconosciuto = 64
   ---
-  duration_ms: 252.4892
+  duration_ms: 732.1498
   type: 'test'
   ...
 # Subtest: probe: backend assente = BLOCCATO 78, senza --backend = errore uso
 ok 7 - probe: backend assente = BLOCCATO 78, senza --backend = errore uso
   ---
-  duration_ms: 3.1754
+  duration_ms: 5.0094
   type: 'test'
   ...
 # Subtest: enable: richiede --backend e backend supportato, nessuna scrittura
 ok 8 - enable: richiede --backend e backend supportato, nessuna scrittura
   ---
-  duration_ms: 1.9856
+  duration_ms: 3.6791
   type: 'test'
   ...
 # Subtest: enable: probe fallito = 78 e nessuna scrittura
 ok 9 - enable: probe fallito = 78 e nessuna scrittura
   ---
-  duration_ms: 2.3932
+  duration_ms: 3.9047
   type: 'test'
   ...
 # Subtest: enable: scrive le tre chiavi, preserva il resto, backup, idempotente; disable ripristina
 ok 10 - enable: scrive le tre chiavi, preserva il resto, backup, idempotente; disable ripristina
   ---
-  duration_ms: 45.6325
+  duration_ms: 60.9329
   type: 'test'
   ...
 # Subtest: disable: il messaggio elenca le chiavi rimosse, dice cosa resta e avvisa del riavvio
 ok 11 - disable: il messaggio elenca le chiavi rimosse, dice cosa resta e avvisa del riavvio
   ---
-  duration_ms: 15.4555
+  duration_ms: 54.4764
   type: 'test'
   ...
 # Subtest: disable: rimuove env se resta vuoto e non tocca altre chiavi CARONTE_
 ok 12 - disable: rimuove env se resta vuoto e non tocca altre chiavi CARONTE_
   ---
-  duration_ms: 26.728
+  duration_ms: 51.4647
   type: 'test'
   ...
 # Subtest: simulato: richiede --allow-simulated, segnato non attestato
 ok 13 - simulato: richiede --allow-simulated, segnato non attestato
   ---
-  duration_ms: 10.5769
+  duration_ms: 18.8964
   type: 'test'
   ...
 # Subtest: settings corrotto: errore, file intatto
 ok 14 - settings corrotto: errore, file intatto
   ---
-  duration_ms: 5.3283
+  duration_ms: 15.3256
   type: 'test'
   ...
 # Subtest: run: isolamento non attivo = BLOCCATO, nessuno spawn
 ok 15 - run: isolamento non attivo = BLOCCATO, nessuno spawn
   ---
-  duration_ms: 4.7759
+  duration_ms: 10.7477
   type: 'test'
   ...
 # Subtest: run: esegue via runner confinato con backend da settings ed env minimo
 ok 16 - run: esegue via runner confinato con backend da settings ed env minimo
   ---
-  duration_ms: 12.4508
+  duration_ms: 65.9132
   type: 'test'
   ...
 # Subtest: run: tool inatteso = BLOCCATO 78, nessuno spawn
 ok 17 - run: tool inatteso = BLOCCATO 78, nessuno spawn
   ---
-  duration_ms: 12.8239
+  duration_ms: 22.4874
   type: 'test'
   ...
 # Subtest: run: rifiuta override e spec non valide (65), nessuno spawn
 ok 18 - run: rifiuta override e spec non valide (65), nessuno spawn
   ---
-  duration_ms: 44.7392
+  duration_ms: 65.2621
   type: 'test'
   ...
 # Subtest: run: cwd relativo valido accettato, link rifiutato
 ok 19 - run: cwd relativo valido accettato, link rifiutato
   ---
-  duration_ms: 18.3308
+  duration_ms: 29.6607
   type: 'test'
   ...
 # Subtest: run: backend bloccato dal runner = 78
 ok 20 - run: backend bloccato dal runner = 78
   ---
-  duration_ms: 12.6954
+  duration_ms: 17.4389
   type: 'test'
   ...
 # Subtest: fix5: node.exe piantato nella cwd/repo non viene eseguito, comando assoluto fuori dal repo
 ok 21 - fix5: node.exe piantato nella cwd/repo non viene eseguito, comando assoluto fuori dal repo
   ---
-  duration_ms: 27.1033
+  duration_ms: 46.7292
   type: 'test'
   ...
 # Subtest: fix5: tools vengono dai settings, non dalla spec
 ok 22 - fix5: tools vengono dai settings, non dalla spec
   ---
-  duration_ms: 10.9579
+  duration_ms: 24.75
   type: 'test'
   ...
 # Subtest: fix1: enable salva SHA256 del modulo, status segnala divergenza, disable la rimuove
 ok 23 - fix1: enable salva SHA256 del modulo, status segnala divergenza, disable la rimuove
   ---
-  duration_ms: 34.6809
+  duration_ms: 62.0086
   type: 'test'
   ...
 # Subtest: fix1: enable rifiuta un modulo dentro il repository
 ok 24 - fix1: enable rifiuta un modulo dentro il repository
   ---
-  duration_ms: 4.1718
+  duration_ms: 7.4133
   type: 'test'
   ...
 # Subtest: fix3: run con fake passa allowFake da settings; status dice NON attestato
 ok 25 - fix3: run con fake passa allowFake da settings; status dice NON attestato
   ---
-  duration_ms: 12.5732
+  duration_ms: 30.5071
   type: 'test'
   ...
 # Subtest: fix7: settings preservati, nessun .tmp residuo, backup creato
 ok 26 - fix7: settings preservati, nessun .tmp residuo, backup creato
   ---
-  duration_ms: 15.5806
+  duration_ms: 29.4025
   type: 'test'
   ...
 # Subtest: fase25: enable senza --net-allow non scrive CARONTE_ISOLATION_NET_ALLOW
 ok 27 - fase25: enable senza --net-allow non scrive CARONTE_ISOLATION_NET_ALLOW
   ---
-  duration_ms: 6.8172
+  duration_ms: 17.5283
   type: 'test'
   ...
 # Subtest: fase25: enable --net-allow ripetibile, validato; disable rimuove; status mostra
 ok 28 - fase25: enable --net-allow ripetibile, validato; disable rimuove; status mostra
   ---
-  duration_ms: 18.203
+  duration_ms: 47.4231
   type: 'test'
   ...
 # Subtest: fase25: enable --net-allow non valido = 64 e nessuna scrittura; piu di 8 voci = 64
 ok 29 - fase25: enable --net-allow non valido = 64 e nessuna scrittura; piu di 8 voci = 64
   ---
-  duration_ms: 2.7386
+  duration_ms: 11.475
   type: 'test'
   ...
 # Subtest: fase25: run di default e fase run non concedono mai rete; spec non puo portare chiavi di rete
 ok 30 - fase25: run di default e fase run non concedono mai rete; spec non puo portare chiavi di rete
   ---
-  duration_ms: 22.5744
+  duration_ms: 65.3022
   type: 'test'
   ...
 # Subtest: fase25: install ammessa passa netAllow dai settings al runner
 ok 31 - fase25: install ammessa passa netAllow dai settings al runner
   ---
-  duration_ms: 14.8615
+  duration_ms: 36.5974
   type: 'test'
   ...
 # Subtest: fase25: install BLOCCATA (78) senza spawn per ogni condizione violata
 ok 32 - fase25: install BLOCCATA (78) senza spawn per ogni condizione violata
   ---
-  duration_ms: 41.1584
+  duration_ms: 82.5545
   type: 'test'
   ...
 # Subtest: fase25: install BLOCCATA se npm non e in CARONTE_ISOLATION_TOOLS, senza NET_ALLOW, con fake o mxc
 ok 33 - fase25: install BLOCCATA se npm non e in CARONTE_ISOLATION_TOOLS, senza NET_ALLOW, con fake o mxc
   ---
-  duration_ms: 57.5591
+  duration_ms: 131.8016
   type: 'test'
   ...
 # Subtest: fase25: NET_ALLOW nei settings corrotto = nessuna rete (install bloccata)
 ok 34 - fase25: NET_ALLOW nei settings corrotto = nessuna rete (install bloccata)
   ---
-  duration_ms: 15.7548
+  duration_ms: 58.3367
   type: 'test'
   ...
 # Subtest: enable sandlock fissa percorso e sha256 del binario; status li mostra; disable li rimuove
 ok 35 - enable sandlock fissa percorso e sha256 del binario; status li mostra; disable li rimuove
   ---
-  duration_ms: 18.6337
+  duration_ms: 37.7127
   type: 'test'
   ...
 # Subtest: enable sandlock senza binario assoluto e BLOCCATO 78
 ok 36 - enable sandlock senza binario assoluto e BLOCCATO 78
   ---
-  duration_ms: 2.597
+  duration_ms: 4.9811
   type: 'test'
   ...
 # Subtest: enable sandlock rifiuta un binario scrivibile da altri (POSIX)
 ok 37 - enable sandlock rifiuta un binario scrivibile da altri (POSIX) # SKIP POSIX only
   ---
-  duration_ms: 0.3372
+  duration_ms: 0.8565
   type: 'test'
   ...
 # Subtest: rollback byte a byte (altre chiavi ed env propria), ripetibile su due cicli
 ok 38 - rollback byte a byte (altre chiavi ed env propria), ripetibile su due cicli
   ---
-  duration_ms: 92.3861
+  duration_ms: 198.6928
   type: 'test'
   ...
 # Subtest: rollback byte a byte (altre chiavi senza env), ripetibile su due cicli
 ok 39 - rollback byte a byte (altre chiavi senza env), ripetibile su due cicli
   ---
-  duration_ms: 38.9772
+  duration_ms: 78.7256
   type: 'test'
   ...
 # Subtest: rollback byte a byte con --net-allow, ripetibile su due cicli
 ok 40 - rollback byte a byte con --net-allow, ripetibile su due cicli
   ---
-  duration_ms: 42.6905
+  duration_ms: 141.2215
   type: 'test'
   ...
 # Subtest: rollback senza settings iniziale: dopo disable resta solo un oggetto vuoto, nessuna variabile di isolamento
 ok 41 - rollback senza settings iniziale: dopo disable resta solo un oggetto vuoto, nessuna variabile di isolamento
   ---
-  duration_ms: 12.5182
+  duration_ms: 35.5608
   type: 'test'
   ...
 # Subtest: install-project --dry-run non crea settings ne attiva l'isolamento
 ok 42 - install-project --dry-run non crea settings ne attiva l'isolamento
   ---
-  duration_ms: 3422.4933
+  duration_ms: 9827.429
   type: 'test'
   ...
 # Subtest: update e installer: nessun riferimento alle variabili di isolamento nel codice (analisi statica, update non eseguito)
 ok 43 - update e installer: nessun riferimento alle variabili di isolamento nel codice (analisi statica, update non eseguito)
   ---
-  duration_ms: 0.5777
+  duration_ms: 3.3367
   type: 'test'
   ...
 1..43
@@ -265,4 +265,4 @@ ok 43 - update e installer: nessun riferimento alle variabili di isolamento nel 
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 3743.0639
+# duration_ms 10603.4723

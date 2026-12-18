@@ -225,6 +225,32 @@
         ],
         "timeoutMs": 600000
       }
+    },
+    {
+      "id": "09_symlink_windows",
+      "contract": ".icm/residui/09_symlink_windows/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-local/ptc-local.cjs"
+      ],
+      "outputs": [
+        "tests/ptc-local.test.cjs",
+        "tests/ptc-local-mutants.test.cjs",
+        ".icm/residui/09_symlink_windows/output/residui-001/handoff.md"
+      ],
+      "dependsOn": [
+        "08_check_integrale"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-local.test.cjs",
+          "tests/ptc-local-mutants.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
     }
   ]
 }

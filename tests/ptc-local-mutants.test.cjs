@@ -18,6 +18,19 @@ function mk(files) {
   }
   return dir;
 }
+function symlinksAllowed() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ptc-mut-symcheck-'));
+  try {
+    fs.symlinkSync(d, path.join(d, 'l'));
+    return true;
+  } catch (e) {
+    if (e.code === 'EPERM') return false;
+    throw e;
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+}
+const SYMLINK_SKIP = { skip: symlinksAllowed() ? false : 'symlink non permessi (EPERM, Windows senza privilegio)' };
 const plan = (steps, extra) => ({ version: 1, steps, output: steps[steps.length - 1].id, ...extra });
 const err = (fn) => { try { fn(); } catch (e) { return e; } return null; };
 const code = (fn) => (err(fn) || {}).code || null;
@@ -144,7 +157,7 @@ test('checkPlanShape/parsePlanText: 65536 byte e 50 passi', async () => {
   assert.equal((await runPlan(raw, { root, validateOnly: true })).exitCode, 2);
 });
 
-test('normalizeInput e secure: messaggi e percorsi negati', () => {
+test('normalizeInput e secure: messaggi e percorsi negati', SYMLINK_SKIP, () => {
   const root = mk({ 'a.txt': 'x', '.git/x': 'y', '.aws/k': 'z' });
   const out = mk({ 'f.txt': 'x' });
   fs.symlinkSync(out, path.join(root, 'out'));
@@ -189,7 +202,7 @@ test('glob: token, caratteri speciali e pattern non validi', () => {
   assert.deepEqual(g('a'.repeat(200)), []);
 });
 
-test('dirEntries/isRegularInside/matchFiles/stat/listDir', () => {
+test('dirEntries/isRegularInside/matchFiles/stat/listDir', SYMLINK_SKIP, () => {
   const root = mk({ 'a.txt': 'abc', 'sub/in.txt': 'hello', '.git/x': 'h', 'node_modules/m': '1' });
   const out = mk({ 'f.txt': 'x' });
   fs.symlinkSync(path.join(root, 'a.txt'), path.join(root, 'sub', 'lnk'));

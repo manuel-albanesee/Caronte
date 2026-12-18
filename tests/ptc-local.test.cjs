@@ -17,6 +17,19 @@ function mk(files) {
   }
   return dir;
 }
+function symlinksAllowed() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ptc-local-symcheck-'));
+  try {
+    fs.symlinkSync(d, path.join(d, 'l'));
+    return true;
+  } catch (e) {
+    if (e.code === 'EPERM') return false;
+    throw e;
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+}
+const SYMLINK_SKIP = { skip: symlinksAllowed() ? false : 'symlink non permessi (EPERM, Windows senza privilegio)' };
 const plan = (steps, extra) => ({ version: 1, steps, output: steps[steps.length - 1].id, ...extra });
 const run = (p, root, opts) => executePlan(p, { root, ...opts });
 const code = (fn) => { try { fn(); } catch (e) { return e.code; } return null; };
@@ -149,7 +162,7 @@ test('determinismo: output identico byte per byte', () => {
   assert.equal(hashOf('a'), hashOf('a'));
 });
 
-test('E_PATH_DENIED: fuori root, assoluti, symlink, denylist', () => {
+test('E_PATH_DENIED: fuori root, assoluti, symlink, denylist', SYMLINK_SKIP, () => {
   const outside = mk({ 'secret.txt': 's' });
   const root = mk({ '.env': 'S', 'ok.txt': 'ok', '.git/config': 'c', 'node_modules/m/i.js': 'm', 'a.key': 'k', 'credentials.json': 'x' });
   fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(root, 'link.txt'));
