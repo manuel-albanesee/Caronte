@@ -253,14 +253,15 @@ function run(fx, env, action, ...args) {
   return JSON.parse(r.stdout);
 }
 // Repo con a.txt e b.txt tracciati; c.txt è nel piano ma non esiste in HEAD. Delega aperta con agent.
-function v03Ready(t, { tests } = {}) {
+function v03Ready(t, { tests, files } = {}) {
   const fx = fixture(t, { files: ['a.txt', 'b.txt', 'c.txt'] }), env = envFor(fx, { isolated: true });
   fs.writeFileSync(path.join(fx.repo, 'a.txt'), 'a\n');
   fs.writeFileSync(path.join(fx.repo, 'b.txt'), 'b\n');
   if (tests) for (const [name, body] of Object.entries(tests)) fs.writeFileSync(path.join(fx.repo, name), body(fx));
   git(fx.repo, ['add', 'a.txt', 'b.txt', ...Object.keys(tests || {})]);
   git(fx.repo, ['commit', '-q', '-m', 'v03']);
-  const p = plan(fx, env, tests ? { tests: Object.keys(tests).map(file => ({ runner: 'node', file, because: 'prova' })) } : {});
+  const p = plan(fx, env, { ...(files ? { files } : {}),
+    ...(tests ? { tests: Object.keys(tests).map(file => ({ runner: 'node', file, because: 'prova' })) } : {}) });
   grant(fx, p.id, 'w1');
   return { fx, env, p, cand: p.candidateDir, dir: path.join(fx.state, p.id) };
 }
@@ -572,6 +573,22 @@ test('REV check: il digest della copia di verifica cambia se il candidato cambia
   fs.writeFileSync(path.join(ctx.cand, 'a.txt'), 'cambiato dopo il congelamento\n');
   const changed = deriveVerifyCopy(ctx.cand, path.join(ctx.fx.base, 'verify-2'));
   assert.notEqual(changed.candidateDigest, frozen.candidateDigest);
+});
+
+test('check integrale: candidato alterato durante il check, la review non da pass ne current', t => {
+  const placeholder = () => "require('node:test').test('mut', () => {});\n";
+  const { fx, env, p, cand } = v03Ready(t, { tests: { 'mut.test.cjs': placeholder },
+    files: ['a.txt', 'b.txt', 'c.txt', 'mut.test.cjs'] });
+  fs.writeFileSync(path.join(cand, 'mut.test.cjs'), "const fs = require('node:fs');\nconst path = require('node:path');\n" +
+    "require('node:test').test('mut', () => {\n  fs.writeFileSync(path.join(" + JSON.stringify(cand) +
+    ", 'a.txt'), 'alterato a meta check\\n');\n});\n");
+  fs.writeFileSync(path.join(cand, 'a.txt'), 'a modificato\n');
+  const r = cli(fx, ['check', p.id], env);
+  assert.equal(fs.readFileSync(path.join(cand, 'a.txt'), 'utf8'), 'alterato a meta check\n',
+    'il test ha alterato il candidato: ' + JSON.stringify({ status: r.status, stdout: r.stdout, stderr: r.stderr }));
+  const out = JSON.parse(cli(fx, ['review', p.id], env).stdout);
+  assert.notEqual(out.checks, 'pass');
+  assert.notEqual(out.freshness, 'current');
 });
 
 test('nessuna cartella residua nella radice temporanea (fase 31)', () => {
