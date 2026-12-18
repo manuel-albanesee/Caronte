@@ -1,204 +1,110 @@
 <div align="center">
 
-[English](README.md) · Italiano
-
 # Caronte
 
-### Delega a Claude Code con fiducia.<br>Accetta solo ciò che il diff Git dimostra.
+**Orchestrazione multi-agente per Claude Code**
 
-**Un kit di orchestrazione e verifica per Claude Code, limitato al singolo progetto.**
-
-[Inizia in 2 minuti](#inizia) · [Come funziona](#come-funziona) · [Leggi la documentazione](#documentazione)
-
-![Logo ASCII di Caronte, link GitHub, attività dei subagent ripristinata e totali di utilizzo del progetto](docs/images/caronte-subagent-panel.png)
+[Routing](#routing-dei-modelli) · [Context engineering](#context-engineering) · [Verifica](#verifica-e-ripresa) · [Isolamento](#isolamento-degli-agenti) · [Osservabilità](#osservabilità) · [Installazione](#installazione) · [English](README.md)
 
 </div>
 
----
+Caronte aggiunge a Claude Code un **agent harness**, un insieme di regole e controlli che configuri per progetto. Tu descrivi la modifica. Un coordinatore distribuisce il lavoro tra specialisti, sceglie modelli e strumenti e verifica le patch con Git e i risultati dei test. Gli hook applicano le regole quando parte un agente o viene invocato uno strumento.
 
-## Il problema
+> Una modifica al parser blocca la build in CI. Serve davvero il modello più costoso per leggere tutto il log, trovare il test fallito, scrivere la correzione e poi revisionare la propria patch?
 
-Gli agenti AI scrivono codice in fretta. Fidarsi del risultato è la parte lenta.
+## Routing dei modelli
 
-- Un worker dice «fatto», ma i test sono stati davvero eseguiti sui file modificati?
-- Una delega va fuori strada perché il brief mancava di contesto, o ne portava troppo.
-- I log verbosi di build e test inondano la conversazione.
-- Un task lungo muore con la sessione e si ricomincia da zero.
+La [policy di routing](.claude/routing/policy.json) stabilisce un **modello massimo** per ogni tipo di attività. Per il problema di build, il coordinatore potrebbe dividere il lavoro così.
 
-## La risposta di Caronte
+| Incarico | Compito dello specialista | Modello massimo |
+| --- | --- | --- |
+| Ricerca | Individuare il ritorno a capo finale che causa l’errore, in sola lettura. | Haiku |
+| Sviluppo | Correggere il parser e aggiungere un test di regressione. | Sonnet |
+| Revisione indipendente | Verificare se la patch elimina anche spazi significativi. | Sonnet |
+| Decisione architetturale | Valutare se cambiare il contratto di input per tutti i client. | Opus |
 
-Caronte trasforma Claude Code in un team disciplinato: un coordinatore che delimita il lavoro, specialisti che lo eseguono e una verifica che **non si fida mai della parola di un worker**.
+L’ultima decisione serve solo se la correzione cambia il contratto. Il coordinatore può scegliere un modello meno costoso e deve motivare eventuali eccezioni al limite. Prima della delega, un hook verifica che il mandato specifichi obiettivo, dati disponibili, vincoli, risultato atteso e modalità di verifica.
 
-> **Delega un task con il contesto strettamente necessario. Esegui i test pertinenti. Leggi il vero diff Git. Poi accetta.**
+## Context engineering
 
----
+**Skill retrieval e MCP.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indicizza in locale skill, agenti e comandi installati. Una ricerca BM25 seleziona dal catalogo ECC i candidati pertinenti. Tramite il server MCP `fsr`, l’agente può esaminare un risultato e caricarne le istruzioni quando servono. Il catalogo completo resta fuori dal prompt.
 
-## Perché i team scelgono Caronte
+**Budget di token.** Headroom gestisce il contesto come proxy di Claude Code. RTK filtra l’output della shell e Caronte può ridurre ulteriormente i log di build e test. Il kit limita anche i turni in base al ruolo. Il profilo di ricerca ne ha cinque, quello di implementazione con Sonnet dodici.
 
-### Deleghe che restano sull'obiettivo
-Ogni delega porta un brief breve e validato: obiettivo, input, fatti, vincoli, uscita e verifica di accettazione. Modello e specialista sono scelti in base al lavoro, e i task piccoli o deterministici restano all'orchestratore invece di essere delegati senza motivo.
+## Verifica e ripresa
 
-### Prove, non promesse
-L'orchestratore cattura una baseline Git prima che il worker parta. Il worker modifica solo i file dichiarati ed esegue solo i test mirati del suo piano. Poi l'orchestratore legge il **diff reale** e confronta la **ricevuta dei test** con i file correnti. Una ricevuta mancante o obsoleta lascia il controllo aperto. La suite completa è riservata all'orchestratore, dopo la revisione.
+**E se l’agente modifica il parser dopo aver superato il test?** Caronte salva un’impronta dei file dichiarati e degli input del test. Se uno di questi cambia, la ricevuta perde validità. Il coordinatore deve ottenere un nuovo risultato per la patch in revisione.
 
-### Specialisti a disposizione
-Caronte include specialisti [ECC](https://github.com/affaan-m/ECC) selezionati: guida TDD, risolutori di errori di build per JS/TS e Java, e revisori mirati per Java, C#, TypeScript e rischi trasversali. I worker hanno un perimetro definito e le escalation ripetute richiedono nuove evidenze.
+1. **Prima delle modifiche**, il coordinatore salva lo stato dei file, comprese le modifiche senza commit, lasciando intatto lo staging di Git.
+2. **Durante lo sviluppo**, un solo agente alla volta scrive nel worktree ed esegue i test mirati previsti dal piano.
+3. **In revisione**, il coordinatore legge il diff effettivo, comprese le asserzioni dei test, e verifica la ricevuta prima di eseguire la suite completa.
 
-### Un lavoro che sopravvive alla sessione
-Le fasi ICM registrano dipendenze e output. Alla ripresa, Caronte mostra l'obiettivo, l'ultima evidenza valida, cosa è cambiato e il prossimo passo, poi riparte dalla prima fase che richiede ancora lavoro. Gli hook nativi `TaskCreated` e `TaskCompleted` collegano la barra dei task alle fasi: un task con marcatore `[ICM:<run.json>/<fase>]` viene rifiutato se run o fase non esistono e non si completa finché la fase non ha una ricevuta di check valida.
+**Attività su più sessioni.** [ICM](.claude/routing/ICM.md) registra in un manifest gli input, gli output e le verifiche di ogni fase. Dopo un’interruzione, una nuova sessione può stabilire quali controlli sono ancora validi e da dove ripartire. Claude Code blocca il completamento delle attività collegate finché la fase corrispondente non ha una ricevuta valida.
 
-### Una finestra di contesto più silenziosa
-RTK filtra l'output shell supportato e Caronte accorcia i log verbosi di test e build prima che arrivino a Claude. Le finestre di auto-compact sono configurate a 200k per la sessione principale e 100k per i worker inclusi. Il tuo comando di avvio Headroom continua a gestire la compressione del contesto lato richiesta. Sono controlli sul contesto, non limiti di spesa.
+## Isolamento degli agenti
 
-### Gli strumenti giusti, senza caricare tutto il catalogo
-[FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indicizza skill, agent e comandi installati. Caronte ne legge l'indice BM25 locale in pochi millisecondi e suggerisce all'orchestratore gli strumenti ECC pertinenti a una delega, senza portare l'intero catalogo nel contesto. L'indice si costruisce in background all'avvio della sessione e si aggiorna solo quando qualcosa cambia. FastSkillRetrieval è registrato anche come server MCP `fsr` in `.mcp.json` del progetto (modalità registry) da `caronte install-project` e `caronte update`: i tool di lettura (`search_capabilities`, `plan_capabilities`, `prepare_capability_use`, `load_capability`, `read_capability_resource`, `registry_diagnostics`) sono consentiti senza richiesta in `.claude/settings.local.json`; i tool operatore (`discover_capabilities`, `inspect_capability_source`, `submit_capability_descriptor`, `publish_catalog`) chiedono conferma.
+**GateGuard** controlla il comando Bash originale prima che RTK lo riscriva. Gli specialisti in sola lettura possono esaminare una patch senza modificarla. Per separare ulteriormente i processi, Caronte supporta sandbox opzionali con Sandlock su Linux e MXC su Windows. In modalità isolata l’accesso alla rete è negato per impostazione predefinita.
 
-### Tutto sotto controllo, in tempo reale
-Un pannello laterale dentro Claude Code mostra l'attività dei subagent in corso e completata, i totali di progetto per token di input, output, cache-read e cache-write, e il costo stimato in USD riportato da Claude Code. Chiudere la sessione non fa perdere nulla: Caronte ripristina l'attività registrata localmente quando riapri il progetto.
+**L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo.
 
----
+## Osservabilità
 
-## Come funziona
+Con `/caronte-panel` in Claude Code puoi seguire i subagenti attivi, l’avanzamento e i costi stimati. La dashboard locale confronta le dimensioni dei log di build e test prima e dopo il filtro. Puoi così misurare quanto testo dei log arriva al modello nel tuo progetto.
 
-```mermaid
-flowchart TD
-    A["L'orchestratore delimita la richiesta"] --> B{"Delegare?"}
-    B -->|Task circoscritto| C["Il worker modifica e testa"]
-    B -->|Task piccolo| D["L'orchestratore implementa"]
-    C --> E["Diff Git e ricevuta dei test"]
-    D --> F["Verifica e riepilogo all'utente"]
-    E --> F
-```
+<details>
+<summary>Mostra il pannello dei subagenti con attività, token e costi stimati</summary>
 
-| Passo | Cosa succede |
-| --- | --- |
-| **1. Brief** | L'orchestratore prepara un brief validato con perimetro, input, fatti, uscita e verifica di accettazione. |
-| **2. Baseline** | Vengono catturati una baseline Git e un piano di test con i file esatti e i test pertinenti. |
-| **3. Esecuzione** | Un worker modifica i file dichiarati ed esegue solo i comandi mirati. |
-| **4. Revisione** | L'orchestratore legge il diff Git, inclusi i test modificati, e controlla la ricevuta dei test rispetto agli input correnti. |
-| **5. Consegna** | Ricevi l'effetto concreto, i file cambiati, l'esito verificato dei test mirati e quello della suite completa, oppure un esplicito «non eseguita». |
+![Attività dei subagenti e totali del progetto](docs/images/caronte-subagent-panel.png)
 
-La chat principale riporta avanzamento utile, cosa è cambiato, cosa è stato verificato e cosa resta aperto. Brief, log e misurazioni restano consultabili quando servono.
+</details>
 
-### Compatibile con il tuo stack
+## Installazione
 
-Node.js, Vitest, Jest, pytest, .NET (con filtri VSTest), Maven e Gradle. Ogni piano di test indica il file o il selettore interessato e il motivo per cui rientra nel perimetro. Runtime e dipendenze di test sono forniti dal tuo progetto. Vedi [consegna e revisione](.claude/routing/CONSEGNA.md) per selettori e limiti delle capacità.
+Servono Git, Node.js 22+ con npm, Claude Code 2.1.327+ e Python 3.13. Su Windows, se manca RTK, il programma di installazione usa WinGet.
 
----
-
-## Inizia
-
-**Requisiti:** Git, Node.js 22+, Python 3.11+ e Claude Code 2.1.327+. FastSkillRetrieval è obbligatorio e richiede Python 3.13: senza di lui l'installazione risulta incompleta. La prima installazione scarica le dipendenze da GitHub e dal Python Package Index. Su Windows, RTK viene installato tramite WinGet se manca.
-
-### Opzione 1: la CLI di Caronte (consigliata)
-
-Registra il comando `caronte` una volta, da un clone permanente. Su Windows, per esempio:
-
-```powershell
-git clone https://github.com/manuel-albanesee/Caronte.git C:\git\Caronte
-Set-Location C:\git\Caronte
-npm link
-```
-
-Poi, nella radice di ogni progetto da equipaggiare:
-
-```powershell
-caronte install-project
-```
-
-Il comando installa Caronte, ECC, Headroom, RTK e FastSkillRetrieval nella directory corrente. Per un'anteprima usa `caronte install-project --dry-run`, per un controllo `caronte install-project --verify`, e avvia Claude Code con `caronte start`. Per aggiornare un progetto già installato esegui `caronte update` dalla sua root, a sessione chiusa: applica la revisione committata del clone locale di Caronte e aggiorna ECC, RTK, FastSkillRetrieval e il runtime Headroom del progetto.
-
-### Opzione 2: lascia che sia Claude Code a installarlo
-
-Apri Claude Code nel progetto di destinazione e incolla il [prompt di auto-installazione](INSTALL_PROMPT.md). L'agente ispeziona Caronte in una directory temporanea, mostra in anteprima le modifiche al progetto, installa e verifica il risultato. Poi avvia una nuova sessione.
-
-### Opzione 3: da terminale
-
-Clona Caronte **fuori dal progetto di destinazione** ed esegui i comandi dal checkout, sostituendo `<project-root>` con il percorso del worktree di destinazione (PowerShell, macOS e Linux):
+**1. Collega la CLI una volta sola.** Conserva il clone. Il comando continuerà a puntare a questa cartella.
 
 ```sh
 git clone https://github.com/manuel-albanesee/Caronte.git
 cd Caronte
-node install.cjs "<project-root>" --dry-run
-node install.cjs "<project-root>"
-node install.cjs "<project-root>" --verify
+npm link
 ```
 
-Tieni `.claude/settings.local.json` e `.claude-routing-backups/` fuori dal controllo di versione. Poi avvia Claude Code dal worktree di destinazione e usa `/agents` e `/hooks` per vedere cosa ha caricato la sessione. I normali permessi di Claude Code restano validi.
-
-L'installer scarica la release completa di ECC in `.claude/skills/ecc/` e abilita il suo plugin nativo di Claude Code, preservando un'eventuale registrazione da marketplace. Riusa una CLI Headroom funzionante nel PATH, altrimenti la scarica in `.caronte/.headroom/` con la sua CLI proxy nella `.venv` del checkout. I dati locali delle dipendenze stanno tutti in `.caronte/`, esclusa da Git: `.caronte/.fsr` (FastSkillRetrieval), `.caronte/.headroom` (Headroom) e `.caronte/.rtk` (configurazione e database di RTK; il binario resta al gestore pacchetti). Routing, ICM, RTK e FastSkillRetrieval sono obbligatori: ogni delega porta ROUTING, ECC_QUERY ed ECC_TOOLS dall'indice FSR, ogni scrittura delegata appartiene a una fase ICM, general-purpose è negato se uno specialista copre la classe e Bash e PowerShell passano sempre da RTK. RTK usa per impostazione predefinita il modulo GateGuard del checkout ECC. FastSkillRetrieval viene scaricato dal [repository ufficiale](https://github.com/manuel-albanesee/FastSkillRetrieval) a una revisione fissata e installato in `~/.fsr/venv`; l'indice sta in `~/.fsr/index/claude`. I suggerimenti di FastSkillRetrieval sono sempre attivi e l'indicizzazione parte da sola all'avvio della sessione: `CARONTE_SKILL_MODE` e `CARONTE_FSR_AUTOINDEX` non esistono più. Con `CARONTE_SKILL_INDEX` usi un'altra cartella di indice. Vedi la [guida all'installazione](GUIDA.md#installazione).
-
-### Resta aggiornato in automatico
-
-Dal clone permanente, abilita una volta gli aggiornamenti automatici per il tuo utente Claude Code. Questo registra un hook `SessionStart` nelle impostazioni utente:
+**2. Apri un terminale nella cartella principale del progetto su cui vuoi lavorare.** Controlla l’anteprima delle modifiche, installa il kit e verifica il risultato.
 
 ```sh
-node install.cjs --enable-auto-update
+caronte install-project --dry-run
+caronte install-project
+caronte install-project --verify
 ```
 
-Dopo, ti basta `git pull --ff-only` nel clone di Caronte. La prossima volta che avvii o riprendi Claude Code in un progetto o worktree installato, Caronte aggiorna i propri file gestiti se il clone ha una revisione più recente. Vedi la [guida all'aggiornamento automatico](GUIDA.md#aggiornamento-automatico-di-caronte).
+Cerca `"verified": true` nel riepilogo JSON. Se trovi `false`, controlla il campo `changed` e le voci relative a Headroom, FSR e RTK. Risolvi gli eventuali errori, poi ripeti installazione e verifica.
 
----
+**3. Avvia Claude Code dallo stesso progetto.**
 
-## Il pannello subagent in tempo reale
+```sh
+caronte start
+```
 
-Avvia `claude` dalla radice di un worktree attendibile con Caronte installato. Il pannello si carica con il progetto e si apre da solo quando il terminale ha abbastanza spazio.
+Durante la prima sessione Caronte costruisce in background l’indice di ricerca locale. Potrebbe richiedere qualche minuto.
 
-- `/tui fullscreen` offre la barra laterale a destra, e `/caronte-panel` la attiva o disattiva, anche nei terminali stretti.
-- Il pannello dedica il 20% dell'altezza al logo e al link GitHub, il 60% all'attività dei subagent in corso e completata, e il 20% ai totali di progetto.
-- **↑** / **↓**, oppure `/caronte-panel prev` e `/caronte-panel next`, scorrono i dettagli dei subagent e i checkpoint di Caronte.
-- **ASCII**, oppure `/caronte-panel ascii`, apre l'artwork originale. Spostati con **←** / **→** e seleziona **Subagent** per tornare indietro.
+## Impostazioni del progetto
 
-*Testato con Claude Code 2.1.327. Vedi la [guida al pannello](GUIDA.md#pannello-subagent-in-claude-code).*
+**La telemetria locale è attiva per impostazione predefinita.** Usa `/caronte-telemetry-off` in Claude Code per disattivarla nel worktree corrente e `/caronte-telemetry-on` per riattivarla. Per consultare i consumi esegui `node .claude/routing/telemetry.cjs dashboard` dalla cartella principale del progetto.
 
+**File del progetto.** L’installazione configura Claude Code in `.claude/` e registra il server MCP `fsr` in `.mcp.json`. Gli strumenti di lettura di FSR funzionano senza conferma. Quelli di gestione la richiedono. I dati locali delle dipendenze restano in `.caronte/`, esclusa da Git.
 
----
+## Aggiornamenti
 
-## Trasparenza
-
-- Caronte **non dichiara risparmi di token misurati**, perché il prodotto è ancora in piena fase di test. I dati sui token sono mostrati solo se misurati, con il relativo perimetro.
-- Gli hook del progetto coprono i tool di Claude Code registrati. Impostazioni gestite, sandbox e altri tool possono influire sul comportamento a runtime.
-- La telemetria locale parte alla prima apertura o ripresa con Caronte e resta sulla tua macchina. Esegui `/caronte-telemetry-off` per fermarla nel worktree corrente e `/caronte-telemetry-on` per riattivarla. Esegui `node .claude/routing/telemetry.cjs dashboard` per aprire una dashboard locale con riletture dopo modifiche ai file, uso delle API e filtraggio dell'output di test e build. Vedi la [guida alla telemetria](TELEMETRY.md).
-
----
+Esegui `git pull --ff-only` nel **clone di Caronte**. Al successivo `caronte start` il progetto installerà la nuova revisione. Per applicarla subito e aggiornare anche le dipendenze gestite, chiudi le sessioni attive ed esegui `caronte update` nel **progetto di lavoro**.
 
 ## Documentazione
 
-```sh
-node --test tests/*.test.cjs
-```
-
-- [Guida utente italiana](GUIDA.md)
-- [Telemetria locale, controlli e campi dati](TELEMETRY.md)
-- [Dipendenze e comportamento degli aggiornamenti](DIPENDENZE.md)
-- [Registro delle verifiche e copertura residua](VERIFICA.md)
-- [Fasi ICM e ripristino](.claude/routing/ICM.md)
-- [Consegna e revisione](.claude/routing/CONSEGNA.md)
-- [Avvisi su componenti di terze parti](NOTICE.md)
-- [Politica sui contributi](CONTRIBUTING.md)
-
----
-
-## Isolamento opzionale (opt-in)
-
-L'isolamento del lavoro delegato non è attivo di default. Lo attivi con `caronte isolate enable --backend sandlock|mxc` e lo disattivi con `caronte isolate disable`; `caronte isolate status` mostra lo stato. `install-project` e `update` non lo attivano mai. Il confinamento reale è attestato solo per MXC ProcessContainer su un host Windows build 26200; Windows Sandbox e il canale Claude reale non sono attestati; Sandlock è attestato solo su un host WSL2 con kernel 6.18 e richiede kernel Linux >= 6.12 (Landlock ABI v6+), altrimenti il probe lo blocca, e il backend simulato `fake` non prova alcun confinamento. Enforcing sui worker: in modalità isolata l'hook PreToolUse applica default-deny ai subagent (senza piano scrivibile niente Bash/PowerShell, scritture MCP o web, e i percorsi di segreti non sono leggibili) e la copia del progetto esclude i segreti. Rete: negata di default; esiste una fase `install` opt-in con rete limitata tramite `caronte isolate enable --net-allow host:porta` (solo Sandlock, con `--ignore-scripts`). L'isolamento resta opt-in, mai di default. Vedi il [dossier di accettazione](docs/Caronte_Dossier_Accettazione_Isolamento.md).
+- [Guida utente](GUIDA.md) · [Panoramica tecnica](TECHNICAL.md) · [Dipendenze](DIPENDENZE.md)
+- [Consegna e revisione](.claude/routing/CONSEGNA.md) · [Telemetria](TELEMETRY.md) · [Verifiche eseguite](VERIFICA.md)
 
 ## Licenza
 
-Il materiale originale di Caronte è di proprietà di **Manuel Albanese** e usa la [Caronte Source-Available License v2.0](LICENSE).
-
-- **Gratuito:** sviluppo, test e CI/CD dei prodotti che vendi.
-- **A pagamento:** eseguire Caronte come parte di un prodotto o servizio a pagamento richiede una licenza commerciale di runtime separata da [Manuel Albanese](https://github.com/manuel-albanesee).
-
-Se usi Caronte per sviluppare un progetto, includi questo riconoscimento nel README, nei credits o nella documentazione equivalente di quel progetto. I progetti privati possono mantenerlo privato.
+La [Caronte Source-Available License v2.0](LICENSE) consente sviluppo, test, build e CI/CD per progetti privati e commerciali con attribuzione. Per usare Caronte come componente operativo di un prodotto o servizio a pagamento serve una licenza commerciale scritta separata di [Manuel Albanese](https://github.com/manuel-albanesee). Consulta le [licenze di terze parti](NOTICE.md).
 
 > Developed with [Caronte](https://github.com/manuel-albanesee/Caronte) by Manuel Albanese (@manuel-albanesee).
-
-I materiali MIT inclusi mantengono le rispettive licenze. Vedi [NOTICE.md](NOTICE.md).
-
-## Crediti
-
-- **Jake Van Clief**, creatore di [ICM Architect](https://github.com/RinDig/icm-architect), e **Jake Van Clief e David McDermott**, autori dell'[articolo su ICM](https://arxiv.org/abs/2603.16021).
-- **Affaan Mustafa** e i [contributori di ECC](https://github.com/affaan-m/ECC) per i profili degli specialisti.
-- I [contributori di RTK](https://github.com/rtk-ai/rtk) per il filtraggio dell'output shell.
-- **Manuel Albanese**, autore di [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) (licenza MIT), che fornisce l'indice di ricerca di skill, agent e comandi.
