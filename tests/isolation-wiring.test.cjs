@@ -30,6 +30,19 @@ function sandlockUsable() {
 }
 const SANDLOCK_USABLE = sandlockUsable();
 
+// Fissa binario e sha256 di sandlock nelle settings del progetto (unica fonte accettata dall'adapter)
+function pinSandlock(dir) {
+  let bin = '';
+  for (const p of String(process.env.PATH || '').split(path.delimiter).filter(Boolean)) {
+    const c = path.join(p, 'sandlock');
+    try { if (fs.statSync(c).isFile()) { bin = fs.realpathSync.native(c); break; } } catch { /* prossimo */ }
+  }
+  assert.ok(bin, 'sandlock non trovato nel PATH');
+  const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(bin)).digest('hex');
+  fs.mkdirSync(path.join(dir, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.local.json'), JSON.stringify({ env: { CARONTE_ISOLATION_SANDLOCK_BIN: bin, CARONTE_ISOLATION_SANDLOCK_SHA256: sha } }));
+}
+
 function tmp(prefix) {
   return fs.realpathSync.native(fs.mkdtempSync(path.join(TEST_TMP_ROOT, prefix)));
 }
@@ -95,6 +108,7 @@ for (const [name, extra, expected] of blockedScenarios) {
       const outside = path.join(tmp('caronte-wiring-out-'), 'fuga.txt');
       const fx = icmFixture(outside);
       try {
+        pinSandlock(fx.dir);
         const r = icmCheck(fx, extra);
         assert.equal(r.status, 0, r.stderr + r.stdout);
         assert.ok(fs.existsSync(fx.marker), 'il verificatore deve girare confinato');
@@ -173,6 +187,7 @@ for (const [name, extra] of blockedScenarios) {
       const outside = path.join(tmp('caronte-wiring-out-'), 'fuga.txt');
       const fx = deliveryFixture(outside);
       try {
+        pinSandlock(fx.dir);
         const r = deliveryCheck(fx, extra);
         assert.equal(r.status, 0, r.stderr + r.stdout);
         assert.ok(fs.existsSync(fx.marker), 'il test deve girare confinato');

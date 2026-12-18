@@ -24,6 +24,19 @@ function sandlockUsable() {
   return !!m && /^(supported|ok|ready)\b/i.test(m[1]);
 }
 
+// Fissa binario e sha256 di sandlock nelle settings del progetto (unica fonte accettata dall'adapter)
+function pinSandlock(dir) {
+  let bin = '';
+  for (const p of String(process.env.PATH || '').split(path.delimiter).filter(Boolean)) {
+    const c = path.join(p, 'sandlock');
+    try { if (fs.statSync(c).isFile()) { bin = fs.realpathSync.native(c); break; } } catch { /* prossimo */ }
+  }
+  assert.ok(bin, 'sandlock non trovato nel PATH');
+  const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(bin)).digest('hex');
+  fs.mkdirSync(path.join(dir, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.local.json'), JSON.stringify({ env: { CARONTE_ISOLATION_SANDLOCK_BIN: bin, CARONTE_ISOLATION_SANDLOCK_SHA256: sha } }));
+}
+
 function git(cwd, ...args) {
   const r = spawnSync('git', ['-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
   assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
@@ -445,9 +458,11 @@ test('confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura 
   if (!sandlockUsable()) { t.skip('sandlock non utilizzabile su questo host'); return; }
   const dir = tmp();
   const outside = path.join(tmp('caronte-out-'), 'fuga.txt');
+  const proj = tmp('caronte-proj-');
+  pinSandlock(proj);
   const script = `const fs=require('node:fs');fs.writeFileSync('marker.txt','eseguito');try{fs.writeFileSync(${JSON.stringify(outside)},'fuga')}catch(e){}`;
   withEnv({ CARONTE_ISOLATION_ALLOW_FAKE: undefined }, () => {
-    const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir, backendName: 'sandlock', timeoutMs: 30000 });
+    const r = d.confinedSpawnSync(process.execPath, ['-e', script], { cwd: dir, backendName: 'sandlock', timeoutMs: 30000, projectDir: proj });
     assert.equal(r.error, undefined, String(r.stderr));
     assert.equal(r.status, 0, String(r.stderr));
     assert.notEqual(r.simulated, true);

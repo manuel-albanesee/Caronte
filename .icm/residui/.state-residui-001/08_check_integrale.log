@@ -2,241 +2,241 @@ TAP version 13
 # Subtest: C1 isolated-delivery.cjs riesporta exportCommit e digestTree
 ok 1 - C1 isolated-delivery.cjs riesporta exportCommit e digestTree
   ---
-  duration_ms: 6.4631
+  duration_ms: 3.3704
   type: 'test'
   ...
 # Subtest: V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
 ok 2 - V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
   ---
-  duration_ms: 1844.5112
+  duration_ms: 1184.9562
   type: 'test'
   ...
 # Subtest: V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
 ok 3 - V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
   ---
-  duration_ms: 3412.3146
+  duration_ms: 2112.993
   type: 'test'
   ...
 # Subtest: V10c modulo manomesso: piano e Edit negati (fail-closed)
 ok 4 - V10c modulo manomesso: piano e Edit negati (fail-closed)
   ---
-  duration_ms: 3255.0133
+  duration_ms: 2115.2164
   type: 'test'
   ...
 # Subtest: V10d isolamento disattivato a metà consegna: Edit negato
 ok 5 - V10d isolamento disattivato a metà consegna: Edit negato
   ---
-  duration_ms: 3634.9639
+  duration_ms: 2065.0041
   type: 'test'
   ...
 # Subtest: V02 reviewer in isolamento: Edit e Write sulla copia negati
 ok 6 - V02 reviewer in isolamento: Edit e Write sulla copia negati
   ---
-  duration_ms: 3267.2627
+  duration_ms: 2087.4022
   type: 'test'
   ...
 # Subtest: V02 implementer: file della copia fuori da spec.files e stato .git negati
 ok 7 - V02 implementer: file della copia fuori da spec.files e stato .git negati
   ---
-  duration_ms: 3562.283
+  duration_ms: 2366.8258
   type: 'test'
   ...
 # Subtest: perimetro: percorso con .. negato
 ok 8 - perimetro: percorso con .. negato
   ---
-  duration_ms: 3298.0433
+  duration_ms: 2072.5392
   type: 'test'
   ...
 # Subtest: perimetro: symlink nella copia negato
 ok 9 - perimetro: symlink nella copia negato # SKIP symlink non consentiti su questo sistema: EPERM
   ---
-  duration_ms: 2137.3112
+  duration_ms: 1533.0317
   type: 'test'
   ...
 # Subtest: perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
 ok 10 - perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
   ---
-  duration_ms: 4279.4759
+  duration_ms: 2983.6827
   type: 'test'
   ...
 # Subtest: piano isolato: senza test o senza criteri è un errore e non lascia copie
 ok 11 - piano isolato: senza test o senza criteri è un errore e non lascia copie
   ---
-  duration_ms: 2931.0948
+  duration_ms: 1947.8275
   type: 'test'
   ...
 # Subtest: piano isolato: file protetto o segreto è un errore
 ok 12 - piano isolato: file protetto o segreto è un errore
   ---
-  duration_ms: 2475.4352
+  duration_ms: 1494.5951
   type: 'test'
   ...
 # Subtest: piano isolato: file con modifiche non committate è un errore
 ok 13 - piano isolato: file con modifiche non committate è un errore
   ---
-  duration_ms: 1498.8549
+  duration_ms: 1104.9287
   type: 'test'
   ...
 # Subtest: remove cancella solo i file di spec.files nella copia
 ok 14 - remove cancella solo i file di spec.files nella copia
   ---
-  duration_ms: 3786.1178
+  duration_ms: 2617.1298
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea
 ok 15 - nessuna cartella residua nella radice temporanea
   ---
-  duration_ms: 0.6375
+  duration_ms: 0.4445
   type: 'test'
   ...
 # Subtest: V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
 ok 16 - V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
   ---
-  duration_ms: 6416.0335
+  duration_ms: 3790.531
   type: 'test'
   ...
 # Subtest: check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
 ok 17 - check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
   ---
-  duration_ms: 7219.825
+  duration_ms: 3852.9012
   type: 'test'
   ...
 # Subtest: review: pass con ricevuta valida e prove simulate; stale dopo un cambio
 ok 18 - review: pass con ricevuta valida e prove simulate; stale dopo un cambio
   ---
-  duration_ms: 12416.119
+  duration_ms: 6520.4494
   type: 'test'
   ...
 # Subtest: review: simulated true con ricevuta del backend simulato
 ok 19 - review: simulated true con ricevuta del backend simulato
   ---
-  duration_ms: 7926.652
+  duration_ms: 5148.2871
   type: 'test'
   ...
 # Subtest: review: simulated false senza ricevuta dei test
 ok 20 - review: simulated false senza ricevuta dei test
   ---
-  duration_ms: 5538.2208
+  duration_ms: 3278.6446
   type: 'test'
   ...
 # Subtest: review: senza check il risultato è not-run
 ok 21 - review: senza check il risultato è not-run
   ---
-  duration_ms: 5786.8411
+  duration_ms: 3243.9178
   type: 'test'
   ...
 # Subtest: review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
 ok 22 - review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
   ---
-  duration_ms: 4009.1708
+  duration_ms: 2784.3882
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (fase 30)
 ok 23 - nessuna cartella residua nella radice temporanea (fase 30)
   ---
-  duration_ms: 0.4628
+  duration_ms: 0.4227
   type: 'test'
   ...
 # Subtest: V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
 ok 24 - V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
   ---
-  duration_ms: 9992.35
+  duration_ms: 6397.9307
   type: 'test'
   ...
 # Subtest: V03 apply senza --allow-simulated: ricevuta simulata rifiutata, repo invariato; con il flag APPLIED
 ok 25 - V03 apply senza --allow-simulated: ricevuta simulata rifiutata, repo invariato; con il flag APPLIED
   ---
-  duration_ms: 12279.9845
+  duration_ms: 6561.8381
   type: 'test'
   ...
 # Subtest: V03 apply ripetuto: NOOP e file reali invariati
 ok 26 - V03 apply ripetuto: NOOP e file reali invariati
   ---
-  duration_ms: 10817.2996
+  duration_ms: 6528.8926
   type: 'test'
   ...
 # Subtest: V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
 ok 27 - V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
   ---
-  duration_ms: 12029.0738
+  duration_ms: 9081.9839
   type: 'test'
   ...
 # Subtest: V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
 ok 28 - V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
   ---
-  duration_ms: 7986.7239
+  duration_ms: 6472.7253
   type: 'test'
   ...
 # Subtest: V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
 ok 29 - V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
   ---
-  duration_ms: 7999.3941
+  duration_ms: 6192.112
   type: 'test'
   ...
 # Subtest: V10 discard: rimuove la copia, libera active.json, albero reale invariato
 ok 30 - V10 discard: rimuove la copia, libera active.json, albero reale invariato
   ---
-  duration_ms: 3213.6406
+  duration_ms: 2251.0721
   type: 'test'
   ...
 # Subtest: V10 discard e apply su piano non isolato: errore e nulla di rimosso
 ok 31 - V10 discard e apply su piano non isolato: errore e nulla di rimosso
   ---
-  duration_ms: 2243.9124
+  duration_ms: 1398.2728
   type: 'test'
   ...
 # Subtest: V10 enforce-worker: il worker non può lanciare apply né discard
 ok 32 - V10 enforce-worker: il worker non può lanciare apply né discard
   ---
-  duration_ms: 3648.3994
+  duration_ms: 2731.3783
   type: 'test'
   ...
 # Subtest: REV apply: report dentro la radice dei candidati rifiutato, repo invariato
 ok 33 - REV apply: report dentro la radice dei candidati rifiutato, repo invariato
   ---
-  duration_ms: 8120.0895
+  duration_ms: 5984.2197
   type: 'test'
   ...
 # Subtest: REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato
 ok 34 - REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato
   ---
-  duration_ms: 7504.6333
+  duration_ms: 5734.1692
   type: 'test'
   ...
 # Subtest: REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato
 ok 35 - REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato
   ---
-  duration_ms: 7725.3179
+  duration_ms: 5760.0404
   type: 'test'
   ...
 # Subtest: REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)
 ok 36 - REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)
   ---
-  duration_ms: 7780.2919
+  duration_ms: 5433.9355
   type: 'test'
   ...
 # Subtest: check integrale: candidato alterato durante il check, la review non da pass ne current
 ok 37 - check integrale: candidato alterato durante il check, la review non da pass ne current
   ---
-  duration_ms: 8088.0703
+  duration_ms: 5334.9645
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (fase 31)
 ok 38 - nessuna cartella residua nella radice temporanea (fase 31)
   ---
-  duration_ms: 0.6936
+  duration_ms: 0.5922
   type: 'test'
   ...
 # Subtest: D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
 ok 39 - D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
   ---
-  duration_ms: 2866.5562
+  duration_ms: 1799.4091
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (D4)
 ok 40 - nessuna cartella residua nella radice temporanea (D4)
   ---
-  duration_ms: 0.499
+  duration_ms: 0.2855
   type: 'test'
   ...
 1..40
@@ -247,4 +247,4 @@ ok 40 - nessuna cartella residua nella radice temporanea (D4)
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 201339.3466
+# duration_ms 132190.0899

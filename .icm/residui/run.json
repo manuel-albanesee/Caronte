@@ -251,6 +251,56 @@
         ],
         "timeoutMs": 600000
       }
+    },
+    {
+      "id": "10_test_sandlock_reale",
+      "contract": ".icm/residui/10_test_sandlock_reale/CONTEXT.md",
+      "inputs": [
+        "isolated-delivery.cjs"
+      ],
+      "outputs": [
+        "tests/isolation-wiring.test.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/residui/10_test_sandlock_reale/output/residui-001/handoff.md"
+      ],
+      "dependsOn": [
+        "09_symlink_windows"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-wiring.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "11_dossier_evidenze",
+      "contract": ".icm/residui/11_dossier_evidenze/CONTEXT.md",
+      "inputs": [
+        "tests/isolation-wiring.test.cjs"
+      ],
+      "outputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".icm/residui/11_dossier_evidenze/output/residui-001/handoff.md"
+      ],
+      "dependsOn": [
+        "10_test_sandlock_reale"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
     }
   ]
 }

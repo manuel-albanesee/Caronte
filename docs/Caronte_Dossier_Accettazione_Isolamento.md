@@ -36,7 +36,7 @@ Modello d'uso (aggiornato, cronologia conservata): il worker Claude resta sull'h
 | V14 | Apply concorrenti e interruzione | ESEGUITO su repo git temporaneo | tests/isolated-delivery.test.cjs "V14 ..." |
 | V15 | Telemetria disattivata, diagnostica con dati fittizi, retention | NON ATTESTATO per l'isolamento: `tests/telemetry.test.cjs` copre la telemetria generale, ma non e stato mappato a V15 riga per riga. Diagnostica: solo `caronte isolate status` | tests/telemetry.test.cjs (non verificato come copertura di V15) |
 | V16 | Windows Sandbox in modalita assistita | ESEGUITO (assistito, manuale) il 2026-12-14 su Windows 11 Pro build 22631: profilo `.wsb` generato da `caronte isolate sandbox-profile`, VM aperta a mano dall'utente e `verifica.ps1` eseguito dall'utente nella VM (Caronte non avvia la VM). Esito letto da `esito.json` come dato non attendibile: utente WDAGUtilityAccount; rete_aperta=false (TCP a 1.1.1.1:80 non riuscita in 4 s); input_scrivibile=false (ReadOnly); output_scrivibile=true; sul Desktop del guest solo caronte-input e caronte-output; unico disco C:\; appunti_scrivibili=true (appunti interni al guest: non dimostra ne esclude il passaggio verso l'host, non testato dal lato host). Limiti: avvio e script manuali, nessuna attestazione automatica, nessun canale di restituzione verificato da Caronte, ProtectedClient non verificato, una sola build/host | tests/isolation-sandbox.test.cjs; docs/Caronte_Guida_Windows_Sandbox.md |
-| V17 | Regressione Node 22/24, Windows/Linux; installazione idempotente e rollback del profilo opt-in | ESEGUITO (WSL) in tre esecuzioni distinte, conteggi non confrontabili tra loro perche la suite e cresciuta: (a) 2026-12-15, Linux, Node 22.24.0, senza `sandlock` nel PATH: 305 test, 301 pass, 0 fail, 4 skip (2 integrazioni Sandlock non eseguite, 2 previsti); (b) 2026-12-15, Linux, vero Sandlock 0.9.2 presente, Node 24: 305 test, 303 pass, 0 fail, 2 skip; (c) successiva alla fase 32, Linux, Node 24, Sandlock presente: 322 test, 315 pass, 0 fail, 7 skip (gli skip non riguardano Sandlock). Node 22 con Sandlock reale NON provato. Rollback: ESEGUITO su questo host (tests/isolation-rollback.test.cjs, Node 22.23.5, Windows). Matrice CI: configurata, NON eseguita da questa fase (vedi sotto). Idempotenza di `enable`: tests/isolate-cli.test.cjs | tests/isolation-rollback.test.cjs, tests/isolate-cli.test.cjs |
+| V17 | Regressione Node 22/24, Windows/Linux; installazione idempotente e rollback del profilo opt-in | ESEGUITO (WSL) in tre esecuzioni distinte, conteggi non confrontabili tra loro perche la suite e cresciuta: (a) 2026-12-15, Linux, Node 22.24.0, senza `sandlock` nel PATH: 305 test, 301 pass, 0 fail, 4 skip (2 integrazioni Sandlock non eseguite, 2 previsti); (b) 2026-12-15, Linux, vero Sandlock 0.9.2 presente, Node 24: 305 test, 303 pass, 0 fail, 2 skip; (c) successiva alla fase 32, Linux, Node 24, Sandlock presente: 322 test, 315 pass, 0 fail, 7 skip (gli skip non riguardano Sandlock). Node 22 con Sandlock reale: ESEGUITO il 2026-12-18 in WSL2 (Node v22.24.0, Sandlock 0.9.2, kernel 6.18.58.1, Landlock ABI v7), vedi sezione Backend (Sandlock); un solo host, suite completa non rieseguita dopo la correzione. Rollback: ESEGUITO su questo host (tests/isolation-rollback.test.cjs, Node 22.23.5, Windows). Matrice CI: configurata, NON eseguita da questa fase (vedi sotto). Idempotenza di `enable`: tests/isolate-cli.test.cjs | tests/isolation-rollback.test.cjs, tests/isolate-cli.test.cjs |
 | V18 | Pilota completo su progetto fidato per piattaforma | NON ATTESTATO: nessun pilota eseguito | nessuno |
 
 ## Backend e capacita attestati
@@ -44,6 +44,7 @@ Modello d'uso (aggiornato, cronologia conservata): il worker Claude resta sull'h
 - Enforcing worker (fasi 22-23): in modalita isolata l'hook PreToolUse applica default-deny ai subagent (Bash/PowerShell senza piano scrivibile, MCP scrittura, web, percorsi di segreti), fail-closed se il modulo di isolamento e mancante o non valido; la copia del progetto per il worker esclude i segreti. Provato da tests/isolation-enforce.test.cjs e dalla prova V09.
 - Rete in due fasi (fasi 24-25): fase `run` senza rete (default); fase `install` solo con Sandlock, `npm|pnpm|yarn install|ci|i|add` con `--ignore-scripts`, nessun URL/registry, `CARONTE_ISOLATION_NET_ALLOW` valorizzata (`--net-allow` in `enable`, max 8 voci). Altrimenti exit 78 `fase-install-non-ammessa`, nessuno spawn. Rete reale misurata in WSL (vedi V05); test CLI su Windows senza rete reale.
 
+- Sandlock con Node 22 (evidenza del 2026-12-18, WSL2 Ubuntu 24.04, kernel 6.18.58.1, Landlock ABI v7, Sandlock 0.9.2 da crates.io `sandlock-cli` con `cargo install`, Node v22.24.0 nella home senza sudo): `sandlock check` Status OK. Suite di isolamento su commit 3408cf9: 223 test, 219 pass, 3 fail, 1 skip; i 3 fail erano test di esecuzione confinata che non fissavano il binario nei settings, corretti in fase 10 con l'helper pinSandlock. Dopo la correzione, tests/isolation-wiring.test.cjs + tests/isolated-delivery.test.cjs: 75 pass, 0 fail, 0 skip. Limiti: un solo host (WSL2); la suite completa in WSL non e stata rieseguita dopo la correzione; nessuna CI con Sandlock reale; TOCTOU tra ricalcolo sha ed exec resta APERTO.
 - MXC ProcessContainer: provato su un host Windows build 26200 (fase 04). Node parte solo con `UiPolicy.Disable=false`. Con Node reggono le negazioni di file esterno, variabile del genitore e rete.
 - MXC, varianti UI granulari (fase 05) e PowerShell: NON eseguite. L'host corrente e build 22631 senza PSEC, e la sonda si salta con il motivo.
 - Sandlock: eseguito e attestato SOLO su questo host/kernel (WSL2, kernel 6.18, Sandlock 0.9.2, 2026-12-15); suite completa su Linux con vero Sandlock: 305 test, 303 pass, 0 fail, 2 skip; flusso CLI reale `isolate enable --backend sandlock` -> `isolate run` -> `isolate disable` verificato. MXC resta `run-non-attestato`.
@@ -89,7 +90,7 @@ Principi di progetto, non prove che il prodotto li soddisfi.
 
 ## Non eseguito
 
-Probe MXC UI granulare, pilota V18, `update`, Node 22 con Sandlock reale, CI ospitata (`.github/workflows/tests.yml` esiste, nessun esito letto, nessun push eseguito). La suite completa su Linux e Node 24 e Sandlock sono eseguiti localmente in WSL2 e NON in una CI ospitata. Windows Sandbox: eseguito solo assistito/manuale (V16), nessuna esecuzione automatica.
+Probe MXC UI granulare, pilota V18, `update`, CI ospitata (`.github/workflows/tests.yml` esiste, nessun esito letto, nessun push eseguito). La suite completa su Linux e Node 24 e Sandlock sono eseguiti localmente in WSL2 e NON in una CI ospitata. Windows Sandbox: eseguito solo assistito/manuale (V16), nessuna esecuzione automatica.
 
 ## Fughe note e accettate
 
@@ -109,7 +110,7 @@ Rischi residui riconosciuti dalla revisione del 2026-12-16:
 
 - Kernel Linux >= 6.12 (Landlock ABI v6+) oppure kernel WSL Microsoft 6.18; `sandlock check` deve dire Status OK.
 - Limiti noti: /etc/hostname e /etc/hosts sono virtualizzati da Sandlock (valori fittizi); memoria di default 4096M (con 1024M `node --test` falliva); /etc/ssl in lettura; rete sempre negata salvo --net-allow; un solo host testato.
-- Non attestati: MXC fase 05 (PSEC assente), V18, Node 22 con Sandlock reale, CI ospitata.
+- Non attestati: MXC fase 05 (PSEC assente), V18, CI ospitata. Node 22 con Sandlock reale: evidenza del 2026-12-18 in WSL2 (un solo host, suite completa non rieseguita dopo la correzione).
 
 ## Ancora da fare
 
@@ -122,8 +123,13 @@ Rischi residui riconosciuti dalla revisione del 2026-12-16:
 - MXC/PSEC (rinviato su richiesta dell'utente).
 - Test Bash con piano scrivibile attivo in isolamento.
 - ANTHROPIC_BASE_URL (non provato).
-- Node 22 con Sandlock reale; esito CI ospitata.
+- Suite completa in WSL2 con Node 22 e Sandlock reale dopo la correzione di fase 10; esito CI ospitata.
 
 ## Nota di processo
+
+- ub-mode (crapper, dryer, mutator di unclebob) installati in ~/.caronte/ub-tools: su Windows venv Python 3.13 con giunzione .venv/bin -> Scripts; su WSL venv Linux.
+- crapper --no-coverage sui file di isolamento: applyCandidate CC 64, confinedSpawnSync 50, cmdEnable 40, freezeCandidate 33, buildSandlockArgv 31, hostTool 28, createSandlockAdapter 28, insecureBinaryReason 18: oltre CRAP<10. Refactoring NON eseguito; dryer e mutator NON eseguiti su questi file.
+- Difetto noto: tools/ub-quality/ub-quality.cjs --run non lancia gli script sh su Windows e non segnala l'errore (da correggere).
+- Pilota V18 non eseguito: prompt di ripresa in C:\git\TEST\PROMPT_PILOTA_V18.md (fuori repo); serve un modulo di isolamento installato fuori dal progetto. V18 resta NON ATTESTATO.
 
 FSR (FastSkillRetrieval) e ora installato e indicizzato nel progetto (.caronte/.fsr, 19 voci). Nelle fasi 22-24 il coordinatore lo aveva omesso (ECC_TOOLS vuoto con FSR_SKIP generico): lo si registra qui per onesta. L'isolamento resta opt-in, mai di default.
