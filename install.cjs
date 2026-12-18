@@ -14,8 +14,9 @@ const begin = '<!-- claude-routing-kit:begin -->', end = '<!-- claude-routing-ki
 const localSettingsFile = '.claude/settings.local.json';
 const installationFile = '.claude-routing-backups/caronte-install.json';
 const sidebarPath = '.claude/skills/caronte-panel/';
+const ptcLocalPrefix = 'tools/ptc-local/';
 function kitAsset(rel) {
-  return rel.startsWith('.claude/') &&
+  return rel.startsWith(ptcLocalPrefix) || rel.startsWith('.claude/') &&
     !['.claude/settings.json', localSettingsFile].includes(rel.toLowerCase()) &&
     ![eccLocation, headroomLocation].some(location => rel.toLowerCase() === location || rel.toLowerCase().startsWith(location + '/')) &&
     !rel.startsWith('.claude/skills/caronte-panel/.claude-plugin/types/') &&
@@ -85,7 +86,10 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   }
   if (snapshot) {
     for (const rel of snapshot.files.keys()) if (kitAsset(rel)) planAsset(rel);
-  } else walk('.claude');
+  } else {
+    walk('.claude');
+    if (fs.existsSync(path.join(source, 'tools/ptc-local'))) walk('tools/ptc-local');
+  }
   const block = begin + '\n' + readSource('CLAUDE.md').toString('utf8').trim() + '\n' + end;
   if (text.includes(begin) || text.includes(end)) {
     if (text.split(begin).length !== 2 || text.split(end).length !== 2 || text.indexOf(begin) > text.indexOf(end)) throw Error('Marker routing incoerenti in CLAUDE.md.');

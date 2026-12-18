@@ -331,6 +331,8 @@ Scrivi normalmente il lavoro da fare. CLAUDE.md indica al coordinatore come sceg
 |---|---|---|
 | ricerca-haiku | Ricerca estesa con ritorno breve | Lettura |
 | decisione-opus | Decisione tecnica precisa | Lettura |
+| architetto-icm | Scrive la catena ICM (run.json, CONTEXT.md, input) con Opus; default per la catena | Lettura, scrittura solo in .icm del run, `icm.cjs status\|gate` |
+| catena-icm | Esegue i check della catena in ordine con Haiku e alimenta la barra della sidebar | Lettura, `icm.cjs status\|gate\|check` |
 | implementazione-haiku | Modifica meccanica, scope ristretto e test noto | Lettura, scrittura, Bash/PowerShell |
 | implementazione-sonnet | Implementazione circoscritta più articolata | Lettura, scrittura, Bash/PowerShell |
 
@@ -389,6 +391,8 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 | Controllo di fine turno | hook `coordinator-stop.cjs` (UserPromptSubmit, PostToolUse Agent/Task, Stop) | Salva a ogni prompt e dopo ogni delega un albero Git del worktree. Allo Stop confronta lo stato attuale: se il coordinatore ha cambiato file non esenti oltre le soglie (anche con `sed -i`, `node` o redirezioni di shell), riapre il turno una volta con l'elenco dei file. Le modifiche dei worker non contano perché la baseline si aggiorna dopo la delega. Non vede i file fuori dal repository; un errore interno non blocca |
 | Suggerimento | hook `suggest-skills.cjs` | A ogni prompt propone classe e profilo, segnala il lavoro ampio da organizzare in un run ICM e la prossima fase di ogni run aperto, anche senza indice FastSkillRetrieval |
 
+I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (implementazione-sonnet o ecc-tdd-guide) e lavorano sempre dentro una fase della catena ICM. Haiku resta per i casi meccanici già previsti, Opus per architettura e decisioni. Dopo ogni consegna che modifica codice l'orchestratore esegue sempre crapper e mutator sui file di codice del piano (`NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`, test command con i soli test mirati); un mutator non eseguito lascia aperto il controllo di qualità.
+
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.
 
 ## Copertura reale
@@ -423,6 +427,18 @@ Nelle deleghe ICM includi ICM_RUN e ICM_STAGE in INPUT: il gate viene allora ese
 Cambiare contratto non svuota la cronologia. Mantieni il contesto caldo quando utile; usa un worker isolato per una fase autonoma verbosa. Per riprese lunghe salva l'handoff e ricostruisci da file. Non creare un subagent per ogni microfase.
 
 Per controllare i link nascosti usa esplicitamente `python .claude/skills/icm-architect/scripts/links.py .icm`. Lo script originale ICM non è stato alterato.
+
+## PTC locale
+
+Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale. Serve per fan-out su molte letture quando il modello non ha bisogno dei valori intermedi. Nella v1 lo usa solo il coordinatore, via Bash con RTK. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
+
+```
+node tools/ptc-local/ptc-local.cjs <piano.json|->
+node tools/ptc-local/ptc-local.cjs --validate <piano.json|->
+node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->
+```
+
+`--validate` controlla il piano senza eseguire chiamate; `--expect <hash>` riesegue il piano e fallisce con E_EXPECT se l'hash dell'output differisce, così verifica il determinismo. Un'invocazione costa 1 lettura di budget per invocazione, qualunque sia il numero di chiamate interne. La grammatica v2 aggiunge il passo `values` (array letterale, 0 chiamate) e l'operazione `concat` (unisce liste e scalari), per esempio per lo stato di più run con `values` + `each` + `icmStatus`. Per misurare i token fatturati di un compito usa `tools/ptc-local/token-usage.cjs <transcript.jsonl>`; nella misura v2 la riduzione mediana è 63,8% sui byte e 82,9% sui token fatturati, e lo stato di più run costa 1 lettura invece di 24. Una cartella `tools/ptc-local/` già presente e diversa nel progetto è un conflitto, non una migrazione.
 
 ## Verifiche e limiti della consegna
 

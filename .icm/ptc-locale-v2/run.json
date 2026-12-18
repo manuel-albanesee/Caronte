@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "runId": "ptc-locale-v2-001",
+  "objective": "Evolvere la PTC locale di Caronte: un'invocazione del runner costa 1 lettura di budget indipendentemente dalle chiamate interne; la grammatica dei piani aggiunge liste letterali (passo values) e concatenazione (op concat) per comporre in un solo piano letture eterogenee; la misura conta anche i token fatturati dai transcript; le regole di default impongono il mutator dopo ogni consegna con codice e worker di sviluppo Sonnet 5.5 medium con catena ICM.",
+  "stages": [
+    {
+      "id": "01_grammatica",
+      "contract": ".icm/ptc-locale-v2/01_grammatica/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-locale/03_misura/output/ptc-locale-001/misura.md",
+        "tests/ptc-local.test.cjs",
+        ".icm/ptc-locale-v2/01_grammatica/input/mutanti-sopravvissuti.tsv"
+      ],
+      "outputs": [
+        "tools/ptc-local/ptc-local.cjs",
+        "tests/ptc-local-grammar.test.cjs",
+        "tests/ptc-local-mutants.test.cjs",
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        ".icm/ptc-locale-v2/01_grammatica/output/ptc-locale-v2-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-local-mutants.test.cjs",
+          "tests/ptc-local-grammar.test.cjs",
+          "tests/ptc-local.test.cjs"
+        ],
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "02_budget",
+      "contract": ".icm/ptc-locale-v2/02_budget/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/policy.json",
+        "tests/policy.test.cjs",
+        ".icm/ptc-locale/05_budget/output/ptc-locale-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        "tests/ptc-local-budget.test.cjs",
+        ".icm/ptc-locale-v2/02_budget/output/ptc-locale-v2-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-local-budget.test.cjs",
+          "tests/policy.test.cjs",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_token",
+      "contract": ".icm/ptc-locale-v2/03_token/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-locale/03_misura/output/ptc-locale-001/misura.md"
+      ],
+      "outputs": [
+        "tools/ptc-local/token-usage.cjs",
+        "tests/ptc-local-token-usage.test.cjs",
+        ".icm/ptc-locale-v2/03_token/output/ptc-locale-v2-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-local-token-usage.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "04_misura",
+      "contract": ".icm/ptc-locale-v2/04_misura/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-locale/03_misura/output/ptc-locale-001/misura.md",
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        "tools/ptc-local/ptc-local.cjs",
+        "tools/ptc-local/token-usage.cjs",
+        ".claude/routing/policy.cjs",
+        ".icm/ptc-locale-v2/01_grammatica/output/ptc-locale-v2-001/handoff.md",
+        ".icm/ptc-locale-v2/02_budget/output/ptc-locale-v2-001/handoff.md",
+        ".icm/ptc-locale-v2/03_token/output/ptc-locale-v2-001/handoff.md"
+      ],
+      "outputs": [
+        ".icm/ptc-locale-v2/04_misura/output/ptc-locale-v2-001/misura.md",
+        ".icm/ptc-locale-v2/04_misura/output/ptc-locale-v2-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_grammatica",
+        "02_budget",
+        "03_token"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const t=require('fs').readFileSync('.icm/ptc-locale-v2/04_misura/output/ptc-locale-v2-001/misura.md','utf8');for(const k of ['Soglia','Decisione','byte','token','letture','v1','Divergenza','concat','values']){if(!t.includes(k)){console.error('manca '+k);process.exit(1)}}const r=t.split(/\\r?\\n/).find(l=>/^\\|\\s*3\\s*\\|\\s*runner\\s*\\|/.test(l));if(!r){console.error('manca la riga | 3 | runner |');process.exit(1)}const c=r.split('|').map(x=>x.trim());if(c[5]!=='1'){console.error('compito 3 runner: letture budget '+c[5]+' invece di 1');process.exit(1)}for(const i of [3,4,6]){if(!/^[0-9]+$/.test(c[i])){console.error('compito 3 runner: colonna '+i+' non numerica');process.exit(1)}}"
+        ],
+        "timeoutMs": 30000
+      }
+    },
+    {
+      "id": "05_regole",
+      "contract": ".icm/ptc-locale-v2/05_regole/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-locale-v2/04_misura/output/ptc-locale-v2-001/misura.md",
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        "tests/ub-quality.test.cjs"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        "GUIDA.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".claude/skills/ptc-locale/SKILL.md",
+        "tests/ptc-local-skill.test.cjs",
+        "tests/regole-sviluppo.test.cjs",
+        ".icm/ptc-locale-v2/05_regole/output/ptc-locale-v2-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_misura"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/regole-sviluppo.test.cjs",
+          "tests/ptc-local-skill.test.cjs",
+          "tests/ub-quality.test.cjs",
+          "tests/routing.test.cjs",
+          "tests/auto-update.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

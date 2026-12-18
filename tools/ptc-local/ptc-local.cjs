@@ -1,0 +1,695 @@
+#!/usr/bin/env node
+'use strict';
+// PTC locale: interprete di un piano JSON dichiarativo, solo lettura, deterministico.
+// Il piano non e' codice: nessuna valutazione dinamica, nessun processo figlio, nessuna rete.
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
+
+const ID = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
+const LIMITS = { maxCalls: [1, 200, 50], deadlineMs: [100, 30000, 10000], maxOutputBytes: [256, 65536, 16384] };
+const MAX_PLAN = 65536, MAX_STEPS = 50, MAX_LIST = 1000, FILE_MAX = 262144, FILE_HARD = 1048576, MAX_WALK = 20000, MAX_PATTERN = 200;
+const EXIT = { E_SCHEMA: 2, E_REF: 2, E_PATH_DENIED: 3, E_LIMIT_CALLS: 4, E_DEADLINE: 4, E_OUTPUT_TOO_LARGE: 4, E_TOOL: 5, E_EXPECT: 6 };
+
+class PtcError extends Error {
+  constructor(code, message, step = null) { super(message); this.code = code; this.step = step; }
+}
+const fail = (code, message, step = null) => { throw new PtcError(code, message, step); };
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// ---------- canonicalizzazione e hash ----------
+function canonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  if (isObj(v)) {
+    const keys = Object.keys(v).filter((k) => v[k] !== undefined).sort(cmpStr);
+    return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  }
+  return JSON.stringify(v);
+}
+const hashOf = sha;
+function setKey(o, k, v) { Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true }); }
+function getPath(value, p) {
+  let cur = value;
+  for (const k of String(p).split('.')) {
+    if (cur === null || typeof cur !== 'object' || !has(cur, k)) return undefined;
+    cur = cur[k];
+  }
+  return cur;
+}
+
+// ---------- validazione ----------
+function onlyKeys(obj, allowed, where, step = null) {
+  for (const k of Object.keys(obj)) if (!allowed.includes(k)) fail('E_SCHEMA', `campo ignoto "${k}" in ${where}`, step);
+}
+function validateLimits(raw) {
+  if (raw !== undefined && !isObj(raw)) fail('E_SCHEMA', 'limits deve essere un oggetto');
+  const r = raw || {}, out = {};
+  onlyKeys(r, Object.keys(LIMITS), 'limits');
+  for (const [k, [min, max, def]] of Object.entries(LIMITS)) {
+    const v = r[k] === undefined ? def : r[k];
+    if (!Number.isInteger(v) || v < min || v > max) fail('E_SCHEMA', `limits.${k} fuori dall'intervallo ${min}..${max}`);
+    out[k] = v;
+  }
+  return out;
+}
+function walkRefs(value, visit) {
+  if (Array.isArray(value)) return value.forEach((v) => walkRefs(v, visit));
+  if (!isObj(value)) return undefined;
+  if (has(value, 'ref')) {
+    if (Object.keys(value).length !== 1 || typeof value.ref !== 'string' || !value.ref) fail('E_SCHEMA', 'riferimento non valido');
+    return visit(value.ref);
+  }
+  return Object.values(value).forEach((v) => walkRefs(v, visit));
+}
+const TOOL_ARGS = {
+  listDir: { path: 1 }, glob: { pattern: 1, path: 0 }, readFile: { path: 1, startLine: 0, endLine: 0 },
+  grep: { pattern: 1, path: 0, glob: 0, maxPerFile: 0 }, stat: { path: 1 }, icmStatus: { run: 1 },
+};
+function checkToolArgs(step) {
+  const spec = TOOL_ARGS[step.tool];
+  if (!isObj(step.args)) fail('E_SCHEMA', 'args deve essere un oggetto', step.id);
+  onlyKeys(step.args, Object.keys(spec), `args di ${step.id}`, step.id);
+  for (const [k, req] of Object.entries(spec)) if (req && !has(step.args, k)) fail('E_SCHEMA', `args.${k} obbligatorio`, step.id);
+}
+function checkEach(step, seen) {
+  if (has(step, 'each') !== has(step, 'as')) fail('E_SCHEMA', 'each e as vanno insieme', step.id);
+  if (!has(step, 'each')) return new Set(seen);
+  if (typeof step.as !== 'string' || !ID.test(step.as) || seen.has(step.as) || step.as === step.id) fail('E_SCHEMA', 'as non valido', step.id);
+  if (typeof step.each !== 'string' || !seen.has(step.each)) fail('E_REF', `each verso id sconosciuto o successivo: ${step.each}`, step.id);
+  return new Set([...seen, step.as]);
+}
+function validateToolStep(step, seen) {
+  onlyKeys(step, ['id', 'tool', 'args', 'each', 'as'], `passo ${step.id}`, step.id);
+  if (!has(TOOL_ARGS, step.tool)) fail('E_SCHEMA', `tool fuori whitelist: ${step.tool}`, step.id);
+  checkToolArgs(step);
+  const scope = checkEach(step, seen);
+  walkRefs(step.args, (ref) => { if (!scope.has(ref.split('.')[0])) fail('E_REF', `riferimento sconosciuto o successivo: ${ref}`, step.id); });
+}
+const CMPS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'contains', 'startsWith', 'endsWith', 'exists'];
+const isName = (v) => typeof v === 'string' && v !== '';
+function checkWhereGroup(p, group, depth, id) {
+  if (Object.keys(p).length !== 1 || !Array.isArray(p[group]) || !p[group].length) fail('E_SCHEMA', 'where: gruppo non valido', id);
+  p[group].forEach((q) => checkWhere(q, depth + 1, id));
+}
+function checkWhereValue(p, id) {
+  if (p.cmp === 'in' && !Array.isArray(p.value)) fail('E_SCHEMA', 'where.in vuole una lista', id);
+  if (p.cmp === 'exists' && typeof p.value !== 'boolean') fail('E_SCHEMA', 'where.exists vuole un booleano', id);
+}
+function checkWhereLeaf(p, id) {
+  onlyKeys(p, ['field', 'cmp', 'value'], 'where', id);
+  if (!isName(p.field) || !CMPS.includes(p.cmp) || !has(p, 'value')) fail('E_SCHEMA', 'where: field, cmp o value non validi', id);
+  checkWhereValue(p, id);
+}
+function checkWhere(p, depth, id) {
+  if (!isObj(p) || depth > 3) fail('E_SCHEMA', 'where non valido o troppo annidato', id);
+  const group = has(p, 'all') ? 'all' : has(p, 'any') ? 'any' : null;
+  if (group) checkWhereGroup(p, group, depth, id);
+  else checkWhereLeaf(p, id);
+}
+function checkSortEntry(b, id) {
+  if (!isObj(b)) fail('E_SCHEMA', 'sort.by: voce non valida', id);
+  onlyKeys(b, ['field', 'order'], 'sort.by', id);
+  if (!isName(b.field) || (b.order !== undefined && b.order !== 'asc' && b.order !== 'desc')) fail('E_SCHEMA', 'sort.by: field o order non validi', id);
+}
+function checkSortBy(by, id) {
+  if (!Array.isArray(by) || !by.length) fail('E_SCHEMA', 'sort.by non valido', id);
+  for (const b of by) checkSortEntry(b, id);
+}
+const AGGS = ['count', 'sum', 'min', 'max', 'first'];
+function checkAggregate(name, a, id) {
+  if (name === 'key' || !isObj(a) || !AGGS.includes(a.fn)) fail('E_SCHEMA', `aggregato non valido: ${name}`, id);
+  onlyKeys(a, ['fn', 'field'], 'aggregates', id);
+  if ((a.fn === 'count') === has(a, 'field') || (a.fn !== 'count' && !isName(a.field))) fail('E_SCHEMA', `aggregato ${name}: field non coerente`, id);
+}
+function checkAggregates(aggs, id) {
+  if (!isObj(aggs)) fail('E_SCHEMA', 'group.aggregates non valido', id);
+  for (const [name, a] of Object.entries(aggs)) checkAggregate(name, a, id);
+}
+const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const OP_SPECS = {
+  filter: { keys: ['where'], check: (s) => checkWhere(s.where, 1, s.id) },
+  pick: { keys: ['fields'], check: (s) => { if (!Array.isArray(s.fields) || !s.fields.every(isName)) fail('E_SCHEMA', 'pick.fields non valido', s.id); } },
+  sort: { keys: ['by'], check: (s) => checkSortBy(s.by, s.id) },
+  unique: { keys: ['field'], check: (s) => { if (has(s, 'field') && !isName(s.field)) fail('E_SCHEMA', 'unique.field non valido', s.id); } },
+  group: { keys: ['by', 'aggregates'], check: (s) => { if (!isName(s.by)) fail('E_SCHEMA', 'group.by non valido', s.id); checkAggregates(s.aggregates === undefined ? {} : s.aggregates, s.id); } },
+  count: { keys: [], check: () => {} },
+  take: { keys: ['n'], check: (s) => { if (!int(s.n, 0, MAX_LIST)) fail('E_SCHEMA', 'take.n fuori intervallo 0..1000', s.id); } },
+  flatten: { keys: [], check: () => {} },
+  concat: { keys: [], check: () => {} },
+  lines: { keys: ['start', 'end'], check: (s) => { for (const k of ['start', 'end']) if (has(s, k) && !int(s[k], 1, 1e9)) fail('E_SCHEMA', `lines.${k} non valido`, s.id); } },
+};
+const MAX_VALUES = 200;
+function checkFromRef(ref, seen, id) {
+  if (typeof ref !== 'string' || !seen.has(ref.split('.')[0])) fail('E_REF', `from verso id sconosciuto o successivo: ${ref}`, id);
+}
+function checkFrom(step, seen) {
+  if (step.op !== 'concat') {
+    if (Array.isArray(step.from)) fail('E_SCHEMA', 'from come lista e ammesso solo per concat', step.id);
+    return checkFromRef(step.from, seen, step.id);
+  }
+  if (!Array.isArray(step.from) || !step.from.length) fail('E_SCHEMA', 'concat.from deve essere una lista non vuota', step.id);
+  for (const ref of step.from) {
+    if (typeof ref !== 'string') fail('E_SCHEMA', 'concat.from: riferimento non valido', step.id);
+    checkFromRef(ref, seen, step.id);
+  }
+  return undefined;
+}
+function validateOpStep(step, seen) {
+  if (!has(OP_SPECS, step.op)) fail('E_SCHEMA', `op fuori whitelist: ${step.op}`, step.id);
+  const spec = OP_SPECS[step.op];
+  onlyKeys(step, ['id', 'op', 'from', ...spec.keys], `passo ${step.id}`, step.id);
+  checkFrom(step, seen);
+  spec.check(step);
+}
+function validateValuesStep(step) {
+  onlyKeys(step, ['id', 'values'], `passo ${step.id}`, step.id);
+  if (!Array.isArray(step.values) || !step.values.length || step.values.length > MAX_VALUES) fail('E_SCHEMA', `values: lista da 1 a ${MAX_VALUES} elementi`, step.id);
+}
+function validateStepKind(step, seen) {
+  if (has(step, 'values')) {
+    if (has(step, 'tool') || has(step, 'op')) fail('E_SCHEMA', 'values non si combina con tool o op', step.id);
+    validateValuesStep(step);
+  } else {
+    if (has(step, 'tool') === has(step, 'op')) fail('E_SCHEMA', 'un passo ha tool oppure op', step.id);
+    if (has(step, 'tool')) validateToolStep(step, seen); else validateOpStep(step, seen);
+  }
+}
+function validateStep(step, seen) {
+  if (!isObj(step)) fail('E_SCHEMA', 'passo non valido');
+  if (typeof step.id !== 'string' || !ID.test(step.id)) fail('E_SCHEMA', 'id di passo non conforme');
+  if (seen.has(step.id)) fail('E_SCHEMA', `id duplicato: ${step.id}`, step.id);
+  validateStepKind(step, seen);
+  seen.add(step.id);
+}
+function checkPlanShape(plan) {
+  if (!isObj(plan)) fail('E_SCHEMA', 'il piano deve essere un oggetto');
+  onlyKeys(plan, ['version', 'limits', 'steps', 'output', 'truncate'], 'piano');
+  if (plan.version !== 1) fail('E_SCHEMA', 'version deve valere 1');
+  if (has(plan, 'truncate') && typeof plan.truncate !== 'boolean') fail('E_SCHEMA', 'truncate deve essere booleano');
+  if (!Array.isArray(plan.steps) || !plan.steps.length || plan.steps.length > MAX_STEPS) fail('E_SCHEMA', `steps: da 1 a ${MAX_STEPS} passi`);
+  if (Buffer.byteLength(JSON.stringify(plan)) > MAX_PLAN) fail('E_SCHEMA', 'piano oltre 65536 byte');
+}
+function validatePlan(plan, extraIds = []) {
+  checkPlanShape(plan);
+  const limits = validateLimits(plan.limits), seen = new Set(extraIds);
+  for (const s of plan.steps) validateStep(s, seen);
+  if (typeof plan.output !== 'string' || !seen.has(plan.output)) fail('E_REF', 'output verso id sconosciuto');
+  return { plan, limits, truncate: plan.truncate === true };
+}
+
+// ---------- sicurezza dei percorsi ----------
+const DENY_NAMES = new Set(['.git', 'node_modules', '.npmrc', '.netrc', '.pypirc', '.git-credentials', '.docker', '.aws', '.ssh', '.gnupg',
+  'caronte-routing', 'caronte-telemetry', 'claude-routing-work']);
+const DENY_RES = [/^\.env(\..*)?$/, /\.(pem|key|p12|pfx|kdbx)$/, /^id_(rsa|dsa|ecdsa|ed25519)/, /^credentials/, /^secrets/];
+function isDeniedName(name) {
+  const n = name.toLowerCase();
+  return DENY_NAMES.has(n) || DENY_RES.some((re) => re.test(n));
+}
+const isDenied = (segs) => segs.some(isDeniedName);
+const denied = (msg) => fail('E_PATH_DENIED', msg);
+function inside(root, target) {
+  const rel = path.relative(root, target);
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel));
+}
+function normalizeInput(input) {
+  if (typeof input !== 'string' || input === '') fail('E_TOOL', 'percorso non valido');
+  if (input.includes('\0') || path.isAbsolute(input) || path.win32.isAbsolute(input)) denied('percorso assoluto o con byte nulli');
+  const segs = input.split(/[\\/]/).filter((s) => s && s !== '.');
+  if (segs.includes('..')) denied('segmento ".." non ammesso');
+  if (isDenied(segs)) denied('percorso in denylist: ' + segs.join('/'));
+  return segs;
+}
+function secure(ctx, input) {
+  const segs = normalizeInput(input);
+  const abs = path.join(ctx.root, ...segs);
+  let existing = abs;
+  while (!fs.existsSync(existing)) existing = path.dirname(existing);
+  const full = path.join(fs.realpathSync(existing), path.relative(existing, abs));
+  if (!inside(ctx.root, full)) denied('percorso fuori dalla root: ' + segs.join('/'));
+  if (isDenied(path.relative(ctx.root, full).split(path.sep))) denied('percorso in denylist: ' + segs.join('/'));
+  return { rel: segs.join('/'), abs: full };
+}
+const trySecure = (ctx, rel) => { try { return secure(ctx, rel); } catch (e) { if (e.code === 'E_PATH_DENIED') return null; throw e; } };
+
+// ---------- tool ----------
+const normText = (s) => s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+function splitLines(t) {
+  if (t === '') return [];
+  const l = t.split('\n');
+  if (l[l.length - 1] === '') l.pop();
+  return l;
+}
+const toolErr = (msg) => fail('E_TOOL', msg);
+function fsCall(fn, what) {
+  try { return fn(); } catch (e) { if (e instanceof PtcError) throw e; return toolErr(`${what}: ${e.code || 'errore'}`); }
+}
+const GLOB_ESCAPE = /[.+^${}()|[\]\\/]/g;
+function globToken(pattern, i) {
+  const c = pattern[i];
+  if (c === '*' && pattern[i + 1] === '*') {
+    const slash = pattern[i + 2] === '/';
+    return { re: slash ? '(?:.*/)?' : '.*', skip: slash ? 2 : 1 };
+  }
+  if (c === '*') return { re: '[^/]*', skip: 0 };
+  if (c === '?') return { re: '[^/]', skip: 0 };
+  return { re: c.replace(GLOB_ESCAPE, '\\$&'), skip: 0 };
+}
+function globRegex(pattern) {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_PATTERN) toolErr('pattern glob non valido');
+  let out = '';
+  for (let i = 0; i < pattern.length; i += 1) {
+    const t = globToken(pattern, i);
+    out += t.re;
+    i += t.skip;
+  }
+  return new RegExp('^' + out + '$');
+}
+function dirEntries(ctx, relDir) {
+  const { abs } = relDir === '' ? { abs: ctx.root } : secure(ctx, relDir);
+  const list = fsCall(() => fs.readdirSync(abs, { withFileTypes: true }), 'directory non leggibile');
+  const visible = (e) => !isDeniedName(e.name) && (!e.isSymbolicLink() || trySecure(ctx, (relDir ? relDir + '/' : '') + e.name));
+  return list.filter(visible).sort((a, b) => cmpStr(a.name, b.name));
+}
+function isRegularInside(ctx, rel) {
+  const s = trySecure(ctx, rel);
+  if (!s) return false;
+  try { return fs.statSync(s.abs).isFile(); } catch { return false; }
+}
+function walkFiles(ctx, baseRel) {
+  const out = []; let truncated = false;
+  const visit = (rel) => {
+    for (const e of dirEntries(ctx, rel)) {
+      if (out.length >= MAX_WALK) { truncated = true; return; }
+      const child = rel ? rel + '/' + e.name : e.name;
+      if (e.isDirectory()) visit(child);
+      else if ((e.isFile() || e.isSymbolicLink()) && isRegularInside(ctx, child)) out.push(child);
+    }
+  };
+  visit(baseRel);
+  return { files: out.sort(cmpStr), truncated };
+}
+function matchFiles(ctx, baseInput, pattern) {
+  const base = baseInput === undefined ? { rel: '' } : secure(ctx, baseInput);
+  const st = base.rel === '' ? null : fsCall(() => fs.statSync(secure(ctx, base.rel).abs), 'percorso assente');
+  if (st && st.isFile()) return { files: [base.rel], truncated: false };
+  const re = globRegex(pattern), walk = walkFiles(ctx, base.rel), prefix = base.rel ? base.rel + '/' : '';
+  return { files: walk.files.filter((f) => re.test(f.slice(prefix.length))), truncated: walk.truncated };
+}
+const capList = (list) => (list.length > MAX_LIST ? { list: list.slice(0, MAX_LIST), truncated: true } : { list, truncated: false });
+const toolListDir = (ctx, a) => {
+  const rel = secure(ctx, a.path).rel;
+  const entries = dirEntries(ctx, rel).map((e) => {
+    const type = e.isSymbolicLink() ? 'symlink' : e.isDirectory() ? 'dir' : 'file';
+    const size = type === 'file' ? fs.lstatSync(path.join(ctx.root, rel, e.name)).size : 0;
+    return { name: e.name, type, size };
+  });
+  const c = capList(entries);
+  return { path: rel || '.', entries: c.list, truncated: c.truncated };
+};
+const toolGlob = (ctx, a) => {
+  const m = matchFiles(ctx, a.path === undefined ? '.' : a.path, a.pattern);
+  const c = capList(m.files);
+  return { matches: c.list, truncated: c.truncated || m.truncated };
+};
+const toolStat = (ctx, a) => {
+  const s = secure(ctx, a.path);
+  if (!fs.existsSync(s.abs)) return { path: s.rel || '.', exists: false };
+  const st = fs.statSync(s.abs), dir = st.isDirectory();
+  return { path: s.rel || '.', type: dir ? 'dir' : 'file', size: dir ? 0 : st.size };
+};
+function readText(file, size) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buf = Buffer.alloc(Math.min(size, FILE_HARD));
+    fs.readSync(fd, buf, 0, buf.length, 0);
+    return normText(buf.toString('utf8'));
+  } finally { fs.closeSync(fd); }
+}
+function lineRange(a, total) {
+  const start = a.startLine === undefined ? 1 : a.startLine, end = a.endLine === undefined ? total : Math.min(a.endLine, total);
+  if (!int(start, 1, 1e9) || (a.endLine !== undefined && !int(a.endLine, 1, 1e9))) toolErr('startLine/endLine non validi');
+  return { start, end };
+}
+const toolReadFile = (ctx, a) => {
+  const s = secure(ctx, a.path);
+  const st = fsCall(() => fs.statSync(s.abs), 'file assente');
+  if (!st.isFile()) toolErr('non e\' un file: ' + s.rel);
+  const ranged = a.startLine !== undefined || a.endLine !== undefined;
+  if (st.size > FILE_MAX && !ranged) toolErr('file oltre la dimensione massima: ' + s.rel);
+  const lines = splitLines(readText(s.abs, st.size)), { start, end } = lineRange(a, lines.length);
+  return { path: s.rel, text: lines.slice(start - 1, Math.max(start - 1, end)).join('\n'), startLine: start, endLine: end, totalLines: lines.length, truncated: st.size > FILE_HARD };
+};
+function compileRegex(p) {
+  if (typeof p !== 'string' || !p || p.length > MAX_PATTERN) toolErr('pattern regex non valido o oltre 200 caratteri');
+  try { return new RegExp(p); } catch { return toolErr('regex non valida'); }
+}
+function grepFile(ctx, rel, re, per, out) {
+  const s = secure(ctx, rel), st = fs.statSync(s.abs);
+  if (st.size > FILE_MAX) return;
+  const text = readText(s.abs, st.size);
+  if (text.includes('\0')) return;
+  let n = 0;
+  splitLines(text).forEach((line, i) => {
+    if (n < per && re.test(line)) { n += 1; out.push({ path: rel, line: i + 1, text: line.slice(0, 500) }); }
+  });
+}
+const toolGrep = (ctx, a) => {
+  const re = compileRegex(a.pattern);
+  if (a.path === undefined && a.glob === undefined) toolErr('grep richiede path o glob');
+  const per = a.maxPerFile === undefined ? Infinity : a.maxPerFile;
+  if (per !== Infinity && !int(per, 1, 1e6)) toolErr('maxPerFile non valido');
+  const m = matchFiles(ctx, a.path, a.glob === undefined ? '**' : a.glob), matches = [];
+  for (const f of m.files) grepFile(ctx, f, re, per, matches);
+  const c = capList(matches);
+  return { matches: c.list, truncated: c.truncated || m.truncated };
+};
+function loadIcm(ctx) {
+  const local = path.join(ctx.root, '.claude', 'routing', 'icm.cjs');
+  return require(fs.existsSync(local) ? local : path.join(__dirname, '..', '..', '.claude', 'routing', 'icm.cjs'));
+}
+const toolIcmStatus = (ctx, a) => {
+  const s = secure(ctx, a.run);
+  const icm = loadIcm(ctx);
+  const st = fsCall(() => icm.status(icm.loadRun(ctx.root, s.rel)), 'manifest ICM non leggibile');
+  return { runId: st.runId, next: st.next, stages: st.stages.map((g) => ({ id: g.id, ok: g.ok, reason: g.reason === undefined ? null : g.reason })) };
+};
+const TOOLS = { listDir: toolListDir, glob: toolGlob, readFile: toolReadFile, grep: toolGrep, stat: toolStat, icmStatus: toolIcmStatus };
+
+// ---------- operazioni ----------
+function asList(v) {
+  if (Array.isArray(v)) return v;
+  if (isObj(v) && Array.isArray(v.matches)) return v.matches;
+  if (isObj(v) && Array.isArray(v.entries)) return v.entries;
+  return null;
+}
+const needList = (v, what) => asList(v) || toolErr(`${what}: serve una lista`);
+const sameType = (a, b) => typeof a === typeof b && a !== null && b !== null;
+const strOnly = (a, b) => typeof a === 'string' && typeof b === 'string';
+const CMP_FN = {
+  eq: (v, x) => sameType(v, x) && canonical(v) === canonical(x),
+  ne: (v, x) => sameType(v, x) && canonical(v) !== canonical(x),
+  gt: (v, x) => sameType(v, x) && typeof v !== 'object' && v > x,
+  gte: (v, x) => sameType(v, x) && typeof v !== 'object' && v >= x,
+  lt: (v, x) => sameType(v, x) && typeof v !== 'object' && v < x,
+  lte: (v, x) => sameType(v, x) && typeof v !== 'object' && v <= x,
+  in: (v, x) => x.some((y) => CMP_FN.eq(v, y)),
+  contains: (v, x) => strOnly(v, x) && v.includes(x),
+  startsWith: (v, x) => strOnly(v, x) && v.startsWith(x),
+  endsWith: (v, x) => strOnly(v, x) && v.endsWith(x),
+  exists: (v, x) => (v !== undefined) === x,
+};
+function evalWhere(item, p) {
+  if (p.all) return p.all.every((q) => evalWhere(item, q));
+  if (p.any) return p.any.some((q) => evalWhere(item, q));
+  return CMP_FN[p.cmp](getPath(item, p.field), p.value);
+}
+const rank = (v) => (v === undefined || v === null ? 3 : typeof v === 'number' ? 0 : typeof v === 'string' ? 1 : 2);
+function compareValues(a, b) {
+  const ra = rank(a), rb = rank(b);
+  if (ra !== rb) return ra - rb;
+  if (ra === 0) return a - b;
+  return ra === 1 ? cmpStr(a, b) : ra === 2 ? cmpStr(canonical(a), canonical(b)) : 0;
+}
+function compareBy(by) {
+  return (x, y) => {
+    for (const b of by) {
+      const a1 = getPath(x, b.field), a2 = getPath(y, b.field), m1 = rank(a1) === 3, m2 = rank(a2) === 3;
+      const c = m1 || m2 ? (m1 ? 1 : 0) - (m2 ? 1 : 0) : (b.order === 'desc' ? -1 : 1) * compareValues(a1, a2);
+      if (c) return c;
+    }
+    return 0;
+  };
+}
+const numField = (item, field) => {
+  const v = getPath(item, field);
+  return typeof v === 'number' ? v : toolErr(`aggregato su campo non numerico: ${field}`);
+};
+const AGG_FN = {
+  count: (items) => items.length,
+  sum: (items, f) => items.reduce((s, i) => s + numField(i, f), 0),
+  min: (items, f) => Math.min(...items.map((i) => numField(i, f))),
+  max: (items, f) => Math.max(...items.map((i) => numField(i, f))),
+  first: (items, f) => getPath(items[0], f),
+};
+function opGroup(step, v) {
+  const groups = new Map();
+  for (const item of needList(v, 'group')) {
+    const key = getPath(item, step.by) === undefined ? null : getPath(item, step.by), id = canonical(key);
+    if (!groups.has(id)) groups.set(id, { key, items: [] });
+    groups.get(id).items.push(item);
+  }
+  return [...groups.values()].sort((a, b) => compareValues(a.key, b.key)).map((g) => {
+    const row = { key: g.key };
+    for (const [name, a] of Object.entries(step.aggregates || {})) setKey(row, name, AGG_FN[a.fn](g.items, a.field));
+    return row;
+  });
+}
+function pickFields(o, fields) {
+  const out = {};
+  if (!isObj(o)) return toolErr('pick: serve un oggetto');
+  for (const f of fields) if (has(o, f)) setKey(out, f, o[f]);
+  return out;
+}
+function opUnique(step, v) {
+  const seen = new Set();
+  return needList(v, 'unique').filter((x) => {
+    const id = canonical(step.field === undefined ? x : getPath(x, step.field));
+    return seen.has(id) ? false : (seen.add(id), true);
+  });
+}
+function opCount(v) {
+  if (typeof v === 'string') return splitLines(v).length;
+  const list = asList(v);
+  return list ? list.length : isObj(v) ? Object.keys(v).length : toolErr('count: tipo non supportato');
+}
+function opLines(step, v) {
+  if (typeof v !== 'string') toolErr('lines: serve una stringa');
+  const all = splitLines(normText(v)), start = step.start || 1, end = Math.min(step.end || all.length, all.length);
+  return all.slice(start - 1, end).slice(0, MAX_LIST).map((text, i) => ({ n: start + i, text }));
+}
+const OP_FN = {
+  filter: (s, v) => needList(v, 'filter').filter((i) => evalWhere(i, s.where)),
+  pick: (s, v) => (Array.isArray(v) ? v.map((o) => pickFields(o, s.fields)) : pickFields(v, s.fields)),
+  sort: (s, v) => [...needList(v, 'sort')].sort(compareBy(s.by)),
+  unique: opUnique,
+  group: opGroup,
+  count: (s, v) => opCount(v),
+  take: (s, v) => needList(v, 'take').slice(0, s.n),
+  flatten: (s, v) => needList(v, 'flatten').reduce((acc, x) => acc.concat(Array.isArray(x) ? x : toolErr('flatten: servono liste di liste')), []).slice(0, MAX_LIST),
+  lines: opLines,
+};
+const applyOp = (step, value) => OP_FN[step.op](step, value);
+
+// ---------- esecuzione ----------
+function resolveRefs(value, env) {
+  if (Array.isArray(value)) return value.map((v) => resolveRefs(v, env));
+  if (!isObj(value)) return value;
+  if (has(value, 'ref')) {
+    const v = getPath(env, value.ref);
+    return v === undefined ? toolErr(`riferimento senza valore: ${value.ref}`) : v;
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(value)) setKey(out, k, resolveRefs(v, env));
+  return out;
+}
+function checkClock(st, stepId) {
+  if (st.now() > st.deadlineAt) fail('E_DEADLINE', `superato deadlineMs (${st.limits.deadlineMs})`, stepId);
+}
+function callTool(st, step, args) {
+  if (st.count >= st.limits.maxCalls) fail('E_LIMIT_CALLS', `superato maxCalls (${st.limits.maxCalls})`, step.id);
+  checkClock(st, step.id);
+  st.count += 1;
+  if (st.onCall) st.onCall(st.count);
+  const result = TOOLS[step.tool](st.ctx, args), text = canonical(result);
+  st.calls.push({ step: step.id, tool: step.tool, argsHash: sha(canonical(args)), resultHash: sha(text), bytes: Buffer.byteLength(text) });
+  return result;
+}
+function runToolStep(st, step, env) {
+  if (step.each === undefined) return callTool(st, step, resolveRefs(step.args, env));
+  const list = needList(env[step.each], 'each');
+  return list.map((el) => callTool(st, step, resolveRefs(step.args, { ...env, [step.as]: el })));
+}
+function renderOutput(value, limits, truncate) {
+  const text = canonical(value) + '\n', bytes = Buffer.byteLength(text);
+  if (bytes <= limits.maxOutputBytes) return text;
+  if (!truncate) fail('E_OUTPUT_TOO_LARGE', `output di ${bytes} byte oltre maxOutputBytes ${limits.maxOutputBytes}`);
+  const buf = Buffer.from(text);
+  for (let n = limits.maxOutputBytes - 64; ; n = Math.floor(n * 0.9)) {
+    let cut = Math.max(0, n);
+    while (cut > 0 && cut < buf.length && (buf[cut] & 0xc0) === 0x80) cut -= 1;
+    const out = canonical({ truncated: true, bytes, head: buf.subarray(0, cut).toString('utf8') }) + '\n';
+    if (Buffer.byteLength(out) <= limits.maxOutputBytes || cut === 0) return out;
+  }
+}
+function opConcat(step, env) {
+  const out = [];
+  for (const ref of step.from) {
+    const v = getPath(env, ref);
+    if (v === undefined) toolErr(`concat: riferimento senza valore: ${ref}`);
+    if (Array.isArray(v)) out.push(...v); else out.push(v);
+  }
+  return out.slice(0, MAX_LIST);
+}
+function computeStep(st, env, step) {
+  if (step.values) return step.values;
+  if (step.tool) return runToolStep(st, step, env);
+  if (step.op === 'concat') return opConcat(step, env);
+  return applyOp(step, getPath(env, step.from));
+}
+function runStep(st, env, step) {
+  try {
+    env[step.id] = computeStep(st, env, step);
+  } catch (e) { if (e instanceof PtcError && e.step === null) e.step = step.id; throw e; }
+}
+function runSteps(st, plan, env) {
+  for (const step of plan.steps) {
+    checkClock(st, step.id);
+    runStep(st, env, step);
+  }
+}
+function newState(limits, opts) {
+  const now = opts.now || Date.now;
+  return { ctx: { root: fs.realpathSync(opts.root) }, limits, now, deadlineAt: now() + limits.deadlineMs, count: 0, calls: [], onCall: opts.onCall };
+}
+function executePlan(rawPlan, opts) {
+  const { plan, limits, truncate } = validatePlan(rawPlan, Object.keys(opts.seed || {}));
+  const st = newState(limits, opts);
+  const env = { ...(opts.seed || {}) };
+  try {
+    runSteps(st, plan, env);
+    const text = renderOutput(env[plan.output], limits, truncate);
+    return { text, value: JSON.parse(text), outputHash: sha(text), calls: st.calls, count: st.count };
+  } catch (e) {
+    const err = e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e && e.message));
+    err.calls = st.calls; err.count = st.count;
+    throw err;
+  }
+}
+
+// ---------- git-dir e log ----------
+function readTrim(file) { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return null; } }
+function resolveGitDir(root) {
+  const dot = path.join(root, '.git');
+  let st;
+  try { st = fs.statSync(dot); } catch { return null; }
+  let gitDir = dot;
+  if (st.isFile()) {
+    const m = /^gitdir:\s*(.+)$/m.exec(readTrim(dot) || '');
+    if (!m) return null;
+    gitDir = path.resolve(root, m[1].trim());
+  }
+  return { gitDir, head: readHead(gitDir) };
+}
+function readRef(gitDir, name) {
+  const common = readTrim(path.join(gitDir, 'commondir')), base = common ? path.resolve(gitDir, common) : gitDir;
+  const direct = readTrim(path.join(gitDir, name)) || readTrim(path.join(base, name));
+  if (direct) return direct;
+  const packed = (readTrim(path.join(base, 'packed-refs')) || '').split('\n').find((l) => l.endsWith(' ' + name));
+  return packed ? packed.split(' ')[0] : null;
+}
+function readHead(gitDir) {
+  const head = readTrim(path.join(gitDir, 'HEAD'));
+  if (!head) return null;
+  const ref = /^ref:\s*(.+)$/.exec(head);
+  return ref ? readRef(gitDir, ref[1]) : head;
+}
+function appendLog(logDir, file, record) {
+  try {
+    fs.mkdirSync(logDir, { recursive: true });
+    fs.appendFileSync(path.join(logDir, file), JSON.stringify(record) + '\n');
+  } catch { /* il log non deve far fallire il piano */ }
+}
+function logTarget(opts) {
+  if (opts.logDir) return { logDir: opts.logDir, head: (resolveGitDir(opts.root) || {}).head || null };
+  const git = resolveGitDir(opts.root);
+  return git ? { logDir: path.join(git.gitDir, 'claude-routing-work', 'ptc-local'), head: git.head } : null;
+}
+function writeLogs(opts, rec) {
+  const t = logTarget(opts);
+  if (!t) return;
+  appendLog(t.logDir, 'runs.jsonl', { v: 1, planHash: rec.planHash, head: t.head, calls: rec.calls, outputHash: rec.outputHash, outputBytes: rec.outputBytes, status: rec.status, durationMs: rec.durationMs });
+  appendLog(t.logDir, 'calls.jsonl', { at: Date.now(), calls: rec.count, planHash: rec.planHash });
+}
+
+// ---------- runner ----------
+const errorOut = (e) => ({ code: e.code, message: e.message, step: e.step === undefined ? null : e.step });
+function parsePlanText(text) {
+  if (Buffer.byteLength(text) > MAX_PLAN) fail('E_SCHEMA', 'piano oltre 65536 byte');
+  try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail('E_SCHEMA', 'JSON del piano non valido'); }
+}
+function executeInWorker(plan, opts, deadlineMs) {
+  return new Promise((resolve) => {
+    const counter = new Int32Array(new SharedArrayBuffer(4));
+    const w = new Worker(__filename, { workerData: { ptcLocal: true, plan, root: opts.root, counter } });
+    let done = false, timer = null;
+    const finish = (r) => { if (done) return; done = true; clearTimeout(timer); w.terminate(); resolve(r); };
+    timer = setTimeout(() => finish({ ok: false, error: { code: 'E_DEADLINE', message: `superato deadlineMs (${deadlineMs})`, step: null }, calls: [], count: Atomics.load(counter, 0) }), deadlineMs + 250);
+    w.on('message', finish);
+    w.on('error', (e) => finish({ ok: false, error: { code: 'E_INTERNAL', message: String(e.message), step: null }, calls: [], count: Atomics.load(counter, 0) }));
+    w.on('exit', () => finish({ ok: false, error: { code: 'E_INTERNAL', message: 'worker terminato', step: null }, calls: [], count: Atomics.load(counter, 0) }));
+  });
+}
+function executeInline(plan, opts) {
+  try { return { ok: true, ...executePlan(plan, { root: opts.root, now: opts.now, onCall: opts.onCall }) }; } catch (e) {
+    const err = e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e && e.message));
+    return { ok: false, error: errorOut(err), calls: err.calls || [], count: err.count || 0 };
+  }
+}
+const finalResult = (error) => ({ stdout: canonical({ error }) + '\n', exitCode: EXIT[error.code] || 1, outputHash: null });
+function checkPlanText(planText) {
+  try { const plan = parsePlanText(planText); return { plan, checked: validatePlan(plan) }; } catch (e) { return { error: errorOut(e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e.message))) }; }
+}
+function buildResult(r, expect) {
+  if (!r.ok) return { status: r.error.code, res: finalResult(r.error) };
+  if (expect && expect !== r.outputHash) return { status: 'E_EXPECT', res: finalResult({ code: 'E_EXPECT', message: `hash atteso ${expect}, ottenuto ${r.outputHash}`, step: null }) };
+  return { status: 'ok', res: { stdout: r.text, exitCode: 0, outputHash: r.outputHash } };
+}
+async function runPlan(planText, opts) {
+  const started = Date.now();
+  const c = checkPlanText(planText);
+  if (c.error) return finalResult(c.error);
+  if (opts.validateOnly) return { stdout: '{"valid":true}\n', exitCode: 0, outputHash: null };
+  const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs) : executeInline(c.plan, opts);
+  const { status, res } = buildResult(r, opts.expect);
+  writeLogs(opts, { planHash: sha(canonical(c.plan)), calls: r.calls, count: r.count, outputHash: r.ok ? r.outputHash : null, outputBytes: r.ok ? Buffer.byteLength(r.text) : 0, status, durationMs: Date.now() - started });
+  return res;
+}
+
+// ---------- CLI ----------
+function parseArgs(argv) {
+  const o = { validateOnly: false, expect: null, source: null };
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--validate') o.validateOnly = true;
+    else if (argv[i] === '--expect') { i += 1; o.expect = argv[i] || null; }
+    else o.source = argv[i];
+  }
+  return o;
+}
+const usageOut = () => canonical({ error: { code: 'E_SCHEMA', message: 'uso: ptc-local [--validate] [--expect <hash>] <piano.json|->', step: null } }) + '\n';
+const readSource = (source) => { try { return fs.readFileSync(source === '-' ? 0 : source, 'utf8'); } catch { return ''; } };
+async function main(argv) {
+  const a = parseArgs(argv);
+  if (!a.source || (argv.includes('--expect') && !a.expect)) {
+    process.stdout.write(usageOut());
+    process.exitCode = 2;
+    return;
+  }
+  const r = await runPlan(readSource(a.source), { root: process.cwd(), validateOnly: a.validateOnly, expect: a.expect, useWorker: true });
+  process.stdout.write(r.stdout);
+  process.exitCode = r.exitCode;
+}
+function workerMain() {
+  const { plan, root, counter } = workerData;
+  const onCall = (n) => Atomics.store(counter, 0, n);
+  const r = executeInline(plan, { root, onCall });
+  parentPort.postMessage(r);
+}
+
+if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
+else if (require.main === module) main(process.argv.slice(2));
+
+module.exports = { validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };

@@ -330,31 +330,59 @@ function coordinatorLimits(policy) {
   return policy.coordinator?.[policy.mode] || { maxEditLines: Infinity, maxEditFiles: Infinity, maxReads: Infinity };
 }
 
-function coordinatorPre(policy, root, event) {
-  if (event.agent_id) return;
-  const holder = readState(root, event.session_id);
-  if (!holder) return;
-  const { state } = holder, limits = coordinatorLimits(policy), input = event.tool_input || {};
-  // La finestra nativeFlow si apre solo da un comando digitato dall'utente (newTurn): una Skill chiamata dal modello non la apre.
-  if (event.tool_name === 'Skill') return;
-  // In balanced una procedura ECC nativa avviata da poco (es. /ecc:tdd) segue le proprie regole nel thread principale.
-  const window = (policy.nativeFlow?.windowMinutes ?? 30) * 60000;
-  if (policy.mode === 'balanced' && state.nativeFlowAt && Date.now() - state.nativeFlowAt <= window) return;
-  if (event.tool_name === 'Read' || event.tool_name === 'Grep') {
-    const target = projectRelative(root, event, input.file_path || input.path || '.');
-    if (target && (!target.rel || exempt(policy, target.rel))) return;
-    state.reads += 1;
-    writeState(holder);
-    if (state.reads > limits.maxReads) {
-      throw policyError(`Il coordinatore ha superato ${limits.maxReads} letture dirette dall'ultima delega in questo turno (policy ${policy.mode}). ` +
-        'Affida l\'esplorazione a ricerca-haiku o a un altro agent Haiku con un brief (ROUTING: ricerca) e lavora sui riferimenti restituiti; ' +
-        'le letture sotto .icm, .claude e .git (diff di review) restano libere.', 'coordinator_budget');
-    }
-    return;
+// ---- Runner PTC locale (tools/ptc-local): ogni invocazione costa una lettura del coordinatore, qualunque sia il numero di chiamate interne ----
+// Il runner accoda {at, calls, planHash} a <git-dir>/claude-routing-work/ptc-local/calls.jsonl; ptcSeenAt evita doppi conteggi.
+// Qualsiasi comando che nomini il runner (anche con ;, |, $(), cd o ./) conta come avvio del runner.
+const PTC_RUNNER = /ptc-local\.cjs/;
+// Record valido e non nel futuro: un 'at' futuro porterebbe avanti ptcSeenAt e nasconderebbe le chiamate successive.
+function ptcRecord(line, now) {
+  try {
+    const r = JSON.parse(line);
+    return Number.isFinite(r?.at) && r.at <= now && Number.isInteger(r.calls) && r.calls >= 0 ? r : null;
+  } catch { return null; }
+}
+// Conta le invocazioni registrate dopo ptcSeenAt (1 lettura ciascuna) e lo avanza; senza marcatore parte da ora (niente addebiti retroattivi). Fail open.
+function pendingPtcRuns(holder) {
+  const { state } = holder;
+  if (typeof state.ptcSeenAt !== 'number') { state.ptcSeenAt = Date.now(); return 0; }
+  let text;
+  try { text = fs.readFileSync(path.join(path.dirname(path.dirname(holder.file)), 'claude-routing-work', 'ptc-local', 'calls.jsonl'), 'utf8'); } catch { return 0; }
+  let runs = 0, seen = state.ptcSeenAt;
+  const now = Date.now();
+  for (const record of text.split('\n').map(line => ptcRecord(line, now))) {
+    if (!record || record.at <= state.ptcSeenAt) continue;
+    runs += 1;
+    seen = Math.max(seen, record.at);
   }
-  if (!['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(event.tool_name)) return;
+  state.ptcSeenAt = seen;
+  return runs;
+}
+function readBudgetError(policy, limits) {
+  return policyError(`Il coordinatore ha superato ${limits.maxReads} letture dirette dall'ultima delega in questo turno (policy ${policy.mode}). ` +
+    'Affida l\'esplorazione a ricerca-haiku o a un altro agent Haiku con un brief (ROUTING: ricerca) e lavora sui riferimenti restituiti; ' +
+    'le letture sotto .icm, .claude e .git (diff di review) restano libere; le chiamate interne del runner PTC locale contano come letture.', 'coordinator_budget');
+}
+function coordinatorRead(policy, root, event, holder, limits) {
+  const input = event.tool_input || {};
+  const target = projectRelative(root, event, input.file_path || input.path || '.');
+  if (target && (!target.rel || exempt(policy, target.rel))) return;
+  holder.state.reads += 1;
+  writeState(holder);
+  if (holder.state.reads > limits.maxReads) throw readBudgetError(policy, limits);
+}
+// Bash non conta come lettura: nega solo un nuovo avvio del runner PTC a budget già esaurito.
+function coordinatorBash(policy, event, holder, limits) {
+  if (PTC_RUNNER.test(String(event.tool_input?.command || '')) && holder.state.reads >= limits.maxReads) throw readBudgetError(policy, limits);
+}
+// File del progetto toccato da una modifica diretta del coordinatore, o null se esente o fuori dal progetto.
+function editTarget(policy, root, event) {
+  const input = event.tool_input || {};
   const target = projectRelative(root, event, input.file_path ?? input.notebook_path);
-  if (!target || !target.rel || exempt(policy, target.rel, true)) return;
+  return target?.rel && !exempt(policy, target.rel, true) ? target : null;
+}
+function coordinatorEdit(policy, root, event, holder, limits) {
+  const { state } = holder, target = editTarget(policy, root, event);
+  if (!target) return;
   const lines = changedLines(event, target.absolute);
   const files = new Set(state.editFiles); files.add(target.rel);
   if (state.editLines + lines > limits.maxEditLines || files.size > limits.maxEditFiles) {
@@ -365,11 +393,33 @@ function coordinatorPre(policy, root, event) {
   state.editLines += lines; state.editFiles = [...files];
   writeState(holder);
 }
+// In balanced una procedura ECC nativa avviata da poco (es. /ecc:tdd) segue le proprie regole nel thread principale.
+function inNativeFlow(policy, state) {
+  const window = (policy.nativeFlow?.windowMinutes ?? 30) * 60000;
+  return policy.mode === 'balanced' && Boolean(state.nativeFlowAt) && Date.now() - state.nativeFlowAt <= window;
+}
+const COORDINATOR_CHECKS = {
+  Read: coordinatorRead, Grep: coordinatorRead, Bash: (policy, root, event, holder, limits) => coordinatorBash(policy, event, holder, limits),
+  Edit: coordinatorEdit, Write: coordinatorEdit, MultiEdit: coordinatorEdit, NotebookEdit: coordinatorEdit,
+};
+function coordinatorPre(policy, root, event) {
+  if (event.agent_id) return;
+  const holder = readState(root, event.session_id);
+  // La finestra nativeFlow si apre solo da un comando digitato dall'utente (newTurn): una Skill chiamata dal modello non la apre.
+  if (!holder || event.tool_name === 'Skill') return;
+  // Le chiamate PTC dentro la finestra nativeFlow non si addebitano, ma il marcatore avanza.
+  const pending = pendingPtcRuns(holder), flow = inNativeFlow(policy, holder.state);
+  if (!flow) holder.state.reads += pending;
+  writeState(holder);
+  const check = flow ? null : COORDINATOR_CHECKS[event.tool_name];
+  if (check) check(policy, root, event, holder, coordinatorLimits(policy));
+}
 function coordinatorPost(policy, root, event) {
   if (event.agent_id || !['Agent', 'Task'].includes(event.tool_name)) return;
   const holder = readState(root, event.session_id);
   if (!holder) return;
   holder.state.reads = 0;
+  holder.state.ptcSeenAt = Date.now();
   writeState(holder);
 }
 function newTurn(policy, root, event) {
@@ -377,7 +427,7 @@ function newTurn(policy, root, event) {
   if (!holder) return;
   cleanupStates(path.dirname(holder.file));
   const flow = nativeFlowName(policy, event.prompt);
-  holder.state = { ...holder.state, turn: holder.state.turn + 1, reads: 0, editLines: 0, editFiles: [], ...(flow ? { nativeFlowAt: Date.now() } : {}) };
+  holder.state = { ...holder.state, turn: holder.state.turn + 1, reads: 0, ptcSeenAt: Date.now(), editLines: 0, editFiles: [], ...(flow ? { nativeFlowAt: Date.now() } : {}) };
   writeState(holder);
 }
 

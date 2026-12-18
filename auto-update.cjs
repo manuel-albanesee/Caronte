@@ -32,7 +32,7 @@ function checkoutRevision() {
 
 function snapshotAt(revision) {
   const names = ['CLAUDE.md', 'previous-files.json'];
-  const tree = git(['ls-tree', '-rz', revision, '--', '.claude', ...names]).stdout.toString('utf8');
+  const tree = git(['ls-tree', '-rz', revision, '--', '.claude', 'tools/ptc-local', ...names]).stdout.toString('utf8');
   const entries = [];
   for (const row of tree.split('\0').filter(Boolean)) {
     const [mode, type, object] = row.slice(0, row.indexOf('\t')).split(' ');
