@@ -2,535 +2,535 @@ TAP version 13
 # Subtest: revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi
 ok 1 - revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi
   ---
-  duration_ms: 887.0204
+  duration_ms: 1580.7984
   type: 'test'
   ...
 # Subtest: revisione: validateReceipt con expectedRunId diverso e non valida
 ok 2 - revisione: validateReceipt con expectedRunId diverso e non valida
   ---
-  duration_ms: 840.5026
+  duration_ms: 1510.7981
   type: 'test'
   ...
 # Subtest: revisione: lock scaduto sostituito senza file stale residui
 ok 3 - revisione: lock scaduto sostituito senza file stale residui
   ---
-  duration_ms: 8.136
+  duration_ms: 13.8239
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
 ok 4 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
   ---
-  duration_ms: 1204.3392
+  duration_ms: 2143.1286
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: scope, limiti e symlink
 ok 5 - V11 freezeCandidate: scope, limiti e symlink # SKIP symlink non creabili su questo host
   ---
-  duration_ms: 1058.3307
+  duration_ms: 1568.0907
   type: 'test'
   ...
 # Subtest: V11 freezeCandidate: bit eseguibile nella patch
 ok 6 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
   ---
-  duration_ms: 0.2432
+  duration_ms: 0.2986
   type: 'test'
   ...
 # Subtest: V11 deriveVerifyCopy: stesso digest del candidato
 ok 7 - V11 deriveVerifyCopy: stesso digest del candidato
   ---
-  duration_ms: 1057.3583
+  duration_ms: 1359.2214
   type: 'test'
   ...
 # Subtest: V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
 ok 8 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
   ---
-  duration_ms: 1062.3787
+  duration_ms: 1325.3902
   type: 'test'
   ...
 # Subtest: V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
 ok 9 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
   ---
-  duration_ms: 1277.1486
+  duration_ms: 1528.476
   type: 'test'
   ...
 # Subtest: V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
 ok 10 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
   ---
-  duration_ms: 1142.3536
+  duration_ms: 1453.7688
   type: 'test'
   ...
 # Subtest: V12 validateReviewReport: report completo e casi non validi
 ok 11 - V12 validateReviewReport: report completo e casi non validi
   ---
-  duration_ms: 1047.0962
+  duration_ms: 1393.8164
   type: 'test'
   ...
 # Subtest: V12 solo candidato verificato e approvato arriva all'apply
 ok 12 - V12 solo candidato verificato e approvato arriva all'apply
   ---
-  duration_ms: 1773.2328
+  duration_ms: 2308.9274
   type: 'test'
   ...
 # Subtest: V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
 ok 13 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
   ---
-  duration_ms: 1807.5854
+  duration_ms: 2140.0462
   type: 'test'
   ...
 # Subtest: V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
 ok 14 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
   ---
-  duration_ms: 2648.3969
+  duration_ms: 3249.2107
   type: 'test'
   ...
 # Subtest: V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
 ok 15 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
   ---
-  duration_ms: 2505.169
+  duration_ms: 3198.2045
   type: 'test'
   ...
 # Subtest: V14 apply concorrenti: il secondo e bloccato dal lock
 ok 16 - V14 apply concorrenti: il secondo e bloccato dal lock
   ---
-  duration_ms: 1512.1564
+  duration_ms: 1762.5118
   type: 'test'
   ...
 # Subtest: V14 lock stantio di un processo morto viene recuperato
 ok 17 - V14 lock stantio di un processo morto viene recuperato
   ---
-  duration_ms: 1416.9189
+  duration_ms: 1576.0318
   type: 'test'
   ...
 # Subtest: G lock con PID morto ma recente o senza timestamp valido non viene rubato
 ok 18 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
   ---
-  duration_ms: 3402.0291
+  duration_ms: 3804.7188
   type: 'test'
   ...
 # Subtest: V14 interruzione prima di git apply: journal started, ripartenza consentita
 ok 19 - V14 interruzione prima di git apply: journal started, ripartenza consentita
   ---
-  duration_ms: 1783.622
+  duration_ms: 1935.931
   type: 'test'
   ...
 # Subtest: V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
 ok 20 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
   ---
-  duration_ms: 1592.2675
+  duration_ms: 1760.7742
   type: 'test'
   ...
 # Subtest: V14 interruzione con stato ambiguo: blocco con decisione esplicita
 ok 21 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
   ---
-  duration_ms: 1600.6902
+  duration_ms: 1736.5391
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: backend assente => errore, nessuna esecuzione
 ok 22 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
   ---
-  duration_ms: 1.859
+  duration_ms: 2.142
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
 ok 23 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
   ---
-  duration_ms: 265.0458
+  duration_ms: 284.8339
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata
 ok 24 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
   ---
-  duration_ms: 0.4641
+  duration_ms: 0.2846
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
 ok 25 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
   ---
-  duration_ms: 456.0562
+  duration_ms: 500.2404
   type: 'test'
   ...
 # Subtest: fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
 ok 26 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
   ---
-  duration_ms: 251.5424
+  duration_ms: 258.2297
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: timeout => status null, ETIMEDOUT
 ok 27 - confinedSpawnSync: timeout => status null, ETIMEDOUT
   ---
-  duration_ms: 1068.7609
+  duration_ms: 1032.5501
   type: 'test'
   ...
 # Subtest: V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
 ok 28 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
   ---
-  duration_ms: 1640.5009
+  duration_ms: 1571.4726
   type: 'test'
   ...
 # Subtest: V16 postimage diverso dopo apply: FALLITO con rollback verificato
 ok 29 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
   ---
-  duration_ms: 3324.0301
+  duration_ms: 3340.0839
   type: 'test'
   ...
 # Subtest: V16 candidato modificato durante il congelamento: bloccato
 ok 30 - V16 candidato modificato durante il congelamento: bloccato
   ---
-  duration_ms: 1559.3548
+  duration_ms: 1713.9292
   type: 'test'
   ...
 # Subtest: V16 GIT_DIR ereditato ignorato da gitRaw
 ok 31 - V16 GIT_DIR ereditato ignorato da gitRaw
   ---
-  duration_ms: 1481.5153
+  duration_ms: 1604.1734
   type: 'test'
   ...
 # Subtest: V16 hardlink nel candidato rifiutato
 ok 32 - V16 hardlink nel candidato rifiutato
   ---
-  duration_ms: 1152.7529
+  duration_ms: 1188.854
   type: 'test'
   ...
 # Subtest: V16 solo cambio di modo registrato
 ok 33 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.4294
+  duration_ms: 0.523
   type: 'test'
   ...
 # Subtest: V16 cambio di modo fuori perimetro rifiutato
 ok 34 - V16 cambio di modo fuori perimetro rifiutato # SKIP modo non rappresentabile su Windows
   ---
-  duration_ms: 0.5388
+  duration_ms: 0.4118
   type: 'test'
   ...
 # Subtest: V16 .gitattributes fuori perimetro salvo concessione esplicita
 ok 35 - V16 .gitattributes fuori perimetro salvo concessione esplicita
   ---
-  duration_ms: 1563.0716
+  duration_ms: 1694.2468
   type: 'test'
   ...
 # Subtest: A settings del worker in cwd non abilitano il backend fake
 ok 36 - A settings del worker in cwd non abilitano il backend fake
   ---
-  duration_ms: 1.6841
+  duration_ms: 2.2472
   type: 'test'
   ...
 # Subtest: A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
 ok 37 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
   ---
-  duration_ms: 487.7586
+  duration_ms: 533.3251
   type: 'test'
   ...
 # Subtest: B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
 ok 38 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
   ---
-  duration_ms: 6283.1798
+  duration_ms: 6620.7604
   type: 'test'
   ...
 # Subtest: B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
 ok 39 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
   ---
-  duration_ms: 1207.5155
+  duration_ms: 1157.2161
   type: 'test'
   ...
 # Subtest: C ricevuta simulata respinta salvo allowSimulated, e firmata
 ok 40 - C ricevuta simulata respinta salvo allowSimulated, e firmata
   ---
-  duration_ms: 1836.335
+  duration_ms: 1698.3653
   type: 'test'
   ...
 # Subtest: D validateReviewReport: key e digest HEX64 obbligatori
 ok 41 - D validateReviewReport: key e digest HEX64 obbligatori
   ---
-  duration_ms: 1315.6345
+  duration_ms: 1157.5519
   type: 'test'
   ...
 # Subtest: F23 isSecretPath: denylist su qualunque profondita, case-insensitive
 ok 42 - F23 isSecretPath: denylist su qualunque profondita, case-insensitive
   ---
-  duration_ms: 0.4366
+  duration_ms: 0.3296
   type: 'test'
   ...
 # Subtest: F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
 ok 43 - F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
   ---
-  duration_ms: 3.2573
+  duration_ms: 2.208
   type: 'test'
   ...
 # Subtest: F23 exportCommit salta i segreti e li elenca in skippedSecrets
 ok 44 - F23 exportCommit salta i segreti e li elenca in skippedSecrets
   ---
-  duration_ms: 558.5482
+  duration_ms: 570.5961
   type: 'test'
   ...
 # Subtest: F23 freezeCandidate rifiuta un candidato che contiene un segreto
 ok 45 - F23 freezeCandidate rifiuta un candidato che contiene un segreto
   ---
-  duration_ms: 711.7945
+  duration_ms: 668.2041
   type: 'test'
   ...
 # Subtest: F23 deriveVerifyCopy non copia segreti e il digest resta coerente
 ok 46 - F23 deriveVerifyCopy non copia segreti e il digest resta coerente
   ---
-  duration_ms: 1219.6566
+  duration_ms: 1187.8186
   type: 'test'
   ...
 # Subtest: confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
 ok 47 - confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
   ---
-  duration_ms: 142.022
+  duration_ms: 147.5407
   type: 'test'
   ...
 # Subtest: backend sandlock senza chiavi fissate: BLOCCATO sandlock-non-fissato
 ok 48 - backend sandlock senza chiavi fissate: BLOCCATO sandlock-non-fissato
   ---
-  duration_ms: 1.2591
+  duration_ms: 2.0659
   type: 'test'
   ...
 # Subtest: C1 pin sandlock in env ignorato: conta solo settings.local.json
 ok 49 - C1 pin sandlock in env ignorato: conta solo settings.local.json
   ---
-  duration_ms: 785.1526
+  duration_ms: 824.8959
   type: 'test'
   ...
 # Subtest: C1 isolated-delivery.cjs riesporta exportCommit e digestTree
 ok 50 - C1 isolated-delivery.cjs riesporta exportCommit e digestTree
   ---
-  duration_ms: 3.5902
+  duration_ms: 5.8223
   type: 'test'
   ...
 # Subtest: V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
 ok 51 - V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso
   ---
-  duration_ms: 842.4442
+  duration_ms: 1524.009
   type: 'test'
   ...
 # Subtest: V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
 ok 52 - V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env
   ---
-  duration_ms: 1485.544
+  duration_ms: 2701.6211
   type: 'test'
   ...
 # Subtest: V10c modulo manomesso: piano e Edit negati (fail-closed)
 ok 53 - V10c modulo manomesso: piano e Edit negati (fail-closed)
   ---
-  duration_ms: 1775.9334
+  duration_ms: 2802.9722
   type: 'test'
   ...
 # Subtest: V10d isolamento disattivato a metà consegna: Edit negato
 ok 54 - V10d isolamento disattivato a metà consegna: Edit negato
   ---
-  duration_ms: 1866.0553
+  duration_ms: 2305.8778
   type: 'test'
   ...
 # Subtest: V02 reviewer in isolamento: Edit e Write sulla copia negati
 ok 55 - V02 reviewer in isolamento: Edit e Write sulla copia negati
   ---
-  duration_ms: 1864.8271
+  duration_ms: 2364.495
   type: 'test'
   ...
 # Subtest: V02 implementer: file della copia fuori da spec.files e stato .git negati
 ok 56 - V02 implementer: file della copia fuori da spec.files e stato .git negati
   ---
-  duration_ms: 2130.4447
+  duration_ms: 2758.0637
   type: 'test'
   ...
 # Subtest: perimetro: percorso con .. negato
 ok 57 - perimetro: percorso con .. negato
   ---
-  duration_ms: 1878.6959
+  duration_ms: 2408.6892
   type: 'test'
   ...
 # Subtest: perimetro: symlink nella copia negato
 ok 58 - perimetro: symlink nella copia negato # SKIP symlink non consentiti su questo sistema: EPERM
   ---
-  duration_ms: 1499.7456
+  duration_ms: 1744.6484
   type: 'test'
   ...
 # Subtest: perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
 ok 59 - perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati
   ---
-  duration_ms: 2706.4357
+  duration_ms: 3383.619
   type: 'test'
   ...
 # Subtest: piano isolato: senza test o senza criteri è un errore e non lascia copie
 ok 60 - piano isolato: senza test o senza criteri è un errore e non lascia copie
   ---
-  duration_ms: 1702.6721
+  duration_ms: 2193.3612
   type: 'test'
   ...
 # Subtest: piano isolato: file protetto o segreto è un errore
 ok 61 - piano isolato: file protetto o segreto è un errore
   ---
-  duration_ms: 1391.9223
+  duration_ms: 1660.1765
   type: 'test'
   ...
 # Subtest: piano isolato: file con modifiche non committate è un errore
 ok 62 - piano isolato: file con modifiche non committate è un errore
   ---
-  duration_ms: 929.6981
+  duration_ms: 1045.5352
   type: 'test'
   ...
 # Subtest: remove cancella solo i file di spec.files nella copia
 ok 63 - remove cancella solo i file di spec.files nella copia
   ---
-  duration_ms: 2373.4897
+  duration_ms: 2615.7629
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea
 ok 64 - nessuna cartella residua nella radice temporanea
   ---
-  duration_ms: 0.3771
+  duration_ms: 0.5256
   type: 'test'
   ...
 # Subtest: V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
 ok 65 - V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato
   ---
-  duration_ms: 3448.3402
+  duration_ms: 3771.0213
   type: 'test'
   ...
 # Subtest: check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
 ok 66 - check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse
   ---
-  duration_ms: 3486.2073
+  duration_ms: 3794.4582
   type: 'test'
   ...
 # Subtest: review: pass con ricevuta valida e prove simulate; stale dopo un cambio
 ok 67 - review: pass con ricevuta valida e prove simulate; stale dopo un cambio
   ---
-  duration_ms: 6232.6971
+  duration_ms: 6011.2448
   type: 'test'
   ...
 # Subtest: review: simulated true con ricevuta del backend simulato
 ok 68 - review: simulated true con ricevuta del backend simulato
   ---
-  duration_ms: 4692.2221
+  duration_ms: 4955.1697
   type: 'test'
   ...
 # Subtest: review: simulated false senza ricevuta dei test
 ok 69 - review: simulated false senza ricevuta dei test
   ---
-  duration_ms: 2912.2127
+  duration_ms: 3132.5809
   type: 'test'
   ...
 # Subtest: review: senza check il risultato è not-run
 ok 70 - review: senza check il risultato è not-run
   ---
-  duration_ms: 3119.674
+  duration_ms: 3225.2129
   type: 'test'
   ...
 # Subtest: review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
 ok 71 - review: file fuori da spec.files nella copia è rifiutato e rilascia active.json
   ---
-  duration_ms: 2476.4239
+  duration_ms: 2622.8873
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (fase 30)
 ok 72 - nessuna cartella residua nella radice temporanea (fase 30)
   ---
-  duration_ms: 0.3537
+  duration_ms: 0.4954
   type: 'test'
   ...
 # Subtest: V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
 ok 73 - V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa
   ---
-  duration_ms: 6675.4632
+  duration_ms: 6325.7956
   type: 'test'
   ...
 # Subtest: V03 apply senza --allow-simulated: ricevuta simulata rifiutata, repo invariato; con il flag APPLIED
 ok 74 - V03 apply senza --allow-simulated: ricevuta simulata rifiutata, repo invariato; con il flag APPLIED
   ---
-  duration_ms: 5185.9894
+  duration_ms: 5460.6967
   type: 'test'
   ...
 # Subtest: V03 apply ripetuto: NOOP e file reali invariati
 ok 75 - V03 apply ripetuto: NOOP e file reali invariati
   ---
-  duration_ms: 4462.5967
+  duration_ms: 4660.4976
   type: 'test'
   ...
 # Subtest: V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
 ok 76 - V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato
   ---
-  duration_ms: 5647.2389
+  duration_ms: 5845.2949
   type: 'test'
   ...
 # Subtest: V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
 ok 77 - V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato
   ---
-  duration_ms: 3949.3203
+  duration_ms: 4045.992
   type: 'test'
   ...
 # Subtest: V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
 ok 78 - V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato
   ---
-  duration_ms: 4328.3534
+  duration_ms: 4436.0263
   type: 'test'
   ...
 # Subtest: V10 discard: rimuove la copia, libera active.json, albero reale invariato
 ok 79 - V10 discard: rimuove la copia, libera active.json, albero reale invariato
   ---
-  duration_ms: 1522.7132
+  duration_ms: 1581.1374
   type: 'test'
   ...
 # Subtest: V10 discard e apply su piano non isolato: errore e nulla di rimosso
 ok 80 - V10 discard e apply su piano non isolato: errore e nulla di rimosso
   ---
-  duration_ms: 977.6123
+  duration_ms: 1014.7608
   type: 'test'
   ...
 # Subtest: V10 enforce-worker: il worker non può lanciare apply né discard
 ok 81 - V10 enforce-worker: il worker non può lanciare apply né discard
   ---
-  duration_ms: 1872.3384
+  duration_ms: 1906.5908
   type: 'test'
   ...
 # Subtest: REV apply: report dentro la radice dei candidati rifiutato, repo invariato
 ok 82 - REV apply: report dentro la radice dei candidati rifiutato, repo invariato
   ---
-  duration_ms: 3882.9614
+  duration_ms: 4008.6306
   type: 'test'
   ...
 # Subtest: REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato
 ok 83 - REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato
   ---
-  duration_ms: 3939.4735
+  duration_ms: 4016.5201
   type: 'test'
   ...
 # Subtest: REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato
 ok 84 - REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato
   ---
-  duration_ms: 3935.7316
+  duration_ms: 4077.2193
   type: 'test'
   ...
 # Subtest: REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)
 ok 85 - REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato)
   ---
-  duration_ms: 3754.2654
+  duration_ms: 3978.7054
   type: 'test'
   ...
 # Subtest: check integrale: candidato alterato durante il check, la review non da pass ne current
 ok 86 - check integrale: candidato alterato durante il check, la review non da pass ne current
   ---
-  duration_ms: 3662.9305
+  duration_ms: 4294.3437
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (fase 31)
 ok 87 - nessuna cartella residua nella radice temporanea (fase 31)
   ---
-  duration_ms: 0.3312
+  duration_ms: 0.3249
   type: 'test'
   ...
 # Subtest: D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
 ok 88 - D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi)
   ---
-  duration_ms: 1266.3282
+  duration_ms: 1308.7162
   type: 'test'
   ...
 # Subtest: nessuna cartella residua nella radice temporanea (D4)
 ok 89 - nessuna cartella residua nella radice temporanea (D4)
   ---
-  duration_ms: 0.2939
+  duration_ms: 0.3117
   type: 'test'
   ...
 1..89
@@ -541,4 +541,4 @@ ok 89 - nessuna cartella residua nella radice temporanea (D4)
 # cancelled 0
 # skipped 6
 # todo 0
-# duration_ms 104029.8616
+# duration_ms 114231.9007

@@ -208,6 +208,155 @@
         ],
         "timeoutMs": 600000
       }
+    },
+    {
+      "id": "09_mut_ubq",
+      "contract": ".icm/qualita/09_mut_ubq/CONTEXT.md",
+      "inputs": [
+        "tools/ub-quality/ub-quality.cjs"
+      ],
+      "outputs": [
+        "tests/mutants-ubq.test.cjs",
+        ".icm/qualita/09_mut_ubq/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "08_toctou"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mutants-ubq.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "10_mut_cli",
+      "contract": ".icm/qualita/10_mut_cli/CONTEXT.md",
+      "inputs": [
+        "isolate-cli.cjs"
+      ],
+      "outputs": [
+        "tests/mutants-cli.test.cjs",
+        ".icm/qualita/10_mut_cli/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "09_mut_ubq"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mutants-cli.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "11_mut_deliv",
+      "contract": ".icm/qualita/11_mut_deliv/CONTEXT.md",
+      "inputs": [
+        "isolated-delivery.cjs"
+      ],
+      "outputs": [
+        "tests/mutants-deliv.test.cjs",
+        ".icm/qualita/11_mut_deliv/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "10_mut_cli"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mutants-deliv.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "12_mut_iso",
+      "contract": ".icm/qualita/12_mut_iso/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs"
+      ],
+      "outputs": [
+        "tests/mutants-iso.test.cjs",
+        ".icm/qualita/12_mut_iso/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "11_mut_deliv"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/mutants-iso.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "13_dedup",
+      "contract": ".icm/qualita/13_dedup/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs",
+        "isolated-delivery.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "isolated-delivery.cjs",
+        ".icm/qualita/13_dedup/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "12_mut_iso"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolated-delivery.test.cjs",
+          "tests/mutants-iso.test.cjs",
+          "tests/mutants-deliv.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "14_dossier",
+      "contract": ".icm/qualita/14_dossier/CONTEXT.md",
+      "inputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md"
+      ],
+      "outputs": [
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".icm/qualita/14_dossier/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "13_dedup"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "require(\"fs\").accessSync(\"docs/Caronte_Dossier_Accettazione_Isolamento.md\")"
+        ],
+        "timeoutMs": 60000
+      }
     }
   ]
 }

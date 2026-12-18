@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: 47: senza backend iniettati, sandlock non trovato nel PATH = 78 backend-mancante
+ok 1 - 47: senza backend iniettati, sandlock non trovato nel PATH = 78 backend-mancante
+  ---
+  duration_ms: 10.618
+  type: 'test'
+  ...
+# Subtest: 222: platform win32 iniettata salta i controlli POSIX anche su host POSIX
+ok 2 - 222: platform win32 iniettata salta i controlli POSIX anche su host POSIX
+  ---
+  duration_ms: 9.5585
+  type: 'test'
+  ...
+# Subtest: 78/79: getuid e platform iniettati hanno la precedenza su quelli del processo
+ok 3 - 78/79: getuid e platform iniettati hanno la precedenza su quelli del processo
+  ---
+  duration_ms: 5.863
+  type: 'test'
+  ...
+# Subtest: 225: getuid iniettato diverso dal proprietario = rifiuto per proprietario
+ok 4 - 225: getuid iniettato diverso dal proprietario = rifiuto per proprietario
+  ---
+  duration_ms: 2.4313
+  type: 'test'
+  ...
+# Subtest: 247: sticky di root accettato sulla cartella del binario (indice 1), mai sul binario (indice 0)
+ok 5 - 247: sticky di root accettato sulla cartella del binario (indice 1), mai sul binario (indice 0)
+  ---
+  duration_ms: 7.4733
+  type: 'test'
+  ...
+# Subtest: 254: stat che fallisce, con e senza code, riporta il motivo
+ok 6 - 254: stat che fallisce, con e senza code, riporta il motivo
+  ---
+  duration_ms: 3.8445
+  type: 'test'
+  ...
+# Subtest: 101: flag con valore mancante o seguito da un altro flag = 64
+ok 7 - 101: flag con valore mancante o seguito da un altro flag = 64
+  ---
+  duration_ms: 2.6208
+  type: 'test'
+  ...
+# Subtest: 112: flag booleano con =valore non e riconosciuto; senza valore e accettato
+ok 8 - 112: flag booleano con =valore non e riconosciuto; senza valore e accettato
+  ---
+  duration_ms: 3.2636
+  type: 'test'
+  ...
+# Subtest: 116: argomenti posizionali non attesi = 64
+ok 9 - 116: argomenti posizionali non attesi = 64
+  ---
+  duration_ms: 1.3157
+  type: 'test'
+  ...
+# Subtest: 142/150: settings non oggetto o con env non oggetto = errore (exit 1)
+ok 10 - 142/150: settings non oggetto o con env non oggetto = errore (exit 1)
+  ---
+  duration_ms: 38.7199
+  type: 'test'
+  ...
+# Subtest: 175: enable conserva le chiavi altrui dei settings e crea il backup
+ok 11 - 175: enable conserva le chiavi altrui dei settings e crea il backup
+  ---
+  duration_ms: 11.5745
+  type: 'test'
+  ...
+# Subtest: 169: il manifest di backup su POSIX non e leggibile da altri
+ok 12 - 169: il manifest di backup su POSIX non e leggibile da altri # SKIP permessi POSIX non applicabili su Windows
+  ---
+  duration_ms: 0.1125
+  type: 'test'
+  ...
+# Subtest: 195/196/197: stato attivo solo con "1"; simulato per backend fake o ALLOW_FAKE=1
+ok 13 - 195/196/197: stato attivo solo con "1"; simulato per backend fake o ALLOW_FAKE=1
+  ---
+  duration_ms: 17.6143
+  type: 'test'
+  ...
+# Subtest: 198/199/300: binario e impronta sandlock fissati mostrati, altrimenti "nessuno"
+ok 14 - 198/199/300: binario e impronta sandlock fissati mostrati, altrimenti "nessuno"
+  ---
+  duration_ms: 7.2453
+  type: 'test'
+  ...
+# Subtest: 298/299: senza backend e senza modulo si legge "nessuno"; probe non eseguito
+ok 15 - 298/299: senza backend e senza modulo si legge "nessuno"; probe non eseguito
+  ---
+  duration_ms: 6.0527
+  type: 'test'
+  ...
+# Subtest: 291: avviso impronta solo se attivo o con impronta salvata
+ok 16 - 291: avviso impronta solo se attivo o con impronta salvata
+  ---
+  duration_ms: 9.7983
+  type: 'test'
+  ...
+# Subtest: 305: avviso modulo diverso dal kit solo quando differisce
+ok 17 - 305: avviso modulo diverso dal kit solo quando differisce
+  ---
+  duration_ms: 7.0229
+  type: 'test'
+  ...
+# Subtest: 329/332: probe fake richiede --allow-simulated, anche con backend dai settings
+ok 18 - 329/332: probe fake richiede --allow-simulated, anche con backend dai settings
+  ---
+  duration_ms: 9.8773
+  type: 'test'
+  ...
+# Subtest: 261/266/271/277: esiti di probe falliti e attestazione
+ok 19 - 261/266/271/277: esiti di probe falliti e attestazione
+  ---
+  duration_ms: 7.9585
+  type: 'test'
+  ...
+# Subtest: 383/384/391: adapter sandlock senza bin o con impronta non valida = 78 senza scritture
+ok 20 - 383/384/391: adapter sandlock senza bin o con impronta non valida = 78 senza scritture
+  ---
+  duration_ms: 15.7479
+  type: 'test'
+  ...
+# Subtest: 409: binario alterato dopo il probe: ripristino senza perdere le chiavi altrui dell'env
+ok 21 - 409: binario alterato dopo il probe: ripristino senza perdere le chiavi altrui dell'env
+  ---
+  duration_ms: 30.9469
+  type: 'test'
+  ...
+# Subtest: 429/430: report enable con nota di attestazione e indicazione di simulato
+ok 22 - 429/430: report enable con nota di attestazione e indicazione di simulato
+  ---
+  duration_ms: 13.1582
+  type: 'test'
+  ...
+# Subtest: 460: disable senza chiavi proprie non scrive; con chiavi le rimuove e conserva le altre
+ok 23 - 460: disable senza chiavi proprie non scrive; con chiavi le rimuove e conserva le altre
+  ---
+  duration_ms: 17.9949
+  type: 'test'
+  ...
+# Subtest: 479-488: spec illeggibile, non regolare, troppo grande, non JSON, non oggetto
+ok 24 - 479-488: spec illeggibile, non regolare, troppo grande, non JSON, non oggetto
+  ---
+  duration_ms: 52.411
+  type: 'test'
+  ...
+# Subtest: 494/501: limiti di args
+ok 25 - 494/501: limiti di args
+  ---
+  duration_ms: 46.1678
+  type: 'test'
+  ...
+# Subtest: 505: limiti di timeoutMs
+ok 26 - 505: limiti di timeoutMs
+  ---
+  duration_ms: 49.9278
+  type: 'test'
+  ...
+# Subtest: 561: run senza isolamento attivo e backend = 78 senza esecuzione
+ok 27 - 561: run senza isolamento attivo e backend = 78 senza esecuzione
+  ---
+  duration_ms: 10.8509
+  type: 'test'
+  ...
+# Subtest: 571/572: env di esecuzione minimale, flag simulato solo per fake
+ok 28 - 571/572: env di esecuzione minimale, flag simulato solo per fake
+  ---
+  duration_ms: 13.2295
+  type: 'test'
+  ...
+# Subtest: 582/585/586: esito di run da blocco, errore e stato
+ok 29 - 582/585/586: esito di run da blocco, errore e stato
+  ---
+  duration_ms: 49.7927
+  type: 'test'
+  ...
+# Subtest: 608: sandbox-profile richiede esattamente due percorsi
+ok 30 - 608: sandbox-profile richiede esattamente due percorsi
+  ---
+  duration_ms: 5.0925
+  type: 'test'
+  ...
+# Subtest: 614/621/622: indici input/output, cartella temporanea rimossa su errore, --out esplicito conservato
+ok 31 - 614/621/622: indici input/output, cartella temporanea rimossa su errore, --out esplicito conservato
+  ---
+  duration_ms: 11.0524
+  type: 'test'
+  ...
+# Subtest: 614: profilo generato su cartelle valide con --out esplicito
+ok 32 - 614: profilo generato su cartelle valide con --out esplicito
+  ---
+  duration_ms: 5.608
+  type: 'test'
+  ...
+# Subtest: 633/649: help, nessun argomento e sottocomando sconosciuto
+ok 33 - 633/649: help, nessun argomento e sottocomando sconosciuto
+  ---
+  duration_ms: 2.7278
+  type: 'test'
+  ...
+# Subtest: 206: su POSIX le cartelle che differiscono solo per maiuscole sono distinte (modulo non nel repo)
+ok 34 - 206: su POSIX le cartelle che differiscono solo per maiuscole sono distinte (modulo non nel repo) # SKIP file system case-insensitive
+  ---
+  duration_ms: 0.0873
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 601.9953

@@ -104,11 +104,6 @@ function protectedViolations(paths, allowedWrite = [], allowProtected = []) {
   return paths.filter((p) => isProtectedPath(p) && !(exact(allowedWrite, p) && exact(allowProtected, p)));
 }
 
-function pathAllowed(p, allow) {
-  if (!allow || allow.length === 0) return true;
-  return allow.some((a) => { const b = a.replace(/\/+$/, ''); return p === b || p.startsWith(`${b}/`); });
-}
-
 function assertNoSecretsOrHardlinks(candStat) {
   const secrets = [...candStat.keys()].filter((p) => iso.isSecretPath(p));
   if (secrets.length) throw new Error(`candidato contiene segreti (rifiutato): ${secrets.join(', ')}`);
@@ -124,7 +119,7 @@ function modeOnlyChanges(baseStat, candStat, known, allowedWrite) {
     const cst = candStat.get(p);
     if (!cst || known.has(p) || !bst.isFile() || !cst.isFile()) continue;
     if (modeOf(bst) === modeOf(cst)) continue;
-    if (!pathAllowed(p, allowedWrite)) throw new Error(`candidato fuori perimetro: ${p}`);
+    if (!iso.inAllow(p, allowedWrite)) throw new Error(`candidato fuori perimetro: ${p}`);
     out.push({ path: p, status: 'M' });
   }
   return out;

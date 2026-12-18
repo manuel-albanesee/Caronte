@@ -1029,6 +1029,7 @@ module.exports = {
   EXIT,
   validateRelPath,
   isSecretPath,
+  inAllow,
   cleanGitEnv,
   exportCommit,
   digestTree,
