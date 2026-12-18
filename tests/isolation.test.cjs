@@ -244,6 +244,36 @@ test('V07 collisioni case-insensitive e nomi riservati nel commit rifiutati', ()
   assert.throws(() => iso.exportCommit(repo3, 'HEAD', path.join(tmp('dir'), 'o')), /collisione/);
 });
 
+test('caratterizzazione validateRelPath: motivo per ogni regola e ordine', () => {
+  const cases = [
+    ['', 'vuoto'], ['/a', 'assoluto-o-drive'], ['C:x', 'assoluto-o-drive'], ['a\\b', 'backslash'],
+    ['a?b', 'carattere-non-ammesso'], ['a//b', 'componente-vuoto'], ['./a', 'componente-vuoto'],
+    ['a/../b', 'parent-traversal'], ['a/.GIT/x', 'git-dir'], ['a/b.', 'punto-o-spazio-finale'],
+    ['a/b ', 'punto-o-spazio-finale'], ['a/con.txt', 'nome-riservato-windows'], ['PROGRA~1', 'nome-8.3'],
+  ];
+  for (const [p, why] of cases) assert.equal(iso.validateRelPath(p), why, p);
+  assert.equal(iso.validateRelPath(42), 'vuoto');
+});
+
+test('caratterizzazione validateNetAllow: ogni rifiuto e ordine', () => {
+  const v = iso.validateNetAllow;
+  assert.deepEqual(v(undefined), { list: [] });
+  assert.deepEqual(v(null), { list: [] });
+  assert.deepEqual(v('x'), { problem: 'deve essere un array' });
+  assert.deepEqual(v(Array(9).fill('a.it:80')), { problem: 'massimo 8 voci' });
+  assert.deepEqual(v([1]), { problem: 'voce non stringa o vuota' });
+  assert.deepEqual(v(['']), { problem: 'voce non stringa o vuota' });
+  assert.deepEqual(v(['-a:80']), { problem: 'voce -a:80: inizia per trattino' });
+  assert.deepEqual(v(['a.it']), { problem: 'voce a.it: formato atteso host:porta' });
+  assert.deepEqual(v(['a.it:0']), { problem: 'voce a.it:0: porta fuori 1..65535' });
+  assert.deepEqual(v(['a.it:65536']), { problem: 'voce a.it:65536: porta fuori 1..65535' });
+  assert.deepEqual(v(['1.2.3.256:80']), { problem: 'voce 1.2.3.256:80: IPv4 non valido' });
+  assert.deepEqual(v(['0.0.0.0:80']), { problem: 'voce 0.0.0.0:80: 0.0.0.0 vietato' });
+  assert.deepEqual(v(['1.2:80']), { problem: 'voce 1.2:80: host non valido' });
+  assert.deepEqual(v(['A.it:80', 'a.IT:80']), { problem: 'voce a.IT:80: duplicata' });
+  assert.deepEqual(v(['1.2.3.4:80']), { list: ['1.2.3.4:80'] });
+});
+
 test('V07 symlink nel candidato segnalato come violazione', (t) => {
   const base = tmp('lb');
   const cand = tmp('lc');

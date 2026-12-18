@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "runId": "qualita-001",
+  "objective": "Wrapper ub-quality su Windows, refactoring delle funzioni di isolamento con CC>=10 (CRAP<10), chiusura del TOCTOU sul binario sandlock.",
+  "stages": [
+    {
+      "id": "01_wrapper",
+      "contract": ".icm/qualita/01_wrapper/CONTEXT.md",
+      "inputs": [
+        "tools/ub-quality/ub-quality.cjs"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs",
+        ".gitignore",
+        ".icm/qualita/01_wrapper/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ub-quality.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_iso_a",
+      "contract": ".icm/qualita/02_iso_a/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolation-rollback.test.cjs",
+        ".icm/qualita/02_iso_a/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_wrapper"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolation-rollback.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_iso_b",
+      "contract": ".icm/qualita/03_iso_b/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        ".icm/qualita/03_iso_b/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_iso_a"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation.test.cjs",
+          "tests/isolation-rollback.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "04_del_a",
+      "contract": ".icm/qualita/04_del_a/CONTEXT.md",
+      "inputs": [
+        "isolated-delivery.cjs"
+      ],
+      "outputs": [
+        "isolated-delivery.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/qualita/04_del_a/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_iso_b"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolated-delivery.test.cjs",
+          "tests/isolation-candidate.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "05_del_b",
+      "contract": ".icm/qualita/05_del_b/CONTEXT.md",
+      "inputs": [
+        "isolated-delivery.cjs"
+      ],
+      "outputs": [
+        "isolated-delivery.cjs",
+        "tests/isolated-delivery.test.cjs",
+        ".icm/qualita/05_del_b/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_del_a"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolated-delivery.test.cjs",
+          "tests/isolation-candidate.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "06_cli_a",
+      "contract": ".icm/qualita/06_cli_a/CONTEXT.md",
+      "inputs": [
+        "isolate-cli.cjs"
+      ],
+      "outputs": [
+        "isolate-cli.cjs",
+        "tests/isolate-cli.test.cjs",
+        ".icm/qualita/06_cli_a/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "05_del_b"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "07_cli_b",
+      "contract": ".icm/qualita/07_cli_b/CONTEXT.md",
+      "inputs": [
+        "isolate-cli.cjs"
+      ],
+      "outputs": [
+        "isolate-cli.cjs",
+        "tests/isolate-cli.test.cjs",
+        ".icm/qualita/07_cli_b/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "06_cli_a"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolate-cli.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "08_toctou",
+      "contract": ".icm/qualita/08_toctou/CONTEXT.md",
+      "inputs": [
+        "isolation.cjs"
+      ],
+      "outputs": [
+        "isolation.cjs",
+        "tests/isolation.test.cjs",
+        "tests/isolation-toctou.test.cjs",
+        ".icm/qualita/08_toctou/output/qualita-001/handoff.md"
+      ],
+      "dependsOn": [
+        "07_cli_b"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/isolation-toctou.test.cjs",
+          "tests/isolation.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

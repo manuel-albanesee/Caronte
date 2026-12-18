@@ -119,6 +119,86 @@ test('--run con tool mancanti non esegue nulla', () => {
   assert.match(r.stdout + r.stderr, /mancan/i);
 });
 
+const { main } = require(cli);
+const SH = 'C:\\Program Files\\Git\\bin\\sh.exe';
+
+function fakeTools() {
+  const dir = tmp();
+  for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(dir, t));
+  return dir;
+}
+
+function drive({ platform = 'win32', results = {}, existing = [SH], files = ['a.py'], extra = [], env = {} } = {}) {
+  const dir = fakeTools();
+  const calls = [];
+  const lines = [];
+  const spawn = (cmd, args, opts) => {
+    calls.push({ cmd, args, opts });
+    const tool = [cmd, ...args].map((x) => path.basename(x)).find((x) => ['crapper', 'dryer', 'mutator'].includes(x));
+    return results[tool] || { status: 0 };
+  };
+  const exists = (p) => existing.includes(p) || p.startsWith(dir);
+  const status = main(['--run', ...extra, ...files], { UB_TOOLS_DIR: dir, PATH: '', ProgramFiles: 'C:\\Program Files', ...env },
+    (s) => lines.push(s), { spawn, platform, exists });
+  return { status, calls, lines, dir };
+}
+
+test('win32: lancia ogni tool con sh e lo script dentro la cartella del tool', () => {
+  const { status, calls, dir } = drive();
+  assert.equal(status, 0);
+  assert.equal(calls.length, 3);
+  for (const c of calls) assert.equal(c.cmd, SH);
+  assert.deepEqual(calls.map((c) => c.args[0]), ['crapper', 'dryer', 'mutator'].map((t) => path.join(dir, t, t)));
+  assert.deepEqual(calls[0].args.slice(1), ['a.py']);
+});
+
+test('win32 senza shell POSIX: errore esplicito e status 1 senza lanciare nulla', () => {
+  const { status, calls, lines } = drive({ existing: [] });
+  assert.equal(status, 1);
+  assert.equal(calls.length, 0);
+  assert.match(lines.join('\n'), /shell POSIX|sh\b/i);
+});
+
+test('spawn con error o status null: messaggio e status 1', () => {
+  const r1 = drive({ results: { crapper: { error: new Error('boom'), status: null } } });
+  assert.equal(r1.status, 1);
+  assert.match(r1.lines.join('\n'), /crapper.*boom/);
+  const r2 = drive({ platform: 'linux', results: { dryer: { status: null, signal: 'SIGKILL' } } });
+  assert.equal(r2.status, 1);
+  assert.match(r2.lines.join('\n'), /dryer.*SIGKILL/);
+});
+
+test('--run esegue sempre crapper, dryer, mutator e restituisce il peggiore', () => {
+  const r = drive({ platform: 'linux', results: { dryer: { status: 3 }, mutator: { status: 2 } } });
+  assert.equal(r.calls.length, 3);
+  assert.equal(r.status, 3);
+  assert.equal(r.calls[0].cmd, path.join(r.dir, 'crapper'));
+});
+
+test('--test-command e NODE_OPTIONS vanno solo al mutator', () => {
+  const r = drive({ platform: 'linux', extra: ['--test-command', 'npm test'] });
+  const [cr, dr, mu] = r.calls;
+  assert.deepEqual(mu.args, ['--test-command', 'npm test', 'a.py']);
+  assert.deepEqual(cr.args, ['a.py']);
+  assert.deepEqual(dr.args, ['a.py']);
+  assert.equal(mu.opts.env.NODE_OPTIONS, '--preserve-symlinks --preserve-symlinks-main');
+  assert.notEqual(cr.opts.env.NODE_OPTIONS, mu.opts.env.NODE_OPTIONS);
+});
+
+test('mutator con EPERM: stampa il suggerimento sui symlink', () => {
+  const r = drive({ results: { mutator: { status: 1, error: Object.assign(new Error('symlink'), { code: 'EPERM' }) } } });
+  assert.equal(r.status, 1);
+  assert.match(r.lines.join('\n'), /Modalita sviluppatore/);
+  assert.match(r.lines.join('\n'), /Creare collegamenti simbolici/);
+});
+
+test('--run senza tool stampa i git clone come prima', () => {
+  const lines = [];
+  const status = main(['--run', 'a.js'], { UB_TOOLS_DIR: tmp() }, (s) => lines.push(s));
+  assert.equal(status, 1);
+  assert.match(lines.join('\n'), /mancanti/);
+});
+
 test('CLAUDE.md cita ub-mode', () => {
   assert.match(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'), /ub-mode/);
 });

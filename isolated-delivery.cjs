@@ -109,6 +109,87 @@ function pathAllowed(p, allow) {
   return allow.some((a) => { const b = a.replace(/\/+$/, ''); return p === b || p.startsWith(`${b}/`); });
 }
 
+function assertNoSecretsOrHardlinks(candStat) {
+  const secrets = [...candStat.keys()].filter((p) => iso.isSecretPath(p));
+  if (secrets.length) throw new Error(`candidato contiene segreti (rifiutato): ${secrets.join(', ')}`);
+  for (const [p, st] of candStat) {
+    if (st.isFile() && st.nlink > 1) throw new Error(`hardlink rifiutato (nlink=${st.nlink}): ${p}`);
+  }
+}
+
+/** Solo cambio di bit eseguibile: verifyScope non lo vede (contenuto identico). Registrato come modifica di modo. */
+function modeOnlyChanges(baseStat, candStat, known, allowedWrite) {
+  const out = [];
+  for (const [p, bst] of baseStat) {
+    const cst = candStat.get(p);
+    if (!cst || known.has(p) || !bst.isFile() || !cst.isFile()) continue;
+    if (modeOf(bst) === modeOf(cst)) continue;
+    if (!pathAllowed(p, allowedWrite)) throw new Error(`candidato fuori perimetro: ${p}`);
+    out.push({ path: p, status: 'M' });
+  }
+  return out;
+}
+
+function collectChanged(scope, baseStat, candStat, allowedWrite) {
+  const changed = [
+    ...scope.added.map((p) => ({ path: p, status: 'A' })),
+    ...scope.modified.map((p) => ({ path: p, status: 'M' })),
+    ...scope.deleted.map((p) => ({ path: p, status: 'D' })),
+  ];
+  const known = new Set(changed.map((c) => c.path));
+  changed.push(...modeOnlyChanges(baseStat, candStat, known, allowedWrite));
+  return changed;
+}
+
+function checkChangedSet(changed, allowedWrite, allowProtected, lim) {
+  const prot = protectedViolations(changed.map((c) => c.path), allowedWrite, allowProtected);
+  if (prot.length) throw new Error(`file protetto fuori perimetro (serve allowedWrite e allowProtected esatti): ${prot.join(', ')}`);
+  changed.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  if (changed.length > lim.maxFiles) throw new Error(`troppi file modificati: ${changed.length} > ${lim.maxFiles}`);
+}
+
+function assertRegularFiles(c, bst, cst) {
+  for (const [label, st] of [['base', bst], ['candidato', cst]]) {
+    if (st && !st.isFile()) throw new Error(`non e un file regolare (${label}): ${c.path}`);
+  }
+}
+
+function shaOfFile(dir, relPath) {
+  return sha256(fs.readFileSync(path.join(dir, ...relPath.split('/'))));
+}
+
+function fileEntry(c, ctx) {
+  const why = iso.validateRelPath(c.path);
+  if (why) throw new Error(`percorso rifiutato (${why}): ${c.path}`);
+  const bst = ctx.baseStat.get(c.path);
+  const cst = ctx.candStat.get(c.path);
+  assertRegularFiles(c, bst, cst);
+  if (cst && cst.size > ctx.lim.maxFileBytes) throw new Error(`file troppo grande: ${c.path}`);
+  return {
+    size: cst ? cst.size : 0,
+    entry: {
+      path: c.path,
+      status: c.status,
+      preimageMode: bst ? modeOf(bst) : null,
+      mode: cst ? modeOf(cst) : null,
+      preimage: bst ? shaOfFile(ctx.baseDir, c.path) : null,
+      postimage: cst ? shaOfFile(ctx.candidateDir, c.path) : null,
+    },
+  };
+}
+
+function buildFileEntries(changed, ctx) {
+  let total = 0;
+  const files = [];
+  for (const c of changed) {
+    const r = fileEntry(c, ctx);
+    total += r.size;
+    files.push(r.entry);
+  }
+  if (total > ctx.lim.maxTotalBytes) throw new Error(`dimensione totale eccessiva: ${total}`);
+  return files;
+}
+
 /**
  * IMPORTANTE: il worker deve essere terminato PRIMA del congelamento. Il digest dell'albero viene calcolato
  * prima e dopo la derivazione della patch: una modifica concorrente blocca il congelamento, ma non sostituisce
@@ -122,54 +203,10 @@ function freezeCandidate({ baseDir, candidateDir, allowedWrite = [], allowProtec
   if (!scope.ok) throw new Error(`candidato fuori perimetro: ${scope.violations.join(', ')}`);
   const baseStat = listRegular(baseDir);
   const candStat = listRegular(candidateDir);
-  const secrets = [...candStat.keys()].filter((p) => iso.isSecretPath(p));
-  if (secrets.length) throw new Error(`candidato contiene segreti (rifiutato): ${secrets.join(', ')}`);
-  for (const [p, st] of candStat) {
-    if (st.isFile() && st.nlink > 1) throw new Error(`hardlink rifiutato (nlink=${st.nlink}): ${p}`);
-  }
-  const changed = [
-    ...scope.added.map((p) => ({ path: p, status: 'A' })),
-    ...scope.modified.map((p) => ({ path: p, status: 'M' })),
-    ...scope.deleted.map((p) => ({ path: p, status: 'D' })),
-  ];
-  // Solo cambio di bit eseguibile: verifyScope non lo vede (contenuto identico). Registrato come modifica di modo.
-  const known = new Set(changed.map((c) => c.path));
-  for (const [p, bst] of baseStat) {
-    const cst = candStat.get(p);
-    if (!cst || known.has(p) || !bst.isFile() || !cst.isFile()) continue;
-    if (modeOf(bst) !== modeOf(cst)) {
-      if (!pathAllowed(p, allowedWrite)) throw new Error(`candidato fuori perimetro: ${p}`);
-      changed.push({ path: p, status: 'M' });
-    }
-  }
-  const prot = protectedViolations(changed.map((c) => c.path), allowedWrite, allowProtected);
-  if (prot.length) throw new Error(`file protetto fuori perimetro (serve allowedWrite e allowProtected esatti): ${prot.join(', ')}`);
-  changed.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  if (changed.length > lim.maxFiles) throw new Error(`troppi file modificati: ${changed.length} > ${lim.maxFiles}`);
-  let total = 0;
-  const files = [];
-  for (const c of changed) {
-    const why = iso.validateRelPath(c.path);
-    if (why) throw new Error(`percorso rifiutato (${why}): ${c.path}`);
-    const bst = baseStat.get(c.path);
-    const cst = candStat.get(c.path);
-    for (const [label, st] of [['base', bst], ['candidato', cst]]) {
-      if (st && !st.isFile()) throw new Error(`non e un file regolare (${label}): ${c.path}`);
-    }
-    if (cst) {
-      if (cst.size > lim.maxFileBytes) throw new Error(`file troppo grande: ${c.path}`);
-      total += cst.size;
-    }
-    files.push({
-      path: c.path,
-      status: c.status,
-      preimageMode: bst ? modeOf(bst) : null,
-      mode: cst ? modeOf(cst) : null,
-      preimage: bst ? sha256(fs.readFileSync(path.join(baseDir, ...c.path.split('/')))) : null,
-      postimage: cst ? sha256(fs.readFileSync(path.join(candidateDir, ...c.path.split('/')))) : null,
-    });
-  }
-  if (total > lim.maxTotalBytes) throw new Error(`dimensione totale eccessiva: ${total}`);
+  assertNoSecretsOrHardlinks(candStat);
+  const changed = collectChanged(scope, baseStat, candStat, allowedWrite);
+  checkChangedSet(changed, allowedWrite, allowProtected, lim);
+  const files = buildFileEntries(changed, { baseDir, candidateDir, baseStat, candStat, lim });
   const patch = buildPatch(baseDir, candidateDir, files);
   if (hooks.afterPatch) hooks.afterPatch();
   const digestAfter = iso.digestTree(candidateDir);
@@ -268,83 +305,127 @@ function settingFor(opts, key) {
   } catch { return ''; }
 }
 
-function confinedSpawnSync(command, args = [], opts = {}) {
-  const env = opts.env || process.env;
+function blockedResult(category, detail) {
+  const error = new Error(`BLOCCATO (${category}): ${detail}`);
+  error.code = 'ECARONTE_BLOCCATO';
+  error.category = category;
+  return { status: null, signal: null, error, stdout: '', stderr: error.message, pid: 0, output: null, blocked: true, category };
+}
+
+/** Selezione backend: {backendName, allowFake, sandlockBin, sandlockSha} oppure {blocked} con il risultato BLOCCATO. */
+function selectConfinedBackend(opts, env) {
   const backendName = opts.backendName || env.CARONTE_ISOLATION_BACKEND || '';
-  const fail = (category, detail) => {
-    const error = new Error(`BLOCCATO (${category}): ${detail}`);
-    error.code = 'ECARONTE_BLOCCATO';
-    error.category = category;
-    return { status: null, signal: null, error, stdout: '', stderr: error.message, pid: 0, output: null, blocked: true, category };
-  };
-  if (!backendName) return fail('backend-mancante', 'nessun backend configurato (CARONTE_ISOLATION_BACKEND)');
-  if (!['sandlock', 'mxc', 'fake'].includes(backendName)) return fail('backend-sconosciuto', backendName);
   // fake ammesso solo se il chiamante lo passa esplicitamente (opts.allowFake, da settings scritti da enable --allow-simulated)
   const allowFake = opts.allowFake === true || settingsAllowFake(opts);
-  if (backendName === 'fake' && !allowFake) {
-    return fail('backend-fake-non-ammesso', 'fake richiede opts.allowFake da settings (enable --allow-simulated)');
+  const bad = checkBackendName(backendName, allowFake);
+  if (bad) return { blocked: bad };
+  if (backendName !== 'sandlock') return { backendName, allowFake, sandlockBin: '', sandlockSha: '' };
+  return pinSandlock(opts, backendName, allowFake);
+}
+
+function checkBackendName(backendName, allowFake) {
+  if (!backendName) return blockedResult('backend-mancante', 'nessun backend configurato (CARONTE_ISOLATION_BACKEND)');
+  if (!['sandlock', 'mxc', 'fake'].includes(backendName)) return blockedResult('backend-sconosciuto', backendName);
+  if (backendName === 'fake' && !allowFake) return blockedResult('backend-fake-non-ammesso', 'fake richiede opts.allowFake da settings (enable --allow-simulated)');
+  return null;
+}
+
+function pinSandlock(opts, backendName, allowFake) {
+  const sandlockBin = settingFor(opts, 'CARONTE_ISOLATION_SANDLOCK_BIN');
+  const sandlockSha = settingFor(opts, 'CARONTE_ISOLATION_SANDLOCK_SHA256');
+  if (!sandlockBin || !sandlockSha) return { blocked: blockedResult('sandlock-non-fissato', 'rilancia caronte isolate enable per fissare il binario') };
+  return { backendName, allowFake, sandlockBin, sandlockSha };
+}
+
+function confinedSpecDefaults(opts) {
+  return {
+    runId: opts.runId || 'confined',
+    attemptId: opts.attemptId || iso.newAttemptId(),
+    role: opts.role || 'verifica',
+    cwd: path.resolve(opts.cwd || process.cwd()),
+    envAllow: opts.envAllow || [],
+    env: opts.extraEnv || {},
+    visibleRoots: opts.visibleRoots || [],
+  };
+}
+
+function buildConfinedSpec(command, args, opts, sel, timeoutMs) {
+  const spec = {
+    backendName: sel.backendName,
+    allowFake: sel.allowFake,
+    sandlockBin: sel.sandlockBin,
+    sandlockSha256: sel.sandlockSha,
+    ...confinedSpecDefaults(opts),
+    command,
+    args,
+    timeoutMs,
+  };
+  if (opts.netAllow != null) spec.netAllow = opts.netAllow;
+  return spec;
+}
+
+function confinedHostEnv(env) {
+  const hostEnv = {};
+  for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR']) if (env[k] !== undefined) hostEnv[k] = env[k];
+  return hostEnv;
+}
+
+function killedResult(res, code, signal, message) {
+  const error = new Error(message);
+  error.code = code;
+  return { status: null, signal, error, stdout: res.stdout || '', stderr: res.stderr || '', pid: res.pid || 0, output: null };
+}
+
+/** Traduce la risposta JSON del runner nel risultato compatibile con spawnSync. */
+const KILLED_STATES = {
+  TIMEOUT: { code: 'ETIMEDOUT', signal: 'SIGTERM' },
+  OUTPUT_LIMIT: { code: 'ENOBUFS', signal: 'SIGKILL' },
+  ANNULLATO: { code: 'ECANCELED', signal: 'SIGKILL' },
+};
+
+function normalConfinedResult(res) {
+  return {
+    status: typeof res.childExit === 'number' ? res.childExit : null,
+    signal: res.signal || null,
+    error: undefined,
+    stdout: res.stdout || '',
+    stderr: res.stderr || '',
+    pid: res.pid || 0,
+    output: null,
+    attested: res.attested === false ? false : undefined,
+    simulated: res.simulated === true ? true : undefined,
+  };
+}
+
+function translateConfinedResult(res) {
+  if (res.status === 'BLOCCATO') return blockedResult(res.category || 'bloccato', res.detail || '');
+  const killed = Object.prototype.hasOwnProperty.call(KILLED_STATES, res.status) ? KILLED_STATES[res.status] : null;
+  if (killed) return killedResult(res, killed.code, killed.signal, `spawnSync ${res.status === 'TIMEOUT' ? 'ETIMEDOUT' : res.status}`);
+  return normalConfinedResult(res);
+}
+
+function runConfinedRunner(specFile, timeoutMs, env) {
+  const r = spawnSync(process.execPath, [__filename, 'run-confined', specFile], {
+    encoding: 'utf8', timeout: timeoutMs + 15000, windowsHide: true, env: confinedHostEnv(env), maxBuffer: 16 * 1024 * 1024,
+  });
+  if (r.error) return blockedResult('runner-fallito', r.error.code || r.error.message);
+  let res;
+  try { res = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch {
+    return blockedResult('runner-fallito', `risposta non valida (exit ${r.status}): ${String(r.stderr || '').slice(0, 200)}`);
   }
-  let sandlockBin = '';
-  let sandlockSha = '';
-  if (backendName === 'sandlock') {
-    sandlockBin = settingFor(opts, 'CARONTE_ISOLATION_SANDLOCK_BIN');
-    sandlockSha = settingFor(opts, 'CARONTE_ISOLATION_SANDLOCK_SHA256');
-    if (!sandlockBin || !sandlockSha) return fail('sandlock-non-fissato', 'rilancia caronte isolate enable per fissare il binario');
-  }
+  return translateConfinedResult(res);
+}
+
+function confinedSpawnSync(command, args = [], opts = {}) {
+  const env = opts.env || process.env;
+  const sel = selectConfinedBackend(opts, env);
+  if (sel.blocked) return sel.blocked;
   const timeoutMs = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 30000;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-confined-'));
   const specFile = path.join(dir, 'spec.json');
   try {
-    const spec = {
-      backendName,
-      allowFake,
-      sandlockBin,
-      sandlockSha256: sandlockSha,
-      runId: opts.runId || 'confined',
-      attemptId: opts.attemptId || iso.newAttemptId(),
-      role: opts.role || 'verifica',
-      command,
-      args,
-      cwd: path.resolve(opts.cwd || process.cwd()),
-      timeoutMs,
-      envAllow: opts.envAllow || [],
-      env: opts.extraEnv || {},
-      visibleRoots: opts.visibleRoots || [],
-    };
-    if (opts.netAllow !== undefined && opts.netAllow !== null) spec.netAllow = opts.netAllow;
-    fs.writeFileSync(specFile, JSON.stringify(spec), { mode: 0o600 });
-    const hostEnv = {};
-    for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR']) if (env[k] !== undefined) hostEnv[k] = env[k];
-    const r = spawnSync(process.execPath, [__filename, 'run-confined', specFile], {
-      encoding: 'utf8', timeout: timeoutMs + 15000, windowsHide: true, env: hostEnv, maxBuffer: 16 * 1024 * 1024,
-    });
-    if (r.error) return fail('runner-fallito', r.error.code || r.error.message);
-    let res;
-    try { res = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch {
-      return fail('runner-fallito', `risposta non valida (exit ${r.status}): ${String(r.stderr || '').slice(0, 200)}`);
-    }
-    if (res.status === 'BLOCCATO') return fail(res.category || 'bloccato', res.detail || '');
-    if (res.status === 'TIMEOUT') {
-      const error = new Error('spawnSync ETIMEDOUT');
-      error.code = 'ETIMEDOUT';
-      return { status: null, signal: 'SIGTERM', error, stdout: res.stdout || '', stderr: res.stderr || '', pid: res.pid || 0, output: null };
-    }
-    if (res.status === 'OUTPUT_LIMIT' || res.status === 'ANNULLATO') {
-      const error = new Error(`spawnSync ${res.status}`);
-      error.code = res.status === 'OUTPUT_LIMIT' ? 'ENOBUFS' : 'ECANCELED';
-      return { status: null, signal: 'SIGKILL', error, stdout: res.stdout || '', stderr: res.stderr || '', pid: res.pid || 0, output: null };
-    }
-    return {
-      status: typeof res.childExit === 'number' ? res.childExit : null,
-      signal: res.signal || null,
-      error: undefined,
-      stdout: res.stdout || '',
-      stderr: res.stderr || '',
-      pid: res.pid || 0,
-      output: null,
-      attested: res.attested === false ? false : undefined,
-      simulated: res.simulated === true ? true : undefined,
-    };
+    fs.writeFileSync(specFile, JSON.stringify(buildConfinedSpec(command, args, opts, sel, timeoutMs)), { mode: 0o600 });
+    return runConfinedRunner(specFile, timeoutMs, env);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -449,26 +530,41 @@ function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDi
  * I digest attesi arrivano dal CHIAMANTE (mai dalla ricevuta). Firma HMAC obbligatoria.
  * Test: {id, status:'passed'|'failed', ran:number, expectMatch?:boolean}. Zero test eseguiti dove previsti => non valida.
  */
+const isHexDigest = (v) => HEX64.test(String(v));
+
+const ranAtLeastOne = (t) => Number.isInteger(t.ran) && t.ran > 0;
+
+function testEntryReasons(t) {
+  if (!t || typeof t !== 'object' || !t.id) return ['test non valido'];
+  const out = [];
+  if (t.status !== 'passed') out.push(`test non superato: ${t.id}`);
+  if (t.expectMatch !== false && !ranAtLeastOne(t)) out.push(`zero test eseguiti: ${t.id}`);
+  return out;
+}
+
+function receiptTestReasons(tests) {
+  if (!Array.isArray(tests) || tests.length === 0) return ['nessun test registrato'];
+  return tests.flatMap(testEntryReasons);
+}
+
+/** Regole in ordine: ogni voce restituisce il motivo oppure null. */
+const RECEIPT_RULES = [
+  (r, o) => (o.expectedRunId !== undefined && r.runId !== o.expectedRunId ? 'runId diverso da quello atteso' : null),
+  (r) => (r.kind !== 'caronte-test-receipt' || r.producer !== 'host' ? 'ricevuta non prodotta dall\'host' : null),
+  (r) => (!ID_RE.test(String(r.runId)) || !ID_RE.test(String(r.attemptId)) ? 'runId/attemptId non validi' : null),
+  (r, o) => (!signatureOk(o.key, r) ? 'firma ricevuta non valida o chiave host mancante' : null),
+  (r) => (r.receiptDigest !== receiptDigestOf(r) ? 'ricevuta alterata' : null),
+  (r, o) => (!isHexDigest(o.expectedCandidateDigest) || r.candidateDigest !== o.expectedCandidateDigest ? 'digest del candidato diverso' : null),
+  (r, o) => (!isHexDigest(o.expectedPatchDigest) || r.patchDigest !== o.expectedPatchDigest ? 'digest della patch diverso' : null),
+  (r) => (r.ok !== true ? 'esito non ok' : null),
+  (r, o) => (r.simulated === true && o.allowSimulated !== true ? 'ricevuta-simulata: backend simulato non ammesso' : null),
+];
+
 function validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated = false, expectedRunId } = {}) {
-  const reasons = [];
   if (!receipt || typeof receipt !== 'object') return { valid: false, reasons: ['ricevuta assente'] };
-  if (expectedRunId !== undefined && receipt.runId !== expectedRunId) reasons.push('runId diverso da quello atteso');
-  if (receipt.kind !== 'caronte-test-receipt' || receipt.producer !== 'host') reasons.push('ricevuta non prodotta dall\'host');
-  if (!ID_RE.test(String(receipt.runId)) || !ID_RE.test(String(receipt.attemptId))) reasons.push('runId/attemptId non validi');
-  if (!signatureOk(key, receipt)) reasons.push('firma ricevuta non valida o chiave host mancante');
-  if (receipt.receiptDigest !== receiptDigestOf(receipt)) reasons.push('ricevuta alterata');
-  if (!HEX64.test(String(expectedCandidateDigest)) || receipt.candidateDigest !== expectedCandidateDigest) reasons.push('digest del candidato diverso');
-  if (!HEX64.test(String(expectedPatchDigest)) || receipt.patchDigest !== expectedPatchDigest) reasons.push('digest della patch diverso');
-  if (receipt.ok !== true) reasons.push('esito non ok');
-  if (receipt.simulated === true && allowSimulated !== true) reasons.push('ricevuta-simulata: backend simulato non ammesso');
-  if (!Array.isArray(receipt.tests) || receipt.tests.length === 0) reasons.push('nessun test registrato');
-  else {
-    for (const t of receipt.tests) {
-      if (!t || typeof t !== 'object' || !t.id) { reasons.push('test non valido'); continue; }
-      if (t.status !== 'passed') reasons.push(`test non superato: ${t.id}`);
-      if (t.expectMatch !== false && !(Number.isInteger(t.ran) && t.ran > 0)) reasons.push(`zero test eseguiti: ${t.id}`);
-    }
-  }
+  const opts = { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated, expectedRunId };
+  const reasons = RECEIPT_RULES.map((rule) => rule(receipt, opts)).filter(Boolean);
+  reasons.push(...receiptTestReasons(receipt.tests));
   return { valid: reasons.length === 0, reasons };
 }
 
@@ -483,33 +579,47 @@ function signReport(stateDir, report) {
   return { ...report, signature: hmacOf(key, report) };
 }
 
+function criterionReasons(c, known, seen) {
+  if (!c || typeof c !== 'object' || typeof c.id !== 'string') return ['criterio non valido'];
+  const out = [];
+  if (!known.has(c.id)) out.push(`criterio sconosciuto: ${c.id}`);
+  if (seen.has(c.id)) out.push(`criterio duplicato: ${c.id}`);
+  seen.add(c.id);
+  if (!OUTCOMES.includes(c.outcome)) out.push(`esito non valido: ${c.id}`);
+  return out;
+}
+
+function verdictConsistencyReasons(report) {
+  const bad = report.verdict === 'APPROVATO' && report.criteria.some((c) => c && c.outcome !== 'APPROVATO');
+  return bad ? ['verdict APPROVATO con criteri non approvati'] : [];
+}
+
+function criteriaListReasons(report, criteriaIds) {
+  if (!Array.isArray(report.criteria)) return ['criteri mancanti'];
+  const out = report.criteria.length === 0 ? ['nessun criterio valutato'] : [];
+  const known = new Set(Array.isArray(criteriaIds) ? criteriaIds : []);
+  const seen = new Set();
+  for (const c of report.criteria) out.push(...criterionReasons(c, known, seen));
+  for (const id of known) if (!seen.has(id)) out.push(`criterio non coperto: ${id}`);
+  return [...out, ...verdictConsistencyReasons(report)];
+}
+
+/** Regole in ordine: ogni voce restituisce il motivo oppure null. */
+const REPORT_RULES = [
+  (r, o) => (!signatureOk(o.key, r) ? 'firma report non valida o chiave mancante' : null),
+  (r, o) => (!isHexDigest(o.patchDigest) || !isHexDigest(o.candidateDigest) ? 'digest attesi non validi' : null),
+  (r, o) => (!Array.isArray(o.criteriaIds) || o.criteriaIds.length === 0 ? 'criteri attesi assenti' : null),
+  (r, o) => (r.patchDigest !== o.patchDigest ? 'patchDigest diverso' : null),
+  (r, o) => (r.candidateDigest !== o.candidateDigest ? 'candidateDigest diverso' : null),
+  (r) => (!OUTCOMES.includes(r.verdict) ? 'verdict non valido' : null),
+];
+
 /** criteriaIds: dal piano/orchestratore, mai dal report. Vuoti => report non valido. key: se fornita, firma obbligatoria. */
 function validateReviewReport(report, { patchDigest, candidateDigest, criteriaIds = [], key } = {}) {
-  const reasons = [];
   if (!report || typeof report !== 'object') return { valid: false, approved: false, reasons: ['report assente'] };
-  if (!signatureOk(key, report)) reasons.push('firma report non valida o chiave mancante');
-  if (!HEX64.test(String(patchDigest)) || !HEX64.test(String(candidateDigest))) reasons.push('digest attesi non validi');
-  if (!Array.isArray(criteriaIds) || criteriaIds.length === 0) reasons.push('criteri attesi assenti');
-  if (report.patchDigest !== patchDigest) reasons.push('patchDigest diverso');
-  if (report.candidateDigest !== candidateDigest) reasons.push('candidateDigest diverso');
-  if (!OUTCOMES.includes(report.verdict)) reasons.push('verdict non valido');
-  if (!Array.isArray(report.criteria)) reasons.push('criteri mancanti');
-  else {
-    if (report.criteria.length === 0) reasons.push('nessun criterio valutato');
-    const known = new Set(Array.isArray(criteriaIds) ? criteriaIds : []);
-    const seen = new Set();
-    for (const c of report.criteria) {
-      if (!c || typeof c !== 'object' || typeof c.id !== 'string') { reasons.push('criterio non valido'); continue; }
-      if (!known.has(c.id)) reasons.push(`criterio sconosciuto: ${c.id}`);
-      if (seen.has(c.id)) reasons.push(`criterio duplicato: ${c.id}`);
-      seen.add(c.id);
-      if (!OUTCOMES.includes(c.outcome)) reasons.push(`esito non valido: ${c.id}`);
-    }
-    for (const id of known) if (!seen.has(id)) reasons.push(`criterio non coperto: ${id}`);
-    if (report.verdict === 'APPROVATO' && report.criteria.some((c) => c && c.outcome !== 'APPROVATO')) {
-      reasons.push('verdict APPROVATO con criteri non approvati');
-    }
-  }
+  const opts = { patchDigest, candidateDigest, criteriaIds, key };
+  const reasons = REPORT_RULES.map((rule) => rule(report, opts)).filter(Boolean);
+  reasons.push(...criteriaListReasons(report, criteriaIds));
   const valid = reasons.length === 0;
   return { valid, approved: valid && report.verdict === 'APPROVATO', reasons };
 }
@@ -541,35 +651,59 @@ function pidAlive(pid) {
 
 const LOCK_STALE_MS = 10 * 60 * 1000;
 
+function createLockFile(file) {
+  const fd = fs.openSync(file, 'wx', 0o600);
+  fs.writeSync(fd, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }));
+  fs.closeSync(fd);
+  return { ok: true, file };
+}
+
+function readLockHolder(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; /* illeggibile: trattato come occupato */ }
+}
+
+function isStaleHolder(holder) {
+  if (!holder || pidAlive(holder.pid)) return false;
+  const age = holder.at ? Date.now() - Date.parse(holder.at) : NaN;
+  return Number.isFinite(age) && age > LOCK_STALE_MS;
+}
+
+function sameHolder(file, holder) {
+  try { const h2 = JSON.parse(fs.readFileSync(file, 'utf8')); return h2.pid === holder.pid && h2.at === holder.at; } catch { return false; }
+}
+
+function tryUnlink(file) {
+  try { fs.unlinkSync(file); } catch { /* best effort */ }
+}
+
+/** Era un lock nuovo: ripristino se possibile, altrimenti lo scarto. */
+function restoreLock(stale, file) {
+  try { fs.linkSync(stale, file); fs.unlinkSync(stale); } catch { tryUnlink(stale); }
+}
+
+/** Sposta il lock stale e lo rimuove se e ancora quello letto. True se nel frattempo era un lock nuovo (occupato). */
+function reclaimStaleLock(file, holder) {
+  const stale = `${file}.stale-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
+  try { fs.renameSync(file, stale); } catch { return false; /* conteso: riprova senza cancellare */ }
+  if (sameHolder(stale, holder)) { tryUnlink(stale); return false; }
+  restoreLock(stale, file);
+  return true;
+}
+
+function lockBusy(file, holder) {
+  return { ok: false, detail: 'lock occupato', category: 'lock-attivo', holder, file };
+}
+
 function acquireRepoLock(gitDir) {
   const file = path.join(gitDir, 'caronte-isolation-apply.lock');
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const fd = fs.openSync(file, 'wx', 0o600);
-      fs.writeSync(fd, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }));
-      fs.closeSync(fd);
-      return { ok: true, file };
+      return createLockFile(file);
     } catch (e) {
       if (e.code !== 'EEXIST') return { ok: false, detail: e.message };
-      let holder = null;
-      try { holder = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* lock illeggibile: trattato come occupato */ }
-      const age = holder && holder.at ? Date.now() - Date.parse(holder.at) : NaN;
-      if (holder && !pidAlive(holder.pid) && Number.isFinite(age) && age > LOCK_STALE_MS && attempt === 0) {
-        const stale = `${file}.stale-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
-        let moved = false;
-        try { fs.renameSync(file, stale); moved = true; } catch { /* conteso: riprova senza cancellare */ }
-        if (moved) {
-          let same = false;
-          try { const h2 = JSON.parse(fs.readFileSync(stale, 'utf8')); same = h2.pid === holder.pid && h2.at === holder.at; } catch { /* illeggibile */ }
-          if (same) { try { fs.unlinkSync(stale); } catch { /* best effort */ } } else {
-            // era un lock nuovo: ripristino se possibile, altrimenti occupato
-            try { fs.linkSync(stale, file); fs.unlinkSync(stale); } catch { try { fs.unlinkSync(stale); } catch { /* */ } }
-            return { ok: false, detail: 'lock occupato', category: 'lock-attivo', holder, file };
-          }
-        }
-        continue;
-      }
-      return { ok: false, detail: 'lock occupato', category: 'lock-attivo', holder, file };
+      const holder = readLockHolder(file);
+      if (attempt !== 0 || !isStaleHolder(holder)) return lockBusy(file, holder);
+      if (reclaimStaleLock(file, holder)) return lockBusy(file, holder);
     }
   }
   return { ok: false, detail: 'lock occupato' };
@@ -589,137 +723,239 @@ function writeJournal(file, journal) {
  * patchDigest, expectedCandidateDigest e criteriaIds arrivano dal chiamante (piano/orchestratore).
  * stateDir contiene host.key: senza chiave valida o con firma errata => BLOCCATO.
  */
-function applyCandidate({ repoRoot, patchFile, patchDigest, expectedCandidateDigest, criteriaIds, stateDir, baseCommit, scopeFiles, receipt, report, confirm, journalDir, allowedWrite = [], allowProtected = [], allowSimulated = false, hooks = {} } = {}) {
-  if (confirm !== true) return applyBlocked('conferma-mancante', 'apply richiede confirm === true', {}, 'confermare esplicitamente');
-  if (!repoRoot || !patchFile || !journalDir || !Array.isArray(scopeFiles)) return applyBlocked('parametri-non-validi', 'repoRoot, patchFile, journalDir, scopeFiles obbligatori');
-  if (scopeFiles.length > 0 && (!Array.isArray(allowedWrite) || allowedWrite.length === 0)) return applyBlocked('parametri-non-validi', 'allowedWrite vuoto: perimetro di scrittura obbligatorio');
-  if (!stateDir) return applyBlocked('chiave-host-mancante', 'stateDir obbligatorio');
-  {
-    const prot = protectedViolations(scopeFiles.map((f) => f.path), allowedWrite, allowProtected);
-    if (prot.length) return applyBlocked('percorso-protetto', prot.join(', '), { protectedPaths: prot }, 'serve allowedWrite e allowProtected con percorso esatto');
-  }
-  const hostKey = loadHostKey(stateDir);
+function applyCandidate(args = {}) {
+  const p = normalizeApplyArgs(args);
+  const early = checkApplyArgs(p) || checkApplyScope(p);
+  if (early) return early;
+  const hostKey = loadHostKey(p.stateDir);
   if (!hostKey) return applyBlocked('chiave-host-mancante', 'host.key assente o non valida');
-  let root;
-  try { root = fs.realpathSync.native(repoRoot); } catch (e) { return applyBlocked('repo-non-valido', e.message); }
-  const top = gitRaw(root, ['rev-parse', '--show-toplevel']);
-  const gdir = gitRaw(root, ['rev-parse', '--absolute-git-dir']);
-  if (top.status !== 0 || gdir.status !== 0) return applyBlocked('repo-non-valido', 'non e un repository git');
-  const canon = (p) => { const r = fs.realpathSync.native(p.toString('utf8').trim()); return process.platform === 'win32' ? r.toLowerCase() : r; };
-  if (canon(top.stdout) !== (process.platform === 'win32' ? root.toLowerCase() : root)) return applyBlocked('repo-non-valido', 'repoRoot non e la radice del repository');
-  const gitDir = fs.realpathSync.native(gdir.stdout.toString('utf8').trim());
-
-  const lock = acquireRepoLock(gitDir);
+  const repo = resolveApplyRepo(p.repoRoot);
+  if (repo.early) return repo.early;
+  const lock = acquireRepoLock(repo.gitDir);
   if (!lock.ok) return applyBlocked(lock.category || 'lock-occupato', lock.detail, { holder: lock.holder || null }, 'attendere la fine dell\'apply concorrente');
   try {
-    if (hooks.afterLock) hooks.afterLock();
-    // ---- evidenza: patch, ricevuta, report
-    let patchBuf;
-    try { patchBuf = fs.readFileSync(patchFile); } catch (e) { return applyBlocked('patch-illeggibile', e.message); }
-    if (!HEX64.test(String(patchDigest)) || sha256(patchBuf) !== patchDigest) return applyBlocked('patch-digest-diverso', 'la patch non corrisponde al digest congelato');
-    if (!receipt) return applyBlocked('ricevuta-non-valida', 'ricevuta assente');
-    const rv = validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest: patchDigest, key: hostKey, allowSimulated });
-    if (!rv.valid) return applyBlocked(receipt.simulated === true && allowSimulated !== true ? 'ricevuta-simulata' : 'ricevuta-non-valida', rv.reasons.join('; '), { reasons: rv.reasons });
-    const rp = validateReviewReport(report, { patchDigest, candidateDigest: expectedCandidateDigest, criteriaIds, key: hostKey });
-    if (!rp.approved) return applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${report && report.verdict}`, { reasons: rp.reasons });
-    const receiptDigest = receipt.receiptDigest;
-    const reportDigest = reportDigestOf(report);
-
-    // ---- replay / stato precedente
-    if (!ID_RE.test(String(receipt.runId)) || !ID_RE.test(String(receipt.attemptId))) return applyBlocked('id-non-validi', 'runId/attemptId non validi');
-    const jdir = path.resolve(journalDir);
-    const jfile = path.resolve(jdir, `apply-${receipt.runId}-${receipt.attemptId}.json`);
-    if (!jfile.startsWith(jdir.endsWith(path.sep) ? jdir : jdir + path.sep)) return applyBlocked('journal-fuori-cartella', 'percorso del journal fuori da journalDir');
-    fs.mkdirSync(jdir, { recursive: true, mode: 0o700 });
-    let journal = null;
-    try { journal = JSON.parse(fs.readFileSync(jfile, 'utf8')); } catch { /* nessun journal */ }
-    if (journal && journal.state === 'applied' && journal.patchDigest === patchDigest) {
-      return { status: 'NOOP', replay: true, journal: jfile, evidence: { appliedAt: journal.appliedAt } };
-    }
-
-    // Copia privata: la stessa patchBuf verificata dal digest e quella usata da numstat, check, apply e rollback.
-    const privDir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-apply-'));
-    const patchArg = path.join(privDir, 'patch.diff');
-    fs.writeFileSync(patchArg, patchBuf, { mode: 0o600 });
-    try {
-    const check = () => gitRaw(root, ['apply', '--check', '--whitespace=nowarn', '--', patchArg]);
-
-    const head = git(root, ['rev-parse', 'HEAD']).toString('utf8').trim();
-    const indexBefore = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
-    if (journal && journal.state === 'started') {
-      // interruzione precedente: decisione basata sui contenuti, mai alla cieca
-      const nowFp = fingerprints(root, scopeFiles);
-      const atPre = scopeFiles.every((f) => nowFp[f.path] === (f.preimage === undefined ? null : f.preimage));
-      const atPost = scopeFiles.every((f) => nowFp[f.path] === (f.postimage === undefined ? null : f.postimage));
-      if (atPost && !atPre) {
-        writeJournal(jfile, { ...journal, state: 'applied', appliedAt: new Date().toISOString(), recovered: true, after: { head, fingerprints: nowFp, indexDigest: indexBefore } });
-        return { status: 'RECOVERED', replay: true, journal: jfile, evidence: { fingerprints: nowFp } };
-      }
-      if (!atPre) {
-        return applyBlocked('stato-ambiguo', 'apply interrotto: i contenuti non sono ne preimage ne postimage', { journal: jfile, fingerprints: nowFp },
-          'decisione esplicita richiesta: ispezionare i file in scope');
-      }
-      // atPre: nulla applicato, si puo ripartire
-    }
-
-    if (head !== baseCommit) return applyBlocked('head-cambiato', `HEAD ${head} != base ${baseCommit}`, { expected: baseCommit, actual: head }, 'ricreare il candidato sulla nuova base');
-    const before = fingerprints(root, scopeFiles);
-    const conflicts = scopeFiles.filter((f) => before[f.path] !== (f.preimage === undefined ? null : f.preimage)).map((f) => f.path);
-    if (conflicts.length) return applyBlocked('conflitto', `file in scope modificati dopo la base: ${conflicts.join(', ')}`, { conflicts, fingerprints: before }, 'risolvere il conflitto e rigenerare il candidato');
-
-    const names = gitRaw(root, ['apply', '--numstat', '-z', '--', patchArg]);
-    if (names.status !== 0) return applyBlocked('patch-non-valida', names.stderr);
-    const touched = names.stdout.toString('utf8').split('\0').filter(Boolean).map((l) => l.split('\t').slice(2).join('\t'));
-    const allowed = new Set(scopeFiles.map((f) => f.path));
-    const outside = touched.filter((p) => !allowed.has(p));
-    if (outside.length) return applyBlocked('patch-fuori-scope', outside.join(', '), { outside });
-    const protTouched = protectedViolations(touched, allowedWrite, allowProtected);
-    if (protTouched.length) return applyBlocked('percorso-protetto', protTouched.join(', '), { protectedPaths: protTouched });
-    const chk = check();
-    if (chk.status !== 0) return applyBlocked('conflitto', `git apply --check fallito: ${chk.stderr}`, { stderr: chk.stderr });
-
-    const history = journal && Array.isArray(journal.history) ? journal.history : [];
-    const startedAt = new Date().toISOString();
-    journal = {
-      schemaVersion: iso.SCHEMA_VERSION,
-      runId: receipt.runId,
-      attemptId: receipt.attemptId,
-      state: 'started',
-      startedAt,
-      patchDigest,
-      receiptDigest,
-      reportDigest,
-      candidateDigest: receipt.candidateDigest,
-      baseCommit,
-      before: { head, fingerprints: before, indexDigest: indexBefore },
-      history,
-    };
-    writeJournal(jfile, journal);
-    if (hooks.afterStarted) hooks.afterStarted();
-    const ap = gitRaw(root, ['apply', '--whitespace=nowarn', '--', patchArg]);
-    if (ap.status !== 0) {
-      writeJournal(jfile, { ...journal, state: 'failed', failedAt: new Date().toISOString(), error: ap.stderr });
-      return { status: 'FALLITO', evidence: { stderr: ap.stderr }, journal: jfile };
-    }
-    if (hooks.afterGitApply) hooks.afterGitApply();
-    const after = fingerprints(root, scopeFiles);
-    const indexAfter = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
-    const mismatch = scopeFiles.filter((f) => after[f.path] !== (f.postimage === undefined ? null : f.postimage)).map((f) => f.path);
-    if (mismatch.length || indexAfter !== indexBefore) {
-      const rb = gitRaw(root, ['apply', '--reverse', '--whitespace=nowarn', '--', patchArg]);
-      const afterRb = fingerprints(root, scopeFiles);
-      const rolledBack = rb.status === 0 && scopeFiles.every((f) => afterRb[f.path] === (f.preimage === undefined ? null : f.preimage));
-      writeJournal(jfile, { ...journal, state: 'failed', failedAt: new Date().toISOString(), after: { fingerprints: after, indexDigest: indexAfter }, mismatch, rollback: { attempted: true, verified: rolledBack, fingerprints: afterRb } });
-      return { status: 'FALLITO', evidence: { mismatch, indexUnchanged: indexAfter === indexBefore, rollbackVerified: rolledBack }, journal: jfile };
-    }
-    writeJournal(jfile, { ...journal, state: 'applied', appliedAt: new Date().toISOString(), after: { head, fingerprints: after, indexDigest: indexAfter } });
-    return { status: 'APPLIED', journal: jfile, evidence: { before, after, indexUnchanged: true } };
-    } finally {
-      fs.rmSync(privDir, { recursive: true, force: true });
-    }
+    return applyLocked(p, hostKey, repo.root);
   } finally {
     releaseRepoLock(lock);
   }
+}
+
+const applyDefaults = () => ({ allowedWrite: [], allowProtected: [], allowSimulated: false, hooks: {} });
+
+function normalizeApplyArgs(args) {
+  const out = { ...args };
+  const defaults = applyDefaults();
+  for (const k of Object.keys(defaults)) if (out[k] === undefined) out[k] = defaults[k];
+  return out;
+}
+
+function imageOf(file, key) {
+  return file[key] === undefined ? null : file[key];
+}
+
+function matchesImage(scopeFiles, fp, key) {
+  return scopeFiles.every((f) => fp[f.path] === imageOf(f, key));
+}
+
+function normCase(p) {
+  return process.platform === 'win32' ? p.toLowerCase() : p;
+}
+
+function checkApplyArgs(p) {
+  if (p.confirm !== true) return applyBlocked('conferma-mancante', 'apply richiede confirm === true', {}, 'confermare esplicitamente');
+  if (!p.repoRoot || !p.patchFile || !p.journalDir || !Array.isArray(p.scopeFiles)) return applyBlocked('parametri-non-validi', 'repoRoot, patchFile, journalDir, scopeFiles obbligatori');
+  return null;
+}
+
+function checkApplyScope(p) {
+  if (p.scopeFiles.length > 0 && (!Array.isArray(p.allowedWrite) || p.allowedWrite.length === 0)) return applyBlocked('parametri-non-validi', 'allowedWrite vuoto: perimetro di scrittura obbligatorio');
+  if (!p.stateDir) return applyBlocked('chiave-host-mancante', 'stateDir obbligatorio');
+  const prot = protectedViolations(p.scopeFiles.map((f) => f.path), p.allowedWrite, p.allowProtected);
+  if (prot.length) return applyBlocked('percorso-protetto', prot.join(', '), { protectedPaths: prot }, 'serve allowedWrite e allowProtected con percorso esatto');
+  return null;
+}
+
+/** Risolve radice e git dir canonici; {early} se il percorso non e la radice di un repository git. */
+function resolveApplyRepo(repoRoot) {
+  let root;
+  try { root = fs.realpathSync.native(repoRoot); } catch (e) { return { early: applyBlocked('repo-non-valido', e.message) }; }
+  const top = gitRaw(root, ['rev-parse', '--show-toplevel']);
+  const gdir = gitRaw(root, ['rev-parse', '--absolute-git-dir']);
+  if (top.status !== 0 || gdir.status !== 0) return { early: applyBlocked('repo-non-valido', 'non e un repository git') };
+  const canon = (b) => normCase(fs.realpathSync.native(b.toString('utf8').trim()));
+  if (canon(top.stdout) !== normCase(root)) return { early: applyBlocked('repo-non-valido', 'repoRoot non e la radice del repository') };
+  return { root, gitDir: fs.realpathSync.native(gdir.stdout.toString('utf8').trim()) };
+}
+
+/** Sotto lock: evidenza, journal, copia privata della patch, poi applicazione transazionale. */
+function applyLocked(p, hostKey, root) {
+  if (p.hooks.afterLock) p.hooks.afterLock();
+  const ev = validateApplyEvidence(p, hostKey);
+  if (ev.early) return ev.early;
+  const jr = loadApplyJournal(p);
+  if (jr.early) return jr.early;
+  // Copia privata: la stessa patchBuf verificata dal digest e quella usata da numstat, check, apply e rollback.
+  const privDir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-apply-'));
+  const patchArg = path.join(privDir, 'patch.diff');
+  fs.writeFileSync(patchArg, ev.patchBuf, { mode: 0o600 });
+  try {
+    return applyInPrivateCopy({ p, root, ev, jr, patchArg });
+  } finally {
+    fs.rmSync(privDir, { recursive: true, force: true });
+  }
+}
+
+function readVerifiedPatch(p) {
+  let patchBuf;
+  try { patchBuf = fs.readFileSync(p.patchFile); } catch (e) { return { early: applyBlocked('patch-illeggibile', e.message) }; }
+  if (!HEX64.test(String(p.patchDigest)) || sha256(patchBuf) !== p.patchDigest) return { early: applyBlocked('patch-digest-diverso', 'la patch non corrisponde al digest congelato') };
+  return { patchBuf };
+}
+
+function checkApplyReceipt(p, hostKey) {
+  if (!p.receipt) return applyBlocked('ricevuta-non-valida', 'ricevuta assente');
+  const rv = validateReceipt(p.receipt, { expectedCandidateDigest: p.expectedCandidateDigest, expectedPatchDigest: p.patchDigest, key: hostKey, allowSimulated: p.allowSimulated });
+  if (rv.valid) return null;
+  return applyBlocked(p.receipt.simulated === true && p.allowSimulated !== true ? 'ricevuta-simulata' : 'ricevuta-non-valida', rv.reasons.join('; '), { reasons: rv.reasons });
+}
+
+function checkApplyReport(p, hostKey) {
+  const rp = validateReviewReport(p.report, { patchDigest: p.patchDigest, candidateDigest: p.expectedCandidateDigest, criteriaIds: p.criteriaIds, key: hostKey });
+  if (rp.approved) return null;
+  return applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${p.report && p.report.verdict}`, { reasons: rp.reasons });
+}
+
+/** Evidenza: patch, ricevuta, report. */
+function validateApplyEvidence(p, hostKey) {
+  const patch = readVerifiedPatch(p);
+  if (patch.early) return patch;
+  const bad = checkApplyReceipt(p, hostKey) || checkApplyReport(p, hostKey);
+  if (bad) return { early: bad };
+  return { patchBuf: patch.patchBuf, receiptDigest: p.receipt.receiptDigest, reportDigest: reportDigestOf(p.report) };
+}
+
+function resolveJournalPath(p) {
+  if (!ID_RE.test(String(p.receipt.runId)) || !ID_RE.test(String(p.receipt.attemptId))) return { early: applyBlocked('id-non-validi', 'runId/attemptId non validi') };
+  const jdir = path.resolve(p.journalDir);
+  const jfile = path.resolve(jdir, `apply-${p.receipt.runId}-${p.receipt.attemptId}.json`);
+  if (!jfile.startsWith(jdir.endsWith(path.sep) ? jdir : jdir + path.sep)) return { early: applyBlocked('journal-fuori-cartella', 'percorso del journal fuori da journalDir') };
+  return { jdir, jfile };
+}
+
+function readJournal(jfile) {
+  try { return JSON.parse(fs.readFileSync(jfile, 'utf8')); } catch { return null; /* nessun journal */ }
+}
+
+/** Replay / stato precedente: {early} per NOOP o blocco, altrimenti {jfile, journal}. */
+function loadApplyJournal(p) {
+  const loc = resolveJournalPath(p);
+  if (loc.early) return loc;
+  fs.mkdirSync(loc.jdir, { recursive: true, mode: 0o700 });
+  const journal = readJournal(loc.jfile);
+  if (journal && journal.state === 'applied' && journal.patchDigest === p.patchDigest) {
+    return { early: { status: 'NOOP', replay: true, journal: loc.jfile, evidence: { appliedAt: journal.appliedAt } } };
+  }
+  return { jfile: loc.jfile, journal };
+}
+
+function applyInPrivateCopy(ctx) {
+  const { p, root, jr, patchArg } = ctx;
+  const head = git(root, ['rev-parse', 'HEAD']).toString('utf8').trim();
+  const indexBefore = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
+  const recovered = recoverInterrupted({ p, root, jr, head, indexBefore });
+  if (recovered) return recovered;
+  const pre = checkApplyPreconditions(p, root, head, patchArg);
+  if (pre.early) return pre.early;
+  const journal = buildStartedJournal({ p, ev: ctx.ev, jr, head, before: pre.before, indexBefore });
+  writeJournal(jr.jfile, journal);
+  if (p.hooks.afterStarted) p.hooks.afterStarted();
+  return executeAndVerify({ p, root, patchArg, jfile: jr.jfile, journal, head, before: pre.before, indexBefore });
+}
+
+/** Interruzione precedente: decisione basata sui contenuti, mai alla cieca. null se si puo ripartire. */
+function recoverInterrupted({ p, root, jr, head, indexBefore }) {
+  const { journal, jfile } = jr;
+  if (!journal || journal.state !== 'started') return null;
+  const nowFp = fingerprints(root, p.scopeFiles);
+  const atPre = matchesImage(p.scopeFiles, nowFp, 'preimage');
+  const atPost = matchesImage(p.scopeFiles, nowFp, 'postimage');
+  if (atPost && !atPre) {
+    writeJournal(jfile, { ...journal, state: 'applied', appliedAt: new Date().toISOString(), recovered: true, after: { head, fingerprints: nowFp, indexDigest: indexBefore } });
+    return { status: 'RECOVERED', replay: true, journal: jfile, evidence: { fingerprints: nowFp } };
+  }
+  if (!atPre) {
+    return applyBlocked('stato-ambiguo', 'apply interrotto: i contenuti non sono ne preimage ne postimage', { journal: jfile, fingerprints: nowFp },
+      'decisione esplicita richiesta: ispezionare i file in scope');
+  }
+  return null; // atPre: nulla applicato, si puo ripartire
+}
+
+/** Controllo preimmagini: HEAD, conflitti, poi perimetro della patch. */
+function checkApplyPreconditions(p, root, head, patchArg) {
+  if (head !== p.baseCommit) return { early: applyBlocked('head-cambiato', `HEAD ${head} != base ${p.baseCommit}`, { expected: p.baseCommit, actual: head }, 'ricreare il candidato sulla nuova base') };
+  const before = fingerprints(root, p.scopeFiles);
+  const conflicts = p.scopeFiles.filter((f) => before[f.path] !== imageOf(f, 'preimage')).map((f) => f.path);
+  if (conflicts.length) return { early: applyBlocked('conflitto', `file in scope modificati dopo la base: ${conflicts.join(', ')}`, { conflicts, fingerprints: before }, 'risolvere il conflitto e rigenerare il candidato') };
+  const scope = checkPatchScope(p, root, patchArg);
+  if (scope) return { early: scope };
+  return { before };
+}
+
+function checkPatchScope(p, root, patchArg) {
+  const names = gitRaw(root, ['apply', '--numstat', '-z', '--', patchArg]);
+  if (names.status !== 0) return applyBlocked('patch-non-valida', names.stderr);
+  const touched = names.stdout.toString('utf8').split('\0').filter(Boolean).map((l) => l.split('\t').slice(2).join('\t'));
+  const allowed = new Set(p.scopeFiles.map((f) => f.path));
+  const outside = touched.filter((t) => !allowed.has(t));
+  if (outside.length) return applyBlocked('patch-fuori-scope', outside.join(', '), { outside });
+  const protTouched = protectedViolations(touched, p.allowedWrite, p.allowProtected);
+  if (protTouched.length) return applyBlocked('percorso-protetto', protTouched.join(', '), { protectedPaths: protTouched });
+  const chk = gitRaw(root, ['apply', '--check', '--whitespace=nowarn', '--', patchArg]);
+  if (chk.status !== 0) return applyBlocked('conflitto', `git apply --check fallito: ${chk.stderr}`, { stderr: chk.stderr });
+  return null;
+}
+
+function buildStartedJournal({ p, ev, jr, head, before, indexBefore }) {
+  const prev = jr.journal;
+  return {
+    schemaVersion: iso.SCHEMA_VERSION,
+    runId: p.receipt.runId,
+    attemptId: p.receipt.attemptId,
+    state: 'started',
+    startedAt: new Date().toISOString(),
+    patchDigest: p.patchDigest,
+    receiptDigest: ev.receiptDigest,
+    reportDigest: ev.reportDigest,
+    candidateDigest: p.receipt.candidateDigest,
+    baseCommit: p.baseCommit,
+    before: { head, fingerprints: before, indexDigest: indexBefore },
+    history: prev && Array.isArray(prev.history) ? prev.history : [],
+  };
+}
+
+/** Applica la patch, verifica postimmagini e indice, rollback verificato se divergono. */
+function executeAndVerify(ctx) {
+  const { p, root, patchArg, jfile, journal, head, before, indexBefore } = ctx;
+  const ap = gitRaw(root, ['apply', '--whitespace=nowarn', '--', patchArg]);
+  if (ap.status !== 0) {
+    writeJournal(jfile, { ...journal, state: 'failed', failedAt: new Date().toISOString(), error: ap.stderr });
+    return { status: 'FALLITO', evidence: { stderr: ap.stderr }, journal: jfile };
+  }
+  if (p.hooks.afterGitApply) p.hooks.afterGitApply();
+  const after = fingerprints(root, p.scopeFiles);
+  const indexAfter = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
+  const mismatch = p.scopeFiles.filter((f) => after[f.path] !== imageOf(f, 'postimage')).map((f) => f.path);
+  if (mismatch.length || indexAfter !== indexBefore) return rollbackApply({ ...ctx, after, indexAfter, mismatch });
+  writeJournal(jfile, { ...journal, state: 'applied', appliedAt: new Date().toISOString(), after: { head, fingerprints: after, indexDigest: indexAfter } });
+  return { status: 'APPLIED', journal: jfile, evidence: { before, after, indexUnchanged: true } };
+}
+
+function rollbackApply({ p, root, patchArg, jfile, journal, indexBefore, after, indexAfter, mismatch }) {
+  const rb = gitRaw(root, ['apply', '--reverse', '--whitespace=nowarn', '--', patchArg]);
+  const afterRb = fingerprints(root, p.scopeFiles);
+  const rolledBack = rb.status === 0 && matchesImage(p.scopeFiles, afterRb, 'preimage');
+  writeJournal(jfile, { ...journal, state: 'failed', failedAt: new Date().toISOString(), after: { fingerprints: after, indexDigest: indexAfter }, mismatch, rollback: { attempted: true, verified: rolledBack, fingerprints: afterRb } });
+  return { status: 'FALLITO', evidence: { mismatch, indexUnchanged: indexAfter === indexBefore, rollbackVerified: rolledBack }, journal: jfile };
 }
 
 module.exports = {
