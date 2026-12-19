@@ -375,6 +375,7 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   for (const file of [
     '.claude', 'CLAUDE.md', 'install.cjs', 'previous-files.json', 'rtk-setup.cjs',
     'ecc-setup.cjs', 'headroom-setup.cjs', 'fsr-setup.cjs', 'repository-setup.cjs', 'terminal-ui.cjs',
+    'ptc-mcp.cjs', 'mcp-register.cjs',
   ]) {
     fs.cpSync(path.join(kit, file), path.join(source, file), { recursive: true });
   }
@@ -398,7 +399,7 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   const result = update(target, false, null, true);
   const settings = JSON.parse(fs.readFileSync(path.join(target, settingsFile), 'utf8'));
   assert.equal(settings.model, projectSettings.model);
-  assert.deepEqual(settings.permissions.allow, projectSettings.permissions.allow);
+  assert.deepEqual(settings.permissions.allow, [...projectSettings.permissions.allow, 'mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
   assert.ok(settings.permissions.ask.includes('Bash(node .claude/routing/delivery.cjs apply:*)'));
   assert.deepEqual(settings.enabledPlugins, projectSettings.enabledPlugins);
   assert.deepEqual(settings.env, { ...projectSettings.env, CARONTE_ECC_FULL: '1', ...require('../.claude/routing/caronte-home.cjs').caronteEnv(fs.realpathSync(target)) });
@@ -581,7 +582,7 @@ test('installer aggiorna matcher enforce-worker a .* e unisce permissions.ask se
   const enforce = s.hooks.PreToolUse.filter(e => JSON.stringify(e).includes('enforce-worker.cjs'));
   assert.equal(enforce.length, 1);
   assert.equal(enforce[0].matcher, '.*');
-  assert.deepEqual(s.permissions.allow, ['Bash(ls:*)']);
+  assert.deepEqual(s.permissions.allow, ['Bash(ls:*)', 'mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
   assert.deepEqual(s.permissions.deny, ['Read(.env)']);
   assert.ok(s.permissions.ask.includes('Bash(utente:*)'));
   assert.ok(s.permissions.ask.includes('Bash(node .claude/routing/delivery.cjs apply:*)'));

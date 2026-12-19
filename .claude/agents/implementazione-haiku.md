@@ -3,7 +3,7 @@ name: implementazione-haiku
 description: Implementa una fase circoscritta con file autorizzati e test di accettazione espliciti.
 model: claude-haiku-5-5
 effort: low
-tools: Glob, Grep, Read, Edit, Write, Bash, PowerShell
+tools: Glob, Grep, Read, Edit, Write, Bash, PowerShell, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 8
 autoCompactWindow: 100000
 ---

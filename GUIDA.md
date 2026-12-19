@@ -430,7 +430,7 @@ Per controllare i link nascosti usa esplicitamente `python .claude/skills/icm-ar
 
 ## PTC locale
 
-Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale. Serve per fan-out su molte letture quando il modello non ha bisogno dei valori intermedi. Nella v1 lo usa solo il coordinatore, via Bash con RTK. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
+Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale. Serve per fan-out su molte letture quando il modello non ha bisogno dei valori intermedi. È la regola di default per fan-out e aggregazioni su almeno 5 letture: il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` costa 1 lettura al coordinatore, i subagent non isolati lo possono usare, in isolamento strict è negato. In alternativa si usa il runner via Bash con RTK. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
 
 ```
 node tools/ptc-local/ptc-local.cjs <piano.json|->

@@ -31,6 +31,8 @@ The last step only matters if the fix changes the contract. A cheaper model can 
 
 **Token budget.** Headroom manages context as a proxy for Claude Code. RTK filters shell output, then Caronte can further condense build and test logs. The kit also sets turn limits by role. Its research profile gets five turns, while its Sonnet implementation profile gets twelve.
 
+**Local PTC by default.** Fan-out and aggregations over five or more reads run through the local `ptc` MCP server (`mcp__ptc__ptc_run`) as one JSON plan, and only the final result enters the context. Install and update register it by default; set `CARONTE_PTC_MCP=off` to opt out. The Anthropic API's own programmatic tool calling stays opt-in.
+
 ## Verification and recovery
 
 **What if the agent changes the parser after the test passes?** Caronte fingerprints the declared files and test inputs. A change to any of them invalidates the receipt. The coordinator needs a fresh result for the patch under review.

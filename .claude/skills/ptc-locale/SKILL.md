@@ -1,9 +1,9 @@
 ---
 name: ptc-locale
-description: Opt-in. Esegue un piano JSON di letture e aggregazioni sul repository con un solo comando (fan-out su almeno 5 letture), restituendo solo il risultato finale.
+description: Esegue un piano JSON di letture e aggregazioni sul repository con un solo comando (fan-out su almeno 5 letture), restituendo solo il risultato finale. Regola di default per fan-out e aggregazioni.
 ---
 
-Skill opt-in: il comportamento di default di Caronte non cambia. Usala solo quando serve.
+Regola di default per fan-out e aggregazioni: usa il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) oppure il runner via Bash. Si disattiva con `CARONTE_PTC_MCP=off`.
 
 ## Quando usarla
 - Fan-out o aggregazione su almeno 5 letture (titoli di molti doc, conteggi per file, intestazioni da più file) dove il modello non ha bisogno dei valori intermedi.
@@ -11,10 +11,10 @@ Skill opt-in: il comportamento di default di Caronte non cambia. Usala solo quan
 - Non usarla per un lookup singolo (-137,5% di byte: bastano `Read` o `Grep`), quando il modello deve vedere il contenuto, né per scrivere.
 
 ## Chi la usa
-Solo coordinatore. La Bash dei worker è limitata a `delivery.cjs check`, quindi i worker non invocano il runner.
+Il coordinatore e i subagent non isolati, anche nei brief di ricerca. `ptc_run` costa 1 lettura al coordinatore. In isolamento strict i subagent non possono usarlo (negato); la Bash dei worker di consegna è limitata a `delivery.cjs check`.
 
 ## Invocazione
-Via Bash, sotto GateGuard e RTK (`rtk` davanti al comando, se configurato), dalla root:
+Preferibile via MCP: `mcp__ptc__ptc_run` con il piano JSON (e `ptc_validate` per controllarlo). In alternativa via Bash, sotto GateGuard e RTK (`rtk` davanti al comando, se configurato), dalla root:
 
 ```
 node tools/ptc-local/ptc-local.cjs <piano.json|->

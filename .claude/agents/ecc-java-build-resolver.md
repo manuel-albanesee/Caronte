@@ -3,7 +3,7 @@ name: ecc-java-build-resolver
 description: Correggi errori Java, Maven o Gradle identificati dal log, anche Spring Boot o Quarkus.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 12
 autoCompactWindow: 100000
 ---

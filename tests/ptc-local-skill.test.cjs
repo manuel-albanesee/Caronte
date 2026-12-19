@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
@@ -22,13 +23,33 @@ test('la skill esiste con frontmatter valido', () => {
   assert.ok(fm.description && fm.description.length > 20, 'description assente');
 });
 
-test('contenuto: quando usarla, solo coordinatore, determinismo', () => {
+test('contenuto: quando usarla, default, determinismo', () => {
   const t = text();
-  assert.match(t, /solo (il )?coordinatore/i);
+  assert.doesNotMatch(t, /solo (il )?coordinatore/i);
   assert.match(t, /almeno 5/);
   assert.match(t, /lookup singolo/i);
   assert.match(t, /--expect/);
-  assert.match(t, /opt-in/i);
+  assert.doesNotMatch(t, /opt-in/i);
+  assert.match(t, /mcp__ptc__ptc_run/);
+  assert.match(t, /CARONTE_PTC_MCP=off/);
+});
+
+test('la regola PTC e in CLAUDE.md e nel blocco installato', (t) => {
+  const rule = /mcp__ptc__ptc_run[\s\S]{0,400}piano JSON/;
+  assert.match(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8'), rule);
+  const prev = process.env.CLAUDE_CONFIG_DIR;
+  delete process.env.CARONTE_PTC_MCP;
+  delete process.env.CARONTE_ECC_FULL;
+  delete process.env.CARONTE_DELEGATION;
+  process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ptc skill config-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ptc skill-'));
+  t.after(() => {
+    fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
+    if (prev === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = prev;
+  });
+  require('../install.cjs').install(root, false, null, true);
+  assert.match(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'), rule);
 });
 
 test('grammatica v2: values, concat e budget 1 lettura per invocazione', () => {

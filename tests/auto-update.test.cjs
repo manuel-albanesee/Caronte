@@ -55,6 +55,7 @@ function fixture(t) {
   function enable() {
     const updaterFiles = [
       'install.cjs', 'auto-update.cjs', 'rtk-setup.cjs', 'ecc-setup.cjs', 'headroom-setup.cjs', 'fsr-setup.cjs', 'repository-setup.cjs', 'terminal-ui.cjs',
+      'ptc-mcp.cjs', 'mcp-register.cjs',
       // Modulo dei percorsi .caronte richiesto dall'installer: in un vero git pull arriva insieme ai file in root.
       '.claude/routing/caronte-home.cjs',
     ];
@@ -173,7 +174,14 @@ test('one user hook updates legacy projects and worktrees after pulling Caronte'
   assert.match(read(project, 'CLAUDE.md'), /^# Project notes/);
   // L'aggiornamento aggiunge le variabili della cartella .caronte e conserva il resto dei settings.
   const { caronteEnv } = require('../.claude/routing/caronte-home.cjs');
-  assert.deepEqual(json(project, local), { ...settings, env: { ...settings.env, ...caronteEnv(fs.realpathSync(project)) } });
+  // Registra anche il server MCP ptc di default: regole allow dopo quelle dell'utente e abilitazione, senza duplicati.
+  const ptcRules = ['mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate'];
+  assert.deepEqual(json(project, local), {
+    ...settings,
+    permissions: { ...settings.permissions, allow: [...settings.permissions.allow, ...ptcRules] },
+    enabledMcpjsonServers: ['ptc'],
+    env: { ...settings.env, ...caronteEnv(fs.realpathSync(project)) },
+  });
   assert.equal(start(project), '');
   assert.equal(start(worktree, 'clear'), '');
   assert.equal(fs.existsSync(path.join(worktree, installationFile)), false);

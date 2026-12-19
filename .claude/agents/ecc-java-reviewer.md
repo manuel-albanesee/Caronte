@@ -3,7 +3,7 @@ name: ecc-java-reviewer
 description: Individua regressioni mirate in un diff Java o Spring Boot.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 6
 autoCompactWindow: 100000
 ---

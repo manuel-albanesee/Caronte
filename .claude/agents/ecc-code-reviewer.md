@@ -3,7 +3,7 @@ name: ecc-code-reviewer
 description: Cerca un rischio trasversale concreto su un diff circoscritto.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 6
 autoCompactWindow: 100000
 ---

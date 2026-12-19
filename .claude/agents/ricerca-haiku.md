@@ -3,7 +3,7 @@ name: ricerca-haiku
 description: Ricerca in sola lettura con molte occorrenze da filtrare. Restituisce riferimenti mirati.
 model: claude-haiku-5-5
 effort: low
-tools: Glob, Grep, Read
+tools: Glob, Grep, Read, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 5
 autoCompactWindow: 100000
 omitClaudeMd: true

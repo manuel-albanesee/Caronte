@@ -3,7 +3,7 @@ name: ecc-build-error-resolver
 description: Correggi errori di build o tipi TypeScript e JavaScript con modifiche minime.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 10
 autoCompactWindow: 100000
 ---

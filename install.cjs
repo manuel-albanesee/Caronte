@@ -33,6 +33,30 @@ function atomicWrite(file, content, mode = 0o666) {
   }
 }
 
+// Registra i server MCP del progetto in un solo .mcp.json: "fsr" solo con la dipendenza gestita, "ptc" di default (opt-out CARONTE_PTC_MCP=off).
+// I moduli si caricano qui, in modo pigro.
+function mcpSteps(root, withFsr, ptcOff) {
+  const steps = [];
+  if (withFsr) {
+    const fsrMcp = require('./fsr-mcp.cjs');
+    steps.push({ module: fsrMcp, entry: fsrMcp.serverEntry(root), remove: false });
+  }
+  const ptcMcp = require('./ptc-mcp.cjs');
+  steps.push({ module: ptcMcp, entry: ptcMcp.serverEntry(root), remove: ptcOff });
+  return steps;
+}
+function planMcp(root, settings, withFsr, plan) {
+  const ptcOff = String(process.env.CARONTE_PTC_MCP ?? '').toLowerCase() === 'off';
+  const mcpPath = filePath(root, '.mcp.json');
+  const mcp = fs.existsSync(mcpPath) ? JSON.parse(fs.readFileSync(mcpPath, 'utf8').replace(/^﻿/, '')) : undefined;
+  let merged = mcp;
+  for (const { module, entry, remove } of mcpSteps(root, withFsr, ptcOff)) {
+    merged = remove ? module.removeMcp(merged, entry) : module.mergeMcp(merged, entry);
+    remove ? module.removeSettings(settings) : module.mergeSettings(settings);
+  }
+  if (merged !== mcp) plan('.mcp.json', Buffer.from(JSON.stringify(merged, null, 2) + '\n'));
+}
+
 function install(target, dry = false, configureRtk = null, enableFullEcc = false, {
   snapshot, installedFiles, automatic = false, manageEcc = false, progress, dependencyPaths = {}, headroomPython,
 } = {}) {
@@ -62,7 +86,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
       const known = [previous.hashes[rel], previous.v2Hashes[rel], previous.v21Hashes[rel],
         previous.v232Hashes?.[rel], previous.v24Hashes?.[rel], previous.outputFilterHashes?.[rel],
         previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.v26Hashes?.[rel],
-        previous.coordinatorStopHashes?.[rel], previous.preEccFullHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
+        previous.coordinatorStopHashes?.[rel], previous.preEccFullHashes?.[rel], previous.ptcDefaultHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
       const installedAsset = installedFiles?.get(rel);
       if (installedAsset) known.push(hash(installedAsset), hash(installedAsset.toString('utf8').replace(/\r\n/g, '\n')));
       const digest = hash(before);
@@ -199,14 +223,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   } else if (automatic) {
     removeStandaloneRtk(settings);
   }
-  if (fsr) {
-    // Registra FastSkillRetrieval come server MCP "fsr" del progetto; caricato solo qui, dove la dipendenza è gestita.
-    const fsrMcp = require('./fsr-mcp.cjs');
-    const mcpPath = filePath(root, '.mcp.json');
-    const mcp = fs.existsSync(mcpPath) ? JSON.parse(fs.readFileSync(mcpPath, 'utf8').replace(/^\uFEFF/, '')) : undefined;
-    plan('.mcp.json', Buffer.from(JSON.stringify(fsrMcp.mergeMcp(mcp, fsrMcp.serverEntry(root)), null, 2) + '\n'));
-    fsrMcp.mergeSettings(settings);
-  }
+  planMcp(root, settings, !!fsr, plan);
   plan(localSettingsFile, Buffer.from(JSON.stringify(settings, null, 2) + '\n'));
   if (snapshot) plan(installationFile, Buffer.from(JSON.stringify({ revision: snapshot.revision }) + '\n'));
   summary.changed = changes.map(x => x.rel);

@@ -3,7 +3,7 @@ name: decisione-opus
 description: Valuta in sola lettura una decisione tecnica ad alto impatto sulla base delle evidenze disponibili.
 model: claude-opus-5-5
 effort: medium
-tools: Glob, Grep, Read
+tools: Glob, Grep, Read, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 6
 autoCompactWindow: 100000
 ---

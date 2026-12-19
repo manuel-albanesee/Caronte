@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: initialize: negozia la versione e dichiara tools
+ok 1 - initialize: negozia la versione e dichiara tools
+  ---
+  duration_ms: 6.4023
+  type: 'test'
+  ...
+# Subtest: tools/list: due tool in sola lettura con schema
+ok 2 - tools/list: due tool in sola lettura con schema
+  ---
+  duration_ms: 0.8312
+  type: 'test'
+  ...
+# Subtest: ptc_run: 6 letture su fixture, output uguale al runner
+ok 3 - ptc_run: 6 letture su fixture, output uguale al runner
+  ---
+  duration_ms: 345.4249
+  type: 'test'
+  ...
+# Subtest: ptc_run: expect corretto passa, errato -> E_EXPECT
+ok 4 - ptc_run: expect corretto passa, errato -> E_EXPECT
+  ---
+  duration_ms: 523.2702
+  type: 'test'
+  ...
+# Subtest: ptc_validate: piano valido e non valido
+ok 5 - ptc_validate: piano valido e non valido
+  ---
+  duration_ms: 8.5971
+  type: 'test'
+  ...
+# Subtest: tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+ok 6 - tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+  ---
+  duration_ms: 1.2563
+  type: 'test'
+  ...
+# Subtest: tool ignoto -> -32602; metodo ignoto -> -32601
+ok 7 - tool ignoto -> -32602; metodo ignoto -> -32601
+  ---
+  duration_ms: 0.5226
+  type: 'test'
+  ...
+# Subtest: JSON rotto -> -32700 con id null; non oggetto -> -32600
+ok 8 - JSON rotto -> -32700 con id null; non oggetto -> -32600
+  ---
+  duration_ms: 1.0225
+  type: 'test'
+  ...
+# Subtest: ping risponde {}; notifiche e risposte del client senza risposta
+ok 9 - ping risponde {}; notifiche e risposte del client senza risposta
+  ---
+  duration_ms: 0.8945
+  type: 'test'
+  ...
+# Subtest: end to end: processo figlio con initialize, initialized, tools/list, tools/call
+ok 10 - end to end: processo figlio con initialize, initialized, tools/list, tools/call
+  ---
+  duration_ms: 571.0765
+  type: 'test'
+  ...
+# Subtest: end to end: riga oltre 1 MiB scartata con -32600, il server continua
+ok 11 - end to end: riga oltre 1 MiB scartata con -32600, il server continua
+  ---
+  duration_ms: 262.0067
+  type: 'test'
+  ...
+# Subtest: end to end: riga lunga senza newline in piu chunk, poi ripresa
+ok 12 - end to end: riga lunga senza newline in piu chunk, poi ripresa
+  ---
+  duration_ms: 263.4311
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+ok 13 - limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+  ---
+  duration_ms: 83.9387
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+ok 14 - limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+  ---
+  duration_ms: 71.5097
+  type: 'test'
+  ...
+# Subtest: righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+ok 15 - righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+  ---
+  duration_ms: 65.7041
+  type: 'test'
+  ...
+# Subtest: end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+ok 16 - end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+  ---
+  duration_ms: 215.5213
+  type: 'test'
+  ...
+# Subtest: expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+ok 17 - expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+  ---
+  duration_ms: 494.5922
+  type: 'test'
+  ...
+# Subtest: arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+ok 18 - arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+  ---
+  duration_ms: 1.2709
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3177.4295

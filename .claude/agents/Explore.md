@@ -3,7 +3,7 @@ name: Explore
 description: Fast read-only codebase search, file discovery, import mapping and dependency checks. Use whenever reading or searching multiple files without modifying code.
 model: claude-haiku-5-5
 effort: low
-tools: Glob, Grep, Read
+tools: Glob, Grep, Read, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
 maxTurns: 15
 autoCompactWindow: 90000
 ---

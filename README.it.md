@@ -31,6 +31,8 @@ L’ultima decisione serve solo se la correzione cambia il contratto. Il coordin
 
 **Budget di token.** Headroom gestisce il contesto come proxy di Claude Code. RTK filtra l’output della shell e Caronte può ridurre ulteriormente i log di build e test. Il kit limita anche i turni in base al ruolo. Il profilo di ricerca ne ha cinque, quello di implementazione con Sonnet dodici.
 
+**PTC locale di default.** Fan-out e aggregazioni su cinque o più letture passano dal server MCP locale `ptc` (`mcp__ptc__ptc_run`) con un solo piano JSON, e nel contesto entra solo il risultato finale. Install e update lo registrano di default; con `CARONTE_PTC_MCP=off` lo disattivi. La PTC dell’API Anthropic resta opt-in.
+
 ## Verifica e ripresa
 
 **E se l’agente modifica il parser dopo aver superato il test?** Caronte salva un’impronta dei file dichiarati e degli input del test. Se uno di questi cambia, la ricevuta perde validità. Il coordinatore deve ottenere un nuovo risultato per la patch in revisione.

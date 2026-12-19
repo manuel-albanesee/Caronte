@@ -1,0 +1,796 @@
+TAP version 13
+# Subtest: (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+ok 1 - (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent
+  ---
+  duration_ms: 19630.3695
+  type: 'test'
+  ...
+# Subtest: (1b) hook: non worker passa con stdout vuoto, worker in errore e stdin illeggibile negati
+ok 2 - (1b) hook: non worker passa con stdout vuoto, worker in errore e stdin illeggibile negati
+  ---
+  duration_ms: 657.938
+  type: 'test'
+  ...
+# Subtest: (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+ok 3 - (2) strumenti di scrittura MCP, WebFetch e WebSearch negati
+  ---
+  duration_ms: 1296.1469
+  type: 'test'
+  ...
+# Subtest: (3) mcp__fsr__* consentito
+ok 4 - (3) mcp__fsr__* consentito
+  ---
+  duration_ms: 3802.6056
+  type: 'test'
+  ...
+# Subtest: (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+ok 5 - (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti
+  ---
+  duration_ms: 10842.1154
+  type: 'test'
+  ...
+# Subtest: (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+ok 6 - (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti
+  ---
+  duration_ms: 1959.5331
+  type: 'test'
+  ...
+# Subtest: (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
+ok 7 - (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato
+  ---
+  duration_ms: 884.4818
+  type: 'test'
+  ...
+# Subtest: (7) nessuna cartella residua in os.tmpdir()
+ok 8 - (7) nessuna cartella residua in os.tmpdir()
+  ---
+  duration_ms: 304.1143
+  type: 'test'
+  ...
+# Subtest: (D2) Read di file di credenziali negato, file normale ammesso
+ok 9 - (D2) Read di file di credenziali negato, file normale ammesso
+  ---
+  duration_ms: 56.1357
+  type: 'test'
+  ...
+# Subtest: (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+ok 10 - (D3) Grep e Glob verso .git negati, pattern legittimi ammessi
+  ---
+  duration_ms: 164.1689
+  type: 'test'
+  ...
+# Subtest: (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi
+ok 11 - (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi
+  ---
+  duration_ms: 119.7169
+  type: 'test'
+  ...
+# Subtest: CLAUDE.md del kit: piano e catena ICM sempre scritti da Opus
+ok 12 - CLAUDE.md del kit: piano e catena ICM sempre scritti da Opus
+  ---
+  duration_ms: 2.5044
+  type: 'test'
+  ...
+# Subtest: CLAUDE.md del kit: PTC locale come regola di default
+ok 13 - CLAUDE.md del kit: PTC locale come regola di default
+  ---
+  duration_ms: 0.9203
+  type: 'test'
+  ...
+# Subtest: CLAUDE.md installato: regole Opus e PTC presenti
+ok 14 - CLAUDE.md installato: regole Opus e PTC presenti
+  ---
+  duration_ms: 333.6358
+  type: 'test'
+  ...
+# Subtest: il dossier esiste
+ok 15 - il dossier esiste
+  ---
+  duration_ms: 1.7898
+  type: 'test'
+  ...
+# Subtest: il dossier ha tutte le sezioni richieste
+ok 16 - il dossier ha tutte le sezioni richieste
+  ---
+  duration_ms: 0.9919
+  type: 'test'
+  ...
+# Subtest: la sezione di disattivazione cita CARONTE_PTC_MCP=off
+ok 17 - la sezione di disattivazione cita CARONTE_PTC_MCP=off
+  ---
+  duration_ms: 0.5344
+  type: 'test'
+  ...
+# Subtest: la matrice dei profili copre coordinatore, subagent non isolati e isolamento strict
+ok 18 - la matrice dei profili copre coordinatore, subagent non isolati e isolamento strict
+  ---
+  duration_ms: 1.8696
+  type: 'test'
+  ...
+# Subtest: i limiti noti citano ReDoS e TOCTOU
+ok 19 - i limiti noti citano ReDoS e TOCTOU
+  ---
+  duration_ms: 1.0885
+  type: 'test'
+  ...
+# Subtest: la sezione sul non di default cita la PTC dell'API
+ok 20 - la sezione sul non di default cita la PTC dell'API
+  ---
+  duration_ms: 0.4496
+  type: 'test'
+  ...
+# Subtest: ogni percentuale del dossier compare nel file di misura
+ok 21 - ogni percentuale del dossier compare nel file di misura
+  ---
+  duration_ms: 0.9817
+  type: 'test'
+  ...
+# Subtest: i comandi node --test delle Evidenze nominano file di test esistenti
+ok 22 - i comandi node --test delle Evidenze nominano file di test esistenti
+  ---
+  duration_ms: 1.0792
+  type: 'test'
+  ...
+# Subtest: un record successivo a ptcSeenAt entra nel budget: deny oltre 25 invocazioni in balanced
+ok 23 - un record successivo a ptcSeenAt entra nel budget: deny oltre 25 invocazioni in balanced
+  ---
+  duration_ms: 269.3262
+  type: 'test'
+  ...
+# Subtest: in strict 12 invocazioni del runner superano 10
+ok 24 - in strict 12 invocazioni del runner superano 10
+  ---
+  duration_ms: 236.2121
+  type: 'test'
+  ...
+# Subtest: un record con calls 30 vale 1 lettura, non 30: nessun deny
+ok 25 - un record con calls 30 vale 1 lettura, non 30: nessun deny
+  ---
+  duration_ms: 250.5733
+  type: 'test'
+  ...
+# Subtest: in strict un solo record con calls 30 non supera 10
+ok 26 - in strict un solo record con calls 30 non supera 10
+  ---
+  duration_ms: 242.2386
+  type: 'test'
+  ...
+# Subtest: tre record con calls 0, 1, 24 aggiungono 3 letture
+ok 27 - tre record con calls 0, 1, 24 aggiungono 3 letture
+  ---
+  duration_ms: 260.3516
+  type: 'test'
+  ...
+# Subtest: un record con calls 0 (piano fallito dopo l'avvio) costa 1 lettura
+ok 28 - un record con calls 0 (piano fallito dopo l'avvio) costa 1 lettura
+  ---
+  duration_ms: 253.0319
+  type: 'test'
+  ...
+# Subtest: un record con at <= ptcSeenAt non conta
+ok 29 - un record con at <= ptcSeenAt non conta
+  ---
+  duration_ms: 255.3888
+  type: 'test'
+  ...
+# Subtest: sotto soglia nessun deny e ogni record si somma a reads come 1
+ok 30 - sotto soglia nessun deny e ogni record si somma a reads come 1
+  ---
+  duration_ms: 251.3601
+  type: 'test'
+  ...
+# Subtest: nessun doppio conteggio: due Read addebitano il record una sola volta
+ok 31 - nessun doppio conteggio: due Read addebitano il record una sola volta
+  ---
+  duration_ms: 321.8324
+  type: 'test'
+  ...
+# Subtest: prima valutazione senza ptcSeenAt: i record vecchi non si addebitano
+ok 32 - prima valutazione senza ptcSeenAt: i record vecchi non si addebitano
+  ---
+  duration_ms: 288.2597
+  type: 'test'
+  ...
+# Subtest: file assente: nessun deny e nessun errore
+ok 33 - file assente: nessun deny e nessun errore
+  ---
+  duration_ms: 300.5516
+  type: 'test'
+  ...
+# Subtest: riga malformata: si salta e le righe valide si contano
+ok 34 - riga malformata: si salta e le righe valide si contano
+  ---
+  duration_ms: 338.599
+  type: 'test'
+  ...
+# Subtest: riga malformata tra molti record validi: il deny viene dai record validi
+ok 35 - riga malformata tra molti record validi: il deny viene dai record validi
+  ---
+  duration_ms: 342.9903
+  type: 'test'
+  ...
+# Subtest: file illeggibile (cartella al posto del file): fail open
+ok 36 - file illeggibile (cartella al posto del file): fail open
+  ---
+  duration_ms: 400.5432
+  type: 'test'
+  ...
+# Subtest: azzeramento dopo Agent (PostToolUse): i record precedenti non si contano più
+ok 37 - azzeramento dopo Agent (PostToolUse): i record precedenti non si contano più
+  ---
+  duration_ms: 524.3321
+  type: 'test'
+  ...
+# Subtest: azzeramento con un nuovo turno: i record precedenti non si contano più
+ok 38 - azzeramento con un nuovo turno: i record precedenti non si contano più
+  ---
+  duration_ms: 392.6897
+  type: 'test'
+  ...
+# Subtest: finestra nativeFlow in balanced: non si conta ma ptcSeenAt avanza
+ok 39 - finestra nativeFlow in balanced: non si conta ma ptcSeenAt avanza
+  ---
+  duration_ms: 330.2096
+  type: 'test'
+  ...
+# Subtest: Bash con il runner a budget esaurito: deny coordinator_budget
+ok 40 - Bash con il runner a budget esaurito: deny coordinator_budget
+  ---
+  duration_ms: 261.4548
+  type: 'test'
+  ...
+# Subtest: Bash generico a budget esaurito: nessun deny e nessun +1
+ok 41 - Bash generico a budget esaurito: nessun deny e nessun +1
+  ---
+  duration_ms: 298.2594
+  type: 'test'
+  ...
+# Subtest: Bash con il runner sotto budget: nessun deny e nessun +1
+ok 42 - Bash con il runner sotto budget: nessun deny e nessun +1
+  ---
+  duration_ms: 259.8446
+  type: 'test'
+  ...
+# Subtest: Bash accumula i record nuovi senza doppio conteggio con la Read successiva
+ok 43 - Bash accumula i record nuovi senza doppio conteggio con la Read successiva
+  ---
+  duration_ms: 305.4914
+  type: 'test'
+  ...
+# Subtest: evento con agent_id: nessun accumulo e nessun deny
+ok 44 - evento con agent_id: nessun accumulo e nessun deny
+  ---
+  duration_ms: 203.1108
+  type: 'test'
+  ...
+# Subtest: il matcher PreToolUse di coordinator-budget include Bash, Read e Grep
+ok 45 - il matcher PreToolUse di coordinator-budget include Bash, Read e Grep
+  ---
+  duration_ms: 0.7559
+  type: 'test'
+  ...
+# Subtest: Bash a budget esaurito: il runner è negato con ;, |, $() e cd && davanti
+ok 46 - Bash a budget esaurito: il runner è negato con ;, |, $() e cd && davanti
+  ---
+  duration_ms: 414.5016
+  type: 'test'
+  ...
+# Subtest: record con at nel futuro: scartato, non nasconde i record validi successivi
+ok 47 - record con at nel futuro: scartato, non nasconde i record validi successivi
+  ---
+  duration_ms: 325.2328
+  type: 'test'
+  ...
+# Subtest: un record con at uguale a now è valido
+ok 48 - un record con at uguale a now è valido
+  ---
+  duration_ms: 252.9976
+  type: 'test'
+  ...
+# Subtest: una riga JSON null o un record senza at sono ignorati
+ok 49 - una riga JSON null o un record senza at sono ignorati
+  ---
+  duration_ms: 252.8415
+  type: 'test'
+  ...
+# Subtest: Bash del runner con reads == maxReads è negato, con reads == maxReads - 1 no
+ok 50 - Bash del runner con reads == maxReads è negato, con reads == maxReads - 1 no
+  ---
+  duration_ms: 299.56
+  type: 'test'
+  ...
+# Subtest: Bash senza tool_input: nessun deny e nessun crash
+ok 51 - Bash senza tool_input: nessun deny e nessun crash
+  ---
+  duration_ms: 257.2338
+  type: 'test'
+  ...
+# Subtest: Grep con path esente (.claude/routing): non conta; con file_path esente e path non esente conta il file_path
+ok 52 - Grep con path esente (.claude/routing): non conta; con file_path esente e path non esente conta il file_path
+  ---
+  duration_ms: 307.1877
+  type: 'test'
+  ...
+# Subtest: Skill del modello: esce subito, nessun addebito e ptcSeenAt fermo
+ok 53 - Skill del modello: esce subito, nessun addebito e ptcSeenAt fermo
+  ---
+  duration_ms: 257.1646
+  type: 'test'
+  ...
+# Subtest: policy senza nativeFlow: i record si addebitano con finestra di 30 minuti predefinita
+ok 54 - policy senza nativeFlow: i record si addebitano con finestra di 30 minuti predefinita
+  ---
+  duration_ms: 259.8454
+  type: 'test'
+  ...
+# Subtest: nativeFlow.windowMinutes 0: la finestra è chiusa, i record si addebitano
+ok 55 - nativeFlow.windowMinutes 0: la finestra è chiusa, i record si addebitano
+  ---
+  duration_ms: 288.528
+  type: 'test'
+  ...
+# Subtest: nativeFlow: a età pari alla finestra la procedura è ancora in corso (non si addebita)
+ok 56 - nativeFlow: a età pari alla finestra la procedura è ancora in corso (non si addebita)
+  ---
+  duration_ms: 249.3642
+  type: 'test'
+  ...
+# Subtest: edit: soglia di righe esatta ammessa, oltre negata con messaggio completo
+ok 57 - edit: soglia di righe esatta ammessa, oltre negata con messaggio completo
+  ---
+  duration_ms: 317.3566
+  type: 'test'
+  ...
+# Subtest: edit: soglia di file esatta ammessa, oltre negata anche con righe sotto soglia
+ok 58 - edit: soglia di file esatta ammessa, oltre negata anche con righe sotto soglia
+  ---
+  duration_ms: 359.2189
+  type: 'test'
+  ...
+# Subtest: edit: con limite di righe superato ma file entro soglia è negato
+ok 59 - edit: con limite di righe superato ma file entro soglia è negato
+  ---
+  duration_ms: 244.3931
+  type: 'test'
+  ...
+# Subtest: NotebookEdit con file_path vuoto: non ricade su notebook_path
+ok 60 - NotebookEdit con file_path vuoto: non ricade su notebook_path
+  ---
+  duration_ms: 235.3016
+  type: 'test'
+  ...
+# Subtest: kitAsset ammette solo il prefisso tools/ptc-local/
+ok 61 - kitAsset ammette solo il prefisso tools/ptc-local/
+  ---
+  duration_ms: 1.4973
+  type: 'test'
+  ...
+# Subtest: installazione: runner e skill identici al kit, plan di esempio valido, matcher con Bash
+ok 62 - installazione: runner e skill identici al kit, plan di esempio valido, matcher con Bash
+  ---
+  duration_ms: 692.3236
+  type: 'test'
+  ...
+# Subtest: runner personalizzato: conflitto e nessuna modifica
+ok 63 - runner personalizzato: conflitto e nessuna modifica
+  ---
+  duration_ms: 104.7774
+  type: 'test'
+  ...
+# Subtest: aggiornamento da revisione Git: porta il runner, non tests/
+ok 64 - aggiornamento da revisione Git: porta il runner, non tests/
+  ---
+  duration_ms: 14437.526
+  type: 'test'
+  ...
+# Subtest: la skill esiste con frontmatter valido
+ok 65 - la skill esiste con frontmatter valido
+  ---
+  duration_ms: 2.0253
+  type: 'test'
+  ...
+# Subtest: contenuto: quando usarla, default, determinismo
+ok 66 - contenuto: quando usarla, default, determinismo
+  ---
+  duration_ms: 0.6876
+  type: 'test'
+  ...
+# Subtest: la regola PTC e in CLAUDE.md e nel blocco installato
+ok 67 - la regola PTC e in CLAUDE.md e nel blocco installato
+  ---
+  duration_ms: 397.1749
+  type: 'test'
+  ...
+# Subtest: grammatica v2: values, concat e budget 1 lettura per invocazione
+ok 68 - grammatica v2: values, concat e budget 1 lettura per invocazione
+  ---
+  duration_ms: 1.1126
+  type: 'test'
+  ...
+# Subtest: ogni blocco json e un piano valido (validatePlan)
+ok 69 - ogni blocco json e un piano valido (validatePlan)
+  ---
+  duration_ms: 2.5749
+  type: 'test'
+  ...
+# Subtest: ogni blocco json passa --validate via CLI
+ok 70 - ogni blocco json passa --validate via CLI
+  ---
+  duration_ms: 381.2828
+  type: 'test'
+  ...
+# Subtest: validazione: piano valido e piani non validi
+ok 71 - validazione: piano valido e piani non validi
+  ---
+  duration_ms: 4.9742
+  type: 'test'
+  ...
+# Subtest: tool: listDir, glob, stat, readFile
+ok 72 - tool: listDir, glob, stat, readFile
+  ---
+  duration_ms: 43.8241
+  type: 'test'
+  ...
+# Subtest: tool: readFile oltre il massimo senza intervallo e con intervallo
+ok 73 - tool: readFile oltre il massimo senza intervallo e con intervallo
+  ---
+  duration_ms: 12.7804
+  type: 'test'
+  ...
+# Subtest: tool: grep ordinato, maxPerFile, errori
+ok 74 - tool: grep ordinato, maxPerFile, errori
+  ---
+  duration_ms: 34.8052
+  type: 'test'
+  ...
+# Subtest: tool: icmStatus proietta runId, next e fasi
+ok 75 - tool: icmStatus proietta runId, next e fasi
+  ---
+  duration_ms: 12.5528
+  type: 'test'
+  ...
+# Subtest: operazioni chiuse
+ok 76 - operazioni chiuse
+  ---
+  duration_ms: 10.8464
+  type: 'test'
+  ...
+# Subtest: each, ref con percorso e from con percorso
+ok 77 - each, ref con percorso e from con percorso
+  ---
+  duration_ms: 14.0696
+  type: 'test'
+  ...
+# Subtest: determinismo: output identico byte per byte
+ok 78 - determinismo: output identico byte per byte
+  ---
+  duration_ms: 27.7546
+  type: 'test'
+  ...
+# Subtest: E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+ok 79 - E_PATH_DENIED: fuori root, assoluti, symlink, denylist # SKIP symlink non permessi (EPERM, Windows senza privilegio)
+  ---
+  duration_ms: 0.4692
+  type: 'test'
+  ...
+# Subtest: limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+ok 80 - limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+  ---
+  duration_ms: 20.657
+  type: 'test'
+  ...
+# Subtest: scadenza su regex bloccata via worker_thread
+ok 81 - scadenza su regex bloccata via worker_thread
+  ---
+  duration_ms: 372.4989
+  type: 'test'
+  ...
+# Subtest: runPlan: --expect, errori, exit code, validate
+ok 82 - runPlan: --expect, errori, exit code, validate
+  ---
+  duration_ms: 12.2295
+  type: 'test'
+  ...
+# Subtest: log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+ok 83 - log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+  ---
+  duration_ms: 29.8804
+  type: 'test'
+  ...
+# Subtest: resolveGitDir: cartella, file gitdir, assente
+ok 84 - resolveGitDir: cartella, file gitdir, assente
+  ---
+  duration_ms: 13.647
+  type: 'test'
+  ...
+# Subtest: CLI: piano da stdin, --validate, --expect, exit code
+ok 85 - CLI: piano da stdin, --validate, --expect, exit code
+  ---
+  duration_ms: 690.0187
+  type: 'test'
+  ...
+# Subtest: sorgente: niente eval, new Function, vm, processi figli, rete
+ok 86 - sorgente: niente eval, new Function, vm, processi figli, rete
+  ---
+  duration_ms: 0.9637
+  type: 'test'
+  ...
+# Subtest: validazione: where, sort, aggregati e piano (rami di errore)
+ok 87 - validazione: where, sort, aggregati e piano (rami di errore)
+  ---
+  duration_ms: 2.1604
+  type: 'test'
+  ...
+# Subtest: log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+ok 88 - log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+  ---
+  duration_ms: 38.5612
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato, --expect senza valore, file inesistente, piano da file
+ok 89 - CLI: uso errato, --expect senza valore, file inesistente, piano da file
+  ---
+  duration_ms: 516.8277
+  type: 'test'
+  ...
+# Subtest: default: voce ptc in .mcp.json e solo le regole di lettura
+ok 90 - default: voce ptc in .mcp.json e solo le regole di lettura
+  ---
+  duration_ms: 563.8277
+  type: 'test'
+  ...
+# Subtest: preserva altri server e regole, ripara la voce ptc
+ok 91 - preserva altri server e regole, ripara la voce ptc
+  ---
+  duration_ms: 357.1652
+  type: 'test'
+  ...
+# Subtest: .mcp.json non oggetto: errore
+ok 92 - .mcp.json non oggetto: errore
+  ---
+  duration_ms: 118.8253
+  type: 'test'
+  ...
+# Subtest: opt-out CARONTE_PTC_MCP=off: nessun file creato, voci di Caronte rimosse, quelle utente restano
+ok 93 - opt-out CARONTE_PTC_MCP=off: nessun file creato, voci di Caronte rimosse, quelle utente restano
+  ---
+  duration_ms: 808.0741
+  type: 'test'
+  ...
+# Subtest: opt-out: una voce ptc personalizzata non viene toccata
+ok 94 - opt-out: una voce ptc personalizzata non viene toccata
+  ---
+  duration_ms: 302.6334
+  type: 'test'
+  ...
+# Subtest: --dry-run non scrive
+ok 95 - --dry-run non scrive
+  ---
+  duration_ms: 111.277
+  type: 'test'
+  ...
+# Subtest: fsr e ptc insieme: un solo .mcp.json con entrambe le voci
+ok 96 - fsr e ptc insieme: un solo .mcp.json con entrambe le voci
+  ---
+  duration_ms: 1.2014
+  type: 'test'
+  ...
+# Subtest: removeMcp: existing senza mcpServers resta invariato
+ok 97 - removeMcp: existing senza mcpServers resta invariato
+  ---
+  duration_ms: 0.1925
+  type: 'test'
+  ...
+# Subtest: removeSettings: settings senza permissions restano senza permissions
+ok 98 - removeSettings: settings senza permissions restano senza permissions
+  ---
+  duration_ms: 0.2895
+  type: 'test'
+  ...
+# Subtest: export esatti di fsr-mcp e ptc-mcp
+ok 99 - export esatti di fsr-mcp e ptc-mcp
+  ---
+  duration_ms: 0.3958
+  type: 'test'
+  ...
+# Subtest: mcp-register: la fabbrica espone il nucleo condiviso
+ok 100 - mcp-register: la fabbrica espone il nucleo condiviso
+  ---
+  duration_ms: 0.403
+  type: 'test'
+  ...
+# Subtest: versione rilasciata di ptc-locale/SKILL.md nota; personalizzata in conflitto
+ok 101 - versione rilasciata di ptc-locale/SKILL.md nota; personalizzata in conflitto
+  ---
+  duration_ms: 510.4655
+  type: 'test'
+  ...
+# Subtest: previous-files.json: ptcDefaultHashes con sedici esadecimali sha256
+ok 102 - previous-files.json: ptcDefaultHashes con sedici esadecimali sha256
+  ---
+  duration_ms: 0.9781
+  type: 'test'
+  ...
+# Subtest: profili agent: 12 con le regole ptc nella riga tools, gli altri no
+ok 103 - profili agent: 12 con le regole ptc nella riga tools, gli altri no
+  ---
+  duration_ms: 2.0663
+  type: 'test'
+  ...
+# Subtest: profilo rilasciato in ptcDefaultHashes aggiornato senza conflitto; altro contenuto in conflitto
+ok 104 - profilo rilasciato in ptcDefaultHashes aggiornato senza conflitto; altro contenuto in conflitto
+  ---
+  duration_ms: 353.1701
+  type: 'test'
+  ...
+# Subtest: (1) ptc_run a budget non esaurito passa, a budget esaurito e negato con coordinator_budget
+ok 105 - (1) ptc_run a budget non esaurito passa, a budget esaurito e negato con coordinator_budget
+  ---
+  duration_ms: 382.8158
+  type: 'test'
+  ...
+# Subtest: (2) ptc_validate non e mai negato dal budget e non costa
+ok 106 - (2) ptc_validate non e mai negato dal budget e non costa
+  ---
+  duration_ms: 296.9211
+  type: 'test'
+  ...
+# Subtest: (3) i record di calls.jsonl valgono 1 lettura ciascuno, anche con 30 chiamate interne
+ok 107 - (3) i record di calls.jsonl valgono 1 lettura ciascuno, anche con 30 chiamate interne
+  ---
+  duration_ms: 569.6664
+  type: 'test'
+  ...
+# Subtest: (4) worker non isolati ricerca-haiku ed Explore: ptc_run e ptc_validate ammessi
+ok 108 - (4) worker non isolati ricerca-haiku ed Explore: ptc_run e ptc_validate ammessi
+  ---
+  duration_ms: 459.0986
+  type: 'test'
+  ...
+# Subtest: (5) con isolamento strict ptc_run e ptc_validate sono negati ai worker
+ok 109 - (5) con isolamento strict ptc_run e ptc_validate sono negati ai worker
+  ---
+  duration_ms: 475.4847
+  type: 'test'
+  ...
+# Subtest: (6) mcp__ptc__altro e negato con e senza strict
+ok 110 - (6) mcp__ptc__altro e negato con e senza strict
+  ---
+  duration_ms: 431.3523
+  type: 'test'
+  ...
+# Subtest: (7) il hook non emette mai additionalContext ne deny sotto soglia (nessun suggerimento)
+ok 111 - (7) il hook non emette mai additionalContext ne deny sotto soglia (nessun suggerimento)
+  ---
+  duration_ms: 760.4154
+  type: 'test'
+  ...
+# Subtest: (8) il matcher del sample intercetta ptc_run, Read, Bash e non ptc_validate; install lo propaga identico
+ok 112 - (8) il matcher del sample intercetta ptc_run, Read, Bash e non ptc_validate; install lo propaga identico
+  ---
+  duration_ms: 362.8689
+  type: 'test'
+  ...
+# Subtest: (9) il messaggio di readBudgetError cita mcp__ptc__ptc_run
+ok 113 - (9) il messaggio di readBudgetError cita mcp__ptc__ptc_run
+  ---
+  duration_ms: 334.3422
+  type: 'test'
+  ...
+# Subtest: initialize: negozia la versione e dichiara tools
+ok 114 - initialize: negozia la versione e dichiara tools
+  ---
+  duration_ms: 3.2909
+  type: 'test'
+  ...
+# Subtest: tools/list: due tool in sola lettura con schema
+ok 115 - tools/list: due tool in sola lettura con schema
+  ---
+  duration_ms: 0.4506
+  type: 'test'
+  ...
+# Subtest: ptc_run: 6 letture su fixture, output uguale al runner
+ok 116 - ptc_run: 6 letture su fixture, output uguale al runner
+  ---
+  duration_ms: 198.1073
+  type: 'test'
+  ...
+# Subtest: ptc_run: expect corretto passa, errato -> E_EXPECT
+ok 117 - ptc_run: expect corretto passa, errato -> E_EXPECT
+  ---
+  duration_ms: 243.2904
+  type: 'test'
+  ...
+# Subtest: ptc_validate: piano valido e non valido
+ok 118 - ptc_validate: piano valido e non valido
+  ---
+  duration_ms: 1.2868
+  type: 'test'
+  ...
+# Subtest: tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+ok 119 - tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+  ---
+  duration_ms: 0.6906
+  type: 'test'
+  ...
+# Subtest: tool ignoto -> -32602; metodo ignoto -> -32601
+ok 120 - tool ignoto -> -32602; metodo ignoto -> -32601
+  ---
+  duration_ms: 0.3123
+  type: 'test'
+  ...
+# Subtest: JSON rotto -> -32700 con id null; non oggetto -> -32600
+ok 121 - JSON rotto -> -32700 con id null; non oggetto -> -32600
+  ---
+  duration_ms: 0.4158
+  type: 'test'
+  ...
+# Subtest: ping risponde {}; notifiche e risposte del client senza risposta
+ok 122 - ping risponde {}; notifiche e risposte del client senza risposta
+  ---
+  duration_ms: 0.6368
+  type: 'test'
+  ...
+# Subtest: end to end: processo figlio con initialize, initialized, tools/list, tools/call
+ok 123 - end to end: processo figlio con initialize, initialized, tools/list, tools/call
+  ---
+  duration_ms: 330.681
+  type: 'test'
+  ...
+# Subtest: end to end: riga oltre 1 MiB scartata con -32600, il server continua
+ok 124 - end to end: riga oltre 1 MiB scartata con -32600, il server continua
+  ---
+  duration_ms: 128.6827
+  type: 'test'
+  ...
+# Subtest: end to end: riga lunga senza newline in piu chunk, poi ripresa
+ok 125 - end to end: riga lunga senza newline in piu chunk, poi ripresa
+  ---
+  duration_ms: 133.3799
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+ok 126 - limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+  ---
+  duration_ms: 73.0067
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+ok 127 - limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+  ---
+  duration_ms: 66.5399
+  type: 'test'
+  ...
+# Subtest: righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+ok 128 - righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+  ---
+  duration_ms: 66.5213
+  type: 'test'
+  ...
+# Subtest: end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+ok 129 - end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+  ---
+  duration_ms: 199.5376
+  type: 'test'
+  ...
+# Subtest: expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+ok 130 - expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+  ---
+  duration_ms: 289.9385
+  type: 'test'
+  ...
+# Subtest: arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+ok 131 - arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+  ---
+  duration_ms: 0.8806
+  type: 'test'
+  ...
+1..131
+# tests 131
+# suites 0
+# pass 130
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 79180.6701

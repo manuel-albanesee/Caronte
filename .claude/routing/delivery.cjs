@@ -288,6 +288,16 @@ function isolationStrict(root) {
 const HOME_PRIVATE = ['.claude/projects', '.claude/history.jsonl', '.claude/settings.json', '.claude/settings.local.json', '.claude/.credentials.json', '.claude.json', '.config/gh', '.gitconfig', '.kube', '.terraform.d'];
 // Stessi strumenti di sola lettura che fsr-mcp.cjs ammette senza conferma (READ_TOOLS).
 const FSR_READ_TOOLS = new Set(['search_capabilities', 'plan_capabilities', 'prepare_capability_use', 'load_capability', 'read_capability_resource', 'registry_diagnostics']);
+// Tool MCP del runner PTC locale (server "ptc", sola lettura): ammessi ai worker fuori dall'isolamento strict; in strict negati perché il server
+// legge la root reale e non la copia candidata. Qualsiasi altro nome con quel prefisso è negato.
+const PTC_MCP_TOOLS = new Set(['mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
+function enforcePtcMcp(root, event) {
+  const name = String(event.tool_name || '');
+  if (!/^mcp__ptc__/.test(name)) return false;
+  if (!PTC_MCP_TOOLS.has(name)) throw Error('Strumento ptc non riconosciuto negato al worker (' + name + ').');
+  if (isolationStrict(root)) throw Error('Modalità isolata: il runner PTC legge la root reale, non la copia del worker; strumento negato (' + name + ').');
+  return true;
+}
 function enforceStrictTool(event, root) {
   const name = String(event.tool_name || '');
   if (['Read', 'Grep', 'Glob'].includes(name)) {
@@ -435,6 +445,7 @@ function enforceWorker(root, event) {
   if (event.agent_type === CHAIN_PROFILE) { enforceChain(root, event); return; }
   if (event.agent_type === ARCHITECT_PROFILE) { enforceArchitect(root, event); return; }
   if (WEB_TOOLS.has(event.tool_name)) { enforceWeb(root, event); return; }
+  if (event.agent_type !== WEB_PROFILE && enforcePtcMcp(root, event)) return;
   if (event.agent_type === WEB_PROFILE && !WEB_PROFILE_TOOLS.has(event.tool_name) && !/^mcp__fsr__/.test(String(event.tool_name))) {
     throw Error('Il profilo ' + WEB_PROFILE + ' è di sola lettura: strumento non consentito (' + event.tool_name + ').');
   }
