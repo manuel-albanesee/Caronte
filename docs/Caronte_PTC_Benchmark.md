@@ -1,0 +1,84 @@
+# Benchmark A/B della PTC locale
+
+Questo documento riporta l'esito della misura A/B della PTC locale (server MCP `ptc`, strumento `ptc_run`) in sessioni reali `claude -p`. L'esito e negativo: la PTC non ha mostrato risparmio in nessuna cella misurata. Il blocco generato dallo script sta tra i marcatori `ptc-bench:start` e `ptc-bench:end` ed e l'unica fonte dei numeri: il testo attorno lo cita e non ne ricopia i valori.
+
+## Metodo
+
+- Bracci: ON (PTC locale attiva, con istruzione di usarla), OFF (nessun server `ptc`, solo strumenti base) e `on-free` (PTC attiva senza istruzione, per misurare l'adozione spontanea).
+- Compito: per ciascun file di `docs/*.md` riportare nome, titolo e numero di righe con la stringa `TODO`, ordinate per conteggio, con riga `TOTALE`. Il parametro k e il numero di file letti; un solo Grep risolve molti compiti di lettura, quindi il compito e un caso favorevole alla PTC.
+- Riscaldamento: le prime ripetizioni di ogni braccio sono di riscaldamento e restano fuori dalle statistiche. `--reps` conta le sessioni concluse; le fasi "b" riprendono i run delle fasi "a" (`--resume-from`).
+- Metrica: `modelEquivalent`, i token equivalenti consumati dal modello nella sessione (input, cache e output ponderati), non i byte.
+- Validita del costo (`validCost`): un run ON conta se e conforme, ha almeno una chiamata `ptc_run` (anche fallita; strumenti base e ToolSearch sono ammessi) e la risposta e corretta; un run OFF conta se ha 0 chiamate `mcp__ptc__*` e la risposta e corretta.
+- Accuratezza: risposte corrette su tentativi, come `c/n`. Adozione: quota dei run ON con almeno un `ptc_run`. `costPerCorrect`: costo mediano diviso per la quota di risposte corrette.
+- Verdetti, in quest'ordine: `insufficiente`, `accuratezza-inferiore`, `risparmio`, `nessun-risparmio`. `breakEven` e il primo k con verdetto `risparmio`, altrimenti nessuno.
+- Evidenza che ha motivato la regola di validita: nell'accettazione a k5 le sessioni ON chiamavano ToolSearch (i tool MCP sono differiti in `claude -p`), incontravano errori `E_TOOL` ed `E_REF` nel piano e tornavano agli strumenti base. Contare solo i run senza questi passaggi avrebbe scartato quasi tutto il braccio ON e nascosto il costo reale.
+- Difetti del run precedente corretti qui: il costo era stimato in byte e non in token, i run non validi entravano nelle mediane e non esisteva una misura di adozione spontanea ne di `costPerCorrect`.
+
+Dati: 9 results.json (celle `overhead`, `overhead-delega`, k1, k3, k5, k10, k20, k50 e `on-free` a k10).
+
+<!-- ptc-bench:start -->
+## Overhead fisso (ON meno OFF)
+
+| cella | ON | OFF | delta | delta % | n ON/OFF | nonConformi ON/OFF |
+|---|---|---|---|---|---|---|
+| overhead | 3476.3 | 3473.3 | 3 | 0.1% | 5/5 | 0/0 |
+| overhead-delega | 20712.85 | 20703.8 | 9.05 | 0.0% | 2/5 | 3/0 |
+
+## Curva per k
+
+| k | ON mediana | OFF mediana | delta % | costPerCorrect ON | costPerCorrect OFF | accuratezza ON | accuratezza OFF | adozione ON | ptcErrors ON | soloPtc ON | p | verdetto |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 28802 | 15931 | 80.8% | 59337 | 15357 | 2/4 | 5/5 | 0.80 | 0.80 | n/d (0) | 0.0952 | insufficiente |
+| 3 | 28953 | 15496 | 86.8% | 43191 | 14637 | 3/5 | 5/5 | 1.00 | 1.00 | n/d (0) | 0.0357 | accuratezza-inferiore |
+| 5 | 22929 | 12512 | 83.3% | 29121 | 12367 | 4/5 | 5/5 | 1.00 | 1.00 | n/d (0) | 0.0159 | nessun-risparmio |
+| 10 | 25882 | 13074 | 98.0% | 47933 | 13136 | 3/5 | 5/5 | 1.00 | 1.00 | n/d (0) | 0.0357 | accuratezza-inferiore |
+| 20 | 25940 | 15162 | 71.1% | 30148 | 14437 | 4/5 | 5/5 | 1.00 | 1.20 | n/d (0) | 0.0159 | nessun-risparmio |
+| 50 | 22230 | 13716 | 62.1% | 27467 | 19712 | 4/5 | 4/5 | 1.00 | 1.00 | n/d (0) | 0.3429 | nessun-risparmio |
+
+Conformita ON: 29/30 (96.7%)
+
+## Adozione spontanea (on-free)
+
+- k10: ptc_run adottato in 4/5 ripetizioni
+
+breakEven: nessuno
+
+costUsd con abbonamento = equivalente a listino, non addebito
+<!-- ptc-bench:end -->
+
+## Overhead fisso
+
+La cella `overhead` usa un compito banale del coordinatore, in cui la PTC non serve: la differenza tra ON e OFF e trascurabile rispetto al costo totale (vedi la prima riga della tabella). Il costo include ToolSearch e lo schema MCP differito, che in `claude -p` viene caricato solo quando serve. Lo schema di `ptc_run` quindi non pesa nel caso banale. Il costo vero della PTC non e lo schema ma l'uso: ogni sessione ON a ogni k richiede un ToolSearch per scoprire lo strumento e produce errori di grammatica del piano (colonna `ptcErrors`), con tentativi ripetuti.
+
+## Punto di pareggio
+
+Per k da 1 a 4 letture la chiamata iterata avrebbe dovuto convenire perche un unico piano sostituisce poche letture. La misura non lo conferma. La riga k1 ha verdetto `insufficiente` (pochi run ON validi): non dimostra nulla, ma la mediana ON e gia molto sopra la OFF. La riga k3 ha verdetto `accuratezza-inferiore`: la PTC risponde correttamente meno spesso. La riga k5 ha verdetto `nessun-risparmio`: anche con la soglia delle 5 letture la mediana ON resta ben sopra la OFF. Nessun k fino a 50 raggiunge il pareggio (`breakEven` nel blocco). La stima precedente di `misura.md` (mediana del 68,3% di riduzione) contava byte nel contesto, non token fatturati, e non regge in sessione reale: non tiene conto di ToolSearch, dello schema, degli errori di grammatica e dei tentativi di recupero.
+
+## Fan-out
+
+A k10, k20 e k50 il fan-out di letture cresce, ma lo stesso vale per le letture dirette dell'OFF, che un solo Grep risolve in gran parte. Il delta ON contro OFF non scende in modo regolare al crescere di k (vedi colonna `delta %` del blocco) e resta positivo in ogni cella, e `soloPtc` e sempre nullo: nessun run ON ha usato solo PTC, perche gli strumenti base restano nel percorso. A k10 senza istruzione (`on-free`) la PTC e stata adottata spontaneamente nella maggior parte delle ripetizioni (riga `on-free` del blocco): l'adozione non e il problema, l'esito e.
+
+## Delega
+
+La cella `overhead-delega` misura il costo con un subagent. Il numero di run ON validi e basso (colonna `n ON/OFF`) e molti run ON non sono conformi, quindi la misura e `insufficiente` e non permette conclusioni sulla delega. In questa misura non compaiono run con `conformanceVerifiable:false`: la conformita e sempre stata verificabile.
+
+## Limiti
+
+- Un solo compito, sintetico (titolo e conteggio `TODO` per file), favorevole alla PTC ma senza esito favorevole: la conclusione non si estende a compiti diversi.
+- Un solo modello, Sonnet 5.5 (alias `sonnet`); nessuna prova con Haiku.
+- 5 ripetizioni per braccio, quindi p-value poco potenti; l'analisi `soloPtc` e secondaria e priva di dati.
+- Esecuzioni su Windows, con cache e rumore di sessione.
+- Nessuna misura con subagent oltre la cella delega, in cui n ON valido e insufficiente.
+- Abbonamento Claude: la PTC locale funziona anche con l'abbonamento perche e un server MCP locale e non richiede API a pagamento. Le sessioni di misura hanno consumato quota, non addebito: costUsd con abbonamento = equivalente a listino, non addebito.
+
+## Conclusione
+
+breakEven: nessuno
+
+- La PTC fa risparmiare token reali end-to-end in una sessione vera? No, nei compiti misurati. La mediana ON e superiore alla OFF a ogni k e il `costPerCorrect` ON e superiore al OFF, con accuratezza ON minore o uguale a OFF.
+- Funziona con l'abbonamento Claude? Si: e un server MCP locale e non richiede API a pagamento.
+- Perche da 1 a 4 letture convenga la chiamata iterata? Non conviene: lo schema e trascurabile nel caso banale, ma ToolSearch e gli errori di grammatica del piano superano il risparmio di letture gia nelle righe k1, k3 e k5.
+- La soglia delle 5 letture e giustificata? No: la misura non mostra alcun punto di pareggio fino a k=50, quindi la soglia va rivista.
+- La PTC di default e giustificata? Non da questi dati: nessun risparmio, accuratezza non migliore e nessun run solo PTC, a fronte di un'adozione alta.
+
+Prossimi passi suggeriti: correggere esempi e grammatica della skill `ptc-locale` (3 errori su 5 chiamate nella sonda), rivedere la soglia delle 5 letture, ripetere con compiti di aggregazione piu pesanti.
