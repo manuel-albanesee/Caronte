@@ -10,6 +10,10 @@ const isText = (v) => typeof v === 'string' && v.length > 0 && v.length <= MAX_T
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const need = (req, key) => (isText(req[key]) ? null : bad(`${key} obbligatorio: stringa non vuota entro 200 caratteri`));
 const first = (...errs) => errs.find((e) => e) || null;
+const FILE_MAX = 262144;
+const POINTER_RE = /^(?:\/(?:[^~/]|~[01])*)*$/;
+// Pointer RFC 6901: la stringa vuota (radice) e' ammessa.
+const checkPointer = (p) => (typeof p === 'string' && p.length <= MAX_TEXT && POINTER_RE.test(p) ? null : bad('pointer non valido: JSON pointer RFC 6901 entro 200 caratteri'));
 
 function checkShape(req) {
   if (typeof req.recipe !== 'string' || !Object.hasOwn(RECIPES, req.recipe)) return bad('ricetta sconosciuta');
@@ -73,6 +77,37 @@ const TABLE = {
     check: (r) => first(need(r, 'path'), r.format === 'iso8601' ? null : bad('format obbligatorio: iso8601')),
     args: (r) => pick(r, ['path', 'format']),
     expand: planRead,
+  },
+  json_extract: { check: (r) => first(need(r, 'glob'), checkPointer(r.pointer, true)), args: (r) => pick(r, ['glob', 'pointer']), expand: planGlob },
+  config_compare: {
+    check: (r) => first(need(r, 'left'), need(r, 'right'), r.pointer === undefined ? null : checkPointer(r.pointer, true)),
+    args: (r) => ({ left: r.left, right: r.right, pointer: r.pointer === undefined ? '' : r.pointer }),
+    expand: (a) => ({ version: 1, steps: [{ id: 'f', tool: 'readFile', args: { path: a.left } }], output: 'f' }),
+  },
+  icm_summary: {
+    check: (r) => need(r, 'run'),
+    args: (r) => pick(r, ['run']),
+    expand: (a) => ({ version: 1, steps: [{ id: 'f', tool: 'icmStatus', args: { run: a.run } }], output: 'f' }),
+  },
+  duplicate_detection: {
+    check: (r) => first(need(r, 'glob'), optInt(r, 'minBytes', 0, FILE_MAX)),
+    args: (r) => ({ glob: r.glob, minBytes: r.minBytes === undefined ? 1 : r.minBytes }),
+    expand: planGlob,
+  },
+  project_inventory: {
+    check: (r) => (r.glob === undefined ? null : need(r, 'glob')),
+    args: (r) => ({ glob: r.glob === undefined ? '**' : r.glob }),
+    expand: planGlob,
+  },
+  symbol_refs: {
+    check: (r) => first(need(r, 'glob'), (typeof r.symbol === 'string' && r.symbol.length <= 200 && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(r.symbol)) ? null : bad('symbol deve essere un identificatore (max 200)')),
+    args: (r) => pick(r, ['glob', 'symbol']),
+    expand: planGlob,
+  },
+  dependency_scan: {
+    check: (r) => need(r, 'glob'),
+    args: (r) => pick(r, ['glob']),
+    expand: planGlob,
   },
 };
 

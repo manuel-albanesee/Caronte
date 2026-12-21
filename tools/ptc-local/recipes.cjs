@@ -10,6 +10,13 @@ const RECIPES = Object.freeze({
   file_headers: recipe('file_headers', ['glob', 'lines'], 'Prime lines righe (1-20, default 1) di ogni file del glob, senza BOM e con fine riga normalizzata.'),
   file_sections: recipe('file_sections', ['path', 'start', 'end', 'mode'], 'Estrae le sezioni di un file delimitate da regex start e (opzionale) end; mode first|all (default all), massimo 50 sezioni.'),
   log_summary: recipe('log_summary', ['path', 'format'], 'Riepilogo di un log con timestamp iso8601: voci, continuazioni, orfane, primo/ultimo istante, conteggio per livello.'),
+  json_extract: recipe('json_extract', ['glob', 'pointer'], 'Valore al pointer RFC 6901 in ogni file JSON del glob: found con valore, missing o invalid_json per file.'),
+  config_compare: recipe('config_compare', ['left', 'right', 'pointer'], 'Differenze strutturali tra due file JSON (added, removed, changed per pointer); pointer opzionale restringe il confronto.'),
+  icm_summary: recipe('icm_summary', ['run'], 'Stato di un run ICM: complete, incomplete, missing o invalid, prossima fase e fasi con esito e motivo.'),
+  duplicate_detection: recipe('duplicate_detection', ['glob', 'minBytes'], 'File duplicati byte per byte nel glob (gruppi per dimensione, sha256 e conferma); minBytes default 1.'),
+  project_inventory: recipe('project_inventory', ['glob'], 'Inventario dei file del glob (default **) per estensione: numero di file e byte.'),
+  symbol_refs: recipe('symbol_refs', ['glob', 'symbol'], 'Occorrenze di un identificatore nei file JavaScript del glob: textual (testo intero) e semantic (token di codice, commenti e stringhe esclusi).'),
+  dependency_scan: recipe('dependency_scan', ['glob'], 'Dipendenze dei file JavaScript del glob (import, export from, require, import()): archi, esterni, non risolti e cicli.'),
 });
 
 module.exports = { RECIPES };

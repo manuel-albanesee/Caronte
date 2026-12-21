@@ -201,4 +201,4 @@ function logSummary(h, st, args) {
   });
 }
 
-module.exports = { fileStats, grepCount, multiGrep, fileHeaders, fileSections, logSummary, MAX_WORK };
+module.exports = { fileStats, grepCount, multiGrep, fileHeaders, fileSections, logSummary, MAX_WORK, baseMeta, perFile };

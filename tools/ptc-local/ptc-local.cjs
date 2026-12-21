@@ -710,12 +710,29 @@ function executeInWorker(plan, opts, deadlineMs, recipe) {
 function recipeImpl(id) {
   const t = require('./text-recipes.cjs');
   const impls = { grep_rank: require('./grep-reduce.cjs').grepRank, file_stats: t.fileStats, grep_count: t.grepCount, multi_grep: t.multiGrep, file_headers: t.fileHeaders, file_sections: t.fileSections, log_summary: t.logSummary };
+  return impls[id] || structuredImpl(id);
+}
+// Ricette strutturate (fase 06), caricate solo se richieste.
+function structuredImpl(id) {
+  const s = require('./structured-recipes.cjs');
+  const impls = { json_extract: s.jsonExtract, config_compare: s.configCompare, icm_summary: s.icmSummary, duplicate_detection: s.duplicateDetection, project_inventory: s.projectInventory, symbol_refs: s.symbolRefs, dependency_scan: s.dependencyScan };
   return impls[id];
 }
+// Byte grezzi di un file di dimensione nota (tetto FILE_HARD).
+function readBytes(file, size) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buf = Buffer.alloc(Math.min(size, FILE_HARD));
+    fs.readSync(fd, buf, 0, buf.length, 0);
+    return buf;
+  } finally { fs.closeSync(fd); }
+}
+// icm.cjs del kit (accanto a questo codice): mai quello della radice analizzata.
+const kitIcm = () => require(path.join(__dirname, '..', '..', '.claude', 'routing', 'icm.cjs'));
 // Ricetta (P1.1, P1.2): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
 function executeRecipe(plan, recipe, opts) {
   const { limits } = validatePlan(plan), st = newState(limits, opts);
-  const h = { FILE_MAX, note, readText, splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr };
+  const h = { FILE_MAX, note, readText, splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr, readBytes, kitIcm };
   if (opts.onCall) opts.onCall(1);
   checkClock(st, null);
   const r = recipeImpl(recipe.id)(h, st, recipe.args);

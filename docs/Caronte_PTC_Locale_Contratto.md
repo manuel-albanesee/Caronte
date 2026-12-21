@@ -454,6 +454,24 @@ Sei ricette nel registro (revisione 1). Richiesta piatta `{recipe, ...argomenti}
 
 Regole: `grep_count` con `limit` tiene i primi N per path (`truncated:true` se tagliati). `file_sections`: `line` e il numero (base 1) della prima riga dopo il delimitatore; la sezione termina prima del successivo `start`, al PRIMO `end` (la riga `end` non e inclusa) o a EOF; oltre 50 sezioni `section_cap`. `multi_grep` oltre 5.000.000 di righe*pattern: `work_cap`. `log_summary`: una riga senza prefisso ISO e continuazione (o orfana se precede la prima voce); date inesistenti contano in `invalidTimestamp` ed escono da `first`/`last`.
 
+### 13.3 Ricette strutturate (PTC v3, fase 06)
+
+Sette ricette in `tools/ptc-local/structured-recipes.cjs`, tutte con revisione 1, output canonico `{data, meta}`, completezza propagata (E_INCOMPLETE, exit 7, con causa quando un limite e' superato) ed E_SCHEMA (exit 2) prima di qualsiasi I/O. Il catalogo conta 14 ricette.
+
+| Ricetta | Argomenti | data |
+| :-- | :-- | :-- |
+| json_extract | glob, pointer RFC 6901 | per file found con valore, missing o invalid_json |
+| config_compare | left, right, pointer opzionale | differenze `[pointer, added/removed/changed, ...]` ordinate |
+| icm_summary | run | stato complete, incomplete, missing o invalid, prossima fase, fasi |
+| duplicate_detection | glob, minBytes (default 1) | gruppi `[sha256, byte, [path]]` confermati byte per byte |
+| project_inventory | glob (default `**`) | `[estensione, file, byte]` |
+| symbol_refs | glob, symbol (identificatore, max 200) | `[path, textual, semantic]` con almeno un conteggio > 0 |
+| dependency_scan | glob | `{edges, external, unresolved, cycles}` |
+
+symbol_refs: `textual` conta le occorrenze a confine di identificatore in tutto il testo; `semantic` conta i token identificatore nel codice, inclusi gli accessi a proprieta' ed esclusi commenti, stringhe e regex. dependency_scan estrae `import ... from`, `import 'x'`, `export ... from`, `require('x')`, `import('x')`; un argomento non letterale o un relativo non risolto finisce in `unresolved [path, riga, kind]`; i relativi si risolvono sui file del glob con suffissi `''`, `.js`, `.cjs`, `.mjs`, `/index.js`; i cicli sono le componenti fortemente connesse (Tarjan) con almeno 2 file o un self-loop, membri ordinati.
+
+Analisi: `tools/ptc-local/js-deps.cjs`, tokenizzatore lineare a tabella di stati, senza eval, Function o require dei file analizzati. Copre `.js`, `.cjs`, `.mjs` (meta.languages `javascript`, `commonjs`, `esm`); le altre estensioni sono contate in `meta.unsupported` e non analizzate. Limiti noti: la distinzione regex/divisione e' euristica (dopo `}` si assume una regex); nessuna lettura di package.json `exports` ne' di alias.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |
