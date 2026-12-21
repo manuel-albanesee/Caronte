@@ -831,12 +831,12 @@ const PTC_REVISION = 3;
 const ATTEMPTS_MAX_BYTES = 1024 * 1024;
 // Unica lettura dell'ambiente del modulo, solo per l'interruttore: il test "sorgente" ammette soltanto questa chiave.
 const telemetryOff = () => ['off', '0', 'false'].includes(String(process.env.CARONTE_PTC_TELEMETRY || '').trim().toLowerCase());
-function rotateAttempts(logDir) {
-  const file = path.join(logDir, 'attempts.jsonl');
+function rotateFile(file, rotated) {
   let size = 0;
   try { size = fs.statSync(file).size; } catch { return; }
-  if (size > ATTEMPTS_MAX_BYTES) fs.renameSync(file, path.join(logDir, 'attempts.1.jsonl'));
+  if (size > ATTEMPTS_MAX_BYTES) fs.renameSync(file, rotated);
 }
+const rotateAttempts = (logDir) => rotateFile(path.join(logDir, 'attempts.jsonl'), path.join(logDir, 'attempts.1.jsonl'));
 // Router in sola osservazione (P2.2): mai effetti su esecuzione o output; configurazione solo iniettata (opts.router, opts.routerConfig).
 function observeRoute(opts, attempt) {
   try {
@@ -854,18 +854,52 @@ function recordAttempt(opts, ev) {
     const full = { v: 1, at: Date.now(), attempt: crypto.randomBytes(8).toString('hex'), source: opts.source === 'mcp' ? 'mcp' : 'cli', mode: 'run', recipeId: 'plan', revision: PTC_REVISION, ...ev };
     full.route = observeRoute(opts, full);
     fs.appendFileSync(path.join(t.logDir, 'attempts.jsonl'), JSON.stringify(full) + '\n');
+    recordSignature(opts, t.logDir, full.attempt, ev._sig);
   } catch { /* la telemetria non deve far fallire il piano */ }
+}
+// ---------- apprendimento (fase 11): firma strutturale in un file laterale, join per attempt in lettura ----------
+const PROCESS_SESSION = crypto.randomBytes(8).toString('hex');
+const sessionOf = (opts) => (opts.source === 'mcp' ? PROCESS_SESSION : (opts.session || null));
+function recordSignature(opts, logDir, attempt, src) {
+  if (!src || !src.plan) return;
+  const learn = require('./learn.cjs');
+  const signature = learn.signatureOf(src.plan, src.recipe ? src.recipe.id : null);
+  const file = path.join(logDir, 'signatures.jsonl');
+  rotateFile(file, path.join(logDir, 'signatures.1.jsonl'));
+  fs.appendFileSync(file, JSON.stringify({ v: 1, attempt, session: sessionOf(opts), signatureHash: learn.signatureHash(signature), signature }) + '\n');
+}
+function readJsonl(file) {
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
+  const out = [];
+  for (const line of text.split('\n')) {
+    try { const v = JSON.parse(line); if (v && typeof v === 'object') out.push(v); } catch { /* riga malformata ignorata */ }
+  }
+  return out;
+}
+// Guscio con I/O: unisce attempts.jsonl e signatures.jsonl per attempt e delega a learn.candidates.
+function learnCandidates(opts) {
+  const t = logTarget(opts || {});
+  if (!t) return [];
+  const sigs = new Map(readJsonl(path.join(t.logDir, 'signatures.jsonl')).map((s) => [s.attempt, s]));
+  const joined = readJsonl(path.join(t.logDir, 'attempts.jsonl')).filter((a) => sigs.has(a.attempt)).map((a) => {
+    const s = sigs.get(a.attempt);
+    return { attempt: a.attempt, at: a.at, status: a.status, complete: a.complete, session: s.session === undefined ? null : s.session, signatureHash: s.signatureHash, signature: s.signature };
+  });
+  return require('./learn.cjs').candidates(joined, opts);
 }
 function attemptOf(planText, started, base) {
   return { planHash: null, calls: 0, inputBytes: Buffer.byteLength(planText), outputBytes: 0, complete: null, causes: {}, durationMs: Date.now() - started, ...base };
 }
 function runResultAttempt(planText, started, c, r, status, res) {
   const cv = r.ok ? r.cov : null;
-  return attemptOf(planText, started, {
+  const ev = attemptOf(planText, started, {
     ...(c.recipe ? { recipeId: c.recipe.id, revision: c.recipe.revision } : {}),
     planHash: sha(canonical(c.plan)), calls: r.count, outputBytes: Buffer.byteLength(res.stdout || ''), status,
     complete: r.ok ? cov.isComplete(cv) : null, causes: cv ? cov.causesOf(cv) : {},
   });
+  Object.defineProperty(ev, '_sig', { value: { plan: c.plan, recipe: c.recipe || null }, enumerable: false });
+  return ev;
 }
 // ---------- cache dei risultati (fase 10) ----------
 // Impronta forte per la cache: contenuto e percorso risolto (un link ripuntato invalida). Un file illeggibile non compare.
@@ -973,4 +1007,4 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
+module.exports = { learnCandidates, fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };

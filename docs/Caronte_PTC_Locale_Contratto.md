@@ -550,6 +550,14 @@ Limiti: 32 voci, 8388608 byte, TTL 300000 ms di inattivita, espulsione LRU. `sta
 
 Cacheabili solo risultati completi e riusciti di ricette, non volatili (list_dir, stat, troncamenti), senza `store:true`. In dubbio si ricalcola. Un hit percorre lo stesso percorso di un miss (`--expect`, log, tentativi) e produce stdout identico byte per byte. Un errore nella memorizzazione lascia la cache invariata. Limiti noti: TOCTOU fra verifica ed esecuzione; nessuna deduplica delle richieste concorrenti in volo.
 
+### 13.8 Apprendimento controllato (PTC v3, fase 11)
+
+Ogni esecuzione di un piano registra in `signatures.jsonl` (stesso logDir, stessa rotazione a 1 MiB in `signatures.1.jsonl`, disattivato da `CARONTE_PTC_TELEMETRY=off`) un record `{v:1, attempt, session, signatureHash, signature}`. La firma e strutturale e priva di letterali: `{v:1, recipe, steps:[{op, args:{nome:tipo}, deps:[indici relativi]}]}`, con tipi `str|num|bool|null|arr|obj|ref` e chiavi ordinate; l'hash e lo sha256 della firma serializzata. `attempts.jsonl` mantiene le 16 chiavi invariate: il legame e per `attempt`, risolto in lettura da `learnCandidates(opts)` (righe malformate ignorate).
+
+Sessione: id casuale per processo per la sorgente `mcp`; per la CLI `opts.session`, altrimenti null (conta come esecuzione, non come sessione). Si contano solo esecuzioni con `status` ok, `complete` true e firma; un ritentativo (stessa firma e sessione dopo un record non contabile) e escluso. Soglie: 20 esecuzioni in almeno 3 sessioni distinte.
+
+`candidates` restituisce `{signatureHash, signature, runs, sessions, firstAt, lastAt}` ordinati per esecuzioni decrescenti e hash. `buildTemplate` accetta solo op in `allowedOps` (altrimenti `op_not_allowed`); `review` valuta i casi noti e, se uno fallisce, restituisce registro e indice invariati; se passa, una proposta `{revision, previous, template}`; `rollback` restituisce `previous`. Nessuna promozione automatica, nessun codice generato eseguito, `recipes.cjs` e `recipe-index.cjs` non vengono mai modificati. Nessun nuovo tool MCP, flag CLI o variabile d'ambiente.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |
