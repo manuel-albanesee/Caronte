@@ -1,7 +1,7 @@
 'use strict';
 // Copertura dei dati del PTC locale: tiene a parte (mai dentro le righe) le cause per cui un valore
 // puo' essere parziale. Funzioni pure, nessun I/O. I messaggi riportano solo tipo e conteggio.
-const CAUSES = ['list_cap', 'max_per_file', 'file_too_large', 'binary', 'text_truncated', 'max_walk'];
+const CAUSES = ['list_cap', 'max_per_file', 'file_too_large', 'binary', 'text_truncated', 'max_walk', 'work_cap', 'section_cap'];
 
 const empty = () => ({ complete: true, causes: Object.fromEntries(CAUSES.map((c) => [c, 0])) });
 

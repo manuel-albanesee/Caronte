@@ -706,13 +706,19 @@ function executeInWorker(plan, opts, deadlineMs, recipe) {
     w.on('exit', () => finish({ ok: false, error: { code: 'E_INTERNAL', message: 'worker terminato', step: null }, calls: [], count: Atomics.load(counter, 0) }));
   });
 }
-// Ricetta (P1.1): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
+// Tabella id -> implementazione ottimizzata (caricata alla prima esecuzione per evitare dipendenze circolari).
+function recipeImpl(id) {
+  const t = require('./text-recipes.cjs');
+  const impls = { grep_rank: require('./grep-reduce.cjs').grepRank, file_stats: t.fileStats, grep_count: t.grepCount, multi_grep: t.multiGrep, file_headers: t.fileHeaders, file_sections: t.fileSections, log_summary: t.logSummary };
+  return impls[id];
+}
+// Ricetta (P1.1, P1.2): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
 function executeRecipe(plan, recipe, opts) {
   const { limits } = validatePlan(plan), st = newState(limits, opts);
   const h = { FILE_MAX, note, readText, splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr };
   if (opts.onCall) opts.onCall(1);
   checkClock(st, null);
-  const r = require('./grep-reduce.cjs').grepRank(h, st, recipe.args);
+  const r = recipeImpl(recipe.id)(h, st, recipe.args);
   if (r.incomplete) fail('E_INCOMPLETE', `${recipe.id}: dati incompleti (${r.incomplete})`);
   const text = renderOutput({ data: r.data, meta: r.meta }, limits, false);
   const call = { step: recipe.id, tool: recipe.id, argsHash: sha(canonical(recipe.args)), resultHash: sha(text), bytes: Buffer.byteLength(text) };

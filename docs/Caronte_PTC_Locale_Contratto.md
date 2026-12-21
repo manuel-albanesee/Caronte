@@ -439,6 +439,21 @@ Il campo `plan` di `ptc_run` e `ptc_validate` e una stringa JSON con due involuc
 - Telemetria: `recipeId: "grep_rank"` e `revision: 1` per le ricette; `recipeId: "plan"` e revisione 3 per i piani v1.
 - Schema MCP: le descrizioni di `ptc_run` e `ptc_validate` sono ridotte (le due forme, un esempio, rimando a `ptc_validate`); i byte di `tools/list` scendono sotto i 1448 precedenti.
 
+### 13.2 Ricette di testo (PTC v3, fase 05)
+
+Sei ricette nel registro (revisione 1). Richiesta piatta `{recipe, ...argomenti}`; chiavi extra, `steps`, tipi errati o valori fuori limite danno E_SCHEMA prima di qualsiasi I/O. Uscita canonica `{data, meta}`; `meta` = `{unit, complete:true, filesScanned, excluded, truncated:false, ...}`. Cause che rendono l'esito non esatto (E_INCOMPLETE, exit 7): `file_too_large`, `binary`, `max_walk`, `list_cap`, `work_cap`, `section_cap`. Il piano espanso e minimo (glob/readFile/grep) dove non esiste equivalente v1.
+
+| Ricetta | Argomenti | Dati | Unita |
+| :-- | :-- | :-- | :-- |
+| `file_stats` | `glob` | `[[path,{bytes,lines,chars}]]` ordinato per path | `bytes` (`meta.units`: bytes, lines, codePoints) |
+| `grep_count` | `pattern`, `glob`, `unit` lines\|occurrences (default lines), `limit` 1-100 opz. | `[[path,n]]`, file a 0 omessi; `meta.total` | `matchingLines` / `occurrences` |
+| `multi_grep` | `patterns` 1-10 distinti, `glob` | `[[path,[n per pattern]]]`, file tutti a 0 omessi | `matchingLinesPerPattern` |
+| `file_headers` | `glob`, `lines` 1-20 (default 1) | `[[path,[righe]]]` (BOM e CRLF normalizzati, file vuoto `[]`) | `lines` |
+| `file_sections` | `path` (usato come glob, solo il primo file), `start`, `end` opz., `mode` first\|all (default all) | `{found, sections:[[line,[righe]]]}` | `lines` |
+| `log_summary` | `path`, `format` = `iso8601` | `{entries, invalidTimestamp, continuationLines, orphanLines, first, last, byLevel}` | `entries` |
+
+Regole: `grep_count` con `limit` tiene i primi N per path (`truncated:true` se tagliati). `file_sections`: `line` e il numero (base 1) della prima riga dopo il delimitatore; la sezione termina prima del successivo `start`, al PRIMO `end` (la riga `end` non e inclusa) o a EOF; oltre 50 sezioni `section_cap`. `multi_grep` oltre 5.000.000 di righe*pattern: `work_cap`. `log_summary`: una riga senza prefisso ISO e continuazione (o orfana se precede la prima voce); date inesistenti contano in `invalidTimestamp` ed escono da `first`/`last`.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |
