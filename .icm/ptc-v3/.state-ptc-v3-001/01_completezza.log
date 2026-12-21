@@ -1,0 +1,436 @@
+TAP version 13
+# Subtest: EXIT.E_INCOMPLETE e distinto dagli altri codici
+ok 1 - EXIT.E_INCOMPLETE e distinto dagli altri codici
+  ---
+  duration_ms: 2.8044
+  type: 'test'
+  ...
+# Subtest: T08 list_cap: 1000 esatti sono completi, 1001 no
+ok 2 - T08 list_cap: 1000 esatti sono completi, 1001 no
+  ---
+  duration_ms: 53.8137
+  type: 'test'
+  ...
+# Subtest: T09 ultimo file oltre il taglio: nessuna classifica parziale
+ok 3 - T09 ultimo file oltre il taglio: nessuna classifica parziale
+  ---
+  duration_ms: 23.7311
+  type: 'test'
+  ...
+# Subtest: T29 maxPerFile=1 su due righe valide: nessun totale dichiarato esatto
+ok 4 - T29 maxPerFile=1 su due righe valide: nessun totale dichiarato esatto
+  ---
+  duration_ms: 9.2168
+  type: 'test'
+  ...
+# Subtest: T10 file_too_large: 262144 byte completo, 262145 incompleto
+ok 5 - T10 file_too_large: 262144 byte completo, 262145 incompleto
+  ---
+  duration_ms: 21.036
+  type: 'test'
+  ...
+# Subtest: T10 binario (NUL): dichiarato incompleto; testo vuoto: completo
+ok 6 - T10 binario (NUL): dichiarato incompleto; testo vuoto: completo
+  ---
+  duration_ms: 15.805
+  type: 'test'
+  ...
+# Subtest: T11 riga oltre 500 caratteri: frammento abbreviato dichiarato
+ok 7 - T11 riga oltre 500 caratteri: frammento abbreviato dichiarato
+  ---
+  duration_ms: 8.6263
+  type: 'test'
+  ...
+# Subtest: preview: output marcato incompleto, senza errore
+ok 8 - preview: output marcato incompleto, senza errore
+  ---
+  duration_ms: 14.1482
+  type: 'test'
+  ...
+# Subtest: preview con dati completi: output invariato
+ok 9 - preview con dati completi: output invariato
+  ---
+  duration_ms: 12.5051
+  type: 'test'
+  ...
+# Subtest: output finale incompleto senza preview: avviso su stderr, stdout ed exit invariati
+ok 10 - output finale incompleto senza preview: avviso su stderr, stdout ed exit invariati
+  ---
+  duration_ms: 15.0594
+  type: 'test'
+  ...
+# Subtest: output completo: nessun avviso, stdout identico con o senza preview
+ok 11 - output completo: nessun avviso, stdout identico con o senza preview
+  ---
+  duration_ms: 10.4761
+  type: 'test'
+  ...
+# Subtest: preview non booleano: errore di schema
+ok 12 - preview non booleano: errore di schema
+  ---
+  duration_ms: 2.3481
+  type: 'test'
+  ...
+# Subtest: modulo coverage: add, merge, absorb, assertComplete
+ok 13 - modulo coverage: add, merge, absorb, assertComplete
+  ---
+  duration_ms: 1.3157
+  type: 'test'
+  ...
+# Subtest: values + each + icmStatus su 2 manifest in root temporanea: 2 chiamate, nessuna per values
+ok 14 - values + each + icmStatus su 2 manifest in root temporanea: 2 chiamate, nessuna per values
+  ---
+  duration_ms: 40.9279
+  type: 'test'
+  ...
+# Subtest: values non consuma maxCalls
+ok 15 - values non consuma maxCalls
+  ---
+  duration_ms: 0.9408
+  type: 'test'
+  ...
+# Subtest: values accetta elementi JSON arbitrari e id per op
+ok 16 - values accetta elementi JSON arbitrari e id per op
+  ---
+  duration_ms: 3.1102
+  type: 'test'
+  ...
+# Subtest: concat: due liste, lista + scalare, ordine e duplicati
+ok 17 - concat: due liste, lista + scalare, ordine e duplicati
+  ---
+  duration_ms: 3.0044
+  type: 'test'
+  ...
+# Subtest: concat con un solo riferimento
+ok 18 - concat con un solo riferimento
+  ---
+  duration_ms: 1.0725
+  type: 'test'
+  ...
+# Subtest: errori di grammatica e codici
+ok 19 - errori di grammatica e codici
+  ---
+  duration_ms: 1.6958
+  type: 'test'
+  ...
+# Subtest: values: ordine e riferimenti di each
+ok 20 - values: ordine e riferimenti di each
+  ---
+  duration_ms: 0.6202
+  type: 'test'
+  ...
+# Subtest: exit code v1 per gli errori nuovi (runPlan)
+ok 21 - exit code v1 per gli errori nuovi (runPlan)
+  ---
+  duration_ms: 2.7051
+  type: 'test'
+  ...
+# Subtest: determinismo: stesso hash e --expect
+ok 22 - determinismo: stesso hash e --expect
+  ---
+  duration_ms: 18.4285
+  type: 'test'
+  ...
+# Subtest: retrocompatibilita: i piani v1 mantengono l hash di output
+ok 23 - retrocompatibilita: i piani v1 mantengono l hash di output
+  ---
+  duration_ms: 104.0486
+  type: 'test'
+  ...
+# Subtest: concat: riferimento senza valore e tetto MAX_LIST
+ok 24 - concat: riferimento senza valore e tetto MAX_LIST
+  ---
+  duration_ms: 2.8824
+  type: 'test'
+  ...
+# Subtest: cmpStr/compareBy/rank: stabilita sulle parita e ordine tra tipi
+ok 25 - cmpStr/compareBy/rank: stabilita sulle parita e ordine tra tipi
+  ---
+  duration_ms: 12.7949
+  type: 'test'
+  ...
+# Subtest: setKey: proprieta create con tutti i flag attivi
+ok 26 - setKey: proprieta create con tutti i flag attivi
+  ---
+  duration_ms: 0.3584
+  type: 'test'
+  ...
+# Subtest: getPath: riferimenti attraverso null e scalari
+ok 27 - getPath: riferimenti attraverso null e scalari
+  ---
+  duration_ms: 2.9671
+  type: 'test'
+  ...
+# Subtest: validateLimits: estremi e non interi
+ok 28 - validateLimits: estremi e non interi
+  ---
+  duration_ms: 0.9547
+  type: 'test'
+  ...
+# Subtest: walkRefs: oggetti ref malformati
+ok 29 - walkRefs: oggetti ref malformati
+  ---
+  duration_ms: 0.6481
+  type: 'test'
+  ...
+# Subtest: checkEach: ogni condizione da sola
+ok 30 - checkEach: ogni condizione da sola
+  ---
+  duration_ms: 0.6528
+  type: 'test'
+  ...
+# Subtest: int e take/lines: estremi
+ok 31 - int e take/lines: estremi
+  ---
+  duration_ms: 0.843
+  type: 'test'
+  ...
+# Subtest: validateStep: id non conforme
+ok 32 - validateStep: id non conforme
+  ---
+  duration_ms: 0.3307
+  type: 'test'
+  ...
+# Subtest: checkPlanShape/parsePlanText: 65536 byte e 50 passi
+ok 33 - checkPlanShape/parsePlanText: 65536 byte e 50 passi
+  ---
+  duration_ms: 7.0749
+  type: 'test'
+  ...
+# Subtest: normalizeInput e secure: messaggi e percorsi negati
+ok 34 - normalizeInput e secure: messaggi e percorsi negati # SKIP symlink non permessi (EPERM, Windows senza privilegio)
+  ---
+  duration_ms: 0.5573
+  type: 'test'
+  ...
+# Subtest: fsCall: messaggio con codice errno
+ok 35 - fsCall: messaggio con codice errno
+  ---
+  duration_ms: 6.8225
+  type: 'test'
+  ...
+# Subtest: glob: token, caratteri speciali e pattern non validi
+ok 36 - glob: token, caratteri speciali e pattern non validi
+  ---
+  duration_ms: 123.0795
+  type: 'test'
+  ...
+# Subtest: dirEntries/isRegularInside/matchFiles/stat/listDir
+ok 37 - dirEntries/isRegularInside/matchFiles/stat/listDir # SKIP symlink non permessi (EPERM, Windows senza privilegio)
+  ---
+  duration_ms: 0.1257
+  type: 'test'
+  ...
+# Subtest: capList e walkFiles: tetti MAX_LIST e MAX_WALK
+ok 38 - capList e walkFiles: tetti MAX_LIST e MAX_WALK
+  ---
+  duration_ms: 1728.8581
+  type: 'test'
+  ...
+# Subtest: grep: capList e truncated
+ok 39 - grep: capList e truncated
+  ---
+  duration_ms: 22.05
+  type: 'test'
+  ...
+# Subtest: walkFiles: MAX_WALK a 20000 file
+ok 40 - walkFiles: MAX_WALK a 20000 file
+  ---
+  duration_ms: 46531.9228
+  type: 'test'
+  ...
+# Subtest: readFile: intervalli, limiti dimensione e messaggi
+ok 41 - readFile: intervalli, limiti dimensione e messaggi
+  ---
+  duration_ms: 128.3472
+  type: 'test'
+  ...
+# Subtest: grep: regex, maxPerFile e limite di dimensione
+ok 42 - grep: regex, maxPerFile e limite di dimensione
+  ---
+  duration_ms: 43.1523
+  type: 'test'
+  ...
+# Subtest: icmStatus: reason mantenuta e stage
+ok 43 - icmStatus: reason mantenuta e stage
+  ---
+  duration_ms: 18.4371
+  type: 'test'
+  ...
+# Subtest: asList: each su glob/listDir, oggetti non liste
+ok 44 - asList: each su glob/listDir, oggetti non liste
+  ---
+  duration_ms: 20.5186
+  type: 'test'
+  ...
+# Subtest: where: sameType e confronti
+ok 45 - where: sameType e confronti
+  ---
+  duration_ms: 4.5935
+  type: 'test'
+  ...
+# Subtest: checkClock: confronto stretto sulla scadenza
+ok 46 - checkClock: confronto stretto sulla scadenza
+  ---
+  duration_ms: 2.7629
+  type: 'test'
+  ...
+# Subtest: renderOutput: limite esatto e troncamento
+ok 47 - renderOutput: limite esatto e troncamento
+  ---
+  duration_ms: 3.3177
+  type: 'test'
+  ...
+# Subtest: runStep/executePlan: errori con step e E_INTERNAL
+ok 48 - runStep/executePlan: errori con step e E_INTERNAL
+  ---
+  duration_ms: 4.1156
+  type: 'test'
+  ...
+# Subtest: runPlan: errori, exit code, log e worker
+ok 49 - runPlan: errori, exit code, log e worker
+  ---
+  duration_ms: 251.854
+  type: 'test'
+  ...
+# Subtest: CLI: --validate, --expect e uso
+ok 50 - CLI: --validate, --expect e uso
+  ---
+  duration_ms: 730.1684
+  type: 'test'
+  ...
+# Subtest: validazione: piano valido e piani non validi
+ok 51 - validazione: piano valido e piani non validi
+  ---
+  duration_ms: 9.0887
+  type: 'test'
+  ...
+# Subtest: tool: listDir, glob, stat, readFile
+ok 52 - tool: listDir, glob, stat, readFile
+  ---
+  duration_ms: 47.6222
+  type: 'test'
+  ...
+# Subtest: tool: readFile oltre il massimo senza intervallo e con intervallo
+ok 53 - tool: readFile oltre il massimo senza intervallo e con intervallo
+  ---
+  duration_ms: 17.3285
+  type: 'test'
+  ...
+# Subtest: tool: grep ordinato, maxPerFile, errori
+ok 54 - tool: grep ordinato, maxPerFile, errori
+  ---
+  duration_ms: 30.7978
+  type: 'test'
+  ...
+# Subtest: tool: icmStatus proietta runId, next e fasi
+ok 55 - tool: icmStatus proietta runId, next e fasi
+  ---
+  duration_ms: 14.4387
+  type: 'test'
+  ...
+# Subtest: operazioni chiuse
+ok 56 - operazioni chiuse
+  ---
+  duration_ms: 12.1844
+  type: 'test'
+  ...
+# Subtest: each, ref con percorso e from con percorso
+ok 57 - each, ref con percorso e from con percorso
+  ---
+  duration_ms: 19.4782
+  type: 'test'
+  ...
+# Subtest: determinismo: output identico byte per byte
+ok 58 - determinismo: output identico byte per byte
+  ---
+  duration_ms: 23.6671
+  type: 'test'
+  ...
+# Subtest: E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+ok 59 - E_PATH_DENIED: fuori root, assoluti, symlink, denylist # SKIP symlink non permessi (EPERM, Windows senza privilegio)
+  ---
+  duration_ms: 0.4761
+  type: 'test'
+  ...
+# Subtest: limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+ok 60 - limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+  ---
+  duration_ms: 28.0602
+  type: 'test'
+  ...
+# Subtest: scadenza su regex bloccata via worker_thread
+ok 61 - scadenza su regex bloccata via worker_thread
+  ---
+  duration_ms: 369.7054
+  type: 'test'
+  ...
+# Subtest: runPlan: --expect, errori, exit code, validate
+ok 62 - runPlan: --expect, errori, exit code, validate
+  ---
+  duration_ms: 21.3752
+  type: 'test'
+  ...
+# Subtest: log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+ok 63 - log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+  ---
+  duration_ms: 37.8046
+  type: 'test'
+  ...
+# Subtest: resolveGitDir: cartella, file gitdir, assente
+ok 64 - resolveGitDir: cartella, file gitdir, assente
+  ---
+  duration_ms: 19.0853
+  type: 'test'
+  ...
+# Subtest: CLI: piano da stdin, --validate, --expect, exit code
+ok 65 - CLI: piano da stdin, --validate, --expect, exit code
+  ---
+  duration_ms: 836.358
+  type: 'test'
+  ...
+# Subtest: sorgente: niente eval, new Function, vm, processi figli, rete
+ok 66 - sorgente: niente eval, new Function, vm, processi figli, rete
+  ---
+  duration_ms: 2.4109
+  type: 'test'
+  ...
+# Subtest: validazione: where, sort, aggregati e piano (rami di errore)
+ok 67 - validazione: where, sort, aggregati e piano (rami di errore)
+  ---
+  duration_ms: 3.2447
+  type: 'test'
+  ...
+# Subtest: log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+ok 68 - log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+  ---
+  duration_ms: 54.1525
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato, --expect senza valore, file inesistente, piano da file
+ok 69 - CLI: uso errato, --expect senza valore, file inesistente, piano da file
+  ---
+  duration_ms: 641.8942
+  type: 'test'
+  ...
+# Subtest: classifica esatta su dati completi (exit 0)
+ok 70 - classifica esatta su dati completi (exit 0)
+  ---
+  duration_ms: 23.0365
+  type: 'test'
+  ...
+# Subtest: 1001 righe in un file: E_INCOMPLETE, non una classifica con A=1000
+ok 71 - 1001 righe in un file: E_INCOMPLETE, non una classifica con A=1000
+  ---
+  duration_ms: 22.5038
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 53110.9558

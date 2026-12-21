@@ -10,7 +10,10 @@ const { Worker, isMainThread, parentPort, workerData } = require('node:worker_th
 const ID = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
 const LIMITS = { maxCalls: [1, 200, 50], deadlineMs: [100, 30000, 10000], maxOutputBytes: [256, 65536, 16384] };
 const MAX_PLAN = 65536, MAX_STEPS = 50, MAX_LIST = 1000, FILE_MAX = 262144, FILE_HARD = 1048576, MAX_WALK = 20000, MAX_PATTERN = 200;
-const EXIT = { E_SCHEMA: 2, E_REF: 2, E_PATH_DENIED: 3, E_LIMIT_CALLS: 4, E_DEADLINE: 4, E_OUTPUT_TOO_LARGE: 4, E_TOOL: 5, E_EXPECT: 6 };
+const EXIT = { E_SCHEMA: 2, E_REF: 2, E_PATH_DENIED: 3, E_LIMIT_CALLS: 4, E_DEADLINE: 4, E_OUTPUT_TOO_LARGE: 4, E_TOOL: 5, E_EXPECT: 6, E_INCOMPLETE: 7 };
+const cov = require('./coverage.cjs');
+// Registra una causa di incompletezza nel collettore della chiamata (no-op senza collettore).
+const note = (ctx, cause, n = 1) => { if (ctx && ctx.cov) cov.add(ctx.cov, cause, n); };
 
 class PtcError extends Error {
   constructor(code, message, step = null) { super(message); this.code = code; this.step = step; }
@@ -185,11 +188,15 @@ function validateStep(step, seen) {
   validateStepKind(step, seen);
   seen.add(step.id);
 }
+function checkBoolFlags(plan) {
+  if (has(plan, 'preview') && typeof plan.preview !== 'boolean') fail('E_SCHEMA', 'preview deve essere booleano');
+  if (has(plan, 'truncate') && typeof plan.truncate !== 'boolean') fail('E_SCHEMA', 'truncate deve essere booleano');
+}
 function checkPlanShape(plan) {
   if (!isObj(plan)) fail('E_SCHEMA', 'il piano deve essere un oggetto');
-  onlyKeys(plan, ['version', 'limits', 'steps', 'output', 'truncate'], 'piano');
+  onlyKeys(plan, ['version', 'limits', 'steps', 'output', 'truncate', 'preview'], 'piano');
   if (plan.version !== 1) fail('E_SCHEMA', 'version deve valere 1');
-  if (has(plan, 'truncate') && typeof plan.truncate !== 'boolean') fail('E_SCHEMA', 'truncate deve essere booleano');
+  checkBoolFlags(plan);
   if (!Array.isArray(plan.steps) || !plan.steps.length || plan.steps.length > MAX_STEPS) fail('E_SCHEMA', `steps: da 1 a ${MAX_STEPS} passi`);
   if (Buffer.byteLength(JSON.stringify(plan)) > MAX_PLAN) fail('E_SCHEMA', 'piano oltre 65536 byte');
 }
@@ -198,7 +205,7 @@ function validatePlan(plan, extraIds = []) {
   const limits = validateLimits(plan.limits), seen = new Set(extraIds);
   for (const s of plan.steps) validateStep(s, seen);
   if (typeof plan.output !== 'string' || !seen.has(plan.output)) fail('E_REF', 'output verso id sconosciuto');
-  return { plan, limits, truncate: plan.truncate === true };
+  return { plan, limits, truncate: plan.truncate === true, preview: plan.preview === true };
 }
 
 // ---------- sicurezza dei percorsi ----------
@@ -297,9 +304,14 @@ function matchFiles(ctx, baseInput, pattern) {
   const st = base.rel === '' ? null : fsCall(() => fs.statSync(secure(ctx, base.rel).abs), 'percorso assente');
   if (st && st.isFile()) return { files: [base.rel], truncated: false };
   const re = globRegex(pattern), walk = walkFiles(ctx, base.rel), prefix = base.rel ? base.rel + '/' : '';
+  if (walk.truncated) note(ctx, 'max_walk', 1);
   return { files: walk.files.filter((f) => re.test(f.slice(prefix.length))), truncated: walk.truncated };
 }
-const capList = (list) => (list.length > MAX_LIST ? { list: list.slice(0, MAX_LIST), truncated: true } : { list, truncated: false });
+function capList(list, ctx) {
+  if (list.length <= MAX_LIST) return { list, truncated: false };
+  note(ctx, 'list_cap', list.length - MAX_LIST);
+  return { list: list.slice(0, MAX_LIST), truncated: true };
+}
 const toolListDir = (ctx, a) => {
   const rel = secure(ctx, a.path).rel;
   const entries = dirEntries(ctx, rel).map((e) => {
@@ -307,12 +319,12 @@ const toolListDir = (ctx, a) => {
     const size = type === 'file' ? fs.lstatSync(path.join(ctx.root, rel, e.name)).size : 0;
     return { name: e.name, type, size };
   });
-  const c = capList(entries);
+  const c = capList(entries, ctx);
   return { path: rel || '.', entries: c.list, truncated: c.truncated };
 };
 const toolGlob = (ctx, a) => {
   const m = matchFiles(ctx, a.path === undefined ? '.' : a.path, a.pattern);
-  const c = capList(m.files);
+  const c = capList(m.files, ctx);
   return { matches: c.list, truncated: c.truncated || m.truncated };
 };
 const toolStat = (ctx, a) => {
@@ -340,6 +352,7 @@ const toolReadFile = (ctx, a) => {
   if (!st.isFile()) toolErr('non e\' un file: ' + s.rel);
   const ranged = a.startLine !== undefined || a.endLine !== undefined;
   if (st.size > FILE_MAX && !ranged) toolErr('file oltre la dimensione massima: ' + s.rel);
+  if (st.size > FILE_HARD) note(ctx, 'text_truncated', 1);
   const lines = splitLines(readText(s.abs, st.size)), { start, end } = lineRange(a, lines.length);
   return { path: s.rel, text: lines.slice(start - 1, Math.max(start - 1, end)).join('\n'), startLine: start, endLine: end, totalLines: lines.length, truncated: st.size > FILE_HARD };
 };
@@ -349,12 +362,16 @@ function compileRegex(p) {
 }
 function grepFile(ctx, rel, re, per, out) {
   const s = secure(ctx, rel), st = fs.statSync(s.abs);
-  if (st.size > FILE_MAX) return;
+  if (st.size > FILE_MAX) return note(ctx, 'file_too_large', 1);
   const text = readText(s.abs, st.size);
-  if (text.includes('\0')) return;
+  if (text.includes('\0')) return note(ctx, 'binary', 1);
   let n = 0;
   splitLines(text).forEach((line, i) => {
-    if (n < per && re.test(line)) { n += 1; out.push({ path: rel, line: i + 1, text: line.slice(0, 500) }); }
+    if (!re.test(line)) return;
+    if (n >= per) return note(ctx, 'max_per_file', 1);
+    n += 1;
+    if (line.length > 500) note(ctx, 'text_truncated', 1);
+    out.push({ path: rel, line: i + 1, text: line.slice(0, 500) });
   });
 }
 const toolGrep = (ctx, a) => {
@@ -364,7 +381,7 @@ const toolGrep = (ctx, a) => {
   if (per !== Infinity && !int(per, 1, 1e6)) toolErr('maxPerFile non valido');
   const m = matchFiles(ctx, a.path, a.glob === undefined ? '**' : a.glob), matches = [];
   for (const f of m.files) grepFile(ctx, f, re, per, matches);
-  const c = capList(matches);
+  const c = capList(matches, ctx);
   return { matches: c.list, truncated: c.truncated || m.truncated };
 };
 function loadIcm(ctx) {
@@ -466,10 +483,19 @@ function opCount(v) {
   const list = asList(v);
   return list ? list.length : isObj(v) ? Object.keys(v).length : toolErr('count: tipo non supportato');
 }
-function opLines(step, v) {
+// Taglio a MAX_LIST con registro delle voci perse.
+function capNote(list, cv) {
+  if (cv && list.length > MAX_LIST) cov.add(cv, 'list_cap', list.length - MAX_LIST);
+  return list.slice(0, MAX_LIST);
+}
+function opLines(step, v, cv) {
   if (typeof v !== 'string') toolErr('lines: serve una stringa');
   const all = splitLines(normText(v)), start = step.start || 1, end = Math.min(step.end || all.length, all.length);
-  return all.slice(start - 1, end).slice(0, MAX_LIST).map((text, i) => ({ n: start + i, text }));
+  return capNote(all.slice(start - 1, end), cv).map((text, i) => ({ n: start + i, text }));
+}
+function opFlatten(step, v, cv) {
+  const all = needList(v, 'flatten').reduce((acc, x) => acc.concat(Array.isArray(x) ? x : toolErr('flatten: servono liste di liste')), []);
+  return capNote(all, cv);
 }
 const OP_FN = {
   filter: (s, v) => needList(v, 'filter').filter((i) => evalWhere(i, s.where)),
@@ -479,10 +505,11 @@ const OP_FN = {
   group: opGroup,
   count: (s, v) => opCount(v),
   take: (s, v) => needList(v, 'take').slice(0, s.n),
-  flatten: (s, v) => needList(v, 'flatten').reduce((acc, x) => acc.concat(Array.isArray(x) ? x : toolErr('flatten: servono liste di liste')), []).slice(0, MAX_LIST),
+  flatten: opFlatten,
   lines: opLines,
 };
-const applyOp = (step, value) => OP_FN[step.op](step, value);
+const AGGREGATING = new Set(['group', 'sort', 'count', 'unique']);
+const applyOp = (step, value, cv) => OP_FN[step.op](step, value, cv);
 
 // ---------- esecuzione ----------
 function resolveRefs(value, env) {
@@ -499,19 +526,24 @@ function resolveRefs(value, env) {
 function checkClock(st, stepId) {
   if (st.now() > st.deadlineAt) fail('E_DEADLINE', `superato deadlineMs (${st.limits.deadlineMs})`, stepId);
 }
-function callTool(st, step, args) {
+function callTool(st, step, args, stepCov) {
   if (st.count >= st.limits.maxCalls) fail('E_LIMIT_CALLS', `superato maxCalls (${st.limits.maxCalls})`, step.id);
   checkClock(st, step.id);
   st.count += 1;
   if (st.onCall) st.onCall(st.count);
+  st.ctx.cov = cov.empty();
   const result = TOOLS[step.tool](st.ctx, args), text = canonical(result);
+  cov.absorb(stepCov, st.ctx.cov);
+  st.ctx.cov = null;
   st.calls.push({ step: step.id, tool: step.tool, argsHash: sha(canonical(args)), resultHash: sha(text), bytes: Buffer.byteLength(text) });
   return result;
 }
-function runToolStep(st, step, env) {
-  if (step.each === undefined) return callTool(st, step, resolveRefs(step.args, env));
+const covOf = (st, ref) => st.cov[String(ref).split('.')[0]];
+function runToolStep(st, env, step, c) {
+  if (step.each === undefined) return callTool(st, step, resolveRefs(step.args, env), c);
   const list = needList(env[step.each], 'each');
-  return list.map((el) => callTool(st, step, resolveRefs(step.args, { ...env, [step.as]: el })));
+  cov.absorb(c, covOf(st, step.each));
+  return list.map((el) => callTool(st, step, resolveRefs(step.args, { ...env, [step.as]: el }), c));
 }
 function renderOutput(value, limits, truncate) {
   const text = canonical(value) + '\n', bytes = Buffer.byteLength(text);
@@ -525,24 +557,38 @@ function renderOutput(value, limits, truncate) {
     if (Buffer.byteLength(out) <= limits.maxOutputBytes || cut === 0) return out;
   }
 }
-function opConcat(step, env) {
+function opConcat(step, env, cv) {
   const out = [];
   for (const ref of step.from) {
     const v = getPath(env, ref);
     if (v === undefined) toolErr(`concat: riferimento senza valore: ${ref}`);
     if (Array.isArray(v)) out.push(...v); else out.push(v);
   }
-  return out.slice(0, MAX_LIST);
+  return capNote(out, cv);
 }
-function computeStep(st, env, step) {
+// Un aggregato su dati incompleti non e' mai un risultato esatto: errore dedicato, senza contenuti.
+function requireComplete(step, c) {
+  try { cov.assertComplete(c, step.op); } catch (e) { fail('E_INCOMPLETE', e.message, step.id); }
+}
+function computeOp(st, env, step, c) {
+  cov.absorb(c, covOf(st, step.from));
+  if (AGGREGATING.has(step.op)) requireComplete(step, c);
+  return applyOp(step, getPath(env, step.from), c);
+}
+function computeStep(st, env, step, c) {
   if (step.values) return step.values;
-  if (step.tool) return runToolStep(st, step, env);
-  if (step.op === 'concat') return opConcat(step, env);
-  return applyOp(step, getPath(env, step.from));
+  if (step.tool) return runToolStep(st, env, step, c);
+  if (step.op === 'concat') {
+    for (const ref of step.from) cov.absorb(c, covOf(st, ref));
+    return opConcat(step, env, c);
+  }
+  return computeOp(st, env, step, c);
 }
 function runStep(st, env, step) {
   try {
-    env[step.id] = computeStep(st, env, step);
+    const c = cov.empty();
+    env[step.id] = computeStep(st, env, step, c);
+    st.cov[step.id] = c;
   } catch (e) { if (e instanceof PtcError && e.step === null) e.step = step.id; throw e; }
 }
 function runSteps(st, plan, env) {
@@ -553,16 +599,28 @@ function runSteps(st, plan, env) {
 }
 function newState(limits, opts) {
   const now = opts.now || Date.now;
-  return { ctx: { root: fs.realpathSync(opts.root) }, limits, now, deadlineAt: now() + limits.deadlineMs, count: 0, calls: [], onCall: opts.onCall };
+  return { ctx: { root: fs.realpathSync(opts.root) }, limits, now, deadlineAt: now() + limits.deadlineMs, count: 0, calls: [], onCall: opts.onCall, cov: {} };
+}
+// In anteprima un risultato incompleto e' marcato, non presentato come esatto.
+function previewValue(st, plan, preview) {
+  const value = st.env[plan.output], c = st.cov[plan.output];
+  if (!preview || cov.isComplete(c)) return value;
+  return { preview: true, incomplete: true, causes: cov.causesOf(c), data: value };
+}
+// Senza preview, un output finale incompleto resta invariato su stdout ma l'avviso va su stderr (solo tipi e conteggi).
+function warningOf(st, plan, preview) {
+  const c = st.cov[plan.output];
+  return !preview && !cov.isComplete(c) ? `AVVISO: output incompleto (${cov.describe(c)})\n` : null;
 }
 function executePlan(rawPlan, opts) {
-  const { plan, limits, truncate } = validatePlan(rawPlan, Object.keys(opts.seed || {}));
+  const { plan, limits, truncate, preview } = validatePlan(rawPlan, Object.keys(opts.seed || {}));
   const st = newState(limits, opts);
   const env = { ...(opts.seed || {}) };
+  st.env = env;
   try {
     runSteps(st, plan, env);
-    const text = renderOutput(env[plan.output], limits, truncate);
-    return { text, value: JSON.parse(text), outputHash: sha(text), calls: st.calls, count: st.count };
+    const text = renderOutput(previewValue(st, plan, preview), limits, truncate);
+    return { text, value: JSON.parse(text), outputHash: sha(text), calls: st.calls, count: st.count, warning: warningOf(st, plan, preview) };
   } catch (e) {
     const err = e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e && e.message));
     err.calls = st.calls; err.count = st.count;
@@ -646,7 +704,9 @@ function checkPlanText(planText) {
 function buildResult(r, expect) {
   if (!r.ok) return { status: r.error.code, res: finalResult(r.error) };
   if (expect && expect !== r.outputHash) return { status: 'E_EXPECT', res: finalResult({ code: 'E_EXPECT', message: `hash atteso ${expect}, ottenuto ${r.outputHash}`, step: null }) };
-  return { status: 'ok', res: { stdout: r.text, exitCode: 0, outputHash: r.outputHash } };
+  const res = { stdout: r.text, exitCode: 0, outputHash: r.outputHash };
+  if (r.warning) res.stderr = r.warning;
+  return { status: 'ok', res };
 }
 async function runPlan(planText, opts) {
   const started = Date.now();
@@ -680,6 +740,7 @@ async function main(argv) {
   }
   const r = await runPlan(readSource(a.source), { root: process.cwd(), validateOnly: a.validateOnly, expect: a.expect, useWorker: true });
   process.stdout.write(r.stdout);
+  if (r.stderr) process.stderr.write(r.stderr);
   process.exitCode = r.exitCode;
 }
 function workerMain() {
@@ -692,4 +753,4 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
+module.exports = { EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };

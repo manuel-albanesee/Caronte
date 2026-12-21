@@ -266,7 +266,18 @@ L'errore è un oggetto JSON su stdout (non su stderr, per essere letto dal model
 | `E_OUTPUT_TOO_LARGE` | output oltre `maxOutputBytes` senza `truncate` | 4 |
 | `E_TOOL` | errore di un tool o di un'operazione (file assente, tipo errato) | 5 |
 | `E_EXPECT` | hash atteso diverso (solo con `--expect`) | 6 |
+| `E_INCOMPLETE` | un'aggregazione (`group`, `sort`, `count`, `unique`) riceve dati incompleti | 7 |
 | errore interno | bug del runner | 1 |
+
+### Completezza dei dati e `E_INCOMPLETE`
+
+Ogni valore intermedio porta con se una copertura `{complete, causes}`, tenuta separata dai dati. Le cause (con il conteggio degli elementi o dei file coinvolti) sono: `list_cap` (eccedenza oltre 1000 elementi), `max_per_file` (match oltre `maxPerFile`), `file_too_large` (file oltre 262144 byte saltato da `grep`), `binary` (file con byte NUL saltato), `text_truncated` (riga oltre 500 caratteri abbreviata, o file oltre 1048576 byte letto in parte), `max_walk` (visita oltre 20000 voci). La copertura si propaga lungo `from`, `each` e `concat`.
+
+`group`, `sort`, `count` e `unique` su dati incompleti non producono un risultato: errore `E_INCOMPLETE`, exit code 7, messaggio `<op>: dati incompleti (causa=n,...)` con solo tipo e numero delle cause, mai contenuti, testo trovato o percorsi assoluti. Una classifica `grep -> group -> sort -> take` e quindi esatta oppure errore. I piani con dati completi hanno output ed exit code invariati.
+
+Campo facoltativo di primo livello `"preview": true` (booleano): se l'output finale e incompleto lo si restituisce marcato `{ "preview": true, "incomplete": true, "causes": {...}, "data": <valore> }` con exit 0; con dati completi l'output e invariato. Senza il campo il comportamento e quello standard.
+
+Comportamento residuo: i passi che non aggregano (tool, `concat`, `flatten`, `lines`, `take`, `filter`, `pick`) continuano a restituire la lista troncata con `truncated: true` e senza errore (compatibilita con i piani v1); l'incompletezza e registrata e blocca ogni aggregazione successiva, ma senza `preview` un output finale non aggregato non e marcato nello stdout, che resta identico a v1. In tal caso il runner scrive su STDERR una sola riga `AVVISO: output incompleto (causa=n,...)` (solo tipi di causa e conteggi, mai contenuti o percorsi); l'exit code resta 0. Con dati completi lo stderr e vuoto. La marcatura dentro il JSON per il server MCP e demandata alla fase 04 (output `{data,meta}`).
 
 Exit code 0 solo a successo. Dopo il primo errore il runner si ferma: nessun risultato parziale.
 
