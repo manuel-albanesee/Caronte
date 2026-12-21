@@ -18,7 +18,8 @@ const checkPointer = (p) => (typeof p === 'string' && p.length <= MAX_TEXT && PO
 function checkShape(req) {
   if (typeof req.recipe !== 'string' || !Object.hasOwn(RECIPES, req.recipe)) return bad('ricetta sconosciuta');
   if (Object.hasOwn(req, 'steps')) return bad('recipe e steps sono alternativi');
-  const extra = Object.keys(req).find((k) => k !== 'recipe' && !RECIPES[req.recipe].args.includes(k));
+  if (Object.hasOwn(req, 'store') && req.store !== true) return bad('store non valido: solo true');
+  const extra = Object.keys(req).find((k) => k !== 'recipe' && k !== 'store' && !RECIPES[req.recipe].args.includes(k));
   return extra === undefined ? null : bad(`chiave non ammessa: ${extra}`);
 }
 
@@ -118,7 +119,9 @@ function compileRecipe(req) {
   const t = TABLE[req.recipe], e = t.check(req);
   if (e) return e;
   const args = t.args(req);
-  return { ok: true, id: req.recipe, revision: RECIPES[req.recipe].revision, args, plan: t.expand(args) };
+  const out = { ok: true, id: req.recipe, revision: RECIPES[req.recipe].revision, args, plan: t.expand(args) };
+  if (req.store === true) out.store = true;
+  return out;
 }
 
 module.exports = { compileRecipe };

@@ -522,6 +522,22 @@ Campo `route` di `attempts.jsonl`: `{suggested, actual: 'L1', reason, marginBp, 
 
 Il margine del router e' una soglia di costo per singola richiesta; non coincide con le soglie di rilascio del benchmark (sezione 13), che giudicano l'insieme delle misure.
 
+### 13.6 Handle di sessione (PTC v3, fase 09)
+
+Modulo `tools/ptc-local/handles.cjs`: store in memoria del processo MCP con al piu 8 handle, 8 MiB (8388608 byte) in totale e TTL di 5 minuti (300000 ms, scaduto da `t >= ttl`). Sfratto LRU (il meno recente per primo) quando serve spazio; un risultato oltre 8 MiB da `E_LIMIT` (`handle_too_large`). Nessuna nuova tool MCP: `TOOLS` resta `ptc_run` e `ptc_validate`.
+
+Legame: ogni handle e legato a `{project, worktree, session, perms, revision}`; get e release confrontano tutti i campi. Ogni caso non valido (inesistente, scaduto, sessione o legame diversi) restituisce lo stesso errore `E_HANDLE` con l'unico messaggio `handle inesistente o non piu valido`.
+
+Invalidazione: alla creazione si registra lo sha256 di ogni file letto; a ogni get si ricalcola. Se un file e cambiato o sparito lo handle e eliminato e il primo get risponde `E_HANDLE_STALE` (`handle non piu valido: un file letto e cambiato`); i successivi `E_HANDLE`.
+
+Operazioni, passate nel parametro `plan` di `ptc_run` come testo JSON `{"handle":id,"op":"get"|"slice"|"release","offset"?,"limit"?}`: `get` restituisce il testo salvato; `slice` opera solo sull'array `data` e restituisce `{data,offset,limit,total}` con `offset` intero >= 0 e `limit` intero 1-1000; `release` elimina lo handle. Le operazioni non producono telemetria.
+
+Salvataggio: `store:true` e ammesso solo nelle ricette, solo nell'involucro (escluso da args e dal piano espanso, quindi `planHash` e `outputHash` non cambiano) e solo con risultato completo; l'uscita diventa `{handle,bytes,outputHash,ttlMs}`. Risultato incompleto: `E_INCOMPLETE` (`store rifiutato: risultato incompleto`); un errore resta l'errore originale. Dalla CLI, o senza sessione, `store:true` e rifiutato con `E_SCHEMA` (`store:true richiede una sessione persistente (server MCP con handle attivi)`) prima di ogni lettura. `store:false` o altri valori: `store non valido: solo true`.
+
+Interruttore: la variabile `CARONTE_PTC_HANDLES` (`on`, `1`, `true`; spenta per default) e letta solo nel ramo di avvio di `ptc-mcp-server.cjs`; e l'unica eccezione documentata al divieto di nuove variabili di ambiente. Con l'interruttore spento `store:true` da l'errore sopra e ogni handle da `E_HANDLE`. Lo store e svuotato alla chiusura dell'input.
+
+L'ID dello handle e casuale ed e escluso dal confronto deterministico. Limite noto: le impronte sono calcolate dopo l'esecuzione e l'insieme dei file di un glob non e ricalcolato (fase 10).
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |

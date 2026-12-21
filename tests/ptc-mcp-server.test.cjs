@@ -252,3 +252,148 @@ test('arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603', as
   const e = await handleLine(ping(8), async () => { throw new Error('boom'); });
   assert.deepEqual(e, { jsonrpc: '2.0', id: 8, error: { code: -32603, message: 'errore interno' } });
 });
+
+// ---- Handle di sessione (PTC v3, fase 09) ----
+const { createSession, dispatch } = require(SERVER);
+const RECIPE = { recipe: 'grep_rank', pattern: 'contenuto', glob: '*.txt', limit: 10 };
+const callIn = (session, name, plan) => handleLine(
+  JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { plan: typeof plan === 'string' ? plan : JSON.stringify(plan) } } }),
+  (m) => dispatch(m, session));
+const textOf = (r) => r.result.content[0].text;
+const mkSession = (extra = {}) => createSession({ enabled: true, root: FIXTURE, ...extra });
+
+test('handle: createSession usa root esplicito o process.cwd()', () => {
+  assert.equal(mkSession().root, FIXTURE);
+  assert.equal(createSession({ enabled: true }).root, process.cwd());
+  assert.equal(createSession({ enabled: false, root: FIXTURE }), null);
+});
+
+test('handle: slice, limiti esatti, default offset 0 e isError false', async () => {
+  const s = mkSession();
+  const put = (text) => s.store.put(s.binding, text, {}).id;
+  const arr = JSON.stringify({ data: Array.from({ length: 1005 }, (_, i) => i) });
+  const id = put(arr);
+  const slice = (extra) => callIn(s, 'ptc_run', { handle: id, op: 'slice', ...extra });
+  const def = await slice({});
+  assert.equal(def.result.isError, false);
+  const d = JSON.parse(textOf(def));
+  assert.equal(d.offset, 0);
+  assert.equal(d.limit, 1000);
+  assert.equal(d.data[0], 0);
+  assert.equal(d.data.length, 1000);
+  assert.equal(d.total, 1005);
+  assert.equal(JSON.parse(textOf(await slice({ offset: 0, limit: 1 }))).data.length, 1);
+  assert.equal(JSON.parse(textOf(await slice({ limit: 1000 }))).limit, 1000);
+  for (const bad of [{ offset: -1 }, { limit: 0 }, { limit: 1001 }, { offset: 1.5 }, { limit: '5' }]) {
+    const r = await slice(bad);
+    assert.equal(r.result.isError, true);
+    assert.equal(JSON.parse(textOf(r)).error.code, 'E_SCHEMA');
+  }
+  const get = await callIn(s, 'ptc_run', { handle: id, op: 'get' });
+  assert.equal(get.result.isError, false);
+  const rel = await callIn(s, 'ptc_run', { handle: id, op: 'release' });
+  assert.equal(rel.result.isError, false);
+});
+
+test('handle: slice su risultato senza data array o non JSON -> E_SCHEMA', async () => {
+  const s = mkSession();
+  for (const text of ['{"x":1}', '{"data":5}', 'non json', 'null']) {
+    const id = s.store.put(s.binding, text, {}).id;
+    const r = await callIn(s, 'ptc_run', { handle: id, op: 'slice' });
+    assert.equal(r.result.isError, true);
+    assert.deepEqual(JSON.parse(textOf(r)).error, { code: 'E_SCHEMA', message: 'slice richiede un risultato con data array', step: null });
+  }
+});
+
+test('handle: store:true salva, get/slice/release', async () => {
+  const s = mkSession();
+  const st = await callIn(s, 'ptc_run', { ...RECIPE, store: true });
+  assert.equal(st.result.isError, false);
+  const meta = JSON.parse(textOf(st));
+  assert.deepEqual(Object.keys(meta).sort(), ['bytes', 'handle', 'outputHash', 'ttlMs']);
+  assert.equal(meta.ttlMs, 300000);
+  assert.equal(s.store.stats().count, 1);
+  const plain = await callIn(s, 'ptc_run', RECIPE);
+  const get = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'get' });
+  assert.equal(get.result.isError, false);
+  assert.equal(textOf(get), textOf(plain));
+  assert.equal(meta.bytes, Buffer.byteLength(textOf(plain)));
+  const full = JSON.parse(textOf(plain)).data;
+  const sl = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'slice', offset: 1, limit: 2 });
+  assert.deepEqual(JSON.parse(textOf(sl)), { data: full.slice(1, 3), offset: 1, limit: 2, total: full.length });
+  for (const bad of [{ limit: 0 }, { limit: 1001 }, { offset: -1 }, { offset: 1.5 }]) {
+    const b = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'slice', ...bad });
+    assert.equal(JSON.parse(textOf(b)).error.code, 'E_SCHEMA');
+  }
+  const rel = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'release' });
+  assert.deepEqual(JSON.parse(textOf(rel)), { released: true });
+  const again = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'get' });
+  assert.deepEqual(JSON.parse(textOf(again)).error, { code: 'E_HANDLE', message: 'handle inesistente o non piu valido', step: null });
+  assert.equal(again.result.isError, true);
+});
+
+test('handle: interruttore spento, store:true rifiutato e handle non trovato', async () => {
+  const st = await call(1, 'ptc_run', { plan: JSON.stringify({ ...RECIPE, store: true }) });
+  assert.equal(st.result.isError, true);
+  const e = JSON.parse(textOf(st)).error;
+  assert.equal(e.code, 'E_SCHEMA');
+  assert.equal(e.message, 'store:true richiede una sessione persistente (server MCP con handle attivi)');
+  const g = await call(2, 'ptc_run', { plan: JSON.stringify({ handle: 'h_x', op: 'get' }) });
+  assert.equal(JSON.parse(textOf(g)).error.code, 'E_HANDLE');
+  assert.equal(createSession({ enabled: false, root: FIXTURE }), null);
+});
+
+test('handle: sessione estranea non vede gli handle', async () => {
+  const a = mkSession();
+  const b = mkSession();
+  const meta = JSON.parse(textOf(await callIn(a, 'ptc_run', { ...RECIPE, store: true })));
+  assert.notEqual(a.binding.session, b.binding.session);
+  const r = await callIn(b, 'ptc_run', { handle: meta.handle, op: 'get' });
+  assert.equal(JSON.parse(textOf(r)).error.code, 'E_HANDLE');
+  assert.equal(a.store.stats().count, 1);
+  a.clear();
+  assert.equal(a.store.stats().count, 0);
+});
+
+test('handle: file cambiato rende lo handle E_HANDLE_STALE una volta sola', async () => {
+  const dir = mk({ 'x.txt': 'contenuto x\n' });
+  const prev = process.cwd();
+  process.chdir(dir);
+  try {
+    const s = createSession({ enabled: true, root: dir });
+    const meta = JSON.parse(textOf(await callIn(s, 'ptc_run', { ...RECIPE, store: true })));
+    fs.writeFileSync(path.join(dir, 'x.txt'), 'contenuto x cambiato\n');
+    const r1 = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'get' });
+    assert.equal(JSON.parse(textOf(r1)).error.code, 'E_HANDLE_STALE');
+    const r2 = await callIn(s, 'ptc_run', { handle: meta.handle, op: 'get' });
+    assert.equal(JSON.parse(textOf(r2)).error.code, 'E_HANDLE');
+  } finally {
+    process.chdir(prev);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('handle: store non cambia hash; clear alla chiusura dell input', async () => {
+  const s = mkSession();
+  const meta = JSON.parse(textOf(await callIn(s, 'ptc_run', { ...RECIPE, store: true })));
+  const plain = await callIn(s, 'ptc_run', RECIPE);
+  const { hashOf } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-local.cjs'));
+  assert.equal(meta.outputHash, hashOf(textOf(plain)));
+  assert.equal(plain.result.isError, false);
+  const input = new EventEmitter();
+  input.setEncoding = () => {};
+  const b = { input };
+  const s2 = mkSession();
+  startServer(input, { write: () => {} }, s2);
+  s2.store.put(s2.binding, 'x', {});
+  assert.equal(s2.store.stats().count, 1);
+  b.input.emit('end');
+  assert.equal(s2.store.stats().count, 0);
+});
+
+test('handle: CARONTE_PTC_HANDLES e l\'unica variabile env letta dal server, solo nel ramo main', () => {
+  const src = fs.readFileSync(SERVER, 'utf8');
+  const keys = [...src.matchAll(/process\.env\.([A-Z0-9_]+)/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ['CARONTE_PTC_HANDLES']);
+  assert.ok(src.indexOf('process.env') > src.indexOf('require.main === module'));
+});

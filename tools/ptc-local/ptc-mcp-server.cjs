@@ -3,7 +3,33 @@
 // Server MCP stdio in sola lettura sopra il runner PTC locale.
 // Un messaggio JSON-RPC 2.0 per riga. root = process.cwd(), nessuna root dal client.
 const path = require('node:path');
-const { runPlan } = require(path.join(__dirname, 'ptc-local.cjs'));
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const { runPlan, fingerprintOf, canonical } = require(path.join(__dirname, 'ptc-local.cjs'));
+const { createStore } = require(path.join(__dirname, 'handles.cjs'));
+
+const SLICE_MAX = 1000;
+const REVISION = 'ptc-v3';
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const realOf = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
+
+// Sessione degli handle: un solo processo, una sola sessione; nessuna sessione se disattivata.
+function createSession(options = {}) {
+  if (!options.enabled) return null;
+  const root = options.root || process.cwd();
+  const real = realOf(root);
+  const randomId = options.randomId || (() => crypto.randomUUID());
+  const store = createStore({ now: options.now, randomId: options.idFactory });
+  const binding = { project: real, worktree: real, session: randomId(), perms: sha(real), revision: REVISION };
+  return {
+    store,
+    binding,
+    root,
+    fingerprint: (paths) => fingerprintOf(root, paths),
+    handles: { put: (text, inputs) => store.put(binding, text, inputs) },
+    clear: () => store.clear(),
+  };
+}
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_LINE = 1024 * 1024;
@@ -54,22 +80,64 @@ const isKnownTool = (name) => TOOLS.some((t) => t.name === name);
 const argsOf = (params) => (params.arguments && typeof params.arguments === 'object' ? params.arguments : {});
 const expectOf = (name, args) => (name !== 'ptc_validate' && typeof args.expect === 'string' && args.expect ? args.expect : undefined);
 
-async function callTool(params) {
+const errText = (code, message) => toolText(canonical({ error: { code, message, step: null } }) + '\n', true);
+const NOT_FOUND = 'handle inesistente o non piu valido';
+
+// Operazione su handle: plan = {"handle":id,"op":"get"|"slice"|"release",offset?,limit?}. Null se il piano non e un'operazione.
+function handleOpOf(planText) {
+  let p;
+  try { p = JSON.parse(planText); } catch { return null; }
+  return p !== null && typeof p === 'object' && !Array.isArray(p) && Object.hasOwn(p, 'handle') ? p : null;
+}
+
+const isInt = (v) => Number.isInteger(v);
+const validOffset = (v) => isInt(v) && v >= 0;
+const validLimit = (v) => isInt(v) && v >= 1 && v <= SLICE_MAX;
+const orDefault = (v, d) => (v === undefined ? d : v);
+function parseData(text) {
+  try { const res = JSON.parse(text); return res && Array.isArray(res.data) ? res.data : null; } catch { return null; }
+}
+function sliceOf(text, op) {
+  const offset = orDefault(op.offset, 0);
+  const limit = orDefault(op.limit, SLICE_MAX);
+  if (!validOffset(offset) || !validLimit(limit)) return errText('E_SCHEMA', 'offset intero >= 0 e limit intero 1-1000');
+  const all = parseData(text);
+  if (!all) return errText('E_SCHEMA', 'slice richiede un risultato con data array');
+  const data = all.slice(offset, offset + limit);
+  return toolText(canonical({ data, offset, limit, total: all.length }) + '\n', false);
+}
+
+function runHandleOp(op, session) {
+  const notFound = () => errText('E_HANDLE', NOT_FOUND);
+  if (!session || typeof op.handle !== 'string') return notFound();
+  if (op.op === 'release') {
+    const r = session.store.release(op.handle, session.binding);
+    return r.ok ? toolText(canonical({ released: true }) + '\n', false) : notFound();
+  }
+  if (op.op !== 'get' && op.op !== 'slice') return errText('E_SCHEMA', 'op deve essere get, slice o release');
+  const g = session.store.get(op.handle, session.binding, session.fingerprint);
+  if (!g.ok) return errText(g.code, g.message);
+  return op.op === 'get' ? toolText(g.text, false) : sliceOf(g.text, op);
+}
+
+async function callTool(params, session) {
   const name = params && params.name;
   if (!isKnownTool(name)) return { invalid: `tool ignoto: ${String(name)}` };
   const args = argsOf(params);
   if (typeof args.plan !== 'string' || !args.plan) return { result: schemaError('plan deve essere una stringa JSON non vuota') };
-  const r = await runPlan(args.plan, { root: process.cwd(), validateOnly: name === 'ptc_validate', expect: expectOf(name, args), useWorker: true, source: 'mcp' });
+  const op = name === 'ptc_run' ? handleOpOf(args.plan) : null;
+  if (op) return { result: runHandleOp(op, session) };
+  const r = await runPlan(args.plan, { root: process.cwd(), validateOnly: name === 'ptc_validate', expect: expectOf(name, args), useWorker: true, source: 'mcp', handles: session ? session.handles : undefined });
   return { result: toolText(r.stdout, r.exitCode !== 0) };
 }
 
-async function dispatch(msg) {
+async function dispatch(msg, session = null) {
   const { id, method, params } = msg;
   if (method === 'initialize') return rpcResult(id, initialize(params));
   if (method === 'ping') return rpcResult(id, {});
   if (method === 'tools/list') return rpcResult(id, { tools: TOOLS });
   if (method === 'tools/call') {
-    const c = await callTool(params);
+    const c = await callTool(params, session);
     return c.invalid ? rpcError(id, -32602, c.invalid) : rpcResult(id, c.result);
   }
   return rpcError(id, -32601, `metodo non supportato: ${String(method)}`);
@@ -122,15 +190,19 @@ function createFramer(onLine, onTooLong) {
   };
 }
 
-function startServer(input, output) {
+function startServer(input, output, session = null) {
   const send = (m) => { if (m) output.write(JSON.stringify(m) + '\n'); };
-  const lineDone = (line) => { if (line.trim()) handleLine(line).then(send); };
+  const run = (m) => dispatch(m, session);
+  const lineDone = (line) => { if (line.trim()) handleLine(line, run).then(send); };
   const framer = createFramer(lineDone, () => send(rpcError(null, -32600, 'messaggio oltre 1 MiB')));
   input.setEncoding('utf8');
   input.on('data', (chunk) => framer.feed(chunk));
-  input.on('end', () => framer.end());
+  input.on('end', () => { framer.end(); if (session) session.clear(); });
 }
 
-if (require.main === module) startServer(process.stdin, process.stdout);
+if (require.main === module) {
+  const on = ['on', '1', 'true'].includes(process.env.CARONTE_PTC_HANDLES);
+  startServer(process.stdin, process.stdout, createSession({ enabled: on, root: process.cwd() }));
+}
 
-module.exports = { startServer, handleLine, TOOLS };
+module.exports = { startServer, handleLine, TOOLS, createSession, dispatch };

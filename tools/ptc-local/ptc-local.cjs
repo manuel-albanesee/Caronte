@@ -10,7 +10,7 @@ const { Worker, isMainThread, parentPort, workerData } = require('node:worker_th
 const ID = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
 const LIMITS = { maxCalls: [1, 200, 50], deadlineMs: [100, 30000, 10000], maxOutputBytes: [256, 65536, 16384] };
 const MAX_PLAN = 65536, MAX_STEPS = 50, MAX_LIST = 1000, FILE_MAX = 262144, FILE_HARD = 1048576, MAX_WALK = 20000, MAX_PATTERN = 200;
-const EXIT = { E_SCHEMA: 2, E_REF: 2, E_PATH_DENIED: 3, E_LIMIT_CALLS: 4, E_DEADLINE: 4, E_OUTPUT_TOO_LARGE: 4, E_TOOL: 5, E_EXPECT: 6, E_INCOMPLETE: 7 };
+const EXIT = { E_SCHEMA: 2, E_REF: 2, E_PATH_DENIED: 3, E_LIMIT_CALLS: 4, E_DEADLINE: 4, E_OUTPUT_TOO_LARGE: 4, E_TOOL: 5, E_EXPECT: 6, E_INCOMPLETE: 7, E_LIMIT: 4 };
 const cov = require('./coverage.cjs');
 // Registra una causa di incompletezza nel collettore della chiamata (no-op senza collettore).
 const note = (ctx, cause, n = 1) => { if (ctx && ctx.cov) cov.add(ctx.cov, cause, n); };
@@ -732,14 +732,32 @@ const kitIcm = () => require(path.join(__dirname, '..', '..', '.claude', 'routin
 // Ricetta (P1.1, P1.2): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
 function executeRecipe(plan, recipe, opts) {
   const { limits } = validatePlan(plan), st = newState(limits, opts);
-  const h = { FILE_MAX, note, readText, splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr, readBytes, kitIcm };
+  const seen = new Set();
+  const track = (fn) => (file, size) => { seen.add(file); return fn(file, size); };
+  const h = { FILE_MAX, note, readText: track(readText), splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr, readBytes: track(readBytes), kitIcm };
   if (opts.onCall) opts.onCall(1);
   checkClock(st, null);
   const r = recipeImpl(recipe.id)(h, st, recipe.args);
   if (r.incomplete) fail('E_INCOMPLETE', `${recipe.id}: dati incompleti (${r.incomplete})`);
   const text = renderOutput({ data: r.data, meta: r.meta }, limits, false);
   const call = { step: recipe.id, tool: recipe.id, argsHash: sha(canonical(recipe.args)), resultHash: sha(text), bytes: Buffer.byteLength(text) };
-  return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov };
+  return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov, inputs: inputPaths(opts.root, seen) };
+}
+// Percorsi letti dalla ricetta, relativi alla radice, ordinati e limitati (per la firma degli handle).
+const INPUTS_MAX = 10000;
+function inputPaths(root, seen) {
+  let base = root;
+  try { base = fs.realpathSync(root); } catch { /* radice come data */ }
+  const rel = [...seen].map((f) => (path.isAbsolute(f) ? path.relative(base, f).split(path.sep).join('/') : f));
+  return [...new Set(rel)].sort(cmpStr).slice(0, INPUTS_MAX);
+}
+// Impronta sha256 dei file indicati (percorsi relativi alla radice); un file illeggibile non compare.
+function fingerprintOf(root, paths) {
+  const out = {};
+  for (const p of paths) {
+    try { out[p] = crypto.createHash('sha256').update(fs.readFileSync(path.resolve(root, p))).digest('hex'); } catch { /* assente: l'handle risultera' non valido */ }
+  }
+  return out;
 }
 const runCore = (plan, opts) => (opts.recipe ? executeRecipe(plan, opts.recipe, opts) : executePlan(plan, { root: opts.root, now: opts.now, onCall: opts.onCall }));
 function executeInline(plan, opts) {
@@ -754,7 +772,26 @@ function checkRequest(raw) {
   if (!isObj(raw) || !has(raw, 'recipe')) return { plan: raw, checked: validatePlan(raw) };
   const c = require('./compile-recipe.cjs').compileRecipe(raw);
   if (!c.ok) return fail('E_SCHEMA', c.message);
-  return { plan: c.plan, recipe: { id: c.id, revision: c.revision, args: c.args }, checked: validatePlan(c.plan) };
+  return { plan: c.plan, recipe: { id: c.id, revision: c.revision, args: c.args }, store: c.store === true, checked: validatePlan(c.plan) };
+}
+// store:true: solo con handle di sessione attivi e risultato completo; altrimenti nessun handle.
+function storeResult(opts, c, r, res) {
+  const put = opts.handles.put(r.text, fingerprintOf(opts.root, r.inputs || []));
+  if (!put.ok) return finalResult({ code: put.code, message: put.reason, step: null });
+  return { stdout: canonical({ handle: put.id, bytes: put.bytes, outputHash: res.outputHash, ttlMs: put.ttlMs }) + '\n', exitCode: 0, outputHash: res.outputHash };
+}
+function applyStore(opts, c, r, built) {
+  if (!c.store || built.status !== 'ok') return built.res;
+  if (!cov.isComplete(r.cov)) return finalResult({ code: 'E_INCOMPLETE', message: 'store rifiutato: risultato incompleto', step: null });
+  return storeResult(opts, c, r, built.res);
+}
+function storeUnavailable(opts, c) {
+  if (!c.store || opts.handles) return null;
+  return { code: 'E_SCHEMA', message: 'store:true richiede una sessione persistente (server MCP con handle attivi)', step: null };
+}
+function finishWithStore(opts, c, r, built) {
+  const res = applyStore(opts, c, r, built);
+  return { res, status: res === built.res || res.exitCode === 0 ? built.status : 'E_INCOMPLETE' };
 }
 function checkPlanText(planText) {
   try { return checkRequest(parsePlanText(planText)); } catch (e) { return { error: errorOut(e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e.message))) }; }
@@ -818,8 +855,14 @@ async function runPlan(planText, opts) {
     return finalResult(c.error);
   }
   if (opts.validateOnly) return { stdout: '{"valid":true}\n', exitCode: 0, outputHash: null };
+  const noStore = storeUnavailable(opts, c);
+  if (noStore) {
+    recordAttempt(opts, attemptOf(planText, started, { status: noStore.code }));
+    return finalResult(noStore);
+  }
   const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs, c.recipe) : executeInline(c.plan, { ...opts, recipe: c.recipe });
-  const { status, res } = buildResult(r, opts.expect);
+  const built = buildResult(r, opts.expect);
+  const { res, status } = finishWithStore(opts, c, r, built);
   writeLogs(opts, { planHash: sha(canonical(c.plan)), calls: r.calls, count: r.count, outputHash: r.ok ? r.outputHash : null, outputBytes: r.ok ? Buffer.byteLength(r.text) : 0, status, durationMs: Date.now() - started });
   recordAttempt(opts, runResultAttempt(planText, started, c, r, status, res));
   return res;
@@ -859,4 +902,4 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
+module.exports = { fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
