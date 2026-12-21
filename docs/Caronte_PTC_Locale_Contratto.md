@@ -495,6 +495,33 @@ L'indice `tools/ptc-local/recipe-index.cjs` e' generato dal registro `RECIPES` e
 
 T23: FSR e' interpellato al piu' una volta e solo se il locale non trova ricette; la risposta `{id, revision, indexVersion}` e' validata contro registro e versione correnti. Metriche (`evaluate`): precisione top1 e recall come frazioni intere, falsi positivi, byte iniettati e massimi. Sul test set: falsi positivi 0 e precisione >= `MIN_TOP1_PRECISION`.
 
+### 13.5 Router in osservazione (PTC v3, fase 08)
+
+`tools/ptc-local/router.cjs` espone funzioni pure (`route`, `cost`, `observe`, `summarize`): nessun I/O, nessun ambiente, nessun processo figlio. Nessuna promozione automatica, nessuna doppia esecuzione: il router suggerisce soltanto e non cambia la strategia eseguita ne' output, exit code o `outputHash`.
+
+Regole in ordine (una per helper): (1) profilo escluso o isolamento `strict` -> `unavailable`; (2) richiesta esplicita autorizzata -> quel livello, L2 solo per questa via, non autorizzata -> L0 `explicit_denied`; (3) tool singolo -> L0; (4) ricetta assente, copertura incerta o stima mancante -> L0; (5) tariffa sconosciuta -> L0, costi `null`; (6) L1 se `costL1 * 10000 < (10000 - marginBp) * costL0` (confronto stretto fra interi); (7) altrimenti L0.
+
+| Motivo | Livello | Significato |
+| :-- | :-- | :-- |
+| excluded | unavailable | Profilo escluso o isolamento strict |
+| explicit | L0, L1 o L2 | Richiesta esplicita rispettata |
+| explicit_denied | L0 | L1 o L2 richiesto senza autorizzazione |
+| single_tool | L0 | Un solo tool |
+| no_recipe | L0 | Nessuna ricetta |
+| uncertain | L0 | Copertura incerta |
+| no_estimate | L0 | Stima assente (default: nessun `estimator`) |
+| unknown_rate | L0 | Tariffa mancante o non intera >= 0 |
+| cheaper | L1 | Costo L1 sotto la soglia |
+| not_cheaper | L0 | Costo L1 uguale o sopra la soglia |
+
+Margini in punti base di risparmio: `MARGINS_BP` = [0, 1000, 2500, 4000]; default `DEFAULT_MARGIN_BP` 2500, cioe' fattore 0,75. Altri valori lanciano `RangeError`.
+
+Costo: `cost(tokens, rates, retry)` in micro-unita' per milione di token, con `base` = somma di token x tariffa su input, output, cacheRead, cacheWrite; con retry `{retryBp, retryCostBp}` (se non gia' incluso nella stima) `expected = base + floor(base * retryBp * retryCostBp / 1e8)`. Se una tariffa non e' un intero >= 0 il risultato e' `null`, `monetary` e' false e non c'e' promozione.
+
+Campo `route` di `attempts.jsonl`: `{suggested, actual: 'L1', reason, marginBp, costL0, costL1, monetary, agree}`, con `agree = (suggested === 'L1')`; su errore del router `{error: 'router_failed'}`. Configurazione solo iniettata (`opts.routerConfig`, `opts.router` nei test): nessuna nuova chiave di ambiente; con `CARONTE_PTC_TELEMETRY=off` il router non viene chiamato. Senza tariffe ne' `estimator` il router suggerisce solo L0. `summarize` aggrega per famiglia (`recipeId` o `plan`).
+
+Il margine del router e' una soglia di costo per singola richiesta; non coincide con le soglie di rilascio del benchmark (sezione 13), che giudicano l'insieme delle misure.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |

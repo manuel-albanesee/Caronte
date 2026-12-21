@@ -780,6 +780,13 @@ function rotateAttempts(logDir) {
   try { size = fs.statSync(file).size; } catch { return; }
   if (size > ATTEMPTS_MAX_BYTES) fs.renameSync(file, path.join(logDir, 'attempts.1.jsonl'));
 }
+// Router in sola osservazione (P2.2): mai effetti su esecuzione o output; configurazione solo iniettata (opts.router, opts.routerConfig).
+function observeRoute(opts, attempt) {
+  try {
+    const observe = typeof opts.router === 'function' ? opts.router : require('./router.cjs').observe;
+    return observe(attempt, opts.routerConfig);
+  } catch { return { error: 'router_failed' }; }
+}
 function recordAttempt(opts, ev) {
   if (telemetryOff()) return;
   try {
@@ -788,6 +795,7 @@ function recordAttempt(opts, ev) {
     fs.mkdirSync(t.logDir, { recursive: true });
     rotateAttempts(t.logDir);
     const full = { v: 1, at: Date.now(), attempt: crypto.randomBytes(8).toString('hex'), source: opts.source === 'mcp' ? 'mcp' : 'cli', mode: 'run', recipeId: 'plan', revision: PTC_REVISION, ...ev };
+    full.route = observeRoute(opts, full);
     fs.appendFileSync(path.join(t.logDir, 'attempts.jsonl'), JSON.stringify(full) + '\n');
   } catch { /* la telemetria non deve far fallire il piano */ }
 }
