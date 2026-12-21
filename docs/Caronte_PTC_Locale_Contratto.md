@@ -472,6 +472,29 @@ symbol_refs: `textual` conta le occorrenze a confine di identificatore in tutto 
 
 Analisi: `tools/ptc-local/js-deps.cjs`, tokenizzatore lineare a tabella di stati, senza eval, Function o require dei file analizzati. Copre `.js`, `.cjs`, `.mjs` (meta.languages `javascript`, `commonjs`, `esm`); le altre estensioni sono contate in `meta.unsupported` e non analizzate. Limiti noti: la distinzione regex/divisione e' euristica (dopo `}` si assume una regex); nessuna lettura di package.json `exports` ne' di alias.
 
+### 13.4 Indice delle ricette e resolver (PTC v3, fase 07)
+
+L'indice `tools/ptc-local/recipe-index.cjs` e' generato dal registro `RECIPES` ed e' separato dagli indici FSR (lo schema FSR non ha il tipo `ptc_recipe`; l'esportazione verso FSR e' rinviata). Nessun processo figlio, nessuna chiamata a modelli.
+
+- Scheda: `{id, revision, lang: it|en, intents, keywords, negatives, required}`; 14 ricette per 2 lingue danno 28 schede ordinate per `id+lang`. `required` e' un sottoinsieme di `args`. Le frasi sono minuscole e senza accenti.
+- `indexVersion` e' lo sha256 del JSON canonico delle schede: cambia con una keyword o una revisione.
+- Ordine di decisione: `allowed` filtra PRIMA del ranking (una ricetta non ammessa non sposta l'ambiguita'; `allowed` vuoto da' sempre nativo); poi negazione, lettura diretta, punteggio (intent +3, keyword +2, negativi -3), unita'.
+- Costanti esportate: `THRESHOLD` 3, `MARGIN` 2, `DEFAULT_TIMEOUT_MS`, `MIN_TOP1_PRECISION` 4/5.
+- Esito: `{choice, recipeId?, revision?, args?, tool?, reason, source, bytes}`; `bytes` e' la lunghezza UTF-8 della scheda breve con esempio, 0 per il nativo. Le ricette restano `access: read`: `write_split` lascia la modifica a un Edit nativo (`followUp: 'Edit'`).
+
+| Motivo | Significato |
+| :-- | :-- |
+| match | Ricetta scelta con soglia e margine rispettati |
+| no_match | Nessuna ricetta; lettura diretta nativa |
+| ambiguous | Scarto fra primo e secondo sotto `MARGIN` |
+| negated | Negazione davanti a un verbo di ricetta |
+| unit_mismatch | Occorrenze richieste ma ricetta o unita' non disponibile |
+| not_allowed | Ricetta trovata ma non ammessa, o `allowed` vuoto |
+| fsr_missing, fsr_timeout, fsr_stale_index, fsr_obsolete_id | Casi T23 dell'adattatore FSR iniettato |
+| write_split | Lettura via ricetta, modifica nativa |
+
+T23: FSR e' interpellato al piu' una volta e solo se il locale non trova ricette; la risposta `{id, revision, indexVersion}` e' validata contro registro e versione correnti. Metriche (`evaluate`): precisione top1 e recall come frazioni intere, falsi positivi, byte iniettati e massimi. Sul test set: falsi positivi 0 e precisione >= `MIN_TOP1_PRECISION`.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |
