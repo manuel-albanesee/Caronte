@@ -7,6 +7,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
+const scen = require('./scenarios-v3.cjs');
+const metricsV3 = require('./metrics-v3.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const W_CREATE = 1.25, W_READ = 0.1;
@@ -901,10 +903,107 @@ function runReport(argv) {
   return 0;
 }
 
+// ---------- v3 (offline per default; il modello reale non parte mai senza guardia) ----------
+const V3_FLAGS = { '--dry-run': false, '--live': false, '--preset': true, '--seed': true, '--out': true, '--budget-usd': true };
+const V3_PRESETS = ['offline', 'pilot', 'confirm'];
+const V3_RATE_USD_PER_TOKEN = 0.000003;
+const V3_COST_FACTOR = { A: 1, B: 1, C: 0.8, D: 0.75, E: 0.6 };
+
+function parseV3Args(argv) {
+  const a = { dryRun: false, live: false, preset: 'offline', seed: 20260512, out: null, budget: 0 };
+  for (let i = 0; i < argv.length; i++) {
+    const f = argv[i];
+    if (!(f in V3_FLAGS)) throw new UsageError(`flag v3 sconosciuto: ${f}`);
+    const v = V3_FLAGS[f] ? argv[++i] : true;
+    if (v === undefined) throw new UsageError(`valore mancante per ${f}`);
+    v3Assign(a, f, v);
+  }
+  if (!V3_PRESETS.includes(a.preset)) throw new UsageError(`preset v3 non valido: ${a.preset}`);
+  if (a.dryRun === a.live) throw new UsageError('v3 richiede esattamente uno tra --dry-run e --live');
+  return a;
+}
+
+function v3Assign(a, f, v) {
+  if (f === '--dry-run') a.dryRun = true;
+  else if (f === '--live') a.live = true;
+  else if (f === '--preset') a.preset = v;
+  else if (f === '--out') a.out = v;
+  else {
+    const n = Number(v);
+    if (!Number.isFinite(n)) throw new UsageError(`numero non valido per ${f}: ${v}`);
+    if (f === '--seed') a.seed = n; else a.budget = n;
+  }
+}
+
+function v3Guard(a, ctx) {
+  if (ctx.env.PTC_BENCH_V3_LIVE !== '1') throw new UsageError('v3 --live richiede PTC_BENCH_V3_LIVE=1');
+  if (!(a.budget > 0)) throw new UsageError('v3 --live richiede --budget-usd maggiore di zero');
+  if (typeof ctx.runRow !== 'function') throw new UsageError('runner live non configurato');
+}
+
+function v3Bytes(sc, row) {
+  const g = sc.generate(row.seed, row.size);
+  const files = Array.isArray(g.files) ? g.files : [];
+  return Buffer.byteLength(g.request) + files.reduce((t, f) => t + Buffer.byteLength(f.content), 0);
+}
+
+// modello stub deterministico: byte -> token (ceil(byte/4)) x tariffa simulata costante
+function stubRun(row, sc) {
+  const rng = scen.mulberry32(scen.mix(row.seed, scen.hashStr(`${row.block}|${row.variant}`)));
+  const tokens = Math.ceil(v3Bytes(sc, row) / 4) * row.turns;
+  const retries = rng() < 0.1 ? 1 : 0;
+  const costUsd = tokens * V3_RATE_USD_PER_TOKEN * V3_COST_FACTOR[row.variant] * (1 + retries);
+  return { exact: rng() < 0.95, costUsd, retries };
+}
+
+function v3Record(row, res) {
+  return { block: row.block, scenario: row.scenario, variant: row.variant, exact: res.exact, costUsd: res.costUsd, retries: res.retries };
+}
+
+function v3Blocks(plan) {
+  const blocks = [];
+  for (const row of plan) {
+    const last = blocks[blocks.length - 1];
+    if (last && last[0].block === row.block) last.push(row); else blocks.push([row]);
+  }
+  return blocks;
+}
+
+async function v3Execute(a, plan, ctx) {
+  const records = [];
+  let spent = 0;
+  for (const block of v3Blocks(plan)) {
+    if (a.live && spent >= a.budget) break;
+    const rs = [];
+    for (const row of block) {
+      const sc = scen.SCENARIOS[row.scenario];
+      rs.push(v3Record(row, a.live ? await ctx.runRow(row, sc) : stubRun(row, sc)));
+    }
+    spent += rs.reduce((t, r) => t + (r.costUsd || 0), 0);
+    records.push(...rs);
+  }
+  return { records, spent };
+}
+
+async function runV3(argv, ctx) {
+  const a = parseV3Args(argv);
+  if (a.live) v3Guard(a, ctx);
+  const plan = scen.presetPlan(a.preset, a.seed);
+  const { records, spent } = await v3Execute(a, plan, ctx);
+  const out = {
+    schema: 3, mode: a.live ? 'live' : 'dry-run', preset: a.preset, seed: a.seed,
+    plan: plan.length, executions: records.length, spent,
+    metrics: metricsV3.report(records, { iterations: 200, seed: a.seed }), records,
+  };
+  if (a.out) { fs.mkdirSync(path.dirname(a.out), { recursive: true }); fs.writeFileSync(a.out, JSON.stringify(out, null, 2)); }
+  return 0;
+}
+
 // ---------- punto di ingresso ----------
 function makeCtx(over) {
   const o = over || {};
   return {
+    runRow: o.runRow || null,
     env: o.env || process.env, projects: [],
     now: o.now || Date.now,
     tmpRoot: o.tmpRoot || os.tmpdir(),
@@ -916,6 +1015,7 @@ async function main(argv, over) {
   const ctx = makeCtx(over);
   try {
     if (argv[0] === 'report') return runReport(argv.slice(1));
+    if (argv[0] === 'v3') return await runV3(argv.slice(1), ctx);
     return await executeCell(parseBenchArgs(argv), ctx);
   } catch (e) {
     ctx.log(`${e instanceof UsageError ? 'ptc-bench' : 'ERRORE'}: ${e.message}`);
@@ -926,7 +1026,7 @@ async function main(argv, over) {
 if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 
 module.exports = {
-  main, parseBenchArgs, parseReportArgs, fixtureFor, expectedAnswer, promptFor, parseStream, countTools, conformance,
+  main, parseV3Args, runV3, stubRun, parseBenchArgs, parseReportArgs, fixtureFor, expectedAnswer, promptFor, parseStream, countTools, conformance,
   modelEquivalent, inputEquivalent, answerOk, planSchedule, mergeResume, summarize, mannWhitneyP, verdict, breakEven,
   ptcStats, validCost, costPerCorrect, accuracyInferior, acceptanceOutcome, buildReport, replaceBlock, tableMd, median, spawnPlan, invalidReason, checkGuard, CELLS,
 };
