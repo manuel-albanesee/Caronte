@@ -26,7 +26,9 @@ test('la skill esiste con frontmatter valido', () => {
 test('contenuto: quando usarla, default, determinismo', () => {
   const t = text();
   assert.doesNotMatch(t, /solo (il )?coordinatore/i);
-  assert.match(t, /almeno 5/);
+  // Motivo: la soglia delle 5 letture non e confermata dal benchmark; la regola e qualitativa.
+  assert.doesNotMatch(t, /(>= ?5|almeno 5|oltre 5) letture/i);
+  assert.match(t, /aggregazion/i);
   assert.match(t, /lookup singolo/i);
   assert.match(t, /--expect/);
   assert.doesNotMatch(t, /opt-in/i);

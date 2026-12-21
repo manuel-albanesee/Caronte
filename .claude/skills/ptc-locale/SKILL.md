@@ -1,14 +1,14 @@
 ---
 name: ptc-locale
-description: Esegue un piano JSON di letture e aggregazioni sul repository con un solo comando (fan-out su almeno 5 letture), restituendo solo il risultato finale. Regola di default per fan-out e aggregazioni.
+description: Esegue un piano JSON di letture e aggregazioni sul repository con un solo comando, restituendo solo il risultato finale. Da usare quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile.
 ---
 
-Regola di default per fan-out e aggregazioni: usa il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) oppure il runner via Bash. Si disattiva con `CARONTE_PTC_MCP=off`.
+Usa il server MCP `ptc` (`mcp__ptc__ptc_run`) oppure il runner via Bash. `ptc_run` valida il piano internamente: non serve chiamare `ptc_validate` prima (resta per debug). Si disattiva con `CARONTE_PTC_MCP=off`.
 
 ## Quando usarla
-- Fan-out o aggregazione su almeno 5 letture (titoli di molti doc, conteggi per file, intestazioni da più file) dove il modello non ha bisogno dei valori intermedi.
-- Misura (fase 03): riduzione dei byte nel contesto del 26,6%, 68,3% e 75,1% sui compiti di fan-out e aggregazione.
-- Non usarla per un lookup singolo (-137,5% di byte: bastano `Read` o `Grep`), quando il modello deve vedere il contenuto, né per scrivere.
+- Quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile coperta dal runner (titoli di molti doc, conteggi per file, intestazioni da più file) e il modello non ha bisogno dei valori intermedi. Nessuna soglia numerica.
+- Il benchmark A/B (`docs/Caronte_PTC_Benchmark.md`) non ha mostrato risparmio di token con la PTC.
+- Non usarla per un lookup singolo (bastano `Read`, `Grep` o `Glob`), quando la PTC non è disponibile, quando il modello deve vedere il contenuto, né per scrivere.
 
 ## Chi la usa
 Il coordinatore e i subagent non isolati, anche nei brief di ricerca. `ptc_run` costa 1 lettura al coordinatore. In isolamento strict i subagent non possono usarlo (negato); la Bash dei worker di consegna è limitata a `delivery.cjs check`.

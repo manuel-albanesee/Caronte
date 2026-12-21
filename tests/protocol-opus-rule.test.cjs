@@ -38,7 +38,9 @@ function checkOpusRule(text) {
 
 function checkPtcRule(text) {
   assert.match(text, /mcp__ptc__ptc_run/);
-  assert.match(text, />= ?5 letture/);
+  // Motivo: il benchmark A/B non ha confermato la soglia numerica; la regola e ora qualitativa.
+  assert.doesNotMatch(text, /(>= ?5|almeno 5|oltre 5) letture|cinque o piu letture/i);
+  assert.match(text, /aggregazion/i);
   assert.match(text, /CARONTE_PTC_MCP=off/);
   assert.match(text, /lookup singolo/i);
 }

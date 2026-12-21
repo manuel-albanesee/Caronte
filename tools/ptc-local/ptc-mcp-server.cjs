@@ -10,7 +10,7 @@ const MAX_LINE = 1024 * 1024;
 const SERVER_INFO = { name: 'ptc-local', version: '1.0.0' };
 
 const RUN_DESC = 'Esegue un piano JSON di letture e aggregazioni (listDir, glob, readFile, grep, stat, icmStatus + op count, filter, sort, group, pick, take, unique, lines, concat) '
-  + 'in sola lettura e restituisce solo il risultato finale. Usalo oltre 5 letture, non per un lookup singolo. '
+  + 'in sola lettura e restituisce solo il risultato finale. Usalo quando un singolo Read o Grep non basta e serve un\'aggregazione locale ripetibile; per un lookup singolo usa gli strumenti nativi. Valida il piano internamente: ptc_validate non serve prima. '
   + 'Il piano e una stringa JSON: {"version":1,"steps":[{"id":"f","tool":"glob","args":{"pattern":"*.md"}},'
   + '{"id":"n","op":"count","from":"f"}],"output":"n"}. Ogni passo ha un id e tool oppure op; '
   + 'each/as espande un passo su una lista. Percorsi solo relativi alla root del progetto. Contratto: docs/Caronte_PTC_Locale_Contratto.md.';

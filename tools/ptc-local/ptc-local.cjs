@@ -85,12 +85,27 @@ function checkEach(step, seen) {
   if (typeof step.each !== 'string' || !seen.has(step.each)) fail('E_REF', `each verso id sconosciuto o successivo: ${step.each}`, step.id);
   return new Set([...seen, step.as]);
 }
+const LITERAL_REF = /^\$\{([A-Za-z_][\w-]*)\}$/;
+function walkStrings(value, visit) {
+  if (typeof value === 'string') return visit(value);
+  if (Array.isArray(value)) return value.forEach((v) => walkStrings(v, visit));
+  if (!isObj(value) || has(value, 'ref')) return undefined;
+  return Object.values(value).forEach((v) => walkStrings(v, visit));
+}
+// Una stringa uguale a "${id}" con id in scope e quasi certamente un riferimento mancato: va scritto {"ref":"id"}.
+function checkLiteralRefs(args, scope, stepId) {
+  walkStrings(args, (s) => {
+    const m = LITERAL_REF.exec(s);
+    if (m && scope.has(m[1])) fail('E_REF', `stringa letterale "${s}": per riferire il passo "${m[1]}" usa {"ref":"${m[1]}"}`, stepId);
+  });
+}
 function validateToolStep(step, seen) {
   onlyKeys(step, ['id', 'tool', 'args', 'each', 'as'], `passo ${step.id}`, step.id);
   if (!has(TOOL_ARGS, step.tool)) fail('E_SCHEMA', `tool fuori whitelist: ${step.tool}`, step.id);
   checkToolArgs(step);
   const scope = checkEach(step, seen);
   walkRefs(step.args, (ref) => { if (!scope.has(ref.split('.')[0])) fail('E_REF', `riferimento sconosciuto o successivo: ${ref}`, step.id); });
+  checkLiteralRefs(step.args, scope, step.id);
 }
 const CMPS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'contains', 'startsWith', 'endsWith', 'exists'];
 const isName = (v) => typeof v === 'string' && v !== '';

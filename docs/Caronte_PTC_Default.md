@@ -8,7 +8,7 @@ Stato: dossier del run ICM `ptc-default`. Ogni riga dice cosa è stato eseguito 
 - L'installazione registra il server come `ptc` in `.mcp.json` (comando `node`, percorso assoluto del server nel progetto) e aggiunge in `settings.local.json` solo l'allow di lettura. La registrazione passa da `ptc-mcp.cjs` e dal modulo condiviso `mcp-register.cjs`, usato anche da `fsr-mcp.cjs`.
 - Il budget del coordinatore tratta `mcp__ptc__ptc_run` come una sola lettura, qualunque sia il numero di chiamate interne del piano. `ptc_validate` costa 0.
 - I profili di lettura e sviluppo dei subagent elencano i due tool nella riga `tools:`.
-- La regola di CLAUDE.md richiama `mcp__ptc__ptc_run` per le letture multiple; la scrittura del piano e della catena ICM spetta a Opus.
+- La regola di CLAUDE.md richiama `mcp__ptc__ptc_run` quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile, senza soglia numerica; `ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). La scrittura del piano e della catena ICM spetta a Opus.
 
 ## Come funziona
 
@@ -58,7 +58,7 @@ Esiti misurati dal coordinatore:
 - Dryer: nessun duplicato dopo l'estrazione del modulo condiviso; prima c'era un duplicato di punteggio 1,00 tra `fsr-mcp.cjs` e `ptc-mcp.cjs`.
 - Mutator (in WSL, uccisi su totale): server 60/61 (prima 52/63; il sopravvissuto è `useWorker true->false`, equivalente perché l'output non cambia); `mcp-register.cjs` 20/20; righe PTC di `policy.cjs` tutte uccise; righe PTC di `delivery.cjs` 10/11 (il sopravvissuto è la concatenazione nel testo di un messaggio d'errore).
 - Prova dal vivo con `claude -p` in un progetto temporaneo con il kit installato: il coordinatore ha chiamato `mcp__ptc__ptc_run` con un piano glob più 6 readFile e ha risposto correttamente (6 documenti); il registro del runner ha una riga con `calls: 7` (1 invocazione, 7 chiamate interne). Il primo tentativo con `ricerca-haiku` prima dell'aggiunta dei tool ai profili ha mostrato lo strumento non disponibile al subagent (limite dell'elenco `tools:`); dopo la correzione `ricerca-haiku` ha chiamato `mcp__ptc__ptc_run` una volta e ha ottenuto 6. La prova richiede un indice FSR (FSR_HOME), perché senza indice le deleghe sono bloccate.
-- Misura dei byte (run `ptc-locale`, fase 03, file `.icm/ptc-locale/03_misura/output/ptc-locale-001/misura.md`): soglia di riduzione 20%, mediana dei tre compiti 68,3%, soglia superata.
+- Misura dei byte (run `ptc-locale`, fase 03, file `.icm/ptc-locale/03_misura/output/ptc-locale-001/misura.md`): soglia di riduzione 20%, mediana dei tre compiti 68,3%, soglia superata. Il benchmark successivo in token reali (`docs/Caronte_PTC_Benchmark.md`) non ha mostrato risparmio: per questo la regola d'uso non fissa una soglia di letture.
 
 ## Cosa non è di default
 

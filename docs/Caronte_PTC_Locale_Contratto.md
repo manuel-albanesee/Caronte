@@ -307,7 +307,7 @@ node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->  esegue e conf
 
 Chi lo invoca (v1): solo il coordinatore, tramite Bash, dopo GateGuard e passando da RTK; i worker non lo invocano. I profili in sola lettura (ricerca-haiku, Explore, decisione-opus, i reviewer) non hanno Bash e restano fuori; un tool MCP per loro è rinviato (sezione 14).
 
-Quando usarlo: fan-out o aggregazioni su almeno 5 letture (titoli di molti doc, conteggi per file, intestazioni da più file) dove i valori intermedi non servono al modello. Quando no: lookup singolo (una `Read` o un `Grep` mirati bastano e sono più semplici), compiti in cui il modello deve vedere il contenuto, e qualsiasi scrittura.
+Quando usarlo: quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile coperta dal runner (titoli di molti doc, conteggi per file, intestazioni da più file) dove i valori intermedi non servono al modello; nessuna soglia numerica, perché il benchmark A/B non ha mostrato risparmio di token. `ptc_run` valida il piano internamente: `ptc_validate` non va chiamato prima. Quando no: lookup singolo (una `Read` o un `Grep` mirati bastano e sono più semplici), compiti in cui il modello deve vedere il contenuto, e qualsiasi scrittura.
 
 ## 12. Esempi
 
