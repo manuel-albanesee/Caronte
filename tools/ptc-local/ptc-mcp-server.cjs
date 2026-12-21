@@ -9,14 +9,13 @@ const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_LINE = 1024 * 1024;
 const SERVER_INFO = { name: 'ptc-local', version: '1.0.0' };
 
-const RUN_DESC = 'Esegue un piano JSON di letture e aggregazioni (listDir, glob, readFile, grep, stat, icmStatus + op count, filter, sort, group, pick, take, unique, lines, concat) '
-  + 'in sola lettura e restituisce solo il risultato finale. Usalo quando un singolo Read o Grep non basta e serve un\'aggregazione locale ripetibile; per un lookup singolo usa gli strumenti nativi. Valida il piano internamente: ptc_validate non serve prima. '
-  + 'Il piano e una stringa JSON: {"version":1,"steps":[{"id":"f","tool":"glob","args":{"pattern":"*.md"}},'
-  + '{"id":"n","op":"count","from":"f"}],"output":"n"}. Ogni passo ha un id e tool oppure op; '
-  + 'each/as espande un passo su una lista. Percorsi solo relativi alla root del progetto. Contratto: docs/Caronte_PTC_Locale_Contratto.md.';
-const VALIDATE_DESC = 'Valida un piano PTC locale senza eseguirlo; risponde {"valid":true} oppure un errore con codice e passo.';
+const RUN_DESC = 'Esegue in sola lettura un piano JSON di letture e aggregazioni locali; restituisce solo il risultato. Per un lookup singolo usa Read o Grep. '
+  + 'plan e una stringa JSON, in una di due forme: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts","limit":10} '
+  + '(classifica dei file per righe corrispondenti, risultato {data,meta}), oppure piano {"version":1,"steps":[...],"output":"id"}. '
+  + 'Valida da se; per la diagnosi usa ptc_validate. Contratto: docs/Caronte_PTC_Locale_Contratto.md.';
+const VALIDATE_DESC = 'Valida un piano o una ricetta PTC senza eseguirli: {"valid":true} oppure un errore.';
 
-const planProp = { type: 'string', description: 'Piano PTC come testo JSON' };
+const planProp = { type: 'string', description: 'Ricetta o piano come testo JSON' };
 const TOOLS = [
   {
     name: 'ptc_run',

@@ -694,10 +694,10 @@ function parsePlanText(text) {
   if (Buffer.byteLength(text) > MAX_PLAN) fail('E_SCHEMA', 'piano oltre 65536 byte');
   try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return fail('E_SCHEMA', 'JSON del piano non valido'); }
 }
-function executeInWorker(plan, opts, deadlineMs) {
+function executeInWorker(plan, opts, deadlineMs, recipe) {
   return new Promise((resolve) => {
     const counter = new Int32Array(new SharedArrayBuffer(4));
-    const w = new Worker(__filename, { workerData: { ptcLocal: true, plan, root: opts.root, counter } });
+    const w = new Worker(__filename, { workerData: { ptcLocal: true, plan, recipe: recipe || null, root: opts.root, counter } });
     let done = false, timer = null;
     const finish = (r) => { if (done) return; done = true; clearTimeout(timer); w.terminate(); resolve(r); };
     timer = setTimeout(() => finish({ ok: false, error: { code: 'E_DEADLINE', message: `superato deadlineMs (${deadlineMs})`, step: null }, calls: [], count: Atomics.load(counter, 0) }), deadlineMs + 250);
@@ -706,15 +706,35 @@ function executeInWorker(plan, opts, deadlineMs) {
     w.on('exit', () => finish({ ok: false, error: { code: 'E_INTERNAL', message: 'worker terminato', step: null }, calls: [], count: Atomics.load(counter, 0) }));
   });
 }
+// Ricetta (P1.1): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
+function executeRecipe(plan, recipe, opts) {
+  const { limits } = validatePlan(plan), st = newState(limits, opts);
+  const h = { FILE_MAX, note, readText, splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr };
+  if (opts.onCall) opts.onCall(1);
+  checkClock(st, null);
+  const r = require('./grep-reduce.cjs').grepRank(h, st, recipe.args);
+  if (r.incomplete) fail('E_INCOMPLETE', `${recipe.id}: dati incompleti (${r.incomplete})`);
+  const text = renderOutput({ data: r.data, meta: r.meta }, limits, false);
+  const call = { step: recipe.id, tool: recipe.id, argsHash: sha(canonical(recipe.args)), resultHash: sha(text), bytes: Buffer.byteLength(text) };
+  return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov };
+}
+const runCore = (plan, opts) => (opts.recipe ? executeRecipe(plan, opts.recipe, opts) : executePlan(plan, { root: opts.root, now: opts.now, onCall: opts.onCall }));
 function executeInline(plan, opts) {
-  try { return { ok: true, ...executePlan(plan, { root: opts.root, now: opts.now, onCall: opts.onCall }) }; } catch (e) {
+  try { return { ok: true, ...runCore(plan, opts) }; } catch (e) {
     const err = e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e && e.message));
     return { ok: false, error: errorOut(err), calls: err.calls || [], count: err.count || 0 };
   }
 }
 const finalResult = (error) => ({ stdout: canonical({ error }) + '\n', exitCode: EXIT[error.code] || 1, outputHash: null });
+// Una richiesta con chiave "recipe" e' compilata nel piano v1 equivalente, validato prima di qualsiasi I/O.
+function checkRequest(raw) {
+  if (!isObj(raw) || !has(raw, 'recipe')) return { plan: raw, checked: validatePlan(raw) };
+  const c = require('./compile-recipe.cjs').compileRecipe(raw);
+  if (!c.ok) return fail('E_SCHEMA', c.message);
+  return { plan: c.plan, recipe: { id: c.id, revision: c.revision, args: c.args }, checked: validatePlan(c.plan) };
+}
 function checkPlanText(planText) {
-  try { const plan = parsePlanText(planText); return { plan, checked: validatePlan(plan) }; } catch (e) { return { error: errorOut(e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e.message))) }; }
+  try { return checkRequest(parsePlanText(planText)); } catch (e) { return { error: errorOut(e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e.message))) }; }
 }
 function buildResult(r, expect) {
   if (!r.ok) return { status: r.error.code, res: finalResult(r.error) };
@@ -754,6 +774,7 @@ function attemptOf(planText, started, base) {
 function runResultAttempt(planText, started, c, r, status, res) {
   const cv = r.ok ? r.cov : null;
   return attemptOf(planText, started, {
+    ...(c.recipe ? { recipeId: c.recipe.id, revision: c.recipe.revision } : {}),
     planHash: sha(canonical(c.plan)), calls: r.count, outputBytes: Buffer.byteLength(res.stdout || ''), status,
     complete: r.ok ? cov.isComplete(cv) : null, causes: cv ? cov.causesOf(cv) : {},
   });
@@ -766,7 +787,7 @@ async function runPlan(planText, opts) {
     return finalResult(c.error);
   }
   if (opts.validateOnly) return { stdout: '{"valid":true}\n', exitCode: 0, outputHash: null };
-  const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs) : executeInline(c.plan, opts);
+  const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs, c.recipe) : executeInline(c.plan, { ...opts, recipe: c.recipe });
   const { status, res } = buildResult(r, opts.expect);
   writeLogs(opts, { planHash: sha(canonical(c.plan)), calls: r.calls, count: r.count, outputHash: r.ok ? r.outputHash : null, outputBytes: r.ok ? Buffer.byteLength(r.text) : 0, status, durationMs: Date.now() - started });
   recordAttempt(opts, runResultAttempt(planText, started, c, r, status, res));
@@ -798,9 +819,9 @@ async function main(argv) {
   process.exitCode = r.exitCode;
 }
 function workerMain() {
-  const { plan, root, counter } = workerData;
+  const { plan, recipe, root, counter } = workerData;
   const onCall = (n) => Atomics.store(counter, 0, n);
-  const r = executeInline(plan, { root, onCall });
+  const r = executeInline(plan, { root, onCall, recipe });
   parentPort.postMessage(r);
 }
 

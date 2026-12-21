@@ -427,6 +427,18 @@ Soglia fissata prima: il runner deve ridurre i byte nel contesto di almeno il 20
 
 Criterio di arresto: se la mediana dei tre compiti non raggiunge la soglia, o se anche un solo compito supera i byte delle letture dirette, la fase 04 non parte e si documenta l'esito. Alla misura si aggiunge un controllo di determinismo: stesso piano due volte, stesso `outputHash`.
 
+### 13.1 Ricetta `grep_rank` (PTC v3, fase 04)
+
+Il campo `plan` di `ptc_run` e `ptc_validate` e una stringa JSON con due involucri esclusivi: la ricetta piatta `{"recipe":"grep_rank","pattern":"...","glob":"...","limit":10}` oppure il piano v1 `{version:1,steps,output}`.
+
+- Validazione (`E_SCHEMA`, exit 2, prima di qualsiasi I/O): ricetta ignota, chiavi extra, `recipe` insieme a `steps`, `pattern` o `glob` mancanti, vuoti o oltre 200 caratteri, `limit` non intero tra 1 e 100 (0, 101, "10", 1.5, null). `limit` predefinito 10.
+- Esecuzione: la ricetta e compilata nel piano v1 equivalente (riferimento: grep, group by path, sort per conteggio decrescente e percorso crescente, take limit) ed eseguita con un percorso ottimizzato che conta le righe corrispondenti per file durante la scansione. Una riga conta 1 anche con il termine ripetuto; il top-K e calcolato sull'insieme completo.
+- Output: `{"data":[[percorso,conteggio],...],"meta":{"unit":"matchingLines","complete":true,"filesScanned":N,"excluded":M,"truncated":false}}`, JSON canonico con newline finale. `list_cap` non si applica.
+- Completezza: le cause `file_too_large`, `binary` e `max_walk` danno `E_INCOMPLETE` (exit 7) con il messaggio `grep_rank: dati incompleti (causa=n,...)`; `text_truncated` e ignorata perche il conteggio non dipende dal testo oltre il limite di riga.
+- Differenza voluta rispetto al piano v1: oltre 1000 corrispondenze il piano v1 da `E_INCOMPLETE`, la ricetta restituisce il conteggio esatto.
+- Telemetria: `recipeId: "grep_rank"` e `revision: 1` per le ricette; `recipeId: "plan"` e revisione 3 per i piani v1.
+- Schema MCP: le descrizioni di `ptc_run` e `ptc_validate` sono ridotte (le due forme, un esempio, rimando a `ptc_validate`); i byte di `tools/list` scendono sotto i 1448 precedenti.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |

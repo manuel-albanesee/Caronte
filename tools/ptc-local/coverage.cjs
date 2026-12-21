@@ -41,4 +41,7 @@ function assertComplete(cov, op) {
 
 const causesOf = (cov) => Object.fromEntries(CAUSES.filter((c) => cov.causes[c] > 0).map((c) => [c, cov.causes[c]]));
 
-module.exports = { CAUSES, empty, add, merge, absorb, isComplete, describe, assertComplete, causesOf };
+// Cause presenti ignorando quelle elencate (es. text_truncated non altera un conteggio di righe).
+const causesExcept = (cov, ignored) => Object.fromEntries(Object.entries(causesOf(cov)).filter(([c]) => !ignored.includes(c)));
+
+module.exports = { CAUSES, empty, add, merge, absorb, isComplete, describe, assertComplete, causesOf, causesExcept };

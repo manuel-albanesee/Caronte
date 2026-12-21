@@ -1,0 +1,352 @@
+TAP version 13
+# Subtest: validazione: piano valido e piani non validi
+ok 1 - validazione: piano valido e piani non validi
+  ---
+  duration_ms: 7.4333
+  type: 'test'
+  ...
+# Subtest: tool: listDir, glob, stat, readFile
+ok 2 - tool: listDir, glob, stat, readFile
+  ---
+  duration_ms: 56.1375
+  type: 'test'
+  ...
+# Subtest: tool: readFile oltre il massimo senza intervallo e con intervallo
+ok 3 - tool: readFile oltre il massimo senza intervallo e con intervallo
+  ---
+  duration_ms: 15.2118
+  type: 'test'
+  ...
+# Subtest: tool: grep ordinato, maxPerFile, errori
+ok 4 - tool: grep ordinato, maxPerFile, errori
+  ---
+  duration_ms: 31.3881
+  type: 'test'
+  ...
+# Subtest: tool: icmStatus proietta runId, next e fasi
+ok 5 - tool: icmStatus proietta runId, next e fasi
+  ---
+  duration_ms: 18.5584
+  type: 'test'
+  ...
+# Subtest: operazioni chiuse
+ok 6 - operazioni chiuse
+  ---
+  duration_ms: 11.068
+  type: 'test'
+  ...
+# Subtest: each, ref con percorso e from con percorso
+ok 7 - each, ref con percorso e from con percorso
+  ---
+  duration_ms: 15.4136
+  type: 'test'
+  ...
+# Subtest: determinismo: output identico byte per byte
+ok 8 - determinismo: output identico byte per byte
+  ---
+  duration_ms: 21.2415
+  type: 'test'
+  ...
+# Subtest: E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+ok 9 - E_PATH_DENIED: fuori root, assoluti, symlink, denylist # SKIP symlink non permessi (EPERM, Windows senza privilegio)
+  ---
+  duration_ms: 0.5905
+  type: 'test'
+  ...
+# Subtest: limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+ok 10 - limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+  ---
+  duration_ms: 25.385
+  type: 'test'
+  ...
+# Subtest: scadenza su regex bloccata via worker_thread
+ok 11 - scadenza su regex bloccata via worker_thread
+  ---
+  duration_ms: 377.0701
+  type: 'test'
+  ...
+# Subtest: runPlan: --expect, errori, exit code, validate
+ok 12 - runPlan: --expect, errori, exit code, validate
+  ---
+  duration_ms: 30.2105
+  type: 'test'
+  ...
+# Subtest: log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+ok 13 - log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+  ---
+  duration_ms: 43.233
+  type: 'test'
+  ...
+# Subtest: resolveGitDir: cartella, file gitdir, assente
+ok 14 - resolveGitDir: cartella, file gitdir, assente
+  ---
+  duration_ms: 20.1302
+  type: 'test'
+  ...
+# Subtest: CLI: piano da stdin, --validate, --expect, exit code
+ok 15 - CLI: piano da stdin, --validate, --expect, exit code
+  ---
+  duration_ms: 793.2856
+  type: 'test'
+  ...
+# Subtest: sorgente: niente eval, new Function, vm, processi figli, rete
+ok 16 - sorgente: niente eval, new Function, vm, processi figli, rete
+  ---
+  duration_ms: 1.9079
+  type: 'test'
+  ...
+# Subtest: sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY
+ok 17 - sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY
+  ---
+  duration_ms: 0.6618
+  type: 'test'
+  ...
+# Subtest: validazione: where, sort, aggregati e piano (rami di errore)
+ok 18 - validazione: where, sort, aggregati e piano (rami di errore)
+  ---
+  duration_ms: 3.1722
+  type: 'test'
+  ...
+# Subtest: log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+ok 19 - log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+  ---
+  duration_ms: 54.6778
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato, --expect senza valore, file inesistente, piano da file
+ok 20 - CLI: uso errato, --expect senza valore, file inesistente, piano da file
+  ---
+  duration_ms: 587.2821
+  type: 'test'
+  ...
+# Subtest: tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+ok 21 - tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+  ---
+  duration_ms: 1.7271
+  type: 'test'
+  ...
+# Subtest: tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+ok 22 - tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+  ---
+  duration_ms: 0.7879
+  type: 'test'
+  ...
+# Subtest: initialize: negozia la versione e dichiara tools
+ok 23 - initialize: negozia la versione e dichiara tools
+  ---
+  duration_ms: 2.9836
+  type: 'test'
+  ...
+# Subtest: tools/list: due tool in sola lettura con schema
+ok 24 - tools/list: due tool in sola lettura con schema
+  ---
+  duration_ms: 0.3207
+  type: 'test'
+  ...
+# Subtest: ptc_run: 6 letture su fixture, output uguale al runner
+ok 25 - ptc_run: 6 letture su fixture, output uguale al runner
+  ---
+  duration_ms: 206.8428
+  type: 'test'
+  ...
+# Subtest: ptc_run: expect corretto passa, errato -> E_EXPECT
+ok 26 - ptc_run: expect corretto passa, errato -> E_EXPECT
+  ---
+  duration_ms: 272.3994
+  type: 'test'
+  ...
+# Subtest: ptc_validate: piano valido e non valido
+ok 27 - ptc_validate: piano valido e non valido
+  ---
+  duration_ms: 2.3659
+  type: 'test'
+  ...
+# Subtest: tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+ok 28 - tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+  ---
+  duration_ms: 1.014
+  type: 'test'
+  ...
+# Subtest: tool ignoto -> -32602; metodo ignoto -> -32601
+ok 29 - tool ignoto -> -32602; metodo ignoto -> -32601
+  ---
+  duration_ms: 0.4992
+  type: 'test'
+  ...
+# Subtest: JSON rotto -> -32700 con id null; non oggetto -> -32600
+ok 30 - JSON rotto -> -32700 con id null; non oggetto -> -32600
+  ---
+  duration_ms: 0.4497
+  type: 'test'
+  ...
+# Subtest: ping risponde {}; notifiche e risposte del client senza risposta
+ok 31 - ping risponde {}; notifiche e risposte del client senza risposta
+  ---
+  duration_ms: 1.1126
+  type: 'test'
+  ...
+# Subtest: end to end: processo figlio con initialize, initialized, tools/list, tools/call
+ok 32 - end to end: processo figlio con initialize, initialized, tools/list, tools/call
+  ---
+  duration_ms: 394.1109
+  type: 'test'
+  ...
+# Subtest: end to end: riga oltre 1 MiB scartata con -32600, il server continua
+ok 33 - end to end: riga oltre 1 MiB scartata con -32600, il server continua
+  ---
+  duration_ms: 144.5227
+  type: 'test'
+  ...
+# Subtest: end to end: riga lunga senza newline in piu chunk, poi ripresa
+ok 34 - end to end: riga lunga senza newline in piu chunk, poi ripresa
+  ---
+  duration_ms: 159.0659
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+ok 35 - limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+  ---
+  duration_ms: 77.8183
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+ok 36 - limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+  ---
+  duration_ms: 80.323
+  type: 'test'
+  ...
+# Subtest: righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+ok 37 - righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+  ---
+  duration_ms: 62.7449
+  type: 'test'
+  ...
+# Subtest: end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+ok 38 - end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+  ---
+  duration_ms: 193.4901
+  type: 'test'
+  ...
+# Subtest: expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+ok 39 - expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+  ---
+  duration_ms: 418.7965
+  type: 'test'
+  ...
+# Subtest: arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+ok 40 - arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+  ---
+  duration_ms: 1.2355
+  type: 'test'
+  ...
+# Subtest: classifica esatta su dati completi (exit 0)
+ok 41 - classifica esatta su dati completi (exit 0)
+  ---
+  duration_ms: 21.8234
+  type: 'test'
+  ...
+# Subtest: 1001 righe in un file: E_INCOMPLETE, non una classifica con A=1000
+ok 42 - 1001 righe in un file: E_INCOMPLETE, non una classifica con A=1000
+  ---
+  duration_ms: 20.121
+  type: 'test'
+  ...
+# Subtest: T04 involucro: data e meta canonici, newline finale, nessun dato volatile
+ok 43 - T04 involucro: data e meta canonici, newline finale, nessun dato volatile
+  ---
+  duration_ms: 38.08
+  type: 'test'
+  ...
+# Subtest: T05 E_SCHEMA: ricetta ignota, chiavi extra, recipe con steps, argomenti mancanti o non validi
+ok 44 - T05 E_SCHEMA: ricetta ignota, chiavi extra, recipe con steps, argomenti mancanti o non validi
+  ---
+  duration_ms: 8.3678
+  type: 'test'
+  ...
+# Subtest: T05 limit 1 e 100 ammessi, default 10
+ok 45 - T05 limit 1 e 100 ammessi, default 10
+  ---
+  duration_ms: 73.64
+  type: 'test'
+  ...
+# Subtest: T05 pattern e glob di un carattere ammessi; lunghezza 200 ammessa, 201 rifiutata; richieste non oggetto
+ok 46 - T05 pattern e glob di un carattere ammessi; lunghezza 200 ammessa, 201 rifiutata; richieste non oggetto
+  ---
+  duration_ms: 3.3105
+  type: 'test'
+  ...
+# Subtest: T10 binario insieme a file validi: E_INCOMPLETE e nessun data
+ok 47 - T10 binario insieme a file validi: E_INCOMPLETE e nessun data
+  ---
+  duration_ms: 9.6916
+  type: 'test'
+  ...
+# Subtest: T06 nessun I/O prima della validazione: root inesistente con ricetta invalida da E_SCHEMA
+ok 48 - T06 nessun I/O prima della validazione: root inesistente con ricetta invalida da E_SCHEMA
+  ---
+  duration_ms: 0.5668
+  type: 'test'
+  ...
+# Subtest: T07 zero match, un match, termine ripetuto sulla stessa riga conta una riga
+ok 49 - T07 zero match, un match, termine ripetuto sulla stessa riga conta una riga
+  ---
+  duration_ms: 16.8648
+  type: 'test'
+  ...
+# Subtest: T08 ordine: conteggio decrescente poi percorso crescente, top-K su tutto l'insieme
+ok 50 - T08 ordine: conteggio decrescente poi percorso crescente, top-K su tutto l'insieme
+  ---
+  duration_ms: 25.3014
+  type: 'test'
+  ...
+# Subtest: T09 parita con il piano v1 a 999 e 1000 match; 1001 e 1843 esatti dove v1 da E_INCOMPLETE (miglioramento voluto)
+ok 51 - T09 parita con il piano v1 a 999 e 1000 match; 1001 e 1843 esatti dove v1 da E_INCOMPLETE (miglioramento voluto)
+  ---
+  duration_ms: 86.3541
+  type: 'test'
+  ...
+# Subtest: T09 ultimo file oltre il taglio con piu match
+ok 52 - T09 ultimo file oltre il taglio con piu match
+  ---
+  duration_ms: 41.3753
+  type: 'test'
+  ...
+# Subtest: T10 dimensioni: 262144 contato, 262145 E_INCOMPLETE; NUL E_INCOMPLETE; file vuoto escluso dal conteggio
+ok 53 - T10 dimensioni: 262144 contato, 262145 E_INCOMPLETE; NUL E_INCOMPLETE; file vuoto escluso dal conteggio
+  ---
+  duration_ms: 53.0393
+  type: 'test'
+  ...
+# Subtest: T11 termine oltre il carattere 500 della riga: contato
+ok 54 - T11 termine oltre il carattere 500 della riga: contato
+  ---
+  duration_ms: 9.2543
+  type: 'test'
+  ...
+# Subtest: expect: hash giusto passa, sbagliato da E_EXPECT
+ok 55 - expect: hash giusto passa, sbagliato da E_EXPECT
+  ---
+  duration_ms: 14.7968
+  type: 'test'
+  ...
+# Subtest: validate-only: ricetta valida senza esecuzione; esecuzione con worker uguale a inline
+ok 56 - validate-only: ricetta valida senza esecuzione; esecuzione con worker uguale a inline
+  ---
+  duration_ms: 99.2335
+  type: 'test'
+  ...
+# Subtest: telemetria: recipeId grep_rank per la ricetta, plan per il piano v1
+ok 57 - telemetria: recipeId grep_rank per la ricetta, plan per il piano v1
+  ---
+  duration_ms: 26.0511
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 5366.1968
