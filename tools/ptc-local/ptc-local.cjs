@@ -314,13 +314,30 @@ function walkFiles(ctx, baseRel) {
   visit(baseRel);
   return { files: out.sort(cmpStr), truncated };
 }
+// Registro delle enumerazioni (fase 10): la cache le ricalcola a ogni lettura; un'enumerazione troncata rende il risultato non cacheabile.
+function recordEnum(ctx, e, truncated) {
+  if (!ctx.enums) ctx.enums = [];
+  ctx.enums.push(e);
+  if (truncated) ctx.volatile = true;
+}
 function matchFiles(ctx, baseInput, pattern) {
   const base = baseInput === undefined ? { rel: '' } : secure(ctx, baseInput);
   const st = base.rel === '' ? null : fsCall(() => fs.statSync(secure(ctx, base.rel).abs), 'percorso assente');
-  if (st && st.isFile()) return { files: [base.rel], truncated: false };
+  if (st && st.isFile()) {
+    recordEnum(ctx, { op: 'glob', base: base.rel, pattern, files: [base.rel] }, false);
+    return { files: [base.rel], truncated: false };
+  }
   const re = globRegex(pattern), walk = walkFiles(ctx, base.rel), prefix = base.rel ? base.rel + '/' : '';
   if (walk.truncated) note(ctx, 'max_walk', 1);
-  return { files: walk.files.filter((f) => re.test(f.slice(prefix.length))), truncated: walk.truncated };
+  const files = walk.files.filter((f) => re.test(f.slice(prefix.length)));
+  recordEnum(ctx, { op: 'glob', base: base.rel, pattern, files }, walk.truncated);
+  return { files, truncated: walk.truncated };
+}
+// Ricalcola un'enumerazione registrata (glob/grep); true se il risultato e' identico.
+function enumerateAgain(root, e) {
+  const ctx = { root: fs.realpathSync(root) };
+  const now = matchFiles(ctx, e.base === '' ? undefined : e.base, e.pattern).files;
+  return now.length === e.files.length && now.every((f, i) => f === e.files[i]);
 }
 function capList(list, ctx) {
   if (list.length <= MAX_LIST) return { list, truncated: false };
@@ -329,6 +346,7 @@ function capList(list, ctx) {
 }
 const toolListDir = (ctx, a) => {
   const rel = secure(ctx, a.path).rel;
+  ctx.volatile = true; // l'uscita include le dimensioni: non cacheabile
   const entries = dirEntries(ctx, rel).map((e) => {
     const type = e.isSymbolicLink() ? 'symlink' : e.isDirectory() ? 'dir' : 'file';
     const size = type === 'file' ? fs.lstatSync(path.join(ctx.root, rel, e.name)).size : 0;
@@ -343,6 +361,7 @@ const toolGlob = (ctx, a) => {
   return { matches: c.list, truncated: c.truncated || m.truncated };
 };
 const toolStat = (ctx, a) => {
+  ctx.volatile = true;
   const s = secure(ctx, a.path);
   if (!fs.existsSync(s.abs)) return { path: s.rel || '.', exists: false };
   const st = fs.statSync(s.abs), dir = st.isDirectory();
@@ -734,14 +753,15 @@ function executeRecipe(plan, recipe, opts) {
   const { limits } = validatePlan(plan), st = newState(limits, opts);
   const seen = new Set();
   const track = (fn) => (file, size) => { seen.add(file); return fn(file, size); };
-  const h = { FILE_MAX, note, readText: track(readText), splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr, readBytes: track(readBytes), kitIcm };
+  const volatileIcm = () => { st.ctx.volatile = true; return kitIcm(); };
+  const h = { FILE_MAX, note, readText: track(readText), splitLines, compileRegex, matchFiles, trySecure, checkClock, cmpStr, readBytes: track(readBytes), kitIcm: volatileIcm };
   if (opts.onCall) opts.onCall(1);
   checkClock(st, null);
   const r = recipeImpl(recipe.id)(h, st, recipe.args);
   if (r.incomplete) fail('E_INCOMPLETE', `${recipe.id}: dati incompleti (${r.incomplete})`);
   const text = renderOutput({ data: r.data, meta: r.meta }, limits, false);
   const call = { step: recipe.id, tool: recipe.id, argsHash: sha(canonical(recipe.args)), resultHash: sha(text), bytes: Buffer.byteLength(text) };
-  return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov, inputs: inputPaths(opts.root, seen) };
+  return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov, inputs: inputPaths(opts.root, seen), enums: st.ctx.enums || [], volatile: st.ctx.volatile === true || seen.size > INPUTS_MAX };
 }
 // Percorsi letti dalla ricetta, relativi alla radice, ordinati e limitati (per la firma degli handle).
 const INPUTS_MAX = 10000;
@@ -847,6 +867,57 @@ function runResultAttempt(planText, started, c, r, status, res) {
     complete: r.ok ? cov.isComplete(cv) : null, causes: cv ? cov.causesOf(cv) : {},
   });
 }
+// ---------- cache dei risultati (fase 10) ----------
+// Impronta forte per la cache: contenuto e percorso risolto (un link ripuntato invalida). Un file illeggibile non compare.
+function fingerprintStrongOf(root, paths) {
+  const out = {};
+  let base = root;
+  try { base = fs.realpathSync(root); } catch { /* radice come data */ }
+  for (const p of paths) {
+    try {
+      const real = fs.realpathSync(path.resolve(root, p));
+      out[p] = crypto.createHash('sha256').update(path.relative(base, real).split(path.sep).join('/') + '\0').update(fs.readFileSync(real)).digest('hex');
+    } catch { /* assente: la voce risultera' non valida */ }
+  }
+  return out;
+}
+const hrMs = () => Number(process.hrtime.bigint()) / 1e6;
+function cacheKeyOf(opts, c) {
+  const d = opts.cacheDomain || {};
+  let project = opts.root;
+  try { project = fs.realpathSync(opts.root); } catch { /* radice come data */ }
+  return require('./cache.cjs').keyOf({ project, worktree: d.worktree === undefined ? null : d.worktree, perms: d.perms === undefined ? null : d.perms, runnerRevision: PTC_REVISION, recipeId: c.recipe ? c.recipe.id : null, recipeRevision: c.recipe ? c.recipe.revision : null, planHash: sha(canonical(c.plan)) });
+}
+// Validazione a ogni lettura: impronte dei file e ricalcolo delle enumerazioni; ogni dubbio vale come non valido.
+function cacheCheck(opts, entry) {
+  if (entry.runnerRevision !== PTC_REVISION) return false;
+  const t0 = hrMs();
+  const changed = require('./handles.cjs').inputsChanged(entry.inputs, (ps) => fingerprintStrongOf(opts.root, ps));
+  const t1 = hrMs();
+  const same = !changed && entry.enums.every((e) => { try { return enumerateAgain(opts.root, e); } catch { return false; } });
+  return { ok: same, verifyMs: t1 - t0, scanMs: hrMs() - t1 };
+}
+const cacheable = (c, r) => r.ok && c.recipe && cov.isComplete(r.cov) && !r.volatile && Array.isArray(r.inputs) && Array.isArray(r.enums);
+function cacheStore(opts, c, r) {
+  try {
+    if (!cacheable(c, r)) return;
+    const inputs = fingerprintStrongOf(opts.root, r.inputs);
+    if (Object.keys(inputs).length !== r.inputs.length) return;
+    opts.cache.put(cacheKeyOf(opts, c), { value: r, inputs, enums: r.enums, runnerRevision: PTC_REVISION, bytes: Buffer.byteLength(r.text) });
+  } catch { /* in dubbio non si memorizza: la cache resta invariata */ }
+}
+function cacheLookup(opts, c) {
+  if (!opts.cache || c.store) return null;
+  try {
+    const hit = opts.cache.get(cacheKeyOf(opts, c), (entry) => cacheCheck(opts, entry));
+    return hit ? structuredClone(hit.value) : null;
+  } catch { return null; }
+}
+async function executeFresh(c, opts) {
+  const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs, c.recipe) : executeInline(c.plan, { ...opts, recipe: c.recipe });
+  if (opts.cache && !c.store) cacheStore(opts, c, r);
+  return r;
+}
 async function runPlan(planText, opts) {
   const started = Date.now();
   const c = checkPlanText(planText);
@@ -860,7 +931,7 @@ async function runPlan(planText, opts) {
     recordAttempt(opts, attemptOf(planText, started, { status: noStore.code }));
     return finalResult(noStore);
   }
-  const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs, c.recipe) : executeInline(c.plan, { ...opts, recipe: c.recipe });
+  const r = cacheLookup(opts, c) || await executeFresh(c, opts);
   const built = buildResult(r, opts.expect);
   const { res, status } = finishWithStore(opts, c, r, built);
   writeLogs(opts, { planHash: sha(canonical(c.plan)), calls: r.calls, count: r.count, outputHash: r.ok ? r.outputHash : null, outputBytes: r.ok ? Buffer.byteLength(r.text) : 0, status, durationMs: Date.now() - started });
@@ -902,4 +973,4 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
+module.exports = { fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };

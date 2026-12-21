@@ -262,6 +262,65 @@ const callIn = (session, name, plan) => handleLine(
 const textOf = (r) => r.result.content[0].text;
 const mkSession = (extra = {}) => createSession({ enabled: true, root: FIXTURE, ...extra });
 
+test('cache: assente di default, store null con solo cache, null senza opzioni', () => {
+  assert.equal(mkSession().cache, null);
+  const c = createSession({ enabled: false, cache: true, root: FIXTURE });
+  assert.equal(c.store, null);
+  assert.equal(c.handles, undefined);
+  assert.equal(typeof c.cache.stats, 'function');
+  assert.equal(createSession({}), null);
+});
+
+test('cache: seconda ptc_run identica e hit con stdout identico; clear svuota', async () => {
+  const s = mkSession({ cache: true });
+  const a = await callIn(s, 'ptc_run', RECIPE);
+  const b = await callIn(s, 'ptc_run', RECIPE);
+  assert.equal(textOf(a), textOf(b));
+  const st = s.cache.stats();
+  assert.equal(st.count, 1);
+  assert.equal(st.hits, 1);
+  assert.equal(st.misses, 1);
+  s.clear();
+  assert.equal(s.cache.stats().count, 0);
+});
+
+test('cache: store:true e operazioni handle non usano la cache', async () => {
+  const s = mkSession({ cache: true });
+  const st = await callIn(s, 'ptc_run', { ...RECIPE, store: true });
+  assert.equal(st.result.isError, false);
+  assert.equal(s.cache.stats().count, 0);
+  const id = JSON.parse(textOf(st)).handle;
+  await callIn(s, 'ptc_run', { handle: id, op: 'get' });
+  await callIn(s, 'ptc_run', { handle: id, op: 'release' });
+  const stats = s.cache.stats();
+  assert.equal(stats.count, 0);
+  assert.equal(stats.hits, 0);
+});
+
+test('cache: la sessione usa l orologio iniettato per il TTL', () => {
+  const clk = { t: 0 };
+  const s = mkSession({ cache: true, now: () => clk.t });
+  s.cache.put('k', { bytes: 1 });
+  clk.t = 299999;
+  assert.deepEqual(s.cache.get('k'), { bytes: 1 });
+  clk.t = 299999 + 300000;
+  assert.equal(s.cache.get('k'), undefined);
+});
+
+test('handle: operazione senza sessione, con store null o handle non stringa -> E_HANDLE', async () => {
+  const expected = { code: 'E_HANDLE', message: 'handle inesistente o non piu valido', step: null };
+  const noSession = await callIn(null, 'ptc_run', { handle: 'x', op: 'get' });
+  assert.deepEqual(JSON.parse(textOf(noSession)).error, expected);
+  const cacheOnly = createSession({ enabled: false, cache: true, root: FIXTURE });
+  const r1 = await callIn(cacheOnly, 'ptc_run', { handle: 'x', op: 'get' });
+  assert.deepEqual(JSON.parse(textOf(r1)).error, expected);
+  const s = mkSession();
+  for (const bad of [5, null, ['x']]) {
+    const r = await callIn(s, 'ptc_run', { handle: bad, op: 'get' });
+    assert.deepEqual(JSON.parse(textOf(r)).error, expected);
+  }
+});
+
 test('handle: createSession usa root esplicito o process.cwd()', () => {
   assert.equal(mkSession().root, FIXTURE);
   assert.equal(createSession({ enabled: true }).root, process.cwd());
@@ -391,9 +450,9 @@ test('handle: store non cambia hash; clear alla chiusura dell input', async () =
   assert.equal(s2.store.stats().count, 0);
 });
 
-test('handle: CARONTE_PTC_HANDLES e l\'unica variabile env letta dal server, solo nel ramo main', () => {
+test('handle e cache: CARONTE_PTC_HANDLES e CARONTE_PTC_CACHE sono le uniche variabili env lette dal server, solo nel ramo main', () => {
   const src = fs.readFileSync(SERVER, 'utf8');
   const keys = [...src.matchAll(/process\.env\.([A-Z0-9_]+)/g)].map((m) => m[1]);
-  assert.deepEqual(keys, ['CARONTE_PTC_HANDLES']);
+  assert.deepEqual(keys, ['CARONTE_PTC_HANDLES', 'CARONTE_PTC_CACHE']);
   assert.ok(src.indexOf('process.env') > src.indexOf('require.main === module'));
 });

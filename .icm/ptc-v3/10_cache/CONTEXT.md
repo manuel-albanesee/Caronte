@@ -6,7 +6,7 @@
 
 ## File modificabili
 - Nuovi: `tools/ptc-local/cache.cjs`, `tests/ptc-cache.test.cjs`.
-- Esistenti: `tools/ptc-local/ptc-mcp-server.cjs`, `tools/ptc-local/ptc-local.cjs` (interruttore e versione del runner nella chiave), `tools/ptc-local/handles.cjs` (impronte condivise), `docs/Caronte_PTC_Locale_Contratto.md`, `tests/ptc-handles.test.cjs`.
+- Esistenti: `tools/ptc-local/ptc-mcp-server.cjs`, `tools/ptc-local/ptc-local.cjs` (interruttore e versione del runner nella chiave), `tools/ptc-local/handles.cjs` (impronte condivise), `docs/Caronte_PTC_Locale_Contratto.md`, `tests/ptc-handles.test.cjs`, `tests/ptc-mcp-server.test.cjs` (solo per estendere la guardia sulle chiavi `process.env` ammesse nel sorgente del server MCP da `['CARONTE_PTC_HANDLES']` a `['CARONTE_PTC_HANDLES','CARONTE_PTC_CACHE']`, lette entrambe solo nel ramo `require.main`).
 - Handoff: `.icm/ptc-v3/10_cache/output/ptc-v3-001/handoff.md`.
 - Questo elenco coincide con gli `outputs` della fase nel manifest; il piano di consegna non puo elencare altri file. Se la cache richiede un nuovo tool MCP o un nome diverso, le modifiche ai file di controllo sono descritte in `.icm/ptc-v3/CONTROL_FILES.md` e le esegue il coordinatore.
 
@@ -20,7 +20,7 @@
 - I file elencati in "File modificabili" che la fase crea o modifica, e l'handoff `.icm/ptc-v3/10_cache/output/ptc-v3-001/handoff.md` con la misura.
 
 ## Verifica
-`node --test --test-concurrency=1 tests/ptc-cache.test.cjs tests/ptc-handles.test.cjs`
+`node --test --test-concurrency=1 tests/ptc-cache.test.cjs tests/ptc-handles.test.cjs tests/ptc-mcp-server.test.cjs`
 
 ## Criteri di accettazione
 - T24, T26, T28, T30 coperti con titolo che inizia con l'ID.

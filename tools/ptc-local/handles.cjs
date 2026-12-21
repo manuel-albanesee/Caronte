@@ -41,11 +41,15 @@ function ownedEntry(state, id, binding) {
   const e = state.entries.get(id);
   return e && sameBinding(e.binding, binding) ? e : null;
 }
-function isStale(e, fingerprint) {
-  const paths = Object.keys(e.inputs);
+// True se almeno un file registrato in saved ({percorso: impronta}) ha un'impronta diversa.
+function inputsChanged(saved, fingerprint) {
+  const paths = Object.keys(saved);
   if (paths.length === 0) return false;
   const current = fingerprint(paths) || {};
-  return paths.some((p) => current[p] !== e.inputs[p]);
+  return paths.some((p) => current[p] !== saved[p]);
+}
+function isStale(e, fingerprint) {
+  return inputsChanged(e.inputs, fingerprint);
 }
 
 function putEntry(state, cfg, binding, text, inputs) {
@@ -97,4 +101,4 @@ function createStore(options = {}) {
   };
 }
 
-module.exports = { createStore, MAX_HANDLES, MAX_BYTES, TTL_MS, MESSAGES };
+module.exports = { inputsChanged, createStore, MAX_HANDLES, MAX_BYTES, TTL_MS, MESSAGES };

@@ -536,7 +536,19 @@ Salvataggio: `store:true` e ammesso solo nelle ricette, solo nell'involucro (esc
 
 Interruttore: la variabile `CARONTE_PTC_HANDLES` (`on`, `1`, `true`; spenta per default) e letta solo nel ramo di avvio di `ptc-mcp-server.cjs`; e l'unica eccezione documentata al divieto di nuove variabili di ambiente. Con l'interruttore spento `store:true` da l'errore sopra e ogni handle da `E_HANDLE`. Lo store e svuotato alla chiusura dell'input.
 
-L'ID dello handle e casuale ed e escluso dal confronto deterministico. Limite noto: le impronte sono calcolate dopo l'esecuzione e l'insieme dei file di un glob non e ricalcolato (fase 10).
+L'ID dello handle e casuale ed e escluso dal confronto deterministico. Limite noto: le impronte sono calcolate dopo l'esecuzione e l'insieme dei file di un glob non e ricalcolato per gli handle (risolto in fase 10 per la cache, vedi 13.7; gli handle restano su impronte).
+
+### 13.7 Cache dei risultati (PTC v3, fase 10)
+
+Cache in memoria per sessione, attiva solo nel server MCP con `CARONTE_PTC_CACHE` uguale a `on`, `1` o `true` (letta solo nel ramo main). La CLI non la usa. Nessuna persistenza su disco.
+
+Chiave: sha256 di formato, progetto, worktree, permessi, revisione del runner, id e revisione della ricetta, hash del piano. I file non stanno nella chiave: ogni voce conserva le impronte forti (sha256 di percorso reale e contenuto) dei file letti e le enumerazioni glob registrate.
+
+Validazione a ogni lettura: si ricalcolano impronte ed enumerazioni; qualsiasi differenza o errore scarta la voce (miss, contatore stale). Cambi a parita di lunghezza e mtime, creazioni, rimozioni, rinomine e retarget di link invalidano.
+
+Limiti: 32 voci, 8388608 byte, TTL 300000 ms di inattivita, espulsione LRU. `stats()` espone count, bytes, keys, hits, misses, stale, verifyMs, scanMs.
+
+Cacheabili solo risultati completi e riusciti di ricette, non volatili (list_dir, stat, troncamenti), senza `store:true`. In dubbio si ricalcola. Un hit percorre lo stesso percorso di un miss (`--expect`, log, tentativi) e produce stdout identico byte per byte. Un errore nella memorizzazione lascia la cache invariata. Limiti noti: TOCTOU fra verifica ed esecuzione; nessuna deduplica delle richieste concorrenti in volo.
 
 ## 14. Fuori scopo
 

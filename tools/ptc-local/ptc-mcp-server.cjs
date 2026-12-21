@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { runPlan, fingerprintOf, canonical } = require(path.join(__dirname, 'ptc-local.cjs'));
 const { createStore } = require(path.join(__dirname, 'handles.cjs'));
+const { createCache, cacheSwitch } = require(path.join(__dirname, 'cache.cjs'));
 
 const SLICE_MAX = 1000;
 const REVISION = 'ptc-v3';
@@ -14,20 +15,28 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const realOf = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
 
 // Sessione degli handle: un solo processo, una sola sessione; nessuna sessione se disattivata.
+const makeStore = (o) => (o.enabled ? createStore({ now: o.now, randomId: o.idFactory }) : null);
+const makeCache = (o) => (o.cache ? createCache({ now: o.now || Date.now }) : null);
+function makeBinding(o, real) {
+  const randomId = o.randomId || (() => crypto.randomUUID());
+  return { project: real, worktree: real, session: randomId(), perms: sha(real), revision: REVISION };
+}
+const clearAll = (store, cache) => () => { if (store) store.clear(); if (cache) cache.clear(); };
+
 function createSession(options = {}) {
-  if (!options.enabled) return null;
+  if (!options.enabled && !options.cache) return null;
   const root = options.root || process.cwd();
-  const real = realOf(root);
-  const randomId = options.randomId || (() => crypto.randomUUID());
-  const store = createStore({ now: options.now, randomId: options.idFactory });
-  const binding = { project: real, worktree: real, session: randomId(), perms: sha(real), revision: REVISION };
+  const binding = makeBinding(options, realOf(root));
+  const store = makeStore(options);
+  const cache = makeCache(options);
   return {
     store,
+    cache,
     binding,
     root,
     fingerprint: (paths) => fingerprintOf(root, paths),
-    handles: { put: (text, inputs) => store.put(binding, text, inputs) },
-    clear: () => store.clear(),
+    handles: store ? { put: (text, inputs) => store.put(binding, text, inputs) } : undefined,
+    clear: clearAll(store, cache),
   };
 }
 
@@ -107,17 +116,37 @@ function sliceOf(text, op) {
   return toolText(canonical({ data, offset, limit, total: all.length }) + '\n', false);
 }
 
-function runHandleOp(op, session) {
-  const notFound = () => errText('E_HANDLE', NOT_FOUND);
-  if (!session || typeof op.handle !== 'string') return notFound();
-  if (op.op === 'release') {
-    const r = session.store.release(op.handle, session.binding);
-    return r.ok ? toolText(canonical({ released: true }) + '\n', false) : notFound();
-  }
-  if (op.op !== 'get' && op.op !== 'slice') return errText('E_SCHEMA', 'op deve essere get, slice o release');
+const notFound = () => errText('E_HANDLE', NOT_FOUND);
+
+function releaseOp(op, session) {
+  const r = session.store.release(op.handle, session.binding);
+  return r.ok ? toolText(canonical({ released: true }) + '\n', false) : notFound();
+}
+
+function readOp(op, session) {
   const g = session.store.get(op.handle, session.binding, session.fingerprint);
   if (!g.ok) return errText(g.code, g.message);
   return op.op === 'get' ? toolText(g.text, false) : sliceOf(g.text, op);
+}
+
+function runHandleOp(op, session) {
+  if (!session || !session.store || typeof op.handle !== 'string') return notFound();
+  if (op.op === 'release') return releaseOp(op, session);
+  if (op.op !== 'get' && op.op !== 'slice') return errText('E_SCHEMA', 'op deve essere get, slice o release');
+  return readOp(op, session);
+}
+
+function runOptions(name, args, session) {
+  return {
+    root: process.cwd(),
+    validateOnly: name === 'ptc_validate',
+    expect: expectOf(name, args),
+    useWorker: true,
+    source: 'mcp',
+    handles: session ? session.handles : undefined,
+    cache: session && name === 'ptc_run' ? session.cache || undefined : undefined,
+    cacheDomain: session ? { worktree: session.binding.worktree, perms: session.binding.perms } : undefined,
+  };
 }
 
 async function callTool(params, session) {
@@ -127,7 +156,7 @@ async function callTool(params, session) {
   if (typeof args.plan !== 'string' || !args.plan) return { result: schemaError('plan deve essere una stringa JSON non vuota') };
   const op = name === 'ptc_run' ? handleOpOf(args.plan) : null;
   if (op) return { result: runHandleOp(op, session) };
-  const r = await runPlan(args.plan, { root: process.cwd(), validateOnly: name === 'ptc_validate', expect: expectOf(name, args), useWorker: true, source: 'mcp', handles: session ? session.handles : undefined });
+  const r = await runPlan(args.plan, runOptions(name, args, session));
   return { result: toolText(r.stdout, r.exitCode !== 0) };
 }
 
@@ -202,7 +231,8 @@ function startServer(input, output, session = null) {
 
 if (require.main === module) {
   const on = ['on', '1', 'true'].includes(process.env.CARONTE_PTC_HANDLES);
-  startServer(process.stdin, process.stdout, createSession({ enabled: on, root: process.cwd() }));
+  const cacheOn = cacheSwitch(process.env.CARONTE_PTC_CACHE);
+  startServer(process.stdin, process.stdout, createSession({ enabled: on, cache: cacheOn, root: process.cwd() }));
 }
 
 module.exports = { startServer, handleLine, TOOLS, createSession, dispatch };

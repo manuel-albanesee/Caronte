@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createStore, MAX_HANDLES, MAX_BYTES, TTL_MS, MESSAGES } = require('../tools/ptc-local/handles.cjs');
+const { inputsChanged, createStore, MAX_HANDLES, MAX_BYTES, TTL_MS, MESSAGES } = require('../tools/ptc-local/handles.cjs');
 
 const B = { project: 'p', worktree: 'w', session: 's', perms: 'x', revision: 'r' };
 const NOT_FOUND = { ok: false, code: 'E_HANDLE', message: MESSAGES.notFound };
@@ -15,6 +15,17 @@ function mk(opts = {}) {
   const store = createStore({ now: () => t, randomId: () => 'h' + (n += 1), ...opts });
   return { store, clock };
 }
+
+test('inputsChanged: confini (uguale, valore diverso, chiave mancante, chiave in piu, saved vuoto)', () => {
+  assert.equal(inputsChanged({ a: 'x', b: 'y' }, () => ({ a: 'x', b: 'y' })), false);
+  assert.equal(inputsChanged({ a: 'x', b: 'y' }, () => ({ a: 'x', b: 'z' })), true);
+  assert.equal(inputsChanged({ a: 'x', b: 'y' }, () => ({ a: 'x' })), true);
+  assert.equal(inputsChanged({ a: 'x' }, () => ({ a: 'x', extra: 'q' })), false);
+  assert.equal(inputsChanged({ a: 'x' }, () => null), true);
+  let called = false;
+  assert.equal(inputsChanged({}, () => { called = true; return {}; }), false);
+  assert.equal(called, false);
+});
 
 test('costanti esatte e source senza env, fs, rete, eval', () => {
   assert.deepStrictEqual([MAX_HANDLES, MAX_BYTES, TTL_MS], [8, 8388608, 300000]);
