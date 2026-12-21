@@ -31,8 +31,12 @@ test('policy: ptc_run e ptc_validate danno lo stesso errore, senza I/O ne log', 
   assert.equal(a.stdout, b.stdout);
   assert.equal(a.exitCode, b.exitCode);
   assert.notEqual(a.exitCode, 0);
-  assert.equal(fs.existsSync(logDir), false);
-  assert.deepEqual(fs.readdirSync(dir), []);
+  // Modifica voluta (P0.5): la validazione fallita non scrive runs/calls ma lascia un solo evento di telemetria.
+  assert.deepEqual(fs.readdirSync(logDir), ['attempts.jsonl']);
+  const events = fs.readFileSync(path.join(logDir, 'attempts.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(events.length, 1);
+  assert.ok(['E_SCHEMA', 'E_REF'].includes(events[0].status));
+  assert.deepEqual(fs.readdirSync(dir), ['logs']);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

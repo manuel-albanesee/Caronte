@@ -252,6 +252,23 @@ Campo | Contenuto
 
 Il log non contiene contenuti di file né output: solo hash e dimensioni. Rieseguire con `--expect <hash>` confronta `outputHash` con il valore atteso e, se differisce, esce con codice 6 e stampa i due hash (vedi sezione 9).
 
+### Telemetria per tentativo (`attempts.jsonl`)
+
+Ogni tentativo di `runPlan` (CLI e MCP `ptc_run`) lascia un evento in `attempts.jsonl`, nella stessa directory di `runs.jsonl`. `runs.jsonl` e `calls.jsonl` restano un record per esecuzione (nessun doppio conteggio per `policy.cjs`): un piano non valido scrive solo `attempts.jsonl`. Il ramo validate-only (`ptc_validate`, `--validate`) non scrive nulla.
+
+Campo | Contenuto
+---|---
+`v`, `at` | 1; timestamp in ms
+`attempt` | 16 caratteri esadecimali casuali
+`source` | `cli` oppure `mcp`
+`mode`, `recipeId`, `revision` | `run`, `plan`, 3
+`planHash` | SHA-256 del piano canonico, `null` se non valido
+`calls`, `inputBytes`, `outputBytes` | chiamate interne, byte del piano, byte dello stdout
+`complete`, `causes` | copertura dei dati (sezione completezza); `null` e `{}` se non c'e un risultato
+`status`, `durationMs` | `ok` o codice di errore; durata
+
+L'evento non contiene mai testo del piano, argomenti, pattern, contenuti, match, messaggi di errore o percorsi. Interruttore: `CARONTE_PTC_TELEMETRY=off` (anche `0` o `false`, maiuscole indifferenti) non crea alcun file e non cambia output, exit code e `outputHash`. Rotazione: se `attempts.jsonl` supera 1 MiB prima dell'append diventa `attempts.1.jsonl` (una sola copia, sovrascritta). Ogni errore di scrittura e' ignorato.
+
 ## 9. Errori
 
 L'errore è un oggetto JSON su stdout (non su stderr, per essere letto dal modello): `{ "error": { "code", "message", "step" } }`, con `step` uguale all'id del passo o `null`. Il messaggio non include contenuti di file.

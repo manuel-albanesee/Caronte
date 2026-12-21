@@ -60,7 +60,7 @@ async function callTool(params) {
   if (!isKnownTool(name)) return { invalid: `tool ignoto: ${String(name)}` };
   const args = argsOf(params);
   if (typeof args.plan !== 'string' || !args.plan) return { result: schemaError('plan deve essere una stringa JSON non vuota') };
-  const r = await runPlan(args.plan, { root: process.cwd(), validateOnly: name === 'ptc_validate', expect: expectOf(name, args), useWorker: true });
+  const r = await runPlan(args.plan, { root: process.cwd(), validateOnly: name === 'ptc_validate', expect: expectOf(name, args), useWorker: true, source: 'mcp' });
   return { result: toolText(r.stdout, r.exitCode !== 0) };
 }
 

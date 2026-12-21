@@ -298,8 +298,26 @@ test('sorgente: niente eval, new Function, vm, processi figli, rete', () => {
   assert.ok(!/['"](node:)?vm['"]/.test(src));
   assert.ok(!/child_process/.test(src));
   assert.ok(!/['"](node:)?(net|http|https|dgram|tls)['"]/.test(src));
-  assert.ok(!/process\.env/.test(src));
+  // Deroga (P0.5): l'unica lettura ammessa dell'ambiente e' process.env.CARONTE_PTC_TELEMETRY (interruttore della telemetria).
+  assert.deepStrictEqual(envViolations(src), []);
   assert.ok(PtcError);
+});
+
+// Rimuove la sola chiave ammessa e cerca ogni altro accesso all'ambiente del processo.
+function envViolations(src) {
+  const rest = src.replace(/process\.env\.CARONTE_PTC_TELEMETRY\b/g, '');
+  const rules = [/process\s*\.\s*env/, /process\s*\[\s*['"`]env['"`]\s*\]/, /=\s*process\s*[;,)]/];
+  return rules.filter((re) => re.test(rest)).map(String);
+}
+
+test('sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY', () => {
+  assert.deepStrictEqual(envViolations("x = process.env.CARONTE_PTC_TELEMETRY || ''"), []);
+  assert.notDeepStrictEqual(envViolations('x = process.env.ALTRA_CHIAVE'), []);
+  assert.notDeepStrictEqual(envViolations('x = process.env.CARONTE_PTC_TELEMETRY_X'), []);
+  assert.notDeepStrictEqual(envViolations("x = process['env'].PATH"), []);
+  assert.notDeepStrictEqual(envViolations('const { env } = process;'), []);
+  assert.notDeepStrictEqual(envViolations('const e = process.env;'), []);
+  assert.notDeepStrictEqual(envViolations('process.env.CARONTE_PTC_TELEMETRY; process.env.X'), []);
 });
 
 test('validazione: where, sort, aggregati e piano (rami di errore)', () => {

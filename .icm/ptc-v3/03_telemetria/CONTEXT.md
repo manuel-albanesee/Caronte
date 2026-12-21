@@ -9,6 +9,7 @@
 Coincidono con gli `outputs` della fase nel manifest; il piano di consegna non puo elencare altri file.
 - Nuovo: `tests/ptc-telemetry.test.cjs`.
 - Esistenti: `tools/ptc-local/ptc-local.cjs`, `tools/ptc-local/token-usage.cjs`, `tools/ptc-local/ptc-mcp-server.cjs` (evento anche per le chiamate MCP), `docs/Caronte_PTC_Locale_Contratto.md` (formato dell'evento e interruttore), `tests/ptc-local.test.cjs`, `tests/ptc-local-budget.test.cjs`, `tests/ptc-local-token-usage.test.cjs` (allineamento al nuovo formato del log, senza indebolire asserzioni).
+- `tests/ptc-run-policy.test.cjs` (creato in 02_policy): asserisce che `runPlan` con piano non valido non crei la logDir; con l'evento per tentativo anche su validazione fallita l'asserzione diventa "nessun `runs.jsonl`/`calls.jsonl`, un solo evento in `attempts.jsonl` con status `E_SCHEMA`/`E_REF`", senza indebolire le altre asserzioni.
 - Handoff: `.icm/ptc-v3/03_telemetria/output/ptc-v3-001/handoff.md`.
 - File di controllo: `.claude/routing/policy.cjs` legge `<git-dir>/claude-routing-work/ptc-local/calls.jsonl` e addebita una lettura per record; la telemetria per tentativo non deve finire in quel file (usare un file separato) o va coordinata con una modifica di controllo, vedi `.icm/ptc-v3/CONTROL_FILES.md`.
 
@@ -22,7 +23,7 @@ Coincidono con gli `outputs` della fase nel manifest; il piano di consegna non p
 - I file elencati in "File modificabili" che la fase crea o modifica, e handoff `.icm/ptc-v3/03_telemetria/output/ptc-v3-001/handoff.md` con il formato dell'evento.
 
 ## Verifica
-`node --test --test-concurrency=1 tests/ptc-telemetry.test.cjs tests/ptc-local.test.cjs tests/ptc-local-budget.test.cjs tests/ptc-rank.test.cjs`
+`node --test --test-concurrency=1 tests/ptc-telemetry.test.cjs tests/ptc-local.test.cjs tests/ptc-local-budget.test.cjs tests/ptc-rank.test.cjs tests/ptc-run-policy.test.cjs`
 
 ## Criteri di accettazione
 - Un evento per tentativo, inclusi timeout e validazione fallita.

@@ -635,7 +635,7 @@ function executePlan(rawPlan, opts) {
   try {
     runSteps(st, plan, env);
     const text = renderOutput(previewValue(st, plan, preview), limits, truncate);
-    return { text, value: JSON.parse(text), outputHash: sha(text), calls: st.calls, count: st.count, warning: warningOf(st, plan, preview) };
+    return { text, value: JSON.parse(text), outputHash: sha(text), calls: st.calls, count: st.count, warning: warningOf(st, plan, preview), cov: st.cov[plan.output] };
   } catch (e) {
     const err = e instanceof PtcError ? e : new PtcError('E_INTERNAL', String(e && e.message));
     err.calls = st.calls; err.count = st.count;
@@ -723,14 +723,53 @@ function buildResult(r, expect) {
   if (r.warning) res.stderr = r.warning;
   return { status: 'ok', res };
 }
+
+// ---------- telemetria per tentativo (P0.5) ----------
+// File separato attempts.jsonl: runs.jsonl e calls.jsonl restano un record per esecuzione. Nessun dato sensibile:
+// solo conteggi, byte, hash e codici. Interruttore CARONTE_PTC_TELEMETRY=off|0|false.
+const PTC_REVISION = 3;
+const ATTEMPTS_MAX_BYTES = 1024 * 1024;
+// Unica lettura dell'ambiente del modulo, solo per l'interruttore: il test "sorgente" ammette soltanto questa chiave.
+const telemetryOff = () => ['off', '0', 'false'].includes(String(process.env.CARONTE_PTC_TELEMETRY || '').trim().toLowerCase());
+function rotateAttempts(logDir) {
+  const file = path.join(logDir, 'attempts.jsonl');
+  let size = 0;
+  try { size = fs.statSync(file).size; } catch { return; }
+  if (size > ATTEMPTS_MAX_BYTES) fs.renameSync(file, path.join(logDir, 'attempts.1.jsonl'));
+}
+function recordAttempt(opts, ev) {
+  if (telemetryOff()) return;
+  try {
+    const t = logTarget(opts);
+    if (!t) return;
+    fs.mkdirSync(t.logDir, { recursive: true });
+    rotateAttempts(t.logDir);
+    const full = { v: 1, at: Date.now(), attempt: crypto.randomBytes(8).toString('hex'), source: opts.source === 'mcp' ? 'mcp' : 'cli', mode: 'run', recipeId: 'plan', revision: PTC_REVISION, ...ev };
+    fs.appendFileSync(path.join(t.logDir, 'attempts.jsonl'), JSON.stringify(full) + '\n');
+  } catch { /* la telemetria non deve far fallire il piano */ }
+}
+function attemptOf(planText, started, base) {
+  return { planHash: null, calls: 0, inputBytes: Buffer.byteLength(planText), outputBytes: 0, complete: null, causes: {}, durationMs: Date.now() - started, ...base };
+}
+function runResultAttempt(planText, started, c, r, status, res) {
+  const cv = r.ok ? r.cov : null;
+  return attemptOf(planText, started, {
+    planHash: sha(canonical(c.plan)), calls: r.count, outputBytes: Buffer.byteLength(res.stdout || ''), status,
+    complete: r.ok ? cov.isComplete(cv) : null, causes: cv ? cov.causesOf(cv) : {},
+  });
+}
 async function runPlan(planText, opts) {
   const started = Date.now();
   const c = checkPlanText(planText);
-  if (c.error) return finalResult(c.error);
+  if (c.error) {
+    recordAttempt(opts, attemptOf(planText, started, { status: c.error.code }));
+    return finalResult(c.error);
+  }
   if (opts.validateOnly) return { stdout: '{"valid":true}\n', exitCode: 0, outputHash: null };
   const r = opts.useWorker ? await executeInWorker(c.plan, opts, c.checked.limits.deadlineMs) : executeInline(c.plan, opts);
   const { status, res } = buildResult(r, opts.expect);
   writeLogs(opts, { planHash: sha(canonical(c.plan)), calls: r.calls, count: r.count, outputHash: r.ok ? r.outputHash : null, outputBytes: r.ok ? Buffer.byteLength(r.text) : 0, status, durationMs: Date.now() - started });
+  recordAttempt(opts, runResultAttempt(planText, started, c, r, status, res));
   return res;
 }
 
@@ -753,7 +792,7 @@ async function main(argv) {
     process.exitCode = 2;
     return;
   }
-  const r = await runPlan(readSource(a.source), { root: process.cwd(), validateOnly: a.validateOnly, expect: a.expect, useWorker: true });
+  const r = await runPlan(readSource(a.source), { root: process.cwd(), validateOnly: a.validateOnly, expect: a.expect, useWorker: true, source: 'cli' });
   process.stdout.write(r.stdout);
   if (r.stderr) process.stderr.write(r.stderr);
   process.exitCode = r.exitCode;

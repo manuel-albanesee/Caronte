@@ -66,12 +66,13 @@
         "tests/ptc-local.test.cjs",
         "tests/ptc-local-budget.test.cjs",
         "tests/ptc-local-token-usage.test.cjs",
+        "tests/ptc-run-policy.test.cjs",
         ".icm/ptc-v3/03_telemetria/output/ptc-v3-001/handoff.md"
       ],
       "dependsOn": ["02_policy"],
       "profile": "implementazione-sonnet",
       "class": "sviluppo",
-      "verify": { "command": "node", "args": ["--test", "--test-concurrency=1", "tests/ptc-telemetry.test.cjs", "tests/ptc-local.test.cjs", "tests/ptc-local-budget.test.cjs", "tests/ptc-rank.test.cjs"], "timeoutMs": 300000 }
+      "verify": { "command": "node", "args": ["--test", "--test-concurrency=1", "tests/ptc-telemetry.test.cjs", "tests/ptc-local.test.cjs", "tests/ptc-local-budget.test.cjs", "tests/ptc-rank.test.cjs", "tests/ptc-run-policy.test.cjs"], "timeoutMs": 300000 }
     },
     {
       "id": "04_grep_rank",
