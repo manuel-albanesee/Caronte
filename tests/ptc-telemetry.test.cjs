@@ -32,7 +32,9 @@ test('successo: un evento con schema atteso e un solo record in runs/calls', asy
   assert.equal(r.exitCode, 0);
   const [ev, ...rest] = events(logDir);
   assert.equal(rest.length, 0);
-  assert.deepEqual(Object.keys(ev).sort(), ['at', 'attempt', 'calls', 'causes', 'complete', 'durationMs', 'inputBytes', 'mode', 'outputBytes', 'planHash', 'recipeId', 'revision', 'source', 'status', 'v'].sort());
+  assert.deepEqual(Object.keys(ev).sort(), ['at', 'attempt', 'calls', 'causes', 'complete', 'durationMs', 'inputBytes', 'mode', 'outputBytes', 'planHash', 'recipeId', 'revision', 'route', 'source', 'status', 'v'].sort());
+  assert.equal(ev.calls, 1);
+  assert.deepStrictEqual(ev.route, { suggested: 'L0', actual: 'L1', reason: 'single_tool', marginBp: 2500, costL0: null, costL1: null, monetary: false, agree: false });
   assert.equal(ev.status, 'ok');
   assert.equal(ev.source, 'mcp');
   assert.equal(ev.revision, 3);

@@ -23,6 +23,12 @@
 - Equivalente: r.736 `let size = 0` -> 1. Se `statSync` lancia, il catch fa return prima di usare `size`: il valore iniziale non e' mai osservato.
 - r.771 e' codice preesistente di writeLogs, non toccato.
 
+## Nota 2026-12-21 (correzione regressione fase 08)
+- Regressione introdotta dalla fase 08: `recordAttempt` aggiunge il campo `route` al record.
+- `tests/ptc-telemetry.test.cjs` (test "successo"): asserzione sulle chiavi aggiornata a 16 chiavi (aggiunta `route`), deepEqual completo, non indebolita; aggiunti `ev.calls === 1` e `deepStrictEqual(ev.route, {suggested:'L0', actual:'L1', reason:'single_tool', marginBp:2500, costL0:null, costL1:null, monetary:false, agree:false})`. Valore effettivo coincidente con l'atteso, nessuna discrepanza.
+- Mutator non richiesto: cambiano solo asserzioni di test. File di controllo: nessuno. Codice di produzione e altri test invariati.
+- Esito: `delivery.cjs check ebe706e7-b340-4868-acb7-f8477d9a1826` ok su 6 file.
+
 ## Aperti
 - Crapper e mutator non eseguiti (spettano al coordinatore). Complessita attesa bassa (funzioni nuove con 1-3 rami); `runPlan` ha un ramo in piu.
 - `token-usage.cjs` e il suo test non toccati (non fuori perimetro dei percorsi assegnati).
