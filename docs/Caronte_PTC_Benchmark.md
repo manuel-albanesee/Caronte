@@ -78,11 +78,21 @@ Il sottocomando `v3` di `tools/ptc-bench/ptc-bench.cjs` prepara la misura della 
 - Varianti: A nativo, B storica congelata, C ricette e P0 senza FSR, D uguale a C con FSR, E uguale a D con cache e handle. Stati `freddo` e `caldo`.
 - Scenari B01-B12, generati da un PRNG con seed (default 20260512). L'oracolo e calcolato dalla struttura del generatore, mai dai contenuti serializzati. B11 oltre 20000 file e solo in memoria e pigro; B12 usa uno snapshot congelato.
 - Blocchi: ogni blocco (scenario, stato, replica) contiene una volta ciascuna variante, in ordine mescolato col seed. B09 ha tre turni nella stessa replica.
-- Preset: `offline` (120 righe, modello stub deterministico), `pilot` (B01-B04, A/B/C, 72 righe) e `confirm` (1200 righe, 10 repliche). Pilota e Conferma non sono stati eseguiti.
+- Preset: `offline` (120 righe, modello stub deterministico), `pilot` (B01-B04, A/B/C, 72 righe) e `confirm` (1200 righe, 10 repliche). Pilota e Conferma non sono stati eseguiti; e stata eseguita una misura A/C ridotta (B01-B04, 3 repliche, stato freddo, 24 righe), descritta in Misura v3 delle ricette (reale).
 - Metriche: accuratezza, costo per successo, risparmio rispetto ad A, retry e p95 del costo. Con denominatore nullo il valore e `null` con un campo motivo. Intervallo bootstrap sui blocchi, al massimo 1000 iterazioni.
 - Decisione: abilitare in prova solo con risparmio almeno 15%, limite inferiore dell'intervallo oltre 0 e p95 non oltre 110% di A, con almeno 10 run.
 - Prova a vuoto: `node tools/ptc-bench/ptc-bench.cjs v3 --dry-run --preset offline --out <file>`.
-- Esecuzione a pagamento, richiede abilitazione esplicita e tetto di spesa: `PTC_BENCH_V3_LIVE=1 node tools/ptc-bench/ptc-bench.cjs v3 --live --preset pilot --budget-usd <N> --out <file>`. Senza abilitazione, senza budget positivo o senza runner configurato termina con codice 2 senza alcuna chiamata. Il runner reale non e implementato in questa fase.
+- Esecuzione a pagamento, richiede abilitazione esplicita e tetto di spesa: `PTC_BENCH_V3_LIVE=1 node tools/ptc-bench/ptc-bench.cjs v3 --live --preset pilot --budget-usd <N> --out <file>`. Senza abilitazione, senza budget positivo o senza runner configurato termina con codice 2 senza alcuna chiamata. Quel comando non ha un runner collegato. Il runner reale e una CLI separata, per la sola misura A/C su B01-B04: `PTC_BENCH_V3_LIVE=1 node tools/ptc-bench/live-v3.cjs run --out <results.json> --budget-usd <N>` (tetto massimo 10).
+
+### Misura v3 delle ricette (reale)
+
+Misura del 2026-12-22 con claude 2.1.355 e claude-sonnet-5-5: scenari B01-B04, varianti A (nativo) e C (ricette), 3 repliche, stato freddo, nessun arresto per budget e nessuna riga scartata. Dettaglio in `.icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/misura.md`.
+
+- risparmio C su costUsd (metrics-v3): -15.5%, IC95 [-28.7%, -1.5%], p95 ratio 1.05
+- risparmio C su modelEquivalent (mediane): -39.8%
+- decisione C (metrics-v3): mantenere il nativo
+
+Un risparmio negativo significa che C costa di piu di A. Su modelEquivalent mediano C rispetto ad A: B01 +3%, B02 +42%, B03 +66%, B04 +1%. L'accuratezza e uguale nelle due varianti (83.3%); a B04 fallisce 1 riga su 3 in entrambe. Nessuna delle 12 righe C si e risolta con il solo `ptc_run`, e in B01 non e mai stato chiamato. Osservazioni nei transcript, non effetti misurati: la descrizione di `ptc_run` cita solo la ricetta `grep_rank`, e il modello ha inventato `json_fields`; il contratto citato nella descrizione non esiste nel progetto installato. Con 3 repliche per cella i risultati per scenario restano indicativi e l'IC e largo.
 
 ## Conclusione
 
