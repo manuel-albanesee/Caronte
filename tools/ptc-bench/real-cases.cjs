@@ -14,7 +14,7 @@ const BIG = 1024 * 1024 * 1024;
 // ---------- copia ----------
 function writeCopy(root, repo = REPO, commit = FIXED_COMMIT) {
   const specs = ['.', ...EXCLUDES.map((e) => `:(exclude)${e}`)];
-  const tar = execFileSync('git', ['archive', '--format=tar', commit, '--', ...specs], { cwd: repo, maxBuffer: BIG });
+  const tar = execFileSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar', commit, '--', ...specs], { cwd: repo, maxBuffer: BIG });
   fs.mkdirSync(root, { recursive: true });
   execFileSync('tar', ['-x', '-C', root], { input: tar, maxBuffer: BIG });
 }
