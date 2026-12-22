@@ -4,6 +4,8 @@
 
 **Orchestrazione multi-agente per Claude Code**
 
+**[Visita il sito di Caronte](https://manuel-albanesee.github.io/Caronte/it.html)** · [Prova la demo interattiva](https://manuel-albanesee.github.io/Caronte/it.html#demo)
+
 [Routing](#routing-dei-modelli) · [Context engineering](#context-engineering) · [Verifica](#verifica-e-ripresa) · [Isolamento](#isolamento-degli-agenti) · [Osservabilità](#osservabilità) · [Installazione](#installazione) · [English](README.md)
 
 </div>
