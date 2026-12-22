@@ -40,6 +40,15 @@ function fixture() {
   put(root, 'tools/ptc-bench/b.cjs', '');
   put(root, 'tools/ptc-bench/c.cjs', 'x\n');
   put(root, 'tools/ptc-bench/sub/d.cjs', 'x\n');
+  put(root, '.claude/hooks/a.cjs', 'nessun modulo\n');
+  put(root, '.claude/hooks/b.cjs', "const a = require('./z');\nconst b = require(\"../lib/y\");\nrequire('./z');\nrequire('node:fs'); require('fs'); require('pkg/./x');\n");
+  put(root, '.claude/hooks/p.cjs', "execSync('x')\n// spawnSync nel commento\nrmSync(a); unlinkSync(b)\nexecFileSync('y')\n");
+  put(root, '.claude/hooks/q.cjs', 'fs.unlinkSync(x)\n');
+  put(root, '.claude/hooks/sub/c.cjs', "require('./nascosto');\nspawnSync\n");
+  put(root, '.claude/hooks/d.js', "require('./js');\n");
+  put(root, '.claude/hooks/notes.txt', 'rmSync(a)\n');
+  put(root, 'x/spawn.cjs', 'spawnSync(a)\n');
+  put(root, '.claude/routing/policy.cjs', "x\nconst EFFORTS = ['low', \"high\"];\nconst Y = ['no'];\n");
   put(root, '.icm/ptc-bench-v3/r.json', '{}');
   put(root, '.icm/ptc-recipes-desc/r.json', '{}');
   put(root, '.icm/ptc-real-cases/r.json', '{}');
@@ -54,7 +63,7 @@ function fixture() {
 
 test('costanti: commit fisso e id dei casi', () => {
   assert.equal(real.FIXED_COMMIT, '504c0903bf3d9e7f4f7f5589cd18719b8da05901');
-  assert.deepEqual(real.CASE_IDS, ['R1', 'R2', 'R3', 'R4', 'R5']);
+  assert.deepEqual(real.CASE_IDS, ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']);
 });
 
 test('writeCopy esclude i percorsi con risposte e tiene il resto', () => {
@@ -88,6 +97,32 @@ test('oracoli R1-R5 con forma e ordine delle chiavi', () => {
     '[{"path":"tools/ptc-bench/a.cjs","bytes":5,"righe":2},{"path":"tools/ptc-bench/b.cjs","bytes":0,"righe":0},{"path":"tools/ptc-bench/c.cjs","bytes":2,"righe":1}]');
 });
 
+test('oracoli R6-R8 con confini', () => {
+  const root = repoOf(fixture());
+  assert.equal(JSON.stringify(real.oracleFor('R6', root)),
+    '[{"path":".claude/hooks/a.cjs","moduli":[]},{"path":".claude/hooks/b.cjs","moduli":["../lib/y","./z"]},{"path":".claude/hooks/p.cjs","moduli":[]},{"path":".claude/hooks/q.cjs","moduli":[]}]');
+  const r7 = real.oracleFor('R7', root).filter((r) => r.path !== '.claude/routing/icm.cjs');
+  assert.equal(JSON.stringify(r7),
+    '[{"path":".claude/hooks/p.cjs","processi":[1,2,4],"cancellazioni":[3]},{"path":".claude/hooks/q.cjs","processi":[],"cancellazioni":[1]},{"path":".claude/hooks/sub/c.cjs","processi":[2],"cancellazioni":[]}]');
+  assert.equal(JSON.stringify(real.oracleFor('R8', root)), '{"riga":2,"valori":["low","high"]}');
+});
+
+test('oracolo R8: costante assente o file mancante', () => {
+  const root = repoOf(fixture());
+  fs.writeFileSync(path.join(root, '.claude', 'routing', 'policy.cjs'), "// const EFFORTS = ['a'];\n");
+  assert.equal(JSON.stringify(real.oracleFor('R8', root)), '{"riga":null,"valori":[]}');
+  fs.writeFileSync(path.join(root, '.claude', 'routing', 'policy.cjs'), "const EFFORTS = ['a'];\n");
+  assert.equal(JSON.stringify(real.oracleFor('R8', root)), '{"riga":1,"valori":["a"]}');
+  fs.rmSync(path.join(root, '.claude', 'routing', 'policy.cjs'));
+  assert.equal(JSON.stringify(real.oracleFor('R8', root)), '{"riga":null,"valori":[]}');
+});
+
+test('FORMS R6-R8: nessuno strumento nominato e vincoli presenti', () => {
+  for (const id of ['R6', 'R7', 'R8']) assert.ok(!/Grep|Read|Glob|Bash|ptc/.test(live.promptFor(id, 'A')), id);
+  assert.match(live.promptFor('R7', 'A'), /sottostringh/);
+  assert.match(live.promptFor('R7', 'A'), /commenti/);
+});
+
 test('oracleFor rifiuta un caso sconosciuto', () => {
   assert.throws(() => real.oracleFor('R9', os.tmpdir()), /sconosciuto/);
 });
@@ -108,8 +143,8 @@ test('lineCount, frontmatter e fmValue', () => {
   assert.equal(real.fmValue(['kk: 1'], 'k'), null);
 });
 
-test('piani: 30 righe reali, 24 sintetici; prompt senza risposta', () => {
-  assert.equal(live.planLive(20260512, 'reali').length, 30);
+test('piani: 48 righe reali, 24 sintetici; prompt senza risposta', () => {
+  assert.equal(live.planLive(20260512, 'reali').length, 48);
   assert.equal(live.planLive(20260512).length, 24);
   assert.equal(live.planLive(20260512, 'sintetici').length, 24);
   for (const id of real.CASE_IDS) {
@@ -140,8 +175,8 @@ console.log(JSON.stringify({ type: 'result', is_error: false, result: '[]', tota
   const res = JSON.parse(fs.readFileSync(out, 'utf8'));
   assert.equal(res.meta.suite, 'reali');
   assert.equal(res.meta.runId, 'ptc-real-cases-001');
-  assert.equal(res.meta.planned, 30);
-  assert.equal(res.rows.length, 30);
+  assert.equal(res.meta.planned, 48);
+  assert.equal(res.rows.length, 48);
   assert.ok(res.rows.every((r) => r.expected !== undefined && r.exact === false));
   assert.equal(res.meta.stub, true);
   res.meta.live = true;

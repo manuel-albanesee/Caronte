@@ -1,0 +1,455 @@
+TAP version 13
+# Subtest: il documento esiste e ha le 7 sezioni nell'ordine
+ok 1 - il documento esiste e ha le 7 sezioni nell'ordine
+  ---
+  duration_ms: 2.129112
+  type: 'test'
+  ...
+# Subtest: i marcatori compaiono una sola volta e in ordine
+ok 2 - i marcatori compaiono una sola volta e in ordine
+  ---
+  duration_ms: 0.14496
+  type: 'test'
+  ...
+# Subtest: i 9 results.json esistono e rispettano il protocollo
+ok 3 - i 9 results.json esistono e rispettano il protocollo
+  ---
+  duration_ms: 1.131576
+  type: 'test'
+  ...
+# Subtest: i run validi rispettano la regola validCost
+ok 4 - i run validi rispettano la regola validCost
+  ---
+  duration_ms: 1.504315
+  type: 'test'
+  ...
+# Subtest: il blocco nel documento e identico a buildReport sui 9 file
+ok 5 - il blocco nel documento e identico a buildReport sui 9 file
+  ---
+  duration_ms: 0.897494
+  type: 'test'
+  ...
+# Subtest: il blocco contiene i verdetti attesi e nessun risparmio
+ok 6 - il blocco contiene i verdetti attesi e nessun risparmio
+  ---
+  duration_ms: 0.564231
+  type: 'test'
+  ...
+# Subtest: la Conclusione riporta la riga breakEven calcolata
+ok 7 - la Conclusione riporta la riga breakEven calcolata
+  ---
+  duration_ms: 1.090016
+  type: 'test'
+  ...
+# Subtest: i Limiti contengono la nota sul costo con abbonamento
+ok 8 - i Limiti contengono la nota sul costo con abbonamento
+  ---
+  duration_ms: 0.121717
+  type: 'test'
+  ...
+# Subtest: planLive: reps parametrico, default 3
+ok 9 - planLive: reps parametrico, default 3
+  ---
+  duration_ms: 1.759284
+  type: 'test'
+  ...
+# Subtest: SUITES.reali deriva da CASE_IDS (R1..R8 oggi)
+ok 10 - SUITES.reali deriva da CASE_IDS (R1..R8 oggi)
+  ---
+  duration_ms: 0.171065
+  type: 'test'
+  ...
+# Subtest: promptFor con profilo: uguale per A e C, senza PTC_HINT
+ok 11 - promptFor con profilo: uguale per A e C, senza PTC_HINT
+  ---
+  duration_ms: 0.174977
+  type: 'test'
+  ...
+# Subtest: claudeArgs: storico senza profilo, lettura con --tools, bash senza --tools
+ok 12 - claudeArgs: storico senza profilo, lettura con --tools, bash senza --tools
+  ---
+  duration_ms: 0.139602
+  type: 'test'
+  ...
+# Subtest: CLI: profilo o reps non validi danno uscita 2
+ok 13 - CLI: profilo o reps non validi danno uscita 2
+  ---
+  duration_ms: 7.306299
+  type: 'test'
+  ...
+# Subtest: run con profilo lettura: 24 righe, 2 warm-up, spesa 0.39, summary e check-results
+ok 14 - run con profilo lettura: 24 righe, 2 warm-up, spesa 0.39, summary e check-results
+  ---
+  duration_ms: 1441.736007
+  type: 'test'
+  ...
+# Subtest: check-results con profilo: rifiuta warmup, spesa, reps e profilo incoerenti
+ok 15 - check-results con profilo: rifiuta warmup, spesa, reps e profilo incoerenti
+  ---
+  duration_ms: 1412.08787
+  type: 'test'
+  ...
+# Subtest: budget 0.1: si ferma e check-results passa; resume non ripete il warm-up
+ok 16 - budget 0.1: si ferma e check-results passa; resume non ripete il warm-up
+  ---
+  duration_ms: 1317.048149
+  type: 'test'
+  ...
+# Subtest: reps 4 con profilo bash: 32 righe pianificate
+ok 17 - reps 4 con profilo bash: 32 righe pianificate
+  ---
+  duration_ms: 182.968431
+  type: 'test'
+  ...
+# Subtest: summaryLines con profilo: mediane costUsd per caso e variante, n/d senza dati
+ok 18 - summaryLines con profilo: mediane costUsd per caso e variante, n/d senza dati
+  ---
+  duration_ms: 8.519586
+  type: 'test'
+  ...
+# Subtest: summaryLines con profilo: warm-up scartati 0 senza meta.warmup, 2 con
+ok 19 - summaryLines con profilo: warm-up scartati 0 senza meta.warmup, 2 con
+  ---
+  duration_ms: 14.434754
+  type: 'test'
+  ...
+# Subtest: checkResults: warmup a costo 0 accettato, suite reali con piano corretto
+ok 20 - checkResults: warmup a costo 0 accettato, suite reali con piano corretto
+  ---
+  duration_ms: 0.441974
+  type: 'test'
+  ...
+# Subtest: reps 6 e reps 4: CLI e checkResults accettano, il piano usa le reps del profilo
+ok 21 - reps 6 e reps 4: CLI e checkResults accettano, il piano usa le reps del profilo
+  ---
+  duration_ms: 4003.49338
+  type: 'test'
+  ...
+# Subtest: senza profilo con meta.reps 4: il piano resta a 3 ripetizioni
+ok 22 - senza profilo con meta.reps 4: il piano resta a 3 ripetizioni
+  ---
+  duration_ms: 1184.666906
+  type: 'test'
+  ...
+# Subtest: warm-up: le prime due sessioni usano il primo caso della suite
+ok 23 - warm-up: le prime due sessioni usano il primo caso della suite
+  ---
+  duration_ms: 1392.791145
+  type: 'test'
+  ...
+# Subtest: senza profilo: nessun warm-up, meta storico e summary senza righe di profilo
+ok 24 - senza profilo: nessun warm-up, meta storico e summary senza righe di profilo
+  ---
+  duration_ms: 1140.066745
+  type: 'test'
+  ...
+# Subtest: costanti: commit fisso e id dei casi
+ok 25 - costanti: commit fisso e id dei casi
+  ---
+  duration_ms: 0.998968
+  type: 'test'
+  ...
+# Subtest: writeCopy esclude i percorsi con risposte e tiene il resto
+ok 26 - writeCopy esclude i percorsi con risposte e tiene il resto
+  ---
+  duration_ms: 37.668052
+  type: 'test'
+  ...
+# Subtest: oracoli R1-R5 con forma e ordine delle chiavi
+ok 27 - oracoli R1-R5 con forma e ordine delle chiavi
+  ---
+  duration_ms: 57.475259
+  type: 'test'
+  ...
+# Subtest: oracoli R6-R8 con confini
+ok 28 - oracoli R6-R8 con confini
+  ---
+  duration_ms: 57.98392
+  type: 'test'
+  ...
+# Subtest: oracolo R8: costante assente o file mancante
+ok 29 - oracolo R8: costante assente o file mancante
+  ---
+  duration_ms: 40.573497
+  type: 'test'
+  ...
+# Subtest: FORMS R6-R8: nessuno strumento nominato e vincoli presenti
+ok 30 - FORMS R6-R8: nessuno strumento nominato e vincoli presenti
+  ---
+  duration_ms: 0.285625
+  type: 'test'
+  ...
+# Subtest: oracleFor rifiuta un caso sconosciuto
+ok 31 - oracleFor rifiuta un caso sconosciuto
+  ---
+  duration_ms: 0.494293
+  type: 'test'
+  ...
+# Subtest: lineCount, frontmatter e fmValue
+ok 32 - lineCount, frontmatter e fmValue
+  ---
+  duration_ms: 0.161939
+  type: 'test'
+  ...
+# Subtest: piani: 48 righe reali, 24 sintetici; prompt senza risposta
+ok 33 - piani: 48 righe reali, 24 sintetici; prompt senza risposta
+  ---
+  duration_ms: 0.630787
+  type: 'test'
+  ...
+# Subtest: runLive reali: meta.suite, expected per riga, check-results e riepilogo
+ok 34 - runLive reali: meta.suite, expected per riga, check-results e riepilogo
+  ---
+  duration_ms: 3366.024932
+  type: 'test'
+  ...
+# Subtest: runLive: --suite sconosciuta rifiutata
+ok 35 - runLive: --suite sconosciuta rifiutata
+  ---
+  duration_ms: 0.658767
+  type: 'test'
+  ...
+# Subtest: sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
+ok 36 - sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
+  ---
+  duration_ms: 1.09076
+  type: 'test'
+  ...
+# Subtest: planLive produce 24 righe A/C freddo con dimensioni e seed di default
+ok 37 - planLive produce 24 righe A/C freddo con dimensioni e seed di default
+  ---
+  duration_ms: 2.763231
+  type: 'test'
+  ...
+# Subtest: promptFor: A e C identici salvo il suggerimento ptc_run
+ok 38 - promptFor: A e C identici salvo il suggerimento ptc_run
+  ---
+  duration_ms: 0.218858
+  type: 'test'
+  ...
+# Subtest: claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
+ok 39 - claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
+  ---
+  duration_ms: 0.223296
+  type: 'test'
+  ...
+# Subtest: parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
+ok 40 - parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
+  ---
+  duration_ms: 0.703476
+  type: 'test'
+  ...
+# Subtest: checkInit: guardia A senza ptc, C con ptc_run
+ok 41 - checkInit: guardia A senza ptc, C con ptc_run
+  ---
+  duration_ms: 0.217346
+  type: 'test'
+  ...
+# Subtest: scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
+ok 42 - scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
+  ---
+  duration_ms: 0.511518
+  type: 'test'
+  ...
+# Subtest: runLive: guardia di spesa, nessun processo avviato
+ok 43 - runLive: guardia di spesa, nessun processo avviato
+  ---
+  duration_ms: 1.367541
+  type: 'test'
+  ...
+# Subtest: runLive end-to-end con stub: righe, budget, tabella e resume
+ok 44 - runLive end-to-end con stub: righe, budget, tabella e resume
+  ---
+  duration_ms: 234.795848
+  type: 'test'
+  ...
+# Subtest: runLive: scarti guardia-init e processo
+ok 45 - runLive: scarti guardia-init e processo
+  ---
+  duration_ms: 1409.580473
+  type: 'test'
+  ...
+# Subtest: runLive: risposta senza JSON o max-turns non e scartata
+ok 46 - runLive: risposta senza JSON o max-turns non e scartata
+  ---
+  duration_ms: 177.753601
+  type: 'test'
+  ...
+# Subtest: runLive: binario inesistente, versione sconosciuta e righe scartate
+ok 47 - runLive: binario inesistente, versione sconosciuta e righe scartate
+  ---
+  duration_ms: 590.511222
+  type: 'test'
+  ...
+# Subtest: runLive: comando sconosciuto con contesto di default
+ok 48 - runLive: comando sconosciuto con contesto di default
+  ---
+  duration_ms: 0.254939
+  type: 'test'
+  ...
+# Subtest: defaultInstall: installazione reale in una root temporanea, e fallimento
+ok 49 - defaultInstall: installazione reale in una root temporanea, e fallimento
+  ---
+  duration_ms: 237.516686
+  type: 'test'
+  ...
+# Subtest: parseLiveStream: contenuti irregolari e messaggi sconosciuti
+ok 50 - parseLiveStream: contenuti irregolari e messaggi sconosciuti
+  ---
+  duration_ms: 0.350964
+  type: 'test'
+  ...
+# Subtest: sessionEnv: indice FSR solo se la directory esiste
+ok 51 - sessionEnv: indice FSR solo se la directory esiste
+  ---
+  duration_ms: 0.118158
+  type: 'test'
+  ...
+# Subtest: runLive: installazione con env per variante e pulizia delle directory
+ok 52 - runLive: installazione con env per variante e pulizia delle directory
+  ---
+  duration_ms: 162.185528
+  type: 'test'
+  ...
+# Subtest: checkResults: accetta risultati coerenti
+ok 53 - checkResults: accetta risultati coerenti
+  ---
+  duration_ms: 11.946226
+  type: 'test'
+  ...
+# Subtest: checkResults: ogni violazione produce un motivo
+ok 54 - checkResults: ogni violazione produce un motivo
+  ---
+  duration_ms: 79.570918
+  type: 'test'
+  ...
+# Subtest: checkResults: discard ammesso solo null, guardia-init, processo
+ok 55 - checkResults: discard ammesso solo null, guardia-init, processo
+  ---
+  duration_ms: 38.927808
+  type: 'test'
+  ...
+# Subtest: runLive check-results: exit 0 o 1 e file da risultati
+ok 56 - runLive check-results: exit 0 o 1 e file da risultati
+  ---
+  duration_ms: 11.410774
+  type: 'test'
+  ...
+# Subtest: summaryLines: formato, scenari e valori nulli
+ok 57 - summaryLines: formato, scenari e valori nulli
+  ---
+  duration_ms: 26.835873
+  type: 'test'
+  ...
+# Subtest: scoreAnswer: JSON dopo testo, code spurie e valore falsy
+ok 58 - scoreAnswer: JSON dopo testo, code spurie e valore falsy
+  ---
+  duration_ms: 0.226169
+  type: 'test'
+  ...
+# Subtest: parseLiveStream: righe non oggetto e contenuti con elementi nulli
+ok 59 - parseLiveStream: righe non oggetto e contenuti con elementi nulli
+  ---
+  duration_ms: 0.100229
+  type: 'test'
+  ...
+# Subtest: exact: risposta corretta e esatta, con guardia-init resta falsa
+ok 60 - exact: risposta corretta e esatta, con guardia-init resta falsa
+  ---
+  duration_ms: 153.201568
+  type: 'test'
+  ...
+# Subtest: claudeVersion: codice, output vuoto e righe multiple
+ok 61 - claudeVersion: codice, output vuoto e righe multiple
+  ---
+  duration_ms: 224.060728
+  type: 'test'
+  ...
+# Subtest: cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
+ok 62 - cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
+  ---
+  duration_ms: 172.576691
+  type: 'test'
+  ...
+# Subtest: defaultInstall: il messaggio di errore conserva l inizio di stderr
+ok 63 - defaultInstall: il messaggio di errore conserva l inizio di stderr
+  ---
+  duration_ms: 78.056205
+  type: 'test'
+  ...
+# Subtest: runLive: argomenti non validi producono solo il messaggio di uso
+ok 64 - runLive: argomenti non validi producono solo il messaggio di uso
+  ---
+  duration_ms: 0.87384
+  type: 'test'
+  ...
+# Subtest: runLive: seed non valido o valido, anche zero
+ok 65 - runLive: seed non valido o valido, anche zero
+  ---
+  duration_ms: 144.089781
+  type: 'test'
+  ...
+# Subtest: runLive: budget 10 valido e spesa uguale al budget ferma
+ok 66 - runLive: budget 10 valido e spesa uguale al budget ferma
+  ---
+  duration_ms: 69.420447
+  type: 'test'
+  ...
+# Subtest: runLive: senza --resume riparte, con --resume corregge live e stub
+ok 67 - runLive: senza --resume riparte, con --resume corregge live e stub
+  ---
+  duration_ms: 228.251812
+  type: 'test'
+  ...
+# Subtest: runLive: --resume di un results completo azzera stoppedForBudget
+ok 68 - runLive: --resume di un results completo azzera stoppedForBudget
+  ---
+  duration_ms: 3.930126
+  type: 'test'
+  ...
+# Subtest: runLive: --resume con file assente, illeggibile o incompleto riparte da zero
+ok 69 - runLive: --resume con file assente, illeggibile o incompleto riparte da zero
+  ---
+  duration_ms: 341.13893
+  type: 'test'
+  ...
+# Subtest: checkResults: schema non valido non lancia mai
+ok 70 - checkResults: schema non valido non lancia mai
+  ---
+  duration_ms: 0.31884
+  type: 'test'
+  ...
+# Subtest: checkResults: etichette e costUsd con valori limite
+ok 71 - checkResults: etichette e costUsd con valori limite
+  ---
+  duration_ms: 38.418457
+  type: 'test'
+  ...
+# Subtest: checkResults: arresto per budget e tolleranza su spentUsd
+ok 72 - checkResults: arresto per budget e tolleranza su spentUsd
+  ---
+  duration_ms: 19.359481
+  type: 'test'
+  ...
+# Subtest: summaryLines: variante C senza successi e valori nulli espliciti
+ok 73 - summaryLines: variante C senza successi e valori nulli espliciti
+  ---
+  duration_ms: 12.721809
+  type: 'test'
+  ...
+# Subtest: summaryLines: mediane di modelEquivalent su valori non ordinati
+ok 74 - summaryLines: mediane di modelEquivalent su valori non ordinati
+  ---
+  duration_ms: 39.04729
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 74
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12162.610701
+02_banco ok

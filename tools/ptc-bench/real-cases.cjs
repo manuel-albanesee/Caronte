@@ -1,5 +1,5 @@
 'use strict';
-// Casi reali R1-R5 del runner live: copia fissa del repository e oracoli calcolati con fs e git.
+// Casi reali R1-R8 del runner live: copia fissa del repository e oracoli calcolati con fs e git.
 // Contratto: .icm/ptc-real-cases/02_scenari/CONTEXT.md.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXED_COMMIT = '504c0903bf3d9e7f4f7f5589cd18719b8da05901';
-const CASE_IDS = ['R1', 'R2', 'R3', 'R4', 'R5'];
+const CASE_IDS = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'];
 const EXCLUDES = ['.icm/ptc-bench*', '.icm/ptc-recipes-desc', '.icm/ptc-real-cases', 'docs/*Benchmark*', 'tools/ptc-local', 'CLAUDE.md'];
 const BIG = 1024 * 1024 * 1024;
 
@@ -91,7 +91,42 @@ function oracleR5(root) {
   });
 }
 
-const ORACLES = { R1: oracleR1, R2: oracleR2, R3: oracleR3, R4: oracleR4, R5: oracleR5 };
+const REQUIRE_RE = /require\((['"])(\.\.?\/[^'"]*)\1\)/g;
+const PROCESS_RE = /spawnSync|execFileSync|execSync/;
+const DELETE_RE = /rmSync|unlinkSync/;
+
+function relativeRequires(text) {
+  return [...new Set([...text.matchAll(REQUIRE_RE)].map((m) => m[2]))].sort();
+}
+
+function oracleR6(root) {
+  return directChildren(trackedFiles(root), '.claude/hooks', '.cjs').map((f) => ({ path: f, moduli: relativeRequires(readText(root, f)) }));
+}
+
+function lineNumbers(text, re) {
+  return linesOf(text).flatMap((l, i) => (re.test(l) ? [i + 1] : []));
+}
+
+function oracleR7(root) {
+  const files = trackedFiles(root).filter((f) => f.startsWith('.claude/') && f.endsWith('.cjs'));
+  const rows = files.map((f) => {
+    const text = readText(root, f);
+    return { path: f, processi: lineNumbers(text, PROCESS_RE), cancellazioni: lineNumbers(text, DELETE_RE) };
+  });
+  return rows.filter((r) => r.processi.length > 0 || r.cancellazioni.length > 0);
+}
+
+function oracleR8(root) {
+  const file = path.join(root, '.claude', 'routing', 'policy.cjs');
+  const none = { riga: null, valori: [] };
+  if (!fs.existsSync(file)) return none;
+  const lines = linesOf(fs.readFileSync(file, 'utf8'));
+  const i = lines.findIndex((l) => l.startsWith('const EFFORTS = '));
+  if (i < 0) return none;
+  return { riga: i + 1, valori: [...lines[i].matchAll(/(['"])([^'"]*)\1/g)].map((m) => m[2]) };
+}
+
+const ORACLES = { R1: oracleR1, R2: oracleR2, R3: oracleR3, R4: oracleR4, R5: oracleR5, R6: oracleR6, R7: oracleR7, R8: oracleR8 };
 
 function oracleFor(id, root) {
   const fn = ORACLES[id];

@@ -19,8 +19,10 @@ const SCENARIO_IDS = ['B01', 'B02', 'B03', 'B04'];
 const SIZES = { B01: 10, B02: 10, B03: 30, B04: 50 };
 const SUITES = {
   sintetici: { ids: SCENARIO_IDS, sizes: SIZES, runId: 'ptc-bench-v3-live-001' },
-  reali: { ids: real.CASE_IDS, sizes: { R1: 1, R2: 1, R3: 1, R4: 1, R5: 1 }, runId: 'ptc-real-cases-001' },
+  reali: { ids: real.CASE_IDS, sizes: Object.fromEntries(real.CASE_IDS.map((id) => [id, 1])), runId: 'ptc-real-cases-001' },
 };
+const PROFILES = ['lettura', 'bash'];
+const REPS_MIN = 3, REPS_MAX = 6;
 const suiteOf = (name) => SUITES[name || 'sintetici'];
 const PTC_RUN = 'mcp__ptc__ptc_run';
 const TOOLS = { A: 'Read,Grep,Glob', C: 'Read,Grep,Glob,mcp__ptc__ptc_run,mcp__ptc__ptc_validate' };
@@ -28,9 +30,9 @@ const E_CODES = /\bE_[A-Z_]+\b/g;
 const SESSION_TIMEOUT_MS = 600000;
 
 // ---------- piano e prompt ----------
-function planLive(seed, suite = 'sintetici') {
+function planLive(seed, suite = 'sintetici', reps = 3) {
   const s = suiteOf(suite);
-  return scen.planRuns({ scenarios: s.ids, variants: ['A', 'C'], states: ['freddo'], reps: 3, seed, sizes: s.sizes });
+  return scen.planRuns({ scenarios: s.ids, variants: ['A', 'C'], states: ['freddo'], reps, seed, sizes: s.sizes });
 }
 
 const FORMS = {
@@ -45,19 +47,29 @@ Object.assign(FORMS, {
   R3: 'Nei file install.cjs e auto-update.cjs alla radice conta, per ciascuna delle sottostringhe kitAsset, snapshotAt e previous-files, le righe che la contengono. Risposta: un oggetto JSON {"install.cjs":{"kitAsset":<n>,"snapshotAt":<n>,"previous-files":<n>},"auto-update.cjs":{"kitAsset":<n>,"snapshotAt":<n>,"previous-files":<n>}}.',
   R4: 'Per ogni file .md direttamente in .claude/agents (non ricorsivo) leggi dal frontmatter (blocco iniziale tra --- e ---) i valori delle chiavi name e model: testo dopo i due punti, senza spazi esterni e senza virgolette esterne, null se la chiave manca o e vuota. Risposta: un array JSON, ordinato per percorso, di oggetti {"file":"<percorso relativo alla radice>","name":<valore o null>,"model":<valore o null>}.',
   R5: 'Per ogni file .cjs direttamente in tools/ptc-bench (non ricorsivo) calcola la dimensione in byte e il numero di righe (numero di caratteri a capo, piu 1 se il file non e vuoto e non termina con a capo). Risposta: un array JSON, ordinato per percorso, di oggetti {"path":"<percorso relativo alla radice>","bytes":<byte>,"righe":<righe>}.',
+  R6: 'Per ogni file .cjs direttamente in .claude/hooks (non ricorsivo, anche quelli senza require) elenca i moduli relativi richiesti: i percorsi distinti, in ordine crescente (confronto per code unit), presi da require(\'...\') oppure require("...") il cui testo inizia con ./ o ../, ovunque nel file. Risposta: un array JSON, ordinato per percorso, di oggetti {"path":"<percorso relativo alla radice>","moduli":["<percorso del modulo>"]}.',
+  R7: 'Per ogni file .cjs tracciato da git sotto .claude/ (ricorsivo) trova i numeri di riga (da 1) che contengono le sottostringhe spawnSync, execFileSync o execSync (processi) e quelli che contengono rmSync o unlinkSync (cancellazioni). Le stringhe sono sottostringhe e i commenti contano. Risposta: un array JSON, ordinato per percorso, di oggetti {"path":"<percorso relativo alla radice>","processi":[<numeri di riga>],"cancellazioni":[<numeri di riga>]}, solo per i file con almeno un array non vuoto.',
+  R8: 'Nel file .claude/routing/policy.cjs trova la riga che inizia con "const EFFORTS = " e leggi le stringhe dell\'array, nell\'ordine. Risposta: un oggetto JSON {"riga":<numero di riga da 1>,"valori":["<stringa>"]}; se la costante manca {"riga":null,"valori":[]}.',
 });
 const ONLY_JSON ='Rispondi con un solo JSON, senza testo attorno.';
 const PTC_HINT = 'Lo strumento mcp__ptc__ptc_run e disponibile: quando una ricetta e adatta, preferiscila al piano libero.';
 
-function promptFor(scenario, variant) {
+function promptFor(scenario, variant, profile) {
   const base = `${FORMS[scenario]} ${ONLY_JSON}`;
-  return variant === 'C' ? `${base} ${PTC_HINT}` : base;
+  return variant === 'C' && !profile ? `${base} ${PTC_HINT}` : base;
 }
 
-function claudeArgs(variant, prompt) {
+function profileTools(variant, profile) {
+  if (profile === 'lettura') return { tools: ['--tools', 'Read,Grep,Glob'], allowed: TOOLS[variant] };
+  if (profile === 'bash') return { tools: [], allowed: `${TOOLS[variant]},Bash` };
+  return { tools: [], allowed: TOOLS[variant] };
+}
+
+function claudeArgs(variant, prompt, profile) {
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--model', MODEL, '--max-turns', '12', '--max-budget-usd', '1', '--strict-mcp-config'];
   if (variant === 'C') args.push('--mcp-config', '.mcp.json');
-  return args.concat(['--allowedTools', TOOLS[variant]]);
+  const pt = profileTools(variant, profile);
+  return args.concat(pt.tools, ['--allowedTools', pt.allowed]);
 }
 
 function sessionEnv(base) {
@@ -285,7 +297,7 @@ function buildRow(row, info, expected) {
 async function runRow(row, ctx) {
   const project = await setupProject(row, ctx);
   try {
-    const plan = spawnPlan(ctx.claude, claudeArgs(row.variant, promptFor(row.scenario, row.variant)));
+    const plan = spawnPlan(ctx.claude, claudeArgs(row.variant, promptFor(row.scenario, row.variant, ctx.profile), ctx.profile));
     const proc = await runProcess({ ...plan, cwd: project.root, env: sessionEnv(ctx.env), timeoutMs: ctx.timeoutMs });
     return buildRow(row, parseLiveStream(proc.stdout), project.expected);
   } finally { cleanup(project); }
@@ -312,6 +324,8 @@ function saveResults(out, results) {
 
 const keyOf = (r) => `${r.block}|${r.variant}`;
 const sumCost = (rows) => rows.reduce((t, r) => t + r.costUsd, 0);
+const warmupCost = (meta) => (Array.isArray(meta.warmup) ? meta.warmup.reduce((t, w) => t + num(w && w.costUsd), 0) : 0);
+const spentOf = (state) => sumCost(state.rows) + warmupCost(state.meta);
 
 // ---------- controllo dei risultati ----------
 const META_TYPES = { runId: 'string', model: 'string', seed: 'number', planned: 'number', budgetUsd: 'number', spentUsd: 'number', startedAt: 'string', claudeVersion: 'string' };
@@ -366,7 +380,7 @@ function totalsReasons(res) {
   if (meta.live !== true || meta.stub !== false) out.push('meta: live deve essere true e stub false');
   const complete = rows.length === meta.planned || (meta.stoppedForBudget === true && meta.spentUsd >= meta.budgetUsd);
   if (!complete) out.push('righe mancanti senza arresto per budget');
-  if (Math.abs(sumCost(rows.filter((r) => isNum(r.costUsd))) - meta.spentUsd) > 1e-9) out.push('spentUsd diverso dalla somma dei costUsd');
+  if (Math.abs(sumCost(rows.filter((r) => isNum(r.costUsd))) + warmupCost(meta) - meta.spentUsd) > 1e-9) out.push('spentUsd diverso dalla somma dei costUsd');
   const valid = rows.filter((r) => r.discard === null);
   for (const v of ['A', 'C']) if (!valid.some((r) => r.variant === v)) out.push(`nessuna riga valida per la variante ${v}`);
   return out;
@@ -383,11 +397,29 @@ function expectedReasons(res) {
   return [...byCase].filter(([, set]) => set.size !== 1 || set.has('assente')).map(([id]) => `caso ${id}: expected assente o non uniforme`);
 }
 
+const repsValid = (n) => Number.isInteger(n) && n >= REPS_MIN && n <= REPS_MAX;
+
+function warmupReasons(meta) {
+  const w = meta.warmup;
+  const names = Array.isArray(w) ? w.map((x) => x && x.variant).join('') : '';
+  if (names !== 'AC') return ['warmup: servono esattamente A e C'];
+  return w.every((x) => isNum(x.costUsd) && x.costUsd >= 0) ? [] : ['warmup: costUsd non valido'];
+}
+
+function profileReasons(meta) {
+  if (meta.profile === undefined) return [];
+  const out = PROFILES.includes(meta.profile) ? [] : ['meta.profile non valido'];
+  if (!repsValid(meta.reps)) out.push('meta.reps non valido');
+  else if (planLive(meta.seed, meta.suite || 'sintetici', meta.reps).length !== meta.planned) out.push('planned diverso dal piano');
+  return [...out, ...warmupReasons(meta)];
+}
+
 function checkResults(res) {
   const bad = schemaReasons(res);
   if (bad.length) return { ok: false, reasons: bad };
-  const planned = new Map(planLive(res.meta.seed, res.meta.suite || 'sintetici').map((r) => [keyOf(r), r]));
-  const reasons = [...duplicateReasons(res.rows), ...expectedReasons(res),...res.rows.flatMap((r) => rowReasons(r, planned, res.meta)), ...totalsReasons(res)];
+  const reps = res.meta.profile !== undefined && repsValid(res.meta.reps) ? res.meta.reps : 3;
+  const planned = new Map(planLive(res.meta.seed, res.meta.suite || 'sintetici', reps).map((r) => [keyOf(r), r]));
+  const reasons = [...profileReasons(res.meta), ...duplicateReasons(res.rows), ...expectedReasons(res),...res.rows.flatMap((r) => rowReasons(r, planned, res.meta)), ...totalsReasons(res)];
   return { ok: reasons.length === 0, reasons };
 }
 
@@ -429,6 +461,18 @@ function scenarioLine(s, valid) {
   return `- ${s}: A ${a.filter((r) => r.exact).length}/${a.length}, C ${c.filter((r) => r.exact).length}/${c.length}, ricette ${sum(c, 'recipe')}, piani liberi ${sum(c, 'freePlan')}`;
 }
 
+function costMedianLine(id, valid) {
+  const of = (v) => valid.filter((r) => r.scenario === id && r.variant === v && isNum(r.costUsd)).map((r) => r.costUsd);
+  const fmt = (xs) => (xs.length ? median(xs).toFixed(4) : 'n/d');
+  return `- ${id} mediana costUsd: A ${fmt(of('A'))}, C ${fmt(of('C'))}`;
+}
+
+function profileLines(meta, valid) {
+  if (meta.profile === undefined) return [];
+  const head = `- profilo: ${meta.profile}, reps ${meta.reps}, warm-up scartati ${Array.isArray(meta.warmup) ? meta.warmup.length : 0}`;
+  return [head, ...suiteOf(meta.suite).ids.map((id) => costMedianLine(id, valid))];
+}
+
 function summaryLines(results) {
   const { meta, rows } = results;
   const valid = rows.filter((r) => r.discard === null);
@@ -442,11 +486,12 @@ function summaryLines(results) {
     variantLine('A', rep.A), variantLine('C', rep.C), savingsLine(rep.C), medianLine(valid),
     `- decisione C (metrics-v3): ${decision ?? metrics.DECISIONS.OPT_IN}`,
     ...suiteOf(meta.suite).ids.map((s) => scenarioLine(s, valid)),
+    ...profileLines(meta, valid),
   ];
 }
 
 // ---------- CLI ----------
-const VALUE_FLAGS = ['out', 'budget-usd', 'seed', 'in', 'suite'];
+const VALUE_FLAGS = ['out', 'budget-usd', 'seed', 'in', 'suite', 'profile', 'reps'];
 
 function parseArgs(argv) {
   const flags = {};
@@ -468,7 +513,14 @@ function guardError(flags, env) {
   if (env.PTC_BENCH_V3_LIVE !== '1') return 'serve PTC_BENCH_V3_LIVE=1';
   if (budgetOf(flags['budget-usd']) === null) return `--budget-usd deve essere un numero in (0, ${MAX_BUDGET}]`;
   if (!flags.out) return '--out obbligatorio';
-  return suiteSeedError(flags);
+  return suiteSeedError(flags) || profileError(flags);
+}
+
+function profileError(flags) {
+  if (flags.profile !== undefined && !PROFILES.includes(flags.profile)) return '--profile deve essere lettura o bash';
+  if (flags.reps === undefined) return null;
+  if (flags.profile === undefined) return '--reps richiede --profile';
+  return flags.reps !== '' && repsValid(Number(flags.reps)) ? null : `--reps deve essere un intero tra ${REPS_MIN} e ${REPS_MAX}`;
 }
 
 function suiteSeedError(flags) {
@@ -505,25 +557,52 @@ async function initialState(flags, ctx) {
   const prev = flags.resume && fs.existsSync(flags.out) ? readJson(flags.out) : null;
   const budget = budgetOf(flags['budget-usd']);
   if (prev && prev.meta && Array.isArray(prev.rows)) return { ...prev, meta: { ...prev.meta, budgetUsd: budget, stoppedForBudget: false, live: true, stub: ctx.stub } };
+  return { meta: await newMeta(flags, ctx, budget), rows: [] };
+}
+
+function profileMeta(flags) {
+  if (flags.profile === undefined) return {};
+  return { profile: flags.profile, reps: flags.reps === undefined ? 3 : Number(flags.reps) };
+}
+
+async function newMeta(flags, ctx, budget) {
   const seed = flags.seed === undefined ? DEFAULT_SEED : Number(flags.seed);
   const suite = flags.suite || 'sintetici';
-  const meta = {
-    runId: suiteOf(suite).runId, live: true, stub: ctx.stub, model: MODEL, seed, planned: planLive(seed, suite).length, budgetUsd: budget,
+  const prof = profileMeta(flags);
+  return {
+    runId: suiteOf(suite).runId, live: true, stub: ctx.stub, model: MODEL, seed, planned: planLive(seed, suite, prof.reps).length, budgetUsd: budget,
     spentUsd: 0, stoppedForBudget: false, startedAt: ctx.now(), claudeVersion: await claudeVersion(ctx),
-    ...(suite === 'reali' ? { suite } : {}),
+    ...(suite === 'reali' ? { suite } : {}), ...prof,
   };
-  return { meta, rows: [] };
+}
+
+// Sessione di riscaldamento per variante (A poi C) sul primo caso: scartata dalle righe, costo in meta.warmup.
+async function runWarmup(state, ctx) {
+  const s = suiteOf(ctx.suite);
+  const warmup = [];
+  for (const variant of ['A', 'C']) {
+    const row = { block: 0, scenario: s.ids[0], size: s.sizes[s.ids[0]], variant, seed: state.meta.seed };
+    const r = await runRow(row, ctx);
+    warmup.push({ variant, costUsd: r.costUsd, exact: r.exact, discard: r.discard });
+  }
+  state.meta.warmup = warmup;
 }
 
 async function executeRun(flags, ctx) {
   const state = await initialState(flags, ctx);
   const done = new Set(state.rows.map(keyOf));
-  state.meta.spentUsd = sumCost(state.rows);
   ctx.suite = state.meta.suite || 'sintetici';
-  for (const row of planLive(state.meta.seed, ctx.suite).filter((r) => !done.has(keyOf(r)))) {
+  ctx.profile = state.meta.profile;
+  if (ctx.profile && !state.meta.warmup) {
+    await runWarmup(state, ctx);
+    state.meta.spentUsd = spentOf(state);
+    saveResults(flags.out, state);
+  }
+  state.meta.spentUsd = spentOf(state);
+  for (const row of planLive(state.meta.seed, ctx.suite, state.meta.reps).filter((r) => !done.has(keyOf(r)))) {
     if (state.meta.spentUsd >= state.meta.budgetUsd) { state.meta.stoppedForBudget = true; break; }
     state.rows.push(await runRow(row, ctx));
-    state.meta.spentUsd = sumCost(state.rows);
+    state.meta.spentUsd = spentOf(state);
     saveResults(flags.out, state);
   }
   saveResults(flags.out, state);
