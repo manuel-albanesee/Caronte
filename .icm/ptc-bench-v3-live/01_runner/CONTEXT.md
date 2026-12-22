@@ -82,12 +82,14 @@ Il primo evento `system`/`init` dello stream elenca i tool disponibili:
 
 Se la guardia fallisce, la riga resta registrata con `discard: "guardia-init"` e viene esclusa dalle metriche.
 
-Gli altri motivi di scarto sono:
+L'unico altro motivo di scarto è `processo`: il processo termina senza alcun evento `result`, per esempio per un'uscita diversa da 0. Esistono quindi solo `guardia-init` e `processo`.
 
-- `processo` per un'uscita diversa da 0 senza evento `result`;
-- `json-non-valido` per una risposta non estraibile.
+Una sessione che produce l'evento `result` non è mai scartata: `discard` vale `null` e la riga entra nelle metriche.
 
-Una risposta JSON valida ma errata non è uno scarto: è `exact:false`.
+- Se la risposta è un JSON valido ma diverso dall'oracolo, `exact` è `false`.
+- Se non si estrae alcun JSON, anche quando la sessione si ferma per `max-turns` o `max-budget`, `answer` è `null` ed `exact` è `false`.
+
+In entrambi i casi il fallimento pesa sull'accuratezza e non sparisce dalle metriche.
 
 ### Campi di ogni riga in `results.json`
 
@@ -135,7 +137,8 @@ Prima di avviare ogni nuova riga, il runner confronta `spentUsd`, cioè la somma
   - `meta.live === true` e `meta.stub === false`;
   - ogni riga ha variante `A` o `C`;
   - le chiavi `block` + `variant` sono uniche e appartengono al piano ricalcolato con `planRuns` dal `meta.seed`;
-  - per ogni riga non scartata, `exact` coincide con il confronto tra `answer` e l'oracolo ricalcolato da `generate(seed, size)`;
+  - `discard` vale `null`, `guardia-init` o `processo`, e nessun altro valore;
+  - per ogni riga non scartata, `exact` coincide con il confronto tra `answer` e l'oracolo ricalcolato da `generate(seed, size)`: con `answer` uguale a `null`, `exact` deve essere `false`;
   - `costUsd` è un numero maggiore o uguale a 0;
   - `rows.length === meta.planned`, oppure `meta.stoppedForBudget === true` con `meta.spentUsd >= meta.budgetUsd`;
   - `spentUsd` coincide con la somma dei `costUsd`, con tolleranza 1e-9;
@@ -179,13 +182,15 @@ I test sono scritti con TDD, prima del codice, e non avviano sessioni reali. Cop
   - una risposta errata;
   - B01 con prima riga vuota;
   - B04 con parità nella classifica `top5`;
-  - un JSON circondato da testo o da un blocco di codice.
+  - un JSON circondato da testo o da un blocco di codice;
+  - una risposta senza JSON;
+  - un evento `result` con subtype `error_max_turns` o `error_max_budget_usd`. In questi due casi l'esito atteso è `discard:null`, `answer:null` ed `exact:false`, e la riga è contata da `summaryLines` e da `report`.
 - Guardia di spesa:
   - l'uscita con codice 2 senza `PTC_BENCH_V3_LIVE`, con budget 0, con budget oltre 10 o senza `--out`;
   - l'arresto per budget prima di una nuova riga;
   - la ripresa con `--resume`.
 - `runLive` end-to-end con `PTC_BENCH_CLAUDE`, che punta a uno script stub scritto in una cartella temporanea e restituisce stream-json sintetici, e con l'installazione iniettata. Il risultato poi supera `checkResults` dopo aver forzato `meta.live` e `meta.stub` come in un file reale.
-- `checkResults`: fallisce con `stub:true`, con un `exact` falsificato, con un blocco duplicato o estraneo al piano, con righe mancanti senza `stoppedForBudget`, con `spentUsd` incoerente.
+- `checkResults`: fallisce con `stub:true`, con un motivo di scarto diverso da `guardia-init` e `processo`, con `exact:true` e `answer:null`, con un `exact` falsificato, con un blocco duplicato o estraneo al piano, con righe mancanti senza `stoppedForBudget`, con `spentUsd` incoerente.
 - `summaryLines`: righe esatte su un risultato sintetico, compreso un caso con valori `null`.
 
 Requisiti per il mutator:

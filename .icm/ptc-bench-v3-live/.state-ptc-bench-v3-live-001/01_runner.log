@@ -1,0 +1,532 @@
+TAP version 13
+# Subtest: sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
+ok 1 - sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
+  ---
+  duration_ms: 0.861163
+  type: 'test'
+  ...
+# Subtest: planLive produce 24 righe A/C freddo con dimensioni e seed di default
+ok 2 - planLive produce 24 righe A/C freddo con dimensioni e seed di default
+  ---
+  duration_ms: 0.738252
+  type: 'test'
+  ...
+# Subtest: promptFor: A e C identici salvo il suggerimento ptc_run
+ok 3 - promptFor: A e C identici salvo il suggerimento ptc_run
+  ---
+  duration_ms: 1.333155
+  type: 'test'
+  ...
+# Subtest: claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
+ok 4 - claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
+  ---
+  duration_ms: 0.178581
+  type: 'test'
+  ...
+# Subtest: parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
+ok 5 - parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
+  ---
+  duration_ms: 0.599321
+  type: 'test'
+  ...
+# Subtest: checkInit: guardia A senza ptc, C con ptc_run
+ok 6 - checkInit: guardia A senza ptc, C con ptc_run
+  ---
+  duration_ms: 0.147985
+  type: 'test'
+  ...
+# Subtest: scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
+ok 7 - scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
+  ---
+  duration_ms: 0.364052
+  type: 'test'
+  ...
+# Subtest: runLive: guardia di spesa, nessun processo avviato
+ok 8 - runLive: guardia di spesa, nessun processo avviato
+  ---
+  duration_ms: 1.041677
+  type: 'test'
+  ...
+# Subtest: runLive end-to-end con stub: righe, budget, tabella e resume
+ok 9 - runLive end-to-end con stub: righe, budget, tabella e resume
+  ---
+  duration_ms: 246.954436
+  type: 'test'
+  ...
+# Subtest: runLive: scarti guardia-init e processo
+ok 10 - runLive: scarti guardia-init e processo
+  ---
+  duration_ms: 1373.322338
+  type: 'test'
+  ...
+# Subtest: runLive: risposta senza JSON o max-turns non e scartata
+ok 11 - runLive: risposta senza JSON o max-turns non e scartata
+  ---
+  duration_ms: 141.306878
+  type: 'test'
+  ...
+# Subtest: runLive: binario inesistente, versione sconosciuta e righe scartate
+ok 12 - runLive: binario inesistente, versione sconosciuta e righe scartate
+  ---
+  duration_ms: 617.348552
+  type: 'test'
+  ...
+# Subtest: runLive: comando sconosciuto con contesto di default
+ok 13 - runLive: comando sconosciuto con contesto di default
+  ---
+  duration_ms: 0.422894
+  type: 'test'
+  ...
+# Subtest: defaultInstall: installazione reale in una root temporanea, e fallimento
+ok 14 - defaultInstall: installazione reale in una root temporanea, e fallimento
+  ---
+  duration_ms: 246.681052
+  type: 'test'
+  ...
+# Subtest: parseLiveStream: contenuti irregolari e messaggi sconosciuti
+ok 15 - parseLiveStream: contenuti irregolari e messaggi sconosciuti
+  ---
+  duration_ms: 0.352774
+  type: 'test'
+  ...
+# Subtest: sessionEnv: indice FSR solo se la directory esiste
+ok 16 - sessionEnv: indice FSR solo se la directory esiste
+  ---
+  duration_ms: 0.198391
+  type: 'test'
+  ...
+# Subtest: runLive: installazione con env per variante e pulizia delle directory
+ok 17 - runLive: installazione con env per variante e pulizia delle directory
+  ---
+  duration_ms: 188.344043
+  type: 'test'
+  ...
+# Subtest: checkResults: accetta risultati coerenti
+ok 18 - checkResults: accetta risultati coerenti
+  ---
+  duration_ms: 12.625181
+  type: 'test'
+  ...
+# Subtest: checkResults: ogni violazione produce un motivo
+ok 19 - checkResults: ogni violazione produce un motivo
+  ---
+  duration_ms: 68.591647
+  type: 'test'
+  ...
+# Subtest: checkResults: discard ammesso solo null, guardia-init, processo
+ok 20 - checkResults: discard ammesso solo null, guardia-init, processo
+  ---
+  duration_ms: 37.695652
+  type: 'test'
+  ...
+# Subtest: runLive check-results: exit 0 o 1 e file da risultati
+ok 21 - runLive check-results: exit 0 o 1 e file da risultati
+  ---
+  duration_ms: 15.491714
+  type: 'test'
+  ...
+# Subtest: summaryLines: formato, scenari e valori nulli
+ok 22 - summaryLines: formato, scenari e valori nulli
+  ---
+  duration_ms: 20.072962
+  type: 'test'
+  ...
+# Subtest: scoreAnswer: JSON dopo testo, code spurie e valore falsy
+ok 23 - scoreAnswer: JSON dopo testo, code spurie e valore falsy
+  ---
+  duration_ms: 0.258371
+  type: 'test'
+  ...
+# Subtest: parseLiveStream: righe non oggetto e contenuti con elementi nulli
+ok 24 - parseLiveStream: righe non oggetto e contenuti con elementi nulli
+  ---
+  duration_ms: 0.148434
+  type: 'test'
+  ...
+# Subtest: exact: risposta corretta e esatta, con guardia-init resta falsa
+ok 25 - exact: risposta corretta e esatta, con guardia-init resta falsa
+  ---
+  duration_ms: 161.536428
+  type: 'test'
+  ...
+# Subtest: claudeVersion: codice, output vuoto e righe multiple
+ok 26 - claudeVersion: codice, output vuoto e righe multiple
+  ---
+  duration_ms: 225.004974
+  type: 'test'
+  ...
+# Subtest: cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
+ok 27 - cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
+  ---
+  duration_ms: 143.800906
+  type: 'test'
+  ...
+# Subtest: defaultInstall: il messaggio di errore conserva l inizio di stderr
+ok 28 - defaultInstall: il messaggio di errore conserva l inizio di stderr
+  ---
+  duration_ms: 78.63087
+  type: 'test'
+  ...
+# Subtest: runLive: argomenti non validi producono solo il messaggio di uso
+ok 29 - runLive: argomenti non validi producono solo il messaggio di uso
+  ---
+  duration_ms: 1.08129
+  type: 'test'
+  ...
+# Subtest: runLive: seed non valido o valido, anche zero
+ok 30 - runLive: seed non valido o valido, anche zero
+  ---
+  duration_ms: 152.793567
+  type: 'test'
+  ...
+# Subtest: runLive: budget 10 valido e spesa uguale al budget ferma
+ok 31 - runLive: budget 10 valido e spesa uguale al budget ferma
+  ---
+  duration_ms: 87.339118
+  type: 'test'
+  ...
+# Subtest: runLive: senza --resume riparte, con --resume corregge live e stub
+ok 32 - runLive: senza --resume riparte, con --resume corregge live e stub
+  ---
+  duration_ms: 263.066938
+  type: 'test'
+  ...
+# Subtest: runLive: --resume di un results completo azzera stoppedForBudget
+ok 33 - runLive: --resume di un results completo azzera stoppedForBudget
+  ---
+  duration_ms: 5.169603
+  type: 'test'
+  ...
+# Subtest: runLive: --resume con file assente, illeggibile o incompleto riparte da zero
+ok 34 - runLive: --resume con file assente, illeggibile o incompleto riparte da zero
+  ---
+  duration_ms: 382.564011
+  type: 'test'
+  ...
+# Subtest: checkResults: schema non valido non lancia mai
+ok 35 - checkResults: schema non valido non lancia mai
+  ---
+  duration_ms: 0.395058
+  type: 'test'
+  ...
+# Subtest: checkResults: etichette e costUsd con valori limite
+ok 36 - checkResults: etichette e costUsd con valori limite
+  ---
+  duration_ms: 51.994786
+  type: 'test'
+  ...
+# Subtest: checkResults: arresto per budget e tolleranza su spentUsd
+ok 37 - checkResults: arresto per budget e tolleranza su spentUsd
+  ---
+  duration_ms: 30.172669
+  type: 'test'
+  ...
+# Subtest: summaryLines: variante C senza successi e valori nulli espliciti
+ok 38 - summaryLines: variante C senza successi e valori nulli espliciti
+  ---
+  duration_ms: 21.424859
+  type: 'test'
+  ...
+# Subtest: summaryLines: mediane di modelEquivalent su valori non ordinati
+ok 39 - summaryLines: mediane di modelEquivalent su valori non ordinati
+  ---
+  duration_ms: 47.923137
+  type: 'test'
+  ...
+# Subtest: B01: caso noto scritto a mano e sensibilita +1
+ok 40 - B01: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 1.429894
+  type: 'test'
+  ...
+# Subtest: B02: caso noto scritto a mano e sensibilita +1
+ok 41 - B02: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.261402
+  type: 'test'
+  ...
+# Subtest: B03: caso noto scritto a mano e sensibilita +1
+ok 42 - B03: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.13192
+  type: 'test'
+  ...
+# Subtest: B04: caso noto scritto a mano e sensibilita +1
+ok 43 - B04: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 1.319775
+  type: 'test'
+  ...
+# Subtest: B05: caso noto scritto a mano e sensibilita +1
+ok 44 - B05: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.237293
+  type: 'test'
+  ...
+# Subtest: B06: caso noto scritto a mano e sensibilita +1
+ok 45 - B06: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.220784
+  type: 'test'
+  ...
+# Subtest: B07: caso noto scritto a mano e sensibilita +1
+ok 46 - B07: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.115532
+  type: 'test'
+  ...
+# Subtest: B08: caso noto scritto a mano e sensibilita +1
+ok 47 - B08: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.077476
+  type: 'test'
+  ...
+# Subtest: B09: caso noto scritto a mano e sensibilita +1
+ok 48 - B09: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.238965
+  type: 'test'
+  ...
+# Subtest: B10: caso noto scritto a mano e sensibilita +1
+ok 49 - B10: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.241624
+  type: 'test'
+  ...
+# Subtest: B11: caso noto scritto a mano e sensibilita +1
+ok 50 - B11: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.157087
+  type: 'test'
+  ...
+# Subtest: B12: caso noto scritto a mano e sensibilita +1
+ok 51 - B12: caso noto scritto a mano e sensibilita +1
+  ---
+  duration_ms: 0.145287
+  type: 'test'
+  ...
+# Subtest: B11: oltre il limite atteso errore esplicito
+ok 52 - B11: oltre il limite atteso errore esplicito
+  ---
+  duration_ms: 0.046892
+  type: 'test'
+  ...
+# Subtest: generatori: deterministici per seed, diversi per seed diverso, taglie dichiarate
+ok 53 - generatori: deterministici per seed, diversi per seed diverso, taglie dichiarate
+  ---
+  duration_ms: 11.775202
+  type: 'test'
+  ...
+# Subtest: generatori: struttura dichiarata dai requisiti
+ok 54 - generatori: struttura dichiarata dai requisiti
+  ---
+  duration_ms: 1.616968
+  type: 'test'
+  ...
+# Subtest: B11: 999/1000/1001 in memoria, oltre 20000 pigro e senza materializzare
+ok 55 - B11: 999/1000/1001 in memoria, oltre 20000 pigro e senza materializzare
+  ---
+  duration_ms: 1.09806
+  type: 'test'
+  ...
+# Subtest: varianti A-E congelate
+ok 56 - varianti A-E congelate
+  ---
+  duration_ms: 0.208092
+  type: 'test'
+  ...
+# Subtest: planRuns: conteggi esatti dei preset
+ok 57 - planRuns: conteggi esatti dei preset
+  ---
+  duration_ms: 1.459222
+  type: 'test'
+  ...
+# Subtest: planRuns: determinismo, seed diverso, ogni variante una volta per blocco, B09 tre turni
+ok 58 - planRuns: determinismo, seed diverso, ogni variante una volta per blocco, B09 tre turni
+  ---
+  duration_ms: 9.227523
+  type: 'test'
+  ...
+# Subtest: variantStats: accuratezza, costo per successo, retry
+ok 59 - variantStats: accuratezza, costo per successo, retry
+  ---
+  duration_ms: 0.493352
+  type: 'test'
+  ...
+# Subtest: denominatori nulli: null con motivo, mai NaN o Infinity
+ok 60 - denominatori nulli: null con motivo, mai NaN o Infinity
+  ---
+  duration_ms: 0.176942
+  type: 'test'
+  ...
+# Subtest: report: JSON valido senza NaN o Infinity, null sempre motivato
+ok 61 - report: JSON valido senza NaN o Infinity, null sempre motivato
+  ---
+  duration_ms: 5.042941
+  type: 'test'
+  ...
+# Subtest: bootstrapCI: stesso seed stesso intervallo, blocchi appaiati, limiti ordinati
+ok 62 - bootstrapCI: stesso seed stesso intervallo, blocchi appaiati, limiti ordinati
+  ---
+  duration_ms: 8.0434
+  type: 'test'
+  ...
+# Subtest: percentile
+ok 63 - percentile
+  ---
+  duration_ms: 0.107948
+  type: 'test'
+  ...
+# Subtest: decide: confini esatti e tabella delle decisioni
+ok 64 - decide: confini esatti e tabella delle decisioni
+  ---
+  duration_ms: 0.305525
+  type: 'test'
+  ...
+# Subtest: decisionTable: una decisione per variante diversa da A
+ok 65 - decisionTable: una decisione per variante diversa da A
+  ---
+  duration_ms: 3.635728
+  type: 'test'
+  ...
+# Subtest: v3 --dry-run: scrive piano e metriche senza modello
+ok 66 - v3 --dry-run: scrive piano e metriche senza modello
+  ---
+  duration_ms: 33.891362
+  type: 'test'
+  ...
+# Subtest: v3 --live: rifiutato senza abilitazione o budget, 0 chiamate, exit 2
+ok 67 - v3 --live: rifiutato senza abilitazione o budget, 0 chiamate, exit 2
+  ---
+  duration_ms: 0.543241
+  type: 'test'
+  ...
+# Subtest: v3 --live: serie ferma al budget con blocchi completi
+ok 68 - v3 --live: serie ferma al budget con blocchi completi
+  ---
+  duration_ms: 2.201577
+  type: 'test'
+  ...
+# Subtest: v3: argomenti non validi sono UsageError (exit 2)
+ok 69 - v3: argomenti non validi sono UsageError (exit 2)
+  ---
+  duration_ms: 0.572273
+  type: 'test'
+  ...
+# Subtest: v3 non altera la cella storica e il sottocomando report
+ok 70 - v3 non altera la cella storica e il sottocomando report
+  ---
+  duration_ms: 0.266251
+  type: 'test'
+  ...
+# Subtest: PRNG e hash: valori noti
+ok 71 - PRNG e hash: valori noti
+  ---
+  duration_ms: 0.258661
+  type: 'test'
+  ...
+# Subtest: PRNG e hash: riferimento indipendente in BigInt
+ok 72 - PRNG e hash: riferimento indipendente in BigInt
+  ---
+  duration_ms: 0.460086
+  type: 'test'
+  ...
+# Subtest: shuffle: confini
+ok 73 - shuffle: confini
+  ---
+  duration_ms: 0.122686
+  type: 'test'
+  ...
+# Subtest: generatori: impronta esatta di file, richiesta, spec e oracolo
+ok 74 - generatori: impronta esatta di file, richiesta, spec e oracolo
+  ---
+  duration_ms: 12.453669
+  type: 'test'
+  ...
+# Subtest: planRuns: impronta pilot e taglia zero
+ok 75 - planRuns: impronta pilot e taglia zero
+  ---
+  duration_ms: 0.458339
+  type: 'test'
+  ...
+# Subtest: percentile: posizione non intera con base non nulla
+ok 76 - percentile: posizione non intera con base non nulla
+  ---
+  duration_ms: 0.096617
+  type: 'test'
+  ...
+# Subtest: B04 e B09: pareggi ordinati per path e id ascendente con input inverso
+ok 77 - B04 e B09: pareggi ordinati per path e id ascendente con input inverso
+  ---
+  duration_ms: 0.18356
+  type: 'test'
+  ...
+# Subtest: B11: il limite esatto non da errore, limite + 1 si
+ok 78 - B11: il limite esatto non da errore, limite + 1 si
+  ---
+  duration_ms: 5.454439
+  type: 'test'
+  ...
+# Subtest: SNAPSHOT congelato in profondita e taglia di default
+ok 79 - SNAPSHOT congelato in profondita e taglia di default
+  ---
+  duration_ms: 0.262607
+  type: 'test'
+  ...
+# Subtest: B05: su 120 seed solo il ciclo noto, nessun arco interno extra, nessun target inesistente
+ok 80 - B05: su 120 seed solo il ciclo noto, nessun arco interno extra, nessun target inesistente
+  ---
+  duration_ms: 23.138911
+  type: 'test'
+  ...
+# Subtest: B05 seed 1..300: ogni destinazione e un modulo esistente, l'oracolo non ha archi verso moduli inesistenti
+ok 81 - B05 seed 1..300: ogni destinazione e un modulo esistente, l'oracolo non ha archi verso moduli inesistenti
+  ---
+  duration_ms: 13.108064
+  type: 'test'
+  ...
+# Subtest: percentile: interpolazione e ordinamento numerico
+ok 82 - percentile: interpolazione e ordinamento numerico
+  ---
+  duration_ms: 0.112775
+  type: 'test'
+  ...
+# Subtest: variantStats: valori noti con retry a soglia 1
+ok 83 - variantStats: valori noti con retry a soglia 1
+  ---
+  duration_ms: 0.13734
+  type: 'test'
+  ...
+# Subtest: savings: valori noti e baseline assente
+ok 84 - savings: valori noti e baseline assente
+  ---
+  duration_ms: 0.109261
+  type: 'test'
+  ...
+# Subtest: bootstrapCI: blocchi noti e conteggio iterazioni
+ok 85 - bootstrapCI: blocchi noti e conteggio iterazioni
+  ---
+  duration_ms: 4.311984
+  type: 'test'
+  ...
+# Subtest: report: p95Ratio, campi e motivi null esatti
+ok 86 - report: p95Ratio, campi e motivi null esatti
+  ---
+  duration_ms: 0.328975
+  type: 'test'
+  ...
+# Subtest: decide: confini di KEEP_NATIVE, campi null e accuratezza
+ok 87 - decide: confini di KEEP_NATIVE, campi null e accuratezza
+  ---
+  duration_ms: 0.19672
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4688.086321
