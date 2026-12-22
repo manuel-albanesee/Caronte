@@ -1,2 +1,0 @@
-# Handoff 06_cli_a
-Refactor in isolate-cli.cjs: cmdEnable, cmdRun, validateSpec, cmdStatus spezzate in funzioni piccole (parseEnableArgs, enablePreflight, sandlockPinProblem, abortAlteredBinary, reportEnabled; parseRunArgs, runBlockMessage, buildRunEnv, finishRun; checkSpecShape, checkCommand, checkArgs, checkTimeout, resolveSpecCwd; statusDigestWarning, statusBackendLines, statusNetLines, statusProbeLines). Comportamento invariato; nessun nuovo test aggiunto. Il check e stato lanciato prima della scrittura di questo file (ordine invertito per un blocco hook).

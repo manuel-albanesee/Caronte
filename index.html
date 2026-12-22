@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caronte — Agent orchestration for Claude Code</title>
+<meta name="description" content="Coordinate Claude Code agents, limit which files they can edit and check that passing tests still match the patch."><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap"><a class="logo" href="#main"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="#demo">Demo</a><a href="#features">Features</a><a href="#install">Quick start</a></div>
+<a id="locale" lang="it" href="it.html" aria-label="Italiano">IT</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main id="main">
+<div class="hero wrap"><img class="art" src="crossing.jpg" fetchpriority="high" alt="">
+<div class="intro"><div class="over"><span></span> CLAUDE CODE　 /　 V2.4.0</div>
+<h1>Delegate the work.<br><em>Keep control.</em></h1>
+<p>Coordinate Claude Code agents, limit which files they can edit and check that passing tests still match the patch.</p><div class="actions"><a class="btn" href="#demo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>Try the demo</a><a class="second" href="#install">Install Caronte ↓</a></div></div></div>
+<section id="demo"><div class="wrap pair"><div><div class="over">01　 /　 INTERACTIVE DEMO</div>
+<h2>Tests passed.<br><em>On which patch?</em></h2>
+<p>A worker fixed a parser and the targeted test passed. Choose what changes next to see whether the result still applies.</p>
+<div class="options" role="group" aria-label="Change after test"><button data-case="0" aria-pressed="false">No change</button><button data-case="1" aria-pressed="true">parser.cjs</button><button data-case="2" aria-pressed="false">test.cjs</button><button data-case="3" aria-pressed="false">outside.txt</button></div></div>
+<div class="terminal"><div class="bar"><span>❯_　delivery.review</span><small>REPLAY</small></div>
+<div class="output"><code>✓　node --test test.cjs</code><pre id="diff">+ parser.cjs　// comment</pre>
+<div aria-live="polite"><div class="row">checks <b id="checks">stale</b></div><div class="row">freshness <b id="fresh">obsolete</b></div><div class="row">suite <b>not-run</b></div><p id="reason">The parser changed. Rerun the targeted test.</p></div></div></div>
+<div class="note">Replay of four Node tests with simulated worker events. Only declared inputs count. No code runs in your browser beyond this interface. <a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/delivery.cjs">delivery.cjs ↗︎</a></div><a class="go" href="#features">Explore the controls ↓</a></div></section>
+<section id="features"><div class="wrap"><div class="over">02　 /　 UNDER THE HOOD</div><h2>From assignment to review.</h2><div class="grid">
+<article><small>/01</small><h3>Route by task</h3><p>The default policy sets a ceiling for each assignment. Research can use up to Haiku, development and review up to Sonnet, and architecture decisions up to Opus.</p><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/policy.json">policy.json ↗︎</a></article><article><small>/02</small><h3>Check the brief</h3><p>Before a worker starts, a hook checks the goal, inputs, facts, constraints, expected output and verification plan. An incomplete brief can be rejected.</p><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/hooks/validate-agent-brief.cjs">validate-agent-brief.cjs ↗︎</a></article><article><small>/03</small><h3>Limit edits</h3><p>A managed worker can edit the files in its plan. Caronte rejects out-of-scope edits and limits the worker’s test command. System isolation is a separate, opt-in feature.</p><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/delivery.cjs">delivery.cjs ↗︎</a></article><article><small>/04</small><h3>Keep context focused</h3><p>Search skills locally with FastSkillRetrieval. For repeated lookups, the local PTC server can run a structured plan and return the combined result.</p><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/install.cjs">install.cjs ↗︎</a></article><article><small>/05</small><h3>Resume a workflow</h3><p>ICM tracks stages and their evidence in a manifest. For a task linked to a known stage, the completion hook checks that the stage still has a valid receipt.</p><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/hooks/icm-task.cjs">icm-task.cjs ↗︎</a></article><article><small>/06</small><h3>Inspect activity</h3><p>Local telemetry records agent and tool events in your Git worktree. It starts enabled. Use /caronte-telemetry-off in Claude Code to turn it off for that worktree.</p><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/telemetry.cjs">telemetry.cjs ↗︎</a></article></div>
+<a class="btn" href="#install">Install Caronte ↓</a></div></section>
+<section id="install"><div class="wrap pair"><div><div class="over">03　 /　 QUICK START</div><h2>Install Caronte</h2>
+<p>Git · Node.js 22+ · npm · Python 3.13 · Claude Code 2.1.327+</p>
+<a class="source" href="https://github.com/manuel-albanesee/Caronte#quick-start">Full setup guide ↗︎</a></div>
+<div class="steps"><article><h3><small>01　</small>Link the CLI once</h3><p>Keep the clone on disk. The CLI points to this folder.</p><div class="cmd"><pre>git clone https://github.com/manuel-albanesee/Caronte.git
+cd Caronte
+npm link</pre><button class="copy">Copy</button></div></article><article><h3><small>02　</small>Preview the changes</h3><p>Open a new terminal at the root of a separate Git project. Review the proposed changes before continuing.</p><div class="cmd"><pre>caronte install-project --dry-run</pre><button class="copy">Copy</button></div></article><article><h3><small>03　</small>Install and verify</h3><p>Run both commands in that project. Look for "verified": true before starting.</p><div class="cmd"><pre>caronte install-project
+caronte install-project --verify</pre><button class="copy">Copy</button></div></article><article><h3><small>04　</small>Start Claude Code</h3><p>Try a small fix first. Ask for the changed files, the targeted test and the review outcome.</p><div class="cmd"><pre>caronte start</pre><button class="copy">Copy</button></div></article>
+<a class="go" href="https://github.com/manuel-albanesee/Caronte/issues">Need help? Open an issue ↗︎</a></div></div></section></main>
+<footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>
