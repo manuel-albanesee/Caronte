@@ -134,6 +134,21 @@ Profilo bash:
 
 Senza shell la PTC risparmia sul costo per risposta corretta, ma il 28.4% dipende in gran parte dall'accuratezza (A 72.5%, C 92.5%): il costo medio per sessione (costo per successo x accuratezza) è circa A 0.0595 e C 0.0543 USD, cioè circa -9%, e il resto viene dalle risposte corrette in più. Con Bash libero non c'è vantaggio (A 100.0%, C 95.8%). Limiti: 5 e 3 ripetizioni, un solo modello e un solo repository, R8 controllo negativo, intervallo largo. La regola d'uso in CLAUDE.md ne segue l'esito: PTC solo nel caso lettura e solo per icm_summary, file_stats e multi_grep.
 
+#### Correzione di R4
+
+Misura del run `ptc-headers-match` (profilo lettura, 3 ripetizioni, casi R1, R3, R4, R5, R8; dettaglio in `.icm/ptc-headers-match/02_misura/output/ptc-headers-match-001/misura.md`):
+
+- R1 mediana costUsd: A 0.0875, C 0.0383
+- R3 mediana costUsd: A 0.0434, C 0.0379
+- R4 mediana costUsd: A 0.0552, C 0.0731
+- R5 mediana costUsd: A 0.0621, C 0.0389
+- R8 mediana costUsd: A 0.0379, C 0.0381
+- decisione C (metrics-v3): abilitare in prova la famiglia
+- risparmio C su costUsd (metrics-v3): 36.1%, IC95 [8.0%, 60.7%], p95 ratio 0.82
+- risparmio C su modelEquivalent (mediane): 22.6%
+
+Il costo medio per sessione è A 0.0553 e C 0.0442 USD, circa -20%. R4 non è confermato: prima A 0.0543 e C 0.0724, dopo A 0.0552 e C 0.0731. In 2 sessioni su 3 la variante C ha chiamato `file_headers` con `lines` 20 e senza `match` (17 KB), nella terza ha usato Grep; `match` non è mai stato usato, mentre nel prototipo lo era 3 volte su 3. Per questo `file_headers` non è più promossa: per pochi campi iniziali di molti file si usa Grep; la ricetta e `match` restano disponibili. Limiti: 3 ripetizioni, un modello, un repository, casi scelti anche dopo aver visto i risultati.
+
 ## Conclusione
 
 breakEven: nessuno

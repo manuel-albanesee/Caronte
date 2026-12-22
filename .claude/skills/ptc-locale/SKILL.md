@@ -6,13 +6,12 @@ description: Esegue un piano JSON di letture e aggregazioni sul repository con u
 Usa il server MCP `ptc` (`mcp__ptc__ptc_run`) oppure il runner via Bash. `ptc_run` valida il piano internamente: non serve chiamare `ptc_validate` prima (resta per debug). Si disattiva con `CARONTE_PTC_MCP=off`.
 
 ## Quando usarla
-Solo per quattro operazioni di aggregazione locale, dove la misura (`docs/Caronte_PTC_Benchmark.md`) mostra risparmio:
+Solo per tre operazioni di aggregazione locale, dove la misura (`docs/Caronte_PTC_Benchmark.md`) mostra risparmio:
 - `icm_summary`: stato di un run ICM.
 - `file_stats`: byte e righe di più file.
 - `multi_grep`: conteggio di più stringhe o regex su più file.
-- `file_headers` con `match`: pochi campi (ad esempio `name`, `model`) da molti file, es. `{"recipe":"file_headers","glob":".claude/agents/*.md","lines":6,"match":"^(name|model):"}`.
 
-Per il resto usa gli strumenti nativi (`Read`, `Grep`, `Glob`): lookup singolo, lettura e comprensione del codice, agent con Bash che risolvono con uno script, PTC non disponibile, contenuto che il modello deve vedere, scrittura.
+Per il resto usa gli strumenti nativi (`Read`, `Grep`, `Glob`): lookup singolo, pochi campi iniziali di molti file (Grep), lettura e comprensione del codice, agent con Bash che risolvono con uno script, PTC non disponibile, contenuto che il modello deve vedere, scrittura.
 
 ## Chi la usa
 Il coordinatore e i subagent non isolati, anche nei brief di ricerca. `ptc_run` costa 1 lettura al coordinatore. In isolamento strict i subagent non possono usarlo (negato); la Bash dei worker di consegna è limitata a `delivery.cjs check`.

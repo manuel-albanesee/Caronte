@@ -8,7 +8,7 @@ Stato: dossier del run ICM `ptc-default`. Ogni riga dice cosa è stato eseguito 
 - L'installazione registra il server come `ptc` in `.mcp.json` (comando `node`, percorso assoluto del server nel progetto) e aggiunge in `settings.local.json` solo l'allow di lettura. La registrazione passa da `ptc-mcp.cjs` e dal modulo condiviso `mcp-register.cjs`, usato anche da `fsr-mcp.cjs`.
 - Il budget del coordinatore tratta `mcp__ptc__ptc_run` come una sola lettura, qualunque sia il numero di chiamate interne del piano. `ptc_validate` costa 0.
 - I profili di lettura e sviluppo dei subagent elencano i due tool nella riga `tools:`.
-- La regola di CLAUDE.md richiama `mcp__ptc__ptc_run` quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile, senza soglia numerica; `ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). La scrittura del piano e della catena ICM spetta a Opus.
+- La regola di CLAUDE.md richiama `mcp__ptc__ptc_run` solo per agent di sola lettura senza Bash e solo per `icm_summary`, `file_stats` e `multi_grep`, dove la misura mostra risparmio; per il resto valgono gli strumenti nativi, senza soglia numerica; `ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). La scrittura del piano e della catena ICM spetta a Opus.
 
 ## Come funziona
 
