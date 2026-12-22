@@ -26,4 +26,6 @@ Test e verify non eseguiti da me: dimensione della copia e estratti degli oracol
 - R1 `{runId,next,stages:[{id,ok}]}`; R2 `[{path,righe}]` con righe>0; R3 `{install.cjs:{kitAsset,snapshotAt,previous-files},auto-update.cjs:{...}}`; R4 `[{file,name,model}]`; R5 `[{path,bytes,righe}]` (caso di controllo).
 
 ## Note
+- Quinta esclusione, oltre il contratto: `tools/ptc-local`. La copia di 504c0903 contiene la PTC vecchia e `install.cjs` rifiuta "Conflitto, file personalizzato: tools/ptc-local/compile-recipe.cjs"; il kit corrente la reinstalla.
+- Sesta esclusione: `CLAUDE.md`. `install.cjs` rifiuta il file della copia ("Blocco routing personalizzato"); l'installer lo ricrea.
 - Esclusioni: la copia non contiene risposte (benchmark, ricette, run reali). R2 conta le righe `.cjs` tracciate che contengono `isolationStrict` o `CARONTE_ISOLATION`, sull'intera copia compreso il kit installato.
