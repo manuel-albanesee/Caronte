@@ -28,9 +28,9 @@ Con Bash libero, A risolve con uno script.
 | profile | `--tools` | `--allowedTools` |
 |---|---|---|
 | `lettura` | `Read,Grep,Glob` | `TOOLS[variant]` |
-| `bash` | `Read,Grep,Glob,Bash` | `TOOLS[variant] + ',Bash'` |
+| `bash` | nessun `--tools` (set predefinito di Claude Code, con ToolSearch) | `TOOLS[variant] + ',Bash'` |
 
-  `--mcp-config .mcp.json` resta solo per C.
+  `--mcp-config .mcp.json` resta solo per C. Il profilo bash rappresenta il coordinatore reale: con `--tools` ToolSearch sparirebbe e l'effetto di `alwaysLoad` non verrebbe misurato.
 
 **CLI.**
 - `--profile lettura|bash`.

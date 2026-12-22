@@ -40,6 +40,7 @@ Run: `.icm/ptc-adoption/run.json` (runId `ptc-adoption-001`). Profilo ecc-tdd-gu
   - un id senza `/`, che si risolve in `.icm/<id>/run.json`.
 
   Ogni forma passa dagli stessi controlli di percorso già in uso (`trySecure`): un percorso fuori dalla radice, come `../x`, non viene mai letto.
+- **(f) Chiave della cache.** `cacheKeyOf` in `tools/ptc-local/ptc-local.cjs` oggi usa solo `planHash` del piano espanso, che per `multi_grep`, `file_headers`, `json_extract` e altre ricette non contiene gli argomenti. Con la cache attiva (`createSession({enabled:false,cache:true,root})` e `tools/call`), due richieste con lo stesso `glob` ma `patterns`, `lines` o `output` diversi restituiscono lo stesso dato (riprodotto). La chiave deve includere gli argomenti normalizzati della ricetta. La stessa richiesta ripetuta deve dare lo stesso testo. Il verify fa una sonda MCP con cache attiva: `multi_grep` ['alfa'] poi ['beta'], `counts` poi `text`, `file_headers` con `lines` 1 e 2.
 - **Documenti.**
   - `docs/Caronte_PTC_Ricette.md` deve citare `alwaysLoad`, 32768 e il fatto che `icm_summary` accetta un percorso a `run.json` o un id del run.
   - `docs/Caronte_PTC_Locale_Contratto.md` deve citare 32768 (solo ricette), `counts|text` e `cutLines`.
@@ -52,10 +53,10 @@ Run: `.icm/ptc-adoption/run.json` (runId `ptc-adoption-001`). Profilo ecc-tdd-gu
   - `compile-recipe.cjs`
   - `text-recipes.cjs`
   - `structured-recipes.cjs`
-  - `ptc-local.cjs`
+  - `ptc-local.cjs` (anche `cacheKeyOf`)
 - Test:
   - nuovo `tests/ptc-adoption.test.cjs`
-  - `tests/ptc-mcp-schema.test.cjs` e `tests/ptc-run-desc.test.cjs`, solo se serve
+  - `tests/ptc-mcp-schema.test.cjs`, `tests/ptc-run-desc.test.cjs` e `tests/ptc-cache.test.cjs`, solo se serve
 - Documenti: i due in `docs/` indicati sopra.
 - `output/ptc-adoption-001/handoff.md`.
 
@@ -64,14 +65,14 @@ Run: `.icm/ptc-adoption/run.json` (runId `ptc-adoption-001`). Profilo ecc-tdd-gu
 - Test con fixture in `mkdtemp`. Se si copia una fixture, usare `cpSync` con `dereference: true`. Nessuna lettura di file reali del repository tramite il runner PTC, nessuna rete.
 - Comando mirato:
 
-  `node --test tests/ptc-adoption.test.cjs tests/ptc-mcp-schema.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-mcp-server.test.cjs tests/ptc-recipes-text.test.cjs tests/ptc-recipes-structured.test.cjs tests/ptc-local.test.cjs tests/ptc-v3-doc.test.cjs tests/ptc-run-policy.test.cjs`
+  `node --test tests/ptc-adoption.test.cjs tests/ptc-mcp-schema.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-mcp-server.test.cjs tests/ptc-recipes-text.test.cjs tests/ptc-recipes-structured.test.cjs tests/ptc-local.test.cjs tests/ptc-v3-doc.test.cjs tests/ptc-run-policy.test.cjs tests/ptc-cache.test.cjs`
 - Dopo la consegna l'orchestratore esegue crapper e mutator sui file `.cjs` toccati, con il comando mirato e `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`.
-- Il verify controlla (a)-(e) con sonde su fixture temporanee e poi lancia il comando mirato.
+- Il verify controlla (a)-(f) con sonde su fixture temporanee e poi lancia il comando mirato.
 
 ## Handoff
 
 `output/ptc-adoption-001/handoff.md` contiene:
-- le modifiche per punto (a)-(e);
+- le modifiche per punto (a)-(f);
 - il nuovo tetto in byte, con la motivazione;
 - la lunghezza della descrizione;
 - il log di azioni e motivi (Keep a Log).
