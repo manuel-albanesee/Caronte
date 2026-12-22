@@ -12,7 +12,7 @@ Esporta almeno:
 
 - `FIXED_COMMIT = '504c0903bf3d9e7f4f7f5589cd18719b8da05901'`, `CASE_IDS = ['R1','R2','R3','R4','R5']`;
 - `writeCopy(root)`: estrae in `root` `git archive` di `FIXED_COMMIT` dal repository, escludendo `.icm/ptc-bench*`, `.icm/ptc-recipes-desc`, `.icm/ptc-real-cases` e `docs/*Benchmark*` (la copia non deve contenere risposte);
-- `oracleFor(id, root)`: risposta attesa calcolata solo con `fs`, `git` e, per R1, `.claude/routing/icm.cjs` della copia. Vietato usare il runner PTC (il verify respinge il file se contiene `ptc-local`, `ptc_run` o `runPlan`).
+- `oracleFor(id, root)`: risposta attesa calcolata solo con `fs`, `git` e, per R1, `.claude/routing/icm.cjs` della copia. Vietato usare il runner PTC (il verify respinge il file se corrisponde a `/ptc-local\b|ptc_run|runPlan/`; `.icm/ptc-locale-v2/run.json` di R1 non corrisponde).
 
 Insieme dei file: `git ls-files` in `root`; ordinamento per percorso con `sort()` JS di default. Forme esatte, risposta solo JSON, confronto esatto:
 

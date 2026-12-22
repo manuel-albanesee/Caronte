@@ -14,16 +14,23 @@ const REPO = path.resolve(__dirname, '..', '..');
 const MODEL = 'claude-sonnet-5-5';
 const DEFAULT_SEED = 20260512;
 const MAX_BUDGET = 10;
+const real = require('./real-cases.cjs');
 const SCENARIO_IDS = ['B01', 'B02', 'B03', 'B04'];
 const SIZES = { B01: 10, B02: 10, B03: 30, B04: 50 };
+const SUITES = {
+  sintetici: { ids: SCENARIO_IDS, sizes: SIZES, runId: 'ptc-bench-v3-live-001' },
+  reali: { ids: real.CASE_IDS, sizes: { R1: 1, R2: 1, R3: 1, R4: 1, R5: 1 }, runId: 'ptc-real-cases-001' },
+};
+const suiteOf = (name) => SUITES[name || 'sintetici'];
 const PTC_RUN = 'mcp__ptc__ptc_run';
 const TOOLS = { A: 'Read,Grep,Glob', C: 'Read,Grep,Glob,mcp__ptc__ptc_run,mcp__ptc__ptc_validate' };
 const E_CODES = /\bE_[A-Z_]+\b/g;
 const SESSION_TIMEOUT_MS = 600000;
 
 // ---------- piano e prompt ----------
-function planLive(seed) {
-  return scen.planRuns({ scenarios: SCENARIO_IDS, variants: ['A', 'C'], states: ['freddo'], reps: 3, seed, sizes: SIZES });
+function planLive(seed, suite = 'sintetici') {
+  const s = suiteOf(suite);
+  return scen.planRuns({ scenarios: s.ids, variants: ['A', 'C'], states: ['freddo'], reps: 3, seed, sizes: s.sizes });
 }
 
 const FORMS = {
@@ -32,7 +39,14 @@ const FORMS = {
   B03: 'Estrai version e status da ogni file JSON in dati/, distinguendo chiave assente da null. Risposta: un array JSON, ordinato per nome file, di oggetti {"path":"<nome file senza dati/>","version":{"state":"assente|null|valore","value":<solo con valore>},"status":{"state":"assente|null|valore","value":<solo con valore>}}.',
   B04: 'I file in dati/ sono log: il codice e il secondo campo di ogni riga. Calcola i totali per codice e i cinque file con piu righe. Risposta: un oggetto JSON {"total":<righe totali>,"totals":{"<codice>":<n>},"top5":[{"path":"<nome file senza dati/>","count":<numero di righe del file>}]}, con top5 ordinato per count decrescente e, a parita, per path crescente.',
 };
-const ONLY_JSON = 'Rispondi con un solo JSON, senza testo attorno.';
+Object.assign(FORMS, {
+  R1: 'Nel repository leggi lo stato del run ICM .icm/ptc-locale-v2/run.json (manifest e ricevute in .icm/ptc-locale-v2/.state-*). Risposta: un oggetto JSON {"runId":"<id del run>","next":"<id della prima fase non valida, oppure null>","stages":[{"id":"<id fase>","ok":<true|false: la ricevuta della fase e valida e attuale>}]}, con stages nell\'ordine del manifest.',
+  R2: 'Trova i file .cjs tracciati da git che contengono righe con isolationStrict oppure CARONTE_ISOLATION e conta tali righe per file. Risposta: un array JSON, ordinato per percorso, di oggetti {"path":"<percorso relativo alla radice>","righe":<numero di righe che contengono almeno una delle due stringhe>}, solo con righe maggiori di 0.',
+  R3: 'Nei file install.cjs e auto-update.cjs alla radice conta, per ciascuna delle sottostringhe kitAsset, snapshotAt e previous-files, le righe che la contengono. Risposta: un oggetto JSON {"install.cjs":{"kitAsset":<n>,"snapshotAt":<n>,"previous-files":<n>},"auto-update.cjs":{"kitAsset":<n>,"snapshotAt":<n>,"previous-files":<n>}}.',
+  R4: 'Per ogni file .md direttamente in .claude/agents (non ricorsivo) leggi dal frontmatter (blocco iniziale tra --- e ---) i valori delle chiavi name e model: testo dopo i due punti, senza spazi esterni e senza virgolette esterne, null se la chiave manca o e vuota. Risposta: un array JSON, ordinato per percorso, di oggetti {"file":"<percorso relativo alla radice>","name":<valore o null>,"model":<valore o null>}.',
+  R5: 'Per ogni file .cjs direttamente in tools/ptc-bench (non ricorsivo) calcola la dimensione in byte e il numero di righe (numero di caratteri a capo, piu 1 se il file non e vuoto e non termina con a capo). Risposta: un array JSON, ordinato per percorso, di oggetti {"path":"<percorso relativo alla radice>","bytes":<byte>,"righe":<righe>}.',
+});
+const ONLY_JSON ='Rispondi con un solo JSON, senza testo attorno.';
 const PTC_HINT = 'Lo strumento mcp__ptc__ptc_run e disponibile: quando una ricetta e adatta, preferiscila al piano libero.';
 
 function promptFor(scenario, variant) {
@@ -223,12 +237,14 @@ function writeFiles(root, files) {
 async function setupProject(row, ctx) {
   const root = fs.mkdtempSync(path.join(ctx.tmpRoot, 'ptc-live-'));
   const cfg = fs.mkdtempSync(path.join(ctx.tmpRoot, 'ptc-live-cfg-'));
-  writeFiles(root, scen.SCENARIOS[row.scenario].generate(row.seed, row.size).files);
+  const isReal = ctx.suite === 'reali';
+  if (isReal) (ctx.copy || real.writeCopy)(root);
+  else writeFiles(root, scen.SCENARIOS[row.scenario].generate(row.seed, row.size).files);
   git(root, ['init', '-q']);
   await ctx.install(root, { variant: row.variant, env: installEnv(ctx.env, row.variant, cfg) });
   git(root, ['add', '-A']);
   git(root, ['-c', 'user.name=ptc-bench', '-c', 'user.email=ptc-bench@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'baseline']);
-  return { root, cfg };
+  return { root, cfg, expected: isReal ? real.oracleFor(row.scenario, root) : undefined };
 }
 
 const cleanup = (p) => { fs.rmSync(p.root, { recursive: true, force: true }); fs.rmSync(p.cfg, { recursive: true, force: true }); };
@@ -255,13 +271,13 @@ function rowIdFields(row) {
   return { block: row.block, scenario: row.scenario, size: row.size, variant: row.variant, rep: row.rep, position: row.position, seed: row.seed };
 }
 
-function buildRow(row, info) {
+function buildRow(row, info, expected) {
   const r = info.result || {};
-  const score = scoreAnswer(r.result, oracleFor(row.scenario, row.seed, row.size));
+  const score = scoreAnswer(r.result, expected === undefined ? oracleFor(row.scenario, row.seed, row.size) : expected);
   const discard = discardReason(row, info);
   const ptc = classifyPtc(info.calls, info.results);
   return {
-    ...rowIdFields(row), exact: discard === null && score.exact, answer: score.answer, discard,
+    ...rowIdFields(row), ...(expected === undefined ? {} : { expected }), exact: discard === null && score.exact, answer: score.answer, discard,
     ...usageFields(r), tools: info.toolCounts, ptcRun: ptc.ptcRun, ptcErrors: ptc.ptcErrors, retries: ptc.retries, sessionId: info.sessionId,
   };
 }
@@ -271,7 +287,7 @@ async function runRow(row, ctx) {
   try {
     const plan = spawnPlan(ctx.claude, claudeArgs(row.variant, promptFor(row.scenario, row.variant)));
     const proc = await runProcess({ ...plan, cwd: project.root, env: sessionEnv(ctx.env), timeoutMs: ctx.timeoutMs });
-    return buildRow(row, parseLiveStream(proc.stdout));
+    return buildRow(row, parseLiveStream(proc.stdout), project.expected);
   } finally { cleanup(project); }
 }
 
@@ -322,7 +338,8 @@ function exactReasons(r, plannedRow, meta) {
   if (typeof r.exact !== 'boolean') return [`riga ${labelOf(r)}: exact non valido`];
   if (r.exact && r.answer === null) return [`riga ${labelOf(r)}: exact true con answer null`];
   if (r.discard !== null || !plannedRow) return [];
-  const expected = sameJson(r.answer, oracleFor(r.scenario, meta.seed, plannedRow.size));
+  const target = meta.suite === 'reali' ? r.expected : oracleFor(r.scenario, meta.seed, plannedRow.size);
+  const expected = sameJson(r.answer, target);
   return r.exact === expected ? [] : [`riga ${labelOf(r)}: exact incoerente con l'oracolo`];
 }
 
@@ -355,11 +372,22 @@ function totalsReasons(res) {
   return out;
 }
 
+function expectedReasons(res) {
+  if (res.meta.suite !== 'reali') return [];
+  const byCase = new Map();
+  for (const r of res.rows) {
+    const set = byCase.get(r.scenario) || new Set();
+    set.add(r.expected === undefined ? 'assente' : JSON.stringify(canon(r.expected)));
+    byCase.set(r.scenario, set);
+  }
+  return [...byCase].filter(([, set]) => set.size !== 1 || set.has('assente')).map(([id]) => `caso ${id}: expected assente o non uniforme`);
+}
+
 function checkResults(res) {
   const bad = schemaReasons(res);
   if (bad.length) return { ok: false, reasons: bad };
-  const planned = new Map(planLive(res.meta.seed).map((r) => [keyOf(r), r]));
-  const reasons = [...duplicateReasons(res.rows), ...res.rows.flatMap((r) => rowReasons(r, planned, res.meta)), ...totalsReasons(res)];
+  const planned = new Map(planLive(res.meta.seed, res.meta.suite || 'sintetici').map((r) => [keyOf(r), r]));
+  const reasons = [...duplicateReasons(res.rows), ...expectedReasons(res),...res.rows.flatMap((r) => rowReasons(r, planned, res.meta)), ...totalsReasons(res)];
   return { ok: reasons.length === 0, reasons };
 }
 
@@ -413,12 +441,12 @@ function summaryLines(results) {
     `- spesa costUsd: ${meta.spentUsd.toFixed(4)} USD`,
     variantLine('A', rep.A), variantLine('C', rep.C), savingsLine(rep.C), medianLine(valid),
     `- decisione C (metrics-v3): ${decision ?? metrics.DECISIONS.OPT_IN}`,
-    ...SCENARIO_IDS.map((s) => scenarioLine(s, valid)),
+    ...suiteOf(meta.suite).ids.map((s) => scenarioLine(s, valid)),
   ];
 }
 
 // ---------- CLI ----------
-const VALUE_FLAGS = ['out', 'budget-usd', 'seed', 'in'];
+const VALUE_FLAGS = ['out', 'budget-usd', 'seed', 'in', 'suite'];
 
 function parseArgs(argv) {
   const flags = {};
@@ -440,6 +468,11 @@ function guardError(flags, env) {
   if (env.PTC_BENCH_V3_LIVE !== '1') return 'serve PTC_BENCH_V3_LIVE=1';
   if (budgetOf(flags['budget-usd']) === null) return `--budget-usd deve essere un numero in (0, ${MAX_BUDGET}]`;
   if (!flags.out) return '--out obbligatorio';
+  return suiteSeedError(flags);
+}
+
+function suiteSeedError(flags) {
+  if (flags.suite !== undefined && !Object.hasOwn(SUITES, flags.suite)) return '--suite deve essere sintetici o reali';
   const seed = flags.seed === undefined ? DEFAULT_SEED : Number(flags.seed);
   return flags.seed !== undefined && (flags.seed === '' || !Number.isFinite(seed)) ? '--seed non valido' : null;
 }
@@ -464,7 +497,7 @@ function makeCtx(over) {
   return {
     env, install: pick(o.install, defaultInstall), tmpRoot: pick(o.tmpRoot, os.tmpdir()), timeoutMs: pick(o.timeoutMs, SESSION_TIMEOUT_MS),
     claude: pick(env.PTC_BENCH_CLAUDE, 'claude'), stub: Boolean(pick(env.PTC_BENCH_CLAUDE, o.install)),
-    now: pick(o.now, nowIso), log: pick(o.log, stderrLog),
+    now: pick(o.now, nowIso), log: pick(o.log, stderrLog), copy: o.copy,
   };
 }
 
@@ -473,9 +506,11 @@ async function initialState(flags, ctx) {
   const budget = budgetOf(flags['budget-usd']);
   if (prev && prev.meta && Array.isArray(prev.rows)) return { ...prev, meta: { ...prev.meta, budgetUsd: budget, stoppedForBudget: false, live: true, stub: ctx.stub } };
   const seed = flags.seed === undefined ? DEFAULT_SEED : Number(flags.seed);
+  const suite = flags.suite || 'sintetici';
   const meta = {
-    runId: 'ptc-bench-v3-live-001', live: true, stub: ctx.stub, model: MODEL, seed, planned: planLive(seed).length, budgetUsd: budget,
+    runId: suiteOf(suite).runId, live: true, stub: ctx.stub, model: MODEL, seed, planned: planLive(seed, suite).length, budgetUsd: budget,
     spentUsd: 0, stoppedForBudget: false, startedAt: ctx.now(), claudeVersion: await claudeVersion(ctx),
+    ...(suite === 'reali' ? { suite } : {}),
   };
   return { meta, rows: [] };
 }
@@ -484,7 +519,8 @@ async function executeRun(flags, ctx) {
   const state = await initialState(flags, ctx);
   const done = new Set(state.rows.map(keyOf));
   state.meta.spentUsd = sumCost(state.rows);
-  for (const row of planLive(state.meta.seed).filter((r) => !done.has(keyOf(r)))) {
+  ctx.suite = state.meta.suite || 'sintetici';
+  for (const row of planLive(state.meta.seed, ctx.suite).filter((r) => !done.has(keyOf(r)))) {
     if (state.meta.spentUsd >= state.meta.budgetUsd) { state.meta.stoppedForBudget = true; break; }
     state.rows.push(await runRow(row, ctx));
     state.meta.spentUsd = sumCost(state.rows);
