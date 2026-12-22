@@ -14,10 +14,20 @@ Le righe da riportare si ottengono con `summaryLines` di `tools/ptc-bench/live-v
 **1. `output/ptc-adoption-001/misura.md`.** Ha le sezioni `## Sintesi`, `## Profilo lettura`, `## Profilo bash`, `## Verdetto` e `## Limiti`.
 - `## Profilo lettura` contiene **verbatim** tutte le `summaryLines` del run lettura.
 - `## Profilo bash` contiene **verbatim** tutte quelle del run bash.
+- Copre i casi R1-R8, cioè tutti quelli di `real.CASE_IDS` eseguiti in fase 03.
+- Ogni numero di esito viene dalle `summaryLines` ricalcolate sui due `results.json`. Nessun numero si copia dalla chat o dall'handoff. Il verify non contiene numeri di esito, solo le cifre delle sessioni reali del punto 1b.
 - Il verdetto distingue due situazioni:
   - quella senza shell, dove il nativo fatica;
   - quella con Bash libero.
 - Riporta anche gli eventuali arresti per budget.
+
+**1b. Affermazioni obbligatorie in `misura.md`.** Vanno in `## Sintesi`, `## Verdetto` o `## Limiti`. Il verify cerca le parole chiave indicate tra apici inversi.
+- Il "risparmio metrics-v3" è calcolato sul `costo per risposta corretta`, quindi incorpora l'accuratezza.
+- Il `costo per sessione` da solo si riporta a parte, come mediana di A e di C presa dalle righe `mediana costUsd` delle `summaryLines`.
+- **R7.** In C costa di più perché il modello tenta `Bash` (negato) e controlla i file tracciati, non per la ricetta.
+- **R4 lettura.** C costa più di A, con i valori delle `summaryLines`, perché `file_headers` con `lines` 20 restituisce circa `17 KB`. Il caso è rinviato al run `ptc-headers-match`.
+- **R1.** In C i due errori sono sessioni che non hanno usato `icm_summary`.
+- **Sessioni reali dell'utente:** `532` sessioni, `498` catene di letture consecutive, `2870` chiamate. Di queste, `246` catene hanno almeno due Grep distinti, `1003` sono Read interi e `525` sono Read con intervallo. Le cifre si scrivono senza separatore delle migliaia.
 
 **2. `docs/Caronte_PTC_Benchmark.md`.** Una nuova sottosezione `### Adozione e banco equo`:
 - dentro `## Limiti`, dopo `### Casi reali` e prima di `## Conclusione`;

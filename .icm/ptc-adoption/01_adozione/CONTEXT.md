@@ -15,7 +15,7 @@ Run: `.icm/ptc-adoption/run.json` (runId `ptc-adoption-001`). Profilo ecc-tdd-gu
 - **(b) Campo `use` in `tools/ptc-local/recipes.cjs`.** Ogni ricetta ha un campo `use`:
   - una riga di scopo, al massimo 60 caratteri;
   - nessun a capo;
-  - per `file_headers` indica `multi_grep` (per esempio: "intestazioni brevi; per cercare righe usa multi_grep text").
+  - per `file_headers` indica `multi_grep` (per esempio: "intestazioni brevi; per cercare righe usa multi_grep text"). Dopo il run `ptc-headers-match` il `use` indica invece l'argomento `match`; il verify accetta l'una o l'altra parola.
 
   `runDescription(RECIPES)` genera la descrizione di `ptc_run` con una riga per ricetta: `id(arg): use`, più i vincoli attuali. La descrizione:
   - invita a usare **subito** la ricetta adatta, senza esplorare prima con altri strumenti;

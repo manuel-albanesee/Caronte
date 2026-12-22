@@ -114,6 +114,26 @@ Misura del 2026-12-22 (claude 2.1.355, claude-sonnet-5-5) su 5 compiti reali R1-
 
 L'accuratezza e 93.3% in entrambe le varianti. Per caso (mediane di costUsd, A -> C): R3 0.0939 -> 0.0857 e R5 0.1118 -> 0.0873 costano meno in C; R2 0.0852 -> 0.0855 e pari; R1 0.1642 -> 0.1683 e R4 0.0993 -> 0.1108 costano di piu. R5, scelto come controllo non conveniente per la PTC, ha dato il miglior risultato, contro l'attesa. L'IC95 comprende lo zero: la differenza complessiva non e distinguibile dal rumore. Limiti: 3 repliche per caso, 5 casi da un solo repository, differenze per caso mediane di 3 valori. La suite e diversa dalla rimisura sintetica (-10.6% su costUsd, "correggere e ripetere"): confronto solo qualitativo, numeri non sommati.
 
+### Adozione e banco equo
+
+Misura del 2026-12-22 (claude-sonnet-5-5) su R1-R8, varianti A e C, in due profili: lettura (senza shell, 5 ripetizioni, 80 righe) e bash (Bash libero, 3 ripetizioni, 48 righe). Dettaglio in `.icm/ptc-adoption/04_misura/output/ptc-adoption-001/misura.md`.
+
+Profilo lettura:
+
+- profilo: lettura, reps 5, warm-up scartati 2
+- risparmio C su costUsd (metrics-v3): 28.4%, IC95 [6.2%, 48.2%], p95 ratio 0.81
+- risparmio C su modelEquivalent (mediane): 8.5%
+- decisione C (metrics-v3): abilitare in prova la famiglia
+
+Profilo bash:
+
+- profilo: bash, reps 3, warm-up scartati 2
+- risparmio C su costUsd (metrics-v3): -2.4%, IC95 [-17.8%, 9.9%], p95 ratio 1.11
+- risparmio C su modelEquivalent (mediane): 0.6%
+- decisione C (metrics-v3): correggere e ripetere
+
+Senza shell la PTC risparmia sul costo per risposta corretta, ma il 28.4% dipende in gran parte dall'accuratezza (A 72.5%, C 92.5%): il costo medio per sessione (costo per successo x accuratezza) è circa A 0.0595 e C 0.0543 USD, cioè circa -9%, e il resto viene dalle risposte corrette in più. Con Bash libero non c'è vantaggio (A 100.0%, C 95.8%). Limiti: 5 e 3 ripetizioni, un solo modello e un solo repository, R8 controllo negativo, intervallo largo. La regola d'uso in CLAUDE.md ne segue l'esito: PTC solo nel caso lettura e solo per icm_summary, file_stats e multi_grep.
+
 ## Conclusione
 
 breakEven: nessuno
