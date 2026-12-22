@@ -15,8 +15,11 @@ const localSettingsFile = '.claude/settings.local.json';
 const installationFile = '.claude-routing-backups/caronte-install.json';
 const sidebarPath = '.claude/skills/caronte-panel/';
 const ptcLocalPrefix = 'tools/ptc-local/';
+// Dati generati dal runner (fixture, report, log) mai distribuiti insieme ai moduli.
+const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
 function kitAsset(rel) {
-  return rel.startsWith(ptcLocalPrefix) || rel.startsWith('.claude/') &&
+  if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
+  return rel.startsWith('.claude/') &&
     !['.claude/settings.json', localSettingsFile].includes(rel.toLowerCase()) &&
     ![eccLocation, headroomLocation].some(location => rel.toLowerCase() === location || rel.toLowerCase().startsWith(location + '/')) &&
     !rel.startsWith('.claude/skills/caronte-panel/.claude-plugin/types/') &&
@@ -86,7 +89,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
       const known = [previous.hashes[rel], previous.v2Hashes[rel], previous.v21Hashes[rel],
         previous.v232Hashes?.[rel], previous.v24Hashes?.[rel], previous.outputFilterHashes?.[rel],
         previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.v26Hashes?.[rel],
-        previous.coordinatorStopHashes?.[rel], previous.preEccFullHashes?.[rel], previous.ptcDefaultHashes?.[rel], ...(previous.sidebarHashes?.[rel] ?? [])];
+        previous.coordinatorStopHashes?.[rel], previous.preEccFullHashes?.[rel], previous.ptcDefaultHashes?.[rel], previous.ptcV3Hashes?.[rel],...(previous.sidebarHashes?.[rel] ?? [])];
       const installedAsset = installedFiles?.get(rel);
       if (installedAsset) known.push(hash(installedAsset), hash(installedAsset.toString('utf8').replace(/\r\n/g, '\n')));
       const digest = hash(before);

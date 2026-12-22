@@ -28,6 +28,13 @@ test('kitAsset ammette solo il prefisso tools/ptc-local/', () => {
     'tests/ptc-local.test.cjs', 'tools/ptc-localx/a.cjs']) assert.equal(kitAsset(rel), false, rel);
 });
 
+test('kitAsset esclude i dati generati sotto tools/ptc-local/', () => {
+  for (const rel of ['tools/ptc-local/fixtures/a.json', 'tools/ptc-local/x/fixtures/a.json',
+    'tools/ptc-local/reports/r.md', 'tools/ptc-local/attempts.jsonl', 'tools/ptc-local/sub/run.log',
+    'tools/ptc-local/bench.report.json']) assert.equal(kitAsset(rel), false, rel);
+  assert.equal(kitAsset('tools/ptc-local/recipes.cjs'), true);
+});
+
 test('installazione: runner e skill identici al kit, plan di esempio valido, matcher con Bash', t => {
   const root = temporary(t);
   install(root, false, null, true);

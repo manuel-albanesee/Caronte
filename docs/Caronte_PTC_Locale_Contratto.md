@@ -558,6 +558,10 @@ Sessione: id casuale per processo per la sorgente `mcp`; per la CLI `opts.sessio
 
 `candidates` restituisce `{signatureHash, signature, runs, sessions, firstAt, lastAt}` ordinati per esecuzioni decrescenti e hash. `buildTemplate` accetta solo op in `allowedOps` (altrimenti `op_not_allowed`); `review` valuta i casi noti e, se uno fallisce, restituisce registro e indice invariati; se passa, una proposta `{revision, previous, template}`; `rollback` restituisce `previous`. Nessuna promozione automatica, nessun codice generato eseguito, `recipes.cjs` e `recipe-index.cjs` non vengono mai modificati. Nessun nuovo tool MCP, flag CLI o variabile d'ambiente.
 
+### 13.9 Distribuzione (PTC v3, fase 14)
+
+Installazione e aggiornamento distribuiscono i moduli di `tools/ptc-local/` ma non i dati generati: le cartelle `fixtures/` e `reports/` (anche annidate), i file `.jsonl` e `.log` e i file `.report.`. Le copie dei moduli PTC v3 precedenti (commit c6d3983) sono riconosciute da `previous-files.json` (gruppo `ptcV3Hashes`) e aggiornate senza conflitto; un file personalizzato resta un conflitto. Interruttori in vigore: `CARONTE_PTC_MCP=off` (nessuna registrazione del server `ptc`, rimozione delle voci Caronte), `CARONTE_PTC_TELEMETRY`, `CARONTE_PTC_HANDLES`, `CARONTE_PTC_CACHE`. Ricette ed esempio eseguibile: `docs/Caronte_PTC_Ricette.md`.
+
 ## 14. Fuori scopo
 
 | Voce | Condizione per riprenderla |
