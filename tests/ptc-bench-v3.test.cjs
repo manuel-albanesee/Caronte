@@ -448,6 +448,21 @@ test('B05: su 120 seed solo il ciclo noto, nessun arco interno extra, nessun tar
   }
 });
 
+test('B05 seed 1..300: ogni destinazione e un modulo esistente, l\'oracolo non ha archi verso moduli inesistenti', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const { spec } = scen.SCENARIOS.B05.generate(seed);
+    const names = new Set(spec.modules.map((m) => m.name));
+    assert.strictEqual(names.size, 20);
+    for (const m of spec.modules) for (const r of m.requires) assert.strictEqual(names.has(r), true);
+    const orc = O('B05', spec);
+    for (const e of orc.edges) {
+      const [from, to] = e.split('>');
+      assert.strictEqual(names.has(from) && names.has(to), true);
+    }
+    assert.strictEqual(orc.edges.some((e) => e.includes('m20') || e.includes('m21')), false);
+  }
+});
+
 test('percentile: interpolazione e ordinamento numerico', () => {
   assert.strictEqual(met.percentile([0, 10], 25), 2.5);
   assert.strictEqual(met.percentile([0, 10], 75), 7.5);
