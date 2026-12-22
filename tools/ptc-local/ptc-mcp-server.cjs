@@ -52,7 +52,7 @@ const describeArg = (recipe, arg) => {
   return c ? `${arg}=${describeConstraint(c)}` : arg;
 };
 const describeRecipe = (r) => `${r.id}(${r.args.map((a) => describeArg(r.id, a)).join(',')})${r.use ? ': ' + r.use : ''}`;
-const runDescription = (recipes) => 'Legge e aggrega file locali in sola lettura, una chiamata, solo il risultato. Usala per: stato run ICM (icm_summary), byte e righe (file_stats), piu regex su piu file (multi_grep), pochi campi da molti file (file_headers con match). Per un lookup singolo usa Read o Grep. '
+const runDescription = (recipes) => 'Legge e aggrega file locali in sola lettura, una chiamata, solo il risultato. Usala per: stato run ICM (icm_summary), byte e righe (file_stats), piu regex su piu file (multi_grep). Per campi iniziali di molti file usa Grep. Per un lookup singolo usa Read o Grep. '
   + 'plan e una stringa JSON: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts"} oppure piano {"version":1,"steps":[...],"output":"id"}. '
   + 'Ricette:\n' + Object.values(recipes).map(describeRecipe).join('\n')
   + '\nDiagnosi: ptc_validate.';

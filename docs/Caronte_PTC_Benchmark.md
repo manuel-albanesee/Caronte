@@ -149,6 +149,20 @@ Misura del run `ptc-headers-match` (profilo lettura, 3 ripetizioni, casi R1, R3,
 
 Il costo medio per sessione è A 0.0553 e C 0.0442 USD, circa -20%. R4 non è confermato: prima A 0.0543 e C 0.0724, dopo A 0.0552 e C 0.0731. In 2 sessioni su 3 la variante C ha chiamato `file_headers` con `lines` 20 e senza `match` (17 KB), nella terza ha usato Grep; `match` non è mai stato usato, mentre nel prototipo lo era 3 volte su 3. Per questo `file_headers` non è più promossa: per pochi campi iniziali di molti file si usa Grep; la ricetta e `match` restano disponibili. Limiti: 3 ripetizioni, un modello, un repository, casi scelti anche dopo aver visto i risultati.
 
+#### Conferma dopo la rimozione
+
+Misura del run `ptc-headers-match` dopo aver tolto `file_headers` dal preambolo di `ptc_run` (profilo lettura, 3 ripetizioni, casi R3, R4, R8; dettaglio in `.icm/ptc-headers-match/03_rimozione/output/ptc-headers-match-001/conferma.md`). Il run si è fermato per budget a 17 righe su 18 (0.8767 USD, tetto 0.85): manca una sessione C di R8.
+
+- R3 mediana costUsd: A 0.0426, C 0.0379
+- R4 mediana costUsd: A 0.0533, C 0.0589
+- R8 mediana costUsd: A 0.0379, C 0.0381
+- decisione C (metrics-v3): restare opt-in
+- risparmio C su costUsd (metrics-v3): -1.3%, IC95 [-12.8%, 8.3%], p95 ratio 1.09
+- risparmio C su modelEquivalent (mediane): 4.1%
+- R4 C con file_headers: 0/3
+
+Nelle 3 sessioni C di R4 nessuna ricetta è stata usata, quindi la risposta da 17 KB non si ripete. La mediana R4 di C scende da 0.0731 a 0.0589 (A 0.0533): resta circa il 10% sopra A, ma senza quel costo. R3 conferma il vantaggio (A 0.0426, C 0.0379). L'esito complessivo di questi tre casi (-1.3%) non contraddice la regola d'uso: due casi su tre (R4 e R8) sono quelli in cui la PTC non serve. Limiti: 3 ripetizioni, un modello, un repository, una sessione C di R8 non eseguita per il tetto di budget.
+
 ## Conclusione
 
 breakEven: nessuno
@@ -158,5 +172,7 @@ breakEven: nessuno
 - Perche da 1 a 4 letture convenga la chiamata iterata? Non conviene: lo schema e trascurabile nel caso banale, ma ToolSearch e gli errori di grammatica del piano superano il risparmio di letture gia nelle righe k1, k3 e k5.
 - La soglia delle 5 letture e giustificata? No: la misura non mostra alcun punto di pareggio fino a k=50, quindi la soglia va rivista.
 - La PTC di default e giustificata? Non da questi dati: nessun risparmio, accuratezza non migliore e nessun run solo PTC, a fronte di un'adozione alta.
+
+La regola attuale è più mirata di questa conclusione (PTC solo per icm_summary, file_stats e multi_grep in agent senza Bash): vedi la sezione "Conferma dopo la rimozione".
 
 Prossimi passi suggeriti: correggere esempi e grammatica della skill `ptc-locale` (3 errori su 5 chiamate nella sonda), rivedere la soglia delle 5 letture, ripetere con compiti di aggregazione piu pesanti.

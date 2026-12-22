@@ -38,7 +38,10 @@ test('(b) use breve e descrizione una riga per ricetta', () => {
   for (const r of Object.values(RECIPES)) assert.ok(desc.split('\n').some((l) => l.startsWith(r.id + '(') && l.endsWith(': ' + r.use)), r.id);
   assert.match(desc, /Per un lookup singolo usa Read o Grep/);
   assert.match(desc, /output=counts\|text/);
-  for (const op of ['icm_summary', 'file_stats', 'multi_grep', 'file_headers con match']) assert.ok(desc.includes(op), op);
+  const preamble = desc.split('Ricette:')[0];
+  for (const op of ['icm_summary', 'file_stats', 'multi_grep']) assert.ok(preamble.includes(op), op);
+  assert.ok(!preamble.includes('file_headers'));
+  assert.ok(desc.split('Ricette:')[1].includes('file_headers('));
   assert.ok(!/usala subito/.test(desc));
 });
 
