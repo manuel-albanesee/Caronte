@@ -94,6 +94,16 @@ Misura del 2026-12-22 con claude 2.1.355 e claude-sonnet-5-5: scenari B01-B04, v
 
 Un risparmio negativo significa che C costa di piu di A. Su modelEquivalent mediano C rispetto ad A: B01 +3%, B02 +42%, B03 +66%, B04 +1%. L'accuratezza e uguale nelle due varianti (83.3%); a B04 fallisce 1 riga su 3 in entrambe. Nessuna delle 12 righe C si e risolta con il solo `ptc_run`, e in B01 non e mai stato chiamato. Osservazioni nei transcript, non effetti misurati: la descrizione di `ptc_run` cita solo la ricetta `grep_rank`, e il modello ha inventato `json_fields`; il contratto citato nella descrizione non esiste nel progetto installato. Con 3 repliche per cella i risultati per scenario restano indicativi e l'IC e largo.
 
+### Rimisura con le ricette descritte
+
+Rimisura del 2026-12-22 (claude 2.1.355, claude-sonnet-5-5, B01-B04, A e C, 3 repliche, stato freddo, 24 righe valide). Unica differenza: la descrizione di `ptc_run` elenca le 14 ricette come id(arg,...) e non rimanda piu al contratto.
+
+- risparmio C su costUsd (metrics-v3): -10.6%, IC95 [-41.1%, 4.7%], p95 ratio 1.07
+- risparmio C su modelEquivalent (mediane): 2.8%
+- decisione C (metrics-v3): correggere e ripetere
+
+Rispetto alla misura precedente (-15.5% su costUsd, -39.8% su modelEquivalent, mantenere il nativo) i piani liberi in C passano da 4 a 0 e 5 righe C su 12 si risolvono con il solo `ptc_run`, ma l'IC95 comprende lo zero e il costo per successo resta piu alto in C: la differenza non e distinguibile dal rumore. Dettaglio in `.icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/misura.md`.
+
 ## Conclusione
 
 breakEven: nessuno
