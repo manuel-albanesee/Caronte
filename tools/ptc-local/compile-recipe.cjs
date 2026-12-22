@@ -46,7 +46,10 @@ function checkPatterns(req) {
   return new Set(p).size === p.length ? null : bad('patterns contiene duplicati');
 }
 
-const planGlob = (a) => ({ version: 1, steps: [{ id: 'f', tool: 'glob', args: { pattern: a.glob } }], output: 'f' });
+// match opzionale: se presente, stringa non vuota (anche null e' errore).
+const checkMatch = (req) => (req.match === undefined || (typeof req.match === 'string' && req.match.length > 0) ? null : bad('match non valido: stringa non vuota'));
+
+const planGlob =(a) => ({ version: 1, steps: [{ id: 'f', tool: 'glob', args: { pattern: a.glob } }], output: 'f' });
 const planRead = (a) => ({ version: 1, steps: [{ id: 'f', tool: 'readFile', args: { path: a.path } }], output: 'f' });
 function planGrep(a) {
   return {
@@ -83,8 +86,8 @@ const TABLE = {
     expand: planGlob,
   },
   file_headers: {
-    check: (r) => first(need(r, 'glob'), optC(r, 'file_headers', 'lines')),
-    args: (r) => ({ glob: r.glob, lines: r.lines === undefined ? 1 : r.lines }),
+    check: (r) => first(need(r, 'glob'), optC(r, 'file_headers', 'lines'), checkMatch(r)),
+    args: (r) => ({ glob: r.glob, lines: r.lines === undefined ? 1 : r.lines, ...(r.match === undefined ? {} : { match: r.match }) }),
     expand: planGlob,
   },
   file_sections: {

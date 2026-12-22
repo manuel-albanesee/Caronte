@@ -16,9 +16,9 @@ Run: `.icm/ptc-headers-match/run.json` (runId `ptc-headers-match-001`). Profilo:
 
 ## Input
 
-- `tools/ptc-local/recipes.cjs`, `tools/ptc-local/compile-recipe.cjs`, `tools/ptc-local/text-recipes.cjs`, `tools/ptc-local/ptc-local.cjs`, `tools/ptc-local/ptc-mcp-server.cjs`
+- `tools/ptc-local/recipes.cjs`, `tools/ptc-local/compile-recipe.cjs`, `tools/ptc-local/text-recipes.cjs`, `tools/ptc-local/ptc-local.cjs`; `tools/ptc-local/ptc-mcp-server.cjs`, `tests/ptc-adoption.test.cjs` e `tests/ptc-headers-match.test.cjs` sono letti e modificati qui ma tracciati da 03_rimozione (vedi Ordine)
 - `tools/ptc-bench/live-v3.cjs`, `tools/ptc-bench/real-cases.cjs`
-- `tests/ptc-adoption.test.cjs`, `tests/ptc-recipes-text.test.cjs`, `tests/ptc-bench-profile.test.cjs`, `tests/ptc-local-skill.test.cjs`
+- `tests/ptc-recipes-text.test.cjs`, `tests/ptc-bench-real-cases.test.cjs`, `tests/ptc-bench-profile.test.cjs`, `tests/ptc-local-skill.test.cjs`
 - `docs/Caronte_PTC_Ricette.md`, `docs/Caronte_PTC_Locale_Contratto.md`
 - `.claude/skills/ptc-locale/SKILL.md`
 
@@ -83,8 +83,8 @@ Run: `.icm/ptc-headers-match/run.json` (runId `ptc-headers-match-001`). Profilo:
 ## Output
 
 - `tools/ptc-local/recipes.cjs`, `tools/ptc-local/compile-recipe.cjs`, `tools/ptc-local/text-recipes.cjs`, `tools/ptc-local/ptc-mcp-server.cjs`
-- `tools/ptc-bench/live-v3.cjs`
-- `tests/ptc-headers-match.test.cjs` (nuovo), `tests/ptc-adoption.test.cjs`
+- `tools/ptc-bench/live-v3.cjs`, `tools/ptc-bench/real-cases.cjs` (la copia fissa esclude `.claude/skills/ptc-locale`, altrimenti install.cjs la rifiuta), `tests/ptc-bench-real-cases.test.cjs`
+- `tests/ptc-headers-match.test.cjs` (nuovo), `tests/ptc-adoption.test.cjs`, `tools/ptc-local/ptc-mcp-server.cjs`: modificati qui, non elencati nelle uscite del manifest perché la fase 03_rimozione li riscrive e ne porta la ricevuta
 - `docs/Caronte_PTC_Ricette.md`, `docs/Caronte_PTC_Locale_Contratto.md`
 - `.claude/skills/ptc-locale/SKILL.md`
 - eventuali `.claude/agents/*.md` (vedi D)
@@ -125,7 +125,7 @@ node --test tests/ptc-headers-match.test.cjs tests/ptc-adoption.test.cjs tests/p
 
 ### Qualità (ub-mode)
 
-Dopo la revisione del diff, l'orchestratore esegue `crapper` (CRAP<10) e `mutator` sui soli `recipes.cjs`, `ptc-mcp-server.cjs` e `live-v3.cjs`, con il comando mirato sopra. Usa `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`. I mutanti sopravvissuti nel codice toccato si uccidono con test o si motivano come equivalenti nell'handoff.
+Dopo la revisione del diff, l'orchestratore esegue `crapper` (CRAP<10) e `mutator` sui soli `recipes.cjs`, `compile-recipe.cjs`, `text-recipes.cjs`, `ptc-mcp-server.cjs`, `live-v3.cjs` e `real-cases.cjs`, con il comando mirato sopra. Usa `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`. I mutanti sopravvissuti nel codice toccato si uccidono con test o si motivano come equivalenti nell'handoff.
 
 ## Handoff
 
@@ -144,6 +144,10 @@ Prima di questa fase l'orchestratore chiude i check di `.icm/ptc-adoption` 03 e 
 - le ricevute di `ptc-adoption` 01 e 02 possono risultare obsolete, perché cambiano `recipes.cjs`, `live-v3.cjs` e `ptc-mcp-server.cjs`;
 - l'orchestratore le riverifica con `icm.cjs check` (il verify di ptc-adoption 01 accetta `match` nell'uso di `file_headers`).
 
+## Esito della misura 02 e verify aggiornato
+
+La misura 02 non ha confermato R4 (mediana A 0.0552, C 0.0731: in 2 sessioni C su 3 il modello chiama file_headers con lines 20 senza match). Il verify accetta quindi il preambolo di `ptc_run` e `SKILL.md` con o senza `file_headers`; `icm_summary`, `file_stats` e `multi_grep` restano obbligatori. La rimozione dal preambolo la fa 03_rimozione.
+
 ## Verify
 
 `node -e <v01>` (vedi `run.json`). Fallisce se:
@@ -152,9 +156,10 @@ Prima di questa fase l'orchestratore chiude i check di `.icm/ptc-adoption` 03 e 
 - con `match` i dati non sono quelli attesi;
 - `E_SCHEMA` o la regex invalida non sono trattati come previsto;
 - `use` è diverso;
-- la descrizione contiene ancora `usala subito` o il preambolo non nomina le quattro operazioni e `Per un lookup singolo usa Read o Grep`;
+- la descrizione contiene ancora `usala subito` o il preambolo non nomina `icm_summary`, `file_stats`, `multi_grep` e `Per un lookup singolo usa Read o Grep`;
 - i limiti sono superati;
-- `SKILL.md` non nomina le quattro ricette;
+- `SKILL.md` non nomina `icm_summary`, `file_stats` e `multi_grep`;
+- `real-cases.cjs` non esclude `.claude/skills/ptc-locale` dalla copia fissa;
 - `runLive` non rifiuta `--cases` senza profilo, con id sconosciuti, duplicati o fuori ordine;
 - manca l'handoff;
 - i test mirati falliscono.

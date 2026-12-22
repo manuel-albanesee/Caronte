@@ -56,6 +56,8 @@ function fixture() {
   put(root, 'docs/keep.md', 'k');
   put(root, 'tools/ptc-local/compile-recipe.cjs', 'old');
   put(root, 'CLAUDE.md', 'routing');
+  put(root, '.claude/skills/ptc-locale/SKILL.md', 'nuova');
+  put(root, '.claude/skills/altra/SKILL.md', 'altra');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'base');
   return { root, commit: git(root, 'rev-parse', 'HEAD').trim() };
@@ -72,7 +74,8 @@ test('writeCopy esclude i percorsi con risposte e tiene il resto', () => {
   real.writeCopy(dest, fx.root, fx.commit);
   assert.ok(fs.existsSync(path.join(dest, 'docs', 'keep.md')));
   assert.ok(fs.existsSync(path.join(dest, 'install.cjs')));
-  for (const p of ['.icm/ptc-bench-v3', '.icm/ptc-recipes-desc', '.icm/ptc-real-cases', 'docs/My Benchmark.md', 'tools/ptc-local', 'CLAUDE.md']) assert.equal(fs.existsSync(path.join(dest, p)), false, p);
+  for (const p of ['.icm/ptc-bench-v3', '.icm/ptc-recipes-desc', '.icm/ptc-real-cases', 'docs/My Benchmark.md', 'tools/ptc-local', 'CLAUDE.md', '.claude/skills/ptc-locale/SKILL.md']) assert.equal(fs.existsSync(path.join(dest, p)), false, p);
+  assert.ok(fs.existsSync(path.join(dest, '.claude', 'skills', 'altra', 'SKILL.md')));
 });
 
 function repoOf(fx) {

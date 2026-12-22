@@ -8,7 +8,7 @@ const { execFileSync } = require('node:child_process');
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXED_COMMIT = '504c0903bf3d9e7f4f7f5589cd18719b8da05901';
 const CASE_IDS = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'];
-const EXCLUDES = ['.icm/ptc-bench*', '.icm/ptc-recipes-desc', '.icm/ptc-real-cases', 'docs/*Benchmark*', 'tools/ptc-local', 'CLAUDE.md'];
+const EXCLUDES = ['.icm/ptc-bench*', '.icm/ptc-recipes-desc', '.icm/ptc-real-cases', 'docs/*Benchmark*', 'tools/ptc-local', '.claude/skills/ptc-locale', 'CLAUDE.md'];
 const BIG = 1024 * 1024 * 1024;
 
 // ---------- copia ----------

@@ -32,13 +32,14 @@ test('(b) use breve e descrizione una riga per ricetta', () => {
   for (const r of Object.values(RECIPES)) {
     assert.ok(typeof r.use === 'string' && r.use.length > 0 && r.use.length <= 60 && !/\n/.test(r.use), r.id);
   }
-  assert.match(RECIPES.file_headers.use, /multi_grep/);
+  assert.match(RECIPES.file_headers.use, /match/);
   const desc = runDescription(RECIPES);
   assert.ok(desc.length < 1500, String(desc.length));
   for (const r of Object.values(RECIPES)) assert.ok(desc.split('\n').some((l) => l.startsWith(r.id + '(') && l.endsWith(': ' + r.use)), r.id);
   assert.match(desc, /Per un lookup singolo usa Read o Grep/);
   assert.match(desc, /output=counts\|text/);
-  assert.match(desc, /usala subito/);
+  for (const op of ['icm_summary', 'file_stats', 'multi_grep', 'file_headers con match']) assert.ok(desc.includes(op), op);
+  assert.ok(!/usala subito/.test(desc));
 });
 
 test('(c) multi_grep output counts e text', async () => {

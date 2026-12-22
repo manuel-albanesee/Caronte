@@ -30,9 +30,21 @@ const E_CODES = /\bE_[A-Z_]+\b/g;
 const SESSION_TIMEOUT_MS = 600000;
 
 // ---------- piano e prompt ----------
-function planLive(seed, suite = 'sintetici', reps = 3) {
+// Casi scelti con --cases (meta.cases) oppure tutti quelli della suite.
+const casesOf = (meta) => (Array.isArray(meta.cases) ? meta.cases : suiteOf(meta.suite).ids);
+
+// Motivo del rifiuto di un elenco di casi (null se valido): ids della suite, distinti, nell'ordine della suite.
+function casesReason(list, suite) {
+  if (!Array.isArray(list) || list.length === 0) return 'cases deve essere un elenco non vuoto';
+  const order = suiteOf(suite).ids;
+  const idx = list.map((id) => order.indexOf(id));
+  if (idx.includes(-1)) return 'cases contiene id estranei alla suite';
+  return idx.every((v, i) => i === 0 || v > idx[i - 1]) ? null : 'cases deve essere distinto e nell\'ordine della suite';
+}
+
+function planLive(seed, suite = 'sintetici', reps = 3, cases = undefined) {
   const s = suiteOf(suite);
-  return scen.planRuns({ scenarios: s.ids, variants: ['A', 'C'], states: ['freddo'], reps, seed, sizes: s.sizes });
+  return scen.planRuns({ scenarios: cases || s.ids, variants: ['A', 'C'], states: ['freddo'], reps, seed, sizes: s.sizes });
 }
 
 const FORMS = {
@@ -410,15 +422,25 @@ function profileReasons(meta) {
   if (meta.profile === undefined) return [];
   const out = PROFILES.includes(meta.profile) ? [] : ['meta.profile non valido'];
   if (!repsValid(meta.reps)) out.push('meta.reps non valido');
-  else if (planLive(meta.seed, meta.suite || 'sintetici', meta.reps).length !== meta.planned) out.push('planned diverso dal piano');
+  else if (planLive(meta.seed, meta.suite || 'sintetici', meta.reps, meta.cases).length !== meta.planned) out.push('planned diverso dal piano');
   return [...out, ...warmupReasons(meta)];
+}
+
+// meta.cases ammesso solo con profilo e se valido.
+function metaCasesReasons(meta) {
+  if (meta.cases === undefined) return [];
+  if (meta.profile === undefined) return ['meta.cases richiede meta.profile'];
+  const why = casesReason(meta.cases, meta.suite || 'sintetici');
+  return why ? [`meta.${why}`] : [];
 }
 
 function checkResults(res) {
   const bad = schemaReasons(res);
   if (bad.length) return { ok: false, reasons: bad };
+  const caseBad = metaCasesReasons(res.meta);
+  if (caseBad.length) return { ok: false, reasons: caseBad };
   const reps = res.meta.profile !== undefined && repsValid(res.meta.reps) ? res.meta.reps : 3;
-  const planned = new Map(planLive(res.meta.seed, res.meta.suite || 'sintetici', reps).map((r) => [keyOf(r), r]));
+  const planned = new Map(planLive(res.meta.seed, res.meta.suite || 'sintetici', reps, res.meta.cases).map((r) => [keyOf(r), r]));
   const reasons = [...profileReasons(res.meta), ...duplicateReasons(res.rows), ...expectedReasons(res),...res.rows.flatMap((r) => rowReasons(r, planned, res.meta)), ...totalsReasons(res)];
   return { ok: reasons.length === 0, reasons };
 }
@@ -470,7 +492,7 @@ function costMedianLine(id, valid) {
 function profileLines(meta, valid) {
   if (meta.profile === undefined) return [];
   const head = `- profilo: ${meta.profile}, reps ${meta.reps}, warm-up scartati ${Array.isArray(meta.warmup) ? meta.warmup.length : 0}`;
-  return [head, ...suiteOf(meta.suite).ids.map((id) => costMedianLine(id, valid))];
+  return [head, ...casesOf(meta).map((id) => costMedianLine(id, valid))];
 }
 
 function summaryLines(results) {
@@ -485,13 +507,13 @@ function summaryLines(results) {
     `- spesa costUsd: ${meta.spentUsd.toFixed(4)} USD`,
     variantLine('A', rep.A), variantLine('C', rep.C), savingsLine(rep.C), medianLine(valid),
     `- decisione C (metrics-v3): ${decision ?? metrics.DECISIONS.OPT_IN}`,
-    ...suiteOf(meta.suite).ids.map((s) => scenarioLine(s, valid)),
+    ...casesOf(meta).map((s) => scenarioLine(s, valid)),
     ...profileLines(meta, valid),
   ];
 }
 
 // ---------- CLI ----------
-const VALUE_FLAGS = ['out', 'budget-usd', 'seed', 'in', 'suite', 'profile', 'reps'];
+const VALUE_FLAGS = ['out', 'budget-usd', 'seed', 'in', 'suite', 'profile', 'reps', 'cases'];
 
 function parseArgs(argv) {
   const flags = {};
@@ -513,7 +535,16 @@ function guardError(flags, env) {
   if (env.PTC_BENCH_V3_LIVE !== '1') return 'serve PTC_BENCH_V3_LIVE=1';
   if (budgetOf(flags['budget-usd']) === null) return `--budget-usd deve essere un numero in (0, ${MAX_BUDGET}]`;
   if (!flags.out) return '--out obbligatorio';
-  return suiteSeedError(flags) || profileError(flags);
+  return suiteSeedError(flags) || profileError(flags) || casesError(flags);
+}
+
+const parseCases = (raw) => raw.split(',');
+
+function casesError(flags) {
+  if (flags.cases === undefined) return null;
+  if (flags.profile === undefined) return '--cases richiede --profile';
+  const why = casesReason(parseCases(flags.cases), flags.suite || 'sintetici');
+  return why ? `--${why}` : null;
 }
 
 function profileError(flags) {
@@ -562,7 +593,10 @@ async function initialState(flags, ctx) {
 
 function profileMeta(flags) {
   if (flags.profile === undefined) return {};
-  return { profile: flags.profile, reps: flags.reps === undefined ? 3 : Number(flags.reps) };
+  return {
+    profile: flags.profile, reps: flags.reps === undefined ? 3 : Number(flags.reps),
+    ...(flags.cases === undefined ? {} : { cases: parseCases(flags.cases) }),
+  };
 }
 
 async function newMeta(flags, ctx, budget) {
@@ -570,7 +604,7 @@ async function newMeta(flags, ctx, budget) {
   const suite = flags.suite || 'sintetici';
   const prof = profileMeta(flags);
   return {
-    runId: suiteOf(suite).runId, live: true, stub: ctx.stub, model: MODEL, seed, planned: planLive(seed, suite, prof.reps).length, budgetUsd: budget,
+    runId: suiteOf(suite).runId, live: true, stub: ctx.stub, model: MODEL, seed, planned: planLive(seed, suite, prof.reps, prof.cases).length, budgetUsd: budget,
     spentUsd: 0, stoppedForBudget: false, startedAt: ctx.now(), claudeVersion: await claudeVersion(ctx),
     ...(suite === 'reali' ? { suite } : {}), ...prof,
   };
@@ -580,8 +614,9 @@ async function newMeta(flags, ctx, budget) {
 async function runWarmup(state, ctx) {
   const s = suiteOf(ctx.suite);
   const warmup = [];
+  const first = casesOf(state.meta)[0];
   for (const variant of ['A', 'C']) {
-    const row = { block: 0, scenario: s.ids[0], size: s.sizes[s.ids[0]], variant, seed: state.meta.seed };
+    const row = { block: 0, scenario: first, size: s.sizes[first], variant, seed: state.meta.seed };
     const r = await runRow(row, ctx);
     warmup.push({ variant, costUsd: r.costUsd, exact: r.exact, discard: r.discard });
   }
@@ -599,7 +634,7 @@ async function executeRun(flags, ctx) {
     saveResults(flags.out, state);
   }
   state.meta.spentUsd = spentOf(state);
-  for (const row of planLive(state.meta.seed, ctx.suite, state.meta.reps).filter((r) => !done.has(keyOf(r)))) {
+  for (const row of planLive(state.meta.seed, ctx.suite, state.meta.reps, state.meta.cases).filter((r) => !done.has(keyOf(r)))) {
     if (state.meta.spentUsd >= state.meta.budgetUsd) { state.meta.stoppedForBudget = true; break; }
     state.rows.push(await runRow(row, ctx));
     state.meta.spentUsd = spentOf(state);

@@ -448,9 +448,11 @@ Sei ricette nel registro (revisione 1). Richiesta piatta `{recipe, ...argomenti}
 | `file_stats` | `glob` | `[[path,{bytes,lines,chars}]]` ordinato per path | `bytes` (`meta.units`: bytes, lines, codePoints) |
 | `grep_count` | `pattern`, `glob`, `unit` lines\|occurrences (default lines), `limit` 1-100 opz. | `[[path,n]]`, file a 0 omessi; `meta.total` | `matchingLines` / `occurrences` |
 | `multi_grep` | `patterns` 1-10 distinti, `glob`, `output` counts\|text (default counts) | counts: `[[path,[n per pattern]]]`; text: `[[path,[[n,testo]]]]` (n da 1, testo max 300 caratteri), file senza corrispondenze omessi | `matchingLinesPerPattern` (counts); `matchingLines` con `cutLines` = righe tagliate (text) |
-| `file_headers` | `glob`, `lines` 1-20 (default 1) | `[[path,[righe]]]` (BOM e CRLF normalizzati, file vuoto `[]`) | `lines` |
+| `file_headers` | `glob`, `lines` 1-20 (default 1), `match` regex opz. | `[[path,[righe]]]` (BOM e CRLF normalizzati, file vuoto `[]`); con `match` restano solo le righe corrispondenti tra le prime `lines`, `[]` se nessuna | `lines` |
 | `file_sections` | `path` (usato come glob, solo il primo file), `start`, `end` opz., `mode` first\|all (default all) | `{found, sections:[[line,[righe]]]}` | `lines` |
 | `log_summary` | `path`, `format` = `iso8601` | `{entries, invalidTimestamp, continuationLines, orphanLines, first, last, byLevel}` | `entries` |
+
+`file_headers` con `match`: il filtro agisce sulle prime `lines` righe (non oltre); `match` deve essere una stringa non vuota (altrimenti E_SCHEMA), una regex non valida da lo stesso esito di `multi_grep`; senza `match` l'uscita e i `args` del piano restano identici (stessa chiave di cache).
 
 Regole: `grep_count` con `limit` tiene i primi N per path (`truncated:true` se tagliati). `file_sections`: `line` e il numero (base 1) della prima riga dopo il delimitatore; la sezione termina prima del successivo `start`, al PRIMO `end` (la riga `end` non e inclusa) o a EOF; oltre 50 sezioni `section_cap`. `multi_grep` accetta output=counts|text (default counts). `multi_grep` oltre 5.000.000 di righe*pattern: `work_cap`. `log_summary`: una riga senza prefisso ISO e continuazione (o orfana se precede la prima voce); date inesistenti contano in `invalidTimestamp` ed escono da `first`/`last`.
 

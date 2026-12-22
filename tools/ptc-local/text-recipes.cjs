@@ -105,7 +105,11 @@ function multiGrep(h, st, args) {
 
 function fileHeaders(h, st, args) {
   return withCoverage(st, () => {
-    const { rows, r } = perFile(h, st, args.glob, (rd) => h.splitLines(rd.text).slice(0, args.lines));
+    const re = args.match === undefined ? null : h.compileRegex(args.match);
+    const { rows, r } = perFile(h, st, args.glob, (rd) => {
+      const head = h.splitLines(rd.text).slice(0, args.lines);
+      return re ? head.filter((l) => re.test(l)) : head;
+    });
     // Oltre MAX_LIST righe l'elenco e tagliato e l'esito non e esatto (list_cap).
     if (rows.length > MAX_LIST) h.note(st.ctx, 'list_cap', rows.length - MAX_LIST);
     return { data: rows.slice(0, MAX_LIST), meta: baseMeta('lines', r) };

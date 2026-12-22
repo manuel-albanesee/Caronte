@@ -20,10 +20,10 @@ Qualunque esito è accettato. Se il budget si esaurisce, il file resta valido so
 
 - `.icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/lettura/results.json`: il «prima», profilo lettura.
 - `.icm/ptc-headers-match/01_filtro/output/ptc-headers-match-001/handoff.md`
-- `docs/Caronte_PTC_Benchmark.md`
 - `CLAUDE.md`
 - `.claude/skills/ptc-locale/SKILL.md`
 - `docs/Caronte_PTC_Default.md`
+- `docs/Caronte_PTC_Benchmark.md` (letto e modificato qui, ma non nel manifest: 03_rimozione lo riscrive e ne porta la ricevuta)
 - `tools/ptc-bench/live-v3.cjs`, solo lettura per `summaryLines` e `checkResults`.
 - Il `results.json` prodotto dall'orchestratore.
 
@@ -121,7 +121,7 @@ L'handoff (Keep a Log) contiene:
 - `.icm/ptc-headers-match/02_misura/output/ptc-headers-match-001/results.json`: lo scrive l'orchestratore con il comando sopra.
 - `.icm/ptc-headers-match/02_misura/output/ptc-headers-match-001/tabella.md`
 - `.icm/ptc-headers-match/02_misura/output/ptc-headers-match-001/misura.md`
-- `docs/Caronte_PTC_Benchmark.md`
+- `docs/Caronte_PTC_Benchmark.md` (sottosezione `#### Correzione di R4`; il verify la controlla, la ricevuta del file è di 03_rimozione)
 - `CLAUDE.md`
 - `.claude/skills/ptc-locale/SKILL.md`
 - `docs/Caronte_PTC_Default.md`
