@@ -104,6 +104,16 @@ Rimisura del 2026-12-22 (claude 2.1.355, claude-sonnet-5-5, B01-B04, A e C, 3 re
 
 Rispetto alla misura precedente (-15.5% su costUsd, -39.8% su modelEquivalent, mantenere il nativo) i piani liberi in C passano da 4 a 0 e 5 righe C su 12 si risolvono con il solo `ptc_run`, ma l'IC95 comprende lo zero e il costo per successo resta piu alto in C: la differenza non e distinguibile dal rumore. Dettaglio in `.icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/misura.md`.
 
+### Casi reali
+
+Misura del 2026-12-22 (claude 2.1.355, claude-sonnet-5-5) su 5 compiti reali R1-R5, varianti A e C, 3 repliche, stato freddo, 30 righe valide su 30, spesa 3.2489 USD. La copia del repository e al commit fisso 504c0903, con esclusi .icm/ptc-bench*, .icm/ptc-recipes-desc, .icm/ptc-real-cases, docs/*Benchmark*, tools/ptc-local e CLAUDE.md (gli ultimi due reinstallati dal kit corrente). Dettaglio in `.icm/ptc-real-cases/04_misura/output/ptc-real-cases-001/misura.md`.
+
+- risparmio C su costUsd (metrics-v3): 2.2%, IC95 [-6.3%, 9.9%], p95 ratio 1.03
+- risparmio C su modelEquivalent (mediane): 6.4%
+- decisione C (metrics-v3): restare opt-in
+
+L'accuratezza e 93.3% in entrambe le varianti. Per caso (mediane di costUsd, A -> C): R3 0.0939 -> 0.0857 e R5 0.1118 -> 0.0873 costano meno in C; R2 0.0852 -> 0.0855 e pari; R1 0.1642 -> 0.1683 e R4 0.0993 -> 0.1108 costano di piu. R5, scelto come controllo non conveniente per la PTC, ha dato il miglior risultato, contro l'attesa. L'IC95 comprende lo zero: la differenza complessiva non e distinguibile dal rumore. Limiti: 3 repliche per caso, 5 casi da un solo repository, differenze per caso mediane di 3 valori. La suite e diversa dalla rimisura sintetica (-10.6% su costUsd, "correggere e ripetere"): confronto solo qualitativo, numeri non sommati.
+
 ## Conclusione
 
 breakEven: nessuno
