@@ -1,0 +1,32 @@
+| block | variante | exact | scarto | costUsd | numTurns | retries |
+|---|---|---|---|---|---|---|
+| R1|freddo|0 | A | true |  | 0.17345290000000002 | 11 | 0 |
+| R1|freddo|0 | C | true |  | 0.1457315 | 12 | 0 |
+| R1|freddo|1 | A | true |  | 0.16415800000000003 | 8 | 0 |
+| R1|freddo|1 | C | true |  | 0.1683141 | 9 | 0 |
+| R1|freddo|2 | A | false |  | 0.1405303 | 9 | 0 |
+| R1|freddo|2 | C | false |  | 0.1794611 | 13 | 0 |
+| R2|freddo|0 | A | true |  | 0.084479 | 2 | 0 |
+| R2|freddo|0 | C | true |  | 0.08574709999999999 | 2 | 0 |
+| R2|freddo|1 | C | true |  | 0.08492689999999999 | 2 | 0 |
+| R2|freddo|1 | A | true |  | 0.0851732 | 2 | 0 |
+| R2|freddo|2 | A | true |  | 0.088869 | 3 | 0 |
+| R2|freddo|2 | C | true |  | 0.08550869999999999 | 2 | 0 |
+| R3|freddo|0 | C | true |  | 0.0856785 | 4 | 0 |
+| R3|freddo|0 | A | true |  | 0.09393330000000001 | 8 | 0 |
+| R3|freddo|1 | A | true |  | 0.096183 | 8 | 0 |
+| R3|freddo|1 | C | true |  | 0.08655300000000002 | 3 | 0 |
+| R3|freddo|2 | C | true |  | 0.0851021 | 4 | 0 |
+| R3|freddo|2 | A | true |  | 0.0890726 | 7 | 0 |
+| R4|freddo|0 | A | true |  | 0.1012611 | 4 | 0 |
+| R4|freddo|0 | C | true |  | 0.1165254 | 6 | 1 |
+| R4|freddo|1 | A | true |  | 0.0936712 | 3 | 0 |
+| R4|freddo|1 | C | true |  | 0.1108333 | 5 | 1 |
+| R4|freddo|2 | A | true |  | 0.09933550000000001 | 3 | 0 |
+| R4|freddo|2 | C | true |  | 0.1104067 | 5 | 1 |
+| R5|freddo|0 | A | true |  | 0.1191985 | 8 | 0 |
+| R5|freddo|0 | C | true |  | 0.0877203 | 3 | 0 |
+| R5|freddo|1 | A | true |  | 0.11176979999999997 | 7 | 0 |
+| R5|freddo|1 | C | true |  | 0.08727489999999999 | 3 | 0 |
+| R5|freddo|2 | C | true |  | 0.08671090000000001 | 3 | 0 |
+| R5|freddo|2 | A | true |  | 0.10130810000000001 | 5 | 0 |
