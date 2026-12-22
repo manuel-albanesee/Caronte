@@ -6,12 +6,33 @@ const os = require('node:os');
 const path = require('node:path');
 const { TOOLS, runDescription } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-mcp-server.cjs'));
 const { RECIPES } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'recipes.cjs'));
+const { compileRecipe, CONSTRAINTS, describeConstraint } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'compile-recipe.cjs'));
 const { runPlan, canonical } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-local.cjs'));
 
 const desc = TOOLS[0].description;
 
-test('ogni ricetta del registro e elencata come id(args)', () => {
-  for (const r of Object.values(RECIPES)) assert.ok(desc.includes(`${r.id}(${r.args.join(',')})`), r.id);
+test('ogni ricetta del registro e elencata come id(args) con i vincoli', () => {
+  for (const r of Object.values(RECIPES)) {
+    const args = r.args.map((a) => (CONSTRAINTS[r.id] && CONSTRAINTS[r.id][a] ? `${a}=${describeConstraint(CONSTRAINTS[r.id][a])}` : a));
+    assert.ok(desc.includes(`${r.id}(${args.join(',')})`), r.id);
+  }
+});
+
+test('i vincoli attesi compaiono nella descrizione', () => {
+  assert.ok(desc.includes('grep_count(pattern,glob,unit=lines|occurrences,limit=1-100)'));
+  for (const s of ['lines=1-20', 'mode=first|all', 'minBytes=0-262144', 'format=iso8601']) assert.ok(desc.includes(s), s);
+});
+
+test('vincoli coerenti con il check: valori elencati accettati, fuori respinti', () => {
+  const base = { grep_rank: { pattern: 'x', glob: 'a' }, grep_count: { pattern: 'x', glob: 'a' }, file_headers: { glob: 'a' }, file_sections: { path: 'a', start: 's' }, log_summary: { path: 'a', format: 'iso8601' }, duplicate_detection: { glob: 'a' } };
+  for (const [id, args] of Object.entries(CONSTRAINTS)) {
+    for (const [key, c] of Object.entries(args)) {
+      const good = c.int ? [c.int[0], c.int[1]] : c.enum;
+      const out = c.int ? [c.int[0] - 1, c.int[1] + 1, 1.5] : ['zz'];
+      for (const v of good) assert.equal(compileRecipe({ recipe: id, ...base[id], [key]: v }).ok, true, `${id}.${key}=${v}`);
+      for (const v of out) assert.equal(compileRecipe({ recipe: id, ...base[id], [key]: v }).ok, false, `${id}.${key}=${v}`);
+    }
+  }
 });
 
 test('la descrizione coincide con runDescription(RECIPES)', () => {

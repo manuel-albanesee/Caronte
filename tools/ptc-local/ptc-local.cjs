@@ -280,15 +280,47 @@ function globToken(pattern, i) {
   if (c === '?') return { re: '[^/]', skip: 0 };
   return { re: c.replace(GLOB_ESCAPE, '\\$&'), skip: 0 };
 }
-function globRegex(pattern) {
-  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_PATTERN) toolErr('pattern glob non valido');
+const MAX_BRACE_ALTERNATIVES = 64;
+// Legge il gruppo { ... } che si apre in `open`: alternative al livello 0 e indice della graffa di chiusura.
+function readBraceGroup(p, open) {
+  const parts = [];
+  let depth = 1, from = open + 1;
+  for (let i = from; i < p.length; i += 1) {
+    const c = p[i];
+    if (c === '{') depth += 1;
+    else if (c === '}') depth -= 1;
+    if (depth === 0) { parts.push(p.slice(from, i)); return { parts, end: i }; }
+    if (c === ',' && depth === 1) { parts.push(p.slice(from, i)); from = i + 1; }
+  }
+  return toolErr('glob: graffa { non chiusa');
+}
+function capAlternatives(list) {
+  if (list.length > MAX_BRACE_ALTERNATIVES) toolErr(`glob: oltre ${MAX_BRACE_ALTERNATIVES} alternative con le graffe`);
+  return list;
+}
+function expandBraces(p) {
+  const open = p.indexOf('{'), close = p.indexOf('}');
+  if (close >= 0 && (open < 0 || close < open)) toolErr('glob: graffa } senza apertura');
+  if (open < 0) return [p];
+  const g = readBraceGroup(p, open);
+  if (g.parts.length < 2) toolErr(g.parts[0] === '' ? 'glob: gruppo {} vuoto' : 'glob: gruppo {} senza virgola');
+  const alts = capAlternatives(g.parts.flatMap(expandBraces));
+  const tails = expandBraces(p.slice(g.end + 1));
+  capAlternatives(new Array(alts.length * tails.length));
+  return alts.flatMap((a) => tails.map((t) => p.slice(0, open) + a + t));
+}
+function singleGlobRegex(pattern) {
   let out = '';
   for (let i = 0; i < pattern.length; i += 1) {
     const t = globToken(pattern, i);
     out += t.re;
     i += t.skip;
   }
-  return new RegExp('^' + out + '$');
+  return out;
+}
+function globRegex(pattern) {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_PATTERN) toolErr('pattern glob non valido');
+  return new RegExp('^(?:' + expandBraces(pattern).map(singleGlobRegex).join('|') + ')$');
 }
 function dirEntries(ctx, relDir) {
   const { abs } = relDir === '' ? { abs: ctx.root } : secure(ctx, relDir);
@@ -1007,4 +1039,4 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { learnCandidates, fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
+module.exports = { learnCandidates, fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS, MAX_BRACE_ALTERNATIVES };

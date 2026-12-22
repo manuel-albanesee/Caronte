@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { runPlan, fingerprintOf, canonical } = require(path.join(__dirname, 'ptc-local.cjs'));
 const { RECIPES } = require(path.join(__dirname, 'recipes.cjs'));
+const { CONSTRAINTS, describeConstraint } = require(path.join(__dirname, 'compile-recipe.cjs'));
 const { createStore } = require(path.join(__dirname, 'handles.cjs'));
 const { createCache, cacheSwitch } = require(path.join(__dirname, 'cache.cjs'));
 
@@ -46,9 +47,14 @@ const MAX_LINE = 1024 * 1024;
 const SERVER_INFO = { name: 'ptc-local', version: '1.0.0' };
 
 // Descrizione di ptc_run generata dal registro: ogni ricetta come id(arg,...).
+const describeArg = (recipe, arg) => {
+  const c = (CONSTRAINTS[recipe] || {})[arg];
+  return c ? `${arg}=${describeConstraint(c)}` : arg;
+};
+const describeRecipe = (r) => `${r.id}(${r.args.map((a) => describeArg(r.id, a)).join(',')})`;
 const runDescription = (recipes) => 'Esegue in sola lettura letture e aggregazioni locali; restituisce solo il risultato. Per un lookup singolo usa Read o Grep. '
   + 'plan e una stringa JSON: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts"} oppure piano {"version":1,"steps":[...],"output":"id"}. '
-  + 'Ricette: ' + Object.values(recipes).map((r) => `${r.id}(${r.args.join(',')})`).join(' ')
+  + 'Ricette: ' + Object.values(recipes).map(describeRecipe).join(' ')
   + '. Diagnosi: ptc_validate.';
 const RUN_DESC = runDescription(RECIPES);
 const VALIDATE_DESC = 'Valida un piano o una ricetta PTC senza eseguirli: {"valid":true} oppure un errore.';

@@ -10,7 +10,6 @@ const isText = (v) => typeof v === 'string' && v.length > 0 && v.length <= MAX_T
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const need = (req, key) => (isText(req[key]) ? null : bad(`${key} obbligatorio: stringa non vuota entro 200 caratteri`));
 const first = (...errs) => errs.find((e) => e) || null;
-const FILE_MAX = 262144;
 const POINTER_RE = /^(?:\/(?:[^~/]|~[01])*)*$/;
 // Pointer RFC 6901: la stringa vuota (radice) e' ammessa.
 const checkPointer = (p) => (typeof p === 'string' && p.length <= MAX_TEXT && POINTER_RE.test(p) ? null : bad('pointer non valido: JSON pointer RFC 6901 entro 200 caratteri'));
@@ -23,8 +22,22 @@ function checkShape(req) {
   return extra === undefined ? null : bad(`chiave non ammessa: ${extra}`);
 }
 
-const optInt = (req, key, lo, hi) => (req[key] === undefined || isInt(req[key], lo, hi) ? null : bad(`${key} non valido: intero ${lo}-${hi}`));
+// Vincoli dichiarati una volta per ricetta e argomento: usati da check e dalla descrizione di ptc_run.
+const CONSTRAINTS = {
+  grep_rank: { limit: { int: [1, 100] } },
+  grep_count: { unit: { enum: ['lines', 'occurrences'] }, limit: { int: [1, 100] } },
+  file_headers: { lines: { int: [1, 20] } },
+  file_sections: { mode: { enum: ['first', 'all'] } },
+  log_summary: { format: { enum: ['iso8601'] } },
+  duplicate_detection: { minBytes: { int: [0, 262144] } },
+};
+const describeConstraint = (c) => (c.int ? c.int.join('-') : c.enum.join('|'));
+const optInt = (req, key, [lo, hi]) => (req[key] === undefined || isInt(req[key], lo, hi) ? null : bad(`${key} non valido: intero ${lo}-${hi}`));
 const optEnum = (req, key, values) => (req[key] === undefined || values.includes(req[key]) ? null : bad(`${key} non valido: ${values.join('|')}`));
+const optC = (req, recipe, key) => {
+  const c = CONSTRAINTS[recipe][key];
+  return c.int ? optInt(req, key, c.int) : optEnum(req, key, c.enum);
+};
 
 function checkPatterns(req) {
   const p = req.patterns;
@@ -53,29 +66,29 @@ const pick = (req, keys) => Object.fromEntries(keys.filter((k) => req[k] !== und
 // id -> {check: errore|null, args: normalizzazione con default, expand: piano v1}
 const TABLE = {
   grep_rank: {
-    check: (r) => first(need(r, 'pattern'), need(r, 'glob'), optInt(r, 'limit', 1, 100)),
+    check: (r) => first(need(r, 'pattern'), need(r, 'glob'), optC(r, 'grep_rank', 'limit')),
     args: (r) => ({ pattern: r.pattern, glob: r.glob, limit: r.limit === undefined ? DEFAULT_LIMIT : r.limit }),
     expand: planGrep,
   },
   file_stats: { check: (r) => need(r, 'glob'), args: (r) => pick(r, ['glob']), expand: planGlob },
   grep_count: {
-    check: (r) => first(need(r, 'pattern'), need(r, 'glob'), optEnum(r, 'unit', ['lines', 'occurrences']), optInt(r, 'limit', 1, 100)),
+    check: (r) => first(need(r, 'pattern'), need(r, 'glob'), optC(r, 'grep_count', 'unit'), optC(r, 'grep_count', 'limit')),
     args: (r) => ({ ...pick(r, ['pattern', 'glob', 'limit']), unit: r.unit === undefined ? 'lines' : r.unit }),
     expand: planCount,
   },
   multi_grep: { check: (r) => first(checkPatterns(r), need(r, 'glob')), args: (r) => pick(r, ['patterns', 'glob']), expand: planGlob },
   file_headers: {
-    check: (r) => first(need(r, 'glob'), optInt(r, 'lines', 1, 20)),
+    check: (r) => first(need(r, 'glob'), optC(r, 'file_headers', 'lines')),
     args: (r) => ({ glob: r.glob, lines: r.lines === undefined ? 1 : r.lines }),
     expand: planGlob,
   },
   file_sections: {
-    check: (r) => first(need(r, 'path'), need(r, 'start'), r.end === undefined ? null : need(r, 'end'), optEnum(r, 'mode', ['first', 'all'])),
+    check: (r) => first(need(r, 'path'), need(r, 'start'), r.end === undefined ? null : need(r, 'end'), optC(r, 'file_sections', 'mode')),
     args: (r) => ({ ...pick(r, ['path', 'start', 'end']), mode: r.mode === undefined ? 'all' : r.mode }),
     expand: planRead,
   },
   log_summary: {
-    check: (r) => first(need(r, 'path'), r.format === 'iso8601' ? null : bad('format obbligatorio: iso8601')),
+    check: (r) => first(need(r, 'path'), CONSTRAINTS.log_summary.format.enum.includes(r.format) ? null : bad('format obbligatorio: iso8601')),
     args: (r) => pick(r, ['path', 'format']),
     expand: planRead,
   },
@@ -91,7 +104,7 @@ const TABLE = {
     expand: (a) => ({ version: 1, steps: [{ id: 'f', tool: 'icmStatus', args: { run: a.run } }], output: 'f' }),
   },
   duplicate_detection: {
-    check: (r) => first(need(r, 'glob'), optInt(r, 'minBytes', 0, FILE_MAX)),
+    check: (r) => first(need(r, 'glob'), optC(r, 'duplicate_detection', 'minBytes')),
     args: (r) => ({ glob: r.glob, minBytes: r.minBytes === undefined ? 1 : r.minBytes }),
     expand: planGlob,
   },
@@ -124,4 +137,4 @@ function compileRecipe(req) {
   return out;
 }
 
-module.exports = { compileRecipe };
+module.exports = { compileRecipe, CONSTRAINTS, describeConstraint };
