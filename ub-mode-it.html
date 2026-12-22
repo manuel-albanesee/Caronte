@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificare se il test scopre un errore · Caronte</title>
+<meta name="description" content="Una funzione accetta valori fino a 10 incluso. Il test copre 9 e 11. Rileverebbe una modifica da &lt;= a &lt;?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="ub-mode.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-ub-mode" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 10 / 12　 ·　 UB-MODE</div>
+<h1>Verificare se il test scopre un errore</h1><p class="lead">Una funzione accetta valori fino a 10 incluso. Il test copre 9 e 11. Rileverebbe una modifica da &lt;= a &lt;?</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Caso limite</h3><p>Con /ub-mode parti da un test per il valore 10. Osserva il fallimento atteso, applica la correzione minima e riesegui il test.</p></div></div><div class="explain"><small>02</small><div><h3>Mutazione controllata</h3><p>Dopo la correzione, uno strumento di mutation testing può introdurre una variante errata. Nell’esempio la variante esclude 10. Esegui i test sulla variante.</p></div></div><div class="explain"><small>03</small><div><h3>Il test rileva la mutazione?</h3><p>Confronta l’esito originale con quello della variante. L’esempio mostra il principio, senza presupporre che ogni tool generi questa precisa mutazione.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>10 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Caso limite</div><div class="node"><small>02</small> Mutazione controllata</div><div class="node"><small>03</small> Il test rileva la mutazione?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Il test rileva la mutazione?"><button aria-pressed="true">Variante rilevata</button><button aria-pressed="false">Variante sopravvissuta</button></div>
+<div class="result" aria-live="polite"><p>La versione corretta passa e la variante fallisce. Il test protegge questo specifico confine.</p><p>Verifica che il test esegua la copia mutata e controlli il valore atteso. Aggiungi un caso mancante o documenta una variante equivalente.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Terminale</div><h2>Prova nel tuo progetto</h2><p>Dalla radice del clone di Caronte controlla la disponibilità dei tool. Usa --plan con i percorsi dei file per vedere i comandi prima di eseguirli.</p>
+<div class="cmd"><pre>node tools/ub-quality/ub-quality.cjs --check</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> Il wrapper non installa crapper, dryer o mutator. L’esecuzione richiede --run e strumenti compatibili con il linguaggio.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/skills/ub-mode/SKILL.md">SKILL.md ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ub-quality/ub-quality.cjs">ub-quality.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="gateguard-it.html">Prossima guida · Seguire un comando prima dell’esecuzione →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

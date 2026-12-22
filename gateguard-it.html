@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguire un comando prima dell’esecuzione · Caronte</title>
+<meta name="description" content="Il comando scritto dall’agente può essere riscritto da RTK. Su quale versione decide GateGuard?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="gateguard.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-gateguard" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 11 / 12　 ·　 GATEGUARD · RTK</div>
+<h1>Seguire un comando prima dell’esecuzione</h1><p class="lead">Il comando scritto dall’agente può essere riscritto da RTK. Su quale versione decide GateGuard?</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Evento PreToolUse</h3><p>L’hook riceve il nome dello strumento e il comando originale. Controlla la disponibilità della configurazione RTK e distingue Bash da PowerShell.</p></div></div><div class="explain"><small>02</small><div><h3>Controllo Bash</h3><p>Su Bash, se GateGuard è attivo, valuta l’evento originale. Un diniego viene restituito subito con la diagnostica. PowerShell passa direttamente alla fase RTK.</p></div></div><div class="explain"><small>03</small><div><h3>Il comando raggiunge RTK?</h3><p>Se il controllo consente di proseguire, RTK prova a riscrivere il comando. Un eseguibile RTK irraggiungibile produce un diniego.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>11 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Evento PreToolUse</div><div class="node"><small>02</small> Controllo Bash</div><div class="node"><small>03</small> Il comando raggiunge RTK?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Il comando raggiunge RTK?"><button aria-pressed="true">Bash consentito</button><button aria-pressed="false">Bash negato</button></div>
+<div class="result" aria-live="polite"><p>L’hook può restituire un comando aggiornato. In assenza di una riscrittura utilizzabile il comando può rimanere invariato.</p><p>La decisione di GateGuard viene restituita prima della riscrittura. Leggi il motivo e rivedi l’operazione richiesta.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Claude Code</div><h2>Prova nel tuo progetto</h2><p>In Claude Code chiedi una lettura innocua. Confronta il nome dello strumento usato con i due rami della funzione run nel sorgente.</p>
+<div class="cmd"><pre>Mostra lo stato Git con git status --short e indica se hai usato Bash o PowerShell. Non modificare file.</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> Questo hook copre le chiamate gestite. Un comando digitato direttamente in un terminale esterno non verifica il comportamento di PreToolUse.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/hooks/gateguard-rtk.cjs">gateguard-rtk.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="panel-it.html">Prossima guida · Interpretare attività, token e costi →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leggere un log di build rumoroso · Caronte</title>
+<meta name="description" content="Una build produce migliaia di righe e pochi errori importanti. Dove interviene ciascun componente?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="context.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-context" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 06 / 12　 ·　 HEADROOM · RTK</div>
+<h1>Leggere un log di build rumoroso</h1><p class="lead">Una build produce migliaia di righe e pochi errori importanti. Dove interviene ciascun componente?</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Sessione Headroom</h3><p>caronte start avvia Claude Code tramite Headroom. Il trattamento dei singoli comandi shell segue un percorso dedicato.</p></div></div><div class="explain"><small>02</small><div><h3>Comando e output RTK</h3><p>RTK può riscrivere il comando e filtrare la risposta. Per l’output di build compatibile, Caronte cerca messaggi diagnostici e righe vicine.</p></div></div><div class="explain"><small>03</small><div><h3>Conviene ridurre stdout?</h3><p>Il filtro conserva le prime 8 e le ultime 20 righe, oltre alle finestre diagnostiche. Applica la sintesi solo se rimuove abbastanza byte.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>06 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Sessione Headroom</div><div class="node"><small>02</small> Comando e output RTK</div><div class="node"><small>03</small> Conviene ridurre stdout?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Conviene ridurre stdout?"><button aria-pressed="true">Log riducibile</button><button aria-pressed="false">Log breve o strutturato</button></div>
+<div class="result" aria-live="polite"><p>Un marcatore segnala le righe omesse. Confronta stdout_before_bytes e stdout_after_bytes nelle metriche del filtro.</p><p>Il filtro aggiuntivo lascia invariato un log di 28 righe o meno e riconosce formati come TAP e XML.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Terminale</div><h2>Prova nel tuo progetto</h2><p>In un progetto Node che usa npm test, confronta l’output filtrato con quello del comando seguente. Cerca la prima riga che spiega l’errore.</p>
+<div class="cmd"><pre>rtk proxy npm test</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> Per un confronto esatto conserva il log completo. I byte rimossi dal filtro non equivalgono ai token risparmiati dal modello.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/caronte.cjs">caronte.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/build-output.cjs">build-output.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="linux-it.html">Prossima guida · Verificare Sandlock su Linux →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

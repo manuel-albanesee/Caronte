@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificare Sandlock su Linux · Caronte</title>
+<meta name="description" content="Vuoi eseguire un comando in isolamento. Prima distingui la configurazione del progetto dalla disponibilità del runner sull’host."><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="linux.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-linux" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 07 / 12　 ·　 LINUX · OPT-IN</div>
+<h1>Verificare Sandlock su Linux</h1><p class="lead">Vuoi eseguire un comando in isolamento. Prima distingui la configurazione del progetto dalla disponibilità del runner sull’host.</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Stato del progetto</h3><p>caronte isolate status mostra se l’isolamento è abilitato e quale backend è configurato. Una nuova installazione parte con l’isolamento spento.</p></div></div><div class="explain"><small>02</small><div><h3>Verifica dell’host</h3><p>Il probe verifica il binario Sandlock sul sistema Linux. In fase di abilitazione Caronte registra il percorso e l’impronta SHA-256 del binario.</p></div></div><div class="explain"><small>03</small><div><h3>Il runner è disponibile?</h3><p>Controlla il risultato del probe e l’attestazione separatamente. La verifica preliminare non attiva da sola l’isolamento.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>07 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Stato del progetto</div><div class="node"><small>02</small> Verifica dell’host</div><div class="node"><small>03</small> Il runner è disponibile?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Il runner è disponibile?"><button aria-pressed="true">Host compatibile</button><button aria-pressed="false">Controllo fallito</button></div>
+<div class="result" aria-live="polite"><p>Per attivare il backend nel progetto usa caronte isolate enable --backend sandlock. Ricontrolla lo stato e verifica una prova isolata prima di affidarti al confinamento.</p><p>Leggi la diagnostica e controlla percorso, versione e impronta. Un risultato simulato non dimostra l’isolamento del processo.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Terminale</div><h2>Prova nel tuo progetto</h2><p>Nella radice del progetto Linux, esegui questi controlli senza modificare la configurazione.</p>
+<div class="cmd"><pre>caronte isolate status
+caronte isolate probe --backend sandlock</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> Il piano di scrittura gestisce le modifiche consentite al worker. Il confinamento del processo dipende anche dal backend e dall’host.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/isolation.cjs">isolation.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/isolate-cli.cjs">isolate-cli.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="windows-it.html">Prossima guida · Distinguere MXC da Windows Sandbox →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combine local reads · Caronte</title>
+<meta name="description" content="You want to know which files mention a function and how often. How can you avoid pasting entire files into the conversation?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap"><a class="logo" href="index.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="index.html#demo">Demo</a><a href="index.html#features">Features</a><a href="index.html#install">Quick start</a></div>
+<a id="locale" lang="it" href="ptc-it.html" aria-label="Italiano">IT</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="index.html#card-ptc" class="back">← Back to features</a>
+<div class="over">GUIDE 05 / 12　 ·　 PTC · Programmatic Tool Calling</div>
+<h1>Combine local reads</h1><p class="lead">You want to know which files mention a function and how often. How can you avoid pasting entire files into the conversation?</p>
+<div class="bodygrid"><section><h2>How it works</h2>
+<div class="explain"><small>01</small><div><h3>JSON plan</h3><p>For a repeatable aggregation, Claude prepares a plan for ptc_run. The local MCP server receives the plan and checks its structure.</p></div></div><div class="explain"><small>02</small><div><h3>Limit checks</h3><p>The runner accepts bounded read-only operations. A plan with steps can have between 1 and 50 steps.</p></div></div><div class="explain"><small>03</small><div><h3>Does the output fit?</h3><p>The runner aggregates locally. Optional session handles let you retrieve a slice of a result later.</p></div></div>
+</section><figure><figcaption>Explore the flow <small>05 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> JSON plan</div><div class="node"><small>02</small> Limit checks</div><div class="node"><small>03</small> Does the output fit?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Does the output fit?"><button aria-pressed="true">Compact result</button><button aria-pressed="false">Output too large</button></div>
+<div class="result" aria-live="polite"><p>Claude receives the requested summary. Compare counts against a direct lookup in a sample file.</p><p>Narrow the files or return only counts. A limit error is different from an empty search.</p></div>
+<div class="hint">Select an outcome to see the next step.</div>
+</figure></div>
+<section class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Claude Code</div><h2>Try it in your project</h2><p>Try this prompt in a Caronte checkout. Use Read or Grep directly for a single lookup.</p>
+<div class="cmd"><pre>Use local PTC to count occurrences of enforceWorker in .cjs files under .claude. Return only paths and counts.</pre><button class="copy">Copy</button></div>
+<aside><strong>Keep in mind</strong> This local JSON runner is separate from Anthropic’s hosted PTC. Measure token usage on the actual task.</aside>
+<h3>Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-mcp-server.cjs">ptc-mcp-server.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/handles.cjs">handles.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-local.cjs">ptc-local.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="index.html#install">Install Caronte ↓</a><a class="go" href="context.html">Next guide · Read a noisy build log →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capire cosa manca per Docker · Caronte</title>
+<meta name="description" content="Vuoi un container separato per ogni incarico. La versione 2.4.0 non include il runner Docker. Ecco come verificare il confine attuale."><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="docker.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-docker" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 09 / 12　 ·　 DOCKER · WIP</div>
+<h1>Capire cosa manca per Docker</h1><p class="lead">Vuoi un container separato per ogni incarico. La versione 2.4.0 non include il runner Docker. Ecco come verificare il confine attuale.</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Piano di lavoro</h3><p>Il coordinatore dichiara profilo, file modificabili e test. Questo passaggio esiste già e definisce il perimetro del worker gestito.</p></div></div><div class="explain"><small>02</small><div><h3>Backend disponibili</h3><p>La CLI riconosce sandlock e mxc come backend reali. Il backend fake è riservato alle prove simulate. Docker è assente dall’elenco.</p></div></div><div class="explain"><small>03</small><div><h3>Quale garanzia ti serve?</h3><p>Distingui una regola di modifica applicata dagli hook da un processo confinato dal sistema operativo.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>09 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Piano di lavoro</div><div class="node"><small>02</small> Backend disponibili</div><div class="node"><small>03</small> Quale garanzia ti serve?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Quale garanzia ti serve?"><button aria-pressed="true">Limiti sui file</button><button aria-pressed="false">Container dedicato</button></div>
+<div class="result" aria-live="polite"><p>Puoi già limitare una delega gestita a parser.cjs e rifiutare una modifica a outside.txt attraverso il controllo del worker.</p><p>Resta un obiettivo di sviluppo. Per offrirlo servirebbero avvio, gestione dei volumi, verifica degli output e rimozione del container.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Terminale</div><h2>Prova nel tuo progetto</h2><p>Controlla la configurazione del progetto e confrontala con REAL_BACKENDS nel sorgente della CLI. Non esiste un comando Caronte per attivare Docker in questa versione.</p>
+<div class="cmd"><pre>caronte isolate status</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> WIP indica una funzionalità prevista. Installare Docker sull’host non aggiunge il backend a Caronte.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/isolate-cli.cjs">isolate-cli.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/delivery.cjs">delivery.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="ub-mode-it.html">Prossima guida · Verificare se il test scopre un errore →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

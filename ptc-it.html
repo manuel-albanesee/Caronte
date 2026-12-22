@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combinare più letture locali · Caronte</title>
+<meta name="description" content="Vuoi sapere quali file citano una funzione e quante volte compare. Come eviti di riportare interi file nella conversazione?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="ptc.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-ptc" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 05 / 12　 ·　 PTC · Programmatic Tool Calling</div>
+<h1>Combinare più letture locali</h1><p class="lead">Vuoi sapere quali file citano una funzione e quante volte compare. Come eviti di riportare interi file nella conversazione?</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Piano JSON</h3><p>Per un’aggregazione ripetibile, Claude prepara un piano per ptc_run. Il server MCP locale riceve il piano e ne verifica la struttura.</p></div></div><div class="explain"><small>02</small><div><h3>Controllo dei limiti</h3><p>Il runner accetta operazioni in sola lettura con limiti di dimensione e numero di passi. Un piano con steps può avere da 1 a 50 passi.</p></div></div><div class="explain"><small>03</small><div><h3>Il risultato rientra nei limiti?</h3><p>Il runner aggrega i risultati localmente. Se abilitati, i riferimenti di sessione consentono di recuperare una porzione del risultato in seguito.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>05 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Piano JSON</div><div class="node"><small>02</small> Controllo dei limiti</div><div class="node"><small>03</small> Il risultato rientra nei limiti?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Il risultato rientra nei limiti?"><button aria-pressed="true">Risultato compatto</button><button aria-pressed="false">Output troppo grande</button></div>
+<div class="result" aria-live="polite"><p>Claude riceve il riepilogo richiesto. Confronta i conteggi con una ricerca diretta su un file campione.</p><p>Riduci il numero di file o restituisci soltanto i conteggi. Un errore di limite non significa che la ricerca sia vuota.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Claude Code</div><h2>Prova nel tuo progetto</h2><p>Nel clone di Caronte prova questo prompt. Per una singola lettura usa direttamente Read o Grep.</p>
+<div class="cmd"><pre>Usa la PTC locale per contare le occorrenze di enforceWorker nei file .cjs di .claude. Restituisci solo percorso e conteggio.</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> È un runner locale di piani JSON, distinto dal servizio PTC di Anthropic. Il risparmio di token va misurato sul compito reale.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-mcp-server.cjs">ptc-mcp-server.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/handles.cjs">handles.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-local.cjs">ptc-local.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="context-it.html">Prossima guida · Leggere un log di build rumoroso →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

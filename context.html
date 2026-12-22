@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read a noisy build log · Caronte</title>
+<meta name="description" content="A build prints thousands of lines and just a few important errors. Where does each component help?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap"><a class="logo" href="index.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="index.html#demo">Demo</a><a href="index.html#features">Features</a><a href="index.html#install">Quick start</a></div>
+<a id="locale" lang="it" href="context-it.html" aria-label="Italiano">IT</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="index.html#card-context" class="back">← Back to features</a>
+<div class="over">GUIDE 06 / 12　 ·　 HEADROOM · RTK</div>
+<h1>Read a noisy build log</h1><p class="lead">A build prints thousands of lines and just a few important errors. Where does each component help?</p>
+<div class="bodygrid"><section><h2>How it works</h2>
+<div class="explain"><small>01</small><div><h3>Headroom session</h3><p>caronte start launches Claude Code through Headroom. Individual shell commands have their own processing path.</p></div></div><div class="explain"><small>02</small><div><h3>RTK command and output</h3><p>RTK can rewrite the command and filter its response. For eligible build output, Caronte looks for diagnostics and surrounding lines.</p></div></div><div class="explain"><small>03</small><div><h3>Is trimming stdout worthwhile?</h3><p>The filter preserves the first 8 and last 20 lines plus diagnostic windows. It applies the summary only if enough bytes are removed.</p></div></div>
+</section><figure><figcaption>Explore the flow <small>06 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Headroom session</div><div class="node"><small>02</small> RTK command and output</div><div class="node"><small>03</small> Is trimming stdout worthwhile?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Is trimming stdout worthwhile?"><button aria-pressed="true">Eligible log</button><button aria-pressed="false">Short or structured log</button></div>
+<div class="result" aria-live="polite"><p>A marker identifies omitted lines. Compare stdout_before_bytes and stdout_after_bytes in the filter metrics.</p><p>The extra filter leaves logs of 28 lines or fewer intact and recognizes formats such as TAP and XML.</p></div>
+<div class="hint">Select an outcome to see the next step.</div>
+</figure></div>
+<section class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Terminal</div><h2>Try it in your project</h2><p>In a Node project using npm test, compare the filtered output with the command below. Find the first line explaining the failure.</p>
+<div class="cmd"><pre>rtk proxy npm test</pre><button class="copy">Copy</button></div>
+<aside><strong>Keep in mind</strong> Keep the complete log for an exact comparison. Bytes removed by a filter are not equivalent to model tokens saved.</aside>
+<h3>Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/caronte.cjs">caronte.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/build-output.cjs">build-output.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="index.html#install">Install Caronte ↓</a><a class="go" href="linux.html">Next guide · Check Sandlock on Linux →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

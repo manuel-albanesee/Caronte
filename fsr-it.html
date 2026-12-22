@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperare le skill pertinenti · Caronte</title>
+<meta name="description" content="Un catalogo esteso contiene molte procedure. Come trovi quelle utili a una migrazione senza caricarle tutte nel prompt?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="fsr.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-fsr" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 04 / 12　 ·　 FSR · FastSkillRetrieval</div>
+<h1>Recuperare le skill pertinenti</h1><p class="lead">Un catalogo esteso contiene molte procedure. Come trovi quelle utili a una migrazione senza caricarle tutte nel prompt?</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Termini del prompt</h3><p>Quando invii una richiesta, l’hook estrae termini utili. Specifica tecnologia, operazione e sintomo per distinguere attività simili.</p></div></div><div class="explain"><small>02</small><div><h3>Indice locale FTS5</h3><p>La ricerca consulta l’indice SQLite di FastSkillRetrieval in sola lettura. BM25 ordina le voci abilitate in base alla corrispondenza lessicale.</p></div></div><div class="explain"><small>03</small><div><h3>Quali risultati superano le soglie?</h3><p>Il filtro considera il punteggio assoluto e il confronto con il miglior risultato, poi limita la lista. L’hook aggiunge i suggerimenti al contesto.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>04 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Termini del prompt</div><div class="node"><small>02</small> Indice locale FTS5</div><div class="node"><small>03</small> Quali risultati superano le soglie?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="Quali risultati superano le soglie?"><button aria-pressed="true">Corrispondenza utile</button><button aria-pressed="false">Nessuna proposta</button></div>
+<div class="result" aria-live="polite"><p>Esamina la voce suggerita e recupera le istruzioni della skill necessaria tramite FSR.</p><p>Controlla se l’indice è pronto e se la skill è abilitata. Prova il nome esatto della tecnologia e del problema.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Claude Code</div><h2>Prova nel tuo progetto</h2><p>Confronta “aiutami con il database” con la richiesta seguente nello stesso progetto. Osserva le voci suggerite senza eseguire la migrazione.</p>
+<div class="cmd"><pre>Cerca con FSR le skill per una migrazione PostgreSQL con indici concorrenti. Mostra le candidate e spiega quale useresti.</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> BM25 usa i termini indicizzati. Se manca una voce, una ricerca più precisa da sola non può recuperarla.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/skill-suggest.cjs">skill-suggest.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/fsr-mcp.cjs">fsr-mcp.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/hooks/suggest-skills.cjs">suggest-skills.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="ptc-it.html">Prossima guida · Combinare più letture locali →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>

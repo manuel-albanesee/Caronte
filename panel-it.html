@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpretare attività, token e costi · Caronte</title>
+<meta name="description" content="Una correzione coinvolge ricerca e sviluppo. Come distingui il contributo di ciascun agente dal costo complessivo?"><meta name="theme-color" content="#080f10">
+<meta property="og:image" content="https://manuel-albanesee.github.io/Caronte/crossing.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><script defer src="guide.js"></script></head>
+<body><a class="skip" href="#main">Vai al contenuto</a>
+<header><nav class="wrap"><a class="logo" href="it.html"><img alt="" width="39" height="39" src="mark.svg">Caronte</a>
+<div class="links"><a href="it.html#demo">Demo</a><a href="it.html#features">Funzioni</a><a href="it.html#install">Guida</a></div>
+<a id="locale" lang="en" href="panel.html" aria-label="English">EN</a>
+<a class="git" href="https://github.com/manuel-albanesee/Caronte">GitHub ↗︎</a></nav></header>
+<main class="guide wrap" id="main">
+<a href="it.html#card-panel" class="back">← Torna alle funzioni</a>
+<div class="over">GUIDA 12 / 12　 ·　 CARONTE PANEL</div>
+<h1>Interpretare attività, token e costi</h1><p class="lead">Una correzione coinvolge ricerca e sviluppo. Come distingui il contributo di ciascun agente dal costo complessivo?</p>
+<div class="bodygrid"><section><h2>Come funziona</h2>
+<div class="explain"><small>01</small><div><h3>Attività della sessione</h3><p>Apri /caronte-panel in Claude Code. Cerca profilo, modello, stato e descrizione del compito per identificare la delega.</p></div></div><div class="explain"><small>02</small><div><h3>Dati di utilizzo</h3><p>La vista associa a ciascun agente le chiamate, l’attività recente e i totali dei token disponibili. Leggi separatamente input, output e cache.</p></div></div><div class="explain"><small>03</small><div><h3>È disponibile una stima?</h3><p>Il pannello combina modello e dati di utilizzo con le tariffe conosciute. Controlla che la stima si riferisca allo stesso incarico che stai confrontando.</p></div></div>
+</section><figure><figcaption>Esplora il flusso <small>12 / 12</small></figcaption>
+<div class="chart"><div class="node"><small>01</small> Attività della sessione</div><div class="node"><small>02</small> Dati di utilizzo</div><div class="node"><small>03</small> È disponibile una stima?</div></div>
+<svg class="fork" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V15H74V34M150 15H226V34M68 28L74 34L80 28M220 28L226 34L232 28"/></svg>
+<div class="choices" role="group" aria-label="È disponibile una stima?"><button aria-pressed="true">Importo visibile</button><button aria-pressed="false">Importo assente</button></div>
+<div class="result" aria-live="polite"><p>Confronta incarichi simili. Un log molto lungo può aumentare l’input anche quando la risposta finale è breve.</p><p>Verifica disponibilità del modello e dei dati di utilizzo. Un trattino indica una stima mancante, non costo zero.</p></div>
+<div class="hint">Seleziona un esito per vedere il passo successivo.</div>
+</figure></div>
+<section class="practice"><div class="over">ESEMPIO PRATICO　 /　 Terminale</div><h2>Prova nel tuo progetto</h2><p>Nel progetto installato, consulta anche il riepilogo della telemetria locale. Confronta l’output delle build prima e dopo il filtro se sono presenti eventi.</p>
+<div class="cmd"><pre>node .claude/routing/telemetry.cjs dashboard</pre><button class="copy">Copia</button></div>
+<aside><strong>Da ricordare</strong> La stima non sostituisce la fattura. La telemetria locale parte attiva e si può disattivare nel worktree con /caronte-telemetry-off.</aside>
+<h3>File sorgente · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/skills/caronte-panel/hooks/view.js">view.js ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/telemetry.cjs">telemetry.cjs ↗︎</a></div></section>
+<div class="bottom"><a class="btn" href="it.html#install">Installa Caronte ↓</a><a class="go" href="icm-it.html">Prossima guida · Riprendere una sessione interrotta →</a></div>
+</main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
+</body></html>
