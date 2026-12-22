@@ -42,3 +42,10 @@ const target = locale.href;
 function syncLocale(){ locale.href = target + location.hash; }
 syncLocale();
 window.addEventListener('hashchange', syncLocale);
+const filters = document.querySelectorAll('[data-group]');
+filters.forEach(button => button.addEventListener('click', () => {
+  filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  document.querySelectorAll('.group').forEach(group => {
+    group.hidden = button.dataset.group !== '0' && group.id !== 'group' + button.dataset.group;
+  });
+}));
