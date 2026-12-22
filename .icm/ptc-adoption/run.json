@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "runId": "ptc-adoption-001",
+  "objective": "Rendere la PTC locale conveniente dove il nativo fatica (alwaysLoad su ptc_run, scopo per ricetta nella descrizione, multi_grep text, limite ricette 32768 con rimedio, icm_summary con id o cartella), poi misurare in modo equo la suite reali con profili lettura e bash (stesso prompt, warm-up scartato, ripetizioni) e derivarne la regola d'uso.",
+  "stages": [
+    {
+      "id": "01_adozione",
+      "contract": ".icm/ptc-adoption/01_adozione/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tools/ptc-local/recipes.cjs",
+        "tools/ptc-local/compile-recipe.cjs",
+        "tools/ptc-local/text-recipes.cjs",
+        "tools/ptc-local/structured-recipes.cjs",
+        "tools/ptc-local/ptc-local.cjs",
+        "tests/ptc-mcp-schema.test.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        "docs/Caronte_PTC_Ricette.md",
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        ".icm/ptc-real-cases/04_misura/output/ptc-real-cases-001/misura.md"
+      ],
+      "outputs": [
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tools/ptc-local/recipes.cjs",
+        "tools/ptc-local/compile-recipe.cjs",
+        "tools/ptc-local/text-recipes.cjs",
+        "tools/ptc-local/structured-recipes.cjs",
+        "tools/ptc-local/ptc-local.cjs",
+        "tests/ptc-adoption.test.cjs",
+        "tests/ptc-mcp-schema.test.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        "docs/Caronte_PTC_Ricette.md",
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        ".icm/ptc-adoption/01_adozione/output/ptc-adoption-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),assert=require('assert');\nconst {runPlan}=require('./tools/ptc-local/ptc-local.cjs');\nconst srv=require('./tools/ptc-local/ptc-mcp-server.cjs');\nconst {RECIPES}=require('./tools/ptc-local/recipes.cjs');\nconst run=async(root,o)=>{const r=await runPlan(JSON.stringify(o),{root});return {code:r.exitCode,out:JSON.parse(r.stdout)};};\n(async()=>{\nconst base=fs.mkdtempSync(path.join(os.tmpdir(),'ptc-adoz-'));const root=path.join(base,'root');fs.mkdirSync(root);\nconst w=(p,t)=>{fs.mkdirSync(path.dirname(path.join(root,p)),{recursive:true});fs.writeFileSync(path.join(root,p),t);};\n// (a) alwaysLoad solo su ptc_run, anche via tools/list\nconst tl=(await srv.dispatch({jsonrpc:'2.0',id:1,method:'tools/list'})).result.tools;\nconst byName=Object.fromEntries(tl.map(t=>[t.name,t]));\nassert.strictEqual((byName.ptc_run._meta||{})['anthropic/alwaysLoad'],true,'(a) ptc_run senza _meta anthropic/alwaysLoad true');\nassert.ok(!(byName.ptc_validate._meta&&byName.ptc_validate._meta['anthropic/alwaysLoad']),'(a) ptc_validate non deve avere alwaysLoad');\n// (b) campo use per ricetta, descrizione generata\nconst desc=byName.ptc_run.description;\nfor(const r of Object.values(RECIPES)){assert.ok(typeof r.use==='string'&&r.use.trim().length>0&&r.use.length<=60&&!r.use.includes('\\n'),'(b) use mancante o >60 caratteri: '+r.id);assert.ok(desc.includes(r.use),'(b) descrizione senza use di '+r.id);}\nassert.strictEqual(desc,srv.runDescription(RECIPES),'(b) descrizione non generata da runDescription(RECIPES)');\nassert.ok(desc.length<=1500,'(b) descrizione oltre 1500: '+desc.length);\nfor(const s of ['Per un lookup singolo usa Read o Grep','subito','unit=lines|occurrences','limit=1-100','lines=1-20','output=counts|text'])assert.ok(desc.includes(s),'(b) descrizione senza: '+s);\nassert.ok(/multi_grep/.test(RECIPES.file_headers.use),'(d) use di file_headers deve indicare multi_grep');\n// (c) multi_grep output counts|text\nw('a/x.txt','alfa uno\\nbeta due\\nnulla\\nalfa beta\\n'+'alfa'+'z'.repeat(400)+'\\n');w('a/y.txt','niente\\n');\nconst def=await run(root,{recipe:'multi_grep',patterns:['alfa','beta'],glob:'a/*.txt'});\nassert.strictEqual(def.code,0,'(c) multi_grep default fallisce');\nassert.deepStrictEqual(def.out.data,[['a/x.txt',[3,2]]],'(c) default counts cambiato');\nassert.strictEqual(def.out.meta.unit,'matchingLinesPerPattern','(c) unit default cambiata');\nconst cnt=await run(root,{recipe:'multi_grep',patterns:['alfa','beta'],glob:'a/*.txt',output:'counts'});\nassert.strictEqual(cnt.code,0,'(c) output counts rifiutato');assert.deepStrictEqual(cnt.out,def.out,'(c) counts diverso dal default');\nconst tx=await run(root,{recipe:'multi_grep',patterns:['alfa','beta'],glob:'a/*.txt',output:'text'});\nassert.strictEqual(tx.code,0,'(c) output text rifiutato');\nconst rows=tx.out.data;assert.strictEqual(rows.length,1,'(c) text: file attesi 1');assert.strictEqual(rows[0][0],'a/x.txt');\nconst ls=rows[0][1];assert.deepStrictEqual(ls.slice(0,3),[[1,'alfa uno'],[2,'beta due'],[4,'alfa beta']],'(c) text: righe [numero,testo] errate');\nassert.strictEqual(ls.length,4,'(c) text: righe attese 4');assert.strictEqual(ls[3][0],5);assert.strictEqual(ls[3][1].length,300,'(c) riga lunga non tagliata a 300');\nassert.strictEqual(ls[3][1],('alfa'+'z'.repeat(400)).slice(0,300));\nassert.strictEqual(tx.out.meta.cutLines,1,'(c) meta.cutLines deve dichiarare il taglio');\nconst badOut=await run(root,{recipe:'multi_grep',patterns:['alfa'],glob:'a/*.txt',output:'righe'});\nassert.strictEqual(badOut.out.error&&badOut.out.error.code,'E_SCHEMA','(c) output non ammesso accettato');\n// (d) limite 32768 solo per ricette, rimedio nel messaggio, piani liberi invariati\nconst line='h'.repeat(60);const body=Array.from({length:20},()=>line).join('\\n')+'\\n';\nfor(let i=0;i<18;i++)w('m/f'+String(i).padStart(2,'0')+'.txt',body);\nconst mid=await run(root,{recipe:'file_headers',glob:'m/*.txt',lines:20});\nconst midBytes=Buffer.byteLength(JSON.stringify(mid.out));\nassert.strictEqual(mid.code,0,'(d) file_headers tra 16384 e 32768 byte deve riuscire: '+JSON.stringify(mid.out).slice(0,160));\nassert.ok(midBytes>16384&&midBytes<32768,'(d) fixture fuori intervallo: '+midBytes);\nfor(let i=18;i<40;i++)w('m/f'+String(i).padStart(2,'0')+'.txt',body);\nconst big=await run(root,{recipe:'file_headers',glob:'m/*.txt',lines:20});\nassert.strictEqual(big.out.error&&big.out.error.code,'E_OUTPUT_TOO_LARGE','(d) oltre 32768 attesa E_OUTPUT_TOO_LARGE');\nassert.ok(/32768/.test(big.out.error.message)&&/Rimedio:/.test(big.out.error.message)&&/glob|multi_grep|lines/.test(big.out.error.message),'(d) messaggio senza rimedio concreto: '+big.out.error.message);\nfor(let i=0;i<300;i++)w('n/'+'q'.repeat(50)+String(i).padStart(3,'0')+'.txt','x\\n');\nconst free=await run(root,{version:1,steps:[{id:'f',tool:'glob',args:{pattern:'n/*.txt'}}],output:'f'});\nassert.ok(free.out.error&&free.out.error.code==='E_OUTPUT_TOO_LARGE'&&/16384/.test(free.out.error.message),'(d) piano libero: limite 16384 cambiato');\n// (e) icm_summary: percorso, cartella o id, controlli di percorso invariati\nconst d=path.join(root,'.icm','fx');w('.icm/fx/01_a/CONTEXT.md','# a\\n');\nw('.icm/fx/run.json',JSON.stringify({version:1,runId:'fx-001',objective:'x',stages:[{id:'01_a',contract:'.icm/fx/01_a/CONTEXT.md',inputs:[],outputs:['.icm/fx/01_a/output/o.txt'],dependsOn:[],profile:'implementazione-haiku',class:'sviluppo',verify:{command:'node',args:['-e','0'],timeoutMs:1000}}]}));\nfs.cpSync(d,path.join(base,'out','fx'),{recursive:true});\nconst ref=await run(root,{recipe:'icm_summary',run:'.icm/fx/run.json'});\nassert.strictEqual(ref.out.data.state,'incomplete','(e) percorso run.json');\nfor(const v of ['.icm/fx','.icm/fx/','fx']){const r=await run(root,{recipe:'icm_summary',run:v});assert.deepStrictEqual(r.out.data,ref.out.data,'(e) run='+v+' diverso dal percorso: '+JSON.stringify(r.out.data));}\nfor(const v of ['../out/fx/run.json','../out/fx','../out/fx/']){const r=await run(root,{recipe:'icm_summary',run:v});const st=r.out.data&&r.out.data.state;assert.ok(st!=='incomplete'&&st!=='complete','(e) uscita dalla radice ammessa: '+v);}\nfs.rmSync(base,{recursive:true,force:true});\n// documenti e test mirati\nconst ctr=fs.readFileSync('docs/Caronte_PTC_Locale_Contratto.md','utf8'),ric=fs.readFileSync('docs/Caronte_PTC_Ricette.md','utf8');\nassert.ok(/32768/.test(ctr)&&/counts\\|text/.test(ctr)&&/cutLines/.test(ctr),'Contratto non aggiornato (32768, counts|text, cutLines)');\nassert.ok(/alwaysLoad/.test(ric)&&/32768/.test(ric)&&/run\\.json|id del run/.test(ric),'Ricette non aggiornato (alwaysLoad, 32768, icm_summary con id)');\ncp.execFileSync('node',['--test','tests/ptc-adoption.test.cjs','tests/ptc-mcp-schema.test.cjs','tests/ptc-run-desc.test.cjs','tests/ptc-mcp-server.test.cjs','tests/ptc-recipes-text.test.cjs','tests/ptc-recipes-structured.test.cjs','tests/ptc-local.test.cjs','tests/ptc-v3-doc.test.cjs','tests/ptc-run-policy.test.cjs'],{stdio:'inherit'});\nif(!fs.existsSync('.icm/ptc-adoption/01_adozione/output/ptc-adoption-001/handoff.md'))throw new Error('manca .icm/ptc-adoption/01_adozione/output/ptc-adoption-001/handoff.md');\nconsole.log('01_adozione ok');\n})().catch(e=>{console.error(e.message);process.exit(1);});"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_banco",
+      "contract": ".icm/ptc-adoption/02_banco/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/real-cases.cjs",
+        "tests/ptc-bench-v3-live.test.cjs",
+        "tests/ptc-bench-real-cases.test.cjs",
+        ".icm/ptc-adoption/01_adozione/output/ptc-adoption-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/real-cases.cjs",
+        "tests/ptc-bench-profile.test.cjs",
+        ".icm/ptc-adoption/02_banco/output/ptc-adoption-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_adozione"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');\nconst live=require(path.resolve('tools/ptc-bench/live-v3.cjs')),real=require(path.resolve('tools/ptc-bench/real-cases.cjs'));\nconst h=(s)=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16);\nconst ids=['B01','B02','B03','B04','R1','R2','R3','R4','R5'];\nconst snap=ids.map((i)=>['A','C'].map((v)=>[live.promptFor(i,v),live.claudeArgs(v,live.promptFor(i,v))]));\nassert.equal(h(JSON.stringify(snap)),'93ba91415d4558b1','storico: promptFor/claudeArgs senza profilo cambiati');\nconst OLD={'.icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json':'32c85b01281f6d1d','.icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json':'f05854f7a86bcbb1','.icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/results.json':'a1c4765f535ad925'};\nfor(const [f,hash] of Object.entries(OLD)){const r=JSON.parse(fs.readFileSync(f,'utf8'));assert.ok(live.checkResults(r).ok,'storico: check-results fallisce su '+f);const lines=live.summaryLines(r).filter((l)=>!/^- R([6-9]|\\d\\d+)\\b/.test(l));assert.equal(h(JSON.stringify(lines)),hash,'storico: summaryLines cambiate su '+f);}\nconst n=real.CASE_IDS.length;\nassert.equal(live.planLive(1,'reali').length,n*6,'planLive default 3 rep');\nassert.equal(live.planLive(1,'reali',5).length,n*10,'planLive reps 5');\nassert.equal(live.planLive(1,'reali',6).length,n*12,'planLive reps 6');\nfor(const id of real.CASE_IDS){for(const p of ['lettura','bash']){const a=live.promptFor(id,'A',p),c=live.promptFor(id,'C',p);assert.equal(c,a,'profilo '+p+': prompt C diverso da A (PTC_HINT?)');assert.equal(a,live.promptFor(id,'A'));}}\nconst valOf=(args,flag)=>{const i=args.indexOf(flag);return i<0?null:args[i+1];};\nfor(const v of ['A','C']){const l=live.claudeArgs(v,'p','lettura'),b=live.claudeArgs(v,'p','bash');\nassert.equal(valOf(l,'--tools'),'Read,Grep,Glob','lettura '+v+': --tools');assert.ok(!valOf(l,'--allowedTools').split(',').includes('Bash'),'lettura '+v+': Bash ammesso');\nassert.equal(valOf(b,'--tools'),'Read,Grep,Glob,Bash','bash '+v+': --tools');assert.ok(valOf(b,'--allowedTools').split(',').includes('Bash'),'bash '+v+': Bash non ammesso');\nassert.equal(l.includes('--mcp-config'),v==='C');assert.equal(b.includes('--mcp-config'),v==='C');}\nconst base=fs.mkdtempSync(path.join(os.tmpdir(),'v02-'));\nconst STUB=`const fs=require('fs');const a=process.argv.slice(2);if(a.includes('--version')){console.log('stub');process.exit(0);}\nfs.appendFileSync(process.env.STUB_LOG,JSON.stringify(a)+'\\\\n');const c=a.includes('--mcp-config');\nconsole.log(JSON.stringify({type:'system',subtype:'init',tools:c?['Read','mcp__ptc__ptc_run']:['Read']}));\nconsole.log(JSON.stringify({type:'result',is_error:false,result:'[]',total_cost_usd:c?0.01:0.02,num_turns:1}));`;\nfs.writeFileSync(path.join(base,'stub.cjs'),STUB);\nconst logs=[];\nfunction over(tag){return {env:{...process.env,PTC_BENCH_V3_LIVE:'1',PTC_BENCH_CLAUDE:path.join(base,'stub.cjs'),STUB_LOG:path.join(base,tag+'.log')},install:async()=>{},tmpRoot:base,log:(m)=>logs.push(m)};}\n(async()=>{\nconst out=(t)=>path.join(base,t,'results.json');\nfor(const bad of [['--profile','x'],['--profile','lettura','--reps','2'],['--profile','lettura','--reps','7'],['--profile','lettura','--reps','4.5'],['--reps','3']])\n  assert.equal(await live.runLive(['run','--out',out('bad'),'--budget-usd','1',...bad],over('bad')),2,'argomenti non rifiutati: '+bad.join(' '));\nassert.equal(await live.runLive(['run','--out',out('l'),'--budget-usd','10','--profile','lettura','--reps','3'],over('l')),0,'run lettura: '+logs.join(' | '));\nconst res=JSON.parse(fs.readFileSync(out('l'),'utf8'));\nassert.equal(res.meta.profile,'lettura');assert.equal(res.meta.reps,3);assert.equal(res.meta.planned,24);assert.equal(res.rows.length,24);\nassert.ok(Array.isArray(res.meta.warmup)&&res.meta.warmup.length===2,'meta.warmup: due sessioni');\nassert.deepEqual(res.meta.warmup.map((w)=>w.variant).sort(),['A','C']);\nassert.ok(Math.abs(res.meta.warmup.reduce((t,w)=>t+w.costUsd,0)-0.03)<1e-9,'warmup costUsd');\nassert.ok(Math.abs(res.meta.spentUsd-(0.24+0.12+0.03))<1e-9,'spentUsd senza warm-up: '+res.meta.spentUsd);\nconst sess=fs.readFileSync(path.join(base,'l.log'),'utf8').trim().split('\\n').map((x)=>JSON.parse(x));\nassert.equal(sess.length,26,'sessioni lanciate: '+sess.length);\nassert.deepEqual(sess.slice(0,2).map((a)=>a.includes('--mcp-config')?'C':'A').sort(),['A','C'],'warm-up non in testa');\nfor(const a of sess){assert.equal(valOf(a,'--tools'),'Read,Grep,Glob');assert.ok(!/preferiscila|mcp__ptc__ptc_run/.test(valOf(a,'-p')),'PTC_HINT nel prompt lettura');}\nconst fixed=(r)=>({...r,meta:{...r.meta,live:true,stub:false}});\nassert.equal(live.checkResults(fixed(res)).ok,true,'check-results lettura: '+live.checkResults(fixed(res)).reasons.join('; '));\nconst noWarm=fixed(res);delete noWarm.meta.warmup;assert.equal(live.checkResults(noWarm).ok,false,'check-results accetta profilo senza warmup');\nconst cheap=fixed(res);cheap.meta.warmup=cheap.meta.warmup.map((w)=>({...w,costUsd:0}));assert.equal(live.checkResults(cheap).ok,false,'check-results ignora il costo del warm-up');\nconst badp=fixed(res);badp.meta.profile='x';assert.equal(live.checkResults(badp).ok,false,'check-results accetta profilo ignoto');\nconst badr=fixed(res);badr.meta.reps=7;assert.equal(live.checkResults(badr).ok,false,'check-results accetta reps 7');\nconst sl=live.summaryLines(fixed(res));\nassert.ok(sl.some((l)=>/^- profilo: lettura\\b/.test(l)),'summaryLines senza profilo');\nfor(const id of ['B01','B02','B03','B04'])assert.ok(sl.includes('- '+id+' mediana costUsd: A 0.0200, C 0.0100'),'mediana per caso '+id+': '+sl.join(' / '));\nassert.equal(await live.runLive(['run','--out',out('b'),'--budget-usd','0.1','--profile','bash','--reps','3'],over('b')),0);\nconst rb=JSON.parse(fs.readFileSync(out('b'),'utf8'));\nassert.equal(rb.meta.profile,'bash');assert.equal(rb.meta.stoppedForBudget,true);assert.ok(rb.meta.spentUsd>=0.1&&rb.rows.length<24);\nfor(const a of fs.readFileSync(path.join(base,'b.log'),'utf8').trim().split('\\n').map((x)=>JSON.parse(x))){assert.equal(valOf(a,'--tools'),'Read,Grep,Glob,Bash');assert.ok(valOf(a,'--allowedTools').split(',').includes('Bash'));}\nassert.equal(live.checkResults(fixed(rb)).ok,true,'check-results bash: '+live.checkResults(fixed(rb)).reasons.join('; '));\nfs.rmSync(base,{recursive:true,force:true});\ncp.execFileSync(process.execPath,['--test','tests/ptc-bench-profile.test.cjs','tests/ptc-bench-v3-live.test.cjs','tests/ptc-bench-real-cases.test.cjs','tests/ptc-bench-doc.test.cjs'],{stdio:'inherit'});\nif(!fs.existsSync('.icm/ptc-adoption/02_banco/output/ptc-adoption-001/handoff.md'))throw new Error('manca .icm/ptc-adoption/02_banco/output/ptc-adoption-001/handoff.md');\nconsole.log('02_banco ok');\n})().catch((e)=>{console.error(e.message);process.exit(1);});"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_esecuzione",
+      "contract": ".icm/ptc-adoption/03_esecuzione/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/real-cases.cjs",
+        ".icm/ptc-adoption/02_banco/output/ptc-adoption-001/handoff.md"
+      ],
+      "outputs": [
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/lettura/results.json",
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/lettura/tabella.md",
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/bash/results.json",
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/bash/tabella.md",
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_banco"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const cp=require('child_process'),fs=require('fs');const fail=m=>{console.error(m);process.exit(1)};const D='.icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/';const H=D+'handoff.md';if(!fs.existsSync(H))fail('manca '+H);const h=fs.readFileSync(H,'utf8');if(!/check-results/.test(h))fail('handoff.md non riporta l esito di check-results');try{cp.execFileSync('git',['diff','--quiet','HEAD','--','tools/ptc-bench','tools/ptc-local','install.cjs'])}catch(e){fail('runner, PTC o installer con modifiche non registrate: la misura non e riproducibile')}const ids=require('./tools/ptc-bench/real-cases.cjs').CASE_IDS.slice().sort().join();const prev=JSON.parse(fs.readFileSync('.icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/results.json','utf8')).meta.startedAt;const want={lettura:{reps:5,budgetUsd:4},bash:{reps:3,budgetUsd:6}};for(const p of Object.keys(want)){const F=D+p+'/results.json';if(!fs.existsSync(F))fail('manca '+F);if(!fs.existsSync(D+p+'/tabella.md'))fail('manca '+D+p+'/tabella.md');cp.execFileSync(process.execPath,['tools/ptc-bench/live-v3.cjs','check-results','--in',F],{stdio:'inherit'});const res=JSON.parse(fs.readFileSync(F,'utf8')),m=res.meta;const w=Object.assign({suite:'reali',profile:p,model:'claude-sonnet-5-5',live:true,stub:false},want[p]);for(const k in w)if(m[k]!==w[k])fail(p+': meta.'+k+' = '+JSON.stringify(m[k])+', atteso '+JSON.stringify(w[k]));const n=ids.split(',').length;if(m.planned!==n*2*w.reps)fail(p+': meta.planned '+m.planned+', atteso '+(n*2*w.reps)+' (casi '+ids+')');if(!Array.isArray(m.warmup)||m.warmup.length!==2)fail(p+': meta.warmup deve avere una sessione per variante');if(!(Date.parse(m.startedAt)>Date.parse(prev)))fail(p+': results.json non e una misura nuova');if(m.stoppedForBudget===true){if(!h.includes('arresto per budget: '+p))fail(p+': arresto per budget non dichiarato in handoff.md (atteso \"arresto per budget: '+p+'\")')}else{const got=[...new Set(res.rows.map(r=>r.scenario))].sort().join();if(got!==ids)fail(p+': casi eseguiti '+got+', attesi '+ids)}}"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "04_misura",
+      "contract": ".icm/ptc-adoption/04_misura/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/lettura/results.json",
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/bash/results.json",
+        ".icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/handoff.md",
+        "docs/Caronte_PTC_Benchmark.md",
+        "CLAUDE.md"
+      ],
+      "outputs": [
+        ".icm/ptc-adoption/04_misura/output/ptc-adoption-001/misura.md",
+        "docs/Caronte_PTC_Benchmark.md",
+        "CLAUDE.md",
+        ".icm/ptc-adoption/04_misura/output/ptc-adoption-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_esecuzione"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const fail=m=>{console.error(m);process.exit(1)};const L=require('./tools/ptc-bench/live-v3.cjs');const rd=p=>fs.readFileSync(p,'utf8');const R='.icm/ptc-adoption/03_esecuzione/output/ptc-adoption-001/';const M='.icm/ptc-adoption/04_misura/output/ptc-adoption-001/misura.md';if(!fs.existsSync(M))fail('manca '+M);const m=rd(M);const heads=['## Sintesi','## Profilo lettura','## Profilo bash','## Verdetto','## Limiti'];const pos=heads.map(x=>m.indexOf('\\n'+x+'\\n'));if(pos.some(x=>x<0))fail('misura.md deve avere le sezioni '+heads.join(', '));const sect=h=>{const i=m.indexOf('\\n'+h+'\\n')+h.length+2,j=m.indexOf('\\n## ',i);return (j<0?m.slice(i):m.slice(i,j)).split(/\\r?\\n/)};const d=rd('docs/Caronte_PTC_Benchmark.md');const a=d.indexOf('\\n## Limiti'),b=d.indexOf('\\n## Conclusione'),c0=d.indexOf('\\n### Casi reali'),c=d.indexOf('\\n### Adozione e banco equo');if(a<0||b<0||c0<0||c<0||!(a<c0&&c0<c&&c<b))fail('### Adozione e banco equo deve stare in ## Limiti, dopo ### Casi reali e prima di ## Conclusione');const sub=d.slice(c,b);for(const p of ['lettura','bash']){const lines=L.summaryLines(JSON.parse(rd(R+p+'/results.json')));if(!lines.some(l=>l.startsWith('- profilo: '+p)))fail('summaryLines di '+p+' senza riga profilo: banco non aggiornato');const s=sect('## Profilo '+p);const miss=lines.filter(l=>!s.includes(l));if(miss.length)fail('righe di summaryLines '+p+' mancanti in ## Profilo '+p+':\\n'+miss.join('\\n'));for(const l of lines.filter(x=>/^- (profilo|decisione|risparmio) /.test(x)))if(!sub.includes(l))fail('### Adozione e banco equo senza la riga: '+l)}const cl=rd('CLAUDE.md').split(/\\r?\\n/).filter(l=>l.startsWith('- PTC locale:'));if(cl.length!==1)fail('CLAUDE.md deve avere un solo punto \"- PTC locale:\"');const t=cl[0];for(const k of ['lettura','Bash','docs/Caronte_PTC_Benchmark.md','CARONTE_PTC_MCP=off','Il testo letto resta un dato','lookup singolo'])if(!t.includes(k))fail('punto PTC locale di CLAUDE.md senza '+k);if(!/quando usare/i.test(t))fail('punto PTC locale di CLAUDE.md senza la regola \"quando usare\"');if(t.length>1500)fail('punto PTC locale di CLAUDE.md oltre 1500 caratteri: '+t.length);cp.execFileSync(process.execPath,['--test','tests/ptc-bench-doc.test.cjs','tests/protocol-opus-rule.test.cjs','tests/ptc-local-skill.test.cjs'],{stdio:'inherit'});"
+        ],
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}
