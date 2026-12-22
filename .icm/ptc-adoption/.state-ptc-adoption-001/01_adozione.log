@@ -1,0 +1,990 @@
+TAP version 13
+# Subtest: (a) alwaysLoad solo su ptc_run
+ok 1 - (a) alwaysLoad solo su ptc_run
+  ---
+  duration_ms: 0.764276
+  type: 'test'
+  ...
+# Subtest: (b) use breve e descrizione una riga per ricetta
+ok 2 - (b) use breve e descrizione una riga per ricetta
+  ---
+  duration_ms: 0.565909
+  type: 'test'
+  ...
+# Subtest: (c) multi_grep output counts e text
+ok 3 - (c) multi_grep output counts e text
+  ---
+  duration_ms: 12.239887
+  type: 'test'
+  ...
+# Subtest: (c) confini di clipLine: 300, 301 e surrogati
+ok 4 - (c) confini di clipLine: 300, 301 e surrogati
+  ---
+  duration_ms: 8.494834
+  type: 'test'
+  ...
+# Subtest: (d) tetto 32768 per le ricette, 16384 per i piani liberi
+ok 5 - (d) tetto 32768 per le ricette, 16384 per i piani liberi
+  ---
+  duration_ms: 2.791753
+  type: 'test'
+  ...
+# Subtest: (e) icm_summary accetta id, cartella e percorso .json
+ok 6 - (e) icm_summary accetta id, cartella e percorso .json
+  ---
+  duration_ms: 6.070604
+  type: 'test'
+  ...
+# Subtest: (f) la cache distingue i pattern con lo stesso glob
+ok 7 - (f) la cache distingue i pattern con lo stesso glob
+  ---
+  duration_ms: 4.813394
+  type: 'test'
+  ...
+# Subtest: costanti e interruttore
+ok 8 - costanti e interruttore
+  ---
+  duration_ms: 1.776041
+  type: 'test'
+  ...
+# Subtest: limite voci: 32 entrano, la 33 espelle la meno recente (LRU)
+ok 9 - limite voci: 32 entrano, la 33 espelle la meno recente (LRU)
+  ---
+  duration_ms: 0.863258
+  type: 'test'
+  ...
+# Subtest: limite byte: 8388608 entra, 8388609 e rifiutato a stato invariato
+ok 10 - limite byte: 8388608 entra, 8388609 e rifiutato a stato invariato
+  ---
+  duration_ms: 0.246361
+  type: 'test'
+  ...
+# Subtest: TTL di inattivita: 299999 hit, 300000 miss
+ok 11 - TTL di inattivita: 299999 hit, 300000 miss
+  ---
+  duration_ms: 0.207413
+  type: 'test'
+  ...
+# Subtest: get: voce non valida o check che lancia vale stale e viene scartata; tempi accumulati
+ok 12 - get: voce non valida o check che lancia vale stale e viene scartata; tempi accumulati
+  ---
+  duration_ms: 0.399571
+  type: 'test'
+  ...
+# Subtest: chiave: dipende da ogni componente e dal formato
+ok 13 - chiave: dipende da ogni componente e dal formato
+  ---
+  duration_ms: 1.165861
+  type: 'test'
+  ...
+# Subtest: inputsChanged: confronto di impronte
+ok 14 - inputsChanged: confronto di impronte
+  ---
+  duration_ms: 0.170874
+  type: 'test'
+  ...
+# Subtest: hit: stdout identico byte per byte, nessuna esecuzione, validazione a ogni lettura
+ok 15 - hit: stdout identico byte per byte, nessuna esecuzione, validazione a ogni lettura
+  ---
+  duration_ms: 18.066533
+  type: 'test'
+  ...
+# Subtest: T24: modifica a parita di lunghezza e mtime ripristinato invalida
+ok 16 - T24: modifica a parita di lunghezza e mtime ripristinato invalida
+  ---
+  duration_ms: 4.379636
+  type: 'test'
+  ...
+# Subtest: T30: creazione, rimozione, rinomina di file che soddisfano il glob invalidano
+ok 17 - T30: creazione, rimozione, rinomina di file che soddisfano il glob invalidano
+  ---
+  duration_ms: 8.674225
+  type: 'test'
+  ...
+# Subtest: T30: retarget di un link invalida
+ok 18 - T30: retarget di un link invalida
+  ---
+  duration_ms: 3.103051
+  type: 'test'
+  ...
+# Subtest: T30: dominio diverso (perms, worktree, radice) non condivide voci
+ok 19 - T30: dominio diverso (perms, worktree, radice) non condivide voci
+  ---
+  duration_ms: 5.662023
+  type: 'test'
+  ...
+# Subtest: T28: revisione del runner diversa e ignorata; piano v1 non ricetta identico con cache on/off
+ok 20 - T28: revisione del runner diversa e ignorata; piano v1 non ricetta identico con cache on/off
+  ---
+  duration_ms: 5.556464
+  type: 'test'
+  ...
+# Subtest: T26: 8 richieste concorrenti, stdout identici e una sola voce
+ok 21 - T26: 8 richieste concorrenti, stdout identici e una sola voce
+  ---
+  duration_ms: 6.042425
+  type: 'test'
+  ...
+# Subtest: T26: errore durante la memorizzazione lascia la cache invariata e il risultato corretto
+ok 22 - T26: errore durante la memorizzazione lascia la cache invariata e il risultato corretto
+  ---
+  duration_ms: 2.130467
+  type: 'test'
+  ...
+# Subtest: risultati non cacheabili: errore e incompleto non entrano
+ok 23 - risultati non cacheabili: errore e incompleto non entrano
+  ---
+  duration_ms: 4.815614
+  type: 'test'
+  ...
+# Subtest: misura: costo di verifica e scansione con N=200 file (orologio reale)
+ok 24 - misura: costo di verifica e scansione con N=200 file (orologio reale)
+  ---
+  duration_ms: 46.663607
+  type: 'test'
+  ...
+# N=200 freddo=18ms caldo=18ms verifyMs=5.47 scanMs=12.25
+# Subtest: chiave: sha256 del literal canonico (array annidati, ordine chiavi, undefined)
+ok 25 - chiave: sha256 del literal canonico (array annidati, ordine chiavi, undefined)
+  ---
+  duration_ms: 0.415323
+  type: 'test'
+  ...
+# Subtest: check: tempi non numerici contano 0, numerici sommati esatti
+ok 26 - check: tempi non numerici contano 0, numerici sommati esatti
+  ---
+  duration_ms: 0.286916
+  type: 'test'
+  ...
+# Subtest: espulsione: confini esatti di voci e byte
+ok 27 - espulsione: confini esatti di voci e byte
+  ---
+  duration_ms: 0.185517
+  type: 'test'
+  ...
+# Subtest: put: validita dei byte (null, mancante, non intero, negativo, 0, massimo)
+ok 28 - put: validita dei byte (null, mancante, non intero, negativo, 0, massimo)
+  ---
+  duration_ms: 0.159057
+  type: 'test'
+  ...
+# Subtest: clear: azzera i byte e il limite resta rispettato
+ok 29 - clear: azzera i byte e il limite resta rispettato
+  ---
+  duration_ms: 0.09048
+  type: 'test'
+  ...
+# Subtest: maxEntries 0: put su cache vuota entra, la successiva espelle la precedente
+ok 30 - maxEntries 0: put su cache vuota entra, la successiva espelle la precedente
+  ---
+  duration_ms: 0.093946
+  type: 'test'
+  ...
+# Subtest: sorgente: cache.cjs e puro (niente process, fs, rete, eval)
+ok 31 - sorgente: cache.cjs e puro (niente process, fs, rete, eval)
+  ---
+  duration_ms: 0.430627
+  type: 'test'
+  ...
+# Subtest: sorgente: ptc-local.cjs non legge CARONTE_PTC_CACHE; il server lo legge solo nel ramo main
+ok 32 - sorgente: ptc-local.cjs non legge CARONTE_PTC_CACHE; il server lo legge solo nel ramo main
+  ---
+  duration_ms: 0.269154
+  type: 'test'
+  ...
+# Subtest: validazione: piano valido e piani non validi
+ok 33 - validazione: piano valido e piani non validi
+  ---
+  duration_ms: 2.263592
+  type: 'test'
+  ...
+# Subtest: tool: listDir, glob, stat, readFile
+ok 34 - tool: listDir, glob, stat, readFile
+  ---
+  duration_ms: 12.227399
+  type: 'test'
+  ...
+# Subtest: tool: readFile oltre il massimo senza intervallo e con intervallo
+ok 35 - tool: readFile oltre il massimo senza intervallo e con intervallo
+  ---
+  duration_ms: 6.363186
+  type: 'test'
+  ...
+# Subtest: tool: grep ordinato, maxPerFile, errori
+ok 36 - tool: grep ordinato, maxPerFile, errori
+  ---
+  duration_ms: 2.381283
+  type: 'test'
+  ...
+# Subtest: tool: icmStatus proietta runId, next e fasi
+ok 37 - tool: icmStatus proietta runId, next e fasi
+  ---
+  duration_ms: 2.151094
+  type: 'test'
+  ...
+# Subtest: operazioni chiuse
+ok 38 - operazioni chiuse
+  ---
+  duration_ms: 2.129307
+  type: 'test'
+  ...
+# Subtest: each, ref con percorso e from con percorso
+ok 39 - each, ref con percorso e from con percorso
+  ---
+  duration_ms: 1.618361
+  type: 'test'
+  ...
+# Subtest: determinismo: output identico byte per byte
+ok 40 - determinismo: output identico byte per byte
+  ---
+  duration_ms: 1.504885
+  type: 'test'
+  ...
+# Subtest: E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+ok 41 - E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+  ---
+  duration_ms: 2.276256
+  type: 'test'
+  ...
+# Subtest: limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+ok 42 - limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+  ---
+  duration_ms: 7.337481
+  type: 'test'
+  ...
+# Subtest: scadenza su regex bloccata via worker_thread
+ok 43 - scadenza su regex bloccata via worker_thread
+  ---
+  duration_ms: 357.135778
+  type: 'test'
+  ...
+# Subtest: runPlan: --expect, errori, exit code, validate
+ok 44 - runPlan: --expect, errori, exit code, validate
+  ---
+  duration_ms: 3.636485
+  type: 'test'
+  ...
+# Subtest: log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+ok 45 - log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+  ---
+  duration_ms: 4.266799
+  type: 'test'
+  ...
+# Subtest: resolveGitDir: cartella, file gitdir, assente
+ok 46 - resolveGitDir: cartella, file gitdir, assente
+  ---
+  duration_ms: 1.282356
+  type: 'test'
+  ...
+# Subtest: CLI: piano da stdin, --validate, --expect, exit code
+ok 47 - CLI: piano da stdin, --validate, --expect, exit code
+  ---
+  duration_ms: 331.063835
+  type: 'test'
+  ...
+# Subtest: sorgente: niente eval, new Function, vm, processi figli, rete
+ok 48 - sorgente: niente eval, new Function, vm, processi figli, rete
+  ---
+  duration_ms: 0.860738
+  type: 'test'
+  ...
+# Subtest: sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY
+ok 49 - sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY
+  ---
+  duration_ms: 0.24417
+  type: 'test'
+  ...
+# Subtest: validazione: where, sort, aggregati e piano (rami di errore)
+ok 50 - validazione: where, sort, aggregati e piano (rami di errore)
+  ---
+  duration_ms: 1.084482
+  type: 'test'
+  ...
+# Subtest: log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+ok 51 - log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+  ---
+  duration_ms: 2.85442
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato, --expect senza valore, file inesistente, piano da file
+ok 52 - CLI: uso errato, --expect senza valore, file inesistente, piano da file
+  ---
+  duration_ms: 204.783407
+  type: 'test'
+  ...
+# Subtest: tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+ok 53 - tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+  ---
+  duration_ms: 1.013268
+  type: 'test'
+  ...
+# Subtest: tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+ok 54 - tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+  ---
+  duration_ms: 0.322473
+  type: 'test'
+  ...
+# Subtest: initialize: negozia la versione e dichiara tools
+ok 55 - initialize: negozia la versione e dichiara tools
+  ---
+  duration_ms: 3.474303
+  type: 'test'
+  ...
+# Subtest: tools/list: due tool in sola lettura con schema
+ok 56 - tools/list: due tool in sola lettura con schema
+  ---
+  duration_ms: 0.383666
+  type: 'test'
+  ...
+# Subtest: ptc_run: 6 letture su fixture, output uguale al runner
+ok 57 - ptc_run: 6 letture su fixture, output uguale al runner
+  ---
+  duration_ms: 127.593965
+  type: 'test'
+  ...
+# Subtest: ptc_run: expect corretto passa, errato -> E_EXPECT
+ok 58 - ptc_run: expect corretto passa, errato -> E_EXPECT
+  ---
+  duration_ms: 131.561612
+  type: 'test'
+  ...
+# Subtest: ptc_validate: piano valido e non valido
+ok 59 - ptc_validate: piano valido e non valido
+  ---
+  duration_ms: 1.407838
+  type: 'test'
+  ...
+# Subtest: tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+ok 60 - tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+  ---
+  duration_ms: 0.467686
+  type: 'test'
+  ...
+# Subtest: tool ignoto -> -32602; metodo ignoto -> -32601
+ok 61 - tool ignoto -> -32602; metodo ignoto -> -32601
+  ---
+  duration_ms: 0.179903
+  type: 'test'
+  ...
+# Subtest: JSON rotto -> -32700 con id null; non oggetto -> -32600
+ok 62 - JSON rotto -> -32700 con id null; non oggetto -> -32600
+  ---
+  duration_ms: 0.135605
+  type: 'test'
+  ...
+# Subtest: ping risponde {}; notifiche e risposte del client senza risposta
+ok 63 - ping risponde {}; notifiche e risposte del client senza risposta
+  ---
+  duration_ms: 0.263503
+  type: 'test'
+  ...
+# Subtest: end to end: processo figlio con initialize, initialized, tools/list, tools/call
+ok 64 - end to end: processo figlio con initialize, initialized, tools/list, tools/call
+  ---
+  duration_ms: 144.21229
+  type: 'test'
+  ...
+# Subtest: end to end: riga oltre 1 MiB scartata con -32600, il server continua
+ok 65 - end to end: riga oltre 1 MiB scartata con -32600, il server continua
+  ---
+  duration_ms: 59.642552
+  type: 'test'
+  ...
+# Subtest: end to end: riga lunga senza newline in piu chunk, poi ripresa
+ok 66 - end to end: riga lunga senza newline in piu chunk, poi ripresa
+  ---
+  duration_ms: 65.648287
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+ok 67 - limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+  ---
+  duration_ms: 68.44738
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+ok 68 - limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+  ---
+  duration_ms: 64.178995
+  type: 'test'
+  ...
+# Subtest: righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+ok 69 - righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+  ---
+  duration_ms: 61.976888
+  type: 'test'
+  ...
+# Subtest: end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+ok 70 - end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+  ---
+  duration_ms: 185.402622
+  type: 'test'
+  ...
+# Subtest: expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+ok 71 - expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+  ---
+  duration_ms: 184.771696
+  type: 'test'
+  ...
+# Subtest: arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+ok 72 - arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+  ---
+  duration_ms: 0.87778
+  type: 'test'
+  ...
+# Subtest: cache: assente di default, store null con solo cache, null senza opzioni
+ok 73 - cache: assente di default, store null con solo cache, null senza opzioni
+  ---
+  duration_ms: 1.051768
+  type: 'test'
+  ...
+# Subtest: cache: seconda ptc_run identica e hit con stdout identico; clear svuota
+ok 74 - cache: seconda ptc_run identica e hit con stdout identico; clear svuota
+  ---
+  duration_ms: 49.321444
+  type: 'test'
+  ...
+# Subtest: cache: store:true e operazioni handle non usano la cache
+ok 75 - cache: store:true e operazioni handle non usano la cache
+  ---
+  duration_ms: 47.846144
+  type: 'test'
+  ...
+# Subtest: cache: la sessione usa l orologio iniettato per il TTL
+ok 76 - cache: la sessione usa l orologio iniettato per il TTL
+  ---
+  duration_ms: 0.508962
+  type: 'test'
+  ...
+# Subtest: handle: operazione senza sessione, con store null o handle non stringa -> E_HANDLE
+ok 77 - handle: operazione senza sessione, con store null o handle non stringa -> E_HANDLE
+  ---
+  duration_ms: 0.970322
+  type: 'test'
+  ...
+# Subtest: handle: createSession usa root esplicito o process.cwd()
+ok 78 - handle: createSession usa root esplicito o process.cwd()
+  ---
+  duration_ms: 0.173126
+  type: 'test'
+  ...
+# Subtest: handle: slice, limiti esatti, default offset 0 e isError false
+ok 79 - handle: slice, limiti esatti, default offset 0 e isError false
+  ---
+  duration_ms: 3.99937
+  type: 'test'
+  ...
+# Subtest: handle: slice su risultato senza data array o non JSON -> E_SCHEMA
+ok 80 - handle: slice su risultato senza data array o non JSON -> E_SCHEMA
+  ---
+  duration_ms: 0.36972
+  type: 'test'
+  ...
+# Subtest: handle: store:true salva, get/slice/release
+ok 81 - handle: store:true salva, get/slice/release
+  ---
+  duration_ms: 92.384027
+  type: 'test'
+  ...
+# Subtest: handle: interruttore spento, store:true rifiutato e handle non trovato
+ok 82 - handle: interruttore spento, store:true rifiutato e handle non trovato
+  ---
+  duration_ms: 0.5432
+  type: 'test'
+  ...
+# Subtest: handle: sessione estranea non vede gli handle
+ok 83 - handle: sessione estranea non vede gli handle
+  ---
+  duration_ms: 38.013875
+  type: 'test'
+  ...
+# Subtest: handle: file cambiato rende lo handle E_HANDLE_STALE una volta sola
+ok 84 - handle: file cambiato rende lo handle E_HANDLE_STALE una volta sola
+  ---
+  duration_ms: 45.750846
+  type: 'test'
+  ...
+# Subtest: handle: store non cambia hash; clear alla chiusura dell input
+ok 85 - handle: store non cambia hash; clear alla chiusura dell input
+  ---
+  duration_ms: 92.376583
+  type: 'test'
+  ...
+# Subtest: handle e cache: CARONTE_PTC_HANDLES e CARONTE_PTC_CACHE sono le uniche variabili env lette dal server, solo nel ramo main
+ok 86 - handle e cache: CARONTE_PTC_HANDLES e CARONTE_PTC_CACHE sono le uniche variabili env lette dal server, solo nel ramo main
+  ---
+  duration_ms: 0.335091
+  type: 'test'
+  ...
+# Subtest: json_extract: found, missing e invalid_json per file
+ok 87 - json_extract: found, missing e invalid_json per file
+  ---
+  duration_ms: 19.127518
+  type: 'test'
+  ...
+# Subtest: json_extract: pointer vuoto e la radice
+ok 88 - json_extract: pointer vuoto e la radice
+  ---
+  duration_ms: 1.345968
+  type: 'test'
+  ...
+# Subtest: json_extract: E_SCHEMA prima dell'I/O e confini di list_cap
+ok 89 - json_extract: E_SCHEMA prima dell'I/O e confini di list_cap
+  ---
+  duration_ms: 185.528263
+  type: 'test'
+  ...
+# Subtest: config_compare: ordine chiavi irrilevante, array per indice, differenze ordinate
+ok 90 - config_compare: ordine chiavi irrilevante, array per indice, differenze ordinate
+  ---
+  duration_ms: 3.975517
+  type: 'test'
+  ...
+# Subtest: config_compare: JSON invalido o assente, E_SCHEMA
+ok 91 - config_compare: JSON invalido o assente, E_SCHEMA
+  ---
+  duration_ms: 1.457724
+  type: 'test'
+  ...
+# Subtest: config_compare: confini di list_cap e di profondita
+ok 92 - config_compare: confini di list_cap e di profondita
+  ---
+  duration_ms: 16.280649
+  type: 'test'
+  ...
+# Subtest: icm_summary: incomplete, missing e invalid
+ok 93 - icm_summary: incomplete, missing e invalid
+  ---
+  duration_ms: 3.90358
+  type: 'test'
+  ...
+# Subtest: icm_summary: non usa l'icm.cjs della radice analizzata
+ok 94 - icm_summary: non usa l'icm.cjs della radice analizzata
+  ---
+  duration_ms: 0.877936
+  type: 'test'
+  ...
+# Subtest: project_inventory: estensioni, totali ed esclusioni
+ok 95 - project_inventory: estensioni, totali ed esclusioni
+  ---
+  duration_ms: 2.424176
+  type: 'test'
+  ...
+# Subtest: project_inventory: confine di list_cap sulle estensioni
+ok 96 - project_inventory: confine di list_cap sulle estensioni
+  ---
+  duration_ms: 106.781407
+  type: 'test'
+  ...
+# Subtest: duplicate_detection: gruppi confermati byte per byte
+ok 97 - duplicate_detection: gruppi confermati byte per byte
+  ---
+  duration_ms: 2.164324
+  type: 'test'
+  ...
+# Subtest: duplicate_detection: stessa dimensione ma contenuto diverso
+ok 98 - duplicate_detection: stessa dimensione ma contenuto diverso
+  ---
+  duration_ms: 0.742128
+  type: 'test'
+  ...
+# Subtest: duplicate_detection: E_SCHEMA, file_too_large e work_cap
+ok 99 - duplicate_detection: E_SCHEMA, file_too_large e work_cap
+  ---
+  duration_ms: 34.164861
+  type: 'test'
+  ...
+# Subtest: mutator: pointer a 200 caratteri, BOM, contenitori e scalari
+ok 100 - mutator: pointer a 200 caratteri, BOM, contenitori e scalari
+  ---
+  duration_ms: 2.249849
+  type: 'test'
+  ...
+# Subtest: mutator: config_compare array di lunghezza diversa, ordine e file illeggibile
+ok 101 - mutator: config_compare array di lunghezza diversa, ordine e file illeggibile
+  ---
+  duration_ms: 1.560131
+  type: 'test'
+  ...
+# Subtest: mutator: duplicate_detection ordinamento, work_cap esatto e file unici
+ok 102 - mutator: duplicate_detection ordinamento, work_cap esatto e file unici
+  ---
+  duration_ms: 25.545143
+  type: 'test'
+  ...
+# Subtest: mutator: symbol_refs solo testuali, dependency_scan ordinamenti e cicli
+ok 103 - mutator: symbol_refs solo testuali, dependency_scan ordinamenti e cicli
+  ---
+  duration_ms: 5.601767
+  type: 'test'
+  ...
+# Subtest: symbol_refs: commento e stringa contano solo come testuali
+ok 104 - symbol_refs: commento e stringa contano solo come testuali
+  ---
+  duration_ms: 1.00967
+  type: 'test'
+  ...
+# Subtest: symbol_refs: regex, template, divisione e accesso a proprieta
+ok 105 - symbol_refs: regex, template, divisione e accesso a proprieta
+  ---
+  duration_ms: 1.267466
+  type: 'test'
+  ...
+# Subtest: symbol_refs: E_SCHEMA e confini di list_cap
+ok 106 - symbol_refs: E_SCHEMA e confini di list_cap
+  ---
+  duration_ms: 134.487451
+  type: 'test'
+  ...
+# Subtest: dependency_scan: archi, esterni, non risolti e cicli
+ok 107 - dependency_scan: archi, esterni, non risolti e cicli
+  ---
+  duration_ms: 3.10111
+  type: 'test'
+  ...
+# Subtest: dependency_scan: forme di import, self-loop, template e index
+ok 108 - dependency_scan: forme di import, self-loop, template e index
+  ---
+  duration_ms: 1.481063
+  type: 'test'
+  ...
+# Subtest: dependency_scan: E_SCHEMA e confini di list_cap
+ok 109 - dependency_scan: E_SCHEMA e confini di list_cap
+  ---
+  duration_ms: 122.977806
+  type: 'test'
+  ...
+# Subtest: registro: 14 ricette, le strutturate con revisione 1
+ok 110 - registro: 14 ricette, le strutturate con revisione 1
+  ---
+  duration_ms: 0.181991
+  type: 'test'
+  ...
+# Subtest: js-deps: identificatori, numeri, righe e punteggiatura
+ok 111 - js-deps: identificatori, numeri, righe e punteggiatura
+  ---
+  duration_ms: 0.164496
+  type: 'test'
+  ...
+# Subtest: js-deps: stringhe, escape e stringhe non chiuse
+ok 112 - js-deps: stringhe, escape e stringhe non chiuse
+  ---
+  duration_ms: 0.174548
+  type: 'test'
+  ...
+# Subtest: js-deps: commenti di riga e di blocco
+ok 113 - js-deps: commenti di riga e di blocco
+  ---
+  duration_ms: 0.090117
+  type: 'test'
+  ...
+# Subtest: js-deps: template con sostituzioni annidate, escape e chiusure mancanti
+ok 114 - js-deps: template con sostituzioni annidate, escape e chiusure mancanti
+  ---
+  duration_ms: 0.166271
+  type: 'test'
+  ...
+# Subtest: js-deps: regex dopo operatori e parole chiave, divisione dopo operandi
+ok 115 - js-deps: regex dopo operatori e parole chiave, divisione dopo operandi
+  ---
+  duration_ms: 0.18252
+  type: 'test'
+  ...
+# Subtest: js-deps: regex con classi, escape, flag e righe non chiuse
+ok 116 - js-deps: regex con classi, escape, flag e righe non chiuse
+  ---
+  duration_ms: 0.087453
+  type: 'test'
+  ...
+# Subtest: js-deps: extractDeps per import, export, require e import()
+ok 117 - js-deps: extractDeps per import, export, require e import()
+  ---
+  duration_ms: 0.167029
+  type: 'test'
+  ...
+# Subtest: js-deps: findFrom si ferma dopo 400 token
+ok 118 - js-deps: findFrom si ferma dopo 400 token
+  ---
+  duration_ms: 0.74283
+  type: 'test'
+  ...
+# Subtest: mutator js-deps: template, classi di regex, token mancanti e from
+ok 119 - mutator js-deps: template, classi di regex, token mancanti e from
+  ---
+  duration_ms: 0.215836
+  type: 'test'
+  ...
+# Subtest: mutator: pointer 200/201, BOM, file mancante o non valido, list_cap esatto, ordini
+ok 120 - mutator: pointer 200/201, BOM, file mancante o non valido, list_cap esatto, ordini
+  ---
+  duration_ms: 102.06708
+  type: 'test'
+  ...
+# Subtest: js-deps: countIdent, countTextual, resolveSpec, isRelative, isSupported
+ok 121 - js-deps: countIdent, countTextual, resolveSpec, isRelative, isSupported
+  ---
+  duration_ms: 0.39906
+  type: 'test'
+  ...
+# Subtest: registro: sei nuove ricette con revisione 1
+ok 122 - registro: sei nuove ricette con revisione 1
+  ---
+  duration_ms: 0.982028
+  type: 'test'
+  ...
+# Subtest: file_stats: byte, righe e punti di codice
+ok 123 - file_stats: byte, righe e punti di codice
+  ---
+  duration_ms: 12.154041
+  type: 'test'
+  ...
+# Subtest: file_stats: E_SCHEMA e E_INCOMPLETE
+ok 124 - file_stats: E_SCHEMA e E_INCOMPLETE
+  ---
+  duration_ms: 3.312635
+  type: 'test'
+  ...
+# Subtest: grep_count: righe e occorrenze
+ok 125 - grep_count: righe e occorrenze
+  ---
+  duration_ms: 3.941568
+  type: 'test'
+  ...
+# Subtest: grep_count: corrispondenza di lunghezza zero termina, limit tronca
+ok 126 - grep_count: corrispondenza di lunghezza zero termina, limit tronca
+  ---
+  duration_ms: 2.184904
+  type: 'test'
+  ...
+# Subtest: grep_count: E_SCHEMA e E_INCOMPLETE
+ok 127 - grep_count: E_SCHEMA e E_INCOMPLETE
+  ---
+  duration_ms: 1.947015
+  type: 'test'
+  ...
+# Subtest: multi_grep: conteggi per pattern, solo file con almeno un risultato
+ok 128 - multi_grep: conteggi per pattern, solo file con almeno un risultato
+  ---
+  duration_ms: 1.635213
+  type: 'test'
+  ...
+# Subtest: multi_grep: E_SCHEMA (duplicati, limiti) e work_cap
+ok 129 - multi_grep: E_SCHEMA (duplicati, limiti) e work_cap
+  ---
+  duration_ms: 67.627267
+  type: 'test'
+  ...
+# Subtest: file_headers: prime righe, BOM e CRLF equivalenti, file vuoto
+ok 130 - file_headers: prime righe, BOM e CRLF equivalenti, file vuoto
+  ---
+  duration_ms: 2.011553
+  type: 'test'
+  ...
+# Subtest: file_headers: E_SCHEMA e list_cap
+ok 131 - file_headers: E_SCHEMA e list_cap
+  ---
+  duration_ms: 80.542363
+  type: 'test'
+  ...
+# Subtest: file_sections: found, vuota, first e all
+ok 132 - file_sections: found, vuota, first e all
+  ---
+  duration_ms: 3.56555
+  type: 'test'
+  ...
+# Subtest: file_sections: E_SCHEMA e section_cap
+ok 133 - file_sections: E_SCHEMA e section_cap
+  ---
+  duration_ms: 1.784339
+  type: 'test'
+  ...
+# Subtest: log_summary: voci, continuazioni, orfane, istanti, livelli
+ok 134 - log_summary: voci, continuazioni, orfane, istanti, livelli
+  ---
+  duration_ms: 1.819903
+  type: 'test'
+  ...
+# Subtest: log_summary: E_SCHEMA e file_too_large
+ok 135 - log_summary: E_SCHEMA e file_too_large
+  ---
+  duration_ms: 1.370264
+  type: 'test'
+  ...
+# Subtest: log_summary: zone orarie confrontate in millisecondi esatti
+ok 136 - log_summary: zone orarie confrontate in millisecondi esatti
+  ---
+  duration_ms: 9.970476
+  type: 'test'
+  ...
+# Subtest: log_summary: istanti uguali mantengono la prima riga, ordine decrescente, frazioni
+ok 137 - log_summary: istanti uguali mantengono la prima riga, ordine decrescente, frazioni
+  ---
+  duration_ms: 4.575331
+  type: 'test'
+  ...
+# Subtest: log_summary: primo istante valido dopo uno non valido
+ok 138 - log_summary: primo istante valido dopo uno non valido
+  ---
+  duration_ms: 0.774657
+  type: 'test'
+  ...
+# Subtest: log_summary: validita di mese, giorno, ora, minuti e secondi
+ok 139 - log_summary: validita di mese, giorno, ora, minuti e secondi
+  ---
+  duration_ms: 8.302725
+  type: 'test'
+  ...
+# Subtest: file_sections: 50 sezioni chiuse da end con righe finali restano complete
+ok 140 - file_sections: 50 sezioni chiuse da end con righe finali restano complete
+  ---
+  duration_ms: 0.796546
+  type: 'test'
+  ...
+# Subtest: confini: grep_count limit, multi_grep MAX_WORK, file_headers 1000/1001, sezioni 50/51+
+ok 141 - confini: grep_count limit, multi_grep MAX_WORK, file_headers 1000/1001, sezioni 50/51+
+  ---
+  duration_ms: 224.7771
+  type: 'test'
+  ...
+# Subtest: multi_grep: un conteggio esattamente 1 mantiene il file, tutti zero lo scarta
+ok 142 - multi_grep: un conteggio esattamente 1 mantiene il file, tutti zero lo scarta
+  ---
+  duration_ms: 1.401923
+  type: 'test'
+  ...
+# Subtest: meta esatto di ogni ricetta
+ok 143 - meta esatto di ogni ricetta
+  ---
+  duration_ms: 3.52845
+  type: 'test'
+  ...
+# Subtest: log_summary e file_sections: con piu file nel glob legge solo il primo
+ok 144 - log_summary e file_sections: con piu file nel glob legge solo il primo
+  ---
+  duration_ms: 1.547376
+  type: 'test'
+  ...
+# Subtest: ogni ricetta del registro e elencata come id(args) con i vincoli
+ok 145 - ogni ricetta del registro e elencata come id(args) con i vincoli
+  ---
+  duration_ms: 1.372697
+  type: 'test'
+  ...
+# Subtest: i vincoli attesi compaiono nella descrizione
+ok 146 - i vincoli attesi compaiono nella descrizione
+  ---
+  duration_ms: 0.243202
+  type: 'test'
+  ...
+# Subtest: vincoli coerenti con il check: valori elencati accettati, fuori respinti
+ok 147 - vincoli coerenti con il check: valori elencati accettati, fuori respinti
+  ---
+  duration_ms: 1.42179
+  type: 'test'
+  ...
+# Subtest: la descrizione coincide con runDescription(RECIPES)
+ok 148 - la descrizione coincide con runDescription(RECIPES)
+  ---
+  duration_ms: 0.187783
+  type: 'test'
+  ...
+# Subtest: la descrizione e generata dal registro, non copiata
+ok 149 - la descrizione e generata dal registro, non copiata
+  ---
+  duration_ms: 1.37996
+  type: 'test'
+  ...
+# Subtest: nessun rimando al contratto
+ok 150 - nessun rimando al contratto
+  ---
+  duration_ms: 0.205292
+  type: 'test'
+  ...
+# Subtest: cita ptc_validate, la forma piano e Read/Grep
+ok 151 - cita ptc_validate, la forma piano e Read/Grep
+  ---
+  duration_ms: 0.118786
+  type: 'test'
+  ...
+# Subtest: l esempio di ricetta e JSON valido e supera la validazione
+ok 152 - l esempio di ricetta e JSON valido e supera la validazione
+  ---
+  duration_ms: 2.765946
+  type: 'test'
+  ...
+# Subtest: byte canonici e lunghezza entro i limiti
+ok 153 - byte canonici e lunghezza entro i limiti
+  ---
+  duration_ms: 0.581909
+  type: 'test'
+  ...
+# Subtest: policy: nessuna soglia numerica di letture nelle fonti della regola
+ok 154 - policy: nessuna soglia numerica di letture nelle fonti della regola
+  ---
+  duration_ms: 1.804044
+  type: 'test'
+  ...
+# Subtest: policy: ptc_run e ptc_validate danno lo stesso errore, senza I/O ne log
+ok 155 - policy: ptc_run e ptc_validate danno lo stesso errore, senza I/O ne log
+  ---
+  duration_ms: 3.098875
+  type: 'test'
+  ...
+# Subtest: T21: ptc_validate non legge file del progetto
+ok 156 - T21: ptc_validate non legge file del progetto
+  ---
+  duration_ms: 1.134301
+  type: 'test'
+  ...
+# Subtest: T03: "${id}" letterale al posto di {"ref":"id"} da E_REF con suggerimento
+ok 157 - T03: "${id}" letterale al posto di {"ref":"id"} da E_REF con suggerimento
+  ---
+  duration_ms: 0.561998
+  type: 'test'
+  ...
+# Subtest: T03: il suggerimento contiene esattamente l'id riferito, anche per id diversi e alias as
+ok 158 - T03: il suggerimento contiene esattamente l'id riferito, anche per id diversi e alias as
+  ---
+  duration_ms: 0.749676
+  type: 'test'
+  ...
+# Subtest: T03: un vero riferimento e valori null, numerici o booleani in args non sollevano la diagnostica
+ok 159 - T03: un vero riferimento e valori null, numerici o booleani in args non sollevano la diagnostica
+  ---
+  duration_ms: 0.798403
+  type: 'test'
+  ...
+# Subtest: T03: id sconosciuto o stringa dentro un testo piu lungo restano letterali
+ok 160 - T03: id sconosciuto o stringa dentro un testo piu lungo restano letterali
+  ---
+  duration_ms: 0.433636
+  type: 'test'
+  ...
+# Subtest: ogni ricetta registrata e documentata
+ok 161 - ogni ricetta registrata e documentata
+  ---
+  duration_ms: 0.771919
+  type: 'test'
+  ...
+# Subtest: gli strumenti citati sono solo ptc_run e ptc_validate
+ok 162 - gli strumenti citati sono solo ptc_run e ptc_validate
+  ---
+  duration_ms: 0.736176
+  type: 'test'
+  ...
+# Subtest: l'esempio del documento produce l'output dichiarato
+ok 163 - l'esempio del documento produce l'output dichiarato
+  ---
+  duration_ms: 9.262178
+  type: 'test'
+  ...
+1..163
+# tests 163
+# suites 0
+# pass 163
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1722.077083
+01_adozione ok

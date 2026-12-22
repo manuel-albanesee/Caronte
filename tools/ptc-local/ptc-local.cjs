@@ -280,15 +280,47 @@ function globToken(pattern, i) {
   if (c === '?') return { re: '[^/]', skip: 0 };
   return { re: c.replace(GLOB_ESCAPE, '\\$&'), skip: 0 };
 }
-function globRegex(pattern) {
-  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_PATTERN) toolErr('pattern glob non valido');
+const MAX_BRACE_ALTERNATIVES = 64;
+// Legge il gruppo { ... } che si apre in `open`: alternative al livello 0 e indice della graffa di chiusura.
+function readBraceGroup(p, open) {
+  const parts = [];
+  let depth = 1, from = open + 1;
+  for (let i = from; i < p.length; i += 1) {
+    const c = p[i];
+    if (c === '{') depth += 1;
+    else if (c === '}') depth -= 1;
+    if (depth === 0) { parts.push(p.slice(from, i)); return { parts, end: i }; }
+    if (c === ',' && depth === 1) { parts.push(p.slice(from, i)); from = i + 1; }
+  }
+  return toolErr('glob: graffa { non chiusa');
+}
+function capAlternatives(list) {
+  if (list.length > MAX_BRACE_ALTERNATIVES) toolErr(`glob: oltre ${MAX_BRACE_ALTERNATIVES} alternative con le graffe`);
+  return list;
+}
+function expandBraces(p) {
+  const open = p.indexOf('{'), close = p.indexOf('}');
+  if (close >= 0 && (open < 0 || close < open)) toolErr('glob: graffa } senza apertura');
+  if (open < 0) return [p];
+  const g = readBraceGroup(p, open);
+  if (g.parts.length < 2) toolErr(g.parts[0] === '' ? 'glob: gruppo {} vuoto' : 'glob: gruppo {} senza virgola');
+  const alts = capAlternatives(g.parts.flatMap(expandBraces));
+  const tails = expandBraces(p.slice(g.end + 1));
+  capAlternatives(new Array(alts.length * tails.length));
+  return alts.flatMap((a) => tails.map((t) => p.slice(0, open) + a + t));
+}
+function singleGlobRegex(pattern) {
   let out = '';
   for (let i = 0; i < pattern.length; i += 1) {
     const t = globToken(pattern, i);
     out += t.re;
     i += t.skip;
   }
-  return new RegExp('^' + out + '$');
+  return out;
+}
+function globRegex(pattern) {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_PATTERN) toolErr('pattern glob non valido');
+  return new RegExp('^(?:' + expandBraces(pattern).map(singleGlobRegex).join('|') + ')$');
 }
 function dirEntries(ctx, relDir) {
   const { abs } = relDir === '' ? { abs: ctx.root } : secure(ctx, relDir);
@@ -579,10 +611,10 @@ function runToolStep(st, env, step, c) {
   cov.absorb(c, covOf(st, step.each));
   return list.map((el) => callTool(st, step, resolveRefs(step.args, { ...env, [step.as]: el }), c));
 }
-function renderOutput(value, limits, truncate) {
+function renderOutput(value, limits, truncate, remedy) {
   const text = canonical(value) + '\n', bytes = Buffer.byteLength(text);
   if (bytes <= limits.maxOutputBytes) return text;
-  if (!truncate) fail('E_OUTPUT_TOO_LARGE', `output di ${bytes} byte oltre maxOutputBytes ${limits.maxOutputBytes}`);
+  if (!truncate) fail('E_OUTPUT_TOO_LARGE', `output di ${bytes} byte oltre maxOutputBytes ${limits.maxOutputBytes}${remedy ? '. Rimedio: ' + remedy : ''}`);
   const buf = Buffer.from(text);
   for (let n = limits.maxOutputBytes - 64; ; n = Math.floor(n * 0.9)) {
     let cut = Math.max(0, n);
@@ -749,8 +781,10 @@ function readBytes(file, size) {
 // icm.cjs del kit (accanto a questo codice): mai quello della radice analizzata.
 const kitIcm = () => require(path.join(__dirname, '..', '..', '.claude', 'routing', 'icm.cjs'));
 // Ricetta (P1.1, P1.2): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
+const RECIPE_MAX_OUTPUT = 32768;
+const RECIPE_REMEDY = 'restringi glob, riduci lines, oppure usa multi_grep con output text';
 function executeRecipe(plan, recipe, opts) {
-  const { limits } = validatePlan(plan), st = newState(limits, opts);
+  const limits = { ...validatePlan(plan).limits, maxOutputBytes: RECIPE_MAX_OUTPUT }, st = newState(limits, opts);
   const seen = new Set();
   const track = (fn) => (file, size) => { seen.add(file); return fn(file, size); };
   const volatileIcm = () => { st.ctx.volatile = true; return kitIcm(); };
@@ -759,7 +793,7 @@ function executeRecipe(plan, recipe, opts) {
   checkClock(st, null);
   const r = recipeImpl(recipe.id)(h, st, recipe.args);
   if (r.incomplete) fail('E_INCOMPLETE', `${recipe.id}: dati incompleti (${r.incomplete})`);
-  const text = renderOutput({ data: r.data, meta: r.meta }, limits, false);
+  const text = renderOutput({ data: r.data, meta: r.meta }, limits, false, RECIPE_REMEDY);
   const call = { step: recipe.id, tool: recipe.id, argsHash: sha(canonical(recipe.args)), resultHash: sha(text), bytes: Buffer.byteLength(text) };
   return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov, inputs: inputPaths(opts.root, seen), enums: st.ctx.enums || [], volatile: st.ctx.volatile === true || seen.size > INPUTS_MAX };
 }
@@ -920,7 +954,7 @@ function cacheKeyOf(opts, c) {
   const d = opts.cacheDomain || {};
   let project = opts.root;
   try { project = fs.realpathSync(opts.root); } catch { /* radice come data */ }
-  return require('./cache.cjs').keyOf({ project, worktree: d.worktree === undefined ? null : d.worktree, perms: d.perms === undefined ? null : d.perms, runnerRevision: PTC_REVISION, recipeId: c.recipe ? c.recipe.id : null, recipeRevision: c.recipe ? c.recipe.revision : null, planHash: sha(canonical(c.plan)) });
+  return require('./cache.cjs').keyOf({ project, worktree: d.worktree === undefined ? null : d.worktree, perms: d.perms === undefined ? null : d.perms, runnerRevision: PTC_REVISION, recipeId: c.recipe ? c.recipe.id : null, recipeRevision: c.recipe ? c.recipe.revision : null, recipeArgs: c.recipe ? c.recipe.args : null, planHash: sha(canonical(c.plan)) });
 }
 // Validazione a ogni lettura: impronte dei file e ricalcolo delle enumerazioni; ogni dubbio vale come non valido.
 function cacheCheck(opts, entry) {
@@ -1007,4 +1041,4 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { learnCandidates, fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS };
+module.exports = { learnCandidates, fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS, MAX_BRACE_ALTERNATIVES };

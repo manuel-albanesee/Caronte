@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "runId": "ptc-real-cases-001",
+  "objective": "Correggere due difetti della PTC emersi dalla rimisura (glob con graffe che leggono 0 file senza errore; descrizione di ptc_run senza i valori ammessi degli argomenti, 11 E_SCHEMA), poi misurare A/C su 5 casi reali estratti dalle sessioni (R1-R5) eseguiti su una copia fissa del repository Caronte al commit 504c0903, con oracoli deterministici calcolati senza il runner PTC.",
+  "stages": [
+    {
+      "id": "01_correzioni",
+      "contract": ".icm/ptc-real-cases/01_correzioni/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-local/ptc-local.cjs",
+        "tools/ptc-local/compile-recipe.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tools/ptc-local/recipes.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        "tests/ptc-mcp-schema.test.cjs",
+        "tests/ptc-local-grammar.test.cjs",
+        ".icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-local/ptc-local.cjs",
+        "tools/ptc-local/compile-recipe.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tests/ptc-glob-braces.test.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        "tests/ptc-mcp-schema.test.cjs",
+        ".icm/ptc-real-cases/01_correzioni/output/ptc-real-cases-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process');const P=require('./tools/ptc-local/ptc-local.cjs');const {TOOLS}=require('./tools/ptc-local/ptc-mcp-server.cjs');const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-brace-'));fs.mkdirSync(path.join(d,'a'));fs.writeFileSync(path.join(d,'a/x.cjs'),'k\\nk\\n');fs.writeFileSync(path.join(d,'a/y.cjs'),'k\\n');fs.writeFileSync(path.join(d,'a/z.cjs'),'k\\n');const fail=m=>{console.error(m);process.exit(1)};const run=g=>P.runPlan(JSON.stringify({recipe:'grep_count',pattern:'k',glob:g}),{root:d});(async()=>{const ok=[['a/{x,y}.cjs',[['a/x.cjs',2],['a/y.cjs',1]]],['{a/x,a/z}.cjs',[['a/x.cjs',2],['a/z.cjs',1]]],['a/{x,{y,z}}.cjs',[['a/x.cjs',2],['a/y.cjs',1],['a/z.cjs',1]]]];for(const [g,want] of ok){const r=await run(g);if(r.exitCode!==0)fail(g+': exit '+r.exitCode+' '+r.stdout);const s=JSON.stringify(JSON.parse(r.stdout).data);if(s!==JSON.stringify(want))fail(g+': atteso '+JSON.stringify(want)+' ottenuto '+s)}for(const g of ['a/{x,y.cjs','a/}x.cjs','a/{}.cjs','a/{x}.cjs','{a,b}'.repeat(12)+'/*.cjs']){const r=await run(g);if(r.exitCode===0)fail(g+': glob malformato o oltre il limite accettato senza errore: '+r.stdout.slice(0,200))}const desc=TOOLS.find(t=>t.name==='ptc_run').description;for(const k of ['lines|occurrences','1-100'])if(!desc.includes(k))fail('descrizione ptc_run senza vincolo '+k);cp.execFileSync(process.execPath,['--test','tests/ptc-glob-braces.test.cjs','tests/ptc-run-desc.test.cjs','tests/ptc-mcp-schema.test.cjs','tests/ptc-mcp-server.test.cjs','tests/ptc-run-policy.test.cjs','tests/ptc-local.test.cjs','tests/ptc-local-grammar.test.cjs','tests/ptc-recipes-text.test.cjs','tests/ptc-recipe-grep-rank.test.cjs'],{stdio:'inherit'})})().catch(e=>fail(String(e&&e.stack||e)));"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_scenari",
+      "contract": ".icm/ptc-real-cases/02_scenari/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/scenarios-v3.cjs",
+        "tools/ptc-bench/metrics-v3.cjs",
+        "tests/ptc-bench-v3-live.test.cjs",
+        ".claude/routing/icm.cjs",
+        ".icm/ptc-real-cases/01_correzioni/output/ptc-real-cases-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-bench/real-cases.cjs",
+        "tools/ptc-bench/live-v3.cjs",
+        "tests/ptc-bench-real-cases.test.cjs",
+        "tests/ptc-bench-v3-live.test.cjs",
+        ".icm/ptc-real-cases/02_scenari/output/ptc-real-cases-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_correzioni"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process');const fail=m=>{console.error(m);process.exit(1)};const R=require('./tools/ptc-bench/real-cases.cjs'),L=require('./tools/ptc-bench/live-v3.cjs');if(R.FIXED_COMMIT!=='504c0903bf3d9e7f4f7f5589cd18719b8da05901')fail('FIXED_COMMIT errato');if(JSON.stringify(R.CASE_IDS)!=='[\"R1\",\"R2\",\"R3\",\"R4\",\"R5\"]')fail('CASE_IDS errati');if(/require\\([^)]*ptc-local|ptc_run|runPlan/.test(fs.readFileSync('tools/ptc-bench/real-cases.cjs','utf8')))fail('gli oracoli non devono usare il runner PTC');const pr=L.planLive(20260512,'reali'),pd=L.planLive(20260512);if(pr.length!==30||[...new Set(pr.map(r=>r.scenario))].sort().join()!=='R1,R2,R3,R4,R5'||[...new Set(pr.map(r=>r.variant))].sort().join()!=='A,C')fail('piano reali non e 5 casi x A/C x 3');if(pd.length!==24||[...new Set(pd.map(r=>r.scenario))].sort().join()!=='B01,B02,B03,B04')fail('piano di default cambiato');for(const id of R.CASE_IDS)for(const v of ['A','C']){const p=L.promptFor(id,v);if(typeof p!=='string'||p.length<40)fail('prompt mancante '+id+v)}for(const f of ['.icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json','.icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json'])cp.execFileSync(process.execPath,['tools/ptc-bench/live-v3.cjs','check-results','--in',f],{stdio:'inherit'});const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-real-'));R.writeCopy(d);for(const x of ['.icm/ptc-bench-v3-live','.icm/ptc-bench-v3','.icm/ptc-recipes-desc','.icm/ptc-real-cases','docs/Caronte_PTC_Benchmark.md','tools/ptc-local','CLAUDE.md'])if(fs.existsSync(path.join(d,x)))fail('la copia contiene '+x);for(const x of ['.icm/ptc-locale-v2/run.json','install.cjs','auto-update.cjs','tools/ptc-bench/live-v3.cjs','.claude/routing/icm.cjs'])if(!fs.existsSync(path.join(d,x)))fail('la copia non contiene '+x);const g=a=>cp.execFileSync('git',a,{cwd:d,encoding:'utf8'});g(['init','-q']);g(['add','-A']);const files=g(['ls-files','-z']).split('\\0').filter(Boolean).sort();const rd=f=>fs.readFileSync(path.join(d,f),'utf8');const nl=t=>t===''?0:t.split('\\n').length-(t.endsWith('\\n')?1:0);const cnt=(t,s)=>t.split('\\n').filter(l=>l.includes(s)).length;const I=require(path.join(d,'.claude/routing/icm.cjs'));const st=I.status(I.loadRun(d,'.icm/ptc-locale-v2/run.json'));const fm=t=>{const m=/^---\\r?\\n([\\s\\S]*?)\\r?\\n---/.exec(t);const v=k=>{if(!m)return null;const r=new RegExp('^'+k+':[ \\\\t]*(.*)$','m').exec(m[1]);if(!r)return null;const s=r[1].trim().replace(/^(['\\\"])(.*)\\1$/,'$2');return s===''?null:s};return [v('name'),v('model')]};const want={R1:{runId:st.runId,next:st.next,stages:st.stages.map(s=>({id:s.id,ok:s.ok}))},R2:files.filter(f=>f.endsWith('.cjs')).map(f=>({path:f,righe:rd(f).split('\\n').filter(l=>/isolationStrict|CARONTE_ISOLATION/.test(l)).length})).filter(x=>x.righe>0),R3:Object.fromEntries(['install.cjs','auto-update.cjs'].map(f=>[f,Object.fromEntries(['kitAsset','snapshotAt','previous-files'].map(k=>[k,cnt(rd(f),k)]))])),R4:files.filter(f=>/^\\.claude\\/agents\\/[^/]+\\.md$/.test(f)).map(f=>{const [name,model]=fm(rd(f));return {file:f,name,model}}),R5:files.filter(f=>/^tools\\/ptc-bench\\/[^/]+\\.cjs$/.test(f)).map(f=>({path:f,bytes:fs.statSync(path.join(d,f)).size,righe:nl(rd(f))}))};if(!want.R2.length||!want.R4.length||!want.R5.length)fail('copia vuota per R2/R4/R5');for(const id of R.CASE_IDS){const got=JSON.stringify(R.oracleFor(id,d)),exp=JSON.stringify(want[id]);if(got!==exp)fail(id+': oracolo diverso dal calcolo indipendente\\natteso '+exp.slice(0,600)+'\\nottenuto '+String(got).slice(0,600))}cp.execFileSync(process.execPath,['--test','tests/ptc-bench-real-cases.test.cjs','tests/ptc-bench-v3-live.test.cjs','tests/ptc-bench-v3.test.cjs'],{stdio:'inherit'});"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_esecuzione",
+      "contract": ".icm/ptc-real-cases/03_esecuzione/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/real-cases.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        ".icm/ptc-real-cases/02_scenari/output/ptc-real-cases-001/handoff.md"
+      ],
+      "outputs": [
+        ".icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/results.json",
+        ".icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/tabella.md",
+        ".icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_scenari"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const cp=require('child_process'),fs=require('fs');const fail=m=>{console.error(m);process.exit(1)};const F='.icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/results.json';cp.execFileSync(process.execPath,['tools/ptc-bench/live-v3.cjs','check-results','--in',F],{stdio:'inherit'});try{cp.execFileSync('git',['diff','--quiet','HEAD','--','tools/ptc-bench','tools/ptc-local','install.cjs'])}catch(e){fail('runner, PTC o installer con modifiche non registrate: la misura non e riproducibile')}const res=JSON.parse(fs.readFileSync(F,'utf8')),m=res.meta,o=JSON.parse(fs.readFileSync('.icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json','utf8')).meta;const want={suite:'reali',runId:'ptc-real-cases-001',model:'claude-sonnet-5-5',planned:30,budgetUsd:10,stub:false,live:true};for(const k in want)if(m[k]!==want[k])fail('meta.'+k+' = '+JSON.stringify(m[k])+', atteso '+JSON.stringify(want[k]));if(!(Date.parse(m.startedAt)>Date.parse(o.startedAt)))fail('results.json non e una misura nuova');const ids=new Set(res.rows.map(r=>r.scenario));if([...ids].sort().join()!=='R1,R2,R3,R4,R5')fail('casi eseguiti: '+[...ids].join());if(res.rows.some(r=>r.expected===undefined||r.expected===null))fail('righe senza expected');for(const f of ['.icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/tabella.md','.icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/handoff.md'])if(!fs.existsSync(f))fail('manca '+f);"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "04_misura",
+      "contract": ".icm/ptc-real-cases/04_misura/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/results.json",
+        ".icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/tabella.md",
+        ".icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/handoff.md",
+        ".icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/misura.md",
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/real-cases.cjs",
+        "tests/ptc-bench-doc.test.cjs"
+      ],
+      "outputs": [
+        ".icm/ptc-real-cases/04_misura/output/ptc-real-cases-001/misura.md",
+        "docs/Caronte_PTC_Benchmark.md",
+        ".icm/ptc-real-cases/04_misura/output/ptc-real-cases-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_esecuzione"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const fail=m=>{console.error(m);process.exit(1)};const L=require('./tools/ptc-bench/live-v3.cjs');const rd=p=>fs.readFileSync(p,'utf8');const lines=L.summaryLines(JSON.parse(rd('.icm/ptc-real-cases/03_esecuzione/output/ptc-real-cases-001/results.json')));const m=rd('.icm/ptc-real-cases/04_misura/output/ptc-real-cases-001/misura.md'),ml=m.split(/\\r?\\n/);const miss=lines.filter(l=>!ml.includes(l));if(miss.length)fail('righe di summaryLines mancanti in misura.md:\\n'+miss.join('\\n'));if(!lines.some(l=>/^- R5: /.test(l)))fail('summaryLines non riporta i casi R1-R5');for(const k of ['## Sintesi','## Casi','## Tabella','## Verdetto','## Limiti','R1','R2','R3','R4','R5'])if(!m.includes(k))fail('manca in misura.md '+k);const d=rd('docs/Caronte_PTC_Benchmark.md');const a=d.indexOf('\\n## Limiti'),b=d.indexOf('\\n## Conclusione'),c=d.indexOf('\\n### Casi reali');if(a<0||b<0||c<0||!(a<c&&c<b))fail('### Casi reali deve stare dentro ## Limiti, prima di ## Conclusione');const sub=d.slice(c,b);for(const l of lines.filter(x=>/^- (decisione|risparmio) /.test(x)))if(!sub.includes(l))fail('### Casi reali senza la riga: '+l);if(!sub.includes('504c0903'))fail('### Casi reali non cita il commit fisso');cp.execFileSync(process.execPath,['--test','tests/ptc-bench-doc.test.cjs'],{stdio:'inherit'});"
+        ],
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}

@@ -78,11 +78,90 @@ Il sottocomando `v3` di `tools/ptc-bench/ptc-bench.cjs` prepara la misura della 
 - Varianti: A nativo, B storica congelata, C ricette e P0 senza FSR, D uguale a C con FSR, E uguale a D con cache e handle. Stati `freddo` e `caldo`.
 - Scenari B01-B12, generati da un PRNG con seed (default 20260512). L'oracolo e calcolato dalla struttura del generatore, mai dai contenuti serializzati. B11 oltre 20000 file e solo in memoria e pigro; B12 usa uno snapshot congelato.
 - Blocchi: ogni blocco (scenario, stato, replica) contiene una volta ciascuna variante, in ordine mescolato col seed. B09 ha tre turni nella stessa replica.
-- Preset: `offline` (120 righe, modello stub deterministico), `pilot` (B01-B04, A/B/C, 72 righe) e `confirm` (1200 righe, 10 repliche). Pilota e Conferma non sono stati eseguiti.
+- Preset: `offline` (120 righe, modello stub deterministico), `pilot` (B01-B04, A/B/C, 72 righe) e `confirm` (1200 righe, 10 repliche). Pilota e Conferma non sono stati eseguiti; e stata eseguita una misura A/C ridotta (B01-B04, 3 repliche, stato freddo, 24 righe), descritta in Misura v3 delle ricette (reale).
 - Metriche: accuratezza, costo per successo, risparmio rispetto ad A, retry e p95 del costo. Con denominatore nullo il valore e `null` con un campo motivo. Intervallo bootstrap sui blocchi, al massimo 1000 iterazioni.
 - Decisione: abilitare in prova solo con risparmio almeno 15%, limite inferiore dell'intervallo oltre 0 e p95 non oltre 110% di A, con almeno 10 run.
 - Prova a vuoto: `node tools/ptc-bench/ptc-bench.cjs v3 --dry-run --preset offline --out <file>`.
-- Esecuzione a pagamento, richiede abilitazione esplicita e tetto di spesa: `PTC_BENCH_V3_LIVE=1 node tools/ptc-bench/ptc-bench.cjs v3 --live --preset pilot --budget-usd <N> --out <file>`. Senza abilitazione, senza budget positivo o senza runner configurato termina con codice 2 senza alcuna chiamata. Il runner reale non e implementato in questa fase.
+- Esecuzione a pagamento, richiede abilitazione esplicita e tetto di spesa: `PTC_BENCH_V3_LIVE=1 node tools/ptc-bench/ptc-bench.cjs v3 --live --preset pilot --budget-usd <N> --out <file>`. Senza abilitazione, senza budget positivo o senza runner configurato termina con codice 2 senza alcuna chiamata. Quel comando non ha un runner collegato. Il runner reale e una CLI separata, per la sola misura A/C su B01-B04: `PTC_BENCH_V3_LIVE=1 node tools/ptc-bench/live-v3.cjs run --out <results.json> --budget-usd <N>` (tetto massimo 10).
+
+### Misura v3 delle ricette (reale)
+
+Misura del 2026-12-22 con claude 2.1.355 e claude-sonnet-5-5: scenari B01-B04, varianti A (nativo) e C (ricette), 3 repliche, stato freddo, nessun arresto per budget e nessuna riga scartata. Dettaglio in `.icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/misura.md`.
+
+- risparmio C su costUsd (metrics-v3): -15.5%, IC95 [-28.7%, -1.5%], p95 ratio 1.05
+- risparmio C su modelEquivalent (mediane): -39.8%
+- decisione C (metrics-v3): mantenere il nativo
+
+Un risparmio negativo significa che C costa di piu di A. Su modelEquivalent mediano C rispetto ad A: B01 +3%, B02 +42%, B03 +66%, B04 +1%. L'accuratezza e uguale nelle due varianti (83.3%); a B04 fallisce 1 riga su 3 in entrambe. Nessuna delle 12 righe C si e risolta con il solo `ptc_run`, e in B01 non e mai stato chiamato. Osservazioni nei transcript, non effetti misurati: la descrizione di `ptc_run` cita solo la ricetta `grep_rank`, e il modello ha inventato `json_fields`; il contratto citato nella descrizione non esiste nel progetto installato. Con 3 repliche per cella i risultati per scenario restano indicativi e l'IC e largo.
+
+### Rimisura con le ricette descritte
+
+Rimisura del 2026-12-22 (claude 2.1.355, claude-sonnet-5-5, B01-B04, A e C, 3 repliche, stato freddo, 24 righe valide). Unica differenza: la descrizione di `ptc_run` elenca le 14 ricette come id(arg,...) e non rimanda piu al contratto.
+
+- risparmio C su costUsd (metrics-v3): -10.6%, IC95 [-41.1%, 4.7%], p95 ratio 1.07
+- risparmio C su modelEquivalent (mediane): 2.8%
+- decisione C (metrics-v3): correggere e ripetere
+
+Rispetto alla misura precedente (-15.5% su costUsd, -39.8% su modelEquivalent, mantenere il nativo) i piani liberi in C passano da 4 a 0 e 5 righe C su 12 si risolvono con il solo `ptc_run`, ma l'IC95 comprende lo zero e il costo per successo resta piu alto in C: la differenza non e distinguibile dal rumore. Dettaglio in `.icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/misura.md`.
+
+### Casi reali
+
+Misura del 2026-12-22 (claude 2.1.355, claude-sonnet-5-5) su 5 compiti reali R1-R5, varianti A e C, 3 repliche, stato freddo, 30 righe valide su 30, spesa 3.2489 USD. La copia del repository e al commit fisso 504c0903, con esclusi .icm/ptc-bench*, .icm/ptc-recipes-desc, .icm/ptc-real-cases, docs/*Benchmark*, tools/ptc-local e CLAUDE.md (gli ultimi due reinstallati dal kit corrente). Dettaglio in `.icm/ptc-real-cases/04_misura/output/ptc-real-cases-001/misura.md`.
+
+- risparmio C su costUsd (metrics-v3): 2.2%, IC95 [-6.3%, 9.9%], p95 ratio 1.03
+- risparmio C su modelEquivalent (mediane): 6.4%
+- decisione C (metrics-v3): restare opt-in
+
+L'accuratezza e 93.3% in entrambe le varianti. Per caso (mediane di costUsd, A -> C): R3 0.0939 -> 0.0857 e R5 0.1118 -> 0.0873 costano meno in C; R2 0.0852 -> 0.0855 e pari; R1 0.1642 -> 0.1683 e R4 0.0993 -> 0.1108 costano di piu. R5, scelto come controllo non conveniente per la PTC, ha dato il miglior risultato, contro l'attesa. L'IC95 comprende lo zero: la differenza complessiva non e distinguibile dal rumore. Limiti: 3 repliche per caso, 5 casi da un solo repository, differenze per caso mediane di 3 valori. La suite e diversa dalla rimisura sintetica (-10.6% su costUsd, "correggere e ripetere"): confronto solo qualitativo, numeri non sommati.
+
+### Adozione e banco equo
+
+Misura del 2026-12-22 (claude-sonnet-5-5) su R1-R8, varianti A e C, in due profili: lettura (senza shell, 5 ripetizioni, 80 righe) e bash (Bash libero, 3 ripetizioni, 48 righe). Dettaglio in `.icm/ptc-adoption/04_misura/output/ptc-adoption-001/misura.md`.
+
+Profilo lettura:
+
+- profilo: lettura, reps 5, warm-up scartati 2
+- risparmio C su costUsd (metrics-v3): 28.4%, IC95 [6.2%, 48.2%], p95 ratio 0.81
+- risparmio C su modelEquivalent (mediane): 8.5%
+- decisione C (metrics-v3): abilitare in prova la famiglia
+
+Profilo bash:
+
+- profilo: bash, reps 3, warm-up scartati 2
+- risparmio C su costUsd (metrics-v3): -2.4%, IC95 [-17.8%, 9.9%], p95 ratio 1.11
+- risparmio C su modelEquivalent (mediane): 0.6%
+- decisione C (metrics-v3): correggere e ripetere
+
+Senza shell la PTC risparmia sul costo per risposta corretta, ma il 28.4% dipende in gran parte dall'accuratezza (A 72.5%, C 92.5%): il costo medio per sessione (costo per successo x accuratezza) è circa A 0.0595 e C 0.0543 USD, cioè circa -9%, e il resto viene dalle risposte corrette in più. Con Bash libero non c'è vantaggio (A 100.0%, C 95.8%). Limiti: 5 e 3 ripetizioni, un solo modello e un solo repository, R8 controllo negativo, intervallo largo. La regola d'uso in CLAUDE.md ne segue l'esito: PTC solo nel caso lettura e solo per icm_summary, file_stats e multi_grep.
+
+#### Correzione di R4
+
+Misura del run `ptc-headers-match` (profilo lettura, 3 ripetizioni, casi R1, R3, R4, R5, R8; dettaglio in `.icm/ptc-headers-match/02_misura/output/ptc-headers-match-001/misura.md`):
+
+- R1 mediana costUsd: A 0.0875, C 0.0383
+- R3 mediana costUsd: A 0.0434, C 0.0379
+- R4 mediana costUsd: A 0.0552, C 0.0731
+- R5 mediana costUsd: A 0.0621, C 0.0389
+- R8 mediana costUsd: A 0.0379, C 0.0381
+- decisione C (metrics-v3): abilitare in prova la famiglia
+- risparmio C su costUsd (metrics-v3): 36.1%, IC95 [8.0%, 60.7%], p95 ratio 0.82
+- risparmio C su modelEquivalent (mediane): 22.6%
+
+Il costo medio per sessione è A 0.0553 e C 0.0442 USD, circa -20%. R4 non è confermato: prima A 0.0543 e C 0.0724, dopo A 0.0552 e C 0.0731. In 2 sessioni su 3 la variante C ha chiamato `file_headers` con `lines` 20 e senza `match` (17 KB), nella terza ha usato Grep; `match` non è mai stato usato, mentre nel prototipo lo era 3 volte su 3. Per questo `file_headers` non è più promossa: per pochi campi iniziali di molti file si usa Grep; la ricetta e `match` restano disponibili. Limiti: 3 ripetizioni, un modello, un repository, casi scelti anche dopo aver visto i risultati.
+
+#### Conferma dopo la rimozione
+
+Misura del run `ptc-headers-match` dopo aver tolto `file_headers` dal preambolo di `ptc_run` (profilo lettura, 3 ripetizioni, casi R3, R4, R8; dettaglio in `.icm/ptc-headers-match/03_rimozione/output/ptc-headers-match-001/conferma.md`). Il run si è fermato per budget a 17 righe su 18 (0.8767 USD, tetto 0.85): manca una sessione C di R8.
+
+- R3 mediana costUsd: A 0.0426, C 0.0379
+- R4 mediana costUsd: A 0.0533, C 0.0589
+- R8 mediana costUsd: A 0.0379, C 0.0381
+- decisione C (metrics-v3): restare opt-in
+- risparmio C su costUsd (metrics-v3): -1.3%, IC95 [-12.8%, 8.3%], p95 ratio 1.09
+- risparmio C su modelEquivalent (mediane): 4.1%
+- R4 C con file_headers: 0/3
+
+Nelle 3 sessioni C di R4 nessuna ricetta è stata usata, quindi la risposta da 17 KB non si ripete. La mediana R4 di C scende da 0.0731 a 0.0589 (A 0.0533): resta circa il 10% sopra A, ma senza quel costo. R3 conferma il vantaggio (A 0.0426, C 0.0379). L'esito complessivo di questi tre casi (-1.3%) non contraddice la regola d'uso: due casi su tre (R4 e R8) sono quelli in cui la PTC non serve. Limiti: 3 ripetizioni, un modello, un repository, una sessione C di R8 non eseguita per il tetto di budget.
 
 ## Conclusione
 
@@ -93,5 +172,7 @@ breakEven: nessuno
 - Perche da 1 a 4 letture convenga la chiamata iterata? Non conviene: lo schema e trascurabile nel caso banale, ma ToolSearch e gli errori di grammatica del piano superano il risparmio di letture gia nelle righe k1, k3 e k5.
 - La soglia delle 5 letture e giustificata? No: la misura non mostra alcun punto di pareggio fino a k=50, quindi la soglia va rivista.
 - La PTC di default e giustificata? Non da questi dati: nessun risparmio, accuratezza non migliore e nessun run solo PTC, a fronte di un'adozione alta.
+
+La regola attuale è più mirata di questa conclusione (PTC solo per icm_summary, file_stats e multi_grep in agent senza Bash): vedi la sezione "Conferma dopo la rimozione".
 
 Prossimi passi suggeriti: correggere esempi e grammatica della skill `ptc-locale` (3 errori su 5 chiamate nella sonda), rivedere la soglia delle 5 letture, ripetere con compiti di aggregazione piu pesanti.

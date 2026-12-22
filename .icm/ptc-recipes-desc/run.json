@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "runId": "ptc-recipes-desc-001",
+  "objective": "Correggere la descrizione MCP di ptc_run, che nella misura v3 reale citava solo grep_rank e rimandava a un contratto non installato (C costava il 15.5% piu di A), elencando tutte le ricette generate dal registro RECIPES, poi rimisurare con lo stesso runner, seed, modello e prompt e confrontare prima/dopo.",
+  "stages": [
+    {
+      "id": "01_descrizione",
+      "contract": ".icm/ptc-recipes-desc/01_descrizione/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tools/ptc-local/recipes.cjs",
+        "tools/ptc-local/ptc-local.cjs",
+        "tests/ptc-mcp-schema.test.cjs",
+        "tests/ptc-mcp-server.test.cjs",
+        "tests/ptc-run-policy.test.cjs",
+        ".icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/misura.md"
+      ],
+      "outputs": [
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        ".icm/ptc-recipes-desc/01_descrizione/output/ptc-recipes-desc-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-run-desc.test.cjs",
+          "tests/ptc-mcp-schema.test.cjs",
+          "tests/ptc-mcp-server.test.cjs",
+          "tests/ptc-run-policy.test.cjs"
+        ],
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "02_esecuzione",
+      "contract": ".icm/ptc-recipes-desc/02_esecuzione/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/scenarios-v3.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json",
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/handoff.md",
+        ".icm/ptc-recipes-desc/01_descrizione/output/ptc-recipes-desc-001/handoff.md"
+      ],
+      "outputs": [
+        ".icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json",
+        ".icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/tabella.md",
+        ".icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_descrizione"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const cp=require('child_process'),fs=require('fs');cp.execFileSync(process.execPath,['tools/ptc-bench/live-v3.cjs','check-results','--in','.icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json'],{stdio:'inherit'});try{cp.execFileSync('git',['diff','--quiet','295e6aac6c6152c4cd85ed846ead0f4a3535ea37','--','tools/ptc-bench/live-v3.cjs','tools/ptc-bench/scenarios-v3.cjs'])}catch(e){console.error('runner o scenari cambiati rispetto alla misura precedente');process.exit(1)}const n=JSON.parse(fs.readFileSync('.icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json','utf8')).meta,o=JSON.parse(fs.readFileSync('.icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json','utf8')).meta;if(!(Date.parse(n.startedAt)>Date.parse(o.startedAt))){console.error('results.json non e una misura nuova');process.exit(1)}for(const k of ['seed','model','planned','budgetUsd']){if(n[k]!==o[k]){console.error(k+' diverso dalla misura precedente');process.exit(1)}}"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "03_misura",
+      "contract": ".icm/ptc-recipes-desc/03_misura/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json",
+        ".icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/handoff.md",
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json",
+        ".icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/misura.md",
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/metrics-v3.cjs",
+        "tests/ptc-bench-doc.test.cjs"
+      ],
+      "outputs": [
+        ".icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/misura.md",
+        "docs/Caronte_PTC_Benchmark.md",
+        ".icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_esecuzione"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const L=require('./tools/ptc-bench/live-v3.cjs');const rd=(p)=>fs.readFileSync(p,'utf8');const now=L.summaryLines(JSON.parse(rd('.icm/ptc-recipes-desc/02_esecuzione/output/ptc-recipes-desc-001/results.json'))),old=L.summaryLines(JSON.parse(rd('.icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json')));const m=rd('.icm/ptc-recipes-desc/03_misura/output/ptc-recipes-desc-001/misura.md'),ml=m.split(/\\r?\\n/);const key=/^- (variante|risparmio|decisione|B0)/;const want=now.concat(old.filter(l=>key.test(l)).map(l=>'- prima: '+l.slice(2)),now.filter(l=>key.test(l)).map(l=>'- dopo: '+l.slice(2)));const miss=want.filter(l=>!ml.includes(l));if(miss.length){console.error('righe mancanti in misura.md:\\n'+miss.join('\\n'));process.exit(1)}for(const k of ['## Sintesi','## Confronto prima/dopo','## Tabella','## Ricette','## Verdetto','## Limiti','B01','B02','B03','B04']){if(!m.includes(k)){console.error('manca '+k);process.exit(1)}}const d=rd('docs/Caronte_PTC_Benchmark.md');for(const h of ['### Misura v3 delle ricette (reale)','### Rimisura con le ricette descritte']){if(!d.includes(h)){console.error('manca nel doc '+h);process.exit(1)}}const sub=d.slice(d.indexOf('### Rimisura con le ricette descritte'));for(const l of now.filter(x=>/^- (decisione|risparmio) /.test(x))){if(!sub.includes(l)){console.error('sottosezione senza '+l);process.exit(1)}}cp.execFileSync(process.execPath,['--test','tests/ptc-bench-doc.test.cjs'],{stdio:'inherit'});"
+        ],
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}

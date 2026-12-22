@@ -55,9 +55,38 @@ function grepCount(h, st, args) {
   });
 }
 
+const MAX_LINE_TEXT = 300;
+// Taglia a 300 caratteri senza spezzare una coppia surrogata.
+function clipLine(l) {
+  if (l.length <= MAX_LINE_TEXT) return l;
+  const code = l.charCodeAt(MAX_LINE_TEXT - 1);
+  return l.slice(0, code >= 0xd800 && code <= 0xdbff ? MAX_LINE_TEXT - 1 : MAX_LINE_TEXT);
+}
+
+// Righe (numerate da 1) che soddisfano almeno un pattern; cut.n conta quelle tagliate.
+function matchedLines(lines, res, cut) {
+  const out = [];
+  lines.forEach((l, i) => {
+    if (!res.some((re) => re.test(l))) return;
+    if (l.length > MAX_LINE_TEXT) cut.n += 1;
+    out.push([i + 1, clipLine(l)]);
+  });
+  return out;
+}
+
+function grepRow(args, res, lines, cut) {
+  if (args.output === 'text') {
+    const found = matchedLines(lines, res, cut);
+    return found.length > 0 ? found : undefined;
+  }
+  const counts = res.map((re) => lines.reduce((a, l) => a + (re.test(l) ? 1 : 0), 0));
+  return counts.some((c) => c > 0) ? counts : undefined;
+}
+
 function multiGrep(h, st, args) {
   return withCoverage(st, () => {
     const res = args.patterns.map((p) => h.compileRegex(p));
+    const cut = { n: 0 };
     let work = 0, capped = false;
     const { rows, r } = perFile(h, st, args.glob, (rd) => {
       const lines = h.splitLines(rd.text);
@@ -67,16 +96,20 @@ function multiGrep(h, st, args) {
         capped = true;
         return undefined;
       }
-      const counts = res.map((re) => lines.reduce((a, l) => a + (re.test(l) ? 1 : 0), 0));
-      return counts.some((c) => c > 0) ? counts : undefined;
+      return grepRow(args, res, lines, cut);
     });
+    if (args.output === 'text') return { data: rows, meta: baseMeta('matchingLines', r, { cutLines: cut.n }) };
     return { data: rows, meta: baseMeta('matchingLinesPerPattern', r) };
   });
 }
 
 function fileHeaders(h, st, args) {
   return withCoverage(st, () => {
-    const { rows, r } = perFile(h, st, args.glob, (rd) => h.splitLines(rd.text).slice(0, args.lines));
+    const re = args.match === undefined ? null : h.compileRegex(args.match);
+    const { rows, r } = perFile(h, st, args.glob, (rd) => {
+      const head = h.splitLines(rd.text).slice(0, args.lines);
+      return re ? head.filter((l) => re.test(l)) : head;
+    });
     // Oltre MAX_LIST righe l'elenco e tagliato e l'esito non e esatto (list_cap).
     if (rows.length > MAX_LIST) h.note(st.ctx, 'list_cap', rows.length - MAX_LIST);
     return { data: rows.slice(0, MAX_LIST), meta: baseMeta('lines', r) };

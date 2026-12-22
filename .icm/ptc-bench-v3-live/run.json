@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "runId": "ptc-bench-v3-live-001",
+  "objective": "Misurare con sessioni reali claude -p il risparmio delle ricette PTC v3 rispetto agli strumenti nativi sugli scenari B01-B04 (variante A nativa con CARONTE_PTC_MCP=off, variante C con ptc_run e ricette), stato freddo, 3 repliche, 24 sessioni, tetto di spesa esplicito: un runner live separato e testato senza sessioni reali, un'esecuzione a pagamento con risultati ricontrollabili contro gli oracoli, un'analisi con metrics-v3 e la sezione documentale.",
+  "stages": [
+    {
+      "id": "01_runner",
+      "contract": ".icm/ptc-bench-v3-live/01_runner/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/ptc-bench.cjs",
+        "tools/ptc-bench/scenarios-v3.cjs",
+        "tools/ptc-bench/metrics-v3.cjs",
+        "tests/ptc-bench-v3.test.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "install.cjs",
+        "docs/Caronte_PTC_Ricette.md",
+        ".icm/ptc-v3/13_bench/output/ptc-v3-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tests/ptc-bench-v3-live.test.cjs",
+        ".icm/ptc-bench-v3-live/01_runner/output/ptc-bench-v3-live-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-bench-v3-live.test.cjs",
+          "tests/ptc-bench-v3.test.cjs"
+        ],
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "02_esecuzione",
+      "contract": ".icm/ptc-bench-v3-live/02_esecuzione/CONTEXT.md",
+      "inputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/scenarios-v3.cjs",
+        ".icm/ptc-bench-v3-live/01_runner/output/ptc-bench-v3-live-001/handoff.md"
+      ],
+      "outputs": [
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json",
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/tabella.md",
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_runner"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "tools/ptc-bench/live-v3.cjs",
+          "check-results",
+          "--in",
+          ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "03_misura",
+      "contract": ".icm/ptc-bench-v3-live/03_misura/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json",
+        ".icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/handoff.md",
+        "tools/ptc-bench/live-v3.cjs",
+        "tools/ptc-bench/metrics-v3.cjs",
+        "tests/ptc-bench-doc.test.cjs"
+      ],
+      "outputs": [
+        ".icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/misura.md",
+        "docs/Caronte_PTC_Benchmark.md",
+        ".icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_esecuzione"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const L=require('./tools/ptc-bench/live-v3.cjs');const r=JSON.parse(fs.readFileSync('.icm/ptc-bench-v3-live/02_esecuzione/output/ptc-bench-v3-live-001/results.json','utf8'));const m=fs.readFileSync('.icm/ptc-bench-v3-live/03_misura/output/ptc-bench-v3-live-001/misura.md','utf8');const exp=L.summaryLines(r);const miss=exp.filter(l=>!m.split(/\\r?\\n/).includes(l));if(miss.length){console.error('righe mancanti in misura.md:\\n'+miss.join('\\n'));process.exit(1)}for(const k of ['## Tabella','## Ricette','## Verdetto','## Limiti','B01','B02','B03','B04']){if(!m.includes(k)){console.error('manca '+k);process.exit(1)}}const d=fs.readFileSync('docs/Caronte_PTC_Benchmark.md','utf8');if(!d.includes('### Misura v3 delle ricette (reale)')){console.error('manca la sottosezione nel doc');process.exit(1)}for(const l of exp.filter(x=>x.startsWith('- decisione '))){if(!d.includes(l)){console.error('doc senza '+l);process.exit(1)}}cp.execFileSync(process.execPath,['--test','tests/ptc-bench-doc.test.cjs'],{stdio:'inherit'});"
+        ],
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}

@@ -6,6 +6,10 @@ Questo documento descrive le ricette del runner `tools/ptc-local` (PTC v3). Gli 
 
 Ricette: grep_rank, file_stats, grep_count, multi_grep, file_headers, file_sections, log_summary, json_extract, config_compare, icm_summary, duplicate_detection, project_inventory, symbol_refs, dependency_scan.
 
+`ptc_run` porta `_meta: {"anthropic/alwaysLoad": true}`: lo strumento e sempre caricato, senza un turno ToolSearch. Ogni ricetta ha una riga di scopo (`use`, max 60 caratteri) nella descrizione. Le ricette hanno un tetto di output di 32768 byte (i piani liberi restano a 16384); oltre, `E_OUTPUT_TOO_LARGE` indica il rimedio. `multi_grep` accetta `output: counts|text` (text restituisce le righe trovate). `icm_summary` accetta in `run` un percorso a `run.json`, una cartella o un run id (risolto in `.icm/<id>/run.json`).
+
+`file_headers` accetta `match` (regex, stringa non vuota, altrimenti `E_SCHEMA`): tra le prime `lines` righe tiene solo quelle corrispondenti; un file senza righe corrispondenti da `[]`. Serve a leggere pochi campi da molti file, ad esempio `{"recipe":"file_headers","glob":".claude/agents/*.md","lines":6,"match":"^(name|model):"}`.
+
 ## Esempio eseguito
 
 Fixture: un file `docs/x.md` con prima riga `# X`.

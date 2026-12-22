@@ -1,0 +1,298 @@
+TAP version 13
+# Subtest: tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+ok 1 - tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+  ---
+  duration_ms: 1.472623
+  type: 'test'
+  ...
+# Subtest: tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+ok 2 - tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+  ---
+  duration_ms: 0.553426
+  type: 'test'
+  ...
+# Subtest: initialize: negozia la versione e dichiara tools
+ok 3 - initialize: negozia la versione e dichiara tools
+  ---
+  duration_ms: 3.058756
+  type: 'test'
+  ...
+# Subtest: tools/list: due tool in sola lettura con schema
+ok 4 - tools/list: due tool in sola lettura con schema
+  ---
+  duration_ms: 0.369872
+  type: 'test'
+  ...
+# Subtest: ptc_run: 6 letture su fixture, output uguale al runner
+ok 5 - ptc_run: 6 letture su fixture, output uguale al runner
+  ---
+  duration_ms: 81.360028
+  type: 'test'
+  ...
+# Subtest: ptc_run: expect corretto passa, errato -> E_EXPECT
+ok 6 - ptc_run: expect corretto passa, errato -> E_EXPECT
+  ---
+  duration_ms: 102.618069
+  type: 'test'
+  ...
+# Subtest: ptc_validate: piano valido e non valido
+ok 7 - ptc_validate: piano valido e non valido
+  ---
+  duration_ms: 1.139034
+  type: 'test'
+  ...
+# Subtest: tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+ok 8 - tools/call: argomenti mancanti o di tipo errato -> isError E_SCHEMA
+  ---
+  duration_ms: 0.358796
+  type: 'test'
+  ...
+# Subtest: tool ignoto -> -32602; metodo ignoto -> -32601
+ok 9 - tool ignoto -> -32602; metodo ignoto -> -32601
+  ---
+  duration_ms: 0.140678
+  type: 'test'
+  ...
+# Subtest: JSON rotto -> -32700 con id null; non oggetto -> -32600
+ok 10 - JSON rotto -> -32700 con id null; non oggetto -> -32600
+  ---
+  duration_ms: 0.108808
+  type: 'test'
+  ...
+# Subtest: ping risponde {}; notifiche e risposte del client senza risposta
+ok 11 - ping risponde {}; notifiche e risposte del client senza risposta
+  ---
+  duration_ms: 0.176823
+  type: 'test'
+  ...
+# Subtest: end to end: processo figlio con initialize, initialized, tools/list, tools/call
+ok 12 - end to end: processo figlio con initialize, initialized, tools/list, tools/call
+  ---
+  duration_ms: 144.909051
+  type: 'test'
+  ...
+# Subtest: end to end: riga oltre 1 MiB scartata con -32600, il server continua
+ok 13 - end to end: riga oltre 1 MiB scartata con -32600, il server continua
+  ---
+  duration_ms: 63.786681
+  type: 'test'
+  ...
+# Subtest: end to end: riga lunga senza newline in piu chunk, poi ripresa
+ok 14 - end to end: riga lunga senza newline in piu chunk, poi ripresa
+  ---
+  duration_ms: 62.113312
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+ok 15 - limite 1 MiB: riga di MAX caratteri accettata, MAX+1 scartata (stesso chunk)
+  ---
+  duration_ms: 63.186724
+  type: 'test'
+  ...
+# Subtest: limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+ok 16 - limite 1 MiB: riga spezzata in chunk, MAX accettata e MAX+1 scartata una volta
+  ---
+  duration_ms: 65.084651
+  type: 'test'
+  ...
+# Subtest: righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+ok 17 - righe vuote o di soli spazi ignorate, anche in prima posizione dopo uno scarto
+  ---
+  duration_ms: 62.584686
+  type: 'test'
+  ...
+# Subtest: end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+ok 18 - end senza newline: elabora l ultima riga; dopo uno scarto non risponde
+  ---
+  duration_ms: 182.288748
+  type: 'test'
+  ...
+# Subtest: expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+ok 19 - expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run
+  ---
+  duration_ms: 149.779832
+  type: 'test'
+  ...
+# Subtest: arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+ok 20 - arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603
+  ---
+  duration_ms: 0.908661
+  type: 'test'
+  ...
+# Subtest: cache: assente di default, store null con solo cache, null senza opzioni
+ok 21 - cache: assente di default, store null con solo cache, null senza opzioni
+  ---
+  duration_ms: 2.280451
+  type: 'test'
+  ...
+# Subtest: cache: seconda ptc_run identica e hit con stdout identico; clear svuota
+ok 22 - cache: seconda ptc_run identica e hit con stdout identico; clear svuota
+  ---
+  duration_ms: 46.658087
+  type: 'test'
+  ...
+# Subtest: cache: store:true e operazioni handle non usano la cache
+ok 23 - cache: store:true e operazioni handle non usano la cache
+  ---
+  duration_ms: 30.658933
+  type: 'test'
+  ...
+# Subtest: cache: la sessione usa l orologio iniettato per il TTL
+ok 24 - cache: la sessione usa l orologio iniettato per il TTL
+  ---
+  duration_ms: 0.278737
+  type: 'test'
+  ...
+# Subtest: handle: operazione senza sessione, con store null o handle non stringa -> E_HANDLE
+ok 25 - handle: operazione senza sessione, con store null o handle non stringa -> E_HANDLE
+  ---
+  duration_ms: 0.55656
+  type: 'test'
+  ...
+# Subtest: handle: createSession usa root esplicito o process.cwd()
+ok 26 - handle: createSession usa root esplicito o process.cwd()
+  ---
+  duration_ms: 0.190325
+  type: 'test'
+  ...
+# Subtest: handle: slice, limiti esatti, default offset 0 e isError false
+ok 27 - handle: slice, limiti esatti, default offset 0 e isError false
+  ---
+  duration_ms: 3.856485
+  type: 'test'
+  ...
+# Subtest: handle: slice su risultato senza data array o non JSON -> E_SCHEMA
+ok 28 - handle: slice su risultato senza data array o non JSON -> E_SCHEMA
+  ---
+  duration_ms: 0.367737
+  type: 'test'
+  ...
+# Subtest: handle: store:true salva, get/slice/release
+ok 29 - handle: store:true salva, get/slice/release
+  ---
+  duration_ms: 77.021848
+  type: 'test'
+  ...
+# Subtest: handle: interruttore spento, store:true rifiutato e handle non trovato
+ok 30 - handle: interruttore spento, store:true rifiutato e handle non trovato
+  ---
+  duration_ms: 0.60222
+  type: 'test'
+  ...
+# Subtest: handle: sessione estranea non vede gli handle
+ok 31 - handle: sessione estranea non vede gli handle
+  ---
+  duration_ms: 36.948693
+  type: 'test'
+  ...
+# Subtest: handle: file cambiato rende lo handle E_HANDLE_STALE una volta sola
+ok 32 - handle: file cambiato rende lo handle E_HANDLE_STALE una volta sola
+  ---
+  duration_ms: 48.703537
+  type: 'test'
+  ...
+# Subtest: handle: store non cambia hash; clear alla chiusura dell input
+ok 33 - handle: store non cambia hash; clear alla chiusura dell input
+  ---
+  duration_ms: 83.128602
+  type: 'test'
+  ...
+# Subtest: handle e cache: CARONTE_PTC_HANDLES e CARONTE_PTC_CACHE sono le uniche variabili env lette dal server, solo nel ramo main
+ok 34 - handle e cache: CARONTE_PTC_HANDLES e CARONTE_PTC_CACHE sono le uniche variabili env lette dal server, solo nel ramo main
+  ---
+  duration_ms: 0.870647
+  type: 'test'
+  ...
+# Subtest: ogni ricetta del registro e elencata come id(args)
+ok 35 - ogni ricetta del registro e elencata come id(args)
+  ---
+  duration_ms: 0.901948
+  type: 'test'
+  ...
+# Subtest: la descrizione coincide con runDescription(RECIPES)
+ok 36 - la descrizione coincide con runDescription(RECIPES)
+  ---
+  duration_ms: 0.187745
+  type: 'test'
+  ...
+# Subtest: la descrizione e generata dal registro, non copiata
+ok 37 - la descrizione e generata dal registro, non copiata
+  ---
+  duration_ms: 0.110306
+  type: 'test'
+  ...
+# Subtest: nessun rimando al contratto
+ok 38 - nessun rimando al contratto
+  ---
+  duration_ms: 0.10139
+  type: 'test'
+  ...
+# Subtest: cita ptc_validate, la forma piano e Read/Grep
+ok 39 - cita ptc_validate, la forma piano e Read/Grep
+  ---
+  duration_ms: 0.116509
+  type: 'test'
+  ...
+# Subtest: l esempio di ricetta e JSON valido e supera la validazione
+ok 40 - l esempio di ricetta e JSON valido e supera la validazione
+  ---
+  duration_ms: 3.22259
+  type: 'test'
+  ...
+# Subtest: byte canonici e lunghezza entro i limiti
+ok 41 - byte canonici e lunghezza entro i limiti
+  ---
+  duration_ms: 2.194518
+  type: 'test'
+  ...
+# Subtest: policy: nessuna soglia numerica di letture nelle fonti della regola
+ok 42 - policy: nessuna soglia numerica di letture nelle fonti della regola
+  ---
+  duration_ms: 2.254101
+  type: 'test'
+  ...
+# Subtest: policy: ptc_run e ptc_validate danno lo stesso errore, senza I/O ne log
+ok 43 - policy: ptc_run e ptc_validate danno lo stesso errore, senza I/O ne log
+  ---
+  duration_ms: 5.439485
+  type: 'test'
+  ...
+# Subtest: T21: ptc_validate non legge file del progetto
+ok 44 - T21: ptc_validate non legge file del progetto
+  ---
+  duration_ms: 0.460398
+  type: 'test'
+  ...
+# Subtest: T03: "${id}" letterale al posto di {"ref":"id"} da E_REF con suggerimento
+ok 45 - T03: "${id}" letterale al posto di {"ref":"id"} da E_REF con suggerimento
+  ---
+  duration_ms: 0.570013
+  type: 'test'
+  ...
+# Subtest: T03: il suggerimento contiene esattamente l'id riferito, anche per id diversi e alias as
+ok 46 - T03: il suggerimento contiene esattamente l'id riferito, anche per id diversi e alias as
+  ---
+  duration_ms: 1.060257
+  type: 'test'
+  ...
+# Subtest: T03: un vero riferimento e valori null, numerici o booleani in args non sollevano la diagnostica
+ok 47 - T03: un vero riferimento e valori null, numerici o booleani in args non sollevano la diagnostica
+  ---
+  duration_ms: 0.926211
+  type: 'test'
+  ...
+# Subtest: T03: id sconosciuto o stringa dentro un testo piu lungo restano letterali
+ok 48 - T03: id sconosciuto o stringa dentro un testo piu lungo restano letterali
+  ---
+  duration_ms: 0.516048
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1391.591427
