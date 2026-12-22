@@ -6,6 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { runPlan, fingerprintOf, canonical } = require(path.join(__dirname, 'ptc-local.cjs'));
+const { RECIPES } = require(path.join(__dirname, 'recipes.cjs'));
 const { createStore } = require(path.join(__dirname, 'handles.cjs'));
 const { createCache, cacheSwitch } = require(path.join(__dirname, 'cache.cjs'));
 
@@ -44,10 +45,12 @@ const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_LINE = 1024 * 1024;
 const SERVER_INFO = { name: 'ptc-local', version: '1.0.0' };
 
-const RUN_DESC = 'Esegue in sola lettura un piano JSON di letture e aggregazioni locali; restituisce solo il risultato. Per un lookup singolo usa Read o Grep. '
-  + 'plan e una stringa JSON, in una di due forme: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts","limit":10} '
-  + '(classifica dei file per righe corrispondenti, risultato {data,meta}), oppure piano {"version":1,"steps":[...],"output":"id"}. '
-  + 'Valida da se; per la diagnosi usa ptc_validate. Contratto: docs/Caronte_PTC_Locale_Contratto.md.';
+// Descrizione di ptc_run generata dal registro: ogni ricetta come id(arg,...).
+const runDescription = (recipes) => 'Esegue in sola lettura letture e aggregazioni locali; restituisce solo il risultato. Per un lookup singolo usa Read o Grep. '
+  + 'plan e una stringa JSON: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts"} oppure piano {"version":1,"steps":[...],"output":"id"}. '
+  + 'Ricette: ' + Object.values(recipes).map((r) => `${r.id}(${r.args.join(',')})`).join(' ')
+  + '. Diagnosi: ptc_validate.';
+const RUN_DESC = runDescription(RECIPES);
 const VALIDATE_DESC = 'Valida un piano o una ricetta PTC senza eseguirli: {"valid":true} oppure un errore.';
 
 const planProp = { type: 'string', description: 'Ricetta o piano come testo JSON' };
@@ -235,4 +238,4 @@ if (require.main === module) {
   startServer(process.stdin, process.stdout, createSession({ enabled: on, cache: cacheOn, root: process.cwd() }));
 }
 
-module.exports = { startServer, handleLine, TOOLS, createSession, dispatch };
+module.exports = { startServer, handleLine, TOOLS, createSession, dispatch, runDescription };
