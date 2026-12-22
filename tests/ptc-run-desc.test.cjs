@@ -24,7 +24,7 @@ test('i vincoli attesi compaiono nella descrizione', () => {
 });
 
 test('vincoli coerenti con il check: valori elencati accettati, fuori respinti', () => {
-  const base = { grep_rank: { pattern: 'x', glob: 'a' }, grep_count: { pattern: 'x', glob: 'a' }, file_headers: { glob: 'a' }, file_sections: { path: 'a', start: 's' }, log_summary: { path: 'a', format: 'iso8601' }, duplicate_detection: { glob: 'a' } };
+  const base = { multi_grep: { patterns: ['x'], glob: 'a' }, grep_rank: { pattern: 'x', glob: 'a' }, grep_count: { pattern: 'x', glob: 'a' }, file_headers: { glob: 'a' }, file_sections: { path: 'a', start: 's' }, log_summary: { path: 'a', format: 'iso8601' }, duplicate_detection: { glob: 'a' } };
   for (const [id, args] of Object.entries(CONSTRAINTS)) {
     for (const [key, c] of Object.entries(args)) {
       const good = c.int ? [c.int[0], c.int[1]] : c.enum;
@@ -70,6 +70,6 @@ test('l esempio di ricetta e JSON valido e supera la validazione', async () => {
 });
 
 test('byte canonici e lunghezza entro i limiti', () => {
-  assert.ok(Buffer.byteLength(canonical({ tools: TOOLS })) < 1448);
+  assert.ok(Buffer.byteLength(canonical({ tools: TOOLS })) < 2200);
   assert.ok(desc.length < 1500);
 });

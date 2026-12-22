@@ -135,9 +135,16 @@ function readIcm(h, st, s) {
   return { state: open ? 'incomplete' : 'complete', runId: status.runId, next: open ? open.id : null, stages };
 }
 
+// run: percorso a run.json, cartella (con o senza slash finale) oppure id del run.
+function runPathOf(run) {
+  if (run.endsWith('.json')) return run;
+  if (run.includes('/')) return run.replace(/\/+$/, '') + '/run.json';
+  return `.icm/${run}/run.json`;
+}
+
 function icmSummary(h, st, args) {
   return withCoverage(st, () => {
-    const s = h.trySecure(st.ctx, args.run);
+    const s = h.trySecure(st.ctx, runPathOf(args.run));
     const present = Boolean(s) && fs.existsSync(s.abs);
     const data = present ? readIcm(h, st, s) : emptyIcm('missing');
     return { data, meta: { unit: 'stages', complete: true, filesScanned: present ? 1 : 0, excluded: 0, truncated: false } };

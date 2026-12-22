@@ -26,6 +26,7 @@ function checkShape(req) {
 const CONSTRAINTS = {
   grep_rank: { limit: { int: [1, 100] } },
   grep_count: { unit: { enum: ['lines', 'occurrences'] }, limit: { int: [1, 100] } },
+  multi_grep: { output: { enum: ['counts', 'text'] } },
   file_headers: { lines: { int: [1, 20] } },
   file_sections: { mode: { enum: ['first', 'all'] } },
   log_summary: { format: { enum: ['iso8601'] } },
@@ -76,7 +77,11 @@ const TABLE = {
     args: (r) => ({ ...pick(r, ['pattern', 'glob', 'limit']), unit: r.unit === undefined ? 'lines' : r.unit }),
     expand: planCount,
   },
-  multi_grep: { check: (r) => first(checkPatterns(r), need(r, 'glob')), args: (r) => pick(r, ['patterns', 'glob']), expand: planGlob },
+  multi_grep: {
+    check: (r) => first(checkPatterns(r), need(r, 'glob'), optC(r, 'multi_grep', 'output')),
+    args: (r) => ({ ...pick(r, ['patterns', 'glob']), output: r.output === undefined ? 'counts' : r.output }),
+    expand: planGlob,
+  },
   file_headers: {
     check: (r) => first(need(r, 'glob'), optC(r, 'file_headers', 'lines')),
     args: (r) => ({ glob: r.glob, lines: r.lines === undefined ? 1 : r.lines }),

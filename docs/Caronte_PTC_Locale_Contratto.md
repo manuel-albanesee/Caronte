@@ -184,7 +184,7 @@ Fuori dalla whitelist: git, rete, scrittura, variabili d'ambiente, processi figl
 |---|---|---|---|
 | `maxCalls` | 50 | 200 | un fan-out su una cartella di doc rientra; oltre 200 è meglio un lavoro delegato |
 | `deadlineMs` | 10000 | 30000 | letture locali sono ms; 30 s è molto sotto i 270 s della PTC |
-| `maxOutputBytes` | 16384 | 65536 | l'output finale è ciò che entra nel contesto: deve restare piccolo |
+| `maxOutputBytes` | 16384 (ricette: 32768) | 65536 | l'output finale è ciò che entra nel contesto: deve restare piccolo; il default 32768 vale solo per le ricette, i piani liberi restano a 16384 |
 | dimensione massima per file letto | 262144 byte | 1048576 | evita di caricare binari e log enormi |
 | elementi massimi per lista | 1000 | 1000 | tetto fisso, non configurabile |
 | passi per piano | 50 | 50 | tetto fisso |
@@ -447,12 +447,12 @@ Sei ricette nel registro (revisione 1). Richiesta piatta `{recipe, ...argomenti}
 | :-- | :-- | :-- | :-- |
 | `file_stats` | `glob` | `[[path,{bytes,lines,chars}]]` ordinato per path | `bytes` (`meta.units`: bytes, lines, codePoints) |
 | `grep_count` | `pattern`, `glob`, `unit` lines\|occurrences (default lines), `limit` 1-100 opz. | `[[path,n]]`, file a 0 omessi; `meta.total` | `matchingLines` / `occurrences` |
-| `multi_grep` | `patterns` 1-10 distinti, `glob` | `[[path,[n per pattern]]]`, file tutti a 0 omessi | `matchingLinesPerPattern` |
+| `multi_grep` | `patterns` 1-10 distinti, `glob`, `output` counts\|text (default counts) | counts: `[[path,[n per pattern]]]`; text: `[[path,[[n,testo]]]]` (n da 1, testo max 300 caratteri), file senza corrispondenze omessi | `matchingLinesPerPattern` (counts); `matchingLines` con `cutLines` = righe tagliate (text) |
 | `file_headers` | `glob`, `lines` 1-20 (default 1) | `[[path,[righe]]]` (BOM e CRLF normalizzati, file vuoto `[]`) | `lines` |
 | `file_sections` | `path` (usato come glob, solo il primo file), `start`, `end` opz., `mode` first\|all (default all) | `{found, sections:[[line,[righe]]]}` | `lines` |
 | `log_summary` | `path`, `format` = `iso8601` | `{entries, invalidTimestamp, continuationLines, orphanLines, first, last, byLevel}` | `entries` |
 
-Regole: `grep_count` con `limit` tiene i primi N per path (`truncated:true` se tagliati). `file_sections`: `line` e il numero (base 1) della prima riga dopo il delimitatore; la sezione termina prima del successivo `start`, al PRIMO `end` (la riga `end` non e inclusa) o a EOF; oltre 50 sezioni `section_cap`. `multi_grep` oltre 5.000.000 di righe*pattern: `work_cap`. `log_summary`: una riga senza prefisso ISO e continuazione (o orfana se precede la prima voce); date inesistenti contano in `invalidTimestamp` ed escono da `first`/`last`.
+Regole: `grep_count` con `limit` tiene i primi N per path (`truncated:true` se tagliati). `file_sections`: `line` e il numero (base 1) della prima riga dopo il delimitatore; la sezione termina prima del successivo `start`, al PRIMO `end` (la riga `end` non e inclusa) o a EOF; oltre 50 sezioni `section_cap`. `multi_grep` accetta output=counts|text (default counts). `multi_grep` oltre 5.000.000 di righe*pattern: `work_cap`. `log_summary`: una riga senza prefisso ISO e continuazione (o orfana se precede la prima voce); date inesistenti contano in `invalidTimestamp` ed escono da `first`/`last`.
 
 ### 13.3 Ricette strutturate (PTC v3, fase 06)
 

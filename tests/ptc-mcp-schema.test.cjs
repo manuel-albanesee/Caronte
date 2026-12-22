@@ -7,7 +7,9 @@ const { canonical } = require('../tools/ptc-local/ptc-local.cjs');
 const { TOOLS } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-mcp-server.cjs'));
 
 // Byte di canonical({tools: TOOLS}) misurati prima della modifica di ptc-mcp-server.cjs (fase 04).
-const BYTES_BEFORE = 1448;
+// Alzato (fase 01_adozione) a 2200 (misurati 2122): la descrizione ora dice lo scopo di ogni ricetta e serve a evitare un turno ToolSearch (circa 35k token),
+// che vale molto piu di qualche centinaio di byte di descrizione. Il valore precedente era 1448.
+const BYTES_BEFORE = 2200;
 
 test('tools/list: restano ptc_run e ptc_validate con plan obbligatorio', () => {
   assert.deepEqual(TOOLS.map((t) => t.name), ['ptc_run', 'ptc_validate']);

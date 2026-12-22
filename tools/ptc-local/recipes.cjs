@@ -11,7 +11,24 @@ const card = (itIntents, itKeywords, enIntents, enKeywords, negatives, required)
   negatives,
   required,
 });
-const recipe = (id, args, description, c) => deepFreeze({ id, revision: 1, access: 'read', args, description, card: c });
+// Scopo di una riga (<=60 caratteri, senza a capo) mostrato nella descrizione di ptc_run.
+const USE = {
+  grep_rank: 'file con piu righe corrispondenti',
+  file_stats: 'byte, righe e caratteri per file',
+  grep_count: 'righe o occorrenze di una regex per file',
+  multi_grep: 'piu regex: conteggi, o righe trovate con output text',
+  file_headers: 'intestazioni brevi; per cercare righe usa multi_grep text',
+  file_sections: 'sezioni di un file tra due regex',
+  log_summary: 'riepilogo log: voci, livelli, orfane',
+  json_extract: 'un campo da molti JSON',
+  config_compare: 'differenze tra due JSON',
+  icm_summary: 'stato di un run ICM: fasi valide e prossima',
+  duplicate_detection: 'file identici byte per byte',
+  project_inventory: 'file e byte per estensione',
+  symbol_refs: 'usi di un identificatore JS',
+  dependency_scan: 'import, cicli e non risolti nei JS',
+};
+const recipe = (id, args, description, c) => deepFreeze({ id, revision: 1, access: 'read', args, use: USE[id], description, card: c });
 
 const RECIPES = Object.freeze({
   grep_rank: recipe('grep_rank', ['pattern', 'glob', 'limit'], 'Classifica i file per numero di righe corrispondenti a pattern nel glob; limit 1-100 (default 10).',
@@ -26,7 +43,7 @@ const RECIPES = Object.freeze({
     card(['conta le righe', 'conta le occorrenze', 'conta tutte le occorrenze', 'quante righe', 'quante occorrenze', 'conta per file'], ['conta', 'contare', 'occorrenze', 'occorrenza', 'conteggio', 'quante'],
       ['count lines', 'count occurrences', 'count the occurrences', 'how many times', 'how many lines'], ['count', 'occurrences', 'occurrence', 'tally'],
       ['classifica', 'rank', 'ranking', 'ciascun pattern', 'ogni pattern', 'each pattern', 'multiple patterns', 'piu pattern', 'several patterns'], ['pattern', 'glob'])),
-  multi_grep: recipe('multi_grep', ['patterns', 'glob'], 'Conta per file le righe corrispondenti a ciascuno di 1-10 pattern distinti.',
+  multi_grep: recipe('multi_grep', ['patterns', 'glob', 'output'], 'Conta per file le righe corrispondenti a ciascuno di 1-10 pattern distinti (output counts, default) oppure restituisce le righe trovate (output text).',
     card(['piu pattern', 'pattern diversi', 'ciascun pattern', 'ogni pattern', 'righe per ciascun pattern'], ['multi', 'termini', 'piu termini'],
       ['multiple patterns', 'each pattern', 'several patterns', 'count each pattern'], ['patterns', 'multi', 'several terms'],
       ['classifica', 'rank', 'ranking'], ['patterns', 'glob'])),

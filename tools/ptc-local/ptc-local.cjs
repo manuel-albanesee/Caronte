@@ -611,10 +611,10 @@ function runToolStep(st, env, step, c) {
   cov.absorb(c, covOf(st, step.each));
   return list.map((el) => callTool(st, step, resolveRefs(step.args, { ...env, [step.as]: el }), c));
 }
-function renderOutput(value, limits, truncate) {
+function renderOutput(value, limits, truncate, remedy) {
   const text = canonical(value) + '\n', bytes = Buffer.byteLength(text);
   if (bytes <= limits.maxOutputBytes) return text;
-  if (!truncate) fail('E_OUTPUT_TOO_LARGE', `output di ${bytes} byte oltre maxOutputBytes ${limits.maxOutputBytes}`);
+  if (!truncate) fail('E_OUTPUT_TOO_LARGE', `output di ${bytes} byte oltre maxOutputBytes ${limits.maxOutputBytes}${remedy ? '. Rimedio: ' + remedy : ''}`);
   const buf = Buffer.from(text);
   for (let n = limits.maxOutputBytes - 64; ; n = Math.floor(n * 0.9)) {
     let cut = Math.max(0, n);
@@ -781,8 +781,10 @@ function readBytes(file, size) {
 // icm.cjs del kit (accanto a questo codice): mai quello della radice analizzata.
 const kitIcm = () => require(path.join(__dirname, '..', '..', '.claude', 'routing', 'icm.cjs'));
 // Ricetta (P1.1, P1.2): percorso ottimizzato, output {data, meta} esatto oppure E_INCOMPLETE. Il piano v1 espanso resta il riferimento.
+const RECIPE_MAX_OUTPUT = 32768;
+const RECIPE_REMEDY = 'restringi glob, riduci lines, oppure usa multi_grep con output text';
 function executeRecipe(plan, recipe, opts) {
-  const { limits } = validatePlan(plan), st = newState(limits, opts);
+  const limits = { ...validatePlan(plan).limits, maxOutputBytes: RECIPE_MAX_OUTPUT }, st = newState(limits, opts);
   const seen = new Set();
   const track = (fn) => (file, size) => { seen.add(file); return fn(file, size); };
   const volatileIcm = () => { st.ctx.volatile = true; return kitIcm(); };
@@ -791,7 +793,7 @@ function executeRecipe(plan, recipe, opts) {
   checkClock(st, null);
   const r = recipeImpl(recipe.id)(h, st, recipe.args);
   if (r.incomplete) fail('E_INCOMPLETE', `${recipe.id}: dati incompleti (${r.incomplete})`);
-  const text = renderOutput({ data: r.data, meta: r.meta }, limits, false);
+  const text = renderOutput({ data: r.data, meta: r.meta }, limits, false, RECIPE_REMEDY);
   const call = { step: recipe.id, tool: recipe.id, argsHash: sha(canonical(recipe.args)), resultHash: sha(text), bytes: Buffer.byteLength(text) };
   return { text, value: JSON.parse(text), outputHash: sha(text), calls: [call], count: 1, warning: null, cov: r.cov, inputs: inputPaths(opts.root, seen), enums: st.ctx.enums || [], volatile: st.ctx.volatile === true || seen.size > INPUTS_MAX };
 }
@@ -952,7 +954,7 @@ function cacheKeyOf(opts, c) {
   const d = opts.cacheDomain || {};
   let project = opts.root;
   try { project = fs.realpathSync(opts.root); } catch { /* radice come data */ }
-  return require('./cache.cjs').keyOf({ project, worktree: d.worktree === undefined ? null : d.worktree, perms: d.perms === undefined ? null : d.perms, runnerRevision: PTC_REVISION, recipeId: c.recipe ? c.recipe.id : null, recipeRevision: c.recipe ? c.recipe.revision : null, planHash: sha(canonical(c.plan)) });
+  return require('./cache.cjs').keyOf({ project, worktree: d.worktree === undefined ? null : d.worktree, perms: d.perms === undefined ? null : d.perms, runnerRevision: PTC_REVISION, recipeId: c.recipe ? c.recipe.id : null, recipeRevision: c.recipe ? c.recipe.revision : null, recipeArgs: c.recipe ? c.recipe.args : null, planHash: sha(canonical(c.plan)) });
 }
 // Validazione a ogni lettura: impronte dei file e ricalcolo delle enumerazioni; ogni dubbio vale come non valido.
 function cacheCheck(opts, entry) {

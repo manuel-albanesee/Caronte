@@ -51,11 +51,11 @@ const describeArg = (recipe, arg) => {
   const c = (CONSTRAINTS[recipe] || {})[arg];
   return c ? `${arg}=${describeConstraint(c)}` : arg;
 };
-const describeRecipe = (r) => `${r.id}(${r.args.map((a) => describeArg(r.id, a)).join(',')})`;
-const runDescription = (recipes) => 'Esegue in sola lettura letture e aggregazioni locali; restituisce solo il risultato. Per un lookup singolo usa Read o Grep. '
+const describeRecipe = (r) => `${r.id}(${r.args.map((a) => describeArg(r.id, a)).join(',')})${r.use ? ': ' + r.use : ''}`;
+const runDescription = (recipes) => 'Legge e aggrega file locali in sola lettura, una chiamata, solo il risultato. Se una ricetta copre il compito usala subito, senza leggere prima i file: sostituisce piu Read/Grep o uno script. Per un lookup singolo usa Read o Grep. '
   + 'plan e una stringa JSON: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts"} oppure piano {"version":1,"steps":[...],"output":"id"}. '
-  + 'Ricette: ' + Object.values(recipes).map(describeRecipe).join(' ')
-  + '. Diagnosi: ptc_validate.';
+  + 'Ricette:\n' + Object.values(recipes).map(describeRecipe).join('\n')
+  + '\nDiagnosi: ptc_validate.';
 const RUN_DESC = runDescription(RECIPES);
 const VALIDATE_DESC = 'Valida un piano o una ricetta PTC senza eseguirli: {"valid":true} oppure un errore.';
 
@@ -71,6 +71,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true },
+    _meta: { 'anthropic/alwaysLoad': true },
   },
   {
     name: 'ptc_validate',
