@@ -14,7 +14,7 @@
 <a href="index.html#card-context" class="back">← Back to features</a>
 <div class="over">GUIDE 06 / 12　 ·　 HEADROOM · RTK</div>
 <h1>Read a noisy build log</h1><p class="lead">A build prints thousands of lines and just a few important errors. Where does each component help?</p>
-<div class="bodygrid"><section><h2>How it works</h2>
+<div class="jump"><a href="#case">Worked example ↓</a><a href="#try">Try it ↓</a><a href="#questions">Troubleshooting ↓</a><a href="#sources">Source files ↓</a></div><div class="bodygrid"><section><h2>How it works</h2>
 <div class="explain"><small>01</small><div><h3>Headroom session</h3><p>caronte start launches Claude Code through Headroom. Individual shell commands have their own processing path.</p></div></div><div class="explain"><small>02</small><div><h3>RTK command and output</h3><p>RTK can rewrite the command and filter its response. For eligible build output, Caronte looks for diagnostics and surrounding lines.</p></div></div><div class="explain"><small>03</small><div><h3>Is trimming stdout worthwhile?</h3><p>The filter preserves the first 8 and last 20 lines plus diagnostic windows. It applies the summary only if enough bytes are removed.</p></div></div>
 </section><figure><figcaption>Explore the flow <small>06 / 12</small></figcaption>
 <div class="chart"><div class="node"><small>01</small> Headroom session</div><div class="node"><small>02</small> RTK command and output</div><div class="node"><small>03</small> Is trimming stdout worthwhile?</div></div>
@@ -23,10 +23,16 @@
 <div class="result" aria-live="polite"><p>A marker identifies omitted lines. Compare stdout_before_bytes and stdout_after_bytes in the filter metrics.</p><p>The extra filter leaves logs of 28 lines or fewer intact and recognizes formats such as TAP and XML.</p></div>
 <div class="hint">Select an outcome to see the next step.</div>
 </figure></div>
-<section class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Terminal</div><h2>Try it in your project</h2><p>In a Node project using npm test, compare the filtered output with the command below. Find the first line explaining the failure.</p>
+<section id="case" class="case"><div class="over">WORKED EXAMPLE</div>
+<h2>What survives a 200-line build log?</h2><p>Consider a supported foreground command with 200 ordinary text lines. Line 90 begins with “warning”. To isolate Caronte’s behavior assume this is the only diagnostic and stdout exceeds the minimum size.</p>
+<div class="records"><div class="record"><h3>Lines 1–8</h3><p>The filter preserves the beginning for startup context. It first checks that the command is recognized and that stdout reaches at least 8 KiB.</p></div><div class="record"><h3>Lines 88–96</h3><p>For the diagnostic on line 90 it keeps two preceding lines, the line itself and six following lines. Overlapping windows merge so each line appears only once.</p></div><div class="record"><h3>Lines 181–200</h3><p>The result keeps 37 original lines and two markers for omitted blocks. Replacement only happens when the net saving including markers is at least 2 KiB.</p></div></div>
+<div class="snippet"><small>Measurements from a synthetic 200-line log</small><pre class="sample">stdout_before_bytes   13894
+stdout_after_bytes     2763
+lines_omitted           163</pre></div>
+</section><section id="try" class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Terminal</div><h2>Try it in your project</h2><p>In a Node project using npm test, compare the filtered output with the command below. Find the first line explaining the failure.</p>
 <div class="cmd"><pre>rtk proxy npm test</pre><button class="copy">Copy</button></div>
-<aside><strong>Keep in mind</strong> Keep the complete log for an exact comparison. Bytes removed by a filter are not equivalent to model tokens saved.</aside>
-<h3>Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/caronte.cjs">caronte.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/build-output.cjs">build-output.cjs ↗︎</a></div></section>
+<aside><strong>Keep in mind</strong> Keep the complete log for an exact comparison. Bytes removed by a filter are not equivalent to model tokens saved.</aside><div id="questions"><h2>Troubleshooting</h2><details><summary>Why might a huge log remain intact?</summary><p>Check for pipes, redirections or report options. The additional filter also skips background processes. Dense diagnostics can leave too little removable text.</p></details><details><summary>How do I measure the benefit in my project?</summary><p>Compare the same build at the same revision. Subtract stdout_after_bytes from stdout_before_bytes and divide by the starting value if positive. Compare time and tokens separately before drawing conclusions.</p></details></div>
+<h3 id="sources">Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/caronte.cjs">caronte.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/routing/build-output.cjs">build-output.cjs ↗︎</a></div></section>
 <div class="bottom"><a class="btn" href="index.html#install">Install Caronte ↓</a><a class="go" href="linux.html">Next guide · Check Sandlock on Linux →</a></div>
 </main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
 </body></html>

@@ -14,7 +14,7 @@
 <a href="index.html#card-ptc" class="back">← Back to features</a>
 <div class="over">GUIDE 05 / 12　 ·　 PTC · Programmatic Tool Calling</div>
 <h1>Combine local reads</h1><p class="lead">You want to know which files mention a function and how often. How can you avoid pasting entire files into the conversation?</p>
-<div class="bodygrid"><section><h2>How it works</h2>
+<div class="jump"><a href="#case">Worked example ↓</a><a href="#try">Try it ↓</a><a href="#questions">Troubleshooting ↓</a><a href="#sources">Source files ↓</a></div><div class="bodygrid"><section><h2>How it works</h2>
 <div class="explain"><small>01</small><div><h3>JSON plan</h3><p>For a repeatable aggregation, Claude prepares a plan for ptc_run. The local MCP server receives the plan and checks its structure.</p></div></div><div class="explain"><small>02</small><div><h3>Limit checks</h3><p>The runner accepts bounded read-only operations. A plan with steps can have between 1 and 50 steps.</p></div></div><div class="explain"><small>03</small><div><h3>Does the output fit?</h3><p>The runner aggregates locally. Optional session handles let you retrieve a slice of a result later.</p></div></div>
 </section><figure><figcaption>Explore the flow <small>05 / 12</small></figcaption>
 <div class="chart"><div class="node"><small>01</small> JSON plan</div><div class="node"><small>02</small> Limit checks</div><div class="node"><small>03</small> Does the output fit?</div></div>
@@ -23,10 +23,31 @@
 <div class="result" aria-live="polite"><p>Claude receives the requested summary. Compare counts against a direct lookup in a sample file.</p><p>Narrow the files or return only counts. A limit error is different from an empty search.</p></div>
 <div class="hint">Select an outcome to see the next step.</div>
 </figure></div>
-<section class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Claude Code</div><h2>Try it in your project</h2><p>Try this prompt in a Caronte checkout. Use Read or Grep directly for a single lookup.</p>
+<section id="case" class="case"><div class="over">WORKED EXAMPLE</div>
+<h2>Read a plan step by step</h2><p>A sample directory contains invoices.txt, returns.txt and notes.md. You need only the count of text files. This small example connects a lookup to an aggregation without sending the list back to the model.</p>
+<div class="records"><div class="record"><h3>g · glob</h3><p>The *.txt pattern matches files in the sample root. Step g yields two paths. The letter g is the identifier assigned in the plan.</p></div><div class="record"><h3>n · count</h3><p>The from field references g. The count operation counts list items. Multiple lines in one file do not change the file count.</p></div><div class="record"><h3>output · n</h3><p>The final selector points to n. For these three files the expected value is 2. The MCP client supplies the serialized plan in the plan parameter of ptc_run.</p></div></div>
+<div class="snippet"><small>JSON plan to serialize in the plan field</small><pre class="sample">{
+  &quot;version&quot;: 1,
+  &quot;steps&quot;: [
+    {
+      &quot;id&quot;: &quot;g&quot;,
+      &quot;tool&quot;: &quot;glob&quot;,
+      &quot;args&quot;: {
+        &quot;pattern&quot;: &quot;*.txt&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;n&quot;,
+      &quot;op&quot;: &quot;count&quot;,
+      &quot;from&quot;: &quot;g&quot;
+    }
+  ],
+  &quot;output&quot;: &quot;n&quot;
+}</pre></div>
+</section><section id="try" class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Claude Code</div><h2>Try it in your project</h2><p>Try this prompt in a Caronte checkout. Use Read or Grep directly for a single lookup.</p>
 <div class="cmd"><pre>Use local PTC to count occurrences of enforceWorker in .cjs files under .claude. Return only paths and counts.</pre><button class="copy">Copy</button></div>
-<aside><strong>Keep in mind</strong> This local JSON runner is separate from Anthropic’s hosted PTC. Measure token usage on the actual task.</aside>
-<h3>Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-mcp-server.cjs">ptc-mcp-server.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/handles.cjs">handles.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-local.cjs">ptc-local.cjs ↗︎</a></div></section>
+<aside><strong>Keep in mind</strong> This local JSON runner is separate from Anthropic’s hosted PTC. Measure token usage on the actual task.</aside><div id="questions"><h2>Troubleshooting</h2><details><summary>Must I call ptc_validate first?</summary><p>ptc_run already validates the plan. Use ptc_validate to check structure without reading files. For E_SCHEMA inspect identifiers, references and the output field in that order.</p></details><details><summary>When should I request a slice?</summary><p>With session handles enabled you can request slice with an offset and a limit between 1 and 1000. If the handle expires or inputs change, rerun the plan to refresh the result.</p></details></div>
+<h3 id="sources">Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-mcp-server.cjs">ptc-mcp-server.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/handles.cjs">handles.cjs ↗︎</a>　<a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/tools/ptc-local/ptc-local.cjs">ptc-local.cjs ↗︎</a></div></section>
 <div class="bottom"><a class="btn" href="index.html#install">Install Caronte ↓</a><a class="go" href="context.html">Next guide · Read a noisy build log →</a></div>
 </main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
 </body></html>

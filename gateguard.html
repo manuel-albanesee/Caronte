@@ -14,7 +14,7 @@
 <a href="index.html#card-gateguard" class="back">← Back to features</a>
 <div class="over">GUIDE 11 / 12　 ·　 GATEGUARD · RTK</div>
 <h1>Trace a command before execution</h1><p class="lead">RTK can rewrite the command an agent submits. Which version does GateGuard evaluate?</p>
-<div class="bodygrid"><section><h2>How it works</h2>
+<div class="jump"><a href="#case">Worked example ↓</a><a href="#try">Try it ↓</a><a href="#questions">Troubleshooting ↓</a><a href="#sources">Source files ↓</a></div><div class="bodygrid"><section><h2>How it works</h2>
 <div class="explain"><small>01</small><div><h3>PreToolUse event</h3><p>The hook receives the tool name and original command. It checks the RTK setting and distinguishes Bash from PowerShell.</p></div></div><div class="explain"><small>02</small><div><h3>Bash check</h3><p>On Bash, enabled GateGuard evaluates the original event. A denial returns immediately with diagnostics. PowerShell goes directly to the RTK stage.</p></div></div><div class="explain"><small>03</small><div><h3>Does the command reach RTK?</h3><p>If allowed to proceed, RTK attempts a rewrite. An unreachable RTK executable results in denial.</p></div></div>
 </section><figure><figcaption>Explore the flow <small>11 / 12</small></figcaption>
 <div class="chart"><div class="node"><small>01</small> PreToolUse event</div><div class="node"><small>02</small> Bash check</div><div class="node"><small>03</small> Does the command reach RTK?</div></div>
@@ -23,10 +23,16 @@
 <div class="result" aria-live="polite"><p>The hook can return an updated command. Without a usable rewrite the command can remain unchanged.</p><p>GateGuard returns its decision before rewriting. Read the reason and reconsider the requested action.</p></div>
 <div class="hint">Select an outcome to see the next step.</div>
 </figure></div>
-<section class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Claude Code</div><h2>Try it in your project</h2><p>Ask Claude Code for a harmless read. Compare the selected tool name with the two branches of run in the source.</p>
+<section id="case" class="case"><div class="over">WORKED EXAMPLE</div>
+<h2>Follow the same command through two shells</h2><p>Consider git status --short submitted by Claude Code. The command text alone does not determine the checks. The hook also reads the tool name supplied by the PreToolUse event.</p>
+<div class="records"><div class="record"><h3>Bash · GateGuard enabled</h3><p>GateGuard receives the original event. If allowed, RTK can rewrite the operation. A denial preserves the original reason and stops the path before rewriting.</p></div><div class="record"><h3>PowerShell</h3><p>The GateGuard branch of this hook is Bash-specific. PowerShell reaches the RTK step. A rewrite does not establish that GateGuard checked the command.</p></div><div class="record"><h3>updatedInput.command</h3><p>For a valid changed command the hook keeps other input fields and replaces command. A response without a usable update can leave the original command unchanged.</p></div></div>
+<div class="snippet"><small>Illustrative event excerpt</small><pre class="sample">{ &quot;hook_event_name&quot;: &quot;PreToolUse&quot;,
+  &quot;tool_name&quot;: &quot;Bash&quot;,
+  &quot;tool_input&quot;: { &quot;command&quot;: &quot;git status --short&quot; } }</pre></div>
+</section><section id="try" class="practice"><div class="over">PRACTICAL EXAMPLE　 /　 Claude Code</div><h2>Try it in your project</h2><p>Ask Claude Code for a harmless read. Compare the selected tool name with the two branches of run in the source.</p>
 <div class="cmd"><pre>Show Git status using git status --short and report whether you used Bash or PowerShell. Do not edit any files.</pre><button class="copy">Copy</button></div>
-<aside><strong>Keep in mind</strong> This hook covers managed calls. Typing in an external terminal does not exercise PreToolUse.</aside>
-<h3>Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/hooks/gateguard-rtk.cjs">gateguard-rtk.cjs ↗︎</a></div></section>
+<aside><strong>Keep in mind</strong> This hook covers managed calls. Typing in an external terminal does not exercise PreToolUse.</aside><div id="questions"><h2>Troubleshooting</h2><details><summary>How do I distinguish a policy decision from a setup problem?</summary><p>Read permissionDecisionReason. If RTK is disabled or unreachable, check configuration and binary availability in the project. For a GateGuard decision, revisit the command’s purpose and assignment constraints.</p></details><details><summary>Does a rewrite mean the command succeeded?</summary><p>PreToolUse runs before execution. Inspect the tool result and exit code to determine whether Git succeeded. Empty git status output can indicate a clean worktree.</p></details></div>
+<h3 id="sources">Source files · v2.4.0</h3><div class="refs"><a class="source" href="https://github.com/manuel-albanesee/Caronte/blob/054f05578f9f4ae5545b670ba1900b1cb13ee40a/.claude/hooks/gateguard-rtk.cjs">gateguard-rtk.cjs ↗︎</a></div></section>
 <div class="bottom"><a class="btn" href="index.html#install">Install Caronte ↓</a><a class="go" href="panel.html">Next guide · Read activity, tokens and cost →</a></div>
 </main><footer class="wrap"><strong>Caronte</strong><a href="https://github.com/manuel-albanesee">Manuel Albanese ↗︎</a><a href="https://github.com/manuel-albanesee/Caronte/blob/main/LICENSE">Source-Available License v2.0 ↗︎</a></footer>
 </body></html>
