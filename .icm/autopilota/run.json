@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "runId": "autopilota-001",
+  "objective": "Autopilota della catena ICM: dopo un comando di approvazione scritto dall'utente nel prompt (autopilota approva <manifest> <impronta>), l'hook Stop fa proseguire il coordinatore fase per fase fino a status.next nullo, con limiti di continuazioni, token e stalli, stop immediato da chiunque, e una ricevuta di qualita' (quality-receipt: test, CRAP<10 sulle funzioni toccate, mutanti, diff revisionato) obbligatoria per ogni fase di codice. Base approvata: sezioni 1, 3 e 4 di input/disegno.md.",
+  "stages": [
+    {
+      "id": "01_piano",
+      "contract": ".icm/autopilota/01_piano/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/input/disegno.md",
+        ".claude/routing/icm.cjs",
+        ".claude/routing/file-context.cjs"
+      ],
+      "outputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".icm/autopilota/01_piano/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "decisione-opus",
+      "class": "decisione",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs');const fail=s=>{console.error('piano: '+s);process.exit(1)};const m=JSON.parse(fs.readFileSync('.icm/autopilota/run.json','utf8'));const d='.icm/autopilota/01_piano/output/autopilota-001/';const p=JSON.parse(fs.readFileSync(d+'piano.json','utf8'));if(fs.readFileSync(d+'handoff.md','utf8').trim().length<200)fail('handoff assente o troppo corto');if(p.runId!=='autopilota-001')fail('runId');const ids=m.stages.map(s=>s.id).filter(i=>i!=='01_piano').sort();const keys=Object.keys(p.stages||{}).sort();if(JSON.stringify(keys)!==JSON.stringify(ids))fail('fasi '+keys.join(','));const all=new Set(m.stages.flatMap(s=>s.outputs));for(const s of m.stages){if(s.id==='01_piano')continue;const e=p.stages[s.id];const want=s.outputs.filter(o=>!o.startsWith('.icm/')).sort();const got=[...(e.files||[])].sort();if(JSON.stringify(got)!==JSON.stringify(want))fail(s.id+' files ['+got+'] diversi da ['+want+']');if(!Array.isArray(e.tests)||!e.tests.length)fail(s.id+' tests vuoto');for(const t of e.tests){if(!/^tests\\/[\\w.-]+\\.test\\.cjs$/.test(t))fail(s.id+' test '+t);if(!all.has(t)&&!fs.existsSync(t))fail(s.id+' test inesistente '+t)}if(!Array.isArray(e.criteria)||e.criteria.length<3)fail(s.id+' meno di 3 criteri');const seen=new Set();for(const c of e.criteria){if(!c||!/^C\\d+$/.test(c.id)||seen.has(c.id)||typeof c.text!=='string'||c.text.length<20)fail(s.id+' criterio '+JSON.stringify(c));seen.add(c.id)}const doc=s.id==='06_doc';const nq=typeof e.noQualityReason==='string'&&e.noQualityReason.length>=20;if(doc!==nq)fail(s.id+' noQualityReason ammesso e obbligatorio solo per 06_doc');if(typeof e.testCommand!=='string'||!e.testCommand.startsWith('node --test ')||!e.tests.every(t=>e.testCommand.includes(t)))fail(s.id+' testCommand')}const dec=p.decisions||{};for(const k of ['crapBaseline','stopLimit','ubQualityDistribution','logLocation','humanPromptWhileOn','approvalCli','eventEvidence'])if(typeof dec[k]!=='string'||dec[k].length<30)fail('decisione '+k);console.log('piano ok')"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "02_ricevuta",
+      "contract": ".icm/autopilota/02_ricevuta/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".icm/autopilota/input/disegno.md",
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs",
+        ".claude/routing/icm.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/quality-receipt.cjs",
+        "tests/quality-receipt.test.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs",
+        ".icm/autopilota/02_ricevuta/output/quality.json",
+        ".icm/autopilota/02_ricevuta/output/review.json",
+        ".icm/autopilota/02_ricevuta/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_piano"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process');const fs=require('fs'),os=require('os'),path=require('path');const T=[\"tests/quality-receipt.test.cjs\",\"tests/ub-quality.test.cjs\"];const run=a=>spawnSync(process.execPath,a,{stdio:'inherit'}).status;if(run(['--test',...T])!==0){console.error('test mirati rossi');process.exit(1)}const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'qr-neg-'));const neg=spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check',tmp,'--tests',...T],{stdio:'pipe'}).status;fs.rmSync(tmp,{recursive:true,force:true});if(neg===0){console.error('check accetta una fase senza ricevute');process.exit(1)}process.exit(run(['.claude/routing/quality-receipt.cjs','check','.icm/autopilota/02_ricevuta','--tests',...T])===0?0:1)"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_stopcheck",
+      "contract": ".icm/autopilota/03_stopcheck/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/policy.cjs",
+        "tests/coordinator-stop.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        "tests/coordinator-stop.test.cjs",
+        ".icm/autopilota/03_stopcheck/output/quality.json",
+        ".icm/autopilota/03_stopcheck/output/review.json",
+        ".icm/autopilota/03_stopcheck/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_ricevuta"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process');const fs=require('fs');const fail=s=>{console.error(s);process.exit(1)};const src=fs.readFileSync('.claude/routing/policy.cjs','utf8');if(/\\|\\|\\s*event\\.stop_hook_active/.test(src))fail('stopCheck esce ancora su stop_hook_active');const r=spawnSync(process.execPath,[\".claude/routing/quality-receipt.cjs\",\"check\",\".icm/autopilota/03_stopcheck\",\"--tests\",\"tests/coordinator-stop.test.cjs\"],{stdio:'inherit'});process.exit(r.status===0?0:1)"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "04_modulo",
+      "contract": ".icm/autopilota/04_modulo/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".icm/autopilota/input/disegno.md",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/icm.cjs",
+        ".claude/routing/file-context.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/autopilot.cjs",
+        "tests/autopilot.test.cjs",
+        ".icm/autopilota/04_modulo/output/quality.json",
+        ".icm/autopilota/04_modulo/output/review.json",
+        ".icm/autopilota/04_modulo/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_ricevuta"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/autopilota/04_modulo",
+          "--tests",
+          "tests/autopilot.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "05_hook",
+      "contract": ".icm/autopilota/05_hook/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".icm/autopilota/input/disegno.md",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/autopilot.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/hooks/coordinator-stop.cjs",
+        "tests/coordinator-stop.test.cjs",
+        "tests/autopilot.test.cjs"
+      ],
+      "outputs": [
+        ".claude/hooks/coordinator-stop.cjs",
+        "tests/autopilot-hook.test.cjs",
+        ".icm/autopilota/05_hook/output/quality.json",
+        ".icm/autopilota/05_hook/output/review.json",
+        ".icm/autopilota/05_hook/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_stopcheck",
+        "04_modulo"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process');const fs=require('fs');const fail=s=>{console.error(s);process.exit(1)};const src=fs.readFileSync('.claude/hooks/coordinator-stop.cjs','utf8');if(!/require\\([^)]*autopilot/.test(src))fail('coordinator-stop non usa autopilot.cjs');const r=spawnSync(process.execPath,[\".claude/routing/quality-receipt.cjs\",\"check\",\".icm/autopilota/05_hook\",\"--tests\",\"tests/autopilot-hook.test.cjs\",\"tests/coordinator-stop.test.cjs\",\"tests/autopilot.test.cjs\"],{stdio:'inherit'});process.exit(r.status===0?0:1)"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "06_doc",
+      "contract": ".icm/autopilota/06_doc/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".icm/autopilota/input/disegno.md",
+        ".claude/routing/autopilot.cjs",
+        ".claude/hooks/coordinator-stop.cjs",
+        "CLAUDE.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        "tests/ub-quality.test.cjs",
+        "tests/protocol-opus-rule.test.cjs",
+        "tests/ptc-local-skill.test.cjs"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        "docs/Caronte_Autopilota.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".icm/autopilota/06_doc/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [
+        "05_hook"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs');const {spawnSync}=require('child_process');const fail=s=>{console.error('doc: '+s);process.exit(1)};const need=(f,list)=>{const t=fs.readFileSync(f,'utf8');for(const x of list)if(!(x instanceof RegExp?x.test(t):t.includes(x)))fail(f+' senza '+x)};need('CLAUDE.md',['autopilota approva','autopilota stop','quality-receipt','docs/Caronte_Autopilota.md']);need('docs/Caronte_Autopilota.md',['autopilota approva','autopilota stato','autopilota stop','human','quality.json','review.json','quality-receipt.cjs check','fingerprint',/^## Rischi/m,'Esc','session_id','consecutiv','paused']);need('.claude/skills/sviluppo-icm/SKILL.md',['autopilota','quality.json']);need('.claude/skills/ub-mode/SKILL.md',['quality-receipt','--receipt']);const ho='.icm/autopilota/06_doc/output/autopilota-001/handoff.md';if(!fs.existsSync(ho)||fs.readFileSync(ho,'utf8').trim().length<100)fail('handoff');const r=spawnSync(process.execPath,['--test',...[\"tests/ub-quality.test.cjs\",\"tests/protocol-opus-rule.test.cjs\",\"tests/ptc-local-skill.test.cjs\"]],{stdio:'inherit'});process.exit(r.status===0?0:1)"
+        ],
+        "timeoutMs": 180000
+      }
+    },
+    {
+      "id": "07_kit",
+      "contract": ".icm/autopilota/07_kit/CONTEXT.md",
+      "inputs": [
+        ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
+        ".claude/routing/quality-receipt.cjs",
+        "install.cjs",
+        "previous-files.json",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/routing.test.cjs"
+      ],
+      "outputs": [
+        "install.cjs",
+        "previous-files.json",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/autopilot-install.test.cjs",
+        ".icm/autopilota/07_kit/output/quality.json",
+        ".icm/autopilota/07_kit/output/review.json",
+        ".icm/autopilota/07_kit/output/autopilota-001/handoff.md"
+      ],
+      "dependsOn": [
+        "06_doc"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process');const fs=require('fs');const fail=s=>{console.error(s);process.exit(1)};const prev=JSON.parse(fs.readFileSync('previous-files.json','utf8'));const h=prev.autopilotHashes||{};for(const k of ['.claude/routing/policy.cjs','.claude/hooks/coordinator-stop.cjs'])if(!/^[0-9a-f]{64}$/.test(h[k]||''))fail('autopilotHashes senza '+k);if(!fs.readFileSync('install.cjs','utf8').includes('previous.autopilotHashes'))fail('install.cjs non legge autopilotHashes');if(!fs.readFileSync('tests/ptc-v3-install.test.cjs','utf8').includes('9b69fd9'))fail('test ptc-v3 non fissato a 9b69fd9');const r=spawnSync(process.execPath,[\".claude/routing/quality-receipt.cjs\",\"check\",\".icm/autopilota/07_kit\",\"--tests\",\"tests/autopilot-install.test.cjs\",\"tests/ptc-v3-install.test.cjs\",\"tests/routing.test.cjs\"],{stdio:'inherit'});process.exit(r.status===0?0:1)"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
