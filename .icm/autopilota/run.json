@@ -200,19 +200,15 @@
       "contract": ".icm/autopilota/07_kit/CONTEXT.md",
       "inputs": [
         ".icm/autopilota/01_piano/output/autopilota-001/piano.json",
-        ".claude/routing/quality-receipt.cjs",
         "install.cjs",
         "previous-files.json",
         "tests/ptc-v3-install.test.cjs",
         "tests/routing.test.cjs"
       ],
       "outputs": [
-        "install.cjs",
         "previous-files.json",
         "tests/ptc-v3-install.test.cjs",
         "tests/autopilot-install.test.cjs",
-        ".icm/autopilota/07_kit/output/quality.json",
-        ".icm/autopilota/07_kit/output/review.json",
         ".icm/autopilota/07_kit/output/autopilota-001/handoff.md"
       ],
       "dependsOn": [
@@ -224,7 +220,7 @@
         "command": "node",
         "args": [
           "-e",
-          "const {spawnSync}=require('child_process');const fs=require('fs');const fail=s=>{console.error(s);process.exit(1)};const prev=JSON.parse(fs.readFileSync('previous-files.json','utf8'));const h=prev.autopilotHashes||{};for(const k of ['.claude/routing/policy.cjs','.claude/hooks/coordinator-stop.cjs'])if(!/^[0-9a-f]{64}$/.test(h[k]||''))fail('autopilotHashes senza '+k);if(!fs.readFileSync('install.cjs','utf8').includes('previous.autopilotHashes'))fail('install.cjs non legge autopilotHashes');if(!fs.readFileSync('tests/ptc-v3-install.test.cjs','utf8').includes('9b69fd9'))fail('test ptc-v3 non fissato a 9b69fd9');const r=spawnSync(process.execPath,[\".claude/routing/quality-receipt.cjs\",\"check\",\".icm/autopilota/07_kit\",\"--tests\",\"tests/autopilot-install.test.cjs\",\"tests/ptc-v3-install.test.cjs\",\"tests/routing.test.cjs\"],{stdio:'inherit'});process.exit(r.status===0?0:1)"
+          "const {spawnSync}=require('child_process');const fs=require('fs');const fail=s=>{console.error(s);process.exit(1)};const g=spawnSync('git',['diff','--quiet','9b69fd9','--','install.cjs'],{stdio:'inherit'});if(g.status!==0)fail('install.cjs diverso dalla versione rilasciata a 9b69fd9');const raw=fs.readFileSync('previous-files.json','utf8');if(raw.includes('autopilotHashes'))fail('previous-files.json contiene ancora autopilotHashes');const sh=JSON.parse(raw).sidebarHashes||{};for(const k of ['.claude/hooks/coordinator-stop.cjs','.claude/routing/policy.cjs','.claude/skills/sviluppo-icm/SKILL.md','.claude/skills/ub-mode/SKILL.md']){const a=sh[k];if(!Array.isArray(a)||!a.some(x=>/^[0-9a-f]{64}$/.test(x)))fail('sidebarHashes senza sha256 per '+k)}if(!fs.readFileSync('tests/ptc-v3-install.test.cjs','utf8').includes('9b69fd9'))fail('test ptc-v3 non fissato a 9b69fd9');const hp='.icm/autopilota/07_kit/output/autopilota-001/handoff.md';if(!fs.existsSync(hp)||fs.readFileSync(hp,'utf8').trim().length<100)fail('handoff mancante o sotto 100 caratteri');const env={...process.env};delete env.NODE_TEST_CONTEXT;const r=spawnSync(process.execPath,['--test','tests/autopilot-install.test.cjs','tests/ptc-v3-install.test.cjs','tests/routing.test.cjs'],{stdio:'inherit',env});process.exit(r.status===0?0:1)"
         ],
         "timeoutMs": 600000
       }
