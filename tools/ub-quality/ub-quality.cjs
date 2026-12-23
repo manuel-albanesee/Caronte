@@ -3,17 +3,17 @@
 // Wrapper dei tool di qualita' di ub-mode (crapper, dryer, mutator).
 // Nessuna dipendenza, nessuna rete, nessuna installazione: stampa i comandi;
 // esegue solo con --run e solo se i tool sono presenti.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { SUPPORTED, TEST_PATTERN, sha256Text, stageOf } = require('../../.claude/routing/quality-receipt.cjs');
 
 const TOOLS = ['crapper', 'dryer', 'mutator'];
-const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java']);
 const DRYER_EXT = new Set(['.clj', '.cljc', '.cljs', '.cljd', '.bb', '.java', '.go', '.ts', '.tsx', '.mts', '.cts', '.rs', '.py', '.swift']);
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 const PIN_NOTE = 'Nota: se compare ImportError su `download`, nel .venv del tool eseguire: pip install "tree-sitter-language-pack<2"';
-const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$/;
 
 function defaultToolsDir(env = process.env) {
   return env.UB_TOOLS_DIR || path.join(os.homedir(), '.caronte', 'ub-tools');
@@ -90,11 +90,13 @@ function defaultDeps() {
 function parseRunArgs(args) {
   const files = [];
   let testCommand;
+  let receipt;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--test-command') testCommand = args[++i];
+    else if (args[i] === '--receipt') receipt = args[++i];
     else files.push(args[i]);
   }
-  return { files, testCommand };
+  return { files, testCommand, receipt };
 }
 
 function shellCandidates(env) {
@@ -115,7 +117,7 @@ function buildInvocation(c, { platform, shell, testCommand, env }) {
   const args = isMutator && testCommand ? ['--test-command', testCommand, ...c.args] : c.args;
   const childEnv = isMutator ? { ...env, NODE_OPTIONS: NODE_OPTIONS_MUTATOR } : env;
   if (platform === 'win32') return { cmd: shell, args: [path.join(c.bin, c.tool), ...args], env: childEnv };
-  return { cmd: c.bin, args, env: childEnv };
+  return { cmd: path.join(c.bin, c.tool), args, env: childEnv };
 }
 
 function isEperm(res) {
@@ -128,47 +130,296 @@ function failureReason(tool, res) {
   return null;
 }
 
+function stdioFor(c, ctx) {
+  if (ctx.logDir) return ['inherit', 'pipe', 'pipe'];
+  return c.tool === 'mutator' ? ['inherit', 'inherit', 'pipe'] : 'inherit';
+}
+
+const textOf = (value) => (typeof value === 'string' ? value : '');
+
+function saveLog(tool, res, ctx) {
+  const stdout = textOf(res.stdout);
+  fs.writeFileSync(path.join(ctx.logDir, `${tool}.log`), stdout + textOf(res.stderr));
+  if (stdout) ctx.out(stdout.replace(/\n$/, ''));
+}
+
+function relay(c, res, ctx) {
+  if (textOf(res.stderr)) process.stderr.write(res.stderr);
+  if (ctx.logDir) saveLog(c.tool, res, ctx);
+}
+
 function runTool(c, ctx) {
   const inv = buildInvocation(c, ctx);
   ctx.out(`> ${formatCommand(c)}`);
-  const stdio = c.tool === 'mutator' ? ['inherit', 'inherit', 'pipe'] : 'inherit';
-  const res = ctx.spawn(inv.cmd, inv.args, { cwd: c.cwd, stdio, env: inv.env, encoding: 'utf8' });
-  if (typeof res.stderr === 'string' && res.stderr) process.stderr.write(res.stderr);
+  const res = ctx.spawn(inv.cmd, inv.args, { cwd: c.cwd, stdio: stdioFor(c, ctx), env: inv.env, encoding: 'utf8', ...(ctx.logDir ? { maxBuffer: 1 << 28 } : {}) });
+  relay(c, res, ctx);
   const reason = failureReason(c.tool, res);
   if (reason) ctx.out(reason);
   if (c.tool === 'mutator' && isEperm(res)) ctx.out(EPERM_HINT);
+  if (ctx.results) ctx.results[c.tool] = reason ? null : res.status;
   return reason ? 1 : res.status;
 }
 
-function cmdRun(files, toolsDir, out, { testCommand, env = process.env, deps = defaultDeps() } = {}) {
+// ---- ricevuta di qualita' (--receipt) ----
+
+const rawSha = (data) => crypto.createHash('sha256').update(data).digest('hex');
+const shortSha = (text) => rawSha(text).slice(0, 12);
+const toPosix = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+
+const edn = {
+  str(text, key) {
+    const m = new RegExp(`:${key}\\s+"((?:[^"\\\\]|\\\\.)*)"`).exec(text);
+    return m ? m[1] : null;
+  },
+  num(text, key) {
+    const m = new RegExp(`:${key}\\s+(-?\\d+(?:\\.\\d+)?)`).exec(text);
+    return m ? Number(m[1]) : null;
+  },
+};
+
+function parseCrapEdn(text) {
+  return (String(text).match(/\{[^{}]*:crap\s[^{}]*\}/g) || [])
+    .map((m) => ({ name: edn.str(m, 'name'), namespace: edn.str(m, 'namespace'), crap: edn.num(m, 'crap') }))
+    .filter((e) => e.name !== null && e.crap !== null);
+}
+
+function decodeKey(raw) {
+  try {
+    const key = JSON.parse(`"${raw}"`);
+    const parts = JSON.parse(key);
+    return Array.isArray(parts) && parts.length >= 5 ? { key, parts } : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseOutcomes(text) {
+  return [...text.matchAll(/"((?:[^"\\]|\\.)*)"\s+:([\w-]+)/g)].flatMap(([, raw, result]) => {
+    const k = decodeKey(raw);
+    if (!k) return [];
+    const [file, , form, start, end] = k.parts;
+    return [{ key: k.key, file, form, start, end, result }];
+  });
+}
+
+function parseForms(text) {
+  const count = (m, key) => edn.num(m, key) ?? 0;
+  return (text.match(/\{:id\s+"[^"]*"[^{}]*\}/g) || []).map((m) => ({
+    id: edn.str(m, 'id'),
+    line: edn.num(m, 'line'),
+    endLine: edn.num(m, 'end-line'),
+    killed: count(m, 'killed'),
+    survived: count(m, 'survived'),
+    uncovered: count(m, 'uncovered'),
+    sites: count(m, 'sites'),
+  }));
+}
+
+function parseMutateEdn(text) {
+  const t = String(text);
+  return {
+    source: edn.str(t, 'source'),
+    namespace: edn.str(t, 'namespace'),
+    testedAt: edn.str(t, 'tested-at'),
+    forms: parseForms(t),
+    outcomes: parseOutcomes(t),
+  };
+}
+
+function listEdn(dir) {
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => n.endsWith('.edn')).map((n) => path.join(dir, n)) : [];
+}
+
+function loadMutateDocs(root, startedAt) {
+  return listEdn(path.join(root, '.metrics', 'mutate'))
+    .map((f) => parseMutateEdn(fs.readFileSync(f, 'utf8')))
+    .filter((d) => Date.parse(d.testedAt) >= startedAt - 1000);
+}
+
+function loadCrap(root) {
+  const single = path.join(root, '.metrics', 'crap.edn');
+  const files = fs.existsSync(single) ? [single] : listEdn(path.join(root, '.metrics', 'crap'));
+  return files.flatMap((f) => parseCrapEdn(fs.readFileSync(f, 'utf8')));
+}
+
+const namespaceOf = (rel) => rel.replace(/\.[^./\\]+$/, '').replace(/[\\/]/g, '.');
+
+function formLines(docs, id) {
+  const form = docs.flatMap((d) => d.forms).find((f) => f.id === id);
+  return { line: form ? form.line : null, endLine: form ? form.endLine : null };
+}
+
+function crapOf(crapAll, docs, rel) {
+  const names = new Set(docs.map((d) => d.namespace).filter(Boolean));
+  if (names.size === 0) names.add(namespaceOf(rel));
+  return crapAll
+    .filter((e) => names.has(e.namespace))
+    .map((e) => ({ file: rel, name: e.name, ...formLines(docs, `defn/${e.name}`), crap: e.crap }));
+}
+
+function survivorsOf(docs) {
+  return docs.flatMap((d) => d.outcomes
+    .filter((o) => o.result === 'survived')
+    .map((o) => ({ id: shortSha(o.key), file: d.source, form: o.form, start: o.start, end: o.end, ...formLines([d], o.form) })));
+}
+
+function uncoveredOf(docs) {
+  return docs.flatMap((d) => d.forms
+    .filter((f) => f.uncovered > 0)
+    .map((f) => ({ id: shortSha(`uncovered\n${d.source}\n${f.id}`), file: d.source, form: f.id, line: f.line, endLine: f.endLine, count: f.uncovered })));
+}
+
+function receiptForFile(rel, allDocs, crapAll) {
+  const docs = allDocs.filter((d) => d.source === rel);
+  return {
+    crap: crapOf(crapAll, docs, rel),
+    survivors: docs.length ? survivorsOf(docs) : [{ id: 'missing', file: rel, form: null }],
+    uncovered: uncoveredOf(docs),
+  };
+}
+
+function toolEntry(root, base, tool, exit) {
+  const log = `${base}/logs/${tool}.log`;
+  return { exit, log, logSha256: rawSha(fs.readFileSync(path.join(root, log))) };
+}
+
+function fileEntries(root, files) {
+  return files
+    .filter((f) => fs.existsSync(path.join(root, f)))
+    .map((f) => ({ path: f, test: TEST_PATTERN.test(f), sha256: sha256Text(fs.readFileSync(path.join(root, f))) }));
+}
+
+function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now() }) {
+  const base = `${toPosix(dir)}/output`;
+  const rels = files.map(toPosix);
+  const docs = loadMutateDocs(root, startedAt);
+  const crapAll = loadCrap(root);
+  const per = rels.filter(isRelevant).map((rel) => receiptForFile(rel, docs, crapAll));
+  const lcovLog = `${base}/logs/lcov.info`;
+  return {
+    version: 1,
+    stage: stageOf(root, dir).id,
+    createdAt: new Date(finishedAt).toISOString(),
+    startedAt: new Date(startedAt).toISOString(),
+    finishedAt: new Date(finishedAt).toISOString(),
+    testCommand,
+    files: fileEntries(root, rels),
+    coverage: { log: lcovLog, sha256: rawSha(fs.readFileSync(path.join(root, lcovLog))) },
+    tools: Object.fromEntries(Object.entries(results).map(([tool, exit]) => [tool, toolEntry(root, base, tool, exit)])),
+    crap: per.flatMap((p) => p.crap),
+    survivors: per.flatMap((p) => p.survivors),
+    uncovered: per.flatMap((p) => p.uncovered),
+  };
+}
+
+function testFilesOf(testCommand) {
+  const tokens = String(testCommand || '').trim().split(/\s+/);
+  return tokens[0] === 'node' && tokens[1] === '--test' && tokens.length > 2 ? tokens.slice(2) : null;
+}
+
+function coverageArgs(tests) {
+  return ['--test', '--experimental-test-coverage', '--test-reporter=lcov', '--test-reporter-destination=coverage/lcov.info', ...tests];
+}
+
+function generateLcov(root, tests, ctx) {
+  const lcov = path.join(root, 'coverage', 'lcov.info');
+  fs.rmSync(lcov, { force: true });
+  fs.mkdirSync(path.dirname(lcov), { recursive: true });
+  const { NODE_TEST_CONTEXT: _ignorato, ...base } = ctx.env;
+  const env = { ...base, NODE_OPTIONS: NODE_OPTIONS_MUTATOR };
+  const res = ctx.spawn(process.execPath, coverageArgs(tests), { cwd: root, stdio: 'inherit', env });
+  return res.status === 0 && fs.existsSync(lcov) && fs.statSync(lcov).size > 0;
+}
+
+function withCoverageDir(root, fn) {
+  const covDir = path.join(root, 'coverage');
+  const created = !fs.existsSync(covDir);
+  try {
+    return fn();
+  } finally {
+    fs.rmSync(path.join(covDir, 'lcov.info'), { force: true });
+    if (created) fs.rmSync(covDir, { recursive: true, force: true });
+  }
+}
+
+// Evita che crapper usi un risultato di un'esecuzione precedente.
+function removeStaleCrap(root) {
+  fs.rmSync(path.join(root, '.metrics', 'crap.edn'), { force: true });
+  fs.rmSync(path.join(root, '.metrics', 'crap'), { recursive: true, force: true });
+}
+
+function writeAtomic(file, text) {
+  const tmp = `${file}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+}
+
+function collectReceipt(plan, ctx, o, tests) {
+  const startedAt = Date.now();
+  if (!generateLcov(o.root, tests, ctx)) {
+    ctx.out('copertura lcov non generata: test falliti o lcov assente');
+    return 1;
+  }
+  removeStaleCrap(o.root);
+  plan.commands.forEach((c) => runTool(c, ctx));
+  if (Object.values(ctx.results).includes(null)) return 1;
+  fs.copyFileSync(path.join(o.root, 'coverage', 'lcov.info'), path.join(ctx.logDir, 'lcov.info'));
+  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt });
+  writeAtomic(path.join(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+  ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
+  return 0;
+}
+
+function runReceipt(plan, ctx, o) {
+  const tests = testFilesOf(o.testCommand);
+  if (!tests) {
+    ctx.out('--receipt richiede --test-command "node --test <file...>"');
+    return 2;
+  }
+  const logDir = path.join(o.root, o.receipt, 'output', 'logs');
+  fs.mkdirSync(logDir, { recursive: true });
+  const rctx = { ...ctx, logDir, results: {} };
+  return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests));
+}
+
+// Ritorna la shell (o null) se i prerequisiti ci sono, false altrimenti.
+function preflight(toolsDir, env, deps, out) {
   const r = checkTools(toolsDir);
   if (!r.ok) {
     out(`Impossibile eseguire: tool mancanti (${r.missing.join(', ')}). Usa --check.`);
     cloneLines(r.missing).forEach(out);
-    return 1;
+    return false;
   }
   const shell = deps.platform === 'win32' ? findShell(env, deps.exists) : null;
   if (deps.platform === 'win32' && !shell) {
     out(NO_SHELL_MSG);
-    return 1;
+    return false;
   }
-  const plan = buildPlan({ files, toolsDir });
+  return shell;
+}
+
+function cmdRun(files, toolsDir, out, { testCommand, receipt, env = process.env, deps = defaultDeps() } = {}) {
+  const shell = preflight(toolsDir, env, deps, out);
+  if (shell === false) return 1;
+  const root = deps.root || PROJECT_ROOT;
+  const plan = buildPlan({ files, toolsDir, root });
   describePlan(plan).forEach(out);
   const ctx = { out, spawn: deps.spawn, platform: deps.platform, shell, testCommand, env };
+  if (receipt) return runReceipt(plan, ctx, { receipt, files, testCommand, root });
   return plan.commands.reduce((worst, c) => Math.max(worst, runTool(c, ctx)), 0);
 }
 
 function main(argv, env = process.env, out = (s) => console.log(s), deps = defaultDeps()) {
   const [mode, ...rest] = argv;
   const toolsDir = defaultToolsDir(env);
-  const { files, testCommand } = parseRunArgs(rest);
+  const { files, testCommand, receipt } = parseRunArgs(rest);
   const modes = {
     '--check': () => cmdCheck(toolsDir, out),
     '--plan': () => cmdPlan(files, toolsDir, out),
-    '--run': () => cmdRun(files, toolsDir, out, { testCommand, env, deps }),
+    '--run': () => cmdRun(files, toolsDir, out, { testCommand, receipt, env, deps }),
   };
   if (!modes[mode]) {
-    out('Uso: ub-quality.cjs --check | --plan <file...> | --run [--test-command "<cmd>"] <file...>');
+    out('Uso: ub-quality.cjs --check | --plan <file...> | --run [--test-command "<cmd>"] [--receipt <dir-fase>] <file...>');
     return 2;
   }
   return modes[mode]();
@@ -176,4 +427,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs };
+module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt };
