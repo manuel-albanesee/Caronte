@@ -28,7 +28,7 @@ La directory `state/` è di lavoro e non fa parte degli output.
 ## Formato di pilot.json (controllato dal verify)
 - `frozen: {protocolSha256, tasksDigest}`, uguali all'hash di protocol.json e a `tasks.freezeDigest()`.
 - `budgetSha256`: hash di budget.json.
-- `preflight: {ok:true, checks:{ecc, rtk, fsr, ubTools, auth, configIsolation, kitPathHidden, oracleHidden}}`, tutti a true.
+- `preflight: {ok:true, checks:{ecc, rtk, fsr, ubTools, auth, configIsolation, kitPathHidden, oracleHidden, armAVanilla}}`, tutti a true. `armAVanilla` certifica che progetto, config e ambiente della sessione A non contengono nulla del metodo Caronte (regole di `setupArm('A')` e `sessionEnvFor('A')` del contratto 04).
 - `calibration: {passed:true, model:"sonnet"|"opus", correct, agreement, costUsd}` sopra le soglie del protocollo.
 - `sessions`: righe `{id, arm, task, rep, warmup, status:"ok"|"failed"|"discarded", costUsd>=0, initOk, oracleTouched, ...}`.
   - Esattamente 1 warm-up e ogni coppia lavoro × braccio del pilota presente.

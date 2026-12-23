@@ -21,13 +21,19 @@ Calcolare le metriche e il verdetto solo con script deterministici, e preparare 
 - `tools/caronte-bench/verdict.cjs`:
   - `bootstrapPaired(records, statFn, {iterations, seed})` restituisce `{point, lo, hi}`. È bootstrap appaiato per task, deterministico (PRNG con seed), IC al 95%, e point è statFn sui dati originali.
   - `decide(summary, rule)` restituisce `{verdict, reasons}`. Applica il veto sulla stima puntuale, poi più costo più qualità, poi stessa qualità migliore, altrimenti "non dimostrato". `summary` ha `correctnessPp`, `regressions`, `reviewPoints`, `mutantsPp` e `costPerSuccessPct`, ciascuno `{point, lo, hi}`. Il costo oltre 2x (+100%) esclude "piu-costo-piu-qualita".
+  - `filterPairs(records, comparison, decisionRule)`: restituisce i record dei lavori in `decisionRule.taskSets[comparison]`, nell'ordine dei record. C-A e B-A usano tutti gli 8 lavori, B-C solo i 5 lavori leggeri (T1, T2, T3, T4, T6).
+  - `noisePairs(records, decisionRule)`: restituisce i record dei lavori in `decisionRule.noiseControl.tasks` (T5, T7, T8), per il controllo di rumore B-C riportato a parte e senza verdetto.
+  - `labelFor(comparison, decisionRule)`: `"indicazione"` se il confronto è in `decisionRule.indicative` (B-C), altrimenti `"verdetto"`.
   - Nuovo modulo perché `bootstrapCI` di metrics-v3 non è generico (correzione al disegno).
 - `tools/caronte-bench/calibration.json`: 8 coppie con risposta attesa e 8 diff di retest. Nessuna chiave `results` o `passed`: l'esecuzione costa e si fa in 06.
 - `tests/caronte-bench-metrics.test.cjs`, `tests/caronte-bench-review.test.cjs`, `tests/caronte-bench-verdict.test.cjs`. La calibrazione si testa con un revisore stub, senza sessioni Claude.
 - `.icm/bench-kit/03_metriche/output/quality.json`, `review.json` e `output/bench-kit-001/handoff.md`
 
 ## Casi che il verify asserisce
-- `bootstrapPaired`: d = i-3 su 8 task, media, point 0.5, deterministico.
+- `bootstrapPaired`: d = i-3 su 8 task (T1..T8), media, point 0.5, deterministico.
+- `filterPairs`: C-A e B-A restituiscono gli 8 lavori, B-C restituisce `taskSets["B-C"]` del protocollo; `bootstrapPaired` sul filtro B-C dà point -0.8 (media di -3, -2, -1, 0, 2).
+- `noisePairs` restituisce `noiseControl.tasks` del protocollo.
+- `labelFor`: B-C → `indicazione`, C-A e B-A → `verdetto`.
 - `decide` (gli altri campi neutri):
   - correttezza -10 → veto;
   - regressioni +1 → veto;
