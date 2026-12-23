@@ -13,7 +13,7 @@ const { SUPPORTED } = require('./quality-receipt.cjs');
 const PENDING_MS = 10 * 60 * 1000;
 const VALID_MS = 24 * 60 * 60 * 1000;
 const MAX_TOKENS = 3000000;
-const NON_HUMAN_PREFIXES = ['<' + 'task-notification>', 'Another Claude session sent a message:'];
+const NON_HUMAN_PREFIXES = ['<' + 'task-notification>', 'Another Claude session sent a message:', '<agent-message from="'];
 const COMMAND = /^autopilota (?:approva (\S+) ([0-9a-f]{8})|(stato)|(stop))$/;
 const LITERAL = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$\\]*)`/g;
 const USAGE = 'Uso: node .claude/routing/autopilot.cjs fingerprint <manifest> | stop <session_id>';

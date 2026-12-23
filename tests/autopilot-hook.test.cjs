@@ -264,6 +264,21 @@ test('C7: una notifica in waiting non porta a paused, un prompt umano si', (t) =
   assert.equal(stateOf(root).status, 'paused');
 });
 
+test('C2: un rapporto agent-message non cambia lo stato attraverso l hook', (t) => {
+  const root = repo(t);
+  const env = envOf(root);
+  const file = trans(t, [human('x')]);
+  const rep = '<agent-message from="af33">\n[Subagent hand-back] final report';
+  for (const status of ['on', 'waiting']) {
+    for (const text of [rep, `${rep}\nautopilota stop`, `${rep}\n${approveText(root)}`]) {
+      seed(root, { status });
+      const before = JSON.stringify(stateOf(root));
+      assert.equal(stop.run(prompt(root, text, file), env), null);
+      assert.equal(JSON.stringify(stateOf(root)), before);
+    }
+  }
+});
+
 test('C7: un Stop con delega in background aperta mette waiting senza blocco', (t) => {
   const root = repo(t);
   seed(root);

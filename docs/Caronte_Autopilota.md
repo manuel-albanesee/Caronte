@@ -39,7 +39,7 @@ Comandi da scrivere come prompt:
 - `autopilota stato`: mostra lo stato corrente.
 - `autopilota stop`: spegne l'autopilota.
 
-Un prompt qualsiasi dell'utente mentre lo stato è `on` o `waiting` lo porta in `paused`. I messaggi che iniziano con `<task-notification>` o con `Another Claude session sent a message:` non sono prompt umani e non cambiano lo stato.
+Un prompt qualsiasi dell'utente mentre lo stato è `on` o `waiting` lo porta in `paused`. I messaggi che iniziano con `<task-notification>`, con `Another Claude session sent a message:` o con `<agent-message from="` non sono prompt umani e non cambiano lo stato.
 
 ## Limiti
 
@@ -98,7 +98,7 @@ Se la ricevuta manca, fallisce o è obsoleta, il controllo resta aperto e la fas
 - Pressione di Esc: non verificata in una sessione reale. Il comportamento atteso è `paused` al prompt successivo.
 - Blocchi Stop consecutivi: Claude Code potrebbe limitare quante volte di seguito un hook Stop riapre il turno. Questo limite non è verificato. Se la continuazione si interrompe, al primo evento utile l'autopilota va in `paused` con il messaggio «Claude Code ha interrotto la continuazione automatica», mai in `done`.
 - `session_id` alla ripresa: se la sessione cambia, lo stato precedente non viene trovato e si parte da zero. Non verificato in una sessione reale.
-- Prompt pianificati o di altre sessioni: si riconoscono solo i due prefissi noti (`<task-notification>` e `Another Claude session sent a message:`) e l'origine registrata. Altre forme non hanno un marcatore verificato. Un prompt non umano riconosciuto non può confermare un'approvazione (va a `off`). Uno non riconosciuto mentre è `on` è trattato come tuo e porta a `paused`.
+- Prompt pianificati o di altre sessioni: si riconoscono solo i tre prefissi noti (`<task-notification>`, `Another Claude session sent a message:` e `<agent-message from="`) e l'origine registrata. Altre forme non hanno un marcatore verificato. Un prompt non umano riconosciuto non può confermare un'approvazione (va a `off`). Uno non riconosciuto mentre è `on` è trattato come tuo e porta a `paused`.
 - Falsificazione: chi ha Bash può alterare transcript, file di stato e ricevute. La garanzia non copre questo caso.
 - Forma (b) del verify: controllata solo come testo, non è prova di esecuzione.
 - Hook Stop: catene lunghe possono superare i 30 secondi dell'hook. Il verify di una fase ha un timeout di 600 secondi. Un timeout non è un esito positivo e il controllo resta aperto. Il comportamento a timeout non è stato provato in una sessione reale.
