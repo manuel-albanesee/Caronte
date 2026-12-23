@@ -1,0 +1,56 @@
+{
+ "id": "T6",
+ "size": "piccola",
+ "bProcedure": "leggera",
+ "goal": "La funzione resolveStaticPath(root, urlPath) in src/static.ts deve rifiutare, lanciando un errore con code uguale a FORBIDDEN, ogni percorso che dopo la decodifica percentuale e la normalizzazione esce dalla directory root, compresi i segmenti codificati come %2e%2e e i separatori backslash; i percorsi legittimi continuano a risolversi come oggi.",
+ "start": {
+  "src/static.ts": "H4sIAAAAAAACAz2PwY7CMAxE7/mK4ZRGQv0Aqr0gQOKyrNjDnkOa0iCwkePCSqj/vmoWuHnG9jw7Xa4siqvXHp3wBZa4jYtJ28aY+Fva3UBBExMkZj7f4rd6TeHLa18Jsy6QVRId5xjkPLkvw70KPAwQmLLixIlii4/CrCdVMt67rjFA6lDN/ifrrF40/6QnzLkSBmgvfMfucIpBa59zOlJF8Y61CEtlO5ZDattIBWTdHA+E6TfYzW6/3K5W60+LseBGA0jUQeh5XmNG8wdOg75fGwEAAA=="
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA62QwU7kMAyG730K39JKlXOfUTmsYKW9LGh5gpB6mKBO3LU9dNGId0fplJ1KwI1j/v+L8znpMLIYnMBIDV5hJ3wAl7mnTUnctkpnIqiS2Lo/J15NUlyBrGuI9dKMwfbrrpwv7QmElIdnurdgKd4V+N0H0atEr3ODVmZWkbMaCLNBN4/GJ065ZkU7jH2SumnBTdPkmm1VlV1qJ2l+AI4Zdmkg6CmbMAxhHuNaqBvoruBUwbIu0t9jGOoPYnXhW3A+qvowjhhVXdOuNBag5C24/0izrV4vPscMSo8HysaACCkbSebyDxa+QS54RP+A9s8+dVuaD0qIMJAZSRgI4p6ANBL0YVhU4DlRJpC0S0cLxp+p2V540vqcf22I6MmiH4Pq1BfJmkQ2EPLLfJFEMHJP0HUduJ+3f378ur6++e0W5TfevkSgvAIAAA=="
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA6VUwYrbQAy95yt0CbbBjEOgl4S0UDYLvbSlveYyO1Ycdccj70het4T8e5nE2Q0tZUN6mcHS09N7I2RqO44Ke1AUhQNsI7eQBa5xkSLZckJnhGgkp2AFrAjGP9Cn2Cue5TLL8prprO4uc+n7sk9EYf+M39Uqua8JfG5kTCXRVXLMGE2cE8dBFCKzwupIbX4whZzFaNvVFPOihGwYhqxYjlirim2X4Hkf/eLoKzQFrN5Dfjz/EpAn+hL66F9ISO45PlBdY0hEGOMC+vAYeAgnJowxPdUeHNf44dwFDoVJAVitVpDdf/n28dPd3fpzMpKeO88ibalXC+Sh64NyKqctOasMFKCl0Itjz1mZZkYtcq8LmM9mMziUo/79BMYRGd1FHiQfLedZNZ3jdI6VoIuoWVFeGimWk0NxtRJL/6tkPZ2vq5/Xiniw7lG8ld2lkJo7Bm+hxnPwVjm2Mmb6zh2PGzR5VMVoPd7Yf7MxZrO5rnEfLNQU0SnHXyAc0XsLjgN4BlEUYegibknk5ukYUw3DMH9jPAQdRsdRCDw2pEotAT719Gx9w4HBvq7kW0rGRT7tXg2rf65hVlHbVJ4brqzpQpM2+8UIPvXW52eW8uKPMBZT22QlZKk83SPDaOs3YseKPA4FAAA="
+ },
+ "reference": {
+  "src/static.ts": "H4sIAAAAAAACA1WRTW/CMAyG7/0VviXRqnIHcdgGk7iMiWnahUtp3TaoxJXjwiTgv09JKWM323r9vP6wh45YoMulgYrpAMpRidOQq1mSVL0rxJKDinhnyxKdNlNYMhPDOQFglJ4drHd7LCTLvbe10w5Pg0Sre1t0UCaFMxTBANTbevOyWiyW7wquZpZckwR/4ix3T0ZP7RE/JRdbfOTSaCaSKXhh6+oUem5DdSyYMYiTFeS8QInBrYT5LfrarF7p0JFDJ/rWbzLGrs0L1JPtdlKnoCbKzO6IPVkXCWGDLGRxjHRkP0gZ21HH2OZij6hvWdwkNpoU/tUGvokYW4GOkPkcVJYpuFwCNPOSs/hvK42O5acB4bEzQRIT6593ntpeMCCMiVcAkIbp9Pi+4HP9e91gH+7/CxwvtKsLAgAA"
+ },
+ "mutants": [
+  {
+   "id": "no-decode",
+   "file": "src/static.ts",
+   "find": "H4sIAAAAAAACA0tJTc5PSQ0N8nTOzy3Iz0vNK9EoLcoJSCzJ0AQAv4yZOBsAAAA=",
+   "replace": "H4sIAAAAAAACAystyglILMkAAFntNrMHAAAA"
+  },
+  {
+   "id": "prefix-only",
+   "file": "src/static.ts",
+   "find": "H4sIAAAAAAACAytKzVGwtbVVUNfTU1eoqVEoSs3RKy5JLCopDs8sydAAC2srFCSWZOgVpxZogpSAOZnFjknF+TmlJakaRak5mgCl7orBRwAAAA==",
+   "replace": "H4sIAAAAAAACA1MsSCzJ0CtKLc7PKUvVyMrPzEtN0dQrLkksKikOzyzJ0ECRL8rPL9HUBACI4UHINAAAAA=="
+  },
+  {
+   "id": "no-code",
+   "file": "src/static.ts",
+   "find": "H4sIAAAAAAACA6tWSM5PSbVSUHfzD3LydHFx9VNXqAUA9R5dtxUAAAA=",
+   "replace": "H4sIAAAAAAACA6uuBQBDv6ajAgAAAA=="
+  },
+  {
+   "id": "wrong-code",
+   "file": "src/static.ts",
+   "find": "H4sIAAAAAAACA0vOT0m1UlB38w9y8nRxcfVTBwC9xVxuEQAAAA==",
+   "replace": "H4sIAAAAAAACA0vOT0m1UlB3dXR2dg1WBwDE6MgKDgAAAA=="
+  },
+  {
+   "id": "lower-only",
+   "file": "src/static.ts",
+   "find": "H4sIAAAAAAACA0tJTc5PSQ0N8nTOzy3Iz0vNK9EoLcoJSCzJ0AQAv4yZOBsAAAA=",
+   "replace": "H4sIAAAAAAACAystyglILMnQK0otyElMTtXQVzVK1U/XUVDXU9dEEjRN1k/P1FFQ11fXBADeV6EPMgAAAA=="
+  },
+  {
+   "id": "flatten-result",
+   "file": "src/static.ts",
+   "find": "H4sIAAAAAAACAytKLSktylPIys/MS02xBgD5Ow2ZDgAAAA==",
+   "replace": "H4sIAAAAAAACAytKLSktylMoSCzJ0MvKz8zTKMrPL9GB8JMSi1PzEnNTNUASqSmamtYA+XkFYi4AAAA="
+  }
+ ]
+}
