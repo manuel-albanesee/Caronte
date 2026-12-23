@@ -31,7 +31,7 @@ if (c) {
   out({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'E_BAD_PLAN x' }] } });
   out({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't2', name: 'mcp__ptc__ptc_run', input: { plan: '{"steps":[]}' } }] } });
 }
-if (mode === 'rmroot') require('fs').rmSync(process.cwd(), { recursive: true, force: true });
+if (mode === 'rmroot') { const d = process.cwd(); process.chdir(require('os').tmpdir()); require('fs').rmSync(d, { recursive: true, force: true }); }
 if (mode === 'crash') process.exit(3);
 const text = mode === 'garbage' ? 'nessun json' : (process.env.STUB_ANSWER || '[]');
 if (mode === 'maxturns') out({ type: 'result', subtype: 'error_max_turns', is_error: true, total_cost_usd: 0.1, num_turns: 12 });

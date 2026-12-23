@@ -78,6 +78,25 @@ test('writeCopy esclude i percorsi con risposte e tiene il resto', () => {
   assert.ok(fs.existsSync(path.join(dest, '.claude', 'skills', 'altra', 'SKILL.md')));
 });
 
+test('writeCopy conserva i fine riga LF anche con core.autocrlf=true globale', () => {
+  const fx = fixture();
+  const cfg = path.join(tmp('real-cfg-'), 'gitconfig');
+  fs.writeFileSync(cfg, '[core]\n\tautocrlf = true\n');
+  const had = Object.prototype.hasOwnProperty.call(process.env, 'GIT_CONFIG_GLOBAL');
+  const prev = process.env.GIT_CONFIG_GLOBAL;
+  process.env.GIT_CONFIG_GLOBAL = cfg;
+  try {
+    const dest = path.join(tmp('real-lf-'), 'copy');
+    real.writeCopy(dest, fx.root, fx.commit);
+    assert.equal(fs.readFileSync(path.join(dest, 'tools', 'ptc-bench', 'a.cjs')).toString('latin1'), 'ab\ncd');
+    assert.equal(fs.readFileSync(path.join(dest, 'tools', 'ptc-bench', 'c.cjs')).toString('latin1'), 'x\n');
+    assert.equal(fs.readFileSync(path.join(dest, 'x', 'z.cjs')).toString('latin1'), 'a isolationStrict\nb\nCARONTE_ISOLATION isolationStrict\n');
+  } finally {
+    if (had) process.env.GIT_CONFIG_GLOBAL = prev;
+    else delete process.env.GIT_CONFIG_GLOBAL;
+  }
+});
+
 function repoOf(fx) {
   const dest = tmp('real-cp-');
   real.writeCopy(dest, fx.root, fx.commit);

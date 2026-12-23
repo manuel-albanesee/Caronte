@@ -2,923 +2,929 @@ TAP version 13
 # Subtest: (a) alwaysLoad solo su ptc_run
 ok 1 - (a) alwaysLoad solo su ptc_run
   ---
-  duration_ms: 0.962273
+  duration_ms: 0.847184
   type: 'test'
   ...
 # Subtest: (b) use breve e descrizione una riga per ricetta
 ok 2 - (b) use breve e descrizione una riga per ricetta
   ---
-  duration_ms: 0.429911
+  duration_ms: 0.782458
   type: 'test'
   ...
 # Subtest: (c) multi_grep output counts e text
 ok 3 - (c) multi_grep output counts e text
   ---
-  duration_ms: 10.345776
+  duration_ms: 12.699897
   type: 'test'
   ...
 # Subtest: (c) confini di clipLine: 300, 301 e surrogati
 ok 4 - (c) confini di clipLine: 300, 301 e surrogati
   ---
-  duration_ms: 7.437883
+  duration_ms: 12.936324
   type: 'test'
   ...
 # Subtest: (d) tetto 32768 per le ricette, 16384 per i piani liberi
 ok 5 - (d) tetto 32768 per le ricette, 16384 per i piani liberi
   ---
-  duration_ms: 1.753179
+  duration_ms: 4.882065
   type: 'test'
   ...
 # Subtest: (e) icm_summary accetta id, cartella e percorso .json
 ok 6 - (e) icm_summary accetta id, cartella e percorso .json
   ---
-  duration_ms: 3.593928
+  duration_ms: 5.417543
   type: 'test'
   ...
 # Subtest: (f) la cache distingue i pattern con lo stesso glob
 ok 7 - (f) la cache distingue i pattern con lo stesso glob
   ---
-  duration_ms: 2.52976
+  duration_ms: 4.100891
   type: 'test'
   ...
 # Subtest: planLive: reps parametrico, default 3
 ok 8 - planLive: reps parametrico, default 3
   ---
-  duration_ms: 2.202338
+  duration_ms: 2.315194
   type: 'test'
   ...
 # Subtest: SUITES.reali deriva da CASE_IDS (R1..R8 oggi)
 ok 9 - SUITES.reali deriva da CASE_IDS (R1..R8 oggi)
   ---
-  duration_ms: 0.209563
+  duration_ms: 0.208896
   type: 'test'
   ...
 # Subtest: promptFor con profilo: uguale per A e C, senza PTC_HINT
 ok 10 - promptFor con profilo: uguale per A e C, senza PTC_HINT
   ---
-  duration_ms: 0.294336
+  duration_ms: 0.215307
   type: 'test'
   ...
 # Subtest: claudeArgs: storico senza profilo, lettura con --tools, bash senza --tools
 ok 11 - claudeArgs: storico senza profilo, lettura con --tools, bash senza --tools
   ---
-  duration_ms: 0.188964
+  duration_ms: 0.177273
   type: 'test'
   ...
 # Subtest: CLI: profilo o reps non validi danno uscita 2
 ok 12 - CLI: profilo o reps non validi danno uscita 2
   ---
-  duration_ms: 6.757791
+  duration_ms: 9.228932
   type: 'test'
   ...
 # Subtest: run con profilo lettura: 24 righe, 2 warm-up, spesa 0.39, summary e check-results
 ok 13 - run con profilo lettura: 24 righe, 2 warm-up, spesa 0.39, summary e check-results
   ---
-  duration_ms: 1387.722758
+  duration_ms: 1473.788165
   type: 'test'
   ...
 # Subtest: check-results con profilo: rifiuta warmup, spesa, reps e profilo incoerenti
 ok 14 - check-results con profilo: rifiuta warmup, spesa, reps e profilo incoerenti
   ---
-  duration_ms: 1576.371305
+  duration_ms: 1542.779684
   type: 'test'
   ...
 # Subtest: budget 0.1: si ferma e check-results passa; resume non ripete il warm-up
 ok 15 - budget 0.1: si ferma e check-results passa; resume non ripete il warm-up
   ---
-  duration_ms: 1419.406133
+  duration_ms: 1511.547278
   type: 'test'
   ...
 # Subtest: reps 4 con profilo bash: 32 righe pianificate
 ok 16 - reps 4 con profilo bash: 32 righe pianificate
   ---
-  duration_ms: 227.043335
+  duration_ms: 200.78118
   type: 'test'
   ...
 # Subtest: summaryLines con profilo: mediane costUsd per caso e variante, n/d senza dati
 ok 17 - summaryLines con profilo: mediane costUsd per caso e variante, n/d senza dati
   ---
-  duration_ms: 7.997399
+  duration_ms: 13.278032
   type: 'test'
   ...
 # Subtest: summaryLines con profilo: warm-up scartati 0 senza meta.warmup, 2 con
 ok 18 - summaryLines con profilo: warm-up scartati 0 senza meta.warmup, 2 con
   ---
-  duration_ms: 16.213783
+  duration_ms: 22.772055
   type: 'test'
   ...
 # Subtest: checkResults: warmup a costo 0 accettato, suite reali con piano corretto
 ok 19 - checkResults: warmup a costo 0 accettato, suite reali con piano corretto
   ---
-  duration_ms: 0.456645
+  duration_ms: 0.411416
   type: 'test'
   ...
 # Subtest: reps 6 e reps 4: CLI e checkResults accettano, il piano usa le reps del profilo
 ok 20 - reps 6 e reps 4: CLI e checkResults accettano, il piano usa le reps del profilo
   ---
-  duration_ms: 4453.26497
+  duration_ms: 4636.753148
   type: 'test'
   ...
 # Subtest: senza profilo con meta.reps 4: il piano resta a 3 ripetizioni
 ok 21 - senza profilo con meta.reps 4: il piano resta a 3 ripetizioni
   ---
-  duration_ms: 1270.648311
+  duration_ms: 1324.935215
   type: 'test'
   ...
 # Subtest: warm-up: le prime due sessioni usano il primo caso della suite
 ok 22 - warm-up: le prime due sessioni usano il primo caso della suite
   ---
-  duration_ms: 1497.846087
+  duration_ms: 1486.322153
   type: 'test'
   ...
 # Subtest: senza profilo: nessun warm-up, meta storico e summary senza righe di profilo
 ok 23 - senza profilo: nessun warm-up, meta storico e summary senza righe di profilo
   ---
-  duration_ms: 1167.053366
+  duration_ms: 1461.464706
   type: 'test'
   ...
 # Subtest: costanti: commit fisso e id dei casi
 ok 24 - costanti: commit fisso e id dei casi
   ---
-  duration_ms: 1.21763
+  duration_ms: 1.522091
   type: 'test'
   ...
 # Subtest: writeCopy esclude i percorsi con risposte e tiene il resto
 ok 25 - writeCopy esclude i percorsi con risposte e tiene il resto
   ---
-  duration_ms: 39.685426
+  duration_ms: 41.23009
+  type: 'test'
+  ...
+# Subtest: writeCopy conserva i fine riga LF anche con core.autocrlf=true globale
+ok 26 - writeCopy conserva i fine riga LF anche con core.autocrlf=true globale
+  ---
+  duration_ms: 34.559326
   type: 'test'
   ...
 # Subtest: oracoli R1-R5 con forma e ordine delle chiavi
-ok 26 - oracoli R1-R5 con forma e ordine delle chiavi
+ok 27 - oracoli R1-R5 con forma e ordine delle chiavi
   ---
-  duration_ms: 58.510426
+  duration_ms: 65.861305
   type: 'test'
   ...
 # Subtest: oracoli R6-R8 con confini
-ok 27 - oracoli R6-R8 con confini
+ok 28 - oracoli R6-R8 con confini
   ---
-  duration_ms: 47.755869
+  duration_ms: 66.422756
   type: 'test'
   ...
 # Subtest: oracolo R8: costante assente o file mancante
-ok 28 - oracolo R8: costante assente o file mancante
+ok 29 - oracolo R8: costante assente o file mancante
   ---
-  duration_ms: 45.372467
+  duration_ms: 52.160914
   type: 'test'
   ...
 # Subtest: FORMS R6-R8: nessuno strumento nominato e vincoli presenti
-ok 29 - FORMS R6-R8: nessuno strumento nominato e vincoli presenti
+ok 30 - FORMS R6-R8: nessuno strumento nominato e vincoli presenti
   ---
-  duration_ms: 0.341245
+  duration_ms: 0.490641
   type: 'test'
   ...
 # Subtest: oracleFor rifiuta un caso sconosciuto
-ok 30 - oracleFor rifiuta un caso sconosciuto
+ok 31 - oracleFor rifiuta un caso sconosciuto
   ---
-  duration_ms: 0.394402
+  duration_ms: 0.341367
   type: 'test'
   ...
 # Subtest: lineCount, frontmatter e fmValue
-ok 31 - lineCount, frontmatter e fmValue
+ok 32 - lineCount, frontmatter e fmValue
   ---
-  duration_ms: 0.579218
+  duration_ms: 0.312036
   type: 'test'
   ...
 # Subtest: piani: 48 righe reali, 24 sintetici; prompt senza risposta
-ok 32 - piani: 48 righe reali, 24 sintetici; prompt senza risposta
+ok 33 - piani: 48 righe reali, 24 sintetici; prompt senza risposta
   ---
-  duration_ms: 0.9515
+  duration_ms: 0.798191
   type: 'test'
   ...
 # Subtest: runLive reali: meta.suite, expected per riga, check-results e riepilogo
-ok 33 - runLive reali: meta.suite, expected per riga, check-results e riepilogo
+ok 34 - runLive reali: meta.suite, expected per riga, check-results e riepilogo
   ---
-  duration_ms: 3485.375716
+  duration_ms: 3717.750999
   type: 'test'
   ...
 # Subtest: runLive: --suite sconosciuta rifiutata
-ok 34 - runLive: --suite sconosciuta rifiutata
+ok 35 - runLive: --suite sconosciuta rifiutata
   ---
-  duration_ms: 0.994403
+  duration_ms: 0.877598
   type: 'test'
   ...
 # Subtest: sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
-ok 35 - sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
+ok 36 - sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
   ---
-  duration_ms: 0.925997
+  duration_ms: 1.16554
   type: 'test'
   ...
 # Subtest: planLive produce 24 righe A/C freddo con dimensioni e seed di default
-ok 36 - planLive produce 24 righe A/C freddo con dimensioni e seed di default
+ok 37 - planLive produce 24 righe A/C freddo con dimensioni e seed di default
   ---
-  duration_ms: 1.944075
+  duration_ms: 1.127433
   type: 'test'
   ...
 # Subtest: promptFor: A e C identici salvo il suggerimento ptc_run
-ok 37 - promptFor: A e C identici salvo il suggerimento ptc_run
+ok 38 - promptFor: A e C identici salvo il suggerimento ptc_run
   ---
-  duration_ms: 0.279594
+  duration_ms: 0.235415
   type: 'test'
   ...
 # Subtest: claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
-ok 38 - claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
+ok 39 - claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
   ---
-  duration_ms: 0.209055
+  duration_ms: 0.23482
   type: 'test'
   ...
 # Subtest: parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
-ok 39 - parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
+ok 40 - parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
   ---
-  duration_ms: 0.539074
+  duration_ms: 0.878633
   type: 'test'
   ...
 # Subtest: checkInit: guardia A senza ptc, C con ptc_run
-ok 40 - checkInit: guardia A senza ptc, C con ptc_run
+ok 41 - checkInit: guardia A senza ptc, C con ptc_run
   ---
-  duration_ms: 0.261002
+  duration_ms: 0.342189
   type: 'test'
   ...
 # Subtest: scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
-ok 41 - scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
+ok 42 - scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
   ---
-  duration_ms: 0.444915
+  duration_ms: 0.628648
   type: 'test'
   ...
 # Subtest: runLive: guardia di spesa, nessun processo avviato
-ok 42 - runLive: guardia di spesa, nessun processo avviato
+ok 43 - runLive: guardia di spesa, nessun processo avviato
   ---
-  duration_ms: 1.455549
+  duration_ms: 1.799364
   type: 'test'
   ...
 # Subtest: runLive end-to-end con stub: righe, budget, tabella e resume
-ok 43 - runLive end-to-end con stub: righe, budget, tabella e resume
+ok 44 - runLive end-to-end con stub: righe, budget, tabella e resume
   ---
-  duration_ms: 217.528201
+  duration_ms: 275.298246
   type: 'test'
   ...
 # Subtest: runLive: scarti guardia-init e processo
-ok 44 - runLive: scarti guardia-init e processo
+ok 45 - runLive: scarti guardia-init e processo
   ---
-  duration_ms: 1345.774958
+  duration_ms: 1464.382137
   type: 'test'
   ...
 # Subtest: runLive: risposta senza JSON o max-turns non e scartata
-ok 45 - runLive: risposta senza JSON o max-turns non e scartata
+ok 46 - runLive: risposta senza JSON o max-turns non e scartata
   ---
-  duration_ms: 186.614773
+  duration_ms: 171.175008
   type: 'test'
   ...
 # Subtest: runLive: binario inesistente, versione sconosciuta e righe scartate
-ok 46 - runLive: binario inesistente, versione sconosciuta e righe scartate
+ok 47 - runLive: binario inesistente, versione sconosciuta e righe scartate
   ---
-  duration_ms: 737.32717
+  duration_ms: 660.627749
   type: 'test'
   ...
 # Subtest: runLive: comando sconosciuto con contesto di default
-ok 47 - runLive: comando sconosciuto con contesto di default
+ok 48 - runLive: comando sconosciuto con contesto di default
   ---
-  duration_ms: 0.394467
+  duration_ms: 0.371967
   type: 'test'
   ...
 # Subtest: defaultInstall: installazione reale in una root temporanea, e fallimento
-ok 48 - defaultInstall: installazione reale in una root temporanea, e fallimento
+ok 49 - defaultInstall: installazione reale in una root temporanea, e fallimento
   ---
-  duration_ms: 253.546413
+  duration_ms: 278.601795
   type: 'test'
   ...
 # Subtest: parseLiveStream: contenuti irregolari e messaggi sconosciuti
-ok 49 - parseLiveStream: contenuti irregolari e messaggi sconosciuti
+ok 50 - parseLiveStream: contenuti irregolari e messaggi sconosciuti
   ---
-  duration_ms: 0.510077
+  duration_ms: 0.432101
   type: 'test'
   ...
 # Subtest: sessionEnv: indice FSR solo se la directory esiste
-ok 50 - sessionEnv: indice FSR solo se la directory esiste
+ok 51 - sessionEnv: indice FSR solo se la directory esiste
   ---
-  duration_ms: 0.141751
+  duration_ms: 0.116045
   type: 'test'
   ...
 # Subtest: runLive: installazione con env per variante e pulizia delle directory
-ok 51 - runLive: installazione con env per variante e pulizia delle directory
+ok 52 - runLive: installazione con env per variante e pulizia delle directory
   ---
-  duration_ms: 188.65865
+  duration_ms: 194.128952
   type: 'test'
   ...
 # Subtest: checkResults: accetta risultati coerenti
-ok 52 - checkResults: accetta risultati coerenti
+ok 53 - checkResults: accetta risultati coerenti
   ---
-  duration_ms: 9.713652
+  duration_ms: 11.843855
   type: 'test'
   ...
 # Subtest: checkResults: ogni violazione produce un motivo
-ok 53 - checkResults: ogni violazione produce un motivo
+ok 54 - checkResults: ogni violazione produce un motivo
   ---
-  duration_ms: 76.801815
+  duration_ms: 74.149872
   type: 'test'
   ...
 # Subtest: checkResults: discard ammesso solo null, guardia-init, processo
-ok 54 - checkResults: discard ammesso solo null, guardia-init, processo
+ok 55 - checkResults: discard ammesso solo null, guardia-init, processo
   ---
-  duration_ms: 34.017942
+  duration_ms: 31.226511
   type: 'test'
   ...
 # Subtest: runLive check-results: exit 0 o 1 e file da risultati
-ok 55 - runLive check-results: exit 0 o 1 e file da risultati
+ok 56 - runLive check-results: exit 0 o 1 e file da risultati
   ---
-  duration_ms: 17.724005
+  duration_ms: 13.693828
   type: 'test'
   ...
 # Subtest: summaryLines: formato, scenari e valori nulli
-ok 56 - summaryLines: formato, scenari e valori nulli
+ok 57 - summaryLines: formato, scenari e valori nulli
   ---
-  duration_ms: 24.300123
+  duration_ms: 24.8467
   type: 'test'
   ...
 # Subtest: scoreAnswer: JSON dopo testo, code spurie e valore falsy
-ok 57 - scoreAnswer: JSON dopo testo, code spurie e valore falsy
+ok 58 - scoreAnswer: JSON dopo testo, code spurie e valore falsy
   ---
-  duration_ms: 0.36652
+  duration_ms: 0.256695
   type: 'test'
   ...
 # Subtest: parseLiveStream: righe non oggetto e contenuti con elementi nulli
-ok 58 - parseLiveStream: righe non oggetto e contenuti con elementi nulli
+ok 59 - parseLiveStream: righe non oggetto e contenuti con elementi nulli
   ---
-  duration_ms: 0.219385
+  duration_ms: 0.117644
   type: 'test'
   ...
 # Subtest: exact: risposta corretta e esatta, con guardia-init resta falsa
-ok 59 - exact: risposta corretta e esatta, con guardia-init resta falsa
+ok 60 - exact: risposta corretta e esatta, con guardia-init resta falsa
   ---
-  duration_ms: 160.141467
+  duration_ms: 180.958868
   type: 'test'
   ...
 # Subtest: claudeVersion: codice, output vuoto e righe multiple
-ok 60 - claudeVersion: codice, output vuoto e righe multiple
+ok 61 - claudeVersion: codice, output vuoto e righe multiple
   ---
-  duration_ms: 203.576892
+  duration_ms: 234.232084
   type: 'test'
   ...
 # Subtest: cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
-ok 61 - cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
+ok 62 - cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
   ---
-  duration_ms: 130.958235
+  duration_ms: 171.08798
   type: 'test'
   ...
 # Subtest: defaultInstall: il messaggio di errore conserva l inizio di stderr
-ok 62 - defaultInstall: il messaggio di errore conserva l inizio di stderr
+ok 63 - defaultInstall: il messaggio di errore conserva l inizio di stderr
   ---
-  duration_ms: 68.522045
+  duration_ms: 98.310804
   type: 'test'
   ...
 # Subtest: runLive: argomenti non validi producono solo il messaggio di uso
-ok 63 - runLive: argomenti non validi producono solo il messaggio di uso
+ok 64 - runLive: argomenti non validi producono solo il messaggio di uso
   ---
-  duration_ms: 0.689979
+  duration_ms: 1.304443
   type: 'test'
   ...
 # Subtest: runLive: seed non valido o valido, anche zero
-ok 64 - runLive: seed non valido o valido, anche zero
+ok 65 - runLive: seed non valido o valido, anche zero
   ---
-  duration_ms: 156.593426
+  duration_ms: 176.36629
   type: 'test'
   ...
 # Subtest: runLive: budget 10 valido e spesa uguale al budget ferma
-ok 65 - runLive: budget 10 valido e spesa uguale al budget ferma
+ok 66 - runLive: budget 10 valido e spesa uguale al budget ferma
   ---
-  duration_ms: 94.033999
+  duration_ms: 83.756446
   type: 'test'
   ...
 # Subtest: runLive: senza --resume riparte, con --resume corregge live e stub
-ok 66 - runLive: senza --resume riparte, con --resume corregge live e stub
+ok 67 - runLive: senza --resume riparte, con --resume corregge live e stub
   ---
-  duration_ms: 316.208122
+  duration_ms: 291.520988
   type: 'test'
   ...
 # Subtest: runLive: --resume di un results completo azzera stoppedForBudget
-ok 67 - runLive: --resume di un results completo azzera stoppedForBudget
+ok 68 - runLive: --resume di un results completo azzera stoppedForBudget
   ---
-  duration_ms: 5.252953
+  duration_ms: 10.574125
   type: 'test'
   ...
 # Subtest: runLive: --resume con file assente, illeggibile o incompleto riparte da zero
-ok 68 - runLive: --resume con file assente, illeggibile o incompleto riparte da zero
+ok 69 - runLive: --resume con file assente, illeggibile o incompleto riparte da zero
   ---
-  duration_ms: 405.971456
+  duration_ms: 368.182218
   type: 'test'
   ...
 # Subtest: checkResults: schema non valido non lancia mai
-ok 69 - checkResults: schema non valido non lancia mai
+ok 70 - checkResults: schema non valido non lancia mai
   ---
-  duration_ms: 0.279145
+  duration_ms: 0.203779
   type: 'test'
   ...
 # Subtest: checkResults: etichette e costUsd con valori limite
-ok 70 - checkResults: etichette e costUsd con valori limite
+ok 71 - checkResults: etichette e costUsd con valori limite
   ---
-  duration_ms: 54.510084
+  duration_ms: 35.422802
   type: 'test'
   ...
 # Subtest: checkResults: arresto per budget e tolleranza su spentUsd
-ok 71 - checkResults: arresto per budget e tolleranza su spentUsd
+ok 72 - checkResults: arresto per budget e tolleranza su spentUsd
   ---
-  duration_ms: 28.096635
+  duration_ms: 25.200721
   type: 'test'
   ...
 # Subtest: summaryLines: variante C senza successi e valori nulli espliciti
-ok 72 - summaryLines: variante C senza successi e valori nulli espliciti
+ok 73 - summaryLines: variante C senza successi e valori nulli espliciti
   ---
-  duration_ms: 17.669139
+  duration_ms: 22.899594
   type: 'test'
   ...
 # Subtest: summaryLines: mediane di modelEquivalent su valori non ordinati
-ok 73 - summaryLines: mediane di modelEquivalent su valori non ordinati
+ok 74 - summaryLines: mediane di modelEquivalent su valori non ordinati
   ---
-  duration_ms: 40.910523
+  duration_ms: 39.553388
   type: 'test'
   ...
 # Subtest: costanti e interruttore
-ok 74 - costanti e interruttore
+ok 75 - costanti e interruttore
   ---
-  duration_ms: 1.653719
+  duration_ms: 1.226441
   type: 'test'
   ...
 # Subtest: limite voci: 32 entrano, la 33 espelle la meno recente (LRU)
-ok 75 - limite voci: 32 entrano, la 33 espelle la meno recente (LRU)
+ok 76 - limite voci: 32 entrano, la 33 espelle la meno recente (LRU)
   ---
-  duration_ms: 0.828961
+  duration_ms: 0.6224
   type: 'test'
   ...
 # Subtest: limite byte: 8388608 entra, 8388609 e rifiutato a stato invariato
-ok 76 - limite byte: 8388608 entra, 8388609 e rifiutato a stato invariato
+ok 77 - limite byte: 8388608 entra, 8388609 e rifiutato a stato invariato
   ---
-  duration_ms: 0.220761
+  duration_ms: 0.155151
   type: 'test'
   ...
 # Subtest: TTL di inattivita: 299999 hit, 300000 miss
-ok 77 - TTL di inattivita: 299999 hit, 300000 miss
+ok 78 - TTL di inattivita: 299999 hit, 300000 miss
   ---
-  duration_ms: 0.25377
+  duration_ms: 0.140218
   type: 'test'
   ...
 # Subtest: get: voce non valida o check che lancia vale stale e viene scartata; tempi accumulati
-ok 78 - get: voce non valida o check che lancia vale stale e viene scartata; tempi accumulati
+ok 79 - get: voce non valida o check che lancia vale stale e viene scartata; tempi accumulati
   ---
-  duration_ms: 0.279884
+  duration_ms: 0.559495
   type: 'test'
   ...
 # Subtest: chiave: dipende da ogni componente e dal formato
-ok 79 - chiave: dipende da ogni componente e dal formato
+ok 80 - chiave: dipende da ogni componente e dal formato
   ---
-  duration_ms: 1.059985
+  duration_ms: 0.978257
   type: 'test'
   ...
 # Subtest: inputsChanged: confronto di impronte
-ok 80 - inputsChanged: confronto di impronte
+ok 81 - inputsChanged: confronto di impronte
   ---
-  duration_ms: 0.234975
+  duration_ms: 0.227258
   type: 'test'
   ...
 # Subtest: hit: stdout identico byte per byte, nessuna esecuzione, validazione a ogni lettura
-ok 81 - hit: stdout identico byte per byte, nessuna esecuzione, validazione a ogni lettura
+ok 82 - hit: stdout identico byte per byte, nessuna esecuzione, validazione a ogni lettura
   ---
-  duration_ms: 13.402441
+  duration_ms: 13.532732
   type: 'test'
   ...
 # Subtest: T24: modifica a parita di lunghezza e mtime ripristinato invalida
-ok 82 - T24: modifica a parita di lunghezza e mtime ripristinato invalida
+ok 83 - T24: modifica a parita di lunghezza e mtime ripristinato invalida
   ---
-  duration_ms: 3.978124
+  duration_ms: 3.342315
   type: 'test'
   ...
 # Subtest: T30: creazione, rimozione, rinomina di file che soddisfano il glob invalidano
-ok 83 - T30: creazione, rimozione, rinomina di file che soddisfano il glob invalidano
+ok 84 - T30: creazione, rimozione, rinomina di file che soddisfano il glob invalidano
   ---
-  duration_ms: 8.984177
+  duration_ms: 6.796988
   type: 'test'
   ...
 # Subtest: T30: retarget di un link invalida
-ok 84 - T30: retarget di un link invalida
+ok 85 - T30: retarget di un link invalida
   ---
-  duration_ms: 2.344409
+  duration_ms: 2.38851
   type: 'test'
   ...
 # Subtest: T30: dominio diverso (perms, worktree, radice) non condivide voci
-ok 85 - T30: dominio diverso (perms, worktree, radice) non condivide voci
+ok 86 - T30: dominio diverso (perms, worktree, radice) non condivide voci
   ---
-  duration_ms: 4.030781
+  duration_ms: 4.403858
   type: 'test'
   ...
 # Subtest: T28: revisione del runner diversa e ignorata; piano v1 non ricetta identico con cache on/off
-ok 86 - T28: revisione del runner diversa e ignorata; piano v1 non ricetta identico con cache on/off
+ok 87 - T28: revisione del runner diversa e ignorata; piano v1 non ricetta identico con cache on/off
   ---
-  duration_ms: 4.933972
+  duration_ms: 5.287356
   type: 'test'
   ...
 # Subtest: T26: 8 richieste concorrenti, stdout identici e una sola voce
-ok 87 - T26: 8 richieste concorrenti, stdout identici e una sola voce
+ok 88 - T26: 8 richieste concorrenti, stdout identici e una sola voce
   ---
-  duration_ms: 5.160476
+  duration_ms: 4.959024
   type: 'test'
   ...
 # Subtest: T26: errore durante la memorizzazione lascia la cache invariata e il risultato corretto
-ok 88 - T26: errore durante la memorizzazione lascia la cache invariata e il risultato corretto
+ok 89 - T26: errore durante la memorizzazione lascia la cache invariata e il risultato corretto
   ---
-  duration_ms: 1.829363
+  duration_ms: 1.701138
   type: 'test'
   ...
 # Subtest: risultati non cacheabili: errore e incompleto non entrano
-ok 89 - risultati non cacheabili: errore e incompleto non entrano
+ok 90 - risultati non cacheabili: errore e incompleto non entrano
   ---
-  duration_ms: 1.284374
+  duration_ms: 2.029314
   type: 'test'
   ...
 # Subtest: misura: costo di verifica e scansione con N=200 file (orologio reale)
-ok 90 - misura: costo di verifica e scansione con N=200 file (orologio reale)
+ok 91 - misura: costo di verifica e scansione con N=200 file (orologio reale)
   ---
-  duration_ms: 25.003038
+  duration_ms: 31.810144
   type: 'test'
   ...
-# N=200 freddo=11ms caldo=10ms verifyMs=3.17 scanMs=6.26
+# N=200 freddo=15ms caldo=11ms verifyMs=3.50 scanMs=2.23
 # Subtest: chiave: sha256 del literal canonico (array annidati, ordine chiavi, undefined)
-ok 91 - chiave: sha256 del literal canonico (array annidati, ordine chiavi, undefined)
+ok 92 - chiave: sha256 del literal canonico (array annidati, ordine chiavi, undefined)
   ---
-  duration_ms: 0.255274
+  duration_ms: 0.221036
   type: 'test'
   ...
 # Subtest: check: tempi non numerici contano 0, numerici sommati esatti
-ok 92 - check: tempi non numerici contano 0, numerici sommati esatti
+ok 93 - check: tempi non numerici contano 0, numerici sommati esatti
   ---
-  duration_ms: 0.14724
+  duration_ms: 0.123673
   type: 'test'
   ...
 # Subtest: espulsione: confini esatti di voci e byte
-ok 93 - espulsione: confini esatti di voci e byte
+ok 94 - espulsione: confini esatti di voci e byte
   ---
-  duration_ms: 0.111527
+  duration_ms: 0.101273
   type: 'test'
   ...
 # Subtest: put: validita dei byte (null, mancante, non intero, negativo, 0, massimo)
-ok 94 - put: validita dei byte (null, mancante, non intero, negativo, 0, massimo)
+ok 95 - put: validita dei byte (null, mancante, non intero, negativo, 0, massimo)
   ---
-  duration_ms: 0.101462
+  duration_ms: 0.126419
   type: 'test'
   ...
 # Subtest: clear: azzera i byte e il limite resta rispettato
-ok 95 - clear: azzera i byte e il limite resta rispettato
+ok 96 - clear: azzera i byte e il limite resta rispettato
   ---
-  duration_ms: 0.051551
+  duration_ms: 0.113492
   type: 'test'
   ...
 # Subtest: maxEntries 0: put su cache vuota entra, la successiva espelle la precedente
-ok 96 - maxEntries 0: put su cache vuota entra, la successiva espelle la precedente
+ok 97 - maxEntries 0: put su cache vuota entra, la successiva espelle la precedente
   ---
-  duration_ms: 0.092869
+  duration_ms: 0.059477
   type: 'test'
   ...
 # Subtest: sorgente: cache.cjs e puro (niente process, fs, rete, eval)
-ok 97 - sorgente: cache.cjs e puro (niente process, fs, rete, eval)
+ok 98 - sorgente: cache.cjs e puro (niente process, fs, rete, eval)
   ---
-  duration_ms: 0.206964
+  duration_ms: 0.240796
   type: 'test'
   ...
 # Subtest: sorgente: ptc-local.cjs non legge CARONTE_PTC_CACHE; il server lo legge solo nel ramo main
-ok 98 - sorgente: ptc-local.cjs non legge CARONTE_PTC_CACHE; il server lo legge solo nel ramo main
+ok 99 - sorgente: ptc-local.cjs non legge CARONTE_PTC_CACHE; il server lo legge solo nel ramo main
   ---
-  duration_ms: 0.124553
+  duration_ms: 0.142183
   type: 'test'
   ...
 # Subtest: match: filtra tra le prime lines righe, confine a lines e lines+1
-ok 99 - match: filtra tra le prime lines righe, confine a lines e lines+1
+ok 100 - match: filtra tra le prime lines righe, confine a lines e lines+1
   ---
-  duration_ms: 8.214113
+  duration_ms: 10.412221
   type: 'test'
   ...
 # Subtest: match: BOM e CRLF normalizzati, [] senza corrispondenze
-ok 100 - match: BOM e CRLF normalizzati, [] senza corrispondenze
+ok 101 - match: BOM e CRLF normalizzati, [] senza corrispondenze
   ---
-  duration_ms: 2.993106
+  duration_ms: 1.280416
   type: 'test'
   ...
 # Subtest: match: E_SCHEMA per 5, "" e null; regex non valida come multi_grep
-ok 101 - match: E_SCHEMA per 5, "" e null; regex non valida come multi_grep
+ok 102 - match: E_SCHEMA per 5, "" e null; regex non valida come multi_grep
   ---
-  duration_ms: 1.2731
+  duration_ms: 1.672429
   type: 'test'
   ...
 # Subtest: senza match: uscita identica e args del piano senza la chiave
-ok 102 - senza match: uscita identica e args del piano senza la chiave
+ok 103 - senza match: uscita identica e args del piano senza la chiave
   ---
-  duration_ms: 1.381922
+  duration_ms: 1.912766
   type: 'test'
   ...
 # Subtest: --cases: rifiuti con exit 2 senza avviare claude
-ok 103 - --cases: rifiuti con exit 2 senza avviare claude
+ok 104 - --cases: rifiuti con exit 2 senza avviare claude
   ---
-  duration_ms: 3.92491
+  duration_ms: 4.350352
   type: 'test'
   ...
 # Subtest: --cases: un solo caso, meta.cases, planned ridotto, warm-up sul primo scelto
-ok 104 - --cases: un solo caso, meta.cases, planned ridotto, warm-up sul primo scelto
+ok 105 - --cases: un solo caso, meta.cases, planned ridotto, warm-up sul primo scelto
   ---
-  duration_ms: 566.053834
+  duration_ms: 495.145871
   type: 'test'
   ...
 # Subtest: --cases: primo caso scelto diverso dal primo della suite, due casi
-ok 105 - --cases: primo caso scelto diverso dal primo della suite, due casi
+ok 106 - --cases: primo caso scelto diverso dal primo della suite, due casi
   ---
-  duration_ms: 699.300536
+  duration_ms: 796.33899
   type: 'test'
   ...
 # Subtest: --cases: senza il flag meta.cases e assente
-ok 106 - --cases: senza il flag meta.cases e assente
+ok 107 - --cases: senza il flag meta.cases e assente
   ---
-  duration_ms: 1355.646334
+  duration_ms: 1438.836861
   type: 'test'
   ...
 # Subtest: --cases: --resume conserva i casi e completa il piano
-ok 107 - --cases: --resume conserva i casi e completa il piano
+ok 108 - --cases: --resume conserva i casi e completa il piano
   ---
-  duration_ms: 500.601316
+  duration_ms: 517.042501
   type: 'test'
   ...
 # Subtest: checkResults: cases validi per la suite reali non producono motivi su cases
-ok 108 - checkResults: cases validi per la suite reali non producono motivi su cases
+ok 109 - checkResults: cases validi per la suite reali non producono motivi su cases
   ---
-  duration_ms: 1.647596
+  duration_ms: 1.540626
   type: 'test'
   ...
 # Subtest: checkResults: casi estranei, duplicati o fuori ordine sono rifiutati
-ok 109 - checkResults: casi estranei, duplicati o fuori ordine sono rifiutati
+ok 110 - checkResults: casi estranei, duplicati o fuori ordine sono rifiutati
   ---
-  duration_ms: 776.028019
+  duration_ms: 747.166414
   type: 'test'
   ...
 # Subtest: la skill esiste con frontmatter valido
-ok 110 - la skill esiste con frontmatter valido
+ok 111 - la skill esiste con frontmatter valido
   ---
-  duration_ms: 0.675205
+  duration_ms: 1.120806
   type: 'test'
   ...
 # Subtest: contenuto: quando usarla, default, determinismo
-ok 111 - contenuto: quando usarla, default, determinismo
+ok 112 - contenuto: quando usarla, default, determinismo
   ---
-  duration_ms: 0.355377
+  duration_ms: 0.527031
   type: 'test'
   ...
 # Subtest: la regola PTC e in CLAUDE.md e nel blocco installato
-ok 112 - la regola PTC e in CLAUDE.md e nel blocco installato
+ok 113 - la regola PTC e in CLAUDE.md e nel blocco installato
   ---
-  duration_ms: 22.196582
+  duration_ms: 24.771248
   type: 'test'
   ...
 # Subtest: grammatica v2: values, concat e budget 1 lettura per invocazione
-ok 113 - grammatica v2: values, concat e budget 1 lettura per invocazione
+ok 114 - grammatica v2: values, concat e budget 1 lettura per invocazione
   ---
-  duration_ms: 0.32757
+  duration_ms: 0.881271
   type: 'test'
   ...
 # Subtest: ogni blocco json e un piano valido (validatePlan)
-ok 114 - ogni blocco json e un piano valido (validatePlan)
+ok 115 - ogni blocco json e un piano valido (validatePlan)
   ---
-  duration_ms: 1.906628
+  duration_ms: 1.729169
   type: 'test'
   ...
 # Subtest: ogni blocco json passa --validate via CLI
-ok 115 - ogni blocco json passa --validate via CLI
+ok 116 - ogni blocco json passa --validate via CLI
   ---
-  duration_ms: 135.169169
+  duration_ms: 163.991848
   type: 'test'
   ...
 # Subtest: tools/list: restano ptc_run e ptc_validate con plan obbligatorio
-ok 116 - tools/list: restano ptc_run e ptc_validate con plan obbligatorio
+ok 117 - tools/list: restano ptc_run e ptc_validate con plan obbligatorio
   ---
-  duration_ms: 3.44759
+  duration_ms: 1.133698
   type: 'test'
   ...
 # Subtest: tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
-ok 117 - tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
+ok 118 - tools/list: byte ridotti rispetto a BYTES_BEFORE e le descrizioni citano la ricetta
   ---
-  duration_ms: 0.29522
+  duration_ms: 0.391415
   type: 'test'
   ...
 # Subtest: registro: sei nuove ricette con revisione 1
-ok 118 - registro: sei nuove ricette con revisione 1
+ok 119 - registro: sei nuove ricette con revisione 1
   ---
-  duration_ms: 0.642618
+  duration_ms: 0.871374
   type: 'test'
   ...
 # Subtest: file_stats: byte, righe e punti di codice
-ok 119 - file_stats: byte, righe e punti di codice
+ok 120 - file_stats: byte, righe e punti di codice
   ---
-  duration_ms: 8.368162
+  duration_ms: 11.148446
   type: 'test'
   ...
 # Subtest: file_stats: E_SCHEMA e E_INCOMPLETE
-ok 120 - file_stats: E_SCHEMA e E_INCOMPLETE
+ok 121 - file_stats: E_SCHEMA e E_INCOMPLETE
   ---
-  duration_ms: 2.007848
+  duration_ms: 2.415077
   type: 'test'
   ...
 # Subtest: grep_count: righe e occorrenze
-ok 121 - grep_count: righe e occorrenze
+ok 122 - grep_count: righe e occorrenze
   ---
-  duration_ms: 2.556634
+  duration_ms: 2.954375
   type: 'test'
   ...
 # Subtest: grep_count: corrispondenza di lunghezza zero termina, limit tronca
-ok 122 - grep_count: corrispondenza di lunghezza zero termina, limit tronca
+ok 123 - grep_count: corrispondenza di lunghezza zero termina, limit tronca
   ---
-  duration_ms: 1.372973
+  duration_ms: 1.546843
   type: 'test'
   ...
 # Subtest: grep_count: E_SCHEMA e E_INCOMPLETE
-ok 123 - grep_count: E_SCHEMA e E_INCOMPLETE
+ok 124 - grep_count: E_SCHEMA e E_INCOMPLETE
   ---
-  duration_ms: 1.365422
+  duration_ms: 1.451055
   type: 'test'
   ...
 # Subtest: multi_grep: conteggi per pattern, solo file con almeno un risultato
-ok 124 - multi_grep: conteggi per pattern, solo file con almeno un risultato
+ok 125 - multi_grep: conteggi per pattern, solo file con almeno un risultato
   ---
-  duration_ms: 0.91214
+  duration_ms: 1.193142
   type: 'test'
   ...
 # Subtest: multi_grep: E_SCHEMA (duplicati, limiti) e work_cap
-ok 125 - multi_grep: E_SCHEMA (duplicati, limiti) e work_cap
+ok 126 - multi_grep: E_SCHEMA (duplicati, limiti) e work_cap
   ---
-  duration_ms: 54.341503
+  duration_ms: 49.749177
   type: 'test'
   ...
 # Subtest: file_headers: prime righe, BOM e CRLF equivalenti, file vuoto
-ok 126 - file_headers: prime righe, BOM e CRLF equivalenti, file vuoto
+ok 127 - file_headers: prime righe, BOM e CRLF equivalenti, file vuoto
   ---
-  duration_ms: 1.4844
+  duration_ms: 1.938631
   type: 'test'
   ...
 # Subtest: file_headers: E_SCHEMA e list_cap
-ok 127 - file_headers: E_SCHEMA e list_cap
+ok 128 - file_headers: E_SCHEMA e list_cap
   ---
-  duration_ms: 51.956801
+  duration_ms: 56.538511
   type: 'test'
   ...
 # Subtest: file_sections: found, vuota, first e all
-ok 128 - file_sections: found, vuota, first e all
+ok 129 - file_sections: found, vuota, first e all
   ---
-  duration_ms: 2.019045
+  duration_ms: 2.424735
   type: 'test'
   ...
 # Subtest: file_sections: E_SCHEMA e section_cap
-ok 129 - file_sections: E_SCHEMA e section_cap
+ok 130 - file_sections: E_SCHEMA e section_cap
   ---
-  duration_ms: 1.608213
+  duration_ms: 1.462547
   type: 'test'
   ...
 # Subtest: log_summary: voci, continuazioni, orfane, istanti, livelli
-ok 130 - log_summary: voci, continuazioni, orfane, istanti, livelli
+ok 131 - log_summary: voci, continuazioni, orfane, istanti, livelli
   ---
-  duration_ms: 1.246062
+  duration_ms: 1.513132
   type: 'test'
   ...
 # Subtest: log_summary: E_SCHEMA e file_too_large
-ok 131 - log_summary: E_SCHEMA e file_too_large
+ok 132 - log_summary: E_SCHEMA e file_too_large
   ---
-  duration_ms: 1.003292
+  duration_ms: 1.430497
   type: 'test'
   ...
 # Subtest: log_summary: zone orarie confrontate in millisecondi esatti
-ok 132 - log_summary: zone orarie confrontate in millisecondi esatti
+ok 133 - log_summary: zone orarie confrontate in millisecondi esatti
   ---
-  duration_ms: 6.985499
+  duration_ms: 9.668865
   type: 'test'
   ...
 # Subtest: log_summary: istanti uguali mantengono la prima riga, ordine decrescente, frazioni
-ok 133 - log_summary: istanti uguali mantengono la prima riga, ordine decrescente, frazioni
+ok 134 - log_summary: istanti uguali mantengono la prima riga, ordine decrescente, frazioni
   ---
-  duration_ms: 2.642827
+  duration_ms: 3.627976
   type: 'test'
   ...
 # Subtest: log_summary: primo istante valido dopo uno non valido
-ok 134 - log_summary: primo istante valido dopo uno non valido
+ok 135 - log_summary: primo istante valido dopo uno non valido
   ---
-  duration_ms: 0.416508
+  duration_ms: 0.639555
   type: 'test'
   ...
 # Subtest: log_summary: validita di mese, giorno, ora, minuti e secondi
-ok 135 - log_summary: validita di mese, giorno, ora, minuti e secondi
+ok 136 - log_summary: validita di mese, giorno, ora, minuti e secondi
   ---
-  duration_ms: 6.281467
+  duration_ms: 6.455961
   type: 'test'
   ...
 # Subtest: file_sections: 50 sezioni chiuse da end con righe finali restano complete
-ok 136 - file_sections: 50 sezioni chiuse da end con righe finali restano complete
+ok 137 - file_sections: 50 sezioni chiuse da end con righe finali restano complete
   ---
-  duration_ms: 1.409692
+  duration_ms: 0.64537
   type: 'test'
   ...
 # Subtest: confini: grep_count limit, multi_grep MAX_WORK, file_headers 1000/1001, sezioni 50/51+
-ok 137 - confini: grep_count limit, multi_grep MAX_WORK, file_headers 1000/1001, sezioni 50/51+
+ok 138 - confini: grep_count limit, multi_grep MAX_WORK, file_headers 1000/1001, sezioni 50/51+
   ---
-  duration_ms: 217.780649
+  duration_ms: 287.11214
   type: 'test'
   ...
 # Subtest: multi_grep: un conteggio esattamente 1 mantiene il file, tutti zero lo scarta
-ok 138 - multi_grep: un conteggio esattamente 1 mantiene il file, tutti zero lo scarta
+ok 139 - multi_grep: un conteggio esattamente 1 mantiene il file, tutti zero lo scarta
   ---
-  duration_ms: 1.352745
+  duration_ms: 1.748037
   type: 'test'
   ...
 # Subtest: meta esatto di ogni ricetta
-ok 139 - meta esatto di ogni ricetta
+ok 140 - meta esatto di ogni ricetta
   ---
-  duration_ms: 2.881381
+  duration_ms: 6.850779
   type: 'test'
   ...
 # Subtest: log_summary e file_sections: con piu file nel glob legge solo il primo
-ok 140 - log_summary e file_sections: con piu file nel glob legge solo il primo
+ok 141 - log_summary e file_sections: con piu file nel glob legge solo il primo
   ---
-  duration_ms: 1.328054
+  duration_ms: 0.838861
   type: 'test'
   ...
 # Subtest: ogni ricetta del registro e elencata come id(args) con i vincoli
-ok 141 - ogni ricetta del registro e elencata come id(args) con i vincoli
+ok 142 - ogni ricetta del registro e elencata come id(args) con i vincoli
   ---
-  duration_ms: 1.072894
+  duration_ms: 1.093275
   type: 'test'
   ...
 # Subtest: i vincoli attesi compaiono nella descrizione
-ok 142 - i vincoli attesi compaiono nella descrizione
+ok 143 - i vincoli attesi compaiono nella descrizione
   ---
-  duration_ms: 0.172658
+  duration_ms: 0.27232
   type: 'test'
   ...
 # Subtest: vincoli coerenti con il check: valori elencati accettati, fuori respinti
-ok 143 - vincoli coerenti con il check: valori elencati accettati, fuori respinti
+ok 144 - vincoli coerenti con il check: valori elencati accettati, fuori respinti
   ---
-  duration_ms: 1.164365
+  duration_ms: 1.306734
   type: 'test'
   ...
 # Subtest: la descrizione coincide con runDescription(RECIPES)
-ok 144 - la descrizione coincide con runDescription(RECIPES)
+ok 145 - la descrizione coincide con runDescription(RECIPES)
   ---
-  duration_ms: 0.237291
+  duration_ms: 0.143597
   type: 'test'
   ...
 # Subtest: la descrizione e generata dal registro, non copiata
-ok 145 - la descrizione e generata dal registro, non copiata
+ok 146 - la descrizione e generata dal registro, non copiata
   ---
-  duration_ms: 0.176006
+  duration_ms: 1.106557
   type: 'test'
   ...
 # Subtest: nessun rimando al contratto
-ok 146 - nessun rimando al contratto
+ok 147 - nessun rimando al contratto
   ---
-  duration_ms: 0.090923
+  duration_ms: 0.184499
   type: 'test'
   ...
 # Subtest: cita ptc_validate, la forma piano e Read/Grep
-ok 147 - cita ptc_validate, la forma piano e Read/Grep
+ok 148 - cita ptc_validate, la forma piano e Read/Grep
   ---
-  duration_ms: 0.083839
+  duration_ms: 0.08718
   type: 'test'
   ...
 # Subtest: l esempio di ricetta e JSON valido e supera la validazione
-ok 148 - l esempio di ricetta e JSON valido e supera la validazione
+ok 149 - l esempio di ricetta e JSON valido e supera la validazione
   ---
-  duration_ms: 1.826674
+  duration_ms: 2.306032
   type: 'test'
   ...
 # Subtest: byte canonici e lunghezza entro i limiti
-ok 149 - byte canonici e lunghezza entro i limiti
+ok 150 - byte canonici e lunghezza entro i limiti
   ---
-  duration_ms: 0.377309
+  duration_ms: 0.526693
   type: 'test'
   ...
 # Subtest: ogni ricetta registrata e documentata
-ok 150 - ogni ricetta registrata e documentata
+ok 151 - ogni ricetta registrata e documentata
   ---
-  duration_ms: 0.775479
+  duration_ms: 0.588631
   type: 'test'
   ...
 # Subtest: gli strumenti citati sono solo ptc_run e ptc_validate
-ok 151 - gli strumenti citati sono solo ptc_run e ptc_validate
+ok 152 - gli strumenti citati sono solo ptc_run e ptc_validate
   ---
-  duration_ms: 0.839672
+  duration_ms: 0.652964
   type: 'test'
   ...
 # Subtest: l'esempio del documento produce l'output dichiarato
-ok 152 - l'esempio del documento produce l'output dichiarato
+ok 153 - l'esempio del documento produce l'output dichiarato
   ---
-  duration_ms: 6.503317
+  duration_ms: 7.895077
   type: 'test'
   ...
-1..152
-# tests 152
+1..153
+# tests 153
 # suites 0
-# pass 152
+# pass 153
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 13102.570628
+# duration_ms 13758.29175
 01_filtro ok
