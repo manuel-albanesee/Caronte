@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "runId": "headroom-install-merge-001",
+  "objective": "node install.cjs <progetto> --ecc-full riesce su un progetto nuovo: il checkout Headroom si unisce alla cartella .caronte/.headroom quando contiene solo le sottocartelle create dal kit (workspace, config), l'installazione fallita si ripara alla riesecuzione e il rollback conserva i dati. Decisione approvata dall'utente, evidenza in input/evidenza.md.",
+  "stages": [
+    {
+      "id": "01_unione",
+      "objective": "Unione del checkout nelle cartelle con sole voci condivise dichiarate dalla spec (shared), controllo di collisione, rollback per voce, test di regressione C1-C6 con clone Git locale.",
+      "contract": ".icm/headroom-install-merge/01_unione/CONTEXT.md",
+      "inputs": [
+        ".icm/headroom-install-merge/input/evidenza.md",
+        "install.cjs",
+        ".claude/routing/caronte-home.cjs",
+        "ecc-setup.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "tools/ub-quality/ub-quality.cjs"
+      ],
+      "outputs": [
+        "repository-setup.cjs",
+        "headroom-setup.cjs",
+        "tests/repository-setup.test.cjs",
+        ".icm/headroom-install-merge/01_unione/output/quality.json",
+        ".icm/headroom-install-merge/01_unione/output/review.json",
+        ".icm/headroom-install-merge/01_unione/output/headroom-install-merge-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/headroom-install-merge/01_unione",
+          "--tests",
+          "tests/repository-setup.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    }
+  ]
+}
