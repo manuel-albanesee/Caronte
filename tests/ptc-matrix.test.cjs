@@ -245,7 +245,7 @@ test('T13: 50 passi accettati, 51 rifiutati prima dell I/O, limiti oltre il mass
 });
 
 test('T14: output multibyte al limite esatto passa, un byte in meno E_OUTPUT_TOO_LARGE', async () => {
-  const name = 'è'.repeat(150) + '.txt';
+  const name = 'è'.repeat(120) + '.txt';
   await withRoot({ [name]: 'x' }, async (root) => {
     const full = await runPlan(plan([stat('s', name)], 's'), { root });
     assert.strictEqual(full.exitCode, 0);
