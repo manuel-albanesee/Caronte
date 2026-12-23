@@ -474,41 +474,52 @@ function markBaseline(root, event, env = process.env) {
   const file = treeFile(root, event.session_id);
   if (!file) return;
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = file + '.' + crypto.randomUUID() + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify({ tree: workTree(root, env), blocked: false }) + '\n', { mode: 0o600 });
+  writeTreeState(file, { tree: workTree(root, env), blocked: false });
+}
+function writeTreeState(file, state) {
+  const tmp = `${file}.${crypto.randomUUID()}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(state) + '\n', { mode: 0o600 });
   try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
+}
+// Baseline ancora utilizzabile: assente, illeggibile o già usata per un blocco vale null.
+function openBaseline(file) {
+  try {
+    const saved = readJSON(file);
+    return saved.tree && !saved.blocked ? saved : null;
+  } catch { return null; }
+}
+function pathKey(rel) { return process.platform === 'win32' ? rel.toLowerCase() : rel; }
+function parseNumstat(entry) {
+  const [added, removed, ...name] = entry.split('\t');
+  return { rel: name.join('\t'), lines: (Number(added) || 0) + (Number(removed) || 0) };
+}
+function diffTrees(root, from, to) {
+  const diff = spawnSync('git', ['--literal-pathspecs', 'diff-tree', '-r', '-z', '--numstat', from, to], {
+    cwd: root, encoding: 'utf8', timeout: 12000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
+  });
+  return diff.status === 0 ? diff.stdout.split('\0').filter(Boolean).map(parseNumstat) : [];
+}
+function coordinatorChanges(policy, root, env, from, to) {
+  const statePaths = new Set(fsrLearningPaths(root, env).map(pathKey));
+  return diffTrees(root, from, to).filter(f => !statePaths.has(pathKey(f.rel)) && !exempt(policy, f.rel, true));
 }
 // Restituisce il motivo del blocco se il worktree cambia oltre le soglie dopo l’ultima baseline.
 function stopCheck(policy, root, event, env = process.env) {
-  if (event.agent_id || event.stop_hook_active) return null;
+  if (event.agent_id) return null;
   const file = treeFile(root, event.session_id);
-  if (!file) return null;
-  let saved;
-  try { saved = readJSON(file); } catch { return null; }
-  if (!saved.tree || saved.blocked) return null;
+  const saved = file && openBaseline(file);
+  if (!saved) return null;
   if (policy.mode === 'balanced' && recentNativeFlow(policy, root, event)) return null;
   const now = workTree(root, env);
-  if (!now || now === saved.tree) return null;
-  const diff = spawnSync('git', ['--literal-pathspecs', 'diff-tree', '-r', '-z', '--numstat', saved.tree, now], {
-    cwd: root, encoding: 'utf8', timeout: 12000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
-  });
-  if (diff.status !== 0) return null;
-  const normalizedPath = rel => process.platform === 'win32' ? rel.toLowerCase() : rel;
-  const statePaths = new Set(fsrLearningPaths(root, env).map(normalizedPath));
-  const changed = [];
-  for (const entry of diff.stdout.split('\0').filter(Boolean)) {
-    const [added, removed, ...name] = entry.split('\t');
-    const rel = name.join('\t');
-    if (!rel || statePaths.has(normalizedPath(rel)) || exempt(policy, rel, true)) continue;
-    changed.push({ rel, lines: (Number(added) || 0) + (Number(removed) || 0) });
-  }
+  if (!now) return null;
+  const changed = coordinatorChanges(policy, root, env, saved.tree, now);
   const limits = coordinatorLimits(policy);
   const lines = changed.reduce((sum, f) => sum + f.lines, 0);
-  if (!changed.length || (changed.length <= limits.maxEditFiles && lines <= limits.maxEditLines)) return null;
-  saved.blocked = true;
-  const tmp = file + '.' + crypto.randomUUID() + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(saved) + '\n', { mode: 0o600 });
-  try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
+  if (changed.length <= limits.maxEditFiles && lines <= limits.maxEditLines) return null;
+  writeTreeState(file, { ...saved, blocked: true });
+  return blockReason(policy, limits, changed, lines);
+}
+function blockReason(policy, limits, changed, lines) {
   const list = changed.slice(0, 8).map(f => f.rel).join(', ') + (changed.length > 8 ? ` e altri ${changed.length - 8}` : '');
   return `Durante il turno sono cambiati ${changed.length} file (${lines} righe cambiate; soglia ${limits.maxEditFiles} file e ${limits.maxEditLines} righe, policy ${policy.mode}) fuori dalle deleghe osservate: ${list}. ` +
     'Controlla git status e git diff per distinguere scritture da shell e modifiche concorrenti. ' +
@@ -569,5 +580,5 @@ if (require.main === module) {
 module.exports = {
   load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, activeRuns, findManifests,
   coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, nativeFlowName, recentNativeFlow, policyError,
-  isGeneric, specialistsFor, workTree, markBaseline, stopCheck,
+  isGeneric, specialistsFor, workTree, treeFile, markBaseline, stopCheck,
 };
