@@ -1,7 +1,7 @@
 {
   "version": 1,
   "runId": "ptc-windows-ci-001",
-  "objective": "Due test rossi nuovi su windows-latest dopo il merge in main (run GitHub 51201653411): copia fissa di real-cases.cjs non identica byte per byte con core.autocrlf=true, e stub rmroot che cancella la propria cwd. Correzione con regressione riproducibile su Linux.",
+  "objective": "Due test rossi nuovi su windows-latest dopo il merge in main (run GitHub 51201653411): copia fissa di real-cases.cjs non identica byte per byte con core.autocrlf=true, e stub rmroot che cancella la propria cwd. Correzione con regressione riproducibile su Linux. Inoltre T14 di ptc-matrix: nome file di 304 byte UTF-8 oltre il limite Linux di 255 (ENAMETOOLONG su Ubuntu).",
   "stages": [
     {
       "id": "01_correzione",
@@ -27,6 +27,30 @@
           "const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');\nconst rc=fs.readFileSync('tools/ptc-bench/real-cases.cjs','utf8');\nconst ai=rc.indexOf(\"'archive'\");assert.ok(ai>0,'git archive assente in real-cases.cjs');\nconst call=rc.slice(Math.max(0,ai-200),ai);\nassert.ok(call.includes('core.autocrlf=false'),'git archive senza -c core.autocrlf=false');\nassert.ok(call.includes('core.eol=lf'),'git archive senza -c core.eol=lf');\nconst rt=fs.readFileSync('tests/ptc-bench-real-cases.test.cjs','utf8');\nassert.ok(rt.includes('GIT_CONFIG_GLOBAL')&&/autocrlf\\s*=\\s*true/.test(rt),'manca il test che riproduce autocrlf=true con GIT_CONFIG_GLOBAL');\nconst lt=fs.readFileSync('tests/ptc-bench-v3-live.test.cjs','utf8');\nconst si=lt.indexOf(\"=== 'rmroot'\");assert.ok(si>0,'stub rmroot assente');\nconst blk=lt.slice(si,si+500),ci=blk.indexOf('process.chdir('),ri=blk.indexOf('rmSync(');\nassert.ok(ci>0&&ri>ci,'nello stub rmroot process.chdir non precede rmSync');\nconst tests=['tests/ptc-bench-real-cases.test.cjs','tests/ptc-bench-v3-live.test.cjs'];\nconst run=(env,label)=>{const r=spawnSync(process.execPath,['--test',...tests],{encoding:'utf8',env,timeout:240000});if(r.status!==0){process.stderr.write((r.stdout||'').slice(-3000)+(r.stderr||'').slice(-2000));throw new Error('test falliti: '+label);}};\nrun({...process.env},'normale');\nconst d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-crlf-')),g=path.join(d,'gitconfig');\nfs.writeFileSync(g,'[core]\\n\\tautocrlf = true\\n[user]\\n\\tname = icm\\n\\temail = icm@example.invalid\\n');\ntry{run({...process.env,GIT_CONFIG_GLOBAL:g},'GIT_CONFIG_GLOBAL autocrlf=true');}finally{fs.rmSync(d,{recursive:true,force:true});}\nconst h='.icm/ptc-windows-ci/01_correzione/output/ptc-windows-ci-001/handoff.md';\nassert.ok(fs.existsSync(h),'handoff assente');const t=fs.readFileSync(h,'utf8').toLowerCase();\nfor(const k of ['causa','correzione','mutator','autocrlf','chdir','windows','ci'])assert.ok(t.includes(k),'handoff senza: '+k);\nconsole.log('verify 01_correzione ok');"
         ],
         "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_t14",
+      "contract": ".icm/ptc-windows-ci/02_t14/CONTEXT.md",
+      "inputs": [
+        "tests/ptc-matrix.test.cjs"
+      ],
+      "outputs": [
+        "tests/ptc-matrix.test.cjs",
+        ".icm/ptc-windows-ci/02_t14/output/ptc-windows-ci-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_correzione"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const assert=require('node:assert/strict'),fs=require('node:fs'),{spawnSync}=require('node:child_process');\nconst f='tests/ptc-matrix.test.cjs',src=fs.readFileSync(f,'utf8');\nconst i=src.indexOf(\"test('T14:\");assert.ok(i>=0,'T14 assente');\nconst j=src.indexOf('\\ntest(',i+1),b=src.slice(i,j<0?undefined:j);\nassert.ok(!/\\.skip\\b|\\.todo\\b|skip\\s*:|todo\\s*:/.test(b),'T14 saltato');\nconst m=b.match(/'è'\\.repeat\\((\\d+)\\)\\s*\\+\\s*'\\.txt'/);assert.ok(m,'nome multibyte di T14 non riconosciuto');\nconst nb=Buffer.byteLength('è'.repeat(+m[1])+'.txt');assert.ok(nb<=255,'nome file di T14 oltre 255 byte: '+nb);\nfor(const k of ['assert.ok(bytes >= 257)','maxOutputBytes: bytes }','assert.strictEqual(exact.exitCode, 0)','maxOutputBytes: bytes - 1','assert.strictEqual(over.exitCode, 4)',\"'E_OUTPUT_TOO_LARGE'\"])assert.ok(b.includes(k),'asserzione di T14 mancante: '+k);\nconst r=spawnSync(process.execPath,['--test','--test-reporter=tap',f],{encoding:'utf8',timeout:240000});\nif(r.status!==0){process.stderr.write((r.stdout||'').slice(-3000)+(r.stderr||'').slice(-2000));throw new Error('tests/ptc-matrix.test.cjs fallito');}\nconst line=(r.stdout.match(/^\\s*ok \\d+ - T14:.*$/m)||[])[0];assert.ok(line,'T14 non eseguito con esito ok');\nassert.ok(!/#\\s*(SKIP|TODO)/i.test(line),'T14 saltato nel report');\nconst h='.icm/ptc-windows-ci/02_t14/output/ptc-windows-ci-001/handoff.md';\nassert.ok(fs.existsSync(h),'handoff assente');const t=fs.readFileSync(h,'utf8').toLowerCase();\nfor(const k of ['causa','correzione','enametoolong','255','mutator','esente'])assert.ok(t.includes(k),'handoff senza: '+k);\nconsole.log('verify 02_t14 ok');"
+        ],
+        "timeoutMs": 300000
       }
     }
   ]
