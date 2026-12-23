@@ -1,0 +1,330 @@
+{
+  "runId": "autopilota-001",
+  "stages": {
+    "02_ricevuta": {
+      "files": [
+        ".claude/routing/quality-receipt.cjs",
+        "tests/quality-receipt.test.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs"
+      ],
+      "tests": [
+        "tests/quality-receipt.test.cjs",
+        "tests/ub-quality.test.cjs"
+      ],
+      "testCommand": "node --test tests/quality-receipt.test.cjs tests/ub-quality.test.cjs",
+      "criteria": [
+        {
+          "id": "C1",
+          "text": "check valuta il CRAP solo sulle funzioni toccate. Una modifica conta per la funzione più interna, cioè la voce con [line, endLine] più stretto che contiene l'intervallo cambiato; le funzioni che la racchiudono non contano come toccate. Casi: preesistente non toccata con crap 15 passa; nuova (file nuovo o assente al commit base) con crap 12 fallisce; toccata con crap 9 passa; toccata con crap 10 fallisce (crap >= 10 rifiuta)."
+        },
+        {
+          "id": "C2",
+          "text": "check esce con 1 e stampa una riga 'RIFIUTO: <motivo>' per ciascun caso: sha256 di un output cambiato dopo la ricevuta; output di codice della fase assente da quality.json; file di --tests non presente come token di testCommand; log con sha256 diverso da logSha256; sopravvissuto senza motivazione in review.json; directory senza quality.json o review.json (anche directory vuota senza run.json nel padre)."
+        },
+        {
+          "id": "C3",
+          "text": "check esce con 0 e stampa 'OK <dir>' solo se node --test sui file di --tests passa, ogni output di codice (estensione in SUPPORTED, fuori da .icm/) ha sha256 CRLF-normalizzato uguale al file corrente sia in quality.json sia in review.json, e gli intervalli cambiati ricalcolati dal baseCommit coincidono con quelli registrati in review.json e non sono vuoti."
+        },
+        {
+          "id": "C4",
+          "text": "ub-quality --run --receipt <dir> scrive <dir>/output/quality.json con version, stage, createdAt, testCommand, files (path, sha256, test), coverage (log, sha256), tools (exit, log, logSha256 per crapper, mutator e dryer se eseguito), crap per funzione (file, namespace, name, line, endLine, crap), survivors (id, file, form, start, end) e uncovered (id, file, form, count). I log e la copia di lcov.info stanno in <dir>/output/logs/."
+        },
+        {
+          "id": "C5",
+          "text": "tests/ub-quality.test.cjs copre --receipt con deps.spawn finto e deps.root temporaneo con .metrics/crap.edn e .metrics/mutate/*.edn inline: nessun tool reale eseguito, nessuna scrittura nel repository, e i test preesistenti di ub-quality restano verdi senza essere rimossi."
+        },
+        {
+          "id": "C6",
+          "text": "quality-receipt.cjs non richiede tools/ub-quality/ub-quality.cjs; ub-quality.cjs importa SUPPORTED e TEST_PATTERN da .claude/routing/quality-receipt.cjs, con valori identici a quelli attuali (righe 12 e 16)."
+        },
+        {
+          "id": "C7",
+          "text": "Copertura reale: ub-quality --receipt genera coverage/lcov.info dai soli file di testCommand con node --test --experimental-test-coverage, dopo aver cancellato il vecchio, ne copia il contenuto in <dir>/output/logs/lcov.info con sha256 in quality.json, esce con 1 se lcov manca o è vuoto e alla fine rimuove coverage/lcov.info e la cartella coverage/ se l'aveva creata."
+        },
+        {
+          "id": "C8",
+          "text": "Sopravvissuti e siti non coperti contano solo nelle form toccate. Un :survived o un :uncovered n > 0 in una form toccata senza id in review.equivalent rifiuta. Gli stessi in una form non toccata non rifiutano. L'id di un sito non coperto è derivato da source e formId, è stabile tra esecuzioni e si motiva con review --equivalent come i sopravvissuti."
+        },
+        {
+          "id": "C9",
+          "text": "Namespace ed EDN: gli EDN mutator si elencano con readdir, compresi i file nascosti, e si raggruppano per :source, comprese le classi con EDN separato. Il namespace di ripiego conserva il punto iniziale (.claude.hooks.coordinator-stop) e un file non di test senza EDN mutator recente produce un rifiuto in check."
+        }
+      ],
+      "steps": [
+        "Uso del modulo: require('./quality-receipt.cjs') espone { SUPPORTED, TEST_PATTERN, sha256Text, stageOf, codeOutputs, changedRanges, review, check, main }. CLI: node .claude/routing/quality-receipt.cjs review <dir-fase> [--base <commit>] [--equivalent <id>:<motivo>]... | check <dir-fase> --tests <file...>. Exit: 0 esito positivo, 1 rifiuto o errore, 2 uso errato. Root = env.CLAUDE_PROJECT_DIR || process.cwd().",
+        "Sposta in quality-receipt.cjs le costanti SUPPORTED (Set di .js .cjs .mjs .ts .tsx .jsx .py .rs .go .java) e TEST_PATTERN copiate senza modifiche da tools/ub-quality/ub-quality.cjs righe 12 e 16; in ub-quality.cjs sostituiscile con const { SUPPORTED, TEST_PATTERN } = require('../../.claude/routing/quality-receipt.cjs'). Il primo test rosso: un test che confronta ub-quality buildPlan prima e dopo resta verde.",
+        "sha256Text(buf) = sha256 esadecimale di buf.toString('utf8') con CRLF sostituito da LF. stageOf(root, dir): dir normalizzato (backslash in /, niente / finali); legge <dir>/../run.json; restituisce la fase il cui path.posix.dirname(contract normalizzato) è uguale a dir, altrimenti lancia. codeOutputs(stage) = outputs che non iniziano con .icm/ e con path.extname in SUPPORTED.",
+        "changedRanges(root, base, rel, spawn=spawnSync) restituisce 'new' oppure un array di [inizio, fine] (righe nuove, base 1). Contenuto vecchio = git show <base>:<rel> (status diverso da 0 significa file nuovo, quindi 'new'). Scrivi vecchio e corrente normalizzati CRLF in una directory fs.mkdtempSync, esegui git diff --no-index --no-color -U0 -- <vecchio> <nuovo> (accetta status 0 e 1, altro = errore), leggi le intestazioni @@ -a,b +c,d @@: d assente vale 1; d>0 produce [c, c+d-1]; d=0 (sola cancellazione) produce [c, c+1]. Rimuovi la directory nel finally. Nessuna shell.",
+        "review(root, dir, {base, equivalent, spawn}) scrive <dir>/output/review.json atomico (tmp + rename): {version:1, stage, baseCommit (git rev-parse <base o HEAD>, 40 hex), reviewedAt, files:[{path, sha256, ranges}] per ogni codeOutput, diffSha256 = sha256 di JSON.stringify(files ordinati per path con path e ranges), equivalent:[{id, reason}]}. --equivalent accetta id di 12 hex e motivo di almeno 10 caratteri, altrimenti exit 2. Ripetibile: rilanciarlo dopo ub-quality per motivare i sopravvissuti.",
+        "check(root, dir, tests, {spawn}) restituisce {ok, reasons}; main stampa 'OK <dir>' oppure una riga 'RIFIUTO: <motivo>' per ogni ragione. Ordine dei controlli. (1) quality.json e review.json presenti e JSON validi. (2) testCommand inizia con 'node --test ' e ogni file di --tests è un suo token. (3) spawnSync(process.execPath, ['--test', ...tests], {cwd: root}) con status 0. (4) Per ogni codeOutput: presente in quality.files e review.files con sha256 uguale a sha256Text del file corrente. (5) changedRanges ricalcolati da review.baseCommit uguali a quelli registrati e non vuoti. (6) coverage.log esiste, ha sha256 uguale a coverage.sha256 e contiene una riga SF: che termina con ogni codeOutput non di test; tools.crapper e tools.mutator hanno exit numerico e un log con sha256 uguale a logSha256 (stesso controllo per dryer se presente). (7) Ogni file non di test ha almeno una voce crap. Una voce è toccata se il file è 'new', se line è null, oppure se è la voce più interna che contiene un intervallo cambiato (o che lo interseca, quando nessuna lo contiene per intero). Una voce toccata con crap >= 10 rifiuta. (8) Ogni survivor e ogni uncovered con count > 0 la cui form ha line ed endLine corrispondenti a una voce toccata (o il cui file è 'new') deve avere l'id in review.equivalent, altrimenti rifiuto; quelli di form non toccate si ignorano.",
+        "Test di quality-receipt in un repository temporaneo: fs.mkdtempSync, git init, git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit per la base. Fixture: run.json minimale con contratto <dir>/CONTEXT.md e output src/a.cjs più tests/a.test.cjs (test banale che passa). Scrivi quality.json e review.json a mano o via review(); un test per ogni caso di C1 e C2 più il caso verde di C3. Nessuna lettura di file reali del repository via runner PTC; require con percorso relativo a __dirname, così funziona con root a symlink.",
+        "ub-quality.cjs: parseRunArgs restituisce {files, testCommand, receipt}, con --receipt <dir> opzionale. In modalità receipt, prima dei tool: elimina coverage/lcov.info se esiste, crea coverage/ se manca e ricorda se l'hai creata, poi esegui spawnSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-reporter=lcov', '--test-reporter-destination=coverage/lcov.info', ...file di testCommand], {cwd: root, env: con lo stesso NODE_OPTIONS passato al mutator}), dove i file di testCommand sono i token dopo 'node --test'. Status diverso da 0, oppure lcov.info assente o vuoto, porta a exit 1 senza ricevuta. Poi crapper e mutator, che leggono coverage/lcov.info senza altri flag. runTool usa stdio ['inherit','pipe','pipe'] ed encoding utf8, scrive stdout+stderr in <dir>/output/logs/<tool>.log e li ripete su out. Alla fine copia lcov.info in <dir>/output/logs/lcov.info. In un finally elimina coverage/lcov.info, e anche coverage/ se l'hai creata tu: coverage/ non è in .gitignore e non deve restare nel working tree. Senza --receipt il comportamento attuale resta identico. deps.root (default PROJECT_ROOT) fa da root per coverage, .metrics e ricevuta.",
+        "Nuove funzioni esportate da ub-quality.cjs. parseCrapEdn(text) restituisce [{name, namespace, crap}] leggendo da ogni blocco di :entries la stringa di :name, la stringa di :namespace e il numero di :crap. parseMutateEdn(text) restituisce {source, namespace, testedAt, forms:[{id, line, endLine, killed, survived, uncovered, sites}], outcomes:[{key, file, form, start, end, result}]}. Le chiavi di :outcomes sono stringhe EDN che contengono un array JSON [file, namespace, formId, start, end, da, a], con valore :killed o :survived (formato confermato); decodificale con JSON.parse due volte. I siti non coperti non compaiono in :outcomes: sono solo :uncovered n dentro :forms. Elenca gli EDN con fs.readdirSync(root/.metrics/mutate), che restituisce anche i file nascosti come .claude.hooks.coordinator-stop.edn; non usare glob.",
+        "buildReceipt(root, dir, {files, testCommand, statuses, startedAt}) scrive <dir>/output/quality.json in modo atomico. files contiene tutti i file passati, test compresi, con test = TEST_PATTERN.test(path). Raggruppa gli EDN mutator per :source: una classe ha un EDN separato con lo stesso :source, per esempio ...ptc-local.PtcError. Considera solo quelli con :tested-at >= startedAt meno 1 s. Insieme dei namespace di un file = i :namespace dei suoi EDN; se non ce ne sono, path senza estensione con / sostituito da '.', senza togliere il punto iniziale (.claude/hooks/coordinator-stop.cjs dà .claude.hooks.coordinator-stop). crap: voci di .metrics/crap.edn (o di .metrics/crap/*.edn se assente) il cui namespace sta nell'insieme; line ed endLine vengono dalla form 'defn/<name>' degli stessi EDN, null se manca. survivors: outcomes :survived con id = primi 12 hex di sha256(key), più file, form, start ed end. uncovered: per ogni form con uncovered > 0, {id: primi 12 hex di sha256('uncovered' + a capo + source + a capo + formId), file, form, line, endLine, count}. Un file non di test senza EDN mutator recente produce survivors [{id:'missing', file, form:null}], che check rifiuta sempre. coverage = {log: '<dir>/output/logs/lcov.info', sha256}.",
+        "main --run --receipt esce con 0 se la ricevuta è scritta, anche quando crapper o mutator escono con un codice diverso da 0 (decide il check). Esce con 1 se mancano i tool, se la generazione di lcov fallisce o non produce il file, o se uno spawn dà error o status null. Esce con 2 per uso errato. Stampa 'ricevuta: <dir>/output/quality.json'. Test in tests/ub-quality.test.cjs: drive con platform 'linux' e spawn finto che restituisce {status, stdout, stderr}. Il finto, chiamato con --experimental-test-coverage, scrive deps.root/coverage/lcov.info; chiamato come crapper o mutator, scrive gli EDN inline in deps.root/.metrics, compreso un EDN nascosto con namespace che inizia con '.' e un EDN di classe con lo stesso :source. Il test verifica campi, sha dei log, coverage, crap per funzione, survivors, uncovered, la rimozione finale di coverage/ e exit 1 senza lcov.",
+        "Ogni funzione nuova o toccata resta con CRAP < 10, anche le CLI main di quality-receipt.cjs e ub-quality.cjs e runTool: una responsabilità per funzione, al massimo 3-4 rami, dispatch delle modalità con una tabella. main è testato nel processo con out, err e deps iniettati, non con un processo figlio, perché la copertura Node non vede i figli. I sopravvissuti e i siti non coperti nelle funzioni toccate si uccidono con test oppure si motivano nell'handoff (poi con review --equivalent). Esegui solo node .claude/routing/delivery.cjs check <id> con il testCommand del piano."
+      ],
+      "noQualityReason": null
+    },
+    "03_stopcheck": {
+      "files": [
+        ".claude/routing/policy.cjs",
+        "tests/coordinator-stop.test.cjs"
+      ],
+      "tests": [
+        "tests/coordinator-stop.test.cjs"
+      ],
+      "testCommand": "node --test tests/coordinator-stop.test.cjs",
+      "criteria": [
+        {
+          "id": "C1",
+          "text": "stopCheck in policy.cjs inizia con if (event.agent_id) return null; il termine event.stop_hook_active è rimosso, quindi con stop_hook_active:true una scrittura fuori dalla delega oltre soglia produce il blocco."
+        },
+        {
+          "id": "C2",
+          "text": "Con agent_id valorizzato, anche insieme a stop_hook_active:true, stopCheck e coordinator-stop.run restituiscono null: l'evento di un sotto-agent resta ignorato."
+        },
+        {
+          "id": "C3",
+          "text": "I test esistenti di tests/coordinator-stop.test.cjs sono adeguati e non rimossi: l'asserzione con stop_hook_active:true della riga 48 diventa un blocco che cita src/worker.js, e il resto del test (PostToolUse Agent poi null, poi src/dopo.js bloccato) resta verde."
+        },
+        {
+          "id": "C4",
+          "text": "policy.cjs esporta anche treeFile(root, session) nel module.exports, senza cambiarne il comportamento; un test verifica che restituisca un percorso che termina con -tree.json per una sessione valida e null per una sessione vuota."
+        },
+        {
+          "id": "C5",
+          "text": "Il blocco resta una sola volta per baseline anche con stop_hook_active:true: due Stop consecutivi con stop_hook_active:true dopo la stessa scrittura danno prima block e poi null (niente ciclo)."
+        },
+        {
+          "id": "C6",
+          "text": "stopCheck è scomposto a comportamento invariato: ogni funzione toccata o nuova di policy.cjs ha CRAP < 10 con node --test tests/coordinator-stop.test.cjs (oggi stopCheck vale 26.8), e i sopravvissuti e i siti non coperti nelle form toccate sono uccisi da test oppure motivati nell'handoff, così che quality-receipt check passi."
+        }
+      ],
+      "steps": [
+        "Test rosso: in tests/coordinator-stop.test.cjs, nel secondo test, sostituisci assert.equal(stop.run(ev(root, 'Stop', { stop_hook_active: true }), env), null) con un'asserzione che il risultato ha decision 'block' e reason che contiene src/worker.js. Lascia invariate le righe successive.",
+        "Aggiungi un test: dopo la baseline una scrittura src/x.js, poi Stop con {agent_id:'w', stop_hook_active:true} dà null; Stop con {stop_hook_active:true} dà block; un secondo Stop con {stop_hook_active:true} dà null.",
+        "Aggiungi un test su policyRules.treeFile(root, 'stop-1') (stringa che finisce con -tree.json) e treeFile(root, '') (null).",
+        "Verde. In policy.cjs togli dalla prima riga di stopCheck solo il termine con event.stop_hook_active e aggiungi treeFile a module.exports. Poi, a comportamento invariato e con i test verdi a ogni passo, scomponi stopCheck (oggi CC 23, crap 26.8) in funzioni con CRAP < 10, per esempio: lettura dello stato salvato, raccolta dei file cambiati rispetto alla baseline, filtro di quelli coperti da delega o flusso nativo, confronto con le soglie, costruzione del motivo, salvataggio di blocked. stopCheck resta orchestratore con pochi rami. Nessun'altra modifica a policy.cjs.",
+        "Esegui solo: node .claude/routing/delivery.cjs check <id> con node --test tests/coordinator-stop.test.cjs."
+      ],
+      "noQualityReason": null
+    },
+    "04_modulo": {
+      "files": [
+        ".claude/routing/autopilot.cjs",
+        "tests/autopilot.test.cjs"
+      ],
+      "tests": [
+        "tests/autopilot.test.cjs"
+      ],
+      "testCommand": "node --test tests/autopilot.test.cjs",
+      "criteria": [
+        {
+          "id": "C1",
+          "text": "onStop applica gli 11 passi in ordine: agent_id dà null; stato assente o diverso da on/waiting dà null; scadenza, impronta diversa, manifest illeggibile o repository Git assente danno off; una delega in background aperta dà waiting; next nullo dà done; fase human dà paused; tentativi falliti e stalli danno paused; i limiti danno paused; altrimenti block con il messaggio di continuazione e salvataggio atomico."
+        },
+        {
+          "id": "C2",
+          "text": "Limiti: maxContinuations = 2 x numero di fasi + 2 e un ulteriore blocco oltre il limite dà paused; maxTokens 3000000 contati dal transcript rispetto a tokenBase, superati danno paused; transcript illeggibile dà paused; stessa next senza nuova ricevuta per 2 Stop dà paused (stalls); ricevuta fail con nuovo at per 2 volte sulla stessa fase dà paused (attempts)."
+        },
+        {
+          "id": "C3",
+          "text": "fingerprint è lo sha256 dei byte del manifest seguiti dai byte di ogni contratto nell'ordine delle fasi; l'approvazione richiede git diff --quiet HEAD -- con exit 0 e imposta expiresAt = approvedAt + 24 h; un contratto o un verify cambiato dopo l'approvazione porta a off al primo Stop."
+        },
+        {
+          "id": "C4",
+          "text": "staticCheck accetta la forma diretta (args quality-receipt.cjs, check, dir) e il wrapper node -e anche con directory composta da costanti come O+STAGE; rifiuta una fase di codice il cui verify non cita quality-receipt.cjs, una fase di codice senza quality.json e review.json tra gli output, e un wrapper che contiene come letterale la dir o l'id di un'altra fase."
+        },
+        {
+          "id": "C5",
+          "text": "La CLI fingerprint <manifest> stampa nell'ordine 'impronta: <64 hex>', 'verify wrapper (forma b): <id separati da virgola>' oppure 'verify wrapper (forma b): nessuno', poi 'autopilota approva <manifest> <8 hex>'; con fasi rifiutate o Git non pulito stampa i motivi su stderr, nessuna riga di approvazione ed exit 1. La conferma di approvazione ripete la riga forma b."
+        },
+        {
+          "id": "C6",
+          "text": "waiting: una tool_use Agent o Task con input.run_in_background true senza un record utente successivo il cui contenuto contiene <tool-use-id>ID</tool-use-id> mantiene waiting e non blocca; quando la notifica con lo stesso id è presente, la delega risulta chiusa."
+        },
+        {
+          "id": "C7",
+          "text": "L'approvazione non porta mai a on senza doppia prova. onPrompt rifiuta subito (nessuno stato pending) un comando non esatto, un'impronta8 diversa, una fase rifiutata dal controllo statico o Git non pulito. Il primo Stop porta pending a off con motivo se l'ultimo record utente reale del transcript è una task-notification, un handback (origin.kind peer, isMeta), un riassunto di compattazione (isCompactSummary) o non coincide con il prompt registrato."
+        },
+        {
+          "id": "C8",
+          "text": "'autopilota stop' su UserPromptSubmit porta a off da qualunque stato senza prova del transcript, e la CLI stop <session_id> porta a off. Un prompt umano non comando con stato on, waiting o pending porta a paused (pending porta a off). Un prompt che, trimmato, inizia con la stringa '<' + 'task-notification>' o con 'Another Claude session sent a message:' non cambia lo stato, anche in waiting. 'autopilota stato' restituisce status, manifest, continuazioni e scadenza senza cambiare stato."
+        },
+        {
+          "id": "C9",
+          "text": "Approvazione robusta all'ordine del transcript: onPrompt con approvazione valida scrive solo lo stato pending, senza continuazione. Il primo Stop della stessa sessione porta a on solo se l'ultimo record umano coincide con il prompt registrato e il fingerprint è invariato, altrimenti a off. pending oltre 10 minuti o superato da un prompt umano porta a off."
+        }
+      ],
+      "steps": [
+        "Moduli richiesti: require('./icm.cjs') per loadRun e status, require('./policy.cjs') per treeFile (esportato in 03), require('./quality-receipt.cjs') solo per SUPPORTED. Vietato il require di tools/ub-quality. Exports: { parseCommand, isNonHumanPrompt, isHumanRecord, lastHumanPrompt, openBackgroundDelegations, tokenUsage, isCodeStage, literalsOf, staticCheck, fingerprint, statePath, readState, writeState, approve, confirmPending, onPrompt, onStop, continuationReason, main }.",
+        "parseCommand(prompt): trim dell'intero prompt e confronto con la regex ^autopilota (approva \\S+ [0-9a-f]{8}|stato|stop)$ (nel sorgente con un solo backslash prima di S). Restituisce {kind:'approve', manifest, short}, {kind:'stato'}, {kind:'stop'} oppure null.",
+        "isHumanRecord(r) è vero se: type === 'user'; typeof message.content === 'string'; !isMeta; !sourceToolAssistantUUID; !isCompactSummary; il contenuto trimmato non inizia con la stringa '<' + 'task-notification>' né con 'Another Claude session sent a message:'; e, se r.origin è presente, r.origin.kind === 'human'. lastHumanPrompt(file) restituisce il content dell'ultimo record che soddisfa isHumanRecord, oppure null, e lancia se il file è illeggibile; le righe JSONL non valide si ignorano. isNonHumanPrompt(prompt) è vero se il prompt trimmato inizia con uno dei prefissi di NON_HUMAN_PREFIXES = ['<' + 'task-notification>', 'Another Claude session sent a message:'], costante esportata e condivisa con isHumanRecord. Ogni altro prompt conta come umano, che è il lato prudente: mette in pausa e non approva mai da solo.",
+        "openBackgroundDelegations(records): ID delle tool_use con name Agent o Task e input.run_in_background === true, meno quelli citati come <tool-use-id>ID</tool-use-id> in un record user successivo. tokenUsage(records): somma su message.usage dei record assistant di input_tokens + output_tokens + cache_creation_input_tokens (cache_read escluso).",
+        "isCodeStage(s) = s.code === true || s.outputs.some(o => SUPPORTED.has(path.extname(o))). literalsOf(S) usa la regex della sezione Regola vincolante del contratto 01 e prende il primo gruppo definito, normalizzato (backslash in /, / finali tolte). staticCheck(manifestData) restituisce {formB:[id], rejected:[{id, reason}]}; i motivi sono 'output quality.json/review.json mancanti', 'verify non node', 'nessuna forma valida (manca quality-receipt.cjs)', 'forma b: manca check', 'forma b: manca dir o id+runDir', 'forma b: cita la fase <altro>'. dir, runDir e id seguono le definizioni del contratto.",
+        "fingerprint(root, manifestRel) restituisce {fingerprint, short (primi 8), formB, rejected, clean}: sha256 incrementale con i byte del manifest e poi di ogni contract nell'ordine delle fasi; clean = spawnSync('git', ['diff','--quiet','HEAD','--'], {cwd: root}).status === 0.",
+        "statePath(root, session) = policy.treeFile(root, session) con -tree.json sostituito da -autopilot.json (null se treeFile è null). Stato: {session, manifest, fingerprint, status:'pending'|'on'|'waiting'|'paused'|'done'|'off', reason, prompt, promptAt, pendingExpiresAt, approvedAt, expiresAt, continuations, maxContinuations, tokenBase, maxTokens:3000000, attempts:{<id>:{count, lastAt}}, lastNext, lastAt, stalls, lastBlock:{at, assistantCount}|null}. writeState scrive in modo atomico con tmp + rename e mode 0o600.",
+        "approve(root, event, cmd, now) verifica solo ciò che non dipende dal transcript: il manifest normalizzato esiste, short è uguale a fingerprint().short, rejected è vuoto e clean è true. Se tutto vale scrive lo stato pending {prompt: event.prompt trimmato, promptAt: now, pendingExpiresAt: now + 10 min, manifest, fingerprint} senza attivare nulla e restituisce il messaggio 'Approvazione registrata: si attiva a fine turno dopo la verifica del transcript.' più la riga forma b. Altrimenti non tocca lo stato e restituisce 'Approvazione rifiutata: <motivo>'. confirmPending(root, state, event, now) gira al primo Stop della stessa sessione. Se now supera pendingExpiresAt porta a off. Se lastHumanPrompt(event.transcript_path) trimmato è uguale a state.prompt e il fingerprint ricalcolato è uguale, passa a on (approvedAt = now, expiresAt = now + 24 h, continuations 0, maxContinuations 2 x fasi + 2, tokenBase = tokenUsage attuale, attempts {}, stalls 0) e prosegue con i passi normali di onStop. Altrimenti porta a off e restituisce {systemMessage:'Approvazione rifiutata: <motivo>'}. Un transcript illeggibile porta a off. La conferma attiva è 'Autopilota attivo su <manifest> fino a <expiresAt>.', poi la riga forma b, poi 'Per fermarlo: autopilota stop', inviata come systemMessage insieme al block, oppure da sola se non c'è nulla da continuare.",
+        "onPrompt(root, event, now). Se isNonHumanPrompt(event.prompt), restituisci null senza toccare lo stato. stop porta lo stato esistente a off, oppure non fa nulla. stato restituisce un riepilogo. approve chiama approve(). Un prompt umano non comando: con stato pending porta a off con reason 'approvazione superata da un altro prompt'. Con stato on o waiting porta a paused con reason 'prompt dell'utente', oppure, se lastBlock esiste e nel transcript non c'è un record assistant dopo lastBlock.at, a paused con il messaggio «Claude Code ha interrotto la continuazione automatica: autopilota in pausa. Per riprendere: autopilota approva <manifest> <impronta8>». Restituisce {message} o null.",
+        "onStop(root, event, now) delega i passi a funzioni separate, ciascuna con CRAP < 10. Passo 1: agent_id restituisce null. Prima del passo 3: con stato pending chiama confirmPending. checkValidity (passo 4): scadenza, fingerprint ricalcolato, loadRun e git rev-parse --git-dir; un errore porta a off. checkWaiting (passo 5). checkProgress (passi 6-9, con icm status): next nullo porta a done; stage.human === true porta a paused; evidence.status 'fail' con at diverso da attempts[next].lastAt incrementa count, e count >= 2 porta a paused; next uguale a lastNext con evidence.at uguale a lastAt incrementa stalls, e stalls >= 2 porta a paused; un next diverso azzera stalls. checkLimits (passo 10). Poi block. Se lastBlock esiste e assistantCount non è cresciuto, paused con il messaggio di interruzione. Un'eccezione interna restituisce null e non blocca mai.",
+        "continuationReason(run, stageId, root): testo con il marcatore [ICM:<manifest>/<id>], il profilo e la classe della fase, icm.cjs gate, brief a sei sezioni, delega in primo piano (run_in_background false), poi icm.cjs check. Per una fase di codice aggiunge: lettura del diff, node .claude/routing/quality-receipt.cjs review <dir>, la riga node tools/ub-quality/ub-quality.cjs --run --receipt <dir> --test-command <test mirati del piano> <file> solo se fs.existsSync di quel file, e la motivazione dei sopravvissuti con review --equivalent. Chiude con: fermati e chiedi all'utente prima di push su main, release o cancellazioni.",
+        "Return di onStop: {decision:'block', reason} per continuare; {systemMessage} per paused, done o off con motivo; null altrimenti. Dopo un block: continuations++, lastNext, lastAt, lastBlock = {at: now ISO, assistantCount}, salvataggio atomico.",
+        "CLI main(argv, env, out, err): fingerprint <manifest> (output e exit come in C5); stop <session_id> (porta a off ed esce con 0; senza stato esce con 0 e stampa 'nessuno stato'); altro: uso ed exit 2. Root = env.CLAUDE_PROJECT_DIR || process.cwd(). Dispatch con una tabella, CRAP < 10, testata nel processo con out ed err iniettati, perché la copertura Node non vede i processi figli. I sopravvissuti e i siti non coperti nelle funzioni toccate si uccidono con test oppure si motivano nell'handoff.",
+        "Test: repository temporaneo (git init, commit con -c user.name=t -c user.email=t@t -c commit.gpgsign=false) con .claude/routing/policy.json copiato dal kit, manifest .icm/demo/run.json con due fasi (una di codice in forma a, una in forma b con O+STAGE), contratti e transcript JSONL inline modellati sui fatti 1-4 del contratto 01 (human, peer isMeta, task-notification con tool-use-id, isCompactSummary, stop_hook_summary). Ricevute ICM simulate scrivendo .icm/demo/.state-<runId>/<id>.json oppure invocando icm.check con un verify node -e banale. Nessun transcript reale, nessuna sessione Claude.",
+        "Esegui solo: node .claude/routing/delivery.cjs check <id> con node --test tests/autopilot.test.cjs."
+      ],
+      "noQualityReason": null
+    },
+    "05_hook": {
+      "files": [
+        ".claude/hooks/coordinator-stop.cjs",
+        "tests/autopilot-hook.test.cjs"
+      ],
+      "tests": [
+        "tests/autopilot-hook.test.cjs",
+        "tests/coordinator-stop.test.cjs",
+        "tests/autopilot.test.cjs"
+      ],
+      "testCommand": "node --test tests/autopilot-hook.test.cjs tests/coordinator-stop.test.cjs tests/autopilot.test.cjs",
+      "criteria": [
+        {
+          "id": "C1",
+          "text": "Su UserPromptSubmit l'hook esegue markBaseline e poi autopilot.onPrompt; un messaggio restituito arriva come hookSpecificOutput {hookEventName:'UserPromptSubmit', additionalContext}; un prompt 'autopilota stop' porta lo stato a off."
+        },
+        {
+          "id": "C2",
+          "text": "Su Stop l'hook chiama prima policyRules.stopCheck: se c'è un motivo restituisce {decision:'block', reason} senza chiamare autopilot.onStop; solo senza blocco chiama onStop e ne restituisce il risultato ({decision:'block'} oppure {systemMessage})."
+        },
+        {
+          "id": "C3",
+          "text": "Fail-open: un'eccezione di autopilot (modulo assente, stato corrotto, transcript illeggibile nel percorso dell'hook) non blocca mai; l'hook restituisce null o il solo esito di stopCheck ed esce con 0. Con agent_id restituisce null."
+        },
+        {
+          "id": "C4",
+          "text": "Quando un blocco precedente non ha prodotto continuazione (nessun nuovo record assistant dopo lastBlock), il successivo Stop o prompt porta lo stato a paused con il messaggio che inizia con 'Claude Code ha interrotto la continuazione automatica'."
+        },
+        {
+          "id": "C5",
+          "text": "Mai done con next non nullo: in un run fixture con una fase senza ricevuta valida, Stop ripetuti danno block o paused ma lo stato non diventa mai done; diventa done solo dopo che tutte le fasi hanno una ricevuta pass."
+        },
+        {
+          "id": "C6",
+          "text": "run e main di coordinator-stop.cjs hanno CRAP < 10 con il testCommand del piano: main accetta stdin, stdout ed env iniettati ed è testato nel processo (oggi run vale 11.2 e main 12.0 con copertura 0%), e sopravvissuti e siti non coperti nelle form toccate sono uccisi o motivati."
+        },
+        {
+          "id": "C7",
+          "text": "Una notifica di task o un messaggio di un'altra sessione che arriva come UserPromptSubmit mentre lo stato è waiting non lo porta a paused; un prompt umano ordinario nello stesso stato lo porta a paused."
+        }
+      ],
+      "steps": [
+        "Non toccare .claude/routing/autopilot.cjs né policy.cjs: se serve una modifica lì, rispondi BLOCCATO.",
+        "Test rosso in tests/autopilot-hook.test.cjs: progetto temporaneo come in tests/coordinator-stop.test.cjs, con manifest fixture e transcript JSONL inline; chiama stop.run(event, env) per i casi di C1-C5.",
+        "In coordinator-stop.cjs: function loadAutopilot() { try { return require('../routing/autopilot.cjs'); } catch { return null; } }. In run(): UserPromptSubmit esegue markBaseline e poi, in un try separato, ap.onPrompt(root, event, Date.now()), restituendo l'output additionalContext se c'è un messaggio. Stop: reason = stopCheck(...); se c'è, block; altrimenti, in un try separato, ap.onStop(root, event, Date.now()). PostToolUse resta invariato.",
+        "main({stdin, stdout, env}) con default process.stdin, process.stdout e process.env: legge l'input, rimuove il BOM come oggi, chiama run e scrive JSON.stringify(output) solo se output non è null; exit sempre 0. Il blocco require.main === module chiama solo main(). Testa main nel processo con stdin e stdout finti: oggi run (crap 11.2) e main (crap 12.0) hanno copertura 0% perché sono coperti solo da processi figli, che la copertura Node non vede.",
+        "Tieni ogni funzione toccata o nuova con CRAP < 10: run fa solo il dispatch per evento verso funzioni piccole (onPromptEvent, onStopEvent, onPostToolUseEvent) e main resta lineare. I sopravvissuti e i siti non coperti in run, main e nelle nuove funzioni si uccidono con test oppure si motivano nell'handoff.",
+        "Esegui solo: node .claude/routing/delivery.cjs check <id> con il testCommand del piano."
+      ],
+      "noQualityReason": null
+    },
+    "06_doc": {
+      "files": [
+        "CLAUDE.md",
+        "docs/Caronte_Autopilota.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        ".claude/skills/ub-mode/SKILL.md"
+      ],
+      "tests": [
+        "tests/ub-quality.test.cjs",
+        "tests/protocol-opus-rule.test.cjs",
+        "tests/ptc-local-skill.test.cjs"
+      ],
+      "testCommand": "node --test tests/ub-quality.test.cjs tests/protocol-opus-rule.test.cjs tests/ptc-local-skill.test.cjs",
+      "criteria": [
+        {
+          "id": "C1",
+          "text": "CLAUDE.md contiene 'autopilota approva', 'autopilota stop', 'quality-receipt' e 'docs/Caronte_Autopilota.md' in una sezione breve sull'autopilota (approvazione solo da prompt utente, ricevuta di qualità obbligatoria per le fasi di codice)."
+        },
+        {
+          "id": "C2",
+          "text": "docs/Caronte_Autopilota.md contiene 'autopilota approva', 'autopilota stato', 'autopilota stop', 'human', 'quality.json', 'review.json', 'quality-receipt.cjs check', 'fingerprint', 'Esc', 'session_id', 'consecutiv', 'paused' e una riga che inizia con '## Rischi'."
+        },
+        {
+          "id": "C3",
+          "text": "La sezione ## Rischi dichiara: limite di Stop consecutivi di Claude Code non verificato (paused con messaggio), comportamento di Esc non verificato, stabilità di session_id alla ripresa non verificata, assenza di marcatori per prompt pianificati o cross-sessione, timeout Stop di 30 s con status su catene lunghe, record falsificabili via Bash, controllo forma b solo testuale."
+        },
+        {
+          "id": "C4",
+          "text": ".claude/skills/sviluppo-icm/SKILL.md cita 'autopilota' e 'quality.json'; .claude/skills/ub-mode/SKILL.md cita 'quality-receipt' e '--receipt' con la sequenza review, ub-quality --run --receipt, check; i tre test del testCommand restano verdi."
+        },
+        {
+          "id": "C5",
+          "text": "docs/Caronte_Autopilota.md descrive lo stato pending e la conferma al primo Stop, i prefissi dei prompt non umani ignorati, la generazione e rimozione di coverage/lcov.info e la regola delle sole form toccate per CRAP, sopravvissuti e siti non coperti."
+        }
+      ],
+      "steps": [
+        "Solo documentazione: nessun codice. Leggi i test del testCommand per conoscere le stringhe vincolate (per esempio ub-mode citato in CLAUDE.md e 'main line' solo nella nota di adattamento) e non rimuoverle.",
+        "docs/Caronte_Autopilota.md, sezioni: Scopo. Approvazione: node .claude/routing/autopilot.cjs fingerprint <manifest>, la riga 'verify wrapper (forma b): ...', la riga 'autopilota approva <manifest> <impronta8>'; lo stato pending al prompt e la conferma al primo Stop tramite l'ultimo record utente reale con origin.kind human; Git pulito; scadenza 24 h. Stati pending, on, waiting, paused, done, off. Prompt non umani ignorati (prefissi task-notification e 'Another Claude session sent a message:'). Algoritmo Stop in 11 passi. Ricevuta di qualità: coverage lcov generata dai test mirati e poi rimossa, quality.json, review.json, quality-receipt.cjs check <dir> --tests, CRAP < 10 sulle sole funzioni toccate (la più interna), sopravvissuti e siti non coperti delle sole form toccate motivati con review --equivalent. Comandi autopilota stato e autopilota stop. ## Rischi.",
+        "CLAUDE.md: aggiungi un punto breve nella sezione routing o ub-mode con le quattro stringhe di C1, senza cambiare le regole esistenti.",
+        "sviluppo-icm SKILL.md: un paragrafo sull'autopilota (approvazione dell'utente, una fase per continuazione, quality.json e review.json tra gli output delle fasi di codice). ub-mode SKILL.md: un paragrafo sulla ricevuta (quality-receipt review, ub-quality --run --receipt, quality-receipt check).",
+        "Esegui solo: node .claude/routing/delivery.cjs check <id> con il testCommand del piano."
+      ],
+      "noQualityReason": "Fase di sola documentazione Markdown senza logica eseguibile: crapper, dryer e mutator non si applicano; restano i test di testo del testCommand."
+    },
+    "07_kit": {
+      "files": [
+        "install.cjs",
+        "previous-files.json",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/autopilot-install.test.cjs"
+      ],
+      "tests": [
+        "tests/autopilot-install.test.cjs",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/routing.test.cjs"
+      ],
+      "testCommand": "node --test tests/autopilot-install.test.cjs tests/ptc-v3-install.test.cjs tests/routing.test.cjs",
+      "criteria": [
+        {
+          "id": "C1",
+          "text": "install.cjs aggiunge previous.autopilotHashes?.[rel] all'elenco degli hash noti in planAsset, accanto a ptcV3Hashes: una copia del file kit identica a 9b69fd9 si aggiorna senza conflitto, un contenuto personalizzato produce 'Conflitto, file personalizzato'."
+        },
+        {
+          "id": "C2",
+          "text": "previous-files.json contiene autopilotHashes con, per ogni file kitAsset cambiato tra 9b69fd9 e il working tree ed esistente a 9b69fd9, lo sha256 CRLF-normalizzato del contenuto a 9b69fd9; almeno .claude/routing/policy.cjs e .claude/hooks/coordinator-stop.cjs con 64 hex. I file nuovi (autopilot.cjs, quality-receipt.cjs) sono esclusi."
+        },
+        {
+          "id": "C3",
+          "text": "tests/ptc-v3-install.test.cjs confronta l'intervallo fisso c6d3983..9b69fd9 (git diff --name-only c6d3983 9b69fd9 e contenuto a 9b69fd9 tramite git show) invece del working tree, contiene la stringa 9b69fd9 e torna verde senza cambiare ptcV3Hashes."
+        },
+        {
+          "id": "C4",
+          "text": "Nuovo tests/autopilot-install.test.cjs con ORIGIN '9b69fd9' contro il working tree, sullo schema del test ptcV3Hashes, più un caso di installazione che usa il contenuto a 9b69fd9 di policy.cjs; se il commit manca nel clone, i casi vengono saltati con t.skip."
+        },
+        {
+          "id": "C5",
+          "text": "install.cjs aggiunge gli hash come dati: HASH_KEYS e knownHashes(previous, rel) a livello di modulo, con planAsset che chiama knownHashes al posto dell'elenco inline. planAsset e knownHashes hanno CRAP < 10 con il testCommand del piano. Se quality-receipt check attribuisce la modifica alla funzione install() che la racchiude, il worker risponde BLOCCATO con i valori di crap misurati, senza abbassare la soglia."
+        }
+      ],
+      "steps": [
+        "Non toccare file delle fasi 02-06. Verifica che 9b69fd9 esista leggendo l'esito del primo check; se git cat-file fallisce anche fuori dallo skip, rispondi BLOCCATO.",
+        "Test rosso: crea tests/autopilot-install.test.cjs copiando la struttura di 'ptcV3Hashes elenca i file del kit cambiati' (tests/ptc-v3-install.test.cjs righe 30-42) con ORIGIN = '9b69fd9' e previous.autopilotHashes. Esegui il check: il messaggio di deepStrictEqual mostra gli hash attesi, che sono la fonte per previous-files.json (il worker non ha shell).",
+        "Aggiungi un caso come T19 (e) su .claude/routing/policy.cjs: install, scrivi il contenuto a 9b69fd9, reinstalla senza conflitto (contenuto uguale al kit), poi un contenuto personalizzato genera il conflitto.",
+        "previous-files.json: aggiungi la chiave autopilotHashes con gli hash ricavati, senza modificare le altre chiavi. install.cjs: non allungare l'array dentro planAsset. A livello di modulo, fuori da install(), aggiungi HASH_KEYS = ['hashes','v2Hashes','v21Hashes','v232Hashes','v24Hashes','outputFilterHashes','dashboardHashes','v25Hashes','v26Hashes','coordinatorStopHashes','preEccFullHashes','ptcDefaultHashes','ptcV3Hashes','sidebarHashes','autopilotHashes'] e function knownHashes(previous, rel) { return HASH_KEYS.flatMap(k => [].concat(previous[k]?.[rel] ?? [])); }. In planAsset sostituisci le righe 89-92 con const known = knownHashes(previous, rel);. Così planAsset perde tutti i rami ?. e ?? e i futuri hash diventano solo dati. Includi in tests/autopilot-install.test.cjs i test unitari di knownHashes (chiave assente, valore singolo, array sidebarHashes) e i casi già esistenti di conflitto e aggiornamento, perché coprono planAsset.",
+        "tests/ptc-v3-install.test.cjs: aggiungi const PINNED = '9b69fd9'; hasOrigin verifica entrambi i commit; changed = git diff --name-only ORIGIN PINNED; il contenuto nuovo è git show PINNED:rel (try/catch: assente, si salta). Gli altri test restano invariati.",
+        "Esegui solo: node .claude/routing/delivery.cjs check <id> con il testCommand del piano."
+      ],
+      "noQualityReason": null
+    }
+  },
+  "decisions": {
+    "crapBaseline": "Il commit base è review.json.baseCommit, cioè git rev-parse HEAD al momento di quality-receipt review: l'orchestratore committa una volta per fase, quindi HEAD è il commit precedente la fase. check ricalcola con git show e git diff --no-index -U0 gli intervalli cambiati di ogni output e li confronta con quelli registrati. Le righe delle funzioni vengono dalle form defn/<nome> dell'EDN del mutator, perché .metrics/crap.edn non ha righe. Una voce è toccata se il file è nuovo, se la riga manca o se si sovrappone a un intervallo; solo le voci toccate con crap >= 10 fanno fallire. Un exit diverso da 0 di crapper viene registrato e non blocca: ub-quality --receipt esce con 0 se la ricevuta è scritta e decide il check.",
+    "stopLimit": "L'autopilota salva lastBlock {at, assistantCount} a ogni block. Se al successivo Stop o prompt il transcript non ha nuovi record assistant dopo lastBlock, Claude Code ha interrotto la continuazione. Lo stato passa a paused con reason «Claude Code ha interrotto la continuazione automatica: autopilota in pausa. Per riprendere: autopilota approva <manifest> <impronta8>». Il limite proprio resta di 2 x fasi + 2 continuazioni.",
+    "ubQualityDistribution": "tools/ub-quality resta solo nel repository e non è distribuito; 07 tocca solo install.cjs per gli hash. autopilot.cjs e quality-receipt.cjs non lo richiedono mai: SUPPORTED e TEST_PATTERN vivono in .claude/routing/quality-receipt.cjs (distribuito) e ub-quality li importa da lì. Il messaggio di continuazione cita ub-quality solo se il file esiste nella root.",
+    "logLocation": "ub-quality --run --receipt <dir> salva stdout e stderr di ogni tool in <dir>/output/logs/<tool>.log (crapper.log, mutator.log, dryer.log se eseguito). quality.json.tools.<tool> registra exit, log (percorso relativo alla root) e logSha256 (sha256 dei byte del file scritto). check rilegge il log e rifiuta se manca o se lo sha differisce.",
+    "humanPromptWhileOn": "Un prompt umano che non è un comando, con stato on o waiting, porta a paused con reason 'prompt dell'utente'. L'utente ha ripreso il controllo, e proseguire mescolerebbe la sua richiesta con la catena senza una nuova approvazione. Per ripartire serve un nuovo autopilota approva con l'impronta corrente, che azzera contatori, tentativi e stalli.",
+    "approvalCli": "node .claude/routing/autopilot.cjs fingerprint <manifest> stampa tre righe su stdout: 'impronta: <64 hex>', 'verify wrapper (forma b): <id1>,<id2>' oppure 'verify wrapper (forma b): nessuno', poi 'autopilota approva <manifest> <primi 8 hex>', ed esce con 0. Con fasi rifiutate o Git non pulito stampa su stderr 'fase rifiutata <id>: <motivo>' o 'Git non pulito', nessuna riga di approvazione, ed esce con 1. La conferma in chat è 'Autopilota attivo su <manifest> fino a <expiresAt>.', poi la riga forma b, poi 'Per fermarlo: autopilota stop'.",
+    "eventEvidence": "Verificati con fixture inline in 04 e 05: campo prompt, origin.kind human, handback peer isMeta, task-notification con tool-use-id, isCompactSummary, run_in_background, record stop_hook_summary. Non verificabili su eventi registrati, quindi rischi dichiarati nella sezione Rischi del documento: un limite di Stop consecutivi (mitigato da lastBlock e paused), Esc, stabilità di session_id alla ripresa (uno stato per sessione; un id nuovo richiede una nuova approvazione), marcatori di prompt pianificati o cross-sessione (esclusi dalla regola human), presenza del prompt corrente nel transcript già al momento di UserPromptSubmit, timeout Stop di 30 s, record falsificabili via Bash."
+  }
+}
