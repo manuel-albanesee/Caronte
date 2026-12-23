@@ -20,6 +20,7 @@
 - Un task per fase ICM, con marcatore `[ICM:<run.json>/<fase>]` nel titolo o nella descrizione; segnalo completed solo dopo il check con ricevuta valida (gli hook TaskCreated/TaskCompleted bloccano il resto).
 - /indaga, /decisione e /implementa preparano il mandato nel coordinatore e delegano via Agent. Non avviare processi Claude o fork alternativi per aggirare il validatore. Su ripresa dello stesso agente trasmetti solo il delta e il riferimento al mandato; se cambia lo scope prepara un nuovo mandato completo.
 - Richiedi esito, evidenze, verifica e ostacoli. Su BLOCCATO integra una sola volta il requisito mancante o cambia strategia usando le evidenze già raccolte. Il coordinatore dotato di scrittura registra gli handoff dei lettori. Non dichiarare un controllo eseguito se non lo è.
+- Autopilota ICM: l'approvazione (`autopilota approva <manifest> <impronta8>`) arriva solo da un prompt dell'utente; il coordinatore non la scrive mai al suo posto. `autopilota stop` può darlo chiunque. Il coordinatore mostra in chat l'impronta e la riga di approvazione prodotte da `node .claude/routing/autopilot.cjs fingerprint <manifest>`. Nessuna fase di codice si chiude senza una `quality-receipt` valida. Dettagli in `docs/Caronte_Autopilota.md`.
 
 ## Metodo di sviluppo: ub-mode (default)
 
