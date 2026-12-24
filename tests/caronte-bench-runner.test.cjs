@@ -1930,7 +1930,7 @@ test('trustProject: percorso reale, contenuto preesistente conservato', () => {
   fs.mkdirSync(real);
   fs.mkdirSync(config);
   const link = path.join(root, 'link');
-  fs.symlinkSync(real, link);
+  fs.symlinkSync(real, link, 'junction');
   fs.writeFileSync(path.join(config, '.claude.json'), JSON.stringify({ theme: 'x', projects: { '/altro': { a: 1 }, [realOf(real)]: { keep: true } } }));
   B.trustProject(config, link);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(config, '.claude.json'), 'utf8')), {

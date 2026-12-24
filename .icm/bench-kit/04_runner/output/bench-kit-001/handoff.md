@@ -13,7 +13,7 @@ Ultime semplificazioni di questa consegna (stesso comportamento): `reviewTodo` o
 - C5 "la guardia interna riserva perSessionUsd+0.30 per sessione e ripresa e 0.30 per chiamata del revisore (--max-budget-usd 0.25); un costo sconosciuto si conta con la riserva intera; budgetAllows resta come nel verify; una riga pending trovata alla ripresa diventa failed con costo prudente": soddisfatto. Prova: test; codice `sessionReserve`, `RESERVE_USD`, `callCost`, `recoverRow`.
 - C6 "la misura avviene su una copia del workspace finale con lo stesso script per tutti i bracci: oracle_first, oracle_resume, regressions, mutants_killed, survived_mutants, diff_size, out_of_scope, delta_crap, delta_dryer": soddisfatto. Prova: test della misura con strumenti finti.
 - C7 "tagli applicati anche durante la misura, nell'ordine del protocollo, in modo uniforme sui bracci e senza nascondere spesa; check di pilot e results e report secondo le verify 06, 07 e 08": soddisfatto. Prova: test su nextCuts, applyCutsToState (le righe tagliate vanno in `cutRows` e restano nella spesa), checkPilot/checkResults, report --verify.
-- C8 "preflight con i nove controlli ecc, rtk, fsr, ubTools, auth, configIsolation, kitPathHidden, oracleHidden e armAVanilla, a costo zero; run senza LIVE=1 o senza budget esce con errore e senza output": soddisfatto. Prova: test; preflight dal vivo il 2026-12-24 in questo contenitore cloud, senza sessioni: nove su nove veri, circa 25 s, con installazione completa reale di B. Prima installazione circa 3 min 30 s (RTK compilato); ogni progetto B o C occupa circa 930 MB ed è cancellato a fine riga.
+- C8 "preflight con i nove controlli ecc, rtk, fsr, ubTools, auth, configIsolation, kitPathHidden, oracleHidden e armAVanilla, a costo zero; run senza LIVE=1 o senza budget esce con errore e senza output": soddisfatto. Prova: test; preflight dal vivo il 2026-12-24 in questo contenitore cloud, senza sessioni: nove su nove veri, circa 25 s, con installazione completa reale di B. Ripetuto dopo la correzione: nove su nove veri, circa 54 s, senza sessioni. Prima installazione circa 3 min 30 s (RTK compilato); ogni progetto B o C occupa circa 930 MB ed è cancellato a fine riga.
 - C9 "nessun identificativo di modello e nessuna stringa LAVORO_PICCOLO; fixture symlink-safe; nessuna sessione reale nei test": soddisfatto (grep su bench.cjs, overlay.json, CLAUDE.append.md; fixture in directory temporanee). Windows e Node 24: non verificato, solo CI.
 
 ## Comandi e codici di uscita
@@ -34,6 +34,8 @@ Codici (controllati nel codice): 0 completo; 2 argomenti, comando ignoto, LIVE m
 - HOME e USERPROFILE: sotto `os.tmpdir()/bk-home-<hash dello stato>`, fuori dal repository; `k` per B e C, `a` per A.
 - Permessi: `--permission-mode acceptEdits`, stesso `--allowedTools` per i tre bracci, senza strumenti di Caronte; deny di repo kit e oracolo nei settings del progetto temporaneo.
 - MCP: `--strict-mcp-config` per tutti; A senza `--mcp-config`, B e C con `--mcp-config .mcp.json` (`mcpFor`). Il revisore gira con `--tools ""` e prompt di sistema fisso.
+- Attendibilità: `trustProject` scrive `projects[<realpath>].hasTrustDialogAccepted` nella `.claude.json` della config temporanea, per A, B e C; la config dell'utente non viene toccata.
+- Indice FSR: `buildFsrIndex` lo costruisce dopo l'installazione, solo in B e C; un errore ferma il setup.
 - Oracolo: `touchesOracle` scarta la riga (`oracolo-toccato`). Guardie di init: A che vede agent/skill del kit, ECC, hook, ub, RTK o FSR scartata; B o C senza agent del kit: stop con codice 3.
 
 ## Regole di spesa
@@ -53,12 +55,13 @@ Codici (controllati nel codice): 0 completo; 2 argomenti, comando ignoto, LIVE m
 ## Difetti trovati
 - Installatore: ENOTEMPTY su `.caronte/.headroom`, corretto con la catena `.icm/headroom-install-merge` (commit 0eee68c), autorizzata dall'utente.
 - In revisione, corretti: riconoscimento di agent e skill del kit per nome (senza, ogni sessione A sarebbe stata scartata); HOME delle sessioni fuori dal repository; mutator con codice 3 accettato; copertura per `delta_crap`; nomi casuali delle cartelle che contengono fsr/rtk/icm.
+- Pilota, prima sessione C (T2) scartata con `init-ecc-mancante` (0,150991 USD): la cartella temporanea non era attendibile, quindi ECC e i permessi di progetto erano ignorati; inoltre il server fsr falliva perché l'indice non esisteva. Corretto con trustProject e buildFsrIndex. Il preflight ora verifica `claude plugin list` (ecc@skills-dir loaded) e `registry.sqlite3`. La riga scartata resta nello stato con il suo costo.
 
 ## Ricevute che decadono (atteso, non da riparare qui)
 `live-v3.cjs` è output dei run completati ptc-adoption (02_banco), ptc-bench-v3-live (01_runner), ptc-headers-match (01_filtro) e ptc-real-cases (02_scenari), e input di ptc-recipes-desc. Le loro ricevute decadranno perché cambia il file (solo export aggiunti).
 
 ## Ipotesi (verificabili solo con una sessione reale)
-- L'evento init espone `agents` e `skills`; altrimenti B e C si fermano alla prima riga (codice 3).
+- Confermata nel pilota: l'evento init espone `agents`, `skills` e `plugins`.
 - Il costo di una sessione ripresa potrebbe includere il precedente: spesa sovrastimata, mai sottostimata.
 - `--max-budget-usd` può essere superato di poco (riserva 0,30 USD).
 
