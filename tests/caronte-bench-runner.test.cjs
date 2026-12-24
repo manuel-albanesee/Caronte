@@ -2112,3 +2112,79 @@ test('reviewOutcome e callReviewer: limite 429 va in perdita, nessuna riga scart
   assert.deepEqual(lines, ["Limite di utilizzo dell'account raggiunto: rilanciare lo stesso comando dopo il ripristino."]);
   assert.equal(B.readJson(e.stateFile).calibration, null);
 });
+
+// ---- Mutanti sopravvissuti del runner: casi precisi ----
+test('parseStream: costo solo dai result numerici, limite solo da result con errore e 429', () => {
+  const lines = (...evs) => evs.map((e) => JSON.stringify(e)).join('\n');
+  assert.equal(B.parseStream(lines({ type: 'assistant', total_cost_usd: 9 }, { type: 'result' })).costUsd, null);
+  assert.equal(B.parseStream(lines({ type: 'assistant', total_cost_usd: 9 }, { type: 'result', total_cost_usd: 1 })).costUsd, 1);
+  assert.equal(B.parseStream(lines({ type: 'result', is_error: true, api_error_status: 500 })).limited, false);
+  assert.equal(B.parseStream(lines({ type: 'result', is_error: false, api_error_status: 429 })).limited, false);
+  assert.equal(B.parseStream(lines({ type: 'assistant', is_error: true, api_error_status: 429 })).limited, false);
+});
+
+test('preflight: FSR_HOME delle settings uguale, diverso o assente, e progetto fuori dal repo senza deny sul repo', () => {
+  const withFsr = (pick) => preCtx({
+    install: (project, arm, ctx) => {
+      preCtx().c.install(project, arm, ctx);
+      const file = path.join(project, '.claude', 'settings.local.json');
+      const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const home = pick(project);
+      if (home !== undefined) s.env = { FSR_HOME: home };
+      fs.writeFileSync(file, JSON.stringify(s));
+    },
+  }).c;
+  assert.equal(B.preflight(P, withFsr((p) => B.fsrHome(p))).checks.fsr, true);
+  assert.equal(B.preflight(P, withFsr((p) => path.join(p, 'altro'))).checks.fsr, false);
+  assert.equal(B.preflight(P, withFsr(() => undefined)).checks.fsr, true);
+  const open = { ...P, session: { ...P.session, denyPaths: [] } };
+  assert.equal(B.preflight(open, preCtx().c).checks.kitPathHidden, false);
+});
+
+test('loadState: predefiniti esatti su stato privo di campi opzionali', () => {
+  const dir = tmp('bench-ls-');
+  const file = path.join(dir, 'state.json');
+  const head = { mode: 'pilot', frozen: { a: 1 }, budgetSha256: 'x' };
+  const partial = { ...head, rows: {}, cutRows: [], reviews: [], cuts: [] };
+  fs.writeFileSync(file, JSON.stringify(partial));
+  assert.deepEqual(B.loadState(file, head), { reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {}, annulled: [], externalUsd: 0, ...partial });
+});
+
+test('CLI: --annul ignora copie di altro motivo o altro id, --external-usd 0 azzera', () => {
+  const e = cliEnv();
+  const deps = { ...e.deps, preflight: () => PF_OK, calibrate: () => ({ costUsd: 0, passed: true, model: P.review.minModel, correct: 8, agreement: 1 }) };
+  assert.equal(B.main([...e.args, '--max-sessions', '2'], deps), 5);
+  const st = B.readJson(e.stateFile);
+  const id = Object.keys(st.rows)[0];
+  const copy = (cid, reason) => ({ id: cid, status: 'discarded', reason, costUsd: 0, annulled: true });
+  st.annulled = [copy(`${id}~a1`, 'annullata: limite-utilizzo'), copy('ALTRO~a1', 'annullata: difetto del banco')];
+  st.externalUsd = 0.5;
+  B.writeJson(e.stateFile, st);
+  assert.equal(B.main([...e.args, '--annul', id, '--external-usd', '0'], deps), 0);
+  const after = B.readJson(e.stateFile);
+  assert.equal(after.annulled.some((r) => r.id === `${id}~a2` && r.reason === 'annullata: difetto del banco'), true);
+  assert.equal(after.externalUsd, 0);
+});
+
+test('saveTranscript: crea cartelle mancanti e tiene più sessioni nella stessa cartella', () => {
+  const ctx = runCtx({ transcriptsDir: path.join(tmp('bench-tr2-'), 'a', 'b') });
+  const plans = B.planSessions(P, { pilot: true });
+  B.runOne(plans[3], ctx, runDeps([stream(INIT_KIT, 1.5)]));
+  const ctx2 = runCtx({ transcriptsDir: ctx.transcriptsDir });
+  B.runOne(plans[4], ctx2, runDeps([stream(INIT_KIT, 1.5)]));
+  assert.equal(fs.readdirSync(ctx.transcriptsDir).filter((f) => f.endsWith('.jsonl')).length, 2);
+});
+
+test('buildResults: cutUsd somma righe tagliate e annullate, checkResults ignora le annullate', () => {
+  const ctx = fullCtx(() => reply(GOOD), okRows());
+  ctx.state.frozen = { protocolSha256: 'a', tasksDigest: 'b' };
+  ctx.state.cutRows = [{ id: 'c1', costUsd: 0.25 }];
+  ctx.state.annulled = [{ id: 'x~a1', costUsd: 0.5 }];
+  const res = B.buildResults(ctx);
+  assert.equal(res.costs.cutUsd, 0.75);
+  const k = offlineKit();
+  const d = resultsDoc(k);
+  d.annulled = [{ id: 'x~a1', costUsd: 0.5 }];
+  d.costs.cutUsd = 0.5;
+  assert.deepEqual(checkResultsOf(k, d, { ...k.pilot, totalCostUsd: 1 }), []);
+});

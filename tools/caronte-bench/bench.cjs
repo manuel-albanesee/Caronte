@@ -416,7 +416,7 @@ function guardSpend(spent, cap, reserve) {
   if (!budgetAllows({ spentUsd: spent, capUsd: cap, perSessionUsd: reserve })) throw new BudgetStop(`budget: speso ${round6(spent)}, residuo ${round6(cap - spent)}, tetto ${cap}, riserva ${reserve}`);
 }
 const sessionReserve = (P) => P.session.maxBudgetUsdPerSession + RESERVE_USD;
-const callCostOf = (s, reserve) => callCost(s.result && { total_cost_usd: s.costUsd }, reserve);
+const callCostOf = (s, reserve) => callCost({ total_cost_usd: s.costUsd }, reserve);
 const callCost = (result, reserve) => (result && Number.isFinite(result.total_cost_usd) && result.total_cost_usd >= 0 ? result.total_cost_usd : reserve);
 const capFor = (mode, caps, pilotUsd) => (mode === 'pilot' ? caps.pilot : caps.total - pilotUsd);
 
@@ -796,7 +796,7 @@ function callReviewer(prompt, model, ctx, deps) {
   saveState(ctx.stateFile, state);
   const out = spawnReviewer(prompt, model, ctx, deps);
   if (out.limited) {
-    state.lostUsd = round6((state.lostUsd || 0) + out.costUsd);
+    state.lostUsd = round6(state.lostUsd + out.costUsd);
     state.reviewPendingUsd = 0;
     saveState(ctx.stateFile, state);
     throw new LimitStop('limite di utilizzo raggiunto nella chiamata del revisore');
