@@ -699,6 +699,50 @@ test('CLI: nessuna scrittura senza LIVE o budget valido', () => {
   assert.equal(fs.existsSync(e.stateDir), false);
 });
 
+const writeCap = (e, over = {}) => {
+  const file = path.join(e.root, 'cap.json');
+  B.writeJson(file, { recordedBy: 'coordinatore', approved: true, question: 'q', answerText: 'Alza il pilota a 11 USD', approvedAt: '2026-12-24T14:35:57.118Z', pilotUsd: 11, budgetSha256: B.fileSha(e.budget), ...over });
+  return file;
+};
+
+test('CLI: --pilot-cap alza solo il tetto del pilota, ogni condizione da sola lo rifiuta', () => {
+  const e = cliEnv();
+  const caps = [];
+  const deps = { ...e.deps, runOne: (plan, ctx) => { caps.push([ctx.capUsd, ctx.caps.pilot, ctx.caps.total]); return e.deps.runOne(plan, ctx); }, finish: (c, st, out) => B.writeJson(out, B.buildPilot(c)) };
+  const out = path.join(e.root, 'pilot.json');
+  assert.equal(B.main([...e.args, '--pilot-cap', writeCap(e), '--out', out, '--max-sessions', '1'], deps), 5);
+  assert.deepEqual(caps, [[11, 10, 80]]);
+  const bad = [{ approved: false }, { approved: 'true' }, { answerText: '' }, { answerText: '  ' }, { answerText: 5 }, { approvedAt: 'no' }, { approvedAt: 5 }, { budgetSha256: 'x' },
+    { pilotUsd: 10 }, { pilotUsd: 9 }, { pilotUsd: 80.5 }, { pilotUsd: '11' }, { pilotUsd: Infinity }, { pilotUsd: null }];
+  bad.forEach((over, i) => {
+    const e2 = cliEnv();
+    assert.equal(B.main([...e2.args, '--pilot-cap', writeCap(e2, over)], e2.deps), 2, `caso ${i}`);
+    assert.equal(fs.existsSync(e2.stateDir), false, `caso ${i}`);
+  });
+  const e3 = cliEnv();
+  assert.equal(B.main([...e3.args, '--pilot-cap', path.join(e3.root, 'manca.json')], e3.deps), 2);
+  fs.writeFileSync(path.join(e3.root, 'rotto.json'), '{');
+  assert.equal(B.main([...e3.args, '--pilot-cap', path.join(e3.root, 'rotto.json')], e3.deps), 2);
+  assert.equal(B.main([...e3.args.filter((a) => a !== '--pilot'), '--pilot-cap', writeCap(e3)], e3.deps), 2);
+  assert.equal(fs.existsSync(e3.stateDir), false);
+  const ok = cliEnv();
+  assert.equal(B.main([...ok.args, '--pilot-cap', writeCap(ok, { pilotUsd: 80 })], ok.deps), 0);
+});
+
+test('buildPilot: capAmendment solo con l opzione usata', () => {
+  const e = cliEnv();
+  const run = (extra) => {
+    const out = path.join(e.root, `p${Object.keys(extra).length}.json`);
+    const st = path.join(e.root, `s${Object.keys(extra).length}`);
+    const deps = { ...e.deps, finish: (c, s, o) => B.writeJson(o, B.buildPilot(c)) };
+    const args = e.args.map((a) => (a === e.stateDir ? st : a));
+    assert.equal(B.main([...args, '--out', out, ...(extra.cap ? ['--pilot-cap', extra.cap] : [])], deps), 0);
+    return B.readJson(out);
+  };
+  assert.equal('capAmendment' in run({}), false);
+  assert.deepEqual(run({ cap: writeCap(e) }).capAmendment, { pilotUsd: 11, approvedAt: '2026-12-24T14:35:57.118Z', answerText: 'Alza il pilota a 11 USD' });
+});
+
 test('CLI: pilota completo, max-sessions, calibrazione, uscita e stato incongruente', () => {
   const e = cliEnv();
   const hooks = [];
@@ -1599,6 +1643,24 @@ test('mutantsKilled per singolo test: verdi sul riferimento, uccide anche un sol
   assert.equal(m.mutants_killed, 3 / 7);
   const none = () => ({ status: 1, stdout: 'not ok 1 - a\n' });
   assert.equal(B.measureSession(proj, 'T2', { ubToolsDir: 'u' }, { exec: none, ub }).mutants_killed, 0);
+});
+
+test('mutantsKilled: i nomi dei test verdi si confrontano senza il numero TAP', () => {
+  const d = B.taskData('T2');
+  const base = { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n' };
+  const seen = {};
+  const exec = (cmd, args) => {
+    const f = args.filter((a) => a.endsWith('.ts'))[0];
+    seen[f] = (seen[f] || 0) + 1;
+    if (f !== 'test/mine.test.ts') return { status: 0, stdout: '' };
+    return { status: 0, stdout: seen[f] === 1 ? 'ok 1 - a\nok 2 - b\n' : 'ok 7 - a\nok 8 - b\n' };
+  };
+  const proj = tmp('bench-tap-');
+  B.putFiles(proj, { ...base, 'test/mine.test.ts': 't' });
+  const ub = () => ({ entries: null, dryer: null, survived: null });
+  const m = B.measureSession(proj, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.equal(seen['test/mine.test.ts'], 8);
+  assert.equal(m.mutants_killed, 0);
 });
 
 test('mutantsKilled: due file di sessione, uno senza test verdi non viene rilanciato', () => {

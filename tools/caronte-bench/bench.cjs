@@ -953,7 +953,8 @@ function buildPilot(ctx) {
   const totalCostUsd = round6(sumCost(sessions) + calibration.costUsd);
   const projection = pilotProjection(ctx, sessions, calibration, totalCostUsd);
   const ok = projection.totalUsd <= ctx.caps.total && !projection.cuts.includes(SUSPEND);
-  return { frozen: st.frozen, budgetSha256: st.budgetSha256, preflight: { ok: st.preflight.ok, checks: st.preflight.checks }, calibration, sessions, totalCostUsd, externalUsd: st.externalUsd, projection, decision: ok ? 'procedi' : 'sospendi' };
+  const doc = { frozen: st.frozen, budgetSha256: st.budgetSha256, preflight: { ok: st.preflight.ok, checks: st.preflight.checks }, calibration, sessions, totalCostUsd, externalUsd: st.externalUsd, projection, decision: ok ? 'procedi' : 'sospendi' };
+  return ctx.capAmendment ? { ...doc, capAmendment: ctx.capAmendment } : doc;
 }
 function buildResults(ctx) {
   const st = ctx.state;
@@ -1251,6 +1252,15 @@ function readBudget(file, P, protocolSha) {
   const b = readJson(file);
   return b.approved === true && capsValid(b.capsUsd, P.budget.capsUsd) && b.protocolSha256 === protocolSha ? b : null;
 }
+const validDate = (s) => typeof s === 'string' && !Number.isNaN(Date.parse(s));
+const nonEmptyText = (s) => typeof s === 'string' && s.trim() !== '';
+const capDocValid = (c, caps, sha) => Boolean(c) && c.approved === true && nonEmptyText(c.answerText) && validDate(c.approvedAt)
+  && c.budgetSha256 === sha && isNum(c.pilotUsd) && c.pilotUsd > caps.pilot && c.pilotUsd <= caps.total;
+function readPilotCap(file, caps, sha) {
+  let c = null;
+  try { c = file && fs.existsSync(file) ? readJson(file) : null; } catch (e) { c = null; }
+  return capDocValid(c, caps, sha) ? { pilotUsd: c.pilotUsd, approvedAt: c.approvedAt, answerText: c.answerText } : null;
+}
 function readPilotIn(file) {
   const j = file && fs.existsSync(file) ? readJson(file) : null;
   return j && j.decision === 'procedi' ? j : null;
@@ -1337,10 +1347,17 @@ const ctxPaths = (env, st, tmp) => ({
 const claudeProblem = (env, claude, deps) => (env.CARONTE_BENCH_CLAUDE && !fs.existsSync(claude) ? stop(deps, 3, `Eseguibile claude non trovato: ${claude}`) : 0);
 const pilotProblem = (mode, pilotIn, deps) => (mode === 'full' && !pilotIn ? stop(deps, 4, 'Misura completa senza --pilot-in con decisione procedi. Nessuna spesa.') : 0);
 const pilotInFor = (o, mode) => (mode === 'full' ? readPilotIn(o['pilot-in'] && path.resolve(o['pilot-in'])) : null);
+const capUsdOf = (mode, caps, pilotIn, amend) => (amend ? amend.pilotUsd : capFor(mode, caps, pilotIn ? pilotIn.totalCostUsd : 0));
+function capProblem(o, mode, inp, deps) {
+  if (o['pilot-cap'] === undefined) return { amend: null };
+  const amend = mode === 'pilot' ? readPilotCap(path.resolve(String(o['pilot-cap'])), inp.budget.capsUsd, fileSha(inp.budgetFile)) : null;
+  return amend ? { amend } : { code: stop(deps, 2, 'Documento --pilot-cap non valido o usato fuori dal pilota: serve approved true, risposta, data, hash del budget e un tetto tra il pilota e il totale. Nessuna spesa.') };
+}
 function buildCtx(inp, st, env, deps, extra) {
-  const { mode, pilotIn, claude, tmp } = extra;
+  const { mode, pilotIn, claude, tmp, amend } = extra;
   return {
-    P: inp.P, state: st.state, stateFile: st.stateFile, cuts: st.state.cuts, claude, repo: REPO, kit: deps.kit || kitNames(), capUsd: capFor(mode, inp.budget.capsUsd, pilotIn ? pilotIn.totalCostUsd : 0),
+    P: inp.P, state: st.state, stateFile: st.stateFile, cuts: st.state.cuts, claude, repo: REPO, kit: deps.kit || kitNames(), capUsd: capUsdOf(mode, inp.budget.capsUsd, pilotIn, amend),
+    capAmendment: amend || null,
     ...ctxPaths(env, st, tmp), pilot: pilotIn, caps: inp.budget.capsUsd,
     spawn: deps.spawn, git: deps.git, install: deps.install, ...deps.ctx,
   };
@@ -1351,11 +1368,13 @@ function prepareRun(o, env, deps, tmp) {
   if (inp.code) return inp;
   const mode = o.pilot ? 'pilot' : 'full';
   const pilotIn = pilotInFor(o, mode);
+  const cap = capProblem(o, mode, inp, deps);
+  if (cap.code) return { code: cap.code };
   const st = runState(o, mode, inp);
   const claude = env.CARONTE_BENCH_CLAUDE || 'claude';
   const code = claudeProblem(env, claude, deps) || pilotProblem(mode, pilotIn, deps);
   if (code) return { code };
-  return { ctx: buildCtx(inp, st, env, deps, { mode, pilotIn, claude, tmp }), pilotAvg: pilotAverage(pilotIn, inp.P) };
+  return { ctx: buildCtx(inp, st, env, deps, { mode, pilotIn, claude, tmp, amend: cap.amend }), pilotAvg: pilotAverage(pilotIn, inp.P) };
 }
 
 function ensurePreflight(ctx, deps) {
