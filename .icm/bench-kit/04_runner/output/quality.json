@@ -1,15 +1,15 @@
 {
   "version": 1,
   "stage": "04_runner",
-  "createdAt": "2026-12-24T02:50:32.277Z",
-  "startedAt": "2026-12-24T02:34:33.327Z",
-  "finishedAt": "2026-12-24T02:50:32.277Z",
+  "createdAt": "2026-12-24T11:51:03.753Z",
+  "startedAt": "2026-12-24T11:21:39.327Z",
+  "finishedAt": "2026-12-24T11:51:03.753Z",
   "testCommand": "node --test tests/caronte-bench-runner.test.cjs tests/ptc-bench-v3-live.test.cjs",
   "files": [
     {
       "path": "tools/caronte-bench/bench.cjs",
       "test": false,
-      "sha256": "382490b9753e9874d2679d141028e8a9c3cffad87fcaf2ecea0c4a744ce47367"
+      "sha256": "7142735e9f2749c62d1bf5a43e811daa0e111e77be2926b66c0d84dfa0557917"
     },
     {
       "path": "tools/ptc-bench/live-v3.cjs",
@@ -19,7 +19,7 @@
     {
       "path": "tests/caronte-bench-runner.test.cjs",
       "test": true,
-      "sha256": "c2c91ed9f5452c41e35a07f97a2c237e5429e43daf7c81d2f0d9c0afa170c840"
+      "sha256": "4ee1b629b6b5122fe407fd0da1f5c261cd8ff133e22e94cd47f77842c35fd2dc"
     },
     {
       "path": "tests/ptc-bench-v3-live.test.cjs",
@@ -29,33 +29,40 @@
   ],
   "coverage": {
     "log": ".icm/bench-kit/04_runner/output/logs/lcov.info",
-    "sha256": "8d3bbe98c707e5d5fc8f6c6394205ead9a7b19f0d38c2e803a1f7d4a95065594"
+    "sha256": "edc3cf8c312cff4f514e4dfac45bb52c4a76fcb47d8aadb43caa3a9bcf2381fa"
   },
   "tools": {
     "crapper": {
       "exit": 0,
       "log": ".icm/bench-kit/04_runner/output/logs/crapper.log",
-      "logSha256": "3c496369857f8d6aa9117eea5e76b1d44c588f99408930fc4a9cfb9faa40704e"
+      "logSha256": "f05c93ceaeef1f333bc47f6e3d482297fc0c12ec7b97629d65f4444b8f7000e4"
     },
     "mutator": {
       "exit": 3,
       "log": ".icm/bench-kit/04_runner/output/logs/mutator.log",
-      "logSha256": "2ce452062d390261a996173f8a974ea8c638dac1e421add04ecaaf6e919be1b3"
+      "logSha256": "0a60f3888a29cee220508391a7550f998dd1d0b1cb092d67bb2f38faa204a9d1"
     }
   },
   "crap": [
     {
       "file": "tools/caronte-bench/bench.cjs",
+      "name": "preflightChecks",
+      "line": 348,
+      "endLine": 367,
+      "crap": 8.064
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
       "name": "defaultUb",
-      "line": 461,
-      "endLine": 476,
+      "line": 491,
+      "endLine": 506,
       "crap": 8
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "loop",
-      "line": 1128,
-      "endLine": 1140,
+      "line": 1159,
+      "endLine": 1171,
       "crap": 8
     },
     {
@@ -67,30 +74,23 @@
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
-      "name": "preflightChecks",
-      "line": 318,
-      "endLine": 337,
-      "crap": 7.0672
-    },
-    {
-      "file": "tools/caronte-bench/bench.cjs",
       "name": "ensurePreflight",
-      "line": 1217,
-      "endLine": 1224,
+      "line": 1248,
+      "endLine": 1255,
       "crap": 7.049
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "armAVanillaOk",
-      "line": 267,
-      "endLine": 279,
+      "line": 288,
+      "endLine": 300,
       "crap": 7
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "initCheck",
-      "line": 248,
-      "endLine": 254,
+      "line": 269,
+      "endLine": 275,
       "crap": 7
     },
     {
@@ -102,44 +102,51 @@
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
+      "name": "defaultInstall",
+      "line": 190,
+      "endLine": 196,
+      "crap": 6.8396
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
       "name": "observed",
-      "line": 237,
-      "endLine": 245,
+      "line": 258,
+      "endLine": 266,
       "crap": 6.288
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "finishRun",
-      "line": 1142,
-      "endLine": 1154,
+      "line": 1173,
+      "endLine": 1185,
       "crap": 6.0703
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "main",
-      "line": 1250,
-      "endLine": 1258,
+      "line": 1281,
+      "endLine": 1289,
       "crap": 6.0494
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "scoreSession",
-      "line": 600,
-      "endLine": 606,
+      "line": 631,
+      "endLine": 637,
       "crap": 6.0494
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "applyDocSection",
-      "line": 1054,
-      "endLine": 1064,
+      "line": 1085,
+      "endLine": 1095,
       "crap": 6
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "defaultReviewAll",
-      "line": 787,
-      "endLine": 792,
+      "line": 818,
+      "endLine": 823,
       "crap": 6
     },
     {
@@ -152,43 +159,43 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "prepareRun",
-      "line": 1205,
-      "endLine": 1215,
+      "line": 1236,
+      "endLine": 1246,
       "crap": 6
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "projectionOf",
-      "line": 634,
-      "endLine": 643,
+      "line": 665,
+      "endLine": 674,
       "crap": 6
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "readBudget",
-      "line": 1106,
-      "endLine": 1110,
+      "line": 1137,
+      "endLine": 1141,
       "crap": 6
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewRow",
-      "line": 759,
-      "endLine": 775,
+      "line": 790,
+      "endLine": 806,
       "crap": 6
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "rowIssues",
-      "line": 841,
-      "endLine": 845,
+      "line": 872,
+      "endLine": 876,
       "crap": 6
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "snapshot",
-      "line": 413,
-      "endLine": 422,
+      "line": 443,
+      "endLine": 452,
       "crap": 6
     },
     {
@@ -201,50 +208,50 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reportFiles",
-      "line": 1065,
-      "endLine": 1080,
+      "line": 1096,
+      "endLine": 1111,
       "crap": 5.6667
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "checkCommand",
-      "line": 940,
-      "endLine": 950,
+      "line": 971,
+      "endLine": 981,
       "crap": 5.3906
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "resumeSession",
-      "line": 573,
-      "endLine": 588,
+      "line": 604,
+      "endLine": 619,
       "crap": 5.2743
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "applyCutsToState",
-      "line": 656,
-      "endLine": 666,
+      "line": 687,
+      "endLine": 697,
       "crap": 5.2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "spawnReviewer",
-      "line": 687,
-      "endLine": 696,
+      "line": 718,
+      "endLine": 727,
       "crap": 5.2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runInputs",
-      "line": 1161,
-      "endLine": 1169,
+      "line": 1192,
+      "endLine": 1200,
       "crap": 5.024
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "scoreMetrics",
-      "line": 595,
-      "endLine": 599,
+      "line": 626,
+      "endLine": 630,
       "crap": 5.024
     },
     {
@@ -257,113 +264,106 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "capsValid",
-      "line": 1105,
-      "endLine": 1105,
+      "line": 1136,
+      "endLine": 1136,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "execute",
-      "line": 1226,
-      "endLine": 1239,
+      "line": 1257,
+      "endLine": 1270,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "failCount",
-      "line": 430,
-      "endLine": 434,
+      "line": 460,
+      "endLine": 464,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "gitIn",
-      "line": 197,
-      "endLine": 200,
+      "line": 218,
+      "endLine": 221,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "oracleHiddenOk",
-      "line": 312,
-      "endLine": 315,
+      "line": 342,
+      "endLine": 345,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "parseOpts",
-      "line": 1096,
-      "endLine": 1104,
+      "line": 1127,
+      "endLine": 1135,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pilotAverage",
-      "line": 644,
-      "endLine": 648,
+      "line": 675,
+      "endLine": 679,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "readPilotIn",
-      "line": 1111,
-      "endLine": 1114,
+      "line": 1142,
+      "endLine": 1145,
       "crap": 5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
-      "name": "defaultInstall",
-      "line": 190,
-      "endLine": 195,
-      "crap": 4.25
-    },
-    {
-      "file": "tools/caronte-bench/bench.cjs",
       "name": "eccInstalled",
-      "line": 290,
-      "endLine": 294,
+      "line": 312,
+      "endLine": 316,
       "crap": 4.25
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "nameOf",
-      "line": 236,
-      "endLine": 236,
+      "line": 257,
+      "endLine": 257,
       "crap": 4.25
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "playSession",
-      "line": 608,
-      "endLine": 618,
+      "line": 639,
+      "endLine": 649,
       "crap": 4.128
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "prepareSession",
-      "line": 542,
-      "endLine": 554,
+      "line": 572,
+      "endLine": 585,
       "crap": 4.128
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "stdoutOf",
-      "line": 556,
-      "endLine": 556,
+      "line": 587,
+      "endLine": 587,
       "crap": 4.125
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "decisionIssues",
-      "line": 882,
-      "endLine": 890,
+      "line": 913,
+      "endLine": 921,
       "crap": 4.0741
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "measureSession",
-      "line": 506,
-      "endLine": 527,
+      "line": 536,
+      "endLine": 557,
       "crap": 4.0741
     },
     {
@@ -376,15 +376,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "judgeFirst",
-      "line": 563,
-      "endLine": 571,
+      "line": 594,
+      "endLine": 602,
       "crap": 4.0466
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "toolInputs",
-      "line": 256,
-      "endLine": 259,
+      "line": 277,
+      "endLine": 280,
       "crap": 4.0312
     },
     {
@@ -404,36 +404,43 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "authOk",
-      "line": 298,
-      "endLine": 302,
+      "line": 321,
+      "endLine": 325,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildFsrIndex",
+      "line": 209,
+      "endLine": 216,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "callCost",
-      "line": 358,
-      "endLine": 358,
+      "line": 388,
+      "endLine": 388,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "configIsolationOk",
-      "line": 305,
-      "endLine": 307,
+      "line": 335,
+      "endLine": 337,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "envClean",
-      "line": 303,
-      "endLine": 304,
+      "line": 333,
+      "endLine": 334,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "exitCodeOf",
-      "line": 1115,
-      "endLine": 1120,
+      "line": 1146,
+      "endLine": 1151,
       "crap": 4
     },
     {
@@ -460,29 +467,29 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pairRecords",
-      "line": 973,
-      "endLine": 975,
+      "line": 1004,
+      "endLine": 1006,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reportCommand",
-      "line": 1081,
-      "endLine": 1091,
+      "line": 1112,
+      "endLine": 1122,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewTodo",
-      "line": 748,
-      "endLine": 753,
+      "line": 779,
+      "endLine": 784,
       "crap": 4
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runCalibration",
-      "line": 736,
-      "endLine": 742,
+      "line": 767,
+      "endLine": 773,
       "crap": 4
     },
     {
@@ -495,8 +502,8 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sessionIdOf",
-      "line": 216,
-      "endLine": 216,
+      "line": 237,
+      "endLine": 237,
       "crap": 4
     },
     {
@@ -509,8 +516,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "stopsLoop",
-      "line": 1122,
-      "endLine": 1122,
+      "line": 1153,
+      "endLine": 1153,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "trustProject",
+      "line": 199,
+      "endLine": 206,
       "crap": 4
     },
     {
@@ -523,92 +537,92 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "preflightIssues",
-      "line": 846,
-      "endLine": 850,
+      "line": 877,
+      "endLine": 881,
       "crap": 3.576
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "defaultCalibrate",
-      "line": 726,
-      "endLine": 735,
+      "line": 757,
+      "endLine": 766,
       "crap": 3.3333
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "defaultFinish",
-      "line": 821,
-      "endLine": 824,
+      "line": 852,
+      "endLine": 855,
       "crap": 3.3333
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "resultsCostIssues",
-      "line": 917,
-      "endLine": 924,
+      "line": 948,
+      "endLine": 955,
       "crap": 3.3333
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "calibrationUsd",
-      "line": 364,
-      "endLine": 364,
+      "line": 394,
+      "endLine": 394,
       "crap": 3.1406
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "buildCtx",
-      "line": 1196,
-      "endLine": 1203,
+      "line": 1227,
+      "endLine": 1234,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "buildPilot",
-      "line": 806,
-      "endLine": 814,
+      "line": 837,
+      "endLine": 845,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "calibrationReviewer",
-      "line": 712,
-      "endLine": 724,
+      "line": 743,
+      "endLine": 755,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "canResumeFor",
-      "line": 594,
-      "endLine": 594,
+      "line": 625,
+      "endLine": 625,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "claudeProblem",
-      "line": 1193,
-      "endLine": 1193,
+      "line": 1224,
+      "endLine": 1224,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "cutReviews",
-      "line": 776,
-      "endLine": 786,
+      "line": 807,
+      "endLine": 817,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "dropResume",
-      "line": 655,
-      "endLine": 655,
+      "line": 686,
+      "endLine": 686,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "ednNumber",
-      "line": 448,
-      "endLine": 451,
+      "line": 478,
+      "endLine": 481,
       "crap": 3
     },
     {
@@ -621,232 +635,246 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "failedChecks",
-      "line": 1125,
-      "endLine": 1125,
+      "line": 1156,
+      "endLine": 1156,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "gitOut",
-      "line": 532,
-      "endLine": 536,
+      "line": 562,
+      "endLine": 566,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "kitNames",
-      "line": 227,
-      "endLine": 233,
+      "line": 248,
+      "endLine": 254,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "kitPathHiddenOk",
-      "line": 308,
-      "endLine": 311,
+      "line": 338,
+      "endLine": 341,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "listOrNone",
-      "line": 1008,
-      "endLine": 1008,
+      "line": 1039,
+      "endLine": 1039,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "loadState",
-      "line": 368,
-      "endLine": 378,
+      "line": 398,
+      "endLine": 408,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "mutatorOk",
-      "line": 457,
-      "endLine": 457,
+      "line": 487,
+      "endLine": 487,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "nextCuts",
-      "line": 649,
-      "endLine": 654,
+      "line": 680,
+      "endLine": 685,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "oracleScore",
-      "line": 437,
-      "endLine": 445,
+      "line": 467,
+      "endLine": 475,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "parseStream",
-      "line": 218,
-      "endLine": 223,
+      "line": 239,
+      "endLine": 244,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pilotInFor",
-      "line": 1195,
-      "endLine": 1195,
+      "line": 1226,
+      "endLine": 1226,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pilotProblem",
-      "line": 1194,
-      "endLine": 1194,
+      "line": 1225,
+      "endLine": 1225,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pluginLoaded",
+      "line": 328,
+      "endLine": 332,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "qualityOf",
-      "line": 489,
-      "endLine": 504,
+      "line": 519,
+      "endLine": 534,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "recoverReview",
-      "line": 381,
-      "endLine": 381,
+      "line": 411,
+      "endLine": 411,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "repsFor",
-      "line": 904,
-      "endLine": 904,
+      "line": 935,
+      "endLine": 935,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "resumesIssues",
-      "line": 910,
-      "endLine": 910,
+      "line": 941,
+      "endLine": 941,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewIssues",
-      "line": 912,
-      "endLine": 916,
+      "line": 943,
+      "endLine": 947,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewOutcome",
-      "line": 683,
-      "endLine": 686,
+      "line": 714,
+      "endLine": 717,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sameHeader",
-      "line": 367,
-      "endLine": 367,
+      "line": 397,
+      "endLine": 397,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "skipped",
-      "line": 412,
-      "endLine": 412,
+      "line": 442,
+      "endLine": 442,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "spendOf",
-      "line": 365,
-      "endLine": 365,
+      "line": 395,
+      "endLine": 395,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "streamCost",
-      "line": 217,
-      "endLine": 217,
+      "line": 238,
+      "endLine": 238,
       "crap": 3
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "calibrationIssues",
-      "line": 851,
-      "endLine": 860,
+      "line": 882,
+      "endLine": 891,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "costOf",
-      "line": 959,
-      "endLine": 959,
+      "line": 990,
+      "endLine": 990,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "ednField",
-      "line": 447,
-      "endLine": 447,
+      "line": 477,
+      "endLine": 477,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "fmtCi",
-      "line": 994,
-      "endLine": 994,
+      "line": 1025,
+      "endLine": 1025,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "frozenIssues",
-      "line": 834,
-      "endLine": 840,
+      "line": 865,
+      "endLine": 871,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrPython",
+      "line": 208,
+      "endLine": 208,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "launch",
-      "line": 558,
-      "endLine": 561,
+      "line": 589,
+      "endLine": 592,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "listNames",
-      "line": 264,
-      "endLine": 264,
+      "line": 285,
+      "endLine": 285,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pilotCostIssues",
-      "line": 870,
-      "endLine": 876,
+      "line": 901,
+      "endLine": 907,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "projectionIssues",
-      "line": 878,
-      "endLine": 881,
+      "line": 909,
+      "endLine": 912,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runNodeTests",
-      "line": 426,
-      "endLine": 429,
+      "line": 456,
+      "endLine": 459,
       "crap": 2.5
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runState",
-      "line": 1171,
-      "endLine": 1176,
+      "line": 1202,
+      "endLine": 1207,
       "crap": 2.5
     },
     {
@@ -859,8 +887,8 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "violationLines",
-      "line": 1010,
-      "endLine": 1013,
+      "line": 1041,
+      "endLine": 1044,
       "crap": 2.1481
     },
     {
@@ -873,43 +901,43 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "armHome",
-      "line": 317,
-      "endLine": 317,
+      "line": 347,
+      "endLine": 347,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "armMean",
-      "line": 1006,
-      "endLine": 1006,
+      "line": 1037,
+      "endLine": 1037,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "bad",
-      "line": 829,
-      "endLine": 829,
+      "line": 860,
+      "endLine": 860,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "buildDocSection",
-      "line": 1039,
-      "endLine": 1052,
+      "line": 1070,
+      "endLine": 1083,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "buildReport",
-      "line": 1014,
-      "endLine": 1038,
+      "line": 1045,
+      "endLine": 1069,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "capFor",
-      "line": 359,
-      "endLine": 359,
+      "line": 389,
+      "endLine": 389,
       "crap": 2
     },
     {
@@ -922,22 +950,22 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "coverageIssues",
-      "line": 861,
-      "endLine": 869,
+      "line": 892,
+      "endLine": 900,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "ctxPaths",
-      "line": 1187,
-      "endLine": 1191,
+      "line": 1218,
+      "endLine": 1222,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "cutsPrefixIssues",
-      "line": 877,
-      "endLine": 877,
+      "line": 908,
+      "endLine": 908,
       "crap": 2
     },
     {
@@ -950,50 +978,64 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "diffOf",
-      "line": 963,
-      "endLine": 963,
+      "line": 994,
+      "endLine": 994,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "eccLoaded",
+      "line": 327,
+      "endLine": 327,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "fmt",
-      "line": 993,
-      "endLine": 993,
+      "line": 1024,
+      "endLine": 1024,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrInstalled",
+      "line": 317,
+      "endLine": 318,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "guardSpend",
-      "line": 354,
-      "endLine": 356,
+      "line": 384,
+      "endLine": 386,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "idsWith",
-      "line": 797,
-      "endLine": 797,
+      "line": 828,
+      "endLine": 828,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "initBaseline",
-      "line": 211,
-      "endLine": 211,
+      "line": 232,
+      "endLine": 232,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "isExec",
-      "line": 265,
-      "endLine": 265,
+      "line": 286,
+      "endLine": 286,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "isNum",
-      "line": 830,
-      "endLine": 830,
+      "line": 861,
+      "endLine": 861,
       "crap": 2
     },
     {
@@ -1006,22 +1048,22 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "lastOf",
-      "line": 215,
-      "endLine": 215,
+      "line": 236,
+      "endLine": 236,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "lcovReady",
-      "line": 458,
-      "endLine": 460,
+      "line": 488,
+      "endLine": 490,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "list",
-      "line": 831,
-      "endLine": 831,
+      "line": 862,
+      "endLine": 862,
       "crap": 2
     },
     {
@@ -1041,22 +1083,22 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "mean",
-      "line": 633,
-      "endLine": 633,
+      "line": 664,
+      "endLine": 664,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "metricRows",
-      "line": 1007,
-      "endLine": 1007,
+      "line": 1038,
+      "endLine": 1038,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "mutantsKilled",
-      "line": 478,
-      "endLine": 486,
+      "line": 508,
+      "endLine": 516,
       "crap": 2
     },
     {
@@ -1069,15 +1111,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "parseJsonOr",
-      "line": 680,
-      "endLine": 682,
+      "line": 711,
+      "endLine": 713,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "parseLine",
-      "line": 214,
-      "endLine": 214,
+      "line": 235,
+      "endLine": 235,
       "crap": 2
     },
     {
@@ -1090,36 +1132,36 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "preflight",
-      "line": 339,
-      "endLine": 345,
+      "line": 369,
+      "endLine": 375,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "putFiles",
-      "line": 404,
-      "endLine": 411,
+      "line": 434,
+      "endLine": 441,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "recoverRow",
-      "line": 379,
-      "endLine": 379,
+      "line": 409,
+      "endLine": 409,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reportCtx",
-      "line": 976,
-      "endLine": 979,
+      "line": 1007,
+      "endLine": 1010,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "repsIssues",
-      "line": 905,
-      "endLine": 909,
+      "line": 936,
+      "endLine": 940,
       "crap": 2
     },
     {
@@ -1132,15 +1174,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "rtkInstalled",
-      "line": 296,
-      "endLine": 296,
+      "line": 319,
+      "endLine": 319,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runOffline",
-      "line": 1246,
-      "endLine": 1248,
+      "line": 1277,
+      "endLine": 1279,
       "crap": 2
     },
     {
@@ -1153,36 +1195,36 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "spawnOptions",
-      "line": 557,
-      "endLine": 557,
+      "line": 588,
+      "endLine": 588,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "successesOf",
-      "line": 958,
-      "endLine": 958,
+      "line": 989,
+      "endLine": 989,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "touchesOracle",
-      "line": 260,
-      "endLine": 260,
+      "line": 281,
+      "endLine": 281,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "trialSetup",
-      "line": 281,
-      "endLine": 288,
+      "line": 302,
+      "endLine": 310,
       "crap": 2
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "ubToolsOk",
-      "line": 316,
-      "endLine": 316,
+      "line": 346,
+      "endLine": 346,
       "crap": 2
     },
     {
@@ -1202,57 +1244,57 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "anyExists",
-      "line": 289,
-      "endLine": 289,
+      "line": 311,
+      "endLine": 311,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "budgetAllows",
-      "line": 353,
-      "endLine": 353,
+      "line": 383,
+      "endLine": 383,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "buildResults",
-      "line": 815,
-      "endLine": 820,
+      "line": 846,
+      "endLine": 851,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "buildVerdict",
-      "line": 980,
-      "endLine": 992,
+      "line": 1011,
+      "endLine": 1023,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "callReviewer",
-      "line": 697,
-      "endLine": 706,
+      "line": 728,
+      "endLine": 737,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "changedPaths",
-      "line": 423,
-      "endLine": 423,
+      "line": 453,
+      "endLine": 453,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "checkPilot",
-      "line": 891,
-      "endLine": 903,
+      "line": 922,
+      "endLine": 934,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "checkResults",
-      "line": 925,
-      "endLine": 939,
+      "line": 956,
+      "endLine": 970,
       "crap": 1
     },
     {
@@ -1265,43 +1307,43 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "closeRow",
-      "line": 590,
-      "endLine": 590,
+      "line": 621,
+      "endLine": 621,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "commitBaseline",
-      "line": 206,
-      "endLine": 210,
+      "line": 227,
+      "endLine": 231,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "countSurvived",
-      "line": 455,
-      "endLine": 455,
+      "line": 485,
+      "endLine": 485,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "cpsOf",
-      "line": 961,
-      "endLine": 961,
+      "line": 992,
+      "endLine": 992,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "decodeMap",
-      "line": 396,
-      "endLine": 396,
+      "line": 426,
+      "endLine": 426,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "emptyState",
-      "line": 362,
-      "endLine": 362,
+      "line": 392,
+      "endLine": 392,
       "crap": 1
     },
     {
@@ -1321,22 +1363,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "firstRow",
-      "line": 592,
-      "endLine": 592,
-      "crap": 1
-    },
-    {
-      "file": "tools/caronte-bench/bench.cjs",
-      "name": "fsrInstalled",
-      "line": 295,
-      "endLine": 295,
+      "line": 623,
+      "endLine": 623,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "gitDiff",
-      "line": 537,
-      "endLine": 540,
+      "line": 567,
+      "endLine": 570,
       "crap": 1
     },
     {
@@ -1349,8 +1384,8 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "hasReview",
-      "line": 747,
-      "endLine": 747,
+      "line": 778,
+      "endLine": 778,
       "crap": 1
     },
     {
@@ -1370,22 +1405,22 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "homeRootFor",
-      "line": 1156,
-      "endLine": 1159,
+      "line": 1187,
+      "endLine": 1190,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "idsIssues",
-      "line": 911,
-      "endLine": 911,
+      "line": 942,
+      "endLine": 942,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "initRepo",
-      "line": 201,
-      "endLine": 205,
+      "line": 222,
+      "endLine": 226,
       "crap": 1
     },
     {
@@ -1398,15 +1433,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "isTest",
-      "line": 393,
-      "endLine": 393,
+      "line": 423,
+      "endLine": 423,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "keptRows",
-      "line": 956,
-      "endLine": 956,
+      "line": 987,
+      "endLine": 987,
       "crap": 1
     },
     {
@@ -1419,57 +1454,57 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "mdTable",
-      "line": 997,
-      "endLine": 997,
+      "line": 1028,
+      "endLine": 1028,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "metricOf",
-      "line": 962,
-      "endLine": 962,
+      "line": 993,
+      "endLine": 993,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "mkTmp",
-      "line": 394,
-      "endLine": 394,
+      "line": 424,
+      "endLine": 424,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "okOnly",
-      "line": 957,
-      "endLine": 957,
+      "line": 988,
+      "endLine": 988,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "orderedRows",
-      "line": 796,
-      "endLine": 796,
+      "line": 827,
+      "endLine": 827,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "parseCrapEdn",
-      "line": 452,
-      "endLine": 454,
+      "line": 482,
+      "endLine": 484,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pendingRow",
-      "line": 382,
-      "endLine": 382,
+      "line": 412,
+      "endLine": 412,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "pilotProjection",
-      "line": 798,
-      "endLine": 805,
+      "line": 829,
+      "endLine": 836,
       "crap": 1
     },
     {
@@ -1482,15 +1517,15 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "publicRow",
-      "line": 795,
-      "endLine": 795,
+      "line": 826,
+      "endLine": 826,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "putRow",
-      "line": 383,
-      "endLine": 386,
+      "line": 413,
+      "endLine": 416,
       "crap": 1
     },
     {
@@ -1503,22 +1538,22 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "realRows",
-      "line": 832,
-      "endLine": 832,
+      "line": 863,
+      "endLine": 863,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "recoverPending",
-      "line": 380,
-      "endLine": 380,
+      "line": 410,
+      "endLine": 410,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "remainingRows",
-      "line": 1121,
-      "endLine": 1121,
+      "line": 1152,
+      "endLine": 1152,
       "crap": 1
     },
     {
@@ -1538,85 +1573,85 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewAttempt",
-      "line": 754,
-      "endLine": 758,
+      "line": 785,
+      "endLine": 789,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewPartsOf",
-      "line": 746,
-      "endLine": 746,
+      "line": 777,
+      "endLine": 777,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "reviewerArgs",
-      "line": 679,
-      "endLine": 679,
+      "line": 710,
+      "endLine": 710,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "rmTmp",
-      "line": 395,
-      "endLine": 395,
+      "line": 425,
+      "endLine": 425,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "round6",
-      "line": 352,
-      "endLine": 352,
+      "line": 382,
+      "endLine": 382,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runHomes",
-      "line": 1178,
-      "endLine": 1185,
+      "line": 1209,
+      "endLine": 1216,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "runOne",
-      "line": 620,
-      "endLine": 629,
+      "line": 651,
+      "endLine": 660,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sameList",
-      "line": 833,
-      "endLine": 833,
+      "line": 864,
+      "endLine": 864,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sampleRows",
-      "line": 964,
-      "endLine": 964,
+      "line": 995,
+      "endLine": 995,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "saveState",
-      "line": 366,
-      "endLine": 366,
+      "line": 396,
+      "endLine": 396,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sessionReserve",
-      "line": 357,
-      "endLine": 357,
+      "line": 387,
+      "endLine": 387,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "settle",
-      "line": 707,
-      "endLine": 711,
+      "line": 738,
+      "endLine": 742,
       "crap": 1
     },
     {
@@ -1636,99 +1671,99 @@
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "spendLines",
-      "line": 1009,
-      "endLine": 1009,
+      "line": 1040,
+      "endLine": 1040,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "spentLine",
-      "line": 1126,
-      "endLine": 1126,
+      "line": 1157,
+      "endLine": 1157,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "stageIn",
-      "line": 435,
-      "endLine": 435,
+      "line": 465,
+      "endLine": 465,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "statCells",
-      "line": 996,
-      "endLine": 996,
+      "line": 1027,
+      "endLine": 1027,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "statFns",
-      "line": 965,
-      "endLine": 971,
+      "line": 996,
+      "endLine": 1002,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "stop",
-      "line": 1124,
-      "endLine": 1124,
+      "line": 1155,
+      "endLine": 1155,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sumCost",
-      "line": 363,
-      "endLine": 363,
+      "line": 393,
+      "endLine": 393,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "sumOf",
-      "line": 960,
-      "endLine": 960,
+      "line": 991,
+      "endLine": 991,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "summarize",
-      "line": 972,
-      "endLine": 972,
+      "line": 1003,
+      "endLine": 1003,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "taskData",
-      "line": 397,
-      "endLine": 403,
+      "line": 427,
+      "endLine": 433,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "toLf",
-      "line": 1053,
-      "endLine": 1053,
+      "line": 1084,
+      "endLine": 1084,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "updateCuts",
-      "line": 667,
-      "endLine": 675,
+      "line": 698,
+      "endLine": 706,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "withDefaults",
-      "line": 1241,
-      "endLine": 1244,
+      "line": 1272,
+      "endLine": 1275,
       "crap": 1
     },
     {
       "file": "tools/caronte-bench/bench.cjs",
       "name": "withoutTests",
-      "line": 424,
-      "endLine": 424,
+      "line": 454,
+      "endLine": 454,
       "crap": 1
     },
     {
@@ -2378,31 +2413,31 @@
   ],
   "survivors": [
     {
-      "id": "8fb580f07bc4",
+      "id": "72fc321f39a6",
       "file": "tools/caronte-bench/bench.cjs",
       "form": "defn/buildCtx",
-      "start": 64867,
-      "end": 64868,
-      "line": 1196,
-      "endLine": 1203
+      "start": 66872,
+      "end": 66873,
+      "line": 1227,
+      "endLine": 1234
     },
     {
-      "id": "2a12fa6f6995",
+      "id": "c5e8177af1cf",
       "file": "tools/caronte-bench/bench.cjs",
       "form": "defn/buildPilot",
-      "start": 42846,
-      "end": 42848,
-      "line": 806,
-      "endLine": 814
+      "start": 44851,
+      "end": 44853,
+      "line": 837,
+      "endLine": 845
     },
     {
-      "id": "e8e4257f90a0",
+      "id": "05721ed52fa0",
       "file": "tools/caronte-bench/bench.cjs",
       "form": "defn/sumOf",
-      "start": 51074,
-      "end": 51075,
-      "line": 960,
-      "endLine": 960
+      "start": 53079,
+      "end": 53080,
+      "line": 991,
+      "endLine": 991
     },
     {
       "id": "90bde9584311",

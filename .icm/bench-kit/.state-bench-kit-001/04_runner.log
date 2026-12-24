@@ -1,6 +1,6 @@
 OK .icm/bench-kit/04_runner
 TAP version 13
-# (node:18411) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:21455) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # CARONTE_BENCH_LIVE=1 mancante: nessuna azione.
 # Comando ignoto: usare run, check o report.
@@ -18,7 +18,7 @@ TAP version 13
 # Errore: x
 # Errore: x
 # Preflight fallito: nessun dettaglio. Nessuna spesa.
-# Eseguibile claude non trovato: /tmp/bench-proc-E6I1P2/bench-cli-fLpneX/nope.cjs
+# Eseguibile claude non trovato: /tmp/bench-proc-NUaYMA/bench-cli-Bycnsp/nope.cjs
 # Misura completa senza --pilot-in con decisione procedi. Nessuna spesa.
 # Misura completa senza --pilot-in con decisione procedi. Nessuna spesa.
 # Tetto raggiunto: la proiezione supera il residuo anche con tutti i tagli (speso 0, residuo 1, tetto 1). Sospeso, serve una nuova approvazione.
@@ -26,850 +26,886 @@ TAP version 13
 # Subtest: overlay B: forma dichiarata
 ok 1 - overlay B: forma dichiarata
   ---
-  duration_ms: 0.84334
+  duration_ms: 1.228442
   type: 'test'
   ...
 # Subtest: applyOverlay cambia solo la copia e il checkRouting differisce solo per LAVORO_LEGGERO
 ok 2 - applyOverlay cambia solo la copia e il checkRouting differisce solo per LAVORO_LEGGERO
   ---
-  duration_ms: 15.743582
+  duration_ms: 21.380471
   type: 'test'
   ...
 # Subtest: piano: 49 righe, 1 warmup, rep 1 e 2; pilota 7 righe
 ok 3 - piano: 49 righe, 1 warmup, rep 1 e 2; pilota 7 righe
   ---
-  duration_ms: 0.765114
+  duration_ms: 0.901217
   type: 'test'
   ...
 # Subtest: ambiente: isolamento per braccio
 ok 4 - ambiente: isolamento per braccio
   ---
-  duration_ms: 1.30565
+  duration_ms: 1.65346
   type: 'test'
   ...
 # Subtest: stripPath rimuove singole voci
 ok 5 - stripPath rimuove singole voci
   ---
-  duration_ms: 0.174988
+  duration_ms: 0.203757
   type: 'test'
   ...
 # Subtest: prompt, trattamento e argomenti
 ok 6 - prompt, trattamento e argomenti
   ---
-  duration_ms: 0.290684
+  duration_ms: 0.275239
   type: 'test'
   ...
 # Subtest: setupArm: A senza kit, B con overlay solo per lavori leggeri, deny nelle settings
 ok 7 - setupArm: A senza kit, B con overlay solo per lavori leggeri, deny nelle settings
   ---
-  duration_ms: 17.565645
+  duration_ms: 20.810848
   type: 'test'
   ...
 # Subtest: initBaseline: template vuoto, gpgsign spento, errore di git lanciato
 ok 8 - initBaseline: template vuoto, gpgsign spento, errore di git lanciato
   ---
-  duration_ms: 1.090937
+  duration_ms: 1.784328
   type: 'test'
   ...
 # Subtest: applyOverlay valida e non scrive nulla se qualcosa non va
 ok 9 - applyOverlay valida e non scrive nulla se qualcosa non va
   ---
-  duration_ms: 49.543851
+  duration_ms: 72.461821
   type: 'test'
   ...
 # Subtest: defaultInstall lancia install.cjs con --ecc-full e fallisce se lo stato non e 0
 ok 10 - defaultInstall lancia install.cjs con --ecc-full e fallisce se lo stato non e 0
   ---
-  duration_ms: 32.424702
+  duration_ms: 43.178953
   type: 'test'
   ...
 # Subtest: initCheck riconosce solo i nomi del kit
 ok 11 - initCheck riconosce solo i nomi del kit
   ---
-  duration_ms: 0.508894
+  duration_ms: 0.747956
   type: 'test'
   ...
 # Subtest: parseStream usa l ultimo result; touchesOracle ha confine di percorso
 ok 12 - parseStream usa l ultimo result; touchesOracle ha confine di percorso
   ---
-  duration_ms: 0.552149
+  duration_ms: 0.789596
   type: 'test'
   ...
 # Subtest: preflight: nove controlli reali a costo zero
 ok 13 - preflight: nove controlli reali a costo zero
   ---
-  duration_ms: 23.644828
+  duration_ms: 29.886573
   type: 'test'
   ...
 # Subtest: preflight: ubTools cerca <dir>/<tool>/<tool>
 ok 14 - preflight: ubTools cerca <dir>/<tool>/<tool>
   ---
-  duration_ms: 21.790684
+  duration_ms: 28.138997
   type: 'test'
   ...
 # Subtest: preflight: una voce di PATH sotto ~/.claude non rompe l'isolamento, un altro valore si
 ok 15 - preflight: una voce di PATH sotto ~/.claude non rompe l'isolamento, un altro valore si
   ---
-  duration_ms: 41.348934
+  duration_ms: 49.451721
   type: 'test'
   ...
 # Subtest: preflight: ogni controllo puo fallire da solo
 ok 16 - preflight: ogni controllo puo fallire da solo
   ---
-  duration_ms: 232.488789
+  duration_ms: 339.018245
   type: 'test'
   ...
 # Subtest: preflight: install fallita non lancia, ecc rtk fsr falsi con errore
 ok 17 - preflight: install fallita non lancia, ecc rtk fsr falsi con errore
   ---
-  duration_ms: 4.936127
+  duration_ms: 7.904005
   type: 'test'
   ...
 # Subtest: preflight: auth usa l eseguibile risolto, un .cjs si lancia con node
 ok 18 - preflight: auth usa l eseguibile risolto, un .cjs si lancia con node
   ---
-  duration_ms: 25.493979
+  duration_ms: 27.694554
   type: 'test'
   ...
 # Subtest: spesa: budgetAllows, guardSpend, costo di una chiamata e cap
 ok 19 - spesa: budgetAllows, guardSpend, costo di una chiamata e cap
   ---
-  duration_ms: 0.364047
+  duration_ms: 0.431449
   type: 'test'
   ...
 # Subtest: stato: creato, riletto, incongruenza con errore, spesa dallo stato, pending recuperata
 ok 20 - stato: creato, riletto, incongruenza con errore, spesa dallo stato, pending recuperata
   ---
-  duration_ms: 0.914587
+  duration_ms: 1.27071
   type: 'test'
   ...
 # Subtest: runOne: riga ok, pending su disco prima dello spawn, directory rimosse
 ok 21 - runOne: riga ok, pending su disco prima dello spawn, directory rimosse
   ---
-  duration_ms: 58.429372
+  duration_ms: 88.830357
   type: 'test'
   ...
 # Subtest: runOne: failed senza result, costo ignoto = riserva 3.30
 ok 22 - runOne: failed senza result, costo ignoto = riserva 3.30
   ---
-  duration_ms: 30.679903
+  duration_ms: 43.343658
   type: 'test'
   ...
 # Subtest: runOne: scartata per init mancante e per oracolo toccato, anche nella ripresa
 ok 23 - runOne: scartata per init mancante e per oracolo toccato, anche nella ripresa
   ---
-  duration_ms: 73.809287
+  duration_ms: 104.837106
   type: 'test'
   ...
 # Subtest: runOne: ripresa quando oracle_first e 0, poi negata dal budget
 ok 24 - runOne: ripresa quando oracle_first e 0, poi negata dal budget
   ---
-  duration_ms: 94.19316
+  duration_ms: 131.39813
   type: 'test'
   ...
 # Subtest: runOne: errore di setup toglie la riga pending e lascia le directory pulite
 ok 25 - runOne: errore di setup toglie la riga pending e lascia le directory pulite
   ---
-  duration_ms: 4.993399
+  duration_ms: 7.380622
   type: 'test'
   ...
 # Subtest: funzioni pure di misura
 ok 26 - funzioni pure di misura
   ---
-  duration_ms: 0.981609
+  duration_ms: 1.318126
   type: 'test'
   ...
 # Subtest: defaultUb: strumenti finti, mutator 0 e 3 accettati, lcov non vuoto basta
 ok 27 - defaultUb: strumenti finti, mutator 0 e 3 accettati, lcov non vuoto basta
   ---
-  duration_ms: 4.219
+  duration_ms: 6.744806
   type: 'test'
   ...
 # Subtest: measureSession: ub solo sui file esistenti, mutator solo dopo e senza oracolo
 ok 28 - measureSession: ub solo sui file esistenti, mutator solo dopo e senza oracolo
   ---
-  duration_ms: 3.836075
+  duration_ms: 3.617951
   type: 'test'
   ...
 # Subtest: misura reale su T6: riferimento verde e stato iniziale rosso
 ok 29 - misura reale su T6: riferimento verde e stato iniziale rosso
   ---
-  duration_ms: 275.607367
+  duration_ms: 424.946212
   type: 'test'
   ...
 # Subtest: tagli: ordine, proiezione e trattamento dello stato
 ok 30 - tagli: ordine, proiezione e trattamento dello stato
   ---
-  duration_ms: 0.601355
+  duration_ms: 0.808512
   type: 'test'
   ...
 # Subtest: CLI: nessuna scrittura senza LIVE o budget valido
 ok 31 - CLI: nessuna scrittura senza LIVE o budget valido
   ---
-  duration_ms: 3.310281
+  duration_ms: 4.407771
   type: 'test'
   ...
 # Subtest: CLI: pilota completo, max-sessions, calibrazione, uscita e stato incongruente
 ok 32 - CLI: pilota completo, max-sessions, calibrazione, uscita e stato incongruente
   ---
-  duration_ms: 10.282529
+  duration_ms: 20.948884
   type: 'test'
   ...
 # Subtest: CLI: pending recuperata senza rilancio, stop su ripresa negata e su init-campi-assenti
 ok 33 - CLI: pending recuperata senza rilancio, stop su ripresa negata e su init-campi-assenti
   ---
-  duration_ms: 25.97622
+  duration_ms: 33.242642
   type: 'test'
   ...
 # Subtest: CLI: preflight fallito, claude assente, misura completa con pilot-in e tagli
 ok 34 - CLI: preflight fallito, claude assente, misura completa con pilot-in e tagli
   ---
-  duration_ms: 15.196907
+  duration_ms: 28.11207
   type: 'test'
   ...
 # Subtest: projectionOf: con resume=0 le righe chiuse valgono il primo costo; media del pilota dalle sessioni
 ok 35 - projectionOf: con resume=0 le righe chiuse valgono il primo costo; media del pilota dalle sessioni
   ---
-  duration_ms: 0.35135
+  duration_ms: 0.602749
   type: 'test'
   ...
 # Subtest: CLI: ogni uscita non zero scrive una riga in italiano con il motivo
 ok 36 - CLI: ogni uscita non zero scrive una riga in italiano con il motivo
   ---
-  duration_ms: 19.233326
+  duration_ms: 23.965002
   type: 'test'
   ...
 # Subtest: CLI: le home di lavoro esistono prima dell uso
 ok 37 - CLI: le home di lavoro esistono prima dell uso
   ---
-  duration_ms: 2.018475
+  duration_ms: 3.63803
   type: 'test'
   ...
 # Subtest: CLI: home fuori dal repo e percorsi assoluti anche con --state relativo
 ok 38 - CLI: home fuori dal repo e percorsi assoluti anche con --state relativo
   ---
-  duration_ms: 4.94677
+  duration_ms: 7.621335
   type: 'test'
   ...
 # Subtest: CLI: preflight fallito riporta anche l errore
 ok 39 - CLI: preflight fallito riporta anche l errore
   ---
-  duration_ms: 3.689837
+  duration_ms: 2.531258
   type: 'test'
   ...
 # Subtest: end-to-end: bench.cjs con spawn predefinito verso lo stub di claude
 ok 40 - end-to-end: bench.cjs con spawn predefinito verso lo stub di claude
   ---
-  duration_ms: 43.243825
+  duration_ms: 74.069355
   type: 'test'
   ...
 # Subtest: callReviewer: argomenti, costo reale, riserva su disco prima dello spawn
 ok 41 - callReviewer: argomenti, costo reale, riserva su disco prima dello spawn
   ---
-  duration_ms: 2.253722
+  duration_ms: 3.727813
   type: 'test'
   ...
 # Subtest: callReviewer: guardSpend con riserva 0,30 blocca senza spawn
 ok 42 - callReviewer: guardSpend con riserva 0,30 blocca senza spawn
   ---
-  duration_ms: 0.190508
+  duration_ms: 0.337741
   type: 'test'
   ...
 # Subtest: stato: riserva pendente diventa perdita alla ripartenza e conta nella spesa
 ok 43 - stato: riserva pendente diventa perdita alla ripartenza e conta nella spesa
   ---
-  duration_ms: 0.184463
+  duration_ms: 0.203842
   type: 'test'
   ...
 # Subtest: defaultCalibrate: non superata con sonnet, escalation, costo di tutte le chiamate
 ok 44 - defaultCalibrate: non superata con sonnet, escalation, costo di tutte le chiamate
   ---
-  duration_ms: 45.649355
+  duration_ms: 52.577015
   type: 'test'
   ...
 # Subtest: defaultCalibrate: riprende dalle chiamate già pagate senza ripagarle
 ok 45 - defaultCalibrate: riprende dalle chiamate già pagate senza ripagarle
   ---
-  duration_ms: 36.92357
+  duration_ms: 47.939361
   type: 'test'
   ...
 # Subtest: CLI: calibrazione non superata dà codice 4 senza sessioni, e non si rifà
 ok 46 - CLI: calibrazione non superata dà codice 4 senza sessioni, e non si rifà
   ---
-  duration_ms: 4.324809
+  duration_ms: 6.062391
   type: 'test'
   ...
 # Subtest: defaultReviewAll: pilota non revisiona; ordine fisso; nessuna ripetizione
 ok 47 - defaultReviewAll: pilota non revisiona; ordine fisso; nessuna ripetizione
   ---
-  duration_ms: 3.541922
+  duration_ms: 4.990438
   type: 'test'
   ...
 # Subtest: defaultReviewAll: 3 tentativi poi escalation, costi conservati; riga scartata se tutti falliscono
 ok 48 - defaultReviewAll: 3 tentativi poi escalation, costi conservati; riga scartata se tutti falliscono
   ---
-  duration_ms: 5.042397
+  duration_ms: 6.696942
   type: 'test'
   ...
 # Subtest: defaultReviewAll: budget, taglio review-rep-singola, poi codice 6 senza sospendi nei tagli
 ok 49 - defaultReviewAll: budget, taglio review-rep-singola, poi codice 6 senza sospendi nei tagli
   ---
-  duration_ms: 3.205808
+  duration_ms: 5.377423
   type: 'test'
   ...
 # Subtest: buildResults e buildPilot: forma, ordine, nessun diff, costi coerenti
 ok 50 - buildResults e buildPilot: forma, ordine, nessun diff, costi coerenti
   ---
-  duration_ms: 4.175365
+  duration_ms: 3.711362
   type: 'test'
   ...
 # Subtest: checkPilot: documento valido senza errori, ogni regola rotta produce il suo errore
 ok 51 - checkPilot: documento valido senza errori, ogni regola rotta produce il suo errore
   ---
-  duration_ms: 34.364597
+  duration_ms: 56.148324
   type: 'test'
   ...
 # Subtest: checkResults: documento valido senza errori, ogni regola rotta produce il suo errore
 ok 52 - checkResults: documento valido senza errori, ogni regola rotta produce il suo errore
   ---
-  duration_ms: 34.756188
+  duration_ms: 49.466127
   type: 'test'
   ...
 # Subtest: check CLI: codice 0 se valido, 7 con una riga per motivo su stderr, nessun LIVE richiesto
 ok 53 - check CLI: codice 0 se valido, 7 con una riga per motivo su stderr, nessun LIVE richiesto
   ---
-  duration_ms: 10.31404
+  duration_ms: 7.70858
   type: 'test'
   ...
 # Subtest: summarize: statistiche calcolate a mano (riga fallita, costo per successo, taglio resume=0)
 ok 54 - summarize: statistiche calcolate a mano (riga fallita, costo per successo, taglio resume=0)
   ---
-  duration_ms: 1.252342
+  duration_ms: 2.052224
   type: 'test'
   ...
 # Subtest: report: produce verdict, report, sezione e documento con le asserzioni dei verify 06-08
 ok 55 - report: produce verdict, report, sezione e documento con le asserzioni dei verify 06-08
   ---
-  duration_ms: 15.831547
+  duration_ms: 28.44988
   type: 'test'
   ...
 # Subtest: report: la riga scartata non pesa, il taglio resume=0 usa costFirstUsd
 ok 56 - report: la riga scartata non pesa, il taglio resume=0 usa costFirstUsd
   ---
-  duration_ms: 34.632883
+  duration_ms: 43.300364
   type: 'test'
   ...
 # Subtest: report --verify: rileva la modifica di ciascun file e non scrive nulla
 ok 57 - report --verify: rileva la modifica di ciascun file e non scrive nulla
   ---
-  duration_ms: 47.697968
+  duration_ms: 64.460946
   type: 'test'
   ...
 # Subtest: applyDocSection: sostituisce o aggiunge una volta, rispetta CRLF, rimuove duplicati
 ok 58 - applyDocSection: sostituisce o aggiunge una volta, rispetta CRLF, rimuove duplicati
   ---
-  duration_ms: 0.133663
+  duration_ms: 0.182349
   type: 'test'
   ...
 # Subtest: piano: ordine esatto con seme fisso, riga di warmup con braccio e task iniziali
 ok 59 - piano: ordine esatto con seme fisso, riga di warmup con braccio e task iniziali
   ---
-  duration_ms: 0.131373
+  duration_ms: 0.222444
   type: 'test'
   ...
 # Subtest: overlay: confini di validazione e messaggio per ogni controllo
 ok 60 - overlay: confini di validazione e messaggio per ogni controllo
   ---
-  duration_ms: 8.880306
+  duration_ms: 11.32817
   type: 'test'
   ...
 # Subtest: ambiente: senza PATH di base la voce nasce con il cargo del kit, la chiave Path resta com e
 ok 61 - ambiente: senza PATH di base la voce nasce con il cargo del kit, la chiave Path resta com e
   ---
-  duration_ms: 0.154896
+  duration_ms: 0.23054
   type: 'test'
   ...
 # Subtest: defaultInstall: ogni stato non zero fallisce, stderr assente o lungo e troncato a 300 dall inizio
 ok 62 - defaultInstall: ogni stato non zero fallisce, stderr assente o lungo e troncato a 300 dall inizio
   ---
-  duration_ms: 0.591793
+  duration_ms: 0.587069
   type: 'test'
   ...
 # Subtest: preflight: braccio A non vanilla se gli argomenti nominano uno strumento del kit
 ok 63 - preflight: braccio A non vanilla se gli argomenti nominano uno strumento del kit
   ---
-  duration_ms: 23.518692
+  duration_ms: 162.174113
   type: 'test'
   ...
 # Subtest: preflight: rtk --version gira con l ambiente del braccio kit; la cartella utente e quella indicata o ~/.claude
 ok 64 - preflight: rtk --version gira con l ambiente del braccio kit; la cartella utente e quella indicata o ~/.claude
   ---
-  duration_ms: 90.30445
+  duration_ms: 118.695618
   type: 'test'
   ...
 # Subtest: preflight: usa il primo task del protocollo e la HOME del braccio A
 ok 65 - preflight: usa il primo task del protocollo e la HOME del braccio A
   ---
-  duration_ms: 52.332764
+  duration_ms: 57.722911
   type: 'test'
   ...
 # Subtest: mutanti overlay: edits vuoti rifiutati, esattamente 4 file accettati, 5 no
 ok 66 - mutanti overlay: edits vuoti rifiutati, esattamente 4 file accettati, 5 no
   ---
-  duration_ms: 0.690201
+  duration_ms: 0.757636
   type: 'test'
   ...
 # Subtest: mutanti ambiente e parseStream: UB_TOOLS_DIR del ctx o di base, init solo se system/init
 ok 67 - mutanti ambiente e parseStream: UB_TOOLS_DIR del ctx o di base, init solo se system/init
   ---
-  duration_ms: 0.24994
+  duration_ms: 0.292167
   type: 'test'
   ...
 # Subtest: mutanti init: template rimosso anche se git lo cancella, kitNames esclude non .md e cartelle .md
 ok 68 - mutanti init: template rimosso anche se git lo cancella, kitNames esclude non .md e cartelle .md
   ---
-  duration_ms: 0.49726
+  duration_ms: 1.121932
   type: 'test'
   ...
 # Subtest: mutanti preflight: isExec predefinito, oracolo nascosto, nessun residuo
 ok 69 - mutanti preflight: isExec predefinito, oracolo nascosto, nessun residuo
   ---
-  duration_ms: 129.36476
+  duration_ms: 149.528665
   type: 'test'
   ...
 # Subtest: mutanti spesa e stato: messaggio esatto, campi di stato vecchio, perdita della riserva
 ok 70 - mutanti spesa e stato: messaggio esatto, campi di stato vecchio, perdita della riserva
   ---
-  duration_ms: 0.316867
+  duration_ms: 0.357753
   type: 'test'
   ...
 # Subtest: mutanti git: gitDiff lancia con undefined o stato 1, maxBuffer esatto
 ok 71 - mutanti git: gitDiff lancia con undefined o stato 1, maxBuffer esatto
   ---
-  duration_ms: 0.147256
+  duration_ms: 0.220326
   type: 'test'
   ...
 # Subtest: mutanti runOne: opzioni di spawn, HOME per braccio, pulizia, costo su disco, tempo
 ok 72 - mutanti runOne: opzioni di spawn, HOME per braccio, pulizia, costo su disco, tempo
   ---
-  duration_ms: 75.412488
+  duration_ms: 101.221787
   type: 'test'
   ...
 # Subtest: mutanti CLAUDE.md di B: separatore solo se manca il fine riga
 ok 73 - mutanti CLAUDE.md di B: separatore solo se manca il fine riga
   ---
-  duration_ms: 32.95581
+  duration_ms: 30.812102
   type: 'test'
   ...
 # Subtest: mutanti nextCuts: proiezione uguale al residuo nessun taglio, sopra un taglio
 ok 74 - mutanti nextCuts: proiezione uguale al residuo nessun taglio, sopra un taglio
   ---
-  duration_ms: 0.14441
+  duration_ms: 0.17068
   type: 'test'
   ...
 # Subtest: mutanti misura: test della sessione, diff senza test, fuori perimetro, killed, opzioni exec
 ok 75 - mutanti misura: test della sessione, diff senza test, fuori perimetro, killed, opzioni exec
   ---
-  duration_ms: 16.606694
+  duration_ms: 14.406782
   type: 'test'
   ...
 # Subtest: mutanti defaultUb: lcov assente, vuoto o di 1 byte; crap.edn assente; exec undefined
 ok 76 - mutanti defaultUb: lcov assente, vuoto o di 1 byte; crap.edn assente; exec undefined
   ---
-  duration_ms: 3.682495
+  duration_ms: 4.94993
   type: 'test'
   ...
 # Subtest: mutanti callReviewer: opzioni di spawn esatte
 ok 77 - mutanti callReviewer: opzioni di spawn esatte
   ---
-  duration_ms: 1.399883
+  duration_ms: 1.136581
   type: 'test'
   ...
 # Subtest: mutanti checkPilot: soglie di calibrazione incluse, 0 ammesso, NaN e infinito rifiutati
 ok 78 - mutanti checkPilot: soglie di calibrazione incluse, 0 ammesso, NaN e infinito rifiutati
   ---
-  duration_ms: 8.670122
+  duration_ms: 11.480612
   type: 'test'
   ...
 # Subtest: mutanti checkPilot: copertura, un solo errore per la coppia mancante
 ok 79 - mutanti checkPilot: copertura, un solo errore per la coppia mancante
   ---
-  duration_ms: 7.736425
+  duration_ms: 3.929779
   type: 'test'
   ...
 # Subtest: mutanti checkPilot: differenza di costo esattamente 1e-6 rifiutata, tetto del pilota e totale ammessi a pari
 ok 80 - mutanti checkPilot: differenza di costo esattamente 1e-6 rifiutata, tetto del pilota e totale ammessi a pari
   ---
-  duration_ms: 11.013067
+  duration_ms: 17.797992
   type: 'test'
   ...
 # Subtest: mutanti checkResults: ripetizioni in ordine qualunque, revisioni solo per ok e rep previste
 ok 81 - mutanti checkResults: ripetizioni in ordine qualunque, revisioni solo per ok e rep previste
   ---
-  duration_ms: 5.3356
+  duration_ms: 5.241598
   type: 'test'
   ...
 # Subtest: mutanti checkResults: costi con confini esatti
 ok 82 - mutanti checkResults: costi con confini esatti
   ---
-  duration_ms: 13.909147
+  duration_ms: 14.954221
   type: 'test'
   ...
 # Subtest: mutanti decisione: procedi con proiezione uguale al tetto totale è valido
 ok 83 - mutanti decisione: procedi con proiezione uguale al tetto totale è valido
   ---
-  duration_ms: 4.091662
+  duration_ms: 4.321475
   type: 'test'
   ...
 # Subtest: mutanti pairRecords e summarize: coppie incomplete escluse, medie per lato
 ok 84 - mutanti pairRecords e summarize: coppie incomplete escluse, medie per lato
   ---
-  duration_ms: 0.568595
+  duration_ms: 0.593567
   type: 'test'
   ...
 # Subtest: mutanti report: medie per braccio e riga di spesa esatte
 ok 85 - mutanti report: medie per braccio e riga di spesa esatte
   ---
-  duration_ms: 14.537324
+  duration_ms: 10.984068
   type: 'test'
   ...
 # Subtest: mutanti applyDocSection: documento che comincia con la sezione la sostituisce
 ok 86 - mutanti applyDocSection: documento che comincia con la sezione la sostituisce
   ---
-  duration_ms: 0.078124
+  duration_ms: 0.107123
   type: 'test'
   ...
 # Subtest: mutanti parseOpts, readBudget, homeRootFor
 ok 87 - mutanti parseOpts, readBudget, homeRootFor
   ---
-  duration_ms: 1.376766
+  duration_ms: 1.801907
   type: 'test'
   ...
 # Subtest: mut716: chiavi di calibrazione con suffisso |1 e |2 per ogni chiamata
 ok 88 - mut716: chiavi di calibrazione con suffisso |1 e |2 per ogni chiamata
   ---
-  duration_ms: 37.773182
+  duration_ms: 52.247118
   type: 'test'
   ...
 # Subtest: mut751: reviewTodo ha ordine indipendente dall'inserimento
 ok 89 - mut751: reviewTodo ha ordine indipendente dall'inserimento
   ---
-  duration_ms: 0.311698
+  duration_ms: 0.52558
   type: 'test'
   ...
 # Subtest: mut760: modello della revisione da calibrazione o minModel
 ok 90 - mut760: modello della revisione da calibrazione o minModel
   ---
-  duration_ms: 1.96207
+  duration_ms: 2.729068
   type: 'test'
   ...
 # Subtest: mut776: con review-rep-singola già applicato e budget esaurito, BudgetStop senza spawn
 ok 91 - mut776: con review-rep-singola già applicato e budget esaurito, BudgetStop senza spawn
   ---
-  duration_ms: 0.381105
+  duration_ms: 1.177128
   type: 'test'
   ...
 # Subtest: mut802-811 e 807: buildPilot, tagli, totale e ordine
 ok 92 - mut802-811 e 807: buildPilot, tagli, totale e ordine
   ---
-  duration_ms: 1.060374
+  duration_ms: 1.918386
   type: 'test'
   ...
 # Subtest: mut959: costPerSuccessPct.point esatto
 ok 93 - mut959: costPerSuccessPct.point esatto
   ---
-  duration_ms: 46.044666
+  duration_ms: 68.215338
   type: 'test'
   ...
 # Subtest: mut1111: --pilot-in assente o inesistente in misura completa dà 4 senza eccezioni
 ok 94 - mut1111: --pilot-in assente o inesistente in misura completa dà 4 senza eccezioni
   ---
-  duration_ms: 3.754201
+  duration_ms: 3.897658
   type: 'test'
   ...
 # Subtest: mut1125: messaggio del lotto parziale
 ok 95 - mut1125: messaggio del lotto parziale
   ---
-  duration_ms: 2.176027
+  duration_ms: 2.575898
   type: 'test'
   ...
 # Subtest: mut1187-1198: ctx del preflight (percorsi ub, kit, tetti)
 ok 96 - mut1187-1198: ctx del preflight (percorsi ub, kit, tetti)
   ---
-  duration_ms: 16.301214
+  duration_ms: 19.053333
   type: 'test'
   ...
 # Subtest: mut313: oracleHidden falso da solo per ciascuna condizione
 ok 97 - mut313: oracleHidden falso da solo per ciascuna condizione
   ---
-  duration_ms: 68.286885
+  duration_ms: 95.434176
   type: 'test'
   ...
 # Subtest: mut344: la cartella temporanea cancellata dall'auth non fa lanciare il preflight
 ok 98 - mut344: la cartella temporanea cancellata dall'auth non fa lanciare il preflight
   ---
-  duration_ms: 21.270505
+  duration_ms: 30.520228
   type: 'test'
   ...
 # Subtest: mut921: spesa pari al tetto ammessa, tetto + 0.000001 rifiutato
 ok 99 - mut921: spesa pari al tetto ammessa, tetto + 0.000001 rifiutato
   ---
-  duration_ms: 5.40721
+  duration_ms: 12.5613
   type: 'test'
   ...
 # Subtest: mut424: una modifica ai soli test non conta in diff_size
 ok 100 - mut424: una modifica ai soli test non conta in diff_size
   ---
-  duration_ms: 6.203781
+  duration_ms: 6.793388
   type: 'test'
   ...
 # Subtest: armAVanilla: il nome della cartella oracolo non conta, uno strumento del kit nelle impostazioni si
 ok 101 - armAVanilla: il nome della cartella oracolo non conta, uno strumento del kit nelle impostazioni si
   ---
-  duration_ms: 46.677018
+  duration_ms: 52.48661
+  type: 'test'
+  ...
+# Subtest: trustProject: percorso reale, contenuto preesistente conservato
+ok 102 - trustProject: percorso reale, contenuto preesistente conservato
+  ---
+  duration_ms: 0.549157
+  type: 'test'
+  ...
+# Subtest: prepareSession: trust scritto per A, B e C nella config temporanea
+ok 103 - prepareSession: trust scritto per A, B e C nella config temporanea
+  ---
+  duration_ms: 20.355969
+  type: 'test'
+  ...
+# Subtest: preflight: ecc vero solo se plugin list riporta ecc@skills-dir loaded
+ok 104 - preflight: ecc vero solo se plugin list riporta ecc@skills-dir loaded
+  ---
+  duration_ms: 247.95083
+  type: 'test'
+  ...
+# Subtest: preflight: plugin list gira nel progetto di prova con ambiente di B e trust scritto
+ok 105 - preflight: plugin list gira nel progetto di prova con ambiente di B e trust scritto
+  ---
+  duration_ms: 34.395041
+  type: 'test'
+  ...
+# Subtest: buildFsrIndex: argomenti, cwd ed env esatti; errori con messaggio esatto
+ok 106 - buildFsrIndex: argomenti, cwd ed env esatti; errori con messaggio esatto
+  ---
+  duration_ms: 0.948668
+  type: 'test'
+  ...
+# Subtest: defaultInstall: indice FSR costruito per B e C, mai per A, dopo l installazione
+ok 107 - defaultInstall: indice FSR costruito per B e C, mai per A, dopo l installazione
+  ---
+  duration_ms: 109.227545
   type: 'test'
   ...
 # Subtest: sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
-ok 102 - sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
+ok 108 - sessionEnv rimuove CLAUDE_CONFIG_DIR e CARONTE_PTC_MCP senza mutare la base
   ---
-  duration_ms: 0.744419
+  duration_ms: 1.236923
   type: 'test'
   ...
 # Subtest: planLive produce 24 righe A/C freddo con dimensioni e seed di default
-ok 103 - planLive produce 24 righe A/C freddo con dimensioni e seed di default
+ok 109 - planLive produce 24 righe A/C freddo con dimensioni e seed di default
   ---
-  duration_ms: 1.331279
+  duration_ms: 1.978479
   type: 'test'
   ...
 # Subtest: promptFor: A e C identici salvo il suggerimento ptc_run
-ok 104 - promptFor: A e C identici salvo il suggerimento ptc_run
+ok 110 - promptFor: A e C identici salvo il suggerimento ptc_run
   ---
-  duration_ms: 0.236898
+  duration_ms: 0.270776
   type: 'test'
   ...
 # Subtest: claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
-ok 105 - claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
+ok 111 - claudeArgs: A senza mcp-config, C con mcp-config e tool ptc
   ---
-  duration_ms: 0.184918
+  duration_ms: 0.326042
   type: 'test'
   ...
 # Subtest: parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
-ok 106 - parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
+ok 112 - parseLiveStream e classifyPtc: ricette, piani liberi, errori e retry
   ---
-  duration_ms: 0.435352
+  duration_ms: 0.734381
   type: 'test'
   ...
 # Subtest: checkInit: guardia A senza ptc, C con ptc_run
-ok 107 - checkInit: guardia A senza ptc, C con ptc_run
+ok 113 - checkInit: guardia A senza ptc, C con ptc_run
   ---
-  duration_ms: 0.151113
+  duration_ms: 0.305718
   type: 'test'
   ...
 # Subtest: scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
-ok 108 - scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
+ok 114 - scoreAnswer: testo, blocco di codice, ordine chiavi e ordine array
   ---
-  duration_ms: 0.366427
+  duration_ms: 0.782626
   type: 'test'
   ...
 # Subtest: runLive: guardia di spesa, nessun processo avviato
-ok 109 - runLive: guardia di spesa, nessun processo avviato
+ok 115 - runLive: guardia di spesa, nessun processo avviato
   ---
-  duration_ms: 1.030499
+  duration_ms: 2.068067
   type: 'test'
   ...
 # Subtest: runLive end-to-end con stub: righe, budget, tabella e resume
-ok 110 - runLive end-to-end con stub: righe, budget, tabella e resume
+ok 116 - runLive end-to-end con stub: righe, budget, tabella e resume
   ---
-  duration_ms: 156.255507
+  duration_ms: 229.807098
   type: 'test'
   ...
 # Subtest: runLive: scarti guardia-init e processo
-ok 111 - runLive: scarti guardia-init e processo
+ok 117 - runLive: scarti guardia-init e processo
   ---
-  duration_ms: 943.409591
+  duration_ms: 1396.020313
   type: 'test'
   ...
 # Subtest: runLive: risposta senza JSON o max-turns non e scartata
-ok 112 - runLive: risposta senza JSON o max-turns non e scartata
+ok 118 - runLive: risposta senza JSON o max-turns non e scartata
   ---
-  duration_ms: 110.020039
+  duration_ms: 153.235973
   type: 'test'
   ...
 # Subtest: runLive: binario inesistente, versione sconosciuta e righe scartate
-ok 113 - runLive: binario inesistente, versione sconosciuta e righe scartate
+ok 119 - runLive: binario inesistente, versione sconosciuta e righe scartate
   ---
-  duration_ms: 454.395611
+  duration_ms: 696.739734
   type: 'test'
   ...
 # Subtest: runLive: comando sconosciuto con contesto di default
-ok 114 - runLive: comando sconosciuto con contesto di default
+ok 120 - runLive: comando sconosciuto con contesto di default
   ---
-  duration_ms: 0.275162
+  duration_ms: 0.319636
   type: 'test'
   ...
 # Subtest: defaultInstall: installazione reale in una root temporanea, e fallimento
-ok 115 - defaultInstall: installazione reale in una root temporanea, e fallimento
+ok 121 - defaultInstall: installazione reale in una root temporanea, e fallimento
   ---
-  duration_ms: 169.15126
+  duration_ms: 212.660056
   type: 'test'
   ...
 # Subtest: parseLiveStream: contenuti irregolari e messaggi sconosciuti
-ok 116 - parseLiveStream: contenuti irregolari e messaggi sconosciuti
+ok 122 - parseLiveStream: contenuti irregolari e messaggi sconosciuti
   ---
-  duration_ms: 0.275358
+  duration_ms: 0.485505
   type: 'test'
   ...
 # Subtest: sessionEnv: indice FSR solo se la directory esiste
-ok 117 - sessionEnv: indice FSR solo se la directory esiste
+ok 123 - sessionEnv: indice FSR solo se la directory esiste
   ---
-  duration_ms: 0.13328
+  duration_ms: 0.16204
   type: 'test'
   ...
 # Subtest: runLive: installazione con env per variante e pulizia delle directory
-ok 118 - runLive: installazione con env per variante e pulizia delle directory
+ok 124 - runLive: installazione con env per variante e pulizia delle directory
   ---
-  duration_ms: 128.225088
+  duration_ms: 154.926264
   type: 'test'
   ...
 # Subtest: checkResults: accetta risultati coerenti
-ok 119 - checkResults: accetta risultati coerenti
+ok 125 - checkResults: accetta risultati coerenti
   ---
-  duration_ms: 10.378832
+  duration_ms: 8.094971
   type: 'test'
   ...
 # Subtest: checkResults: ogni violazione produce un motivo
-ok 120 - checkResults: ogni violazione produce un motivo
+ok 126 - checkResults: ogni violazione produce un motivo
   ---
-  duration_ms: 38.382151
+  duration_ms: 65.24354
   type: 'test'
   ...
 # Subtest: checkResults: discard ammesso solo null, guardia-init, processo
-ok 121 - checkResults: discard ammesso solo null, guardia-init, processo
+ok 127 - checkResults: discard ammesso solo null, guardia-init, processo
   ---
-  duration_ms: 21.902032
+  duration_ms: 28.374784
   type: 'test'
   ...
 # Subtest: runLive check-results: exit 0 o 1 e file da risultati
-ok 122 - runLive check-results: exit 0 o 1 e file da risultati
+ok 128 - runLive check-results: exit 0 o 1 e file da risultati
   ---
-  duration_ms: 9.78411
+  duration_ms: 10.323252
   type: 'test'
   ...
 # Subtest: summaryLines: formato, scenari e valori nulli
-ok 123 - summaryLines: formato, scenari e valori nulli
+ok 129 - summaryLines: formato, scenari e valori nulli
   ---
-  duration_ms: 18.505104
+  duration_ms: 21.522576
   type: 'test'
   ...
 # Subtest: scoreAnswer: JSON dopo testo, code spurie e valore falsy
-ok 124 - scoreAnswer: JSON dopo testo, code spurie e valore falsy
+ok 130 - scoreAnswer: JSON dopo testo, code spurie e valore falsy
   ---
-  duration_ms: 0.189913
+  duration_ms: 0.208843
   type: 'test'
   ...
 # Subtest: parseLiveStream: righe non oggetto e contenuti con elementi nulli
-ok 125 - parseLiveStream: righe non oggetto e contenuti con elementi nulli
+ok 131 - parseLiveStream: righe non oggetto e contenuti con elementi nulli
   ---
-  duration_ms: 0.085532
+  duration_ms: 0.095035
   type: 'test'
   ...
 # Subtest: exact: risposta corretta e esatta, con guardia-init resta falsa
-ok 126 - exact: risposta corretta e esatta, con guardia-init resta falsa
+ok 132 - exact: risposta corretta e esatta, con guardia-init resta falsa
   ---
-  duration_ms: 115.143025
+  duration_ms: 147.806506
   type: 'test'
   ...
 # Subtest: claudeVersion: codice, output vuoto e righe multiple
-ok 127 - claudeVersion: codice, output vuoto e righe multiple
+ok 133 - claudeVersion: codice, output vuoto e righe multiple
   ---
-  duration_ms: 168.633601
+  duration_ms: 199.95827
   type: 'test'
   ...
 # Subtest: cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
-ok 128 - cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
+ok 134 - cleanup: root e cfg gia rimossi non fanno fallire, nessun residuo
   ---
-  duration_ms: 102.286402
+  duration_ms: 134.595798
   type: 'test'
   ...
 # Subtest: defaultInstall: il messaggio di errore conserva l inizio di stderr
-ok 129 - defaultInstall: il messaggio di errore conserva l inizio di stderr
+ok 135 - defaultInstall: il messaggio di errore conserva l inizio di stderr
   ---
-  duration_ms: 54.472605
+  duration_ms: 83.809382
   type: 'test'
   ...
 # Subtest: runLive: argomenti non validi producono solo il messaggio di uso
-ok 130 - runLive: argomenti non validi producono solo il messaggio di uso
+ok 136 - runLive: argomenti non validi producono solo il messaggio di uso
   ---
-  duration_ms: 0.660423
+  duration_ms: 0.841569
   type: 'test'
   ...
 # Subtest: runLive: seed non valido o valido, anche zero
-ok 131 - runLive: seed non valido o valido, anche zero
+ok 137 - runLive: seed non valido o valido, anche zero
   ---
-  duration_ms: 106.417217
+  duration_ms: 146.903076
   type: 'test'
   ...
 # Subtest: runLive: budget 10 valido e spesa uguale al budget ferma
-ok 132 - runLive: budget 10 valido e spesa uguale al budget ferma
+ok 138 - runLive: budget 10 valido e spesa uguale al budget ferma
   ---
-  duration_ms: 58.70005
+  duration_ms: 87.452755
   type: 'test'
   ...
 # Subtest: runLive: senza --resume riparte, con --resume corregge live e stub
-ok 133 - runLive: senza --resume riparte, con --resume corregge live e stub
+ok 139 - runLive: senza --resume riparte, con --resume corregge live e stub
   ---
-  duration_ms: 168.41676
+  duration_ms: 246.344588
   type: 'test'
   ...
 # Subtest: runLive: --resume di un results completo azzera stoppedForBudget
-ok 134 - runLive: --resume di un results completo azzera stoppedForBudget
+ok 140 - runLive: --resume di un results completo azzera stoppedForBudget
   ---
-  duration_ms: 3.359341
+  duration_ms: 4.63512
   type: 'test'
   ...
 # Subtest: runLive: --resume con file assente, illeggibile o incompleto riparte da zero
-ok 135 - runLive: --resume con file assente, illeggibile o incompleto riparte da zero
+ok 141 - runLive: --resume con file assente, illeggibile o incompleto riparte da zero
   ---
-  duration_ms: 253.660291
+  duration_ms: 347.937898
   type: 'test'
   ...
 # Subtest: checkResults: schema non valido non lancia mai
-ok 136 - checkResults: schema non valido non lancia mai
+ok 142 - checkResults: schema non valido non lancia mai
   ---
-  duration_ms: 0.221954
+  duration_ms: 0.260442
   type: 'test'
   ...
 # Subtest: checkResults: etichette e costUsd con valori limite
-ok 137 - checkResults: etichette e costUsd con valori limite
+ok 143 - checkResults: etichette e costUsd con valori limite
   ---
-  duration_ms: 30.426871
+  duration_ms: 40.02949
   type: 'test'
   ...
 # Subtest: checkResults: arresto per budget e tolleranza su spentUsd
-ok 138 - checkResults: arresto per budget e tolleranza su spentUsd
+ok 144 - checkResults: arresto per budget e tolleranza su spentUsd
   ---
-  duration_ms: 15.013194
+  duration_ms: 21.191085
   type: 'test'
   ...
 # Subtest: summaryLines: variante C senza successi e valori nulli espliciti
-ok 139 - summaryLines: variante C senza successi e valori nulli espliciti
+ok 145 - summaryLines: variante C senza successi e valori nulli espliciti
   ---
-  duration_ms: 10.89198
+  duration_ms: 14.962879
   type: 'test'
   ...
 # Subtest: summaryLines: mediane di modelEquivalent su valori non ordinati
-ok 140 - summaryLines: mediane di modelEquivalent su valori non ordinati
+ok 146 - summaryLines: mediane di modelEquivalent su valori non ordinati
   ---
-  duration_ms: 25.660926
+  duration_ms: 38.264235
   type: 'test'
   ...
-1..140
-# tests 140
+1..146
+# tests 146
 # suites 0
-# pass 140
+# pass 146
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3226.406157
+# duration_ms 4564.155465
 04_runner: runner verificato
