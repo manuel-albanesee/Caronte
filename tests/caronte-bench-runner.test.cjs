@@ -127,7 +127,7 @@ test('ambiente: isolamento per braccio', () => {
   assert.deepEqual(a.PATH.split(path.delimiter), [c.dirs.plain]);
   const bEnv = B.sessionEnvFor('B', c);
   assert.equal(bEnv.UB_TOOLS_DIR, c.ubToolsDir);
-  assert.equal(bEnv.FSR_HOME, path.join(c.config, 'fsr'));
+  assert.equal(bEnv.FSR_HOME, path.join(path.resolve(c.project), '.caronte', '.fsr'));
   assert.ok(bEnv.PATH.includes(c.dirs.rtk));
   assert.equal(B.sessionEnvFor('C', { ...c, home: undefined }).HOME, '/h');
 });
@@ -296,11 +296,11 @@ const preCtx = (over = {}) => {
     install: (project, arm, ctx) => {
       calls.push(['install', arm, ctx.home]);
       fs.mkdirSync(path.join(project, '.claude'), { recursive: true });
-      fs.mkdirSync(path.join(ctx.config, 'fsr', 'venv', path.dirname(PY)), { recursive: true });
-      fs.writeFileSync(path.join(ctx.config, 'fsr', 'venv', PY), '');
+      fs.mkdirSync(path.join(ctx.project, '.caronte', '.fsr', 'venv', path.dirname(PY)), { recursive: true });
+      fs.writeFileSync(path.join(ctx.project, '.caronte', '.fsr', 'venv', PY), '');
       if (ctx.indexOn !== false) {
-        fs.mkdirSync(path.join(ctx.config, 'fsr', 'index', 'claude'), { recursive: true });
-        fs.writeFileSync(path.join(ctx.config, 'fsr', 'index', 'claude', 'registry.sqlite3'), '');
+        fs.mkdirSync(path.join(ctx.project, '.caronte', '.fsr', 'index', 'claude'), { recursive: true });
+        fs.writeFileSync(path.join(ctx.project, '.caronte', '.fsr', 'index', 'claude', 'registry.sqlite3'), '');
       }
       fakeInstall([])(project, arm);
       fs.mkdirSync(path.join(project, '.claude', 'skills', 'ecc'), { recursive: true });
@@ -357,7 +357,7 @@ test('preflight: ogni controllo puo fallire da solo', () => {
   fail({ install: (p, a, ctx) => base.install(p, a, { ...ctx, eccOn: false }) }, 'ecc');
   fail({ homeKit: tmp('bench-nohome-') }, 'rtk');
   fail({ spawn: (cmd, args) => (cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":true}' } : { status: 1 }) }, 'rtk');
-  fail({ install: (p, a, ctx) => { base.install(p, a, ctx); fs.rmSync(path.join(ctx.config, 'fsr', 'venv'), { recursive: true }); } }, 'fsr');
+  fail({ install: (p, a, ctx) => { base.install(p, a, ctx); fs.rmSync(path.join(ctx.project, '.caronte', '.fsr', 'venv'), { recursive: true }); } }, 'fsr');
   fail({ isExec: (f) => !f.endsWith('mutator') }, 'ubTools');
   fail({ spawn: (cmd, args) => (cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":false}' } : { status: 0 }) }, 'auth');
   fail({ spawn: (cmd, args) => (cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : 'non json' } : { status: 0 }) }, 'auth');
@@ -403,7 +403,7 @@ test('stato: creato, riletto, incongruenza con errore, spesa dallo stato, pendin
   const file = path.join(tmp('bench-state-'), 'sub', 'state.json');
   const exp = { mode: 'full', frozen: { protocolSha256: 'p', tasksDigest: 't' }, budgetSha256: 'b' };
   const st = B.loadState(file, exp);
-  assert.deepEqual(st, { version: 1, ...exp, preflight: null, calibration: null, cuts: [], rows: {}, cutRows: [], reviews: [], reviewsUsd: 0, reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {} });
+  assert.deepEqual(st, { version: 1, ...exp, preflight: null, calibration: null, cuts: [], rows: {}, cutRows: [], reviews: [], reviewsUsd: 0, reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {}, annulled: [], externalUsd: 0 });
   assert.deepEqual(B.readJson(file), st);
   B.putRow(st, file, { id: 'a', status: 'ok', costUsd: 1.5 });
   B.putRow(st, file, B.pendingRow({ id: 'b' }, 3.3));
@@ -1356,10 +1356,10 @@ test('overlay: confini di validazione e messaggio per ogni controllo', () => {
 test('ambiente: senza PATH di base la voce nasce con il cargo del kit, la chiave Path resta com e', () => {
   const home = '/hk';
   const cargo = path.join(home, '.cargo', 'bin');
-  const none = B.sessionEnvFor('B', { repo: REPO, config: '/cfg', home, baseEnv: { KEEP: 'v' } });
+  const none = B.sessionEnvFor('B', { repo: REPO, config: '/cfg', project: '/prj', home, baseEnv: { KEEP: 'v' } });
   assert.equal(none.PATH, cargo);
   assert.ok(!('undefined' in none));
-  const mixed = B.sessionEnvFor('B', { repo: REPO, config: '/cfg', home, baseEnv: { Path: ['/x', '/y'].join(path.delimiter) } });
+  const mixed = B.sessionEnvFor('B', { repo: REPO, config: '/cfg', project: '/prj', home, baseEnv: { Path: ['/x', '/y'].join(path.delimiter) } });
   assert.equal(mixed.Path, [cargo, '/x', '/y'].join(path.delimiter));
   assert.ok(!('PATH' in mixed));
 });
@@ -1986,8 +1986,8 @@ test('buildFsrIndex: argomenti, cwd ed env esatti; errori con messaggio esatto',
   const project = path.join(root, 'p');
   const config = path.join(root, 'c');
   fs.mkdirSync(project);
-  fs.mkdirSync(path.join(config, 'fsr', 'venv', path.dirname(PY)), { recursive: true });
-  const py = path.join(config, 'fsr', 'venv', PY);
+  fs.mkdirSync(path.join(project, '.caronte', '.fsr', 'venv', path.dirname(PY)), { recursive: true });
+  const py = path.join(project, '.caronte', '.fsr', 'venv', PY);
   const ctx = ctxFor({ project, config });
   assert.throws(() => B.buildFsrIndex(project, 'B', ctx, () => assert.fail('non va lanciato')), (e) => e.message === 'indice FSR fallito (stato null): eseguibile assente');
   fs.writeFileSync(py, '');
@@ -2015,4 +2015,100 @@ test('defaultInstall: indice FSR costruito per B e C, mai per A, dopo l installa
   assert.throws(() => B.defaultInstall('/proj', 'C', bad), /boom/);
   fs.writeFileSync(path.join(repo, 'install.cjs'), 'process.exit(1);');
   assert.throws(() => B.defaultInstall('/proj', 'C', bad), /install fallita/);
+});
+
+test('regole: rtkAllow, qualityAllow, FSR nel progetto, limite di utilizzo, trascrizioni', () => {
+  const NO = 'NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"';
+  assert.deepEqual(B.rtkAllow(P), ['node', 'node --test', 'npm test', 'ls', 'mkdir', 'read', 'cat', 'grep', 'git status', 'git diff', 'git log', 'git show', 'git ls-files'].map((x) => `Bash(rtk ${x}:*)`));
+  const q = B.qualityAllow({ ubToolsDir: 'C:\\ub' });
+  assert.deepEqual(q.slice(0, 6), [`Bash(${NO} node:*)`, `Bash(${NO} rtk node:*)`, 'Bash(crapper:*)', `Bash(${NO} crapper:*)`, 'Bash(C:/ub/crapper/crapper:*)', `Bash(${NO} C:/ub/crapper/crapper:*)`]);
+  assert.equal(q.length, 14);
+  assert.equal(B.qualityAllow({}).length, 8);
+  const light = P.tasks.find((x) => x.bProcedure === 'leggera');
+  const c = ctxFor({ install: (project) => { fs.mkdirSync(path.join(project, '.claude'), { recursive: true }); fs.writeFileSync(path.join(project, '.claude', 'settings.local.json'), JSON.stringify({ permissions: { allow: ['Bash(ls:*)', 'X'] } })); } });
+  B.setupArm('C', light, P, c);
+  const allow = B.readJson(path.join(c.project, '.claude', 'settings.local.json')).permissions.allow;
+  assert.deepEqual(allow, [...new Set(['Bash(ls:*)', 'X', ...B.rtkAllow(P), ...B.qualityAllow(c)])]);
+  const lim = [{ type: 'rate_limit_event', rate_limit_info: { status: 'rejected', isUsingOverage: false } }, { type: 'result', total_cost_usd: 2 }, { type: 'result', total_cost_usd: 1 }];
+  const s = B.parseStream(lim.map((e) => JSON.stringify(e)).join('\n'));
+  assert.equal(s.limited, true);
+  assert.equal(s.costUsd, 2);
+  assert.equal(B.parseStream(JSON.stringify({ type: 'result', is_error: true, api_error_status: 429 })).limited, true);
+  assert.equal(B.parseStream(JSON.stringify({ type: 'rate_limit_event', rate_limit_info: { status: 'rejected', isUsingOverage: true } })).limited, false);
+  assert.deepEqual(B.judgeFirst({}, s, {}, '/o'), { status: 'failed', reason: 'limite-utilizzo' });
+  assert.equal(B.stopsLoop({ violations: [], reason: 'limite-utilizzo', arm: 'B' }), 8);
+  const ctx = runCtx({ transcriptsDir: path.join(tmp('bench-tr-'), 't') });
+  const out = stream(INIT_KIT, 1.5);
+  const row = B.runOne(B.planSessions(P, { pilot: true })[3], ctx, runDeps([out]));
+  assert.equal(row.status, 'ok');
+  assert.equal(fs.readFileSync(path.join(ctx.transcriptsDir, 'B-T2-r1-1.jsonl'), 'utf8'), out);
+  const ctx2 = runCtx();
+  const bad = B.runOne(B.planSessions(P, { pilot: true })[3], ctx2, runDeps([JSON.stringify({ type: 'result', is_error: true, api_error_status: 429, total_cost_usd: 0.5 })]));
+  assert.deepEqual([bad.status, bad.reason, bad.costUsd], ['failed', 'limite-utilizzo', 0.5]);
+});
+
+// ---- Parte 2: annullamento, spese esterne, limite del revisore ----
+const PF_OK = { ok: true, checks: Object.fromEntries(['ecc', 'rtk', 'fsr', 'ubTools', 'auth', 'configIsolation', 'kitPathHidden', 'oracleHidden', 'armAVanilla'].map((k) => [k, true])) };
+
+test('annulRows: sposta le righe, conserva il costo, numera per id, spendOf somma annullate ed esterne', () => {
+  const st = B.emptyState('pilot', {}, 'x');
+  st.rows.a = { id: 'a', status: 'failed', reason: 'limite-utilizzo', costUsd: 1, warmup: true };
+  st.rows.b = { id: 'b', status: 'ok', costUsd: 2 };
+  assert.equal(B.annulRows(st, (r) => r.id === 'a'), 1);
+  assert.deepEqual(st.annulled, [{ id: 'a~a1', status: 'discarded', reason: 'annullata: limite-utilizzo', costUsd: 1, warmup: false, annulled: true }]);
+  assert.deepEqual(Object.keys(st.rows), ['b']);
+  st.rows.a = { id: 'a', status: 'ok', costUsd: 4 };
+  B.annulRows(st, (r) => r.id === 'a', 'difetto del banco');
+  assert.equal(st.annulled[1].id, 'a~a2');
+  assert.equal(st.annulled[1].reason, 'annullata: difetto del banco');
+  assert.equal(B.annulRows(st, () => false), 0);
+  st.externalUsd = 0.5;
+  assert.equal(B.spendOf(st), 7.5);
+});
+
+test('CLI: --annul rifà due righe, --external-usd assegna, pilot.json valido per check --pilot', () => {
+  const e = cliEnv();
+  const deps = { ...e.deps, preflight: () => { e.pre.push(1); return PF_OK; }, calibrate: () => ({ costUsd: 0.5, passed: true, model: P.review.minModel, correct: 8, agreement: 1 }) };
+  assert.equal(B.main([...e.args, '--max-sessions', '4'], deps), 5);
+  const ids = Object.keys(B.readJson(e.stateFile).rows).slice(0, 2);
+  const out = path.join(e.root, 'pilot.json');
+  assert.equal(B.main([...e.args, '--annul', ids.join(','), '--external-usd', '0.25', '--out', out], deps), 0);
+  const st = B.readJson(e.stateFile);
+  assert.deepEqual(st.annulled.map((r) => r.id), ids.map((i) => `${i}~a1`));
+  assert.equal(st.annulled[0].reason, 'annullata: difetto del banco');
+  assert.equal(st.externalUsd, 0.25);
+  assert.equal(e.pre.length, 2);
+  const doc = B.readJson(out);
+  assert.equal(doc.sessions.length, 9);
+  assert.equal(doc.externalUsd, 0.25);
+  assert.equal(doc.totalCostUsd, 9.75);
+  const lines = [];
+  assert.equal(B.main(['check', '--in', out, '--pilot', '--protocol', e.protocol, '--budget', e.budget], { err: (l) => lines.push(l), env: {} }), 0);
+  assert.deepEqual(lines, []);
+  assert.equal(B.main([...e.args, '--annul', ids.join(',')], deps), 0);
+  assert.equal(B.readJson(e.stateFile).annulled.length, 2);
+  assert.equal(B.main([...e.args, '--external-usd', '-1'], deps), 2);
+  assert.equal(B.main([...e.args, '--external-usd'], deps), 2);
+  assert.equal(B.readJson(e.stateFile).externalUsd, 0.25);
+});
+
+test('reviewOutcome e callReviewer: limite 429 va in perdita, nessuna riga scartata, codice 8', () => {
+  const body = { is_error: true, api_error_status: 429, result: 'limit', total_cost_usd: 0.07 };
+  assert.deepEqual(B.reviewOutcome(JSON.stringify(body)), { text: 'limit', costUsd: 0.07, limited: true });
+  assert.deepEqual(B.reviewOutcome(JSON.stringify({ ...body, api_error_status: 500 })), { text: 'limit', costUsd: 0.07 });
+  assert.deepEqual(B.reviewOutcome(JSON.stringify({ ...body, is_error: false })), { text: 'limit', costUsd: 0.07 });
+  const ctx = reviewCtx(() => ({ stdout: JSON.stringify(body) }));
+  assert.throws(() => B.callReviewer('p', 'sonnet', ctx, ctx), B.LimitStop);
+  assert.equal(ctx.state.lostUsd, 0.07);
+  assert.equal(ctx.state.reviewPendingUsd, 0);
+  assert.deepEqual(B.readJson(ctx.stateFile).lostUsd, 0.07);
+  const noCost = reviewCtx(() => ({ stdout: JSON.stringify({ is_error: true, api_error_status: 429 }) }));
+  assert.throws(() => B.callReviewer('p', 'sonnet', noCost, noCost), B.LimitStop);
+  assert.equal(noCost.state.lostUsd, 0.3);
+  const e = cliEnv();
+  const lines = [];
+  const code = B.main(e.args, { ...e.deps, err: (l) => lines.push(l), calibrate: (ctx) => { return B.callReviewer('p', 'sonnet', { ...ctx, capUsd: 10, claude: 'c', homeA: e.root, ubToolsDir: e.root, baseEnv: {}, spawn: () => ({ stdout: JSON.stringify(body) }) }, { spawn: () => ({ stdout: JSON.stringify(body) }) }); } });
+  assert.equal(code, 8);
+  assert.deepEqual(lines, ["Limite di utilizzo dell'account raggiunto: rilanciare lo stesso comando dopo il ripristino."]);
+  assert.equal(B.readJson(e.stateFile).calibration, null);
 });

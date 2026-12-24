@@ -116,11 +116,13 @@ function withCargo(out, home) {
   const key = Object.keys(out).find(isPathKey) || 'PATH';
   out[key] = [path.join(home, '.cargo', 'bin'), out[key]].filter(Boolean).join(path.delimiter);
 }
+// Posizione FSR usata dall'installatore e dagli hook: dentro il progetto.
+const fsrHome = (project) => path.join(path.resolve(project), '.caronte', '.fsr');
 function kitEnv(out, base, ctx) {
   const ub = ctx.ubToolsDir || base.UB_TOOLS_DIR;
   if (ub) out.UB_TOOLS_DIR = ub;
   if (ctx.home) withCargo(out, ctx.home);
-  out.FSR_HOME = path.join(ctx.config, 'fsr');
+  out.FSR_HOME = fsrHome(ctx.project);
 }
 function sessionEnvFor(arm, ctx) {
   const base = ctx.baseEnv || process.env;
@@ -158,12 +160,26 @@ function denyRules(P, ctx) {
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file, obj) => fs.writeFileSync(file, `${JSON.stringify(obj, null, 2)}\n`);
 
-function writeSettings(project, deny, name) {
+const RTK_READS = ['read', 'cat', 'grep', 'git status', 'git diff', 'git log', 'git show', 'git ls-files'];
+const bashPrefix = (rule) => (/^Bash\((.*):\*\)$/.exec(rule) || [])[1];
+function rtkAllow(P) {
+  const mapped = P.session.allowedTools.map(bashPrefix).filter((x) => x !== undefined);
+  return [...new Set([...mapped, ...RTK_READS].map((x) => `Bash(rtk ${x}:*)`))];
+}
+const NODE_OPT = 'NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"';
+function qualityAllow(ctx) {
+  const tool = (s) => [s, ...(ctx.ubToolsDir ? [`${slash(ctx.ubToolsDir)}/${s}/${s}`] : [])].flatMap((n) => [n, `${NODE_OPT} ${n}`]);
+  const cmds = [`${NODE_OPT} node`, `${NODE_OPT} rtk node`, ...['crapper', 'dryer', 'mutator'].flatMap(tool)];
+  return [...new Set(cmds)].map((x) => `Bash(${x}:*)`);
+}
+
+function writeSettings(project, deny, name, allow = []) {
   const file = path.join(project, '.claude', name);
   const cur = fs.existsSync(file) ? readJson(file) : {};
   const perms = cur.permissions || {};
+  const merged = allow.length ? { allow: [...new Set([...(perms.allow || []), ...allow])] } : {};
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  writeJson(file, { ...cur, permissions: { ...perms, deny: [...new Set([...(perms.deny || []), ...deny])] } });
+  writeJson(file, { ...cur, permissions: { ...perms, ...merged, deny: [...new Set([...(perms.deny || []), ...deny])] } });
 }
 
 function applyArmB(project, task, ctx) {
@@ -183,7 +199,8 @@ function setupArm(arm, task, P, ctx) {
     ctx.install(ctx.project, arm, ctx);
     if (arm === 'B') applyArmB(ctx.project, task, ctx);
   }
-  writeSettings(ctx.project, denyRules(P, ctx), arm === 'A' ? 'settings.json' : 'settings.local.json');
+  if (arm === 'A') writeSettings(ctx.project, denyRules(P, ctx), 'settings.json');
+  else writeSettings(ctx.project, denyRules(P, ctx), 'settings.local.json', [...rtkAllow(P), ...qualityAllow(ctx)]);
   return { project: ctx.project, treatment: armTreatment(arm, task, P) };
 }
 
@@ -205,9 +222,9 @@ function trustProject(config, project) {
   fs.writeFileSync(file, JSON.stringify({ ...cur, projects }, null, 2));
 }
 
-const fsrPython = (config) => path.join(config, 'fsr', 'venv', ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']));
+const fsrPython = (project) => path.join(fsrHome(project), 'venv', ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']));
 function buildFsrIndex(project, arm, ctx, run = cp.spawnSync) {
-  const py = fsrPython(ctx.config);
+  const py = fsrPython(ctx.project);
   const args = ['-I', '-m', 'fastskillretrieval', 'init-index', '--agent', 'claude', '--project', fs.realpathSync(project), '--if-stale'];
   const r = fs.existsSync(py)
     ? run(py, args, { cwd: project, env: sessionEnvFor(arm, ctx), encoding: 'utf8', timeout: 300000 })
@@ -235,12 +252,17 @@ const initBaseline = (project, run = cp.spawnSync) => initRepo(project, run) && 
 const parseLine = (l) => { try { return [JSON.parse(l)]; } catch { return []; } };
 const lastOf = (events, type) => events.filter((e) => e.type === type).pop() || null;
 const sessionIdOf = (...docs) => (docs.find((d) => d && d.session_id) || {}).session_id || null;
-const streamCost = (result) => (result && typeof result.total_cost_usd === 'number' ? result.total_cost_usd : null);
+const maxCost = (events) => {
+  const costs = events.filter((e) => e.type === 'result' && typeof e.total_cost_usd === 'number').map((e) => e.total_cost_usd);
+  return costs.length ? Math.max(...costs) : null;
+};
+const isLimitEvent = (e) => (e.type === 'result' && e.is_error === true && e.api_error_status === 429)
+  || (e.type === 'rate_limit_event' && Boolean(e.rate_limit_info) && e.rate_limit_info.status === 'rejected' && e.rate_limit_info.isUsingOverage === false);
 function parseStream(text) {
   const events = text.split('\n').map((l) => l.trim()).filter(Boolean).flatMap(parseLine);
   const init = events.find((e) => e.type === 'system' && e.subtype === 'init') || null;
   const result = lastOf(events, 'result');
-  return { events, init, result, sessionId: sessionIdOf(result, init), costUsd: streamCost(result) };
+  return { events, init, result, sessionId: sessionIdOf(result, init), costUsd: maxCost(events), limited: events.some(isLimitEvent) };
 }
 
 // Nomi del kit (non quelli standard di Claude Code): agent .claude/agents/*.md e cartelle .claude/skills.
@@ -314,8 +336,14 @@ function eccInstalled(project) {
   const on = fs.existsSync(file) && (readJson(file).enabledPlugins || {})['ecc@skills-dir'] === true;
   return on && fs.existsSync(path.join(project, '.claude', 'skills', 'ecc'));
 }
-const fsrInstalled = (config) => anyExists(path.join(config, 'fsr', 'venv'), [path.join('bin', 'python'), path.join('Scripts', 'python.exe')])
-  && fs.existsSync(path.join(config, 'fsr', 'index', 'claude', 'registry.sqlite3'));
+const fsrInstalled = (project) => anyExists(path.join(fsrHome(project), 'venv'), [path.join('bin', 'python'), path.join('Scripts', 'python.exe')])
+  && fs.existsSync(path.join(fsrHome(project), 'index', 'claude', 'registry.sqlite3'));
+const localSettings = (project) => {
+  const file = path.join(project, '.claude', 'settings.local.json');
+  return fs.existsSync(file) ? readJson(file) : {};
+};
+const rtkRulesOk = (P, project) => { const allow = (localSettings(project).permissions || {}).allow || []; return rtkAllow(P).every((r) => allow.includes(r)); };
+const fsrEnvOk = (project, env) => { const f = (localSettings(project).env || {}).FSR_HOME; return f === undefined || path.resolve(f) === path.resolve(env.FSR_HOME); };
 const rtkInstalled = (home, spawn, env) => anyExists(path.join(home, '.cargo', 'bin'), ['rtk', 'rtk.exe']) && spawn('rtk', ['--version'], { env, encoding: 'utf8' }).status === 0;
 
 function authOk(c, tmp, spawn) {
@@ -345,6 +373,8 @@ function oracleHiddenOk(P, c, task, trial) {
 }
 const ubToolsOk = (c) => ['crapper', 'dryer', 'mutator'].every((n) => (c.isExec || isExec)(path.join(c.ubToolsDir, n, n)));
 const armHome = (arm, c) => (arm === 'A' ? c.homeA : c.homeKit);
+const rtkReady = (P, c, trial, spawn, env) => rtkInstalled(c.homeKit, spawn, env) && rtkRulesOk(P, trial.project);
+const fsrReady = (project, env) => fsrInstalled(project) && fsrEnvOk(project, env);
 function preflightChecks(P, c, tmp) {
   const task = P.tasks[0];
   const spawn = c.spawn || cp.spawnSync;
@@ -354,8 +384,8 @@ function preflightChecks(P, c, tmp) {
   const auth = authOk(c, tmp, spawn);
   const checks = {
     ecc: !error && eccInstalled(trial.project) && pluginLoaded(c, trial, spawn, envs[1]),
-    rtk: !error && rtkInstalled(c.homeKit, spawn, envs[1]),
-    fsr: !error && fsrInstalled(trial.config),
+    rtk: !error && rtkReady(P, c, trial, spawn, envs[1]),
+    fsr: !error && fsrReady(trial.project, envs[1]),
     ubTools: ubToolsOk(c),
     auth,
     configIsolation: configIsolationOk(envs, c, trial, c.userConfigDir || path.join(os.homedir(), '.claude')),
@@ -379,20 +409,22 @@ const RESERVE_USD = 0.30;
 const REVIEW_CALL_USD = 0.25;
 class BudgetStop extends Error {}
 class StateError extends Error {}
+class LimitStop extends Error {}
 const round6 = (x) => Math.round(x * 1e6) / 1e6;
 const budgetAllows = ({ spentUsd, capUsd, perSessionUsd }) => round6(spentUsd + perSessionUsd) <= round6(capUsd);
 function guardSpend(spent, cap, reserve) {
   if (!budgetAllows({ spentUsd: spent, capUsd: cap, perSessionUsd: reserve })) throw new BudgetStop(`budget: speso ${round6(spent)}, residuo ${round6(cap - spent)}, tetto ${cap}, riserva ${reserve}`);
 }
 const sessionReserve = (P) => P.session.maxBudgetUsdPerSession + RESERVE_USD;
+const callCostOf = (s, reserve) => callCost(s.result && { total_cost_usd: s.costUsd }, reserve);
 const callCost = (result, reserve) => (result && Number.isFinite(result.total_cost_usd) && result.total_cost_usd >= 0 ? result.total_cost_usd : reserve);
 const capFor = (mode, caps, pilotUsd) => (mode === 'pilot' ? caps.pilot : caps.total - pilotUsd);
 
 // Stato
-const emptyState = (mode, frozen, budgetSha256) => ({ version: 1, mode, frozen, budgetSha256, preflight: null, calibration: null, cuts: [], rows: {}, cutRows: [], reviews: [], reviewsUsd: 0, reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {} });
+const emptyState = (mode, frozen, budgetSha256) => ({ version: 1, mode, frozen, budgetSha256, preflight: null, calibration: null, cuts: [], rows: {}, cutRows: [], reviews: [], reviewsUsd: 0, reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {}, annulled: [], externalUsd: 0 });
 const sumCost = (list) => list.reduce((s, r) => s + r.costUsd, 0);
 const calibrationUsd = (st) => (st.calibration ? st.calibration.costUsd : sumCost(Object.values(st.calibrationCalls || {})));
-const spendOf = (st) => sumCost(Object.values(st.rows)) + sumCost(st.cutRows) + sumCost(st.reviews) + calibrationUsd(st) + (st.reviewPendingUsd || 0) + (st.lostUsd || 0);
+const spendOf = (st) => sumCost(Object.values(st.rows)) + sumCost(st.cutRows) + sumCost(st.reviews) + calibrationUsd(st) + (st.reviewPendingUsd || 0) + (st.lostUsd || 0) + sumCost(st.annulled) + st.externalUsd;
 const saveState = (file, st) => atomicWrite(file, `${JSON.stringify({ ...st, reviewsUsd: sumCost(st.reviews) }, null, 2)}\n`);
 const sameHeader = (st, e) => st.mode === e.mode && st.budgetSha256 === e.budgetSha256 && JSON.stringify(st.frozen) === JSON.stringify(e.frozen);
 function loadState(file, expect) {
@@ -404,10 +436,30 @@ function loadState(file, expect) {
   }
   const st = readJson(file);
   if (!sameHeader(st, expect)) throw new StateError('stato incongruente con modo, protocollo o budget');
-  return { reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {}, ...st };
+  return { reviewPendingUsd: 0, lostUsd: 0, calibrationCalls: {}, annulled: [], externalUsd: 0, ...st };
 }
 const recoverRow = (r) => (r.status === 'pending' ? { ...r, status: 'failed', reason: 'interrotta', metrics: null } : r);
 const recoverPending = (st) => ({ ...st, rows: Object.fromEntries(Object.entries(st.rows).map(([k, r]) => [k, recoverRow(r)])) });
+const BENCH_DEFECT = 'difetto del banco';
+const annulId = (st, id) => `${id}~a${st.annulled.filter((a) => a.id.startsWith(`${id}~a`)).length + 1}`;
+function annulRows(st, pred, why) {
+  const hit = Object.values(st.rows).filter(pred);
+  for (const r of hit) {
+    st.annulled.push({ ...r, id: annulId(st, r.id), status: 'discarded', reason: `annullata: ${why || r.reason}`, warmup: false, annulled: true });
+    delete st.rows[r.id];
+  }
+  return hit.length;
+}
+const defectDone = (st, id) => st.annulled.some((a) => a.id.startsWith(`${id}~a`) && a.reason === `annullata: ${BENCH_DEFECT}`);
+const externalUsdOf = (v) => { const n = Number(v); return String(v).trim() !== '' && Number.isFinite(n) && n >= 0 ? n : NaN; };
+function applyRunOptions(ctx, o) {
+  const st = ctx.state;
+  annulRows(st, (r) => r.reason === 'limite-utilizzo');
+  const ids = String(o.annul || '').split(',').filter((id) => id && !defectDone(st, id));
+  if (annulRows(st, (r) => ids.includes(r.id), BENCH_DEFECT)) st.preflight = null;
+  if ('external-usd' in o) st.externalUsd = externalUsdOf(o['external-usd']);
+  saveState(ctx.stateFile, st);
+}
 const recoverReview = (st) => ({ ...st, lostUsd: round6((st.lostUsd || 0) + (st.reviewPendingUsd || 0)), reviewPendingUsd: 0 });
 const pendingRow = (plan, costUsd) => ({ ...plan, status: 'pending', costUsd });
 function putRow(st, file, row) {
@@ -586,12 +638,21 @@ function prepareSession(plan, ctx, deps, dirs) {
 
 const stdoutOf = (r) => String((r && r.stdout) || '');
 const spawnOptions = (arm, sc, ctx) => ({ cwd: sc.project, env: sessionEnvFor(arm, sc), encoding: 'utf8', timeout: ctx.timeoutMs || 1800000, maxBuffer: 1 << 28 });
-function launch(arm, args, sc, ctx, deps) {
+function saveTranscript(ctx, tag, text) {
+  if (!ctx.transcriptsDir) return;
+  fs.mkdirSync(ctx.transcriptsDir, { recursive: true });
+  fs.writeFileSync(path.join(ctx.transcriptsDir, `${tag}.jsonl`), text);
+}
+function launch(arm, args, sc, ctx, deps, tag) {
   const plan = spawnPlan(ctx.claude || 'claude', args);
-  return parseStream(stdoutOf(deps.spawn(plan.file, plan.args, spawnOptions(arm, sc, ctx))));
+  const text = stdoutOf(deps.spawn(plan.file, plan.args, spawnOptions(arm, sc, ctx)));
+  saveTranscript(ctx, tag, text);
+  return parseStream(text);
 }
 
+const LIMIT_BAD = { status: 'failed', reason: 'limite-utilizzo' };
 function judgeFirst(row, first, ctx, oracleDir) {
+  if (first.limited) return LIMIT_BAD;
   if (!first.result) return { status: 'failed', reason: 'senza-result' };
   const violations = initCheck(first.init, row.arm, ctx.P, ctx.kit);
   row.violations = violations;
@@ -610,9 +671,10 @@ function resumeSession(row, sc, ctx, deps) {
     throw e;
   }
   save(row.costFirstUsd + reserve);
-  const second = launch(row.arm, resumeArgsFor(row.arm, taskOf(ctx.P, row.task), ctx.P, { sessionId: row.sessionId }), sc, ctx, deps);
+  const second = launch(row.arm, resumeArgsFor(row.arm, taskOf(ctx.P, row.task), ctx.P, { sessionId: row.sessionId }), sc, ctx, deps, `${row.id}-2`);
   row.resumes = 1;
-  row.costResumeUsd = callCost(second.result, reserve);
+  row.costResumeUsd = callCostOf(second, reserve);
+  if (second.limited) return { bad: LIMIT_BAD };
   if (!second.result) return { bad: { status: 'failed', reason: 'senza-result' } };
   row.oracleTouched = touchesOracle(second.events, sc.oracleDir);
   return row.oracleTouched ? { bad: { status: 'discarded', reason: 'oracolo-toccato' } } : {};
@@ -620,7 +682,7 @@ function resumeSession(row, sc, ctx, deps) {
 
 const closeRow = (row, extra, t0, clock) => ({ ...row, ...extra, costUsd: round6(row.costFirstUsd + row.costResumeUsd), timeS: (clock() - t0) / 1000 });
 
-const firstRow = (plan, first, P) => ({ ...plan, status: 'ok', costFirstUsd: callCost(first.result, sessionReserve(P)), costResumeUsd: 0, resumes: 0, sessionId: first.sessionId, initOk: null, oracleTouched: null, violations: [], metrics: null, diff: null });
+const firstRow = (plan, first, P) => ({ ...plan, status: 'ok', costFirstUsd: callCostOf(first, sessionReserve(P)), costResumeUsd: 0, resumes: 0, sessionId: first.sessionId, initOk: null, oracleTouched: null, violations: [], metrics: null, diff: null });
 
 const canResumeFor = (oracleFirst, row, ctx) => oracleFirst === 0 && maxResumesFor(ctx.P, ctx.cuts) > 0 && Boolean(row.sessionId);
 function scoreMetrics(row, plan, sc, ctx, deps, oracleFirst) {
@@ -640,7 +702,7 @@ function playSession(plan, sc, ctx, deps) {
   const P = ctx.P;
   const clock = deps.clock || Date.now;
   const t0 = clock();
-  const first = launch(plan.arm, claudeArgsFor(plan.arm, taskOf(P, plan.task), P), sc, ctx, deps);
+  const first = launch(plan.arm, claudeArgsFor(plan.arm, taskOf(P, plan.task), P), sc, ctx, deps, `${plan.id}-1`);
   const row = firstRow(plan, first, P);
   const bad = judgeFirst(row, first, ctx, sc.oracleDir);
   if (bad) return closeRow(row, bad, t0, clock);
@@ -673,7 +735,7 @@ function projectionOf(P, st, cuts, pilotAvg) {
   return rowsLeft * mean(closed, noResume ? pilotAvg.first : pilotAvg.full) + reviewsLeft * mean(st.reviews.map((r) => r.costUsd), pilotAvg.reviewUsd || 0.30);
 }
 function pilotAverage(pilotIn, P) {
-  const rows = (pilotIn && pilotIn.sessions) || [];
+  const rows = ((pilotIn && pilotIn.sessions) || []).filter((r) => !r.annulled);
   const pick = (first) => mean(rows.map((r) => (first && Number.isFinite(r.costFirstUsd) ? r.costFirstUsd : r.costUsd)).filter(Number.isFinite), sessionReserve(P));
   return { full: pick(false), first: pick(true) };
 }
@@ -711,9 +773,11 @@ const reviewerArgs = (prompt, model) => ['-p', prompt, '--output-format', 'json'
 function parseJsonOr(text, fallback) {
   try { return JSON.parse(text); } catch { return fallback; }
 }
+const isLimited = (j) => Boolean(j) && j.is_error === true && j.api_error_status === 429;
 function reviewOutcome(stdout) {
   const j = parseJsonOr(stdout, null);
-  return { text: j && typeof j.result === 'string' ? j.result : '', costUsd: callCost(j, RESERVE_USD) };
+  const out = { text: j && typeof j.result === 'string' ? j.result : '', costUsd: callCost(j, RESERVE_USD) };
+  return isLimited(j) ? { ...out, limited: true } : out;
 }
 function spawnReviewer(prompt, model, ctx, deps) {
   const dir = mkTmp('bk-rev-');
@@ -731,6 +795,12 @@ function callReviewer(prompt, model, ctx, deps) {
   state.reviewPendingUsd = RESERVE_USD;
   saveState(ctx.stateFile, state);
   const out = spawnReviewer(prompt, model, ctx, deps);
+  if (out.limited) {
+    state.lostUsd = round6((state.lostUsd || 0) + out.costUsd);
+    state.reviewPendingUsd = 0;
+    saveState(ctx.stateFile, state);
+    throw new LimitStop('limite di utilizzo raggiunto nella chiamata del revisore');
+  }
   state.reviewPendingUsd = out.costUsd;
   saveState(ctx.stateFile, state);
   return out;
@@ -836,18 +906,18 @@ function pilotProjection(ctx, sessions, calibration, total) {
 }
 function buildPilot(ctx) {
   const st = ctx.state;
-  const sessions = orderedRows(ctx.P, st, true);
-  const calibration = { ...st.calibration, costUsd: round6(st.calibration.costUsd + st.lostUsd) };
+  const sessions = [...orderedRows(ctx.P, st, true), ...st.annulled.map(publicRow)];
+  const calibration = { ...st.calibration, costUsd: round6(st.calibration.costUsd + st.lostUsd + st.externalUsd) };
   const totalCostUsd = round6(sumCost(sessions) + calibration.costUsd);
   const projection = pilotProjection(ctx, sessions, calibration, totalCostUsd);
   const ok = projection.totalUsd <= ctx.caps.total && !projection.cuts.includes(SUSPEND);
-  return { frozen: st.frozen, budgetSha256: st.budgetSha256, preflight: { ok: st.preflight.ok, checks: st.preflight.checks }, calibration, sessions, totalCostUsd, projection, decision: ok ? 'procedi' : 'sospendi' };
+  return { frozen: st.frozen, budgetSha256: st.budgetSha256, preflight: { ok: st.preflight.ok, checks: st.preflight.checks }, calibration, sessions, totalCostUsd, externalUsd: st.externalUsd, projection, decision: ok ? 'procedi' : 'sospendi' };
 }
 function buildResults(ctx) {
   const st = ctx.state;
   const sessions = orderedRows(ctx.P, st, false);
-  const costs = { sessionsUsd: round6(sumCost(sessions)), reviewsUsd: round6(sumCost(st.reviews) + st.lostUsd), cutUsd: round6(sumCost(st.cutRows)) };
-  return { frozen: st.frozen, cuts: st.cuts, sessions, cutRows: st.cutRows.map(publicRow), discarded: idsWith(sessions, 'discarded'), failed: idsWith(sessions, 'failed'), reviews: st.reviews, costs };
+  const costs = { sessionsUsd: round6(sumCost(sessions)), reviewsUsd: round6(sumCost(st.reviews) + st.lostUsd), cutUsd: round6(sumCost(st.cutRows) + sumCost(st.annulled)) };
+  return { frozen: st.frozen, cuts: st.cuts, sessions, cutRows: st.cutRows.map(publicRow), annulled: st.annulled.map(publicRow), discarded: idsWith(sessions, 'discarded'), failed: idsWith(sessions, 'failed'), reviews: st.reviews, costs };
 }
 function defaultFinish(ctx, state, out) {
   if (!out) return;
@@ -1146,16 +1216,17 @@ function readPilotIn(file) {
 const exitCodeOf = (e) => {
   if (e instanceof BudgetStop) return 6;
   if (e instanceof StateError) return 2;
+  if (e instanceof LimitStop) return 8;
   if (e instanceof SetupError) return 3;
   throw e;
 };
 const remainingRows = (P, st, pilot) => applyCuts(planSessions(P, { pilot }), st.cuts).filter((r) => !st.rows[r.id]);
-const stopsLoop = (row) => (row.violations.includes('init-campi-assenti') && row.arm !== 'A' ? 3 : row.reason === 'resume-negato-budget' ? 6 : 0);
+const stopsLoop = (row) => (row.violations.includes('init-campi-assenti') && row.arm !== 'A' ? 3 : row.reason === 'resume-negato-budget' ? 6 : row.reason === LIMIT_BAD.reason ? 8 : 0);
 
 const stop = (deps, code, msg) => { deps.err(msg); return code; };
 const failedChecks = (pf) => Object.entries((pf && pf.checks) || {}).filter(([, v]) => v !== true).map(([k]) => k);
 const spentLine = (ctx) => `speso ${round6(spendOf(ctx.state))}, residuo ${round6(ctx.capUsd - spendOf(ctx.state))}, tetto ${ctx.capUsd}`;
-const STOP_MSG = { 3: 'Fermato: init senza agent o skill del kit in un braccio B o C.', 6: 'Fermato: ripresa negata dal budget.' };
+const STOP_MSG = { 3: 'Fermato: init senza agent o skill del kit in un braccio B o C.', 6: 'Fermato: ripresa negata dal budget.', 8: "Limite di utilizzo dell'account raggiunto: rilanciare lo stesso comando dopo il ripristino." };
 function loop(ctx, deps, o, pilotAvg) {
   const run = deps.runOne || runOne;
   const max = o['max-sessions'] === undefined ? Infinity : Number(o['max-sessions']);
@@ -1212,7 +1283,7 @@ function runHomes(stateDir) {
   const homeA = path.join(homeRoot, 'a');
   fs.mkdirSync(homeKit, { recursive: true });
   fs.mkdirSync(homeA, { recursive: true });
-  return { homeKit, homeA };
+  return { homeKit, homeA, transcriptsDir: path.join(homeRoot, 'transcripts') };
 }
 
 const ctxPaths = (env, st, tmp) => ({
@@ -1255,14 +1326,16 @@ function ensurePreflight(ctx, deps) {
 }
 
 function execute(o, env, deps) {
+  if ('external-usd' in o && Number.isNaN(externalUsdOf(o['external-usd']))) return stop(deps, 2, 'Errore: --external-usd richiede un numero finito >= 0. Nessuna spesa.');
   const tmp = mkTmp('bk-run-');
   try {
     const prep = prepareRun(o, env, deps, tmp);
     if (prep.code) return prep.code;
     const { ctx, pilotAvg } = prep;
+    Object.assign(ctx.state, recoverReview(recoverPending(ctx.state)));
+    applyRunOptions(ctx, o);
     const pre = ensurePreflight(ctx, deps);
     if (pre) return pre;
-    Object.assign(ctx.state, recoverReview(recoverPending(ctx.state)));
     const code = runCalibration(ctx, deps);
     if (code) return code;
     return loop(ctx, deps, o, pilotAvg) || finishRun(ctx, deps, o);
@@ -1285,7 +1358,7 @@ function main(argv, deps = {}) {
   if (offline[argv[0]]) return runOffline(offline[argv[0]], argv, d);
   if (argv[0] !== 'run') return stop(d, 2, 'Comando ignoto: usare run, check o report.');
   if (env.CARONTE_BENCH_LIVE !== '1') return stop(d, 2, 'CARONTE_BENCH_LIVE=1 mancante: nessuna azione.');
-  try { return execute(parseOpts(argv), env, d); } catch (e) { const code = exitCodeOf(e); return stop(d, code, `Errore: ${e.message}`); }
+  try { return execute(parseOpts(argv), env, d); } catch (e) { const code = exitCodeOf(e); return stop(d, code, code === 8 ? STOP_MSG[8] : `Errore: ${e.message}`); }
 }
 
 module.exports = {
@@ -1293,11 +1366,11 @@ module.exports = {
   stripPath, sessionEnvFor, claudeArgsFor, resumeArgsFor, promptFor, resumePromptFor, armTreatment, denyRules, setupArm,
   defaultInstall, trustProject, buildFsrIndex, prepareSession, initBaseline, parseStream, kitNames, initCheck, touchesOracle, preflight, taskOf, readJson, writeJson, atomicWrite,
   slash, holds, holdsDir, within,
-  RESERVE_USD, REVIEW_CALL_USD, BudgetStop, StateError, budgetAllows, guardSpend, sessionReserve, callCost, capFor, emptyState, spendOf,
+  RESERVE_USD, REVIEW_CALL_USD, BudgetStop, StateError, budgetAllows, guardSpend, sessionReserve, callCost, capFor, emptyState, spendOf, annulRows, LimitStop,
   saveState, loadState, recoverPending, pendingRow, putRow, initRepo, commitBaseline,
   SetupError, taskData, putFiles, snapshot, changedPaths, failCount, runNodeTests, oracleScore, parseCrapEdn, countSurvived, defaultUb, measureSession,
-  gitDiff, judgeFirst, resumeSession, runOne,
-  callReviewer, defaultCalibrate, defaultReviewAll, defaultFinish, buildPilot, buildResults, reviewTodo, recoverReview, calibrationUsd,
+  gitDiff, judgeFirst, resumeSession, runOne, rtkAllow, qualityAllow, fsrHome, stopsLoop,
+  callReviewer, reviewOutcome, defaultCalibrate, defaultReviewAll, defaultFinish, buildPilot, buildResults, reviewTodo, recoverReview, calibrationUsd,
   nextCuts, applyCutsToState, pilotAverage, homeRootFor, projectionOf, updateCuts, parseOpts, readBudget, main,
   checkPilot, checkResults, buildVerdict, buildReport, buildDocSection, applyDocSection, summarize, pairRecords,
 };
