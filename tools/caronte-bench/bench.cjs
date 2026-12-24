@@ -192,6 +192,27 @@ function defaultInstall(project, arm, ctx) {
     env: sessionEnvFor(arm, ctx), encoding: 'utf8', timeout: 600000,
   });
   if (r.status !== 0) throw new Error(`install fallita (stato ${r.status}): ${String(r.stderr || '').slice(0, 300)}`);
+  if (arm !== 'A') (ctx.buildIndex || buildFsrIndex)(project, arm, ctx);
+}
+
+// Il progetto temporaneo deve essere "trusted" nella config temporanea, altrimenti i plugin di progetto (ECC) non si caricano.
+function trustProject(config, project) {
+  const file = path.join(config, '.claude.json');
+  const cur = fs.existsSync(file) ? readJson(file) : {};
+  const key = fs.realpathSync(project);
+  const projects = { ...(cur.projects || {}) };
+  projects[key] = { ...(projects[key] || {}), hasTrustDialogAccepted: true };
+  fs.writeFileSync(file, JSON.stringify({ ...cur, projects }, null, 2));
+}
+
+const fsrPython = (config) => path.join(config, 'fsr', 'venv', ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']));
+function buildFsrIndex(project, arm, ctx, run = cp.spawnSync) {
+  const py = fsrPython(ctx.config);
+  const args = ['-I', '-m', 'fastskillretrieval', 'init-index', '--agent', 'claude', '--project', fs.realpathSync(project), '--if-stale'];
+  const r = fs.existsSync(py)
+    ? run(py, args, { cwd: project, env: sessionEnvFor(arm, ctx), encoding: 'utf8', timeout: 300000 })
+    : { status: null, stderr: 'eseguibile assente' };
+  if (r.status !== 0) throw new Error(`indice FSR fallito (stato ${r.status}): ${String(r.stderr || '').slice(0, 300)}`);
 }
 
 function gitIn(project, run, ...args) {
@@ -283,6 +304,7 @@ function trialSetup(P, task, trial, c) {
     fs.mkdirSync(trial.project);
     initRepo(trial.project, c.git);
     setupArm('B', task, P, trial);
+    trustProject(trial.config, trial.project);
     return null;
   } catch (e) { return String(e.message); }
 }
@@ -292,13 +314,21 @@ function eccInstalled(project) {
   const on = fs.existsSync(file) && (readJson(file).enabledPlugins || {})['ecc@skills-dir'] === true;
   return on && fs.existsSync(path.join(project, '.claude', 'skills', 'ecc'));
 }
-const fsrInstalled = (config) => anyExists(path.join(config, 'fsr', 'venv'), [path.join('bin', 'python'), path.join('Scripts', 'python.exe')]);
+const fsrInstalled = (config) => anyExists(path.join(config, 'fsr', 'venv'), [path.join('bin', 'python'), path.join('Scripts', 'python.exe')])
+  && fs.existsSync(path.join(config, 'fsr', 'index', 'claude', 'registry.sqlite3'));
 const rtkInstalled = (home, spawn, env) => anyExists(path.join(home, '.cargo', 'bin'), ['rtk', 'rtk.exe']) && spawn('rtk', ['--version'], { env, encoding: 'utf8' }).status === 0;
 
 function authOk(c, tmp, spawn) {
   const plan = spawnPlan(c.claude || 'claude', ['auth', 'status']);
   const r = spawn(plan.file, plan.args, { env: sessionEnvFor('A', { ...c, config: path.join(tmp, 'auth-config') }), encoding: 'utf8' });
   try { return r.status === 0 && JSON.parse(r.stdout).loggedIn === true; } catch { return false; }
+}
+// `claude plugin list`: ecc@skills-dir deve comparire con stato loaded nella sua sezione.
+const eccLoaded = (text) => String(text).split(/^\s*>\s*/m).some((sec) => sec.startsWith('ecc@skills-dir') && /Status:\s*(?:[^\w\s]+\s+)?loaded\b/.test(sec));
+function pluginLoaded(c, trial, spawn, env) {
+  const plan = spawnPlan(c.claude || 'claude', ['plugin', 'list']);
+  const r = spawn(plan.file, plan.args, { cwd: trial.project, env, encoding: 'utf8' });
+  return r.status === 0 && eccLoaded(r.stdout);
 }
 const envClean = (e, home) => Object.keys(e).every((k) => !/^(CLAUDE|CLAUDECODE)/i.test(k) || k === 'CLAUDE_CONFIG_DIR')
   && Object.entries(e).every(([k, v]) => isPathKey(k) || !holds(v, home));
@@ -323,7 +353,7 @@ function preflightChecks(P, c, tmp) {
   const envs = ARMS.map((arm) => sessionEnvFor(arm, arm === 'B' ? trial : { ...c, home: armHome(arm, c) }));
   const auth = authOk(c, tmp, spawn);
   const checks = {
-    ecc: !error && eccInstalled(trial.project),
+    ecc: !error && eccInstalled(trial.project) && pluginLoaded(c, trial, spawn, envs[1]),
     rtk: !error && rtkInstalled(c.homeKit, spawn, envs[1]),
     fsr: !error && fsrInstalled(trial.config),
     ubTools: ubToolsOk(c),
@@ -544,6 +574,7 @@ function prepareSession(plan, ctx, deps, dirs) {
   try {
     initRepo(dirs.p, deps.git);
     setupArm(plan.arm, taskOf(ctx.P, plan.task), ctx.P, sc);
+    trustProject(sc.config, sc.project);
     commitBaseline(dirs.p, deps.git);
     return sc;
   } catch (e) {
@@ -1260,7 +1291,7 @@ function main(argv, deps = {}) {
 module.exports = {
   REPO, ARMS, sha256, fileSha, loadProtocol, applyOverlay, planSessions, applyCuts, maxResumesFor, reviewReps, isSingle,
   stripPath, sessionEnvFor, claudeArgsFor, resumeArgsFor, promptFor, resumePromptFor, armTreatment, denyRules, setupArm,
-  defaultInstall, initBaseline, parseStream, kitNames, initCheck, touchesOracle, preflight, taskOf, readJson, writeJson, atomicWrite,
+  defaultInstall, trustProject, buildFsrIndex, prepareSession, initBaseline, parseStream, kitNames, initCheck, touchesOracle, preflight, taskOf, readJson, writeJson, atomicWrite,
   slash, holds, holdsDir, within,
   RESERVE_USD, REVIEW_CALL_USD, BudgetStop, StateError, budgetAllows, guardSpend, sessionReserve, callCost, capFor, emptyState, spendOf,
   saveState, loadState, recoverPending, pendingRow, putRow, initRepo, commitBaseline,

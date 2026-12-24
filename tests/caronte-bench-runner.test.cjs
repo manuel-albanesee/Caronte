@@ -236,7 +236,7 @@ test('defaultInstall lancia install.cjs con --ecc-full e fallisce se lo stato no
   const repo = tmp('bench-inst-');
   const out = path.join(tmp('bench-out-'), 'out.json');
   fs.writeFileSync(path.join(repo, 'install.cjs'), "require('fs').writeFileSync(process.env.OUT_FILE, JSON.stringify({ argv: process.argv.slice(2), cfg: process.env.CLAUDE_CONFIG_DIR, home: process.env.HOME })); process.exit(Number(process.env.EXIT || 0));");
-  const c = ctxFor({ repo, baseEnv: { OUT_FILE: out, PATH: '' } });
+  const c = ctxFor({ repo, baseEnv: { OUT_FILE: out, PATH: '' }, buildIndex: () => {} });
   B.defaultInstall('/proj', 'C', c);
   assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { argv: ['/proj', '--ecc-full'], cfg: c.config, home: c.home });
   assert.throws(() => B.defaultInstall('/proj', 'C', { ...c, baseEnv: { OUT_FILE: out, PATH: '', EXIT: '3' } }), /install fallita \(stato 3\)/);
@@ -285,6 +285,7 @@ const kitHome = () => {
   fs.writeFileSync(path.join(home, '.cargo', 'bin', process.platform === 'win32' ? 'rtk.exe' : 'rtk'), '');
   return home;
 };
+const PLUGIN_OK = '  > ecc@skills-dir\n      Version: 1\n      Status: \u221a loaded\n';
 const preCtx = (over = {}) => {
   const calls = [];
   const c = ctxFor({
@@ -297,6 +298,10 @@ const preCtx = (over = {}) => {
       fs.mkdirSync(path.join(project, '.claude'), { recursive: true });
       fs.mkdirSync(path.join(ctx.config, 'fsr', 'venv', path.dirname(PY)), { recursive: true });
       fs.writeFileSync(path.join(ctx.config, 'fsr', 'venv', PY), '');
+      if (ctx.indexOn !== false) {
+        fs.mkdirSync(path.join(ctx.config, 'fsr', 'index', 'claude'), { recursive: true });
+        fs.writeFileSync(path.join(ctx.config, 'fsr', 'index', 'claude', 'registry.sqlite3'), '');
+      }
       fakeInstall([])(project, arm);
       fs.mkdirSync(path.join(project, '.claude', 'skills', 'ecc'), { recursive: true });
       fs.writeFileSync(path.join(project, '.claude', 'settings.local.json'), JSON.stringify({ enabledPlugins: { 'ecc@skills-dir': ctx.eccOn !== false } }));
@@ -304,7 +309,7 @@ const preCtx = (over = {}) => {
     spawn: (cmd, args, opt) => {
       calls.push([cmd, args.join(' ')]);
       if (cmd === 'rtk') return { status: 0, stdout: 'rtk 1' };
-      if (cmd === 'claude') return { status: 0, stdout: '{"loggedIn":true}' };
+      if (cmd === 'claude') return { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":true}' };
       return { status: 1 };
     },
     ...over,
@@ -318,7 +323,7 @@ test('preflight: nove controlli reali a costo zero', () => {
   assert.deepEqual(Object.keys(r.checks), ['ecc', 'rtk', 'fsr', 'ubTools', 'auth', 'configIsolation', 'kitPathHidden', 'oracleHidden', 'armAVanilla']);
   assert.deepEqual(r.checks, Object.fromEntries(Object.keys(r.checks).map((k) => [k, true])));
   assert.equal(r.ok, true);
-  assert.deepEqual(calls.filter((x) => x[0] !== 'install'), [['claude', 'auth status'], ['rtk', '--version']]);
+  assert.deepEqual(calls.filter((x) => x[0] !== 'install'), [['claude', 'auth status'], ['claude', 'plugin list'], ['rtk', '--version']]);
   assert.equal(calls.filter((x) => x[0] === 'install').length, 1);
   assert.equal(calls.find((x) => x[0] === 'install')[2], c.homeKit);
   assert.ok(!fs.existsSync(c.project) && !fs.existsSync(c.config));
@@ -351,11 +356,12 @@ test('preflight: ogni controllo puo fallire da solo', () => {
   fail({ install: noEcc }, 'ecc');
   fail({ install: (p, a, ctx) => base.install(p, a, { ...ctx, eccOn: false }) }, 'ecc');
   fail({ homeKit: tmp('bench-nohome-') }, 'rtk');
-  fail({ spawn: (cmd) => (cmd === 'claude' ? { status: 0, stdout: '{"loggedIn":true}' } : { status: 1 }) }, 'rtk');
+  fail({ spawn: (cmd, args) => (cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":true}' } : { status: 1 }) }, 'rtk');
   fail({ install: (p, a, ctx) => { base.install(p, a, ctx); fs.rmSync(path.join(ctx.config, 'fsr', 'venv'), { recursive: true }); } }, 'fsr');
   fail({ isExec: (f) => !f.endsWith('mutator') }, 'ubTools');
-  fail({ spawn: (cmd) => (cmd === 'claude' ? { status: 0, stdout: '{"loggedIn":false}' } : { status: 0 }) }, 'auth');
-  fail({ spawn: (cmd) => (cmd === 'claude' ? { status: 0, stdout: 'non json' } : { status: 0 }) }, 'auth');
+  fail({ spawn: (cmd, args) => (cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":false}' } : { status: 0 }) }, 'auth');
+  fail({ spawn: (cmd, args) => (cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : 'non json' } : { status: 0 }) }, 'auth');
+  fail({ install: (p, a, ctx) => base.install(p, a, { ...ctx, indexOn: false }) }, 'fsr');
   fail({ baseEnv: { ...base.baseEnv, KEEP: path.join(os.homedir(), '.claude', 'x') } }, 'configIsolation');
   fail({ project: path.join(REPO, 'dentro') }, 'kitPathHidden');
   const inside = path.join(base.project, '..', 'p2');
@@ -1361,7 +1367,7 @@ test('ambiente: senza PATH di base la voce nasce con il cargo del kit, la chiave
 test('defaultInstall: ogni stato non zero fallisce, stderr assente o lungo e troncato a 300 dall inizio', () => {
   const cp = require('node:child_process');
   const orig = cp.spawnSync;
-  const c = ctxFor();
+  const c = ctxFor({ buildIndex: () => {} });
   const run = (r) => { cp.spawnSync = () => r; try { return B.defaultInstall('/p', 'C', c); } finally { cp.spawnSync = orig; } };
   assert.throws(() => run({ status: 1, stderr: '' }), /install fallita \(stato 1\): $/);
   assert.throws(() => run({ status: null }), /install fallita \(stato null\): $/);
@@ -1378,7 +1384,7 @@ test('preflight: braccio A non vanilla se gli argomenti nominano uno strumento d
 
 test('preflight: rtk --version gira con l ambiente del braccio kit; la cartella utente e quella indicata o ~/.claude', () => {
   const envs = [];
-  const { c } = preCtx({ spawn: (cmd, args, opt) => { if (cmd === 'rtk') envs.push(opt.env); return cmd === 'claude' ? { status: 0, stdout: '{"loggedIn":true}' } : { status: 0, stdout: 'rtk' }; } });
+  const { c } = preCtx({ spawn: (cmd, args, opt) => { if (cmd === 'rtk') envs.push(opt.env); return cmd === 'claude' ? { status: 0, stdout: args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":true}' } : { status: 0, stdout: 'rtk' }; } });
   assert.equal(B.preflight(P, c).checks.rtk, true);
   assert.equal(envs.length, 1);
   assert.ok(envs[0].FSR_HOME && envs[0].UB_TOOLS_DIR);
@@ -1913,4 +1919,100 @@ test('armAVanilla: il nome della cartella oracolo non conta, uno strumento del k
   assert.equal(B.preflight(P, preCtx({ oracleDir: od }).c).checks.armAVanilla, true);
   const P2 = { ...P, session: { ...P.session, allowedTools: [...P.session.allowedTools, 'Bash(rtk:*)'] } };
   assert.equal(B.preflight(P2, preCtx({ oracleDir: od }).c).checks.armAVanilla, false);
+});
+
+// --- Trust e indice FSR (difetti del pilota) ---
+const realOf = (d) => fs.realpathSync(d);
+test('trustProject: percorso reale, contenuto preesistente conservato', () => {
+  const root = tmp('bench-trust-');
+  const real = path.join(root, 'real');
+  const config = path.join(root, 'cfg');
+  fs.mkdirSync(real);
+  fs.mkdirSync(config);
+  const link = path.join(root, 'link');
+  fs.symlinkSync(real, link);
+  fs.writeFileSync(path.join(config, '.claude.json'), JSON.stringify({ theme: 'x', projects: { '/altro': { a: 1 }, [realOf(real)]: { keep: true } } }));
+  B.trustProject(config, link);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(config, '.claude.json'), 'utf8')), {
+    theme: 'x', projects: { '/altro': { a: 1 }, [realOf(real)]: { keep: true, hasTrustDialogAccepted: true } },
+  });
+  const fresh = path.join(root, 'cfg2');
+  fs.mkdirSync(fresh);
+  B.trustProject(fresh, real);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fresh, '.claude.json'), 'utf8')), { projects: { [realOf(real)]: { hasTrustDialogAccepted: true } } });
+});
+
+test('prepareSession: trust scritto per A, B e C nella config temporanea', () => {
+  for (const arm of ['A', 'B', 'C']) {
+    const root = tmp('bench-prep-');
+    const dirs = { p: path.join(root, 'p'), c: path.join(root, 'c'), o: path.join(root, 'o') };
+    const ctx = { ...ctxFor({ install: fakeInstall([]) }), P, state: { rows: {}, cutRows: [], reviews: [] }, stateFile: path.join(root, 's.json') };
+    const sc = B.prepareSession({ arm, task: P.tasks[0].id, id: 'x' }, ctx, { git: () => ({ status: 0 }), install: fakeInstall([]) }, dirs);
+    assert.equal(sc.config, dirs.c, arm);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dirs.c, '.claude.json'), 'utf8')), { projects: { [realOf(dirs.p)]: { hasTrustDialogAccepted: true } } }, arm);
+  }
+});
+
+const PLUGINS = (body) => `Installed plugins:\n\n${body}\n`;
+const eccOf = (stdout, status = 0) => B.preflight(P, preCtx({ spawn: (cmd, args) => (cmd === 'claude' ? { status: args[0] === 'plugin' ? status : 0, stdout: args[0] === 'plugin' ? stdout : '{"loggedIn":true}' } : { status: 0, stdout: 'rtk' }) }).c).checks.ecc;
+test('preflight: ecc vero solo se plugin list riporta ecc@skills-dir loaded', () => {
+  assert.equal(eccOf(PLUGIN_OK), true);
+  assert.equal(eccOf(PLUGINS('  > ecc@skills-dir\n      Status: \u2717 failed to load')), false);
+  assert.equal(eccOf(PLUGINS('  > ecc@skills-dir\n      Status: disabled')), false);
+  assert.equal(eccOf(PLUGINS('  > ecc@skills-dir\n      Status: not loaded')), false);
+  assert.equal(eccOf(PLUGIN_OK, 1), false);
+  assert.equal(eccOf('No plugins installed'), false);
+  assert.equal(eccOf(PLUGINS('  > altro@market\n      Status: \u221a loaded')), false);
+  assert.equal(eccOf(PLUGINS('  > ecc@skills-dir\n      Status: \u2717 failed\n  > altro@market\n      Status: \u221a loaded')), false);
+  assert.equal(eccOf(PLUGINS('  > altro@market\n      Status: \u2717 failed\n  > ecc@skills-dir\n      Status: \u221a loaded')), true);
+});
+
+test('preflight: plugin list gira nel progetto di prova con ambiente di B e trust scritto', () => {
+  const seen = [];
+  const { c } = preCtx({ spawn: (cmd, args, opt) => {
+    if (cmd === 'claude' && args[0] === 'plugin') seen.push({ args, cwd: opt.cwd, cfg: opt.env.CLAUDE_CONFIG_DIR, trust: fs.readFileSync(path.join(opt.env.CLAUDE_CONFIG_DIR, '.claude.json'), 'utf8'), real: realOf(opt.cwd) });
+    return { status: 0, stdout: cmd === 'claude' ? (args[0] === 'plugin' ? PLUGIN_OK : '{"loggedIn":true}') : 'rtk' };
+  } });
+  assert.equal(B.preflight(P, c).ok, true);
+  assert.equal(seen.length, 1);
+  assert.deepEqual(seen[0].args, ['plugin', 'list']);
+  assert.match(seen[0].cwd, /b-project$/);
+  assert.match(seen[0].cfg, /b-config$/);
+  assert.deepEqual(JSON.parse(seen[0].trust), { projects: { [seen[0].real]: { hasTrustDialogAccepted: true } } });
+});
+
+test('buildFsrIndex: argomenti, cwd ed env esatti; errori con messaggio esatto', () => {
+  const root = tmp('bench-idx-');
+  const project = path.join(root, 'p');
+  const config = path.join(root, 'c');
+  fs.mkdirSync(project);
+  fs.mkdirSync(path.join(config, 'fsr', 'venv', path.dirname(PY)), { recursive: true });
+  const py = path.join(config, 'fsr', 'venv', PY);
+  const ctx = ctxFor({ project, config });
+  assert.throws(() => B.buildFsrIndex(project, 'B', ctx, () => assert.fail('non va lanciato')), (e) => e.message === 'indice FSR fallito (stato null): eseguibile assente');
+  fs.writeFileSync(py, '');
+  const calls = [];
+  B.buildFsrIndex(project, 'C', ctx, (...a) => { calls.push(a); return { status: 0 }; });
+  assert.equal(calls.length, 1);
+  const [file, args, opt] = calls[0];
+  assert.equal(file, py);
+  assert.deepEqual(args, ['-I', '-m', 'fastskillretrieval', 'init-index', '--agent', 'claude', '--project', realOf(project), '--if-stale']);
+  assert.deepEqual(opt, { cwd: project, env: B.sessionEnvFor('C', ctx), encoding: 'utf8', timeout: 300000 });
+  assert.throws(() => B.buildFsrIndex(project, 'B', ctx, () => ({ status: 3, stderr: `x${'y'.repeat(400)}` })), (e) => e.message === `indice FSR fallito (stato 3): x${'y'.repeat(299)}`);
+  assert.throws(() => B.buildFsrIndex(project, 'B', ctx, () => ({ status: 1 })), (e) => e.message === 'indice FSR fallito (stato 1): ');
+});
+
+test('defaultInstall: indice FSR costruito per B e C, mai per A, dopo l installazione', () => {
+  const repo = tmp('bench-inst2-');
+  fs.writeFileSync(path.join(repo, 'install.cjs'), 'process.exit(0);');
+  for (const arm of ['A', 'B', 'C']) {
+    const seen = [];
+    const c = ctxFor({ repo, baseEnv: { PATH: '' }, buildIndex: (...a) => seen.push(a) });
+    B.defaultInstall('/proj', arm, c);
+    assert.deepEqual(seen, arm === 'A' ? [] : [['/proj', arm, c]], arm);
+  }
+  const bad = ctxFor({ repo, baseEnv: { PATH: '' }, buildIndex: () => { throw new Error('boom'); } });
+  assert.throws(() => B.defaultInstall('/proj', 'C', bad), /boom/);
+  fs.writeFileSync(path.join(repo, 'install.cjs'), 'process.exit(1);');
+  assert.throws(() => B.defaultInstall('/proj', 'C', bad), /install fallita/);
 });
