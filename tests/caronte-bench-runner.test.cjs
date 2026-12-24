@@ -1540,33 +1540,182 @@ test('mutanti nextCuts: proiezione uguale al residuo nessun taglio, sopra un tag
   assert.deepEqual(B.nextCuts(['a', 'b'], [], proj, 5), ['a']);
 });
 
-test('mutanti misura: test della sessione, diff senza test, fuori perimetro, killed, opzioni exec', () => {
+test('mutanti misura: test della sessione, diff senza test, fuori perimetro, opzioni exec', () => {
   const d = B.taskData('T2');
   const base = { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n' };
   const calls = [];
-  let n = 0;
-  const exec = (cmd, args, o) => {
-    const files = args.filter((a) => a.endsWith('.ts'));
-    calls.push({ files, o });
-    const i = n++;
-    return { status: i >= 2 && i <= 4 ? 1 : 0, stdout: i >= 2 && i <= 4 ? '# fail 1\n' : '# fail 0\n' };
-  };
+  const exec = (cmd, args, o) => { calls.push({ files: args.filter((a) => a.endsWith('.ts')), o }); return { status: 0, stdout: '# fail 0\n' }; };
   const ub = () => ({ entries: null, dryer: null, survived: null });
   const p1 = tmp('bench-mm-');
   B.putFiles(p1, { ...base, 'src/extra.ts': 'x', 'src/extra2.ts': 'y', 'test/mine.test.ts': 't' });
   const m1 = B.measureSession(p1, 'T2', { ubToolsDir: 'u' }, { exec, ub });
-  assert.deepEqual(calls.slice(0, 3).map((c) => c.files), [['test/regressions.test.ts'], ['test/mine.test.ts'], ['test/mine.test.ts']]);
+  assert.deepEqual(calls.map((c) => c.files), [['test/regressions.test.ts'], ['test/mine.test.ts']]);
   assert.equal(calls[0].o.shell, false);
   assert.equal(calls[0].o.timeout, 60000);
   assert.equal(calls[0].o.encoding, 'utf8');
   assert.equal(m1.out_of_scope, 2);
-  assert.equal(m1.mutants_killed, 3 / d.mutants.length);
   const p2 = tmp('bench-mm-');
   B.putFiles(p2, { ...base, 'src/extra.ts': 'x', 'src/extra2.ts': 'y' });
   const p3 = tmp('bench-mm-');
   B.putFiles(p3, { ...base, 'src/extra.ts': 'x', 'src/extra2.ts': 'y', 'test/regressions.test.ts': 'cambiato', 'test/new.test.ts': 'z' });
   const ex2 = () => ({ status: 0, stdout: '# fail 0\n' });
   assert.equal(B.measureSession(p3, 'T2', { ubToolsDir: 'u' }, { exec: ex2, ub }).diff_size, B.measureSession(p2, 'T2', { ubToolsDir: 'u' }, { exec: ex2, ub }).diff_size);
+});
+
+test('sessionTests: regressioni modificate contano, identiche no', () => {
+  const d = B.taskData('T2');
+  const base = { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n' };
+  const seen = [];
+  const exec = (cmd, args) => { seen.push(args.filter((a) => a.endsWith('.ts'))); return { status: 0, stdout: '' }; };
+  const ub = () => ({ entries: null, dryer: null, survived: null });
+  const same = tmp('bench-st-');
+  B.putFiles(same, base);
+  B.measureSession(same, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.deepEqual(seen, [['test/regressions.test.ts'], ]);
+  seen.length = 0;
+  const changed = tmp('bench-st-');
+  B.putFiles(changed, { ...base, 'test/regressions.test.ts': `${d.regressions['test/regressions.test.ts']}\n// più test\n` });
+  B.measureSession(changed, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.deepEqual(seen, [['test/regressions.test.ts'], ['test/regressions.test.ts']]);
+});
+
+test('mutantsKilled per singolo test: verdi sul riferimento, uccide anche un solo test, crash conta, nessun verde 0', () => {
+  const d = B.taskData('T2');
+  assert.equal(d.mutants.length, 7);
+  const base = { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n' };
+  const outs = [
+    'ok 1 - regressioni\n',
+    'ok 1 - a\nok 2 - b\nnot ok 3 - c\n    ok 1 - annidato\n',
+    'ok 1 - b\n', 'ok 1 - a\nnot ok 2 - b\n', '', 'ok 1 - a\nok 2 - b\nok 3 - c\n',
+    'ok 1 - a\nok 2 - b\nnot ok 3 - c\n    not ok 1 - annidato\n', 'ok 1 - a\nok 2 - b\n', 'ok 1 - a\nok 2 - b\n',
+  ];
+  let n = 0;
+  const exec = () => ({ status: 0, stdout: outs[n++] });
+  const proj = tmp('bench-mk-');
+  B.putFiles(proj, { ...base, 'test/mine.test.ts': 't' });
+  const ub = () => ({ entries: null, dryer: null, survived: null });
+  const m = B.measureSession(proj, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.equal(n, 9);
+  assert.equal(m.mutants_killed, 3 / 7);
+  const none = () => ({ status: 1, stdout: 'not ok 1 - a\n' });
+  assert.equal(B.measureSession(proj, 'T2', { ubToolsDir: 'u' }, { exec: none, ub }).mutants_killed, 0);
+});
+
+test('mutantsKilled: due file di sessione, uno senza test verdi non viene rilanciato', () => {
+  const d = B.taskData('T2');
+  const base = { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n' };
+  const seen = [];
+  const exec = (cmd, args) => {
+    const f = args.filter((a) => a.endsWith('.ts'))[0];
+    seen.push(f);
+    if (f === 'test/regressions.test.ts') return { status: 0, stdout: '' };
+    if (f === 'test/b.test.ts') return { status: 1, stdout: 'not ok 1 - z\n' };
+    const calls = seen.filter((x) => x === f).length;
+    return { status: 0, stdout: calls === 2 ? '' : 'ok 1 - a\n' };
+  };
+  const proj = tmp('bench-mk2-');
+  B.putFiles(proj, { ...base, 'test/a.test.ts': 'a', 'test/b.test.ts': 'b' });
+  const ub = () => ({ entries: null, dryer: null, survived: null });
+  const m = B.measureSession(proj, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.equal(m.mutants_killed, 1 / 7);
+  assert.deepEqual(seen.filter((f) => f === 'test/b.test.ts'), ['test/b.test.ts']);
+  assert.equal(seen.length, 2 + 1 + 7);
+});
+
+test('resumeDelta: incremento, casi limite e arrotondamento', () => {
+  assert.equal(B.resumeDelta(1, 1.75), 0.75);
+  assert.equal(B.resumeDelta(1, 1), 0);
+  assert.equal(B.resumeDelta(1, 0.4), 0.4);
+  assert.equal(B.resumeDelta(0.1, 0.3), 0.2);
+  assert.equal(B.resumeDelta(1.3426787, 1.3605541), 0.017875);
+});
+
+test('ripresa: costo incrementale, costo ignoto = riserva intera, costBasis sulla riga', () => {
+  const plan = B.planSessions(P, { pilot: true })[2];
+  const reserve = B.sessionReserve(P);
+  const run = (second) => {
+    let n = 0;
+    return B.runOne(plan, runCtx(), runDeps([stream(INIT_A, 1.5, 'sid'), second], { oracle: () => (n++ === 0 ? 0 : 1) }));
+  };
+  const inc = run(stream(INIT_A, 1.75, 'sid'));
+  assert.deepEqual([inc.costFirstUsd, inc.costResumeUsd, inc.costUsd, inc.costBasis, inc.resumes], [1.5, 0.25, 1.75, 'incrementale', 1]);
+  const equal = run(stream(INIT_A, 1.5, 'sid'));
+  assert.deepEqual([equal.costResumeUsd, equal.costUsd], [0, 1.5]);
+  const unknown = run(stream(INIT_A, null, 'sid'));
+  assert.equal(unknown.costResumeUsd, reserve);
+  const single = B.runOne(plan, runCtx(), runDeps([stream(INIT_A, 1)], { oracle: () => 1 }));
+  assert.deepEqual([single.costResumeUsd, single.costBasis], [0, 'incrementale']);
+});
+
+const NEW_FILE_DIFF = 'diff --git a/src/extra.ts b/src/extra.ts\nnew file mode 100644\nindex 0000000..e69de29\n--- /dev/null\n+++ b/src/extra.ts\n@@ -0,0 +1 @@\n+export const x = 1;\n';
+function remeasureCtx() {
+  const ctx = runCtx();
+  const mk = (id, over) => ({ id, task: 'T2', arm: 'A', status: 'ok', costFirstUsd: 1, costResumeUsd: 1.75, costUsd: 2.75, resumes: 1, diff: null, metrics: { oracle_first: 0, oracle_resume: 1, regressions: 9 }, ...over });
+  ctx.state.rows = {
+    r1: mk('r1', { diff: NEW_FILE_DIFF }),
+    r2: mk('r2', { costResumeUsd: 0, costUsd: 1, resumes: 0 }),
+    r3: mk('r3', { costResumeUsd: 2, costUsd: 3, costBasis: 'incrementale' }),
+    r4: mk('r4', { status: 'failed' }),
+  };
+  ctx.state.annulled = [
+    { id: 'x~a1', resumes: 1, costFirstUsd: 1, costResumeUsd: 3, costUsd: 4 },
+    { id: 'y~a1', resumes: 0, costFirstUsd: 1, costResumeUsd: 3, costUsd: 4 },
+    { id: 'z~a1', resumes: 1, costFirstUsd: 1, costResumeUsd: 3, costUsd: 4, costBasis: 'incrementale' },
+  ];
+  return ctx;
+}
+
+test('--remeasure: normalizza i costi, ricostruisce dal diff, conserva gli oracoli, idempotente', () => {
+  const ctx = remeasureCtx();
+  const seen = [];
+  const measure = (dir, task, c) => { seen.push({ task, src: fs.readFileSync(path.join(dir, 'src', 'extra.ts'), 'utf8'), pkg: fs.existsSync(path.join(dir, 'package.json')), reg: fs.existsSync(path.join(dir, 'test', 'regressions.test.ts')), dir, ctx: c }); return { regressions: 0, mutants_killed: 0.5 }; };
+  const before = fs.readdirSync(os.tmpdir()).filter((n) => /^bk-rm-/.test(n)).length;
+  B.applyRunOptions(ctx, { remeasure: 'si' }, { measure });
+  assert.equal(seen.length, 1);
+  assert.deepEqual([seen[0].task, seen[0].src, seen[0].pkg, seen[0].reg, seen[0].ctx === ctx], ['T2', 'export const x = 1;\n', true, true, true]);
+  assert.equal(fs.existsSync(seen[0].dir), false);
+  assert.equal(fs.readdirSync(os.tmpdir()).filter((n) => /^bk-rm-/.test(n)).length, before);
+  const r = ctx.state.rows;
+  assert.deepEqual([r.r1.costResumeUsd, r.r1.costUsd, r.r1.costBasis], [0.75, 1.75, 'incrementale']);
+  assert.deepEqual(r.r1.metrics, { oracle_first: 0, oracle_resume: 1, regressions: 0, mutants_killed: 0.5 });
+  assert.deepEqual([r.r2.costResumeUsd, r.r2.costUsd, r.r2.costBasis, r.r2.metrics.regressions], [0, 1, 'incrementale', 9]);
+  assert.deepEqual([r.r3.costResumeUsd, r.r3.costUsd], [2, 3]);
+  assert.deepEqual([r.r4.costResumeUsd, r.r4.costBasis], [1.75, undefined]);
+  const a = ctx.state.annulled;
+  assert.deepEqual([a[0].costResumeUsd, a[0].costUsd, a[0].costBasis], [2, 3, 'incrementale']);
+  assert.deepEqual([a[1].costResumeUsd, a[1].costUsd, a[1].costBasis], [3, 4, undefined]);
+  assert.deepEqual([a[2].costResumeUsd, a[2].costUsd], [3, 4]);
+  assert.deepEqual(B.readJson(ctx.stateFile).rows, JSON.parse(JSON.stringify(ctx.state.rows)));
+  const snap = JSON.stringify(ctx.state);
+  B.applyRunOptions(ctx, { remeasure: 'si' }, { measure });
+  assert.equal(seen.length, 1);
+  assert.equal(JSON.stringify(ctx.state), snap);
+});
+
+test('--remeasure: diff non applicabile, errore chiaro e stato invariato', () => {
+  const ctx = remeasureCtx();
+  ctx.state.rows.r5 = { ...ctx.state.rows.r1, id: 'r5', diff: 'diff --git a/nope b/nope\n--- a/nope\n+++ b/nope\n@@ -1 +1 @@\n-x\n+y\n' };
+  const snap = JSON.stringify(ctx.state);
+  const disk = fs.readFileSync(ctx.stateFile, 'utf8');
+  assert.throws(() => B.applyRunOptions(ctx, { remeasure: 'si' }, { measure: () => ({}) }), /diff non applicabile per r5/);
+  assert.equal(JSON.stringify(ctx.state), snap);
+  assert.equal(fs.readFileSync(ctx.stateFile, 'utf8'), disk);
+  assert.throws(() => B.applyRunOptions(ctx, { remeasure: 'si' }, { measure: () => ({}), git: (c, a) => ({ status: a[0] === 'apply' ? 1 : 0, stdout: '', stderr: '' }) }), /diff non applicabile per r1/);
+  assert.equal(JSON.stringify(ctx.state), snap);
+});
+
+test('CLI: --remeasure accetta un valore e salva lo stato senza sessioni', () => {
+  const e = cliEnv();
+  const deps = { ...e.deps, preflight: () => PF_OK, calibrate: () => ({ costUsd: 0, passed: true, model: P.review.minModel, correct: 8, agreement: 1 }) };
+  assert.equal(B.main([...e.args, '--max-sessions', '2'], deps), 5);
+  const st = B.readJson(e.stateFile);
+  const id = Object.keys(st.rows)[0];
+  st.rows[id] = { ...st.rows[id], status: 'ok', costFirstUsd: 1, costResumeUsd: 3, costUsd: 4, resumes: 1, diff: null, metrics: {} };
+  delete st.rows[id].costBasis;
+  B.writeJson(e.stateFile, st);
+  assert.equal(B.main([...e.args, '--remeasure', 'si', '--max-sessions', '0'], deps), 5);
+  const after = B.readJson(e.stateFile).rows[id];
+  assert.deepEqual([after.costResumeUsd, after.costUsd, after.costBasis], [2, 3, 'incrementale']);
 });
 
 test('mutanti defaultUb: lcov assente, vuoto o di 1 byte; crap.edn assente; exec undefined', () => {

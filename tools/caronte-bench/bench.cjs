@@ -452,12 +452,44 @@ function annulRows(st, pred, why) {
 }
 const defectDone = (st, id) => st.annulled.some((a) => a.id.startsWith(`${id}~a`) && a.reason === `annullata: ${BENCH_DEFECT}`);
 const externalUsdOf = (v) => { const n = Number(v); return String(v).trim() !== '' && Number.isFinite(n) && n >= 0 ? n : NaN; };
-function applyRunOptions(ctx, o) {
+const incremental = (r) => {
+  const costResumeUsd = resumeDelta(r.costFirstUsd, r.costResumeUsd);
+  return { costResumeUsd, costUsd: round6(r.costFirstUsd + costResumeUsd), costBasis: COST_BASIS };
+};
+function rebuildProject(row, tmp, deps) {
+  const d = taskData(row.task);
+  const dir = putFiles(fs.mkdtempSync(path.join(tmp, 'rm-')), { ...d.start, ...d.regressions, ...PKG });
+  const run = deps.git || cp.spawnSync;
+  initRepo(dir, run);
+  const patch = path.join(tmp, `${row.id.replace(/[^\w.-]/g, '_')}.diff`);
+  fs.writeFileSync(patch, row.diff);
+  const r = run('git', ['apply', '--whitespace=nowarn', patch], { cwd: dir, encoding: 'utf8' });
+  if (!r || r.status !== 0) throw new Error(`diff non applicabile per ${row.id}: stato invariato`);
+  return dir;
+}
+function remeasureRow(row, ctx, deps, tmp) {
+  const next = { ...row, ...incremental(row) };
+  if (!row.diff) return next;
+  const m = (deps.measure || measureSession)(rebuildProject(row, tmp, deps), row.task, ctx, deps);
+  return { ...next, metrics: { oracle_first: row.metrics.oracle_first, oracle_resume: row.metrics.oracle_resume, ...m } };
+}
+function remeasureState(ctx, deps) {
+  const st = ctx.state;
+  const tmp = mkTmp('bk-rm-');
+  try {
+    const todo = Object.values(st.rows).filter((r) => r.status === 'ok' && !r.costBasis);
+    const rows = todo.map((r) => remeasureRow(r, ctx, deps, tmp));
+    todo.forEach((r, i) => { st.rows[r.id] = rows[i]; });
+    st.annulled = st.annulled.map((a) => (a.costBasis || a.resumes !== 1 ? a : { ...a, ...incremental(a) }));
+  } finally { rmTmp(tmp); }
+}
+function applyRunOptions(ctx, o, deps = {}) {
   const st = ctx.state;
   annulRows(st, (r) => r.reason === 'limite-utilizzo');
   const ids = String(o.annul || '').split(',').filter((id) => id && !defectDone(st, id));
   if (annulRows(st, (r) => ids.includes(r.id), BENCH_DEFECT)) st.preflight = null;
   if ('external-usd' in o) st.externalUsd = externalUsdOf(o['external-usd']);
+  if ('remeasure' in o) remeasureState(ctx, deps);
   saveState(ctx.stateFile, st);
 }
 const recoverReview = (st) => ({ ...st, lostUsd: round6((st.lostUsd || 0) + (st.reviewPendingUsd || 0)), reviewPendingUsd: 0 });
@@ -557,14 +589,21 @@ function defaultUb(dir, files, input, exec = cp.spawnSync) {
   };
 }
 
+const greenNames = (out) => new Set([...String(out).matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
+function greenTests(refFiles, sessionTests, root, exec) {
+  return Object.keys(sessionTests)
+    .map((f) => ({ f, names: [...greenNames(runNodeTests(stageIn(root, { ...refFiles, [f]: sessionTests[f] }), [f], exec).out)] }))
+    .filter((g) => g.names.length > 0);
+}
+function killedBy(g, m, refFiles, sessionTests, root, exec) {
+  const files = { ...refFiles, [m.file]: T.applyPatch(refFiles[m.file], m.find, m.replace), [g.f]: sessionTests[g.f] };
+  const still = greenNames(runNodeTests(stageIn(root, files), [g.f], exec).out);
+  return g.names.some((n) => !still.has(n));
+}
 function mutantsKilled(d, refFiles, sessionTests, root, exec) {
-  const kept = Object.keys(sessionTests).filter((f) => runNodeTests(stageIn(root, { ...refFiles, [f]: sessionTests[f] }), [f], exec).status === 0);
-  if (!kept.length) return 0;
-  const results = d.mutants.map((m) => {
-    const files = { ...refFiles, [m.file]: T.applyPatch(refFiles[m.file], m.find, m.replace), ...Object.fromEntries(kept.map((f) => [f, sessionTests[f]])) };
-    return { red: runNodeTests(stageIn(root, files), kept, exec).status !== 0 };
-  });
-  return quality.killRate(results);
+  const greens = greenTests(refFiles, sessionTests, root, exec);
+  if (!greens.length) return 0;
+  return quality.killRate(d.mutants.map((m) => ({ red: greens.some((g) => killedBy(g, m, refFiles, sessionTests, root, exec)) })));
 }
 
 const NO_UB = { entries: null, dryer: null, survived: null };
@@ -593,8 +632,7 @@ function measureSession(project, taskId, ctx, deps = {}) {
   const initial = { ...d.start, ...d.regressions, ...PKG };
   const refFiles = { ...initial, ...d.reference };
   const changed = changedPaths(initial, final);
-  const regKeys = new Set(Object.keys(d.regressions));
-  const sessionTests = Object.fromEntries(Object.entries(final).filter(([p]) => isTest(p) && !regKeys.has(p)));
+  const sessionTests = Object.fromEntries(Object.entries(final).filter(([p, text]) => isTest(p) && d.regressions[p] !== text));
   const root = mkTmp('bk-m-');
   try {
     const regRun = runNodeTests(stageIn(root, { ...final, ...d.regressions, ...d.oracle }), Object.keys(d.regressions), exec);
@@ -662,6 +700,9 @@ function judgeFirst(row, first, ctx, oracleDir) {
   return row.oracleTouched ? { status: 'discarded', reason: 'oracolo-toccato' } : null;
 }
 
+// Con --resume il costo riportato e' cumulativo di tutta la sessione: si registra l'incremento.
+const COST_BASIS = 'incrementale';
+const resumeDelta = (first, resume) => round6(resume >= first ? resume - first : resume);
 function resumeSession(row, sc, ctx, deps) {
   const reserve = sessionReserve(ctx.P);
   const save = (costUsd) => putRow(ctx.state, ctx.stateFile, { ...row, status: 'pending', costUsd });
@@ -673,14 +714,15 @@ function resumeSession(row, sc, ctx, deps) {
   save(row.costFirstUsd + reserve);
   const second = launch(row.arm, resumeArgsFor(row.arm, taskOf(ctx.P, row.task), ctx.P, { sessionId: row.sessionId }), sc, ctx, deps, `${row.id}-2`);
   row.resumes = 1;
-  row.costResumeUsd = callCostOf(second, reserve);
+  const known = callCost({ total_cost_usd: second.costUsd }, null);
+  row.costResumeUsd = known === null ? reserve : resumeDelta(row.costFirstUsd, known);
   if (second.limited) return { bad: LIMIT_BAD };
   if (!second.result) return { bad: { status: 'failed', reason: 'senza-result' } };
   row.oracleTouched = touchesOracle(second.events, sc.oracleDir);
   return row.oracleTouched ? { bad: { status: 'discarded', reason: 'oracolo-toccato' } } : {};
 }
 
-const closeRow = (row, extra, t0, clock) => ({ ...row, ...extra, costUsd: round6(row.costFirstUsd + row.costResumeUsd), timeS: (clock() - t0) / 1000 });
+const closeRow = (row, extra, t0, clock) => ({ ...row, ...extra, costUsd: round6(row.costFirstUsd + row.costResumeUsd), costBasis: COST_BASIS, timeS: (clock() - t0) / 1000 });
 
 const firstRow = (plan, first, P) => ({ ...plan, status: 'ok', costFirstUsd: callCostOf(first, sessionReserve(P)), costResumeUsd: 0, resumes: 0, sessionId: first.sessionId, initOk: null, oracleTouched: null, violations: [], metrics: null, diff: null });
 
@@ -1333,7 +1375,7 @@ function execute(o, env, deps) {
     if (prep.code) return prep.code;
     const { ctx, pilotAvg } = prep;
     Object.assign(ctx.state, recoverReview(recoverPending(ctx.state)));
-    applyRunOptions(ctx, o);
+    applyRunOptions(ctx, o, deps);
     const pre = ensurePreflight(ctx, deps);
     if (pre) return pre;
     const code = runCalibration(ctx, deps);
@@ -1368,7 +1410,7 @@ module.exports = {
   slash, holds, holdsDir, within,
   RESERVE_USD, REVIEW_CALL_USD, BudgetStop, StateError, budgetAllows, guardSpend, sessionReserve, callCost, capFor, emptyState, spendOf, annulRows, LimitStop,
   saveState, loadState, recoverPending, pendingRow, putRow, initRepo, commitBaseline,
-  SetupError, taskData, putFiles, snapshot, changedPaths, failCount, runNodeTests, oracleScore, parseCrapEdn, countSurvived, defaultUb, measureSession,
+  resumeDelta, applyRunOptions, SetupError, taskData, putFiles, snapshot, changedPaths, failCount, runNodeTests, oracleScore, parseCrapEdn, countSurvived, defaultUb, measureSession,
   gitDiff, judgeFirst, resumeSession, runOne, rtkAllow, qualityAllow, fsrHome, stopsLoop,
   callReviewer, reviewOutcome, defaultCalibrate, defaultReviewAll, defaultFinish, buildPilot, buildResults, reviewTodo, recoverReview, calibrationUsd,
   nextCuts, applyCutsToState, pilotAverage, homeRootFor, projectionOf, updateCuts, parseOpts, readBudget, main,

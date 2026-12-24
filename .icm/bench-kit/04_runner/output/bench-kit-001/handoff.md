@@ -20,6 +20,7 @@ Ultime semplificazioni di questa consegna (stesso comportamento): `reviewTodo` o
 Tutti dalla root. `CARONTE_BENCH_LIVE=1` serve solo a `run`.
 - 06 pilota: `CARONTE_BENCH_LIVE=1 node tools/caronte-bench/bench.cjs run --pilot --max-sessions 2 --state .icm/bench-kit/06_pilota/output/bench-kit-001/state --budget .icm/bench-kit/05_approvazione/output/bench-kit-001/budget.json --out .icm/bench-kit/06_pilota/output/bench-kit-001/pilot.json`; poi `node tools/caronte-bench/bench.cjs check --pilot --in <pilot.json> --protocol .icm/bench-kit/01_protocollo/output/bench-kit-001/protocol.json --budget <budget.json>`.
 - 07 misura: `CARONTE_BENCH_LIVE=1 node tools/caronte-bench/bench.cjs run --max-sessions 2 --state .icm/bench-kit/07_misura/output/bench-kit-001/state --budget <budget.json> --pilot-in <pilot.json> --out .icm/bench-kit/07_misura/output/bench-kit-001/results.json`, un lotto per delega; poi `check --in <results.json> --pilot-in <pilot.json> --protocol ... --budget ...`.
+- `run --remeasure <valore qualsiasi>`: ricalcolo gratuito delle righe già eseguite, dopo gli annullamenti, senza sessioni e idempotente. Per ogni riga `ok` senza `costBasis` normalizza `costResumeUsd` con `resumeDelta`, ricalcola `costUsd` e imposta `costBasis: 'incrementale'`; se il diff non è vuoto ricostruisce il progetto in una cartella temporanea (start + regressioni + package.json, `git apply`) e ricalcola con `measureSession`, conservando `oracle_first` e `oracle_resume`. Le righe annullate senza `costBasis` ricevono solo la correzione del costo, e solo se `resumes` è 1. Un diff non applicabile dà `diff non applicabile per <id>: stato invariato` e lo stato (memoria e disco) resta com'è.
 - Opzioni di `run`: `--annul id1,id2` annulla le righe indicate (motivo `difetto del banco`, copia in `annulled` con id `<id>~aN`, costo conservato, preflight da rifare) e la riga viene ripetuta al rilancio; un id già annullato è ignorato. Le righe con motivo `limite-utilizzo` sono annullate sempre. `--external-usd N` (numero finito >= 0, altrimenti codice 2 senza spesa) assegna (non somma) la spesa esterna al banco, contata nel tetto e in `calibration.costUsd` del pilota.
 - 08 report: `node tools/caronte-bench/bench.cjs report --in .icm/bench-kit/07_misura/output/bench-kit-001/results.json --protocol .icm/bench-kit/01_protocollo/output/bench-kit-001/protocol.json --out-dir .icm/bench-kit/08_report/output/bench-kit-001`; con `--verify` controlla senza scrivere.
 Codici (controllati nel codice): 0 completo; 2 argomenti, comando ignoto, LIVE mancante, budget non valido, stato incongruente (`StateError`) o errore offline di check/report; 3 preflight fallito, setup (`SetupError`), claude non trovato o init senza agent/skill del kit in B o C; 4 pilota mancante o non "procedi" in misura completa, oppure calibrazione non superata; 5 lotto parziale, non è un errore: rilanciare lo stesso comando; 6 tetto raggiunto (`BudgetStop`, anche ripresa negata dal budget); 7 `check` o `report --verify` con differenze; 8 limite di utilizzo dell'account raggiunto (anche nella chiamata del revisore: costo in `lostUsd`, nessuna riga scartata): rilanciare lo stesso comando dopo il ripristino.
@@ -58,6 +59,12 @@ Codici (controllati nel codice): 0 completo; 2 argomenti, comando ignoto, LIVE m
 - In revisione, corretti: riconoscimento di agent e skill del kit per nome (senza, ogni sessione A sarebbe stata scartata); HOME delle sessioni fuori dal repository; mutator con codice 3 accettato; copertura per `delta_crap`; nomi casuali delle cartelle che contengono fsr/rtk/icm.
 - Pilota, prima sessione C (T2) scartata con `init-ecc-mancante` (0,150991 USD): la cartella temporanea non era attendibile, quindi ECC e i permessi di progetto erano ignorati; inoltre il server fsr falliva perché l'indice non esisteva. Corretto con trustProject e buildFsrIndex. Il preflight ora verifica `claude plugin list` (ecc@skills-dir loaded) e `registry.sqlite3`. La riga scartata resta nello stato con il suo costo.
 - Pilota, B-T2-r1 senza file modificati: gli hook non trovavano l'indice FSR e `rtk node` non era autorizzato. Causa trovata con tre sessioni diagnostiche (1,180364 USD, contate con `--external-usd`). I permessi si verificano gratis con un finto server API locale. La riga va annullata (`--annul`) e ripetuta.
+- D1 (costo di ripresa): con `--resume` Claude Code riporta `total_cost_usd` cumulativo, quindi il costo di ripresa veniva sommato per intero. Corretto con `resumeDelta(first, resume)` = resume - first se resume >= first, altrimenti resume (6 decimali); costo ignoto = riserva intera come prima; `closeRow` aggiunge `costBasis: 'incrementale'`.
+- D2 (test di sessione): `measureSession` escludeva i file di regressione anche se la sessione li aveva modificati. Ora i test di sessione sono tutti i test finali tranne le regressioni identiche all'originale.
+- D3 (mutanti): `mutantsKilled` scartava un intero file se un solo test era rosso sul riferimento e contava il mutante solo se tutto il file diventava rosso. Ora è per singolo test: si prendono i test di primo livello verdi sul riferimento; il mutante è ucciso se almeno uno diventa rosso o sparisce dall'output (crash); senza test verdi il risultato è 0; un file senza test verdi non viene rilanciato sui mutanti. Stesso rapporto `killRate`.
+- Rimedio per le righe già eseguite: `run --remeasure` (vedi Comandi).
+- Limite del kit, non corretto qui: `delivery.cjs` rifiuta i test `.ts` con il runner node (C-T2-r1 si è fermata per questo, risultato valido). Da dichiarare nel report.
+- Limite del kit, non corretto qui: l'installazione non copia `tools/ub-quality`, che CLAUDE.md cita. Da dichiarare nel report.
 - Limite del kit, non corretto qui: l'installatore non concede permessi `rtk`, quindi in modalità non interattiva l'hook fa negare anche `ls` e `git status`. Da dichiarare nel report.
 
 ## Ricevute che decadono (atteso, non da riparare qui)
@@ -65,7 +72,7 @@ Codici (controllati nel codice): 0 completo; 2 argomenti, comando ignoto, LIVE m
 
 ## Ipotesi (verificabili solo con una sessione reale)
 - Confermata nel pilota: l'evento init espone `agents`, `skills` e `plugins`.
-- Il costo di una sessione ripresa potrebbe includere il precedente: spesa sovrastimata, mai sottostimata.
+- Confermata e corretta: il costo di una sessione ripresa è cumulativo (include il precedente). Ora si usa l'incremento (`resumeDelta`, `costBasis: 'incrementale'`); le righe vecchie si sistemano con `--remeasure`.
 - `--max-budget-usd` può essere superato di poco (riserva 0,30 USD).
 
 ## Punti aperti
@@ -73,3 +80,8 @@ Codici (controllati nel codice): 0 completo; 2 argomenti, comando ignoto, LIVE m
 - Calibrazione del revisore e pilota con sessioni reali: fasi 06 e 07.
 - Conteggio finale dei mutanti, CRAP e review.json: del coordinatore.
 - Prima installazione circa 3 min 30 s e circa 930 MB per progetto B o C: serve spazio su disco per le sessioni.
+
+## Log delle azioni (Keep a Log)
+- Changed: `mutantsKilled` per singolo test (`greenNames`, `greenTests`, `killedBy`), `measureSession` (sessionTests), `resumeSession`, `closeRow`, `applyRunOptions`/`execute`. Motivo: D1-D3.
+- Added: `resumeDelta`, `incremental`, `rebuildProject`, `remeasureRow`, `remeasureState`; export di `resumeDelta` e `applyRunOptions`.
+- Tests: 125 verdi con `node --test tests/caronte-bench-runner.test.cjs`; CRAP massimo 8,1 (`preflightChecks`), `resumeSession` 7,6. Mutator e suite completa: dell'orchestratore.
