@@ -664,4 +664,4 @@ async function runLive(argv, over) {
 
 if (require.main === module) runLive(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 
-module.exports = { planLive, promptFor, claudeArgs, parseLiveStream, classifyPtc, checkInit, scoreAnswer, sessionEnv, checkResults, summaryLines, runLive };
+module.exports = { planLive, promptFor, claudeArgs, parseLiveStream, classifyPtc, checkInit, scoreAnswer, sessionEnv, checkResults, summaryLines, runLive, runProcess, spawnPlan, usageFields, setupProject, installEnv, atomicWrite };
