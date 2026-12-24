@@ -269,7 +269,7 @@ function armAVanillaOk(P, task, c, tmp) {
   setupArm('A', task, P, ctx);
   const claude = path.join(ctx.project, '.claude');
   const settings = readJson(path.join(claude, 'settings.json'));
-  const noRepo = JSON.stringify(settings).split(slash(c.repo)).join('');
+  const noRepo = [c.repo, c.oracleDir, tmp].filter(Boolean).reduce((t, d) => t.split(slash(d)).join(''), JSON.stringify(settings));
   const env = sessionEnvFor('A', ctx);
   const args = claudeArgsFor('A', task, P);
   return Object.keys(settings).join() === 'permissions' && !KT.test(noRepo.replace(/\\/g, '/'))
@@ -341,7 +341,7 @@ function preflight(P, c) {
   try {
     const { checks, error } = preflightChecks(P, c, tmp);
     return { ok: Object.values(checks).every(Boolean), checks, ...(error ? { error } : {}) };
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmTmp(tmp); }
 }
 
 // Spesa
@@ -512,7 +512,7 @@ function measureSession(project, taskId, ctx, deps = {}) {
   const refFiles = { ...initial, ...d.reference };
   const changed = changedPaths(initial, final);
   const regKeys = new Set(Object.keys(d.regressions));
-  const sessionTests = Object.fromEntries(Object.entries(final).filter(([p]) => isTest(p) && !(p in d.oracle) && !regKeys.has(p)));
+  const sessionTests = Object.fromEntries(Object.entries(final).filter(([p]) => isTest(p) && !regKeys.has(p)));
   const root = mkTmp('bk-m-');
   try {
     const regRun = runNodeTests(stageIn(root, { ...final, ...d.regressions, ...d.oracle }), Object.keys(d.regressions), exec);
@@ -748,7 +748,8 @@ const hasReview = (st, id) => st.reviews.some((r) => r.sessionId === id);
 const reviewTodo = (ctx) => {
   const reps = reviewReps(ctx.state.cuts);
   const rows = Object.values(ctx.state.rows).filter((r) => r.status === 'ok' && !r.warmup && reps.includes(r.rep) && !hasReview(ctx.state, r.id));
-  return shuffle(rows.sort((a, b) => (a.id < b.id ? -1 : 1)), mulberry32(ctx.P.decisionRule.bootstrap.seed));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return shuffle([...byId.keys()].sort().map((id) => byId.get(id)), mulberry32(ctx.P.decisionRule.bootstrap.seed));
 };
 function reviewAttempt(row, model, ctx) {
   const prompt = review.buildBlindPrompt({ goal: taskOf(ctx.P, row.task).goal, diff: row.diff });
@@ -918,7 +919,7 @@ const resultsCostIssues = (doc, budget, pilot) => {
   return [
     ...bad(Math.abs(sumCost(list(doc.sessions)) - k.sessionsUsd) < 1e-6, 'costs.sessionsUsd diverso dalla somma delle righe'),
     ...bad(isNum(k.reviewsUsd) && k.reviewsUsd >= 0, 'costs.reviewsUsd non valido'),
-    ...bad(pilot.totalCostUsd + k.sessionsUsd + k.reviewsUsd + k.cutUsd <= budget.capsUsd.total + 1e-9, 'spesa totale oltre il tetto approvato'),
+    ...bad(round6(pilot.totalCostUsd + k.sessionsUsd + k.reviewsUsd + k.cutUsd) <= budget.capsUsd.total, 'spesa totale oltre il tetto approvato'),
   ];
 };
 function checkResults(doc, P, budget, pilot, hash) {
@@ -1195,9 +1196,9 @@ const pilotInFor = (o, mode) => (mode === 'full' ? readPilotIn(o['pilot-in'] && 
 function buildCtx(inp, st, env, deps, extra) {
   const { mode, pilotIn, claude, tmp } = extra;
   return {
-    P: inp.P, state: st.state, stateFile: st.stateFile, cuts: st.state.cuts, claude, repo: REPO, kit: deps.kit || kitNames(), capUsd: capFor(mode, inp.budget.capsUsd, pilotIn ? pilotIn.totalCostUsd || 0 : 0),
+    P: inp.P, state: st.state, stateFile: st.stateFile, cuts: st.state.cuts, claude, repo: REPO, kit: deps.kit || kitNames(), capUsd: capFor(mode, inp.budget.capsUsd, pilotIn ? pilotIn.totalCostUsd : 0),
     ...ctxPaths(env, st, tmp), pilot: pilotIn, caps: inp.budget.capsUsd,
-    spawn: deps.spawn, git: deps.git, install: deps.install, ...(deps.ctx || {}),
+    spawn: deps.spawn, git: deps.git, install: deps.install, ...deps.ctx,
   };
 }
 
@@ -1243,7 +1244,7 @@ const withDefaults = (deps) => ({
 });
 
 function runOffline(fn, argv, d) {
-  try { return fn(parseOpts(argv.slice(1)), d); } catch (e) { return stop(d, 2, `Errore: ${e.message}`); }
+  try { return fn(parseOpts(argv), d); } catch (e) { return stop(d, 2, `Errore: ${e.message}`); }
 }
 
 function main(argv, deps = {}) {
@@ -1253,7 +1254,7 @@ function main(argv, deps = {}) {
   if (offline[argv[0]]) return runOffline(offline[argv[0]], argv, d);
   if (argv[0] !== 'run') return stop(d, 2, 'Comando ignoto: usare run, check o report.');
   if (env.CARONTE_BENCH_LIVE !== '1') return stop(d, 2, 'CARONTE_BENCH_LIVE=1 mancante: nessuna azione.');
-  try { return execute(parseOpts(argv.slice(1)), env, d); } catch (e) { const code = exitCodeOf(e); return stop(d, code, `Errore: ${e.message}`); }
+  try { return execute(parseOpts(argv), env, d); } catch (e) { const code = exitCodeOf(e); return stop(d, code, `Errore: ${e.message}`); }
 }
 
 module.exports = {

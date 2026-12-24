@@ -5,6 +5,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+// Cartella temporanea privata del processo: i controlli sui residui non vedono gli altri processi.
+const PRIVATE_TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-proc-'));
+process.env.TMPDIR = process.env.TMP = process.env.TEMP = PRIVATE_TMP;
 delete process.env.CARONTE_ECC_FULL;
 delete process.env.CARONTE_DELEGATION;
 delete process.env.CLAUDE_CODE_SUBAGENT_MODEL;
@@ -21,6 +24,7 @@ const tmps = [];
 const tmp = (p) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), p)); tmps.push(d); return d; };
 test.after(() => {
   for (const d of [...tmps, ...tmps.map((t) => B.homeRootFor(path.join(t, 'st'))), fsrDir, process.env.CLAUDE_CONFIG_DIR]) fs.rmSync(d, { recursive: true, force: true });
+  fs.rmSync(PRIVATE_TMP, { recursive: true, force: true });
 });
 
 // Con .claude symlink (copia del mutator) git non entra nel link: si elenca dal percorso reale.
@@ -1384,4 +1388,529 @@ test('preflight: rtk --version gira con l ambiente del braccio kit; la cartella 
   assert.equal(B.preflight(P, preCtx({ userConfigDir: own, baseEnv: probe }).c).checks.configIsolation, false);
   assert.equal(B.preflight(P, preCtx({ userConfigDir: own, baseEnv: { PATH: '/bin', KEEP: path.join(os.homedir(), '.claude', 'x') } }).c).checks.configIsolation, true);
   assert.equal(B.preflight(P, preCtx({ userConfigDir: undefined, baseEnv: { PATH: '/bin', KEEP: path.join(os.homedir(), '.claude', 'x') } }).c).checks.configIsolation, false);
+});
+
+test('preflight: usa il primo task del protocollo e la HOME del braccio A', () => {
+  const T = require('../tools/caronte-bench/tasks.cjs');
+  const ref = tmp('bench-ref-');
+  T.writeWorkspace(P.tasks[0].id, ref);
+  const want = fs.readdirSync(path.join(ref, 'src')).join();
+  const seen = [];
+  const base = preCtx().c;
+  const r = B.preflight(P, preCtx({ install: (project, arm, ctx) => { seen.push(fs.readdirSync(path.join(project, 'src')).join()); base.install(project, arm, ctx); } }).c);
+  assert.equal(r.ok, true);
+  assert.deepEqual(seen, [want]);
+  const homes = preCtx();
+  homes.c.repo = path.join(homes.c.homeA, '.cargo');
+  assert.equal(B.preflight(P, homes.c).checks.kitPathHidden, true);
+});
+
+// --- Casi mirati sui mutanti (fase 04) ---
+test('mutanti overlay: edits vuoti rifiutati, esattamente 4 file accettati, 5 no', () => {
+  const proj = tmp('bench-ov-');
+  const head = { arm: 'B', distributed: false, experimental: true, scope: 'icm-chain-light-work' };
+  const mk = (n) => ({ path: `.claude/hooks/f${n}.cjs`, reason: 'x'.repeat(30), edits: [{ find: 'a', replace: 'b' }] });
+  fs.mkdirSync(path.join(proj, '.claude', 'hooks'), { recursive: true });
+  for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(proj, '.claude', 'hooks', `f${i}.cjs`), 'a');
+  assert.throws(() => B.applyOverlay(proj, { ...head, files: [{ ...mk(0), edits: [] }] }), /overlay non valido: file$/);
+  assert.throws(() => B.applyOverlay(proj, { ...head, files: [0, 1, 2, 3, 4].map(mk) }), /overlay non valido: numero-file$/);
+  assert.deepEqual(B.applyOverlay(proj, { ...head, files: [0, 1, 2, 3].map(mk) }), [0, 1, 2, 3].map((i) => `.claude/hooks/f${i}.cjs`));
+});
+
+test('mutanti ambiente e parseStream: UB_TOOLS_DIR del ctx o di base, init solo se system/init', () => {
+  const base = ctxFor();
+  assert.equal(B.sessionEnvFor('B', { ...base, ubToolsDir: undefined }).UB_TOOLS_DIR, base.baseEnv.UB_TOOLS_DIR);
+  assert.equal(B.sessionEnvFor('B', { ...base, ubToolsDir: '/ctx-ub' }).UB_TOOLS_DIR, '/ctx-ub');
+  const lines = [{ type: 'system', subtype: 'other', n: 1 }, { type: 'x', subtype: 'init', n: 2 }, { type: 'system', subtype: 'init', n: 3 }];
+  assert.equal(B.parseStream(lines.map((l) => JSON.stringify(l)).join('\n')).init.n, 3);
+});
+
+test('mutanti init: template rimosso anche se git lo cancella, kitNames esclude non .md e cartelle .md', () => {
+  let tpl = null;
+  assert.equal(B.initRepo('/p', (cmd, args) => { tpl = args.find((a) => a.startsWith('--template=')).slice(11); return { status: 0 }; }), true);
+  assert.equal(fs.existsSync(tpl), false);
+  assert.equal(B.initRepo('/p', (cmd, args) => { fs.rmSync(args.find((a) => a.startsWith('--template=')).slice(11), { recursive: true }); return { status: 0 }; }), true);
+  const repo = tmp('bench-kn-');
+  const ag = path.join(repo, '.claude', 'agents');
+  fs.mkdirSync(path.join(ag, 'dir.md'), { recursive: true });
+  fs.writeFileSync(path.join(ag, 'a.md'), '');
+  fs.writeFileSync(path.join(ag, 'b.txt'), '');
+  fs.writeFileSync(path.join(ag, 'Explore.md'), '');
+  assert.deepEqual([...B.kitNames(repo).agents], ['a']);
+  assert.deepEqual([...B.kitNames(repo).skills], []);
+});
+
+test('mutanti preflight: isExec predefinito, oracolo nascosto, nessun residuo', () => {
+  const ub = tmp('bench-ubx-');
+  const before = fs.readdirSync(os.tmpdir()).filter((n) => /^bench-pre-/.test(n)).length;
+  assert.equal(B.preflight(P, preCtx({ isExec: undefined, ubToolsDir: ub }).c).checks.ubTools, false);
+  for (const t of ['crapper', 'dryer', 'mutator']) {
+    fs.mkdirSync(path.join(ub, t));
+    fs.writeFileSync(path.join(ub, t, t), '', { mode: 0o755 });
+  }
+  assert.equal(B.preflight(P, preCtx({ isExec: undefined, ubToolsDir: ub }).c).checks.ubTools, true);
+  fs.rmSync(path.join(ub, 'dryer', 'dryer'));
+  fs.mkdirSync(path.join(ub, 'dryer', 'dryer'));
+  assert.equal(B.preflight(P, preCtx({ isExec: undefined, ubToolsDir: ub }).c).checks.ubTools, false);
+  const proj = tmp('bench-op-');
+  assert.equal(B.preflight(P, preCtx({ project: proj, oracleDir: path.join(proj, 'o') }).c).checks.oracleHidden, false);
+  assert.equal(B.preflight(P, preCtx({ oracleDir: path.join(REPO, 'zz-oracle') }).c).checks.oracleHidden, false);
+  assert.equal(B.preflight(P, preCtx().c).checks.oracleHidden, true);
+  assert.equal(fs.readdirSync(os.tmpdir()).filter((n) => /^bench-pre-/.test(n)).length, before);
+});
+
+test('mutanti spesa e stato: messaggio esatto, campi di stato vecchio, perdita della riserva', () => {
+  assert.throws(() => B.guardSpend(76.8, 80, 3.3), (e) => e instanceof B.BudgetStop && e.message === 'budget: speso 76.8, residuo 3.2, tetto 80, riserva 3.3');
+  const file = path.join(tmp('bench-st2-'), 's.json');
+  const exp = { mode: 'full', frozen: { a: 1 }, budgetSha256: 'b' };
+  B.writeJson(file, { version: 1, ...exp, rows: {}, cutRows: [], reviews: [], cuts: [] });
+  const st = B.loadState(file, exp);
+  assert.equal(st.reviewPendingUsd, 0);
+  assert.equal(st.lostUsd, 0);
+  assert.deepEqual(st.calibrationCalls, {});
+  const r1 = B.recoverReview({ rows: {}, reviewPendingUsd: 0.3 });
+  assert.equal(r1.lostUsd, 0.3);
+  assert.equal(r1.reviewPendingUsd, 0);
+  const r2 = B.recoverReview({ rows: {}, lostUsd: 0.3 });
+  assert.equal(r2.lostUsd, 0.3);
+  assert.equal(r2.reviewPendingUsd, 0);
+});
+
+test('mutanti git: gitDiff lancia con undefined o stato 1, maxBuffer esatto', () => {
+  assert.throws(() => B.gitDiff('/p', () => undefined), /git add fallito/);
+  assert.throws(() => B.gitDiff('/p', () => ({ status: 1 })), /git add fallito/);
+  const seen = [];
+  const out = B.gitDiff('/p', (cmd, args, o) => { seen.push([args[0], o.maxBuffer, o.cwd, o.encoding]); return { status: 0, stdout: args[0] === 'diff' ? 'D' : '' }; });
+  assert.equal(out, 'D');
+  assert.deepEqual(seen, [['add', 67108864, '/p', 'utf8'], ['diff', 67108864, '/p', 'utf8']]);
+});
+
+test('mutanti runOne: opzioni di spawn, HOME per braccio, pulizia, costo su disco, tempo', () => {
+  const plan = B.planSessions(P, { pilot: true });
+  for (const arm of ['A', 'B', 'C']) {
+    const ctx = runCtx();
+    let opts = null;
+    const deps = runDeps([stream(arm === 'A' ? INIT_A : INIT_KIT, 1)], { git: () => ({ status: 0, stdout: 'd' }) });
+    deps.seen.onSpawn = (o) => { opts = o; fs.rmSync(o.cwd, { recursive: true, force: true }); fs.rmSync(o.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true }); };
+    const before = tmpLeft();
+    const row = B.runOne(plan.find((r) => r.arm === arm), ctx, deps);
+    assert.equal(row.diff, 'd');
+    assert.equal(opts.timeout, 1800000);
+    assert.equal(opts.maxBuffer, 268435456);
+    assert.equal(opts.env.HOME, arm === 'A' ? ctx.homeA : ctx.homeKit);
+    assert.equal(tmpLeft(), before);
+  }
+  const ctxT = runCtx({ timeoutMs: 5 });
+  let t = null;
+  const dT = runDeps([stream(INIT_A, 1)]);
+  dT.seen.onSpawn = (o) => { t = o.timeout; };
+  B.runOne(plan.find((r) => r.arm === 'A'), ctxT, dT);
+  assert.equal(t, 5);
+  // costo su disco durante la ripresa e tempo esatto
+  const ctx = runCtx();
+  let n = 0;
+  const disk = [];
+  const seq = [1000, 4500];
+  const deps = runDeps([stream(INIT_A, 1, 'sid'), stream(INIT_A, 0.5, 'sid')], { oracle: () => (n++ === 0 ? 0 : 1), clock: () => seq.shift() });
+  deps.seen.onSpawn = () => disk.push(B.readJson(ctx.stateFile).rows[plan.find((r) => r.arm === 'A').id].costUsd);
+  const row = B.runOne(plan.find((r) => r.arm === 'A'), ctx, deps);
+  assert.deepEqual(disk, [3.3, 1 + B.sessionReserve(P)]);
+  assert.equal(row.timeS, 3.5);
+});
+
+test('mutanti CLAUDE.md di B: separatore solo se manca il fine riga', () => {
+  const light = P.tasks.find((x) => x.bProcedure === 'leggera');
+  const app = fs.readFileSync(path.join(REPO, 'tools', 'caronte-bench', 'arms', 'B', 'CLAUDE.append.md'), 'utf8');
+  for (const [content, want] of [['# kit\n', '# kit\n\n'], ['# kit', '# kit\n\n'], [null, '\n']]) {
+    const c = ctxFor({ install: (project, arm) => { fakeInstall([])(project, arm); if (content === null) fs.rmSync(path.join(project, 'CLAUDE.md')); else fs.writeFileSync(path.join(project, 'CLAUDE.md'), content); } });
+    B.setupArm('B', light, P, c);
+    assert.equal(fs.readFileSync(path.join(c.project, 'CLAUDE.md'), 'utf8'), want + app);
+  }
+});
+
+test('mutanti nextCuts: proiezione uguale al residuo nessun taglio, sopra un taglio', () => {
+  const proj = (c) => 5 + (c.length ? 0 : 0.01);
+  assert.deepEqual(B.nextCuts(['a', 'b'], [], () => 5, 5), []);
+  assert.deepEqual(B.nextCuts(['a', 'b'], [], proj, 5), ['a']);
+});
+
+test('mutanti misura: test della sessione, diff senza test, fuori perimetro, killed, opzioni exec', () => {
+  const d = B.taskData('T2');
+  const base = { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n' };
+  const calls = [];
+  let n = 0;
+  const exec = (cmd, args, o) => {
+    const files = args.filter((a) => a.endsWith('.ts'));
+    calls.push({ files, o });
+    const i = n++;
+    return { status: i >= 2 && i <= 4 ? 1 : 0, stdout: i >= 2 && i <= 4 ? '# fail 1\n' : '# fail 0\n' };
+  };
+  const ub = () => ({ entries: null, dryer: null, survived: null });
+  const p1 = tmp('bench-mm-');
+  B.putFiles(p1, { ...base, 'src/extra.ts': 'x', 'src/extra2.ts': 'y', 'test/mine.test.ts': 't' });
+  const m1 = B.measureSession(p1, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.deepEqual(calls.slice(0, 3).map((c) => c.files), [['test/regressions.test.ts'], ['test/mine.test.ts'], ['test/mine.test.ts']]);
+  assert.equal(calls[0].o.shell, false);
+  assert.equal(calls[0].o.timeout, 60000);
+  assert.equal(calls[0].o.encoding, 'utf8');
+  assert.equal(m1.out_of_scope, 2);
+  assert.equal(m1.mutants_killed, 3 / d.mutants.length);
+  const p2 = tmp('bench-mm-');
+  B.putFiles(p2, { ...base, 'src/extra.ts': 'x', 'src/extra2.ts': 'y' });
+  const p3 = tmp('bench-mm-');
+  B.putFiles(p3, { ...base, 'src/extra.ts': 'x', 'src/extra2.ts': 'y', 'test/regressions.test.ts': 'cambiato', 'test/new.test.ts': 'z' });
+  const ex2 = () => ({ status: 0, stdout: '# fail 0\n' });
+  assert.equal(B.measureSession(p3, 'T2', { ubToolsDir: 'u' }, { exec: ex2, ub }).diff_size, B.measureSession(p2, 'T2', { ubToolsDir: 'u' }, { exec: ex2, ub }).diff_size);
+});
+
+test('mutanti defaultUb: lcov assente, vuoto o di 1 byte; crap.edn assente; exec undefined', () => {
+  const ctx = { ubToolsDir: '/ub' };
+  const run = (lcov, edn) => {
+    const dir = tmp('bench-ub2-');
+    const seen = [];
+    const exec = (cmd, args, o) => {
+      seen.push(path.basename(cmd));
+      if (args.includes('--experimental-test-coverage')) { if (lcov !== null) fs.writeFileSync(path.join(o.cwd, 'coverage', 'lcov.info'), lcov); return { status: 0, stdout: '' }; }
+      if (cmd.endsWith('crapper')) {
+        if (edn) { fs.mkdirSync(path.join(o.cwd, '.metrics'), { recursive: true }); fs.writeFileSync(path.join(o.cwd, '.metrics', 'crap.edn'), '{:name "f", :namespace "a.ts", :crap 1.0}'); }
+        return { status: 0, stdout: '' };
+      }
+      return { status: 0, stdout: '' };
+    };
+    return { r: B.defaultUb(dir, ['a.ts'], { ctx, covTests: [], tests: [] }, exec), seen };
+  };
+  assert.equal(run(null, true).seen.includes('crapper'), false);
+  assert.equal(run('', true).seen.includes('crapper'), false);
+  assert.equal(run('', true).r.entries, null);
+  assert.equal(run('S', true).seen.includes('crapper'), true);
+  assert.deepEqual(run('S', true).r.entries, [{ name: 'f', namespace: 'a.ts', crap: 1 }]);
+  assert.equal(run('S', false).r.entries, null);
+  assert.deepEqual(B.defaultUb(tmp('bench-ub3-'), ['a.ts'], { ctx, covTests: [], tests: ['t'] }, () => undefined), { entries: null, dryer: null, survived: null });
+});
+
+test('mutanti callReviewer: opzioni di spawn esatte', () => {
+  for (const [tm, want] of [[undefined, 600000], [7, 7]]) {
+    const ctx = runCtx({ timeoutMs: tm });
+    let o = null;
+    B.callReviewer('p', 'm', ctx, { spawn: (f, a, opt) => { o = opt; return { status: 0, stdout: '{"result":"x","total_cost_usd":0.1}' }; } });
+    assert.equal(o.timeout, want);
+    assert.equal(o.maxBuffer, 67108864);
+    assert.equal(o.encoding, 'utf8');
+  }
+});
+
+// Mutanti di check, report e opzioni (fase 04): confini esatti con valori calcolati a mano
+const checkPilotOf = (k, mut) => { const d = JSON.parse(JSON.stringify(k.pilot)); mut(d); return B.checkPilot(d, k.P2, k.budget, k.hash); };
+const checkResultsOf = (k, doc, pilot = k.pilot) => B.checkResults(doc, k.P2, k.budget, pilot, k.hash);
+
+test('mutanti checkPilot: soglie di calibrazione incluse, 0 ammesso, NaN e infinito rifiutati', () => {
+  const k = offlineKit();
+  const min = k.P2.review.calibration;
+  assert.deepEqual(checkPilotOf(k, (d) => { d.calibration.correct = min.minCorrect; d.calibration.agreement = min.minAgreement; }), []);
+  assert.deepEqual(checkPilotOf(k, (d) => { d.sessions[1].costUsd = 0; d.totalCostUsd = Number((d.totalCostUsd - 0.1).toFixed(6)); }), []);
+  const live = (mut) => { const d = JSON.parse(JSON.stringify(k.pilot)); mut(d); return B.checkPilot(d, k.P2, k.budget, k.hash); };
+  assert.ok(live((d) => { d.projection.totalUsd = NaN; }).includes('projection.totalUsd non numerico'));
+  assert.ok(live((d) => { d.projection.totalUsd = Infinity; }).includes('projection.totalUsd non numerico'));
+  assert.ok(live((d) => { d.projection.totalUsd = '5'; }).includes('projection.totalUsd non numerico'));
+  assert.ok(live((d) => { d.sessions[1].costUsd = NaN; }).includes(`${k.pilot.sessions[1].id}: costUsd non valido`));
+});
+
+test('mutanti checkPilot: copertura, un solo errore per la coppia mancante', () => {
+  const k = offlineKit();
+  const t = k.P2.pilot.tasks[k.P2.pilot.tasks.length - 1];
+  const got = checkPilotOf(k, (d) => {
+    d.sessions = d.sessions.filter((r) => !(r.task === t && r.arm === 'B'));
+    d.totalCostUsd = Number((d.sessions.length * 0.1 + 0.5).toFixed(6));
+  });
+  assert.deepEqual(got, [`manca ${t}/B`]);
+});
+
+test('mutanti checkPilot: differenza di costo esattamente 1e-6 rifiutata, tetto del pilota e totale ammessi a pari', () => {
+  const k = offlineKit();
+  const zero = (mut) => checkPilotOf(k, (d) => { d.sessions.forEach((r) => { r.costUsd = 0; }); d.calibration.costUsd = 0; d.totalCostUsd = 0; mut(d); });
+  assert.equal(zero(() => {}).includes('totalCostUsd diverso da sessioni più calibrazione'), false);
+  assert.equal(zero((d) => { d.totalCostUsd = 1e-6; }).includes('totalCostUsd diverso da sessioni più calibrazione'), true);
+  assert.equal(zero((d) => { d.totalCostUsd = 5e-7; }).includes('totalCostUsd diverso da sessioni più calibrazione'), false);
+  const cap = checkPilotOf(k, (d) => { d.sessions.forEach((r) => { r.costUsd = 0; }); d.calibration.costUsd = 10; d.totalCostUsd = 10; });
+  assert.equal(cap.some((l) => l.includes('oltre il tetto')), false);
+  const over = checkPilotOf(k, (d) => { d.sessions.forEach((r) => { r.costUsd = 0; }); d.calibration.costUsd = 10.5; d.totalCostUsd = 10.5; });
+  assert.deepEqual(over, ['totalCostUsd oltre il tetto del pilota']);
+  assert.deepEqual(checkPilotOf(k, (d) => { d.projection.totalUsd = 80; }), []);
+});
+
+test('mutanti checkResults: ripetizioni in ordine qualunque, revisioni solo per ok e rep previste', () => {
+  const k = offlineKit();
+  const base = resultsDoc(k);
+  const rev = { ...base, sessions: base.sessions.slice().reverse() };
+  assert.deepEqual(checkResultsOf(k, rev), []);
+  const idx = k.P2.budget.cuts.indexOf('review-rep-singola');
+  const cuts = k.P2.budget.cuts.slice(0, idx + 1);
+  const doc = resultsDoc(k, cuts, (rows) => { rows.find((r) => r.rep === 1).status = 'failed'; rows.find((r) => r.rep === 1).metrics = {}; return rows; });
+  assert.deepEqual(checkResultsOf(k, doc), []);
+  assert.equal(doc.reviews.every((v) => doc.sessions.find((r) => r.id === v.sessionId).rep === 1), true);
+});
+
+test('mutanti checkResults: costi con confini esatti', () => {
+  const k = offlineKit();
+  const pilot = { ...k.pilot, totalCostUsd: 2.5 };
+  const at = (mut) => { const d = resultsDoc(k); mut(d); return checkResultsOf(k, d, pilot); };
+  const n = resultsDoc(k).sessions.length;
+  const cut = 80 - 2.5 - n - 3.25;
+  assert.deepEqual(at((d) => { d.costs = { sessionsUsd: n, reviewsUsd: 3.25, cutUsd: cut }; }), []);
+  assert.deepEqual(at((d) => { d.costs = { sessionsUsd: n, reviewsUsd: 3.25, cutUsd: cut + 0.01 }; }), ['spesa totale oltre il tetto approvato']);
+  assert.deepEqual(at((d) => { d.costs = { sessionsUsd: n, reviewsUsd: 0, cutUsd: 0 }; }), []);
+  const z = at((d) => { d.sessions.forEach((r) => { r.costUsd = 0; }); d.costs = { sessionsUsd: 1e-6, reviewsUsd: 1, cutUsd: 0 }; });
+  assert.deepEqual(z, ['costs.sessionsUsd diverso dalla somma delle righe']);
+  const z0 = at((d) => { d.sessions.forEach((r) => { r.costUsd = 0; }); d.costs = { sessionsUsd: 0, reviewsUsd: 1, cutUsd: 0 }; });
+  assert.deepEqual(z0, []);
+  assert.deepEqual(at((d) => { d.costs.reviewsUsd = NaN; }).filter((l) => l.includes('reviewsUsd')), ['costs.reviewsUsd non valido']);
+});
+
+test('mutanti decisione: procedi con proiezione uguale al tetto totale è valido', () => {
+  const k = offlineKit();
+  assert.deepEqual(checkPilotOf(k, (d) => { d.projection.totalUsd = 80; d.decision = 'procedi'; }), []);
+  assert.deepEqual(checkPilotOf(k, (d) => { d.projection.totalUsd = 80.01; }), ['decisione procedi ma proiezione oltre il tetto totale']);
+});
+
+test('mutanti pairRecords e summarize: coppie incomplete escluse, medie per lato', () => {
+  const r = (id, task, arm, ok) => ({ id, task, arm, status: 'ok', costUsd: 1, metrics: { oracle_resume: ok, regressions: 0, mutants_killed: 0 } });
+  const rows = [r('a', 't1', 'X', 1), r('b', 't1', 'Y', 0), r('c', 't2', 'X', 1), r('d', 't3', 'Y', 1)];
+  assert.deepEqual(B.pairRecords(rows, 'X', 'Y').map((q) => q.task), ['t1']);
+  const rule = { bootstrap: { pairedBy: 'task', ci: 0.95, iterations: 10, seed: 1 } };
+  const recs = [{ task: 't1', x: [rows[0]], y: [rows[1]] }, { task: 't2', x: [rows[2]], y: [] }];
+  assert.equal(B.summarize(recs, rule, { field: 'costUsd', totals: new Map() }).correctnessPp.point, 100);
+  const recs2 = [{ task: 't1', x: [], y: [rows[1]] }, { task: 't2', x: [rows[2]], y: [rows[3]] }];
+  assert.equal(B.summarize(recs2, rule, { field: 'costUsd', totals: new Map() }).correctnessPp.point, 0);
+});
+
+test('mutanti report: medie per braccio e riga di spesa esatte', () => {
+  const k = offlineKit();
+  const doc = resultsDoc(k);
+  doc.costs = { sessionsUsd: 10, reviewsUsd: 2.5, cutUsd: 0.25 };
+  const rf = path.join(k.dir, 'results.json');
+  B.writeJson(rf, doc);
+  const docFile = path.join(k.dir, 'doc.md');
+  fs.writeFileSync(docFile, DOC0);
+  const out = path.join(k.dir, 'out');
+  assert.deepEqual(reportRun(k, rf, out, docFile), { code: 0, lines: [] });
+  const rep = fs.readFileSync(path.join(out, 'report.md'), 'utf8').split('\n');
+  assert.ok(rep.includes('Pilota escluso: sessioni 10 USD, revisioni 2.5 USD, righe tagliate 0.25 USD, totale 12.75 USD.'));
+  const cells = (id) => rep.find((l) => l.startsWith(`| ${id} |`)).split('|').map((s) => s.trim()).slice(-4, -1);
+  assert.deepEqual(cells('mutants_killed'), ['0.2', '0.6', '0.6']);
+  assert.deepEqual(cells('oracle_resume'), ['0.5', '1', '1']);
+  assert.deepEqual(cells('cost'), ['1', '1', '1']);
+  assert.deepEqual(cells('cost_per_success'), ['1', '0.5', '0.5']);
+});
+
+test('mutanti applyDocSection: documento che comincia con la sezione la sostituisce', () => {
+  const title = '## Misura del kit (bench-kit-001)';
+  const out = B.applyDocSection(`${title}\n\nvecchio\n\n## Altro\n\nx\n`, `${title}\n\nnuovo\n`);
+  assert.equal(out, `${title}\n\nnuovo\n\n## Altro\n\nx\n`);
+});
+
+test('mutanti parseOpts, readBudget, homeRootFor', () => {
+  assert.deepEqual(B.parseOpts(['--in', 'x', '--pilot']), { in: 'x', pilot: true });
+  const d = tmp('bench-bud-');
+  const at = (caps, over = {}) => { const f = path.join(d, 'b.json'); B.writeJson(f, { approved: true, capsUsd: caps, protocolSha256: 'h', ...over }); return B.readBudget(f, P, 'h'); };
+  const mx = P.budget.capsUsd;
+  assert.equal(at({ pilot: 0, total: 1 }), null);
+  assert.notEqual(at({ pilot: 0.5, total: 0.5 }), null);
+  assert.equal(at({ pilot: 1, total: 1 }).capsUsd.total, 1);
+  assert.notEqual(at({ pilot: mx.pilot, total: mx.total }), null);
+  assert.equal(at({ pilot: 2, total: 1 }), null);
+  assert.equal(B.readBudget(path.join(d, 'nessuno.json'), P, 'h'), null);
+  assert.equal(B.homeRootFor('/x/st'), path.join(os.tmpdir(), `bk-home-${require('node:crypto').createHash('sha256').update('/x/st').digest('hex').slice(0, 12)}`));
+});
+
+// ---- Mutanti residui (fase 04) ----
+const r6m = (x) => Number(x.toFixed(6));
+
+test('mut716: chiavi di calibrazione con suffisso |1 e |2 per ogni chiamata', () => {
+  const ctx = reviewCtx(fakeReviewerSpawn('none', []));
+  B.defaultCalibrate(ctx, ctx.state);
+  const groups = {};
+  for (const k of Object.keys(ctx.state.calibrationCalls)) {
+    const i = k.lastIndexOf('|');
+    (groups[k.slice(0, i)] = groups[k.slice(0, i)] || []).push(k.slice(i + 1));
+  }
+  const bases = Object.keys(groups);
+  assert.ok(bases.length > 0);
+  for (const b of bases) assert.deepEqual(groups[b].sort(), ['1', '2'], b);
+  assert.ok(new Set(bases.map((b) => b.split('|')[2])).size >= 2);
+});
+
+const EXP751 = ['g', 'd', 'f', 'b', 'c', 'k', 'h', 'a'];
+test('mut751: reviewTodo ha ordine indipendente dall\'inserimento', () => {
+  const ids = ['k', 'c', 'h', 'a', 'f', 'd', 'b', 'g'];
+  const out = (order) => B.reviewTodo(fullCtx(() => 0, order.map((id) => ({ id, task: 'T4', arm: 'A', rep: 1 })))).map((r) => r.id);
+  const a = out(ids);
+  assert.equal(a.length, 8);
+  assert.deepEqual(a, EXP751);
+  assert.deepEqual(out([...ids].reverse()), EXP751);
+  assert.deepEqual(out([...ids].sort()), EXP751);
+});
+
+test('mut760: modello della revisione da calibrazione o minModel', () => {
+  const first = (mod) => {
+    const models = [];
+    const ctx = fullCtx((f, args) => { models.push(args[args.indexOf('--model') + 1]); return reply(GOOD); }, okRows().slice(0, 1));
+    mod(ctx);
+    B.defaultReviewAll(ctx, ctx.state);
+    return models[0];
+  };
+  assert.equal(first((c) => { c.pilot = { calibration: { model: 'opus' }, sessions: [] }; }), 'opus');
+  assert.equal(first((c) => { delete c.pilot; }), P.review.minModel);
+  assert.equal(first((c) => { c.pilot = { calibration: {}, sessions: [] }; }), P.review.minModel);
+});
+
+test('mut776: con review-rep-singola già applicato e budget esaurito, BudgetStop senza spawn', () => {
+  let spawns = 0;
+  const ctx = fullCtx(() => { spawns += 1; return reply(GOOD); }, okRows().filter((r) => r.rep === 1));
+  ctx.state.cuts = ['review-rep-singola'];
+  ctx.cuts = ctx.state.cuts;
+  ctx.capUsd = B.spendOf(ctx.state);
+  assert.throws(() => B.defaultReviewAll(ctx, ctx.state), B.BudgetStop);
+  assert.equal(spawns, 0);
+});
+
+const m4PilotCtx = (total) => {
+  const c = fullCtx(() => 0, []);
+  c.state.mode = 'pilot';
+  c.state.rows = {};
+  for (const r of B.planSessions(P, { pilot: true }).reverse()) c.state.rows[r.id] = { ...r, status: 'ok', costUsd: 0.5, diff: 'x' };
+  c.state.calibration = { passed: true, model: 'sonnet', correct: 8, agreement: 1, costUsd: 0.5 };
+  c.state.calibrationCalls = { a: { costUsd: 0.25 } };
+  c.state.lostUsd = 0;
+  c.state.preflight = { ok: true, checks: { ecc: true } };
+  c.state.budgetSha256 = 'h';
+  c.caps = { pilot: 10, total };
+  return c;
+};
+test('mut802-811 e 807: buildPilot, tagli, totale e ordine', () => {
+  const empty = { rows: {}, reviews: [] };
+  const avg = { full: 0.5, first: 0.5, reviewUsd: 0.25 };
+  const proj = (c) => B.projectionOf(P, empty, c, avg);
+  const pil0 = B.buildPilot(m4PilotCtx(1e6));
+  assert.deepEqual(pil0.sessions.map((r) => r.id), B.planSessions(P, { pilot: true }).map((r) => r.id));
+  const total = pil0.totalCostUsd;
+  const T = pil0.projection.totalUsd;
+  assert.equal(total, 0.5 * pil0.sessions.length + 0.5);
+  assert.deepEqual(pil0.projection.cuts, []);
+  assert.equal(T, r6m(total + proj([])));
+  assert.ok(proj([]) > 1);
+  const eq = B.buildPilot(m4PilotCtx(T));
+  assert.deepEqual(eq.projection.cuts, []);
+  assert.equal(eq.projection.totalUsd, T);
+  assert.equal(eq.decision, 'procedi');
+  const cap = T - 0.25;
+  const below = B.buildPilot(m4PilotCtx(cap));
+  const cuts = below.projection.cuts;
+  assert.ok(cuts.length >= 1);
+  assert.equal(cuts.includes('sospendi-e-chiedi'), false);
+  assert.ok(proj(cuts) <= cap - total);
+  assert.ok(proj(cuts.slice(0, -1)) > cap - total);
+  assert.equal(below.projection.totalUsd, r6m(total + proj(cuts)));
+  assert.equal(below.decision, 'procedi');
+  const min = B.buildPilot(m4PilotCtx(1));
+  assert.equal(min.projection.cuts[min.projection.cuts.length - 1], 'sospendi-e-chiedi');
+  assert.equal(min.projection.totalUsd, r6m(total + proj(min.projection.cuts)));
+  assert.equal(min.decision, 'sospendi');
+});
+
+test('mut959: costPerSuccessPct.point esatto', () => {
+  const row = (cost, ok) => ({ status: 'ok', costUsd: cost, metrics: { oracle_resume: ok, regressions: 0, mutants_killed: 0 } });
+  const rec = (task) => ({ task, x: [row(2, 1), row(4, 1)], y: [row(1, 1), row(3, 0)] });
+  const out = B.summarize([rec('a'), rec('b')], P.decisionRule, { field: 'costUsd', totals: new Map() });
+  assert.equal(out.costPerSuccessPct.point, -25);
+});
+
+test('mut1111: --pilot-in assente o inesistente in misura completa dà 4 senza eccezioni', () => {
+  const e = cliEnv();
+  const full = e.args.filter((a) => a !== '--pilot');
+  const deps = { ...e.deps, err: () => {} };
+  assert.equal(B.main(full, deps), 4);
+  assert.equal(B.main([...full, '--pilot-in', path.join(e.root, 'nope.json')], deps), 4);
+});
+
+test('mut1125: messaggio del lotto parziale', () => {
+  const e = cliEnv();
+  const msgs = [];
+  B.main([...e.args, '--max-sessions', '2'], { ...e.deps, err: (m) => msgs.push(String(m)) });
+  assert.ok(msgs.some((m) => m.includes('speso 2, residuo 8, tetto 10')), msgs.join('\n'));
+});
+
+test('mut1187-1198: ctx del preflight (percorsi ub, kit, tetti)', () => {
+  const grab = (env, depsExtra, full) => {
+    const e = cliEnv();
+    let seen = null;
+    const args = full ? e.args.filter((a) => a !== '--pilot') : e.args;
+    const pin = path.join(e.root, 'pin.json');
+    B.writeJson(pin, { decision: 'procedi', totalCostUsd: 7, sessions: [], calibration: { model: 'sonnet' } });
+    const deps = { ...e.deps, env: { CARONTE_BENCH_LIVE: '1', ...env }, preflight: (p, ctx) => { seen = ctx; return { ok: true }; }, reviewAll: () => {}, finish: () => {}, err: () => {}, ...depsExtra };
+    B.main([...args, ...(full ? ['--pilot-in', pin] : []), '--max-sessions', '1'], deps);
+    return seen;
+  };
+  assert.equal(grab({ UB_TOOLS_DIR: '/x/ub' }, {}, false).ubToolsDir, '/x/ub');
+  assert.equal(grab({}, {}, false).ubToolsDir, path.join(os.homedir(), '.caronte', 'ub-tools'));
+  assert.equal(grab({}, { kit: KITN }, false).kit, KITN);
+  assert.deepEqual(grab({}, { kit: undefined }, false).kit, B.kitNames());
+  assert.equal(grab({}, {}, false).capUsd, 10);
+  assert.equal(grab({}, {}, true).capUsd, 73);
+});
+
+test('mut313: oracleHidden falso da solo per ciascuna condizione', () => {
+  const onlyOracle = (mutate) => {
+    const { c } = preCtx();
+    const P2 = mutate(c) || P;
+    const r = B.preflight(P2, c);
+    assert.deepEqual(Object.entries(r.checks).filter(([, v]) => v !== true).map(([k]) => k), ['oracleHidden'], JSON.stringify(r));
+  };
+  onlyOracle((c) => { c.oracleDir = path.join(c.project, 'oracle'); });
+  onlyOracle((c) => { c.oracleDir = path.join(REPO, 'oracle-x'); });
+  assert.ok(JSON.stringify(P).includes('ORACLE_DIR'));
+  onlyOracle(() => JSON.parse(JSON.stringify(P).replace(/ORACLE_DIR/g, 'NOPE_DIR')));
+});
+
+test('mut344: la cartella temporanea cancellata dall\'auth non fa lanciare il preflight', () => {
+  let removed = 0;
+  const { c } = preCtx();
+  const inner = c.spawn;
+  c.spawn = (cmd, args, opt) => {
+    if (cmd === 'claude') {
+      for (const v of [opt && opt.cwd, ...Object.values((opt && opt.env) || {})]) {
+        const m = typeof v === 'string' && v.match(/^(.*bench-pre-[^/\\]+)/);
+        if (m) { fs.rmSync(m[1], { recursive: true, force: true }); removed += 1; break; }
+      }
+    }
+    return inner(cmd, args, opt);
+  };
+  assert.doesNotThrow(() => B.preflight(P, c));
+  assert.ok(removed > 0);
+});
+
+test('mut921: spesa pari al tetto ammessa, tetto + 0.000001 rifiutato', () => {
+  const k = offlineKit();
+  const pilot = { ...k.pilot, totalCostUsd: 2.5 };
+  const n = resultsDoc(k).sessions.length;
+  const cut = 80 - 2.5 - n - 3.25;
+  const at = (c) => { const d = resultsDoc(k); d.costs = { sessionsUsd: n, reviewsUsd: 3.25, cutUsd: c }; return checkResultsOf(k, d, pilot); };
+  assert.deepEqual(at(cut), []);
+  assert.deepEqual(at(cut + 0.000001), ['spesa totale oltre il tetto approvato']);
+});
+
+test('mut424: una modifica ai soli test non conta in diff_size', () => {
+  const proj = tmp('bench-m424-');
+  const d = B.taskData('T2');
+  B.putFiles(proj, { ...d.start, ...d.regressions, 'package.json': '{"type":"module"}\n', 'test/mine.test.ts': 'bbbbbbbbbbbbbbbbbbbb\nccc\n' });
+  const exec = () => ({ status: 0, stdout: '# fail 0\n' });
+  const ub = () => ({ entries: null, dryer: null, survived: 0 });
+  const m = B.measureSession(proj, 'T2', { ubToolsDir: 'u' }, { exec, ub });
+  assert.equal(m.diff_size, 0);
+});
+
+test('armAVanilla: il nome della cartella oracolo non conta, uno strumento del kit nelle impostazioni si', () => {
+  const od = path.join(tmp('bench-xFsr1-'), 'rtk_icm-ub_oracle');
+  assert.equal(B.preflight(P, preCtx({ oracleDir: od }).c).checks.armAVanilla, true);
+  const P2 = { ...P, session: { ...P.session, allowedTools: [...P.session.allowedTools, 'Bash(rtk:*)'] } };
+  assert.equal(B.preflight(P2, preCtx({ oracleDir: od }).c).checks.armAVanilla, false);
 });
