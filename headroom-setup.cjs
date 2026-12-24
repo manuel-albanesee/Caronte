@@ -13,6 +13,7 @@ const spec = {
   repository: 'https://github.com/headroomlabs-ai/headroom.git',
   release: 'v' + version,
   revision: 'b21479e0fa84db5f3e46bb79f96c962de4d5fdc6',
+  shared: ['workspace', 'config'],
   validate: folder => /^name\s*=\s*"headroom-ai"\s*$/m.test(fs.readFileSync(path.join(folder, 'pyproject.toml'), 'utf8')),
 };
 const pythonCheck = 'import sys; sys.exit(not ((3, 11) <= sys.version_info[:2] < (4, 0)))';
@@ -177,4 +178,4 @@ function commandError(result) {
   return result.error?.message || output?.slice(-3).join(' ').slice(0, 600) || 'codice ' + result.status;
 }
 
-module.exports = { location, legacyLocation, locateHeadroom, planHeadroom, pythonEntry, resolveHeadroomPython, setupHeadroom };
+module.exports = { repositorySpec: spec, location, legacyLocation, locateHeadroom, planHeadroom, pythonEntry, resolveHeadroomPython, setupHeadroom };
