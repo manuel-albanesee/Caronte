@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "runId": "percorso-leggero-001",
+  "objective": "Rendere predefinito il percorso leggero di Caronte: LAVORO_LEGGERO ammesso solo entro soglie deterministiche calcolate dal codice sul piano di consegna, con debito di qualita' legato al REVIEW_ID che blocca nuove deleghe di scrittura finche' non e' chiuso o rimediato; la catena ICM resta per lavori grandi, sensibili o scelti da chi delega. Disegno in input/disegno-consolidato.md (base 80d6f0e). L'implementazione parte solo dopo un nuovo via libera dell'utente.",
+  "stages": [
+    {
+      "id": "01_quality-plan-mode",
+      "objective": "quality-receipt.cjs accetta review --plan e check --plan per un piano di delivery (ricevute sotto <git-dir>/claude-routing-work/<id>/quality/output/) e ub-quality.cjs accetta --receipt assoluto con path.resolve; modalita' di fase invariata.",
+      "contract": ".icm/percorso-leggero/01_quality-plan-mode/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/input/disegno-consolidato.md",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/icm.cjs",
+        "tests/ub-quality-metrics.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/quality-receipt.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/quality-receipt.test.cjs",
+        "tests/ub-quality.test.cjs",
+        ".icm/percorso-leggero/01_quality-plan-mode/output/quality.json",
+        ".icm/percorso-leggero/01_quality-plan-mode/output/review.json",
+        ".icm/percorso-leggero/01_quality-plan-mode/output/percorso-leggero-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/percorso-leggero/01_quality-plan-mode",
+          "--tests",
+          "tests/quality-receipt.test.cjs",
+          "tests/ub-quality.test.cjs",
+          "tests/ub-quality-metrics.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_light-path-core",
+      "objective": "Nuovo modulo light-path.cjs con classify, gate, debt, qualityApplicable, close, settle, void e riga di comando close/settle/status (close senza --tests), rimedio via ICM con commit-tree e refs/caronte/light/<X>, con test sui criteri 1-13 e 15-20 a livello di modulo.",
+      "contract": ".icm/percorso-leggero/02_light-path-core/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/input/disegno-consolidato.md",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/icm.cjs",
+        "tests/isolated-delivery.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/light-path.cjs",
+        "tests/light-path.test.cjs",
+        ".icm/percorso-leggero/02_light-path-core/output/quality.json",
+        ".icm/percorso-leggero/02_light-path-core/output/review.json",
+        ".icm/percorso-leggero/02_light-path-core/output/percorso-leggero-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_quality-plan-mode"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/percorso-leggero/02_light-path-core",
+          "--tests",
+          "tests/light-path.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_policy-integration",
+      "objective": "policy.cjs delega il gate di scrittura a light-path.gate (estrazioni sotto CRAP 10), l'hook riconosce LAVORO_LEGGERO e RIMEDIO e passa l'OBIETTIVO, policy.json ha il blocco lightPath, .claude/settings.json imposta CARONTE_LIGHT=off solo se l'utente conferma la scelta 1; testi routingHint e blockReason aggiornati; LAVORO_LEGGERO senza piano negato. Il test del banco resta rosso fino alla 04 e non si pubblica.",
+      "contract": ".icm/percorso-leggero/03_policy-integration/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/input/disegno-consolidato.md",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/light-path.cjs",
+        "tests/light-path.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        ".claude/routing/policy.json",
+        ".claude/settings.json",
+        "tests/policy.test.cjs",
+        ".icm/percorso-leggero/03_policy-integration/output/quality.json",
+        ".icm/percorso-leggero/03_policy-integration/output/review.json",
+        ".icm/percorso-leggero/03_policy-integration/output/percorso-leggero-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_light-path-core"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/percorso-leggero/03_policy-integration",
+          "--tests",
+          "tests/policy.test.cjs",
+          "tests/light-path.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "04_banco",
+      "objective": "Il banco misura il percorso leggero: braccio B kit con CARONTE_LIGHT=off, bracci C e default con CARONTE_LIGHT=on espliciti, A vanilla senza la variabile; il controllo dei settings ammette solo permissions ed env con la sola CARONTE_LIGHT; l'overlay B perde le ancore letterali su policy.cjs e sull'hook; il test del banco torna verde.",
+      "contract": ".icm/percorso-leggero/04_banco/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/input/disegno-consolidato.md",
+        "tools/caronte-bench/review.cjs",
+        ".claude/routing/policy.cjs"
+      ],
+      "outputs": [
+        "tools/caronte-bench/bench.cjs",
+        "tools/caronte-bench/arms/B/overlay.json",
+        "tools/caronte-bench/arms/B/CLAUDE.append.md",
+        "tests/caronte-bench-runner.test.cjs",
+        ".icm/percorso-leggero/04_banco/output/quality.json",
+        ".icm/percorso-leggero/04_banco/output/review.json",
+        ".icm/percorso-leggero/04_banco/output/percorso-leggero-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_policy-integration"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/percorso-leggero/04_banco",
+          "--tests",
+          "tests/caronte-bench-runner.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "05_docs-rules",
+      "objective": "Regole e documentazione descrivono il percorso leggero, il debito, RIMEDIO, close/settle/check --plan/light: e la frase del limite; ICM sempre solo nel repository Caronte; doc/14 descrive i bracci; previous-files.json contiene in sidebarHashes gli hash degli 8 file del kit alla base 80d6f0e.",
+      "contract": ".icm/percorso-leggero/05_docs-rules/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/input/disegno-consolidato.md",
+        "install.cjs"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        ".claude/routing/CONSEGNA.md",
+        ".claude/skills/implementa/SKILL.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        "doc/14-Benchmark.md",
+        "previous-files.json",
+        ".icm/percorso-leggero/05_docs-rules/output/percorso-leggero-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_banco"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),c=require('crypto'),{execFileSync:x}=require('child_process');const e=[];const rd=f=>{try{return fs.readFileSync(f,'utf8')}catch{e.push(f+': file mancante');return ''}};const FR=\"Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.\";const need={'CLAUDE.md':[FR,'LAVORO_LEGGERO','RIMEDIO','CARONTE_LIGHT','repository Caronte'],'.claude/routing/CONSEGNA.md':[FR,'LAVORO_LEGGERO','RIMEDIO','light-path.cjs close','light-path.cjs settle','check --plan','tests fuori piano','light:'],'doc/14-Benchmark.md':[FR,'CARONTE_LIGHT=off','CARONTE_LIGHT=on'],'.claude/skills/implementa/SKILL.md':['LAVORO_LEGGERO','RIMEDIO'],'.claude/skills/sviluppo-icm/SKILL.md':['LAVORO_LEGGERO','RIMEDIO']};for(const [f,ks] of Object.entries(need)){const t=rd(f);for(const k of ks)if(!t.includes(k))e.push(f+': manca '+JSON.stringify(k.slice(0,60)));}const ins=rd('install.cjs');if(!ins.includes(\"['.claude/settings.json'\"))e.push(\"install.cjs non esclude piu' .claude/settings.json\");const hg=(ins.split('const hashGroups = [')[1]||'').split(']')[0];const G=hg.split(',').map(v=>v.trim().replace(/'/g,'')).filter(Boolean);if(!G.includes('sidebarHashes'))e.push('hashGroups di install.cjs senza sidebarHashes');let P={};try{P=JSON.parse(rd('previous-files.json')||'{}')}catch{e.push('previous-files.json non valido')}const known=f=>G.flatMap(g=>[].concat(P[g]?.[f]??[]));for(const f of ['.claude/routing/quality-receipt.cjs','tools/ub-quality/ub-quality.cjs','.claude/routing/policy.cjs','.claude/routing/policy.json','.claude/hooks/validate-agent-brief.cjs','.claude/routing/CONSEGNA.md','.claude/skills/implementa/SKILL.md','.claude/skills/sviluppo-icm/SKILL.md']){const h=c.createHash('sha256').update(x('git',['show','80d6f0e:'+f])).digest('hex');const sb=[].concat(P.sidebarHashes?.[f]??[]);if(!sb.includes(h)||!known(f).includes(h))e.push(f+': hash di 80d6f0e assente da sidebarHashes di previous-files.json');}if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('docs-rules ok');"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "06_verifica-finale",
+      "objective": "L'orchestratore esegue la suite completa e crapper/mutator --changed sui file di codice di 01-04 e registra l'esito; il verify riesegue la suite e fallisce se non passa.",
+      "contract": ".icm/percorso-leggero/06_verifica-finale/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/input/disegno-consolidato.md",
+        ".github/workflows/tests.yml"
+      ],
+      "outputs": [
+        ".icm/percorso-leggero/06_verifica-finale/output/percorso-leggero-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_quality-plan-mode",
+        "02_light-path-core",
+        "03_policy-integration",
+        "04_banco",
+        "05_docs-rules"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process'),fs=require('fs');const e=[];const R='.icm/percorso-leggero';for(const d of ['01_quality-plan-mode','02_light-path-core','03_policy-integration','04_banco'])for(const f of ['quality.json','review.json'])if(!fs.existsSync(R+'/'+d+'/output/'+f))e.push('manca '+d+'/output/'+f);const pol=fs.readFileSync('.claude/routing/policy.cjs','utf8');if(!pol.includes('light-path.cjs'))e.push('policy.cjs non usa light-path.cjs');const b=fs.readFileSync('tools/caronte-bench/bench.cjs','utf8');if(!b.includes('CARONTE_LIGHT'))e.push('bench.cjs non imposta CARONTE_LIGHT');const h=fs.existsSync(R+'/06_verifica-finale/output/percorso-leggero-001/handoff.md')?fs.readFileSync(R+'/06_verifica-finale/output/percorso-leggero-001/handoff.md','utf8'):'';for(const k of ['suite completa','crapper','mutator','--changed'])if(!h.includes(k))e.push('handoff finale senza '+JSON.stringify(k));if(e.length){console.error(e.join('\\n'));process.exit(1)}const t=fs.readdirSync('tests').filter(f=>f.endsWith('.test.cjs')).sort().map(f=>'tests/'+f);const {NODE_TEST_CONTEXT:_n,...env}=process.env;const r=spawnSync(process.execPath,['--test',...t],{stdio:'inherit',env});if(r.status!==0){console.error('suite completa fallita: exit '+r.status);process.exit(1)}console.log('suite completa ok: '+t.length+' file');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
