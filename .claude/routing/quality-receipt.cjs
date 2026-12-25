@@ -221,6 +221,7 @@ function phaseTarget(root, dir, spawn) {
       : revParse(spawn, root, base || 'HEAD')),
     tests: (given) => given,
     out: path.resolve(root, dir, 'output'),
+    handoff: () => stageOf(root, dir).outputs.find((o) => path.posix.basename(toPosix(o)) === 'handoff.md') || null,
   };
 }
 
@@ -341,8 +342,8 @@ function checkTool(root, name, tool) {
   return logReason(name, readOpt(path.resolve(root, tool.log)), tool.logSha256);
 }
 
-function checkToolLogs(root, tools) {
-  const names = ['crapper', 'mutator'].concat(tools.dryer ? ['dryer'] : []);
+function checkToolLogs(root, tools, v2) {
+  const names = ['crapper', 'mutator'].concat(v2 || tools.dryer ? ['dryer'] : []);
   return names.flatMap((name) => checkTool(root, name, tools[name]));
 }
 
@@ -384,11 +385,446 @@ function staleReasons(rev, outputs) {
     .map((f) => `${f.path} in review.json non differisce più dalla base: rigenera review`);
 }
 
-function collectReasons(root, t, given, spawn) {
+
+// ---- Ricevuta v2: mutation per file (D5, D6, I3, I4, I9, I11, I12) e dryer (DR3, DR5-DR10) ----
+const MODES = new Set(['full', 'incremental', 'lines']);
+const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps'];
+const DEPS_EXCLUDED = ['.icm/', 'docs/', 'doc/', 'coverage/', 'target/', '.metrics/'];
+const JS_NODE = new Set(['.js', '.cjs', '.mjs']);
+const DRY_EXT = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
+const DRY_MAX = { threshold: 0.8, minLines: 4, minNodes: 20 };
+const DRY_SCORE = 0.8;
+const CANARY_FILE = '__caronte_canary__.ts';
+// Copie del dryer: .js/.cjs/.mjs -> +".ts", .jsx -> +".tsx" (DR1); .ts .tsx .mts .cts restano.
+const DRY_COPY = /\.(?:js|cjs|mjs)\.ts$|\.jsx\.tsx$/;
+
+const isInt = Number.isInteger;
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isStr = (v) => typeof v === 'string';
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const hits = (ranges, a, b) => ranges === 'new' || ranges.some(([s, e]) => s <= b && e >= a);
+const defaultToolsDir = () => process.env.UB_TOOLS_DIR || path.join(os.homedir(), '.caronte', 'ub-tools');
+const differing = (a, b, keys) => keys.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+
+// Impronta (I3): sha256 aggregato dei file .py in <toolsDir>/mutator/src/mutator, ordinati per nome.
+function mutatorDigest(toolsDir) {
+  const dir = path.join(toolsDir, 'mutator', 'src', 'mutator');
+  let names;
+  try {
+    names = fs.readdirSync(dir).filter((n) => n.endsWith('.py')).sort();
+  } catch {
+    return null;
+  }
+  const parts = names.map((n) => [n, readOpt(path.join(dir, n))]);
+  if (!parts.length || parts.some(([, b]) => b === null)) return null;
+  return rawSha(parts.map(([n, b]) => `${n}\0${rawSha(b)}`).join('\n'));
+}
+
+const isExcludedDep = (f) => f.endsWith('.md') || DEPS_EXCLUDED.some((p) => f.startsWith(p));
+
+function depsDigest(root, spawn, source) {
+  const out = gitText(spawn, root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
+  if (out === null) return null;
+  const skip = toPosix(source);
+  const files = [...new Set(out.split('\0').filter(Boolean).map(toPosix))].filter((f) => f !== skip && !isExcludedDep(f)).sort();
+  const part = (f) => {
+    const b = readOpt(path.resolve(root, f));
+    return `${f}\0${b === null ? '-' : rawSha(b)}`;
+  };
+  return rawSha(files.map(part).join('\n'));
+}
+
+function testsMap(root, tests) {
+  const entries = [...tests].map(toPosix).sort().map((p) => [p, readOpt(path.resolve(root, p))]);
+  if (entries.some(([, b]) => b === null)) return null;
+  return Object.fromEntries(entries.map(([p, b]) => [p, { size: b.length, sha256: rawSha(b) }]));
+}
+
+// Restituisce {mutator, source, command, node, timeoutFactor, tests, deps} oppure null se git non risponde,
+// se i sorgenti del mutator, il sorgente o un test non sono leggibili.
+function fingerprint({ root, source, tests = [], command, timeoutFactor, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
+  const sourceBuf = readOpt(path.resolve(root, source));
+  const mutator = mutatorDigest(toolsDir);
+  const deps = depsDigest(root, spawn, source);
+  const map = testsMap(root, tests);
+  if ([sourceBuf, mutator, deps, map].some((v) => v === null)) return null;
+  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps };
+}
+
+function mutationShape(rel, m) {
+  return [
+    ...(MODES.has(m.mode) ? [] : [`${rel}: mutation.mode non valido: ${m.mode}`]),
+    ...(isInt(m.workers) && m.workers >= 1 ? [] : [`${rel}: mutation.workers non intero o minore di 1`]),
+    ...(isInt(m.exit) ? [] : [`${rel}: mutation.exit non numerica`]),
+  ];
+}
+
+function timeoutReasons(rel, m, quality) {
+  if (m.command === quality.testCommand) return m.timeouts === null ? [] : [`${rel}: timeouts deve essere null con il comando canonico`];
+  return isInt(m.timeouts) && m.timeouts >= 0 ? [] : [`${rel}: timeouts deve essere un intero >= 0 con un comando diverso dal canonico`];
+}
+
+function selectedOf(m) {
+  return isObj(m.tests) && Array.isArray(m.tests.selected) ? m.tests.selected : [];
+}
+
+const commandTests = (cmd) => String(cmd).replace(/^node --test /, '').split(/\s+/).filter((x) => x && !x.startsWith('-')).map(toPosix);
+
+function coverageReasons(rel, quality, declared) {
+  const want = commandTests(quality.testCommand);
+  const missing = want.filter((p) => !declared.includes(p));
+  const foreign = declared.filter((p) => !want.includes(p));
+  return [
+    ...(missing.length ? [`${rel}: test del testCommand assenti da selected ed excluded: ${missing.join(' ')}`] : []),
+    ...(foreign.length ? [`${rel}: test estranei al testCommand: ${foreign.join(' ')}`] : []),
+  ];
+}
+
+function testListReasons(rel, m, quality) {
+  const t = m.tests;
+  if (!isObj(t) || !Array.isArray(t.selected) || !Array.isArray(t.excluded)) return [`${rel}: mutation.tests deve avere selected ed excluded come array`];
+  const selected = t.selected.map(toPosix);
+  const excluded = t.excluded.map(toPosix);
+  const both = excluded.filter((p) => selected.includes(p));
+  return [
+    ...(both.length ? [`${rel}: test sia selezionati sia esclusi: ${both.join(' ')}`] : []),
+    ...coverageReasons(rel, quality, [...selected, ...excluded]),
+  ];
+}
+
+function mutationLogReasons(root, rel, m) {
+  if (!isObj(m.log)) return [`${rel}: mutation.log mancante`];
+  return logReason(`${rel} mutation`, readOpt(path.resolve(root, String(m.log.path))), m.log.sha256);
+}
+
+const formIsTouched = (f, ranges) => f.line == null || hits(ranges, f.line, f.endLine);
+
+function normLines(lines) {
+  if (!Array.isArray(lines)) return null;
+  const out = lines.map((l) => (isInt(l) ? [l, l] : l));
+  return out.every((r) => Array.isArray(r) && r.length === 2 && r.every(isInt)) ? out : null;
+}
+
+// Il mutator salta i siti con site.line fuori da lines: ogni riga a..b deve stare nell'unione.
+function covers(ranges, a, b) {
+  let at = a;
+  for (const [s, e] of [...ranges].sort((x, y) => x[0] - y[0])) {
+    if (s > at) break;
+    if (e >= at) at = e + 1;
+  }
+  return at > b;
+}
+
+const linesEnforced = (m) => m.mode === 'lines' || (m.mode === 'incremental' && m.lines != null);
+
+function linesReasons(rel, m, touched) {
+  if (!linesEnforced(m)) return [];
+  const ranges = normLines(m.lines);
+  if (!ranges) return [`${rel}: mutation.lines mancante o non valido con modalità ${m.mode}`];
+  return touched
+    .filter((f) => f.line == null || !covers(ranges, f.line, f.endLine))
+    .map((f) => `${rel}: funzione toccata ${f.id} (righe ${f.line}-${f.endLine}) fuori da lines`);
+}
+
+const isCount = (v) => isInt(v) && v >= 0;
+const COUNTS = ['sites', 'killed', 'survived', 'uncovered'];
+
+const countReasons = (rel, m) => ['sites', 'killed', 'survived', 'uncovered', 'executed']
+  .filter((k) => !isCount(m[k])).map((k) => `${rel}: mutation.${k} non intero o negativo`);
+
+const formCountReasons = (rel, f) => COUNTS.filter((k) => !isCount(f[k])).map((k) => `${rel}: ${f.id} ${k} non intero o negativo`);
+
+function formReasons(rel, f) {
+  const bad = formCountReasons(rel, f);
+  return bad.length ? bad : sumReasons(rel, f);
+}
+
+const sumReasons = (rel, f) => (f.killed + f.survived + f.uncovered === f.sites ? [] : [`${rel}: ${f.id} killed+survived+uncovered diverso da sites`]);
+
+function formsReasons(rel, m, ranges) {
+  if (!Array.isArray(m.forms)) return [`${rel}: mutation.forms mancante`];
+  const touched = m.forms.filter((f) => formIsTouched(f, ranges));
+  const empty = m.forms.length === 0 && m.sites > 0 ? [`${rel}: mutation.forms vuoto con sites > 0`] : [];
+  return [...empty, ...countReasons(rel, m), ...touched.flatMap((f) => formReasons(rel, f)), ...linesReasons(rel, m, touched)];
+}
+
+const newFileReasons = (rel, m, ranges) => (ranges === 'new' && m.mode !== 'full' ? [`${rel}: file assente alla base, la modalità ${m.mode} non è ammessa (solo full)`] : []);
+
+function diffFingerprint(rel, stored, now) {
+  if (!isObj(stored)) return [`${rel}: mutation.fingerprint mancante`];
+  const rest = differing(stored, now, FP_KEYS);
+  return [
+    ...(stored.source === now.source ? [] : [`${rel}: sorgente cambiato, incremental vietato`]),
+    ...(rest.length ? [`${rel}: impronta ricalcolata diversa (${rest.join(', ')})`] : []),
+  ];
+}
+
+function fingerprintReasons(ctx, rel, m) {
+  if (m.mode !== 'incremental') return [];
+  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, toolsDir: ctx.toolsDir, spawn: ctx.spawn });
+  return now === null ? [`${rel}: impronta non ricalcolabile, incremental non ammesso`] : diffFingerprint(rel, m.fingerprint, now);
+}
+
+function samePrintReasons(rel, prev, cur) {
+  const d = differing(prev, cur, FP_KEYS);
+  return d.length ? [`${rel}: reuse same con impronta diversa (${d.join(', ')})`] : [];
+}
+
+function prefixReason(root, rel, cur, [p, saved]) {
+  const buf = readOpt(path.resolve(root, p));
+  const gone = [`${rel}: test ${p} rimosso, reuse test-prefix non ammesso`];
+  if (buf === null) return gone;
+  if (!isObj(cur.tests) || !(p in cur.tests)) return gone;
+  const ok = isObj(saved) && buf.length >= saved.size && rawSha(buf.subarray(0, saved.size)) === saved.sha256;
+  return ok ? [] : [`${rel}: test ${p} non è un prefisso esatto di quello salvato, reuse test-prefix non ammesso`];
+}
+
+function prefixReasons(root, rel, prev, cur) {
+  const d = differing(prev, cur, FP_KEYS.filter((k) => k !== 'tests'));
+  const head = d.length ? [`${rel}: reuse test-prefix con impronta diversa (${d.join(', ')})`] : [];
+  const saved = isObj(prev.tests) ? Object.entries(prev.tests) : [];
+  return [...head, ...saved.flatMap((e) => prefixReason(root, rel, cur, e))];
+}
+
+function reuseReasons(root, rel, m) {
+  const r = m.reuse;
+  if (r === undefined) return [];
+  if (!isObj(r) || !isObj(r.previous) || !isObj(m.fingerprint)) return [`${rel}: reuse non valido (servono kind, previous e fingerprint)`];
+  if (r.kind === 'same') return samePrintReasons(rel, r.previous, m.fingerprint);
+  if (r.kind === 'test-prefix') return prefixReasons(root, rel, r.previous, m.fingerprint);
+  return [`${rel}: reuse.kind non ammesso: ${r.kind}`];
+}
+
+function mutationReasons(ctx, rel) {
+  const entry = findEntry(ctx.quality.files, rel);
+  if (!entry) return [];
+  const m = entry.mutation;
+  if (!isObj(m)) return [`${rel}: mutation mancante in quality.json v2`];
+  const ranges = rangesOf(ctx.review, rel);
+  return [
+    ...mutationShape(rel, m),
+    ...timeoutReasons(rel, m, ctx.quality),
+    ...testListReasons(rel, m, ctx.quality),
+    ...mutationLogReasons(ctx.root, rel, m),
+    ...newFileReasons(rel, m, ranges),
+    ...formsReasons(rel, m, ranges),
+    ...fingerprintReasons(ctx, rel, m),
+    ...reuseReasons(ctx.root, rel, m),
+  ];
+}
+
+// ---- Dryer ----
+const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+const sideHash = (s) => (s.sha256 !== undefined ? s.sha256 : rawSha(normEol(s.text)));
+
+// Identita' di coppia (DR6). Lato = {file, text} oppure {file, sha256}; file POSIX relativo alla root.
+function dryPairId(a, b) {
+  const sides = [a, b].map((s) => [toPosix(s.file), sideHash(s)]).sort((x, y) => cmp(x[0], y[0]) || cmp(x[1], y[1]));
+  return rawSha(['dry', ...sides.flat()].join('\n')).slice(0, 12);
+}
+
+// Il percorso nell'esito del dryer e' quello della copia: si toglie il suffisso aggiunto (DR1).
+function dryOriginalPath(file) {
+  const p = toPosix(file);
+  return DRY_COPY.test(p) ? p.slice(0, p.lastIndexOf('.')) : p;
+}
+
+function ednAtom(a) {
+  if (a === 'nil') return null;
+  if (a === 'true' || a === 'false') return a === 'true';
+  return /^[-+]?\d/.test(a) && !Number.isNaN(Number(a)) ? Number(a) : a;
+}
+
+const EDN_ESCAPES = { n: '\n', t: '\t', r: '\r' };
+const ednString = (raw) => raw.replace(/\\(.)/gs, (_, c) => (c in EDN_ESCAPES ? EDN_ESCAPES[c] : c));
+
+function ednTokens(text) {
+  return [...String(text).replace(/;[^\n]*/g, '').matchAll(/"((?:[^"\\]|\\.)*)"|([{}[\]])|([^\s,{}[\]"]+)/gs)]
+    .map((m) => (m[1] !== undefined ? { t: 'str', v: ednString(m[1]) } : m[2] ? { t: 'p', v: m[2] } : { t: 'atom', v: m[3] }));
+}
+
+function ednMap(items) {
+  if (items.length % 2) throw new Error('EDN: mappa con numero dispari di elementi');
+  return items.reduce((out, v, i) => (i % 2 ? out : Object.assign(out, { [String(v).replace(/^:/, '')]: items[i + 1] })), {});
+}
+
+const isClose = (tok, close) => Boolean(tok) && tok.t === 'p' && tok.v === close;
+
+function ednCollect(cur, close) {
+  const out = [];
+  while (!isClose(cur.tokens[cur.i], close)) {
+    out.push(ednValue(cur));
+  }
+  cur.i += 1;
+  return out;
+}
+
+function ednValue(cur) {
+  const tok = cur.tokens[cur.i++];
+  if (!tok) throw new Error('EDN incompleto');
+  if (tok.t === 'str') return tok.v;
+  if (tok.t === 'atom') return ednAtom(tok.v);
+  if (tok.v === '[') return ednCollect(cur, ']');
+  if (tok.v === '{') return ednMap(ednCollect(cur, '}'));
+  throw new Error(`EDN: ${tok.v} inatteso`);
+}
+
+const readEdn = (text) => ednValue({ tokens: ednTokens(text), i: 0 });
+
+function ednSide(s) {
+  if (!isObj(s) || !isStr(s.file) || !isInt(s['start-line']) || !isInt(s['end-line'])) throw new Error('EDN: lato di coppia non valido');
+  return { file: dryOriginalPath(s.file), start: s['start-line'], end: s['end-line'] };
+}
+
+function ednCandidate(c) {
+  if (!isObj(c) || !isNum(c.score)) throw new Error('EDN: candidato senza :score');
+  return { score: c.score, language: c.language, leftNodes: c['left-nodes'], rightNodes: c['right-nodes'], left: ednSide(c.left), right: ednSide(c.right) };
+}
+
+// Parser di dry.edn: restituisce [{score, language, leftNodes, rightNodes, left{file,start,end}, right{...}}]
+// con i percorsi gia' riportati al nome originale (dryOriginalPath). Lancia Error se il formato non e' valido.
+function parseDryEdn(text) {
+  const doc = readEdn(text);
+  if (!isObj(doc) || !Array.isArray(doc.candidates)) throw new Error('EDN: manca :candidates');
+  return doc.candidates.map(ednCandidate);
+}
+
+const analyzedOk = (a) => isObj(a) && isStr(a.file) && isStr(a.ext) && typeof a.canary === 'boolean' && (a.nodeCheck === null || isInt(a.nodeCheck));
+const sideOk = (s) => isObj(s) && isStr(s.file) && isInt(s.start) && isInt(s.end) && isStr(s.sha256);
+const pairOk = (p) => isObj(p) && isStr(p.id) && isNum(p.score) && p.touched === true && sideOk(p.left) && sideOk(p.right);
+const DRY_SHAPE = [
+  ['threshold', isNum],
+  ['minLines', isNum],
+  ['minNodes', isNum],
+  ['edn', (v) => isObj(v) && isStr(v.path) && isStr(v.sha256)],
+  ['corpus', (v) => isObj(v) && isInt(v.count) && isStr(v.sha256)],
+  ['analyzed', (v) => Array.isArray(v) && v.every(analyzedOk)],
+  ['pairs', (v) => Array.isArray(v) && v.every(pairOk)],
+  ['untouched', isInt],
+];
+
+const dryShape = (dry) => DRY_SHAPE.filter(([k, ok]) => !ok(dry[k])).map(([k]) => `dry.${k} mancante o di tipo errato`);
+const dryLimits = (dry) => Object.entries(DRY_MAX).filter(([k, max]) => dry[k] > max).map(([k, max]) => `dry.${k} ${dry[k]} maggiore del massimo ${max}`);
+const dryerExit = (d) => (d && isInt(d.exit) && d.exit !== 0 ? [`dryer: exit ${d.exit} diverso da 0`] : []);
+
+function analyzedReason(rel, dry) {
+  const ext = path.extname(rel);
+  if (!DRY_EXT.has(ext)) return [`dryer: lettura non provabile per ${ext}`];
+  const a = dry.analyzed.find((x) => toPosix(x.file) === toPosix(rel));
+  if (!a) return [`dryer: ${rel} assente da dry.analyzed`];
+  return [
+    ...(a.canary === true ? [] : [`dryer: canarino non letto in ${rel}`]),
+    ...(JS_NODE.has(ext) && a.nodeCheck !== 0 ? [`dryer: node --check non riuscito per ${rel} (${a.nodeCheck})`] : []),
+  ];
+}
+
+// DR8.4 e DR10: ogni soggetto deve essere stato letto (canarino) e, se JS, passare node --check.
+const dryAnalyzedReasons = (subjects, dry) => subjects.flatMap((rel) => analyzedReason(rel, dry));
+
+const countLines = (text) => normEol(text).replace(/\n$/, '').split('\n').length;
+
+function canarySide(root, side) {
+  if (path.posix.basename(toPosix(side.file)) === CANARY_FILE) return true;
+  const buf = readOpt(path.resolve(root, side.file));
+  return buf !== null && side.start > countLines(buf.toString('utf8'));
+}
+
+// Testo di un lato: righe start..end (1-based, incluse) del file corrente, normalizzate con normEol, unite da \n.
+function sideText(root, file, start, end) {
+  const buf = readOpt(path.resolve(root, file));
+  return buf === null ? '' : normEol(buf.toString('utf8')).split('\n').slice(start - 1, end).join('\n');
+}
+
+function expectedPairs(ctx, subjects, cands) {
+  const touched = (s) => subjects.has(s.file) && hits(rangesOf(ctx.review, s.file), s.start, s.end);
+  const idOf = (c) => dryPairId(...[c.left, c.right].map((s) => ({ file: s.file, text: sideText(ctx.root, s.file, s.start, s.end) })));
+  return cands
+    .filter((c) => c.score >= DRY_SCORE && !canarySide(ctx.root, c.left) && !canarySide(ctx.root, c.right))
+    .filter((c) => touched(c.left) || touched(c.right))
+    .map((c) => ({ id: idOf(c), label: `${c.left.file}:${c.left.start}-${c.left.end} / ${c.right.file}:${c.right.start}-${c.right.end}` }));
+}
+
+function pairSetReasons(expected, dry) {
+  const want = new Map(expected.map((e) => [e.id, e.label]));
+  const have = new Set(dry.pairs.map((p) => p.id));
+  return [
+    ...[...want].filter(([id]) => !have.has(id)).map(([id, label]) => `dry.pairs: coppia toccata ${id} (${label}) assente dalla ricevuta`),
+    ...[...have].filter((id) => !want.has(id)).map((id) => `dry.pairs: coppia ${id} non risulta toccata da dry.edn e review.json`),
+  ];
+}
+
+function pairSideReasons(ctx, subjects, p) {
+  const sides = [p.left, p.right];
+  const stale = sides
+    .filter((s) => subjects.has(toPosix(s.file)) && rawSha(sideText(ctx.root, s.file, s.start, s.end)) !== s.sha256)
+    .map((s) => `dry.pairs ${p.id}: sha256 del lato ${s.file}:${s.start}-${s.end} diverso dalle righe correnti`);
+  const canary = sides.some((s) => canarySide(ctx.root, s)) ? [`dry.pairs ${p.id}: contiene un canarino`] : [];
+  const id = dryPairId(p.left, p.right) === p.id ? [] : [`dry.pairs ${p.id}: id non coerente con i lati`];
+  return [...stale, ...canary, ...id];
+}
+
+const motivatedIds = (review) => new Set((Array.isArray(review.equivalent) ? review.equivalent : []).map((e) => e.id));
+
+function dryEdnReasons(ctx, subjects, dry) {
+  const buf = readOpt(path.resolve(ctx.root, dry.edn.path));
+  if (buf === null) return [`dry.edn mancante: ${dry.edn.path}`];
+  if (rawSha(buf) !== dry.edn.sha256) return ['dry.edn: sha256 diverso dalla ricevuta'];
+  let cands;
+  try {
+    cands = parseDryEdn(buf.toString('utf8'));
+  } catch (e) {
+    return [`dry.edn non interpretabile: ${e.message}`];
+  }
+  const motivated = motivatedIds(ctx.review);
+  return [
+    ...pairSetReasons(expectedPairs(ctx, subjects, cands), dry),
+    ...dry.pairs.flatMap((p) => pairSideReasons(ctx, subjects, p)),
+    ...dry.pairs.filter((p) => !motivated.has(p.id)).map((p) => `dry.pairs: coppia toccata ${p.id} senza equivalente motivato in review.json`),
+  ];
+}
+
+function handoffReasons(ctx, dry) {
+  if (!ctx.handoff) return [];
+  const rel = ctx.handoff();
+  if (!rel) return ['handoff.md non dichiarato'];
+  const buf = readOpt(path.resolve(ctx.root, rel));
+  if (buf === null) return [`${rel}: file mancante`];
+  const text = normEol(buf.toString('utf8'));
+  const motivated = motivatedIds(ctx.review);
+  const m = dry.pairs.filter((p) => motivated.has(p.id)).length;
+  const line = `Dryer: ${dry.pairs.length} coppie toccate, ${m} motivate, ${dry.untouched} non toccate, log ${dry.edn.sha256.slice(0, 12)}`;
+  return [
+    ...(text.split('\n').some((l) => l.startsWith(line)) ? [] : [`${rel}: riga attesa assente: ${line}`]),
+    ...dry.pairs.filter((p) => !text.includes(p.id)).map((p) => `${rel}: non cita la coppia ${p.id}`),
+  ];
+}
+
+function dryReasons(ctx) {
+  const { quality, outputs } = ctx;
+  const dry = quality.dry;
+  if (!isObj(dry)) return ['dry mancante in quality.json v2'];
+  const shape = dryShape(dry);
+  if (shape.length) return shape;
+  const subjects = new Set(outputs.map(toPosix));
+  return [
+    ...dryerExit(quality.tools.dryer),
+    ...dryLimits(dry),
+    ...dryAnalyzedReasons(outputs, dry),
+    ...dryEdnReasons(ctx, subjects, dry),
+    ...handoffReasons(ctx, dry),
+  ];
+}
+
+const v2Reasons = (ctx) => [...sourceFiles(ctx.outputs).flatMap((rel) => mutationReasons(ctx, rel)), ...dryReasons(ctx)];
+
+function collectReasons(root, t, given, spawn, toolsDir) {
   const tests = t.tests(given);
   const rc = loadReceipt(t);
   if (rc.reasons.length) return rc.reasons;
   const { quality, review: rev, outputs } = rc;
+  if (quality.version !== 1 && quality.version !== 2) return [`versione della ricevuta non supportata: ${quality.version}`];
+  const v2 = quality.version === 2;
+  const ctx = { root, quality, review: rev, outputs, spawn, toolsDir: toolsDir || defaultToolsDir(), handoff: t.handoff };
   return [
     ...checkTestList(quality, tests),
     ...runTests(root, tests, spawn),
@@ -396,9 +832,10 @@ function collectReasons(root, t, given, spawn) {
     ...(t.recheck ? staleReasons(rev, outputs) : []),
     ...outputs.flatMap((rel) => rangeReasons(root, rev, rel, spawn)),
     ...checkCoverage(root, quality, outputs),
-    ...checkToolLogs(root, quality.tools),
+    ...checkToolLogs(root, quality.tools, v2),
     ...checkCrap(quality, rev, outputs),
     ...checkForms(quality, rev),
+    ...(v2 ? v2Reasons(ctx) : []),
   ];
 }
 
@@ -406,7 +843,7 @@ function check(root, dir, tests, opts = {}) {
   const spawn = opts.spawn || spawnSync;
   let reasons;
   try {
-    reasons = collectReasons(root, targetOf(root, dir, opts, spawn), tests, spawn);
+    reasons = collectReasons(root, targetOf(root, dir, opts, spawn), tests, spawn, opts.toolsDir);
   } catch (e) {
     reasons = [`ricevuta non valida: ${e.message}`];
   }
@@ -477,4 +914,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), err = (s) =>
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { SUPPORTED, TEST_PATTERN, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main };
+module.exports = { SUPPORTED, TEST_PATTERN, DRY_EXT, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main, fingerprint, dryPairId, parseDryEdn, dryOriginalPath, dryAnalyzedReasons };
