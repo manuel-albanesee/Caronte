@@ -79,6 +79,43 @@
         ],
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "03_metrics",
+      "objective": "ub-quality --run non lascia .metrics nella root: marcatore .gitignore subito (Git pulito se interrotto), a fine run parcheggio in .caronte/.metrics o eliminazione, cartelle utente intatte, esito e ricevuta invariati.",
+      "contract": ".icm/kit-difetti/03_metrics/CONTEXT.md",
+      "inputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/mutants-ubq.test.cjs",
+        ".claude/routing/caronte-home.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "previous-files.json",
+        "tests/autopilot-install.test.cjs",
+        "CHANGELOG.md"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality-metrics.test.cjs",
+        "previous-files.json",
+        "CHANGELOG.md",
+        ".icm/kit-difetti/03_metrics/output/quality.json",
+        ".icm/kit-difetti/03_metrics/output/review.json",
+        ".icm/kit-difetti/03_metrics/output/kit-difetti-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_correzioni"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process'),fs=require('fs'),a=require('assert');const {NODE_TEST_CONTEXT:_n,...env}=process.env;const run=x=>spawnSync(process.execPath,x,{stdio:'inherit',env}).status;const R=['tests/ub-quality-metrics.test.cjs','tests/ub-quality.test.cjs','tests/mutants-ubq.test.cjs'];a.strictEqual(run(['--test',...R,'tests/kit-extra-assets.test.cjs','tests/autopilot-install.test.cjs','tests/quality-receipt.test.cjs']),0,'M test');const p=JSON.parse(fs.readFileSync('previous-files.json','utf8'));a.ok((p.sidebarHashes['tools/ub-quality/ub-quality.cjs']||[]).includes('7a95f68ff28d6f1ddec90c78de256d5c30b81f4721d9eea755293ee068b83c6b'),'M15 hash HEAD');a.ok(fs.readFileSync('CHANGELOG.md','utf8').includes('.caronte/.metrics'),'M15 CHANGELOG');a.ok(fs.readFileSync('.icm/kit-difetti/03_metrics/output/kit-difetti-001/handoff.md','utf8').trim().length>0,'handoff');a.strictEqual(run(['.claude/routing/quality-receipt.cjs','check','.icm/kit-difetti/03_metrics','--tests',...R]),0,'M14 ricevuta');console.log('03_metrics ok');"
+        ],
+        "timeoutMs": 480000
+      }
     }
   ]
 }
