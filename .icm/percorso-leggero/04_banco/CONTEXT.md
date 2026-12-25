@@ -11,13 +11,13 @@ Allineare il banco `tools/caronte-bench` al nuovo kit (P1 deciso):
 - il braccio A resta vanilla e non riceve la variabile.
 `tests/caronte-bench-runner.test.cjs`, rosso dopo la fase 03, torna verde.
 
-## Scelte dell'utente in attesa
-Le tre scelte della sezione 0 del disegno sono raccomandazioni in attesa dell'utente, nessuna è confermata:
+## Scelte confermate dall'utente
+Le scelte della sezione 0 del disegno sono confermate dall'utente e l'implementazione ha il via libera:
 1. ICM sempre nel repository Caronte (`.claude/settings.json` con `CARONTE_LIGHT=off`, file non distribuito);
 2. soglie 4 file / 2 di codice in balanced, 2 / 1 in strict;
-3. runner diversi da node ammessi, con «non applicabile» calcolato dal codice.
+3. runner diversi da node: respinta. Crapper e mutator si eseguono sempre sul codice consegnato; un piano con codice che non può produrre la ricevuta di qualità è negato nel percorso leggero (criterio c2 della sezione 4 del disegno). Non esiste uno stato «non applicabile».
 
-Se l'utente le conferma, si applicano i valori raccomandati scritti in questo contratto. L'implementazione di questa fase non parte prima della conferma e del via libera dell'utente. Se l'utente sceglie valori diversi, la fase torna ad architetto-icm prima di partire.
+Valori diversi da questi riportano la fase ad architetto-icm prima di partire.
 
 ## Chi scrive cosa
 - Worker (implementazione-sonnet oppure ecc-tdd-guide, classe sviluppo, CAPABILITY: write) scrive nel clone candidato i soli file elencati sotto.

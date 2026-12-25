@@ -280,13 +280,23 @@ function receiptForFile(rel, allDocs, crapAll) {
 
 function toolEntry(root, base, tool, exit) {
   const log = `${base}/logs/${tool}.log`;
-  return { exit, log, logSha256: rawSha(fs.readFileSync(path.join(root, log))) };
+  return { exit, log, logSha256: rawSha(fs.readFileSync(path.resolve(root, log))) };
 }
 
 function fileEntries(root, files) {
   return files
     .filter((f) => fs.existsSync(path.join(root, f)))
     .map((f) => ({ path: f, test: TEST_PATTERN.test(f), sha256: sha256Text(fs.readFileSync(path.join(root, f))) }));
+}
+
+// Fase in un manifest; altrimenti, con cartella assoluta (piano di delivery), l'id e' la cartella del piano.
+function stageIdOf(root, dir) {
+  try {
+    return stageOf(root, dir).id;
+  } catch (e) {
+    if (!path.isAbsolute(dir)) throw e;
+    return path.basename(path.dirname(dir));
+  }
 }
 
 function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now() }) {
@@ -298,13 +308,13 @@ function buildReceipt(root, dir, { files, testCommand, results, startedAt, finis
   const lcovLog = `${base}/logs/lcov.info`;
   return {
     version: 1,
-    stage: stageOf(root, dir).id,
+    stage: stageIdOf(root, dir),
     createdAt: new Date(finishedAt).toISOString(),
     startedAt: new Date(startedAt).toISOString(),
     finishedAt: new Date(finishedAt).toISOString(),
     testCommand,
     files: fileEntries(root, rels),
-    coverage: { log: lcovLog, sha256: rawSha(fs.readFileSync(path.join(root, lcovLog))) },
+    coverage: { log: lcovLog, sha256: rawSha(fs.readFileSync(path.resolve(root, lcovLog))) },
     tools: Object.fromEntries(Object.entries(results).map(([tool, exit]) => [tool, toolEntry(root, base, tool, exit)])),
     crap: per.flatMap((p) => p.crap),
     survivors: per.flatMap((p) => p.survivors),
@@ -365,7 +375,7 @@ function collectReceipt(plan, ctx, o, tests) {
   if (Object.values(ctx.results).includes(null)) return 1;
   fs.copyFileSync(path.join(o.root, 'coverage', 'lcov.info'), path.join(ctx.logDir, 'lcov.info'));
   const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt });
-  writeAtomic(path.join(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+  writeAtomic(path.resolve(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
   ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
   return 0;
 }
@@ -376,7 +386,7 @@ function runReceipt(plan, ctx, o) {
     ctx.out('--receipt richiede --test-command "node --test <file...>"');
     return 2;
   }
-  const logDir = path.join(o.root, o.receipt, 'output', 'logs');
+  const logDir = path.resolve(o.root, o.receipt, 'output', 'logs');
   fs.mkdirSync(logDir, { recursive: true });
   const rctx = { ...ctx, logDir, results: {} };
   return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests));

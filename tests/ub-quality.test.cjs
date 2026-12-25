@@ -245,9 +245,9 @@ function putFile(root, rel, text) {
 }
 
 function receiptRun({ results = {}, writeLcov = true, covStatus = 0, mutateDocs, preCoverage = false, extra, noCommand = false, noCrap = false, staleCrap = false, envExtra = {},
-  lcovText, extraCoverage = false, removeCoverage = false, staleCrapDir = false } = {}) {
+  lcovText, extraCoverage = false, removeCoverage = false, staleCrapDir = false, rootDir } = {}) {
   const toolsDir = fakeTools();
-  const root = tmp();
+  const root = rootDir || tmp();
   putFile(root, 'src/a.cjs', 'x\r\ny\n');
   putFile(root, 'tests/a.test.cjs', 't\n');
   putFile(root, 'run.json', JSON.stringify({ stages: [{ id: '02', contract: 'phase/CONTEXT.md', inputs: [], outputs: [] }] }));
@@ -513,3 +513,40 @@ test('SKILL.md non contiene "main line" fuori dalla nota di adattamento', () => 
   const outside = s.slice(0, idx) + s.slice(s.indexOf('\n# ', idx + 1) >= 0 ? s.indexOf('\n# ', idx + 1) : s.length);
   assert.doesNotMatch(outside, /main line/);
 });
+
+test('--receipt assoluto: cartella fuori dalla root, stage dal piano, log e ricevuta senza concatenare la root', () => {
+  const planDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ubq-plan-'));
+  const dir = path.join(planDir, '3a785cd4-07aa-43da-a181-51eec3719381', 'quality');
+  const r = receiptRun({ extra: ['--run', '--receipt', dir, '--test-command', 'node --test tests/a.test.cjs', 'src/a.cjs', 'tests/a.test.cjs'] });
+  assert.equal(r.status, 0, r.lines.join('\n'));
+  const q = JSON.parse(fs.readFileSync(path.join(dir, 'output', 'quality.json'), 'utf8'));
+  assert.equal(q.stage, '3a785cd4-07aa-43da-a181-51eec3719381');
+  assert.equal(q.coverage.log, `${dir}/output/logs/lcov.info`);
+  assert.equal(q.coverage.sha256, sha(fs.readFileSync(q.coverage.log)));
+  assert.equal(q.tools.crapper.log, `${dir}/output/logs/crapper.log`);
+  assert.equal(q.tools.crapper.logSha256, sha(fs.readFileSync(q.tools.crapper.log)));
+  assert.deepEqual(r.lines.filter((l) => l.startsWith('ricevuta:')), [`ricevuta: ${dir}/output/quality.json`]);
+  assert.equal(fs.existsSync(path.join(r.root, dir)), false);
+  assert.equal(fs.existsSync(path.join(r.root, 'phase')), false);
+});
+
+test('--receipt relativo con sottocartelle senza run.json accanto fallisce sotto la root', () => {
+  const rootDir = tmp();
+  assert.throws(
+    () => receiptRun({ rootDir, extra: ['--run', '--receipt', 'a/b', '--test-command', 'node --test tests/a.test.cjs', 'src/a.cjs'] }),
+    (e) => e.code === 'ENOENT' && e.path === path.join(rootDir, 'a', 'run.json'),
+  );
+  assert.equal(fs.existsSync(path.join(rootDir, 'a', 'b', 'output', 'logs', 'crapper.log')), true);
+});
+
+test('--receipt assoluto dentro un manifest usa lo stage del manifest', () => {
+  const holder = fs.mkdtempSync(path.join(os.tmpdir(), 'ubq-abs-'));
+  const dir = path.join(holder, 'ph');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(holder, 'run.json'), JSON.stringify({ stages: [{ id: 'S9', contract: `${toPosixPath(dir)}/CONTEXT.md`, inputs: [], outputs: [] }] }));
+  const r = receiptRun({ extra: ['--run', '--receipt', dir, '--test-command', 'node --test tests/a.test.cjs', 'src/a.cjs'] });
+  assert.equal(r.status, 0, r.lines.join('\n'));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'output', 'quality.json'), 'utf8')).stage, 'S9');
+});
+
+const toPosixPath = (p) => p.replace(/\\/g, '/');

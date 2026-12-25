@@ -11,7 +11,11 @@ const { spawnSync } = require('node:child_process');
 const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java']);
 const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$/;
 const CRAP_LIMIT = 10;
-const USO = 'Uso: quality-receipt.cjs review <dir-fase> [--base <commit>] [--equivalent <id>:<motivo>]... | check <dir-fase> --tests <file...>';
+const USO = 'Uso: quality-receipt.cjs review (<dir-fase> [--base <commit>|light:<id>] | --plan <id>) [--equivalent <id>:<motivo>]... | check (<dir-fase> --tests <file...> | --plan <id> [--tests <file...>])';
+// Stesso pattern degli ID di delivery.cjs (non esportato).
+const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const LIGHT = 'light:';
+const OBJECT_ID = /^[0-9a-f]{40}$|^[0-9a-f]{64}$/;
 
 class UsageError extends Error {}
 
@@ -109,21 +113,106 @@ function reviewEntry(root, base, rel, spawn) {
 
 const diffDigest = (files) => sha256Text(JSON.stringify(files.map((f) => ({ path: f.path, ranges: f.ranges }))));
 
+function validId(id) {
+  if (!ID_PATTERN.test(String(id))) throw new Error(`ID non valido: ${id}`);
+  return id;
+}
+
+function workDir(root, spawn, id) {
+  const gitDir = gitText(spawn, root, ['rev-parse', '--git-dir']);
+  if (gitDir === null) throw new Error('git-dir non risolvibile');
+  return path.resolve(root, gitDir.trim(), 'claude-routing-work', validId(id));
+}
+
+function loadPlanOf(root, id) {
+  validId(id);
+  try {
+    return require('./delivery.cjs').loadPlan(root, id);
+  } catch (e) {
+    throw new Error(`piano non trovato o non leggibile: ${id} (${e.message})`);
+  }
+}
+
+function planTests(plan, given) {
+  const own = (plan.tests || []).filter((t) => t.runner === 'node').map((t) => t.file);
+  if (!own.length) throw new Error('nessun test node nel piano');
+  if (!given) return own;
+  const extra = given.filter((t) => !own.includes(t));
+  if (extra.length) throw new Error(`tests fuori piano: ${extra.join(' ')}`);
+  return given;
+}
+
+function planBaseline(spawn, root, plan) {
+  const ref = String(plan.baseline);
+  const out = OBJECT_ID.test(ref) ? gitText(spawn, root, ['rev-parse', '--verify', `${ref}^{tree}`]) : null;
+  if (out === null) throw new Error(`baseline del piano non valida: ${ref}`);
+  return out.trim();
+}
+
+function planTarget(root, id, spawn) {
+  const plan = loadPlanOf(root, id);
+  return {
+    where: path.join(workDir(root, spawn, id), 'quality', 'output'),
+    unresolved: 'piano non risolvibile',
+    stage: () => id,
+    outputs: () => codeOutputs({ outputs: plan.files }),
+    base: (base) => {
+      if (base) throw new UsageError('--base non ammesso con --plan');
+      return planBaseline(spawn, root, plan);
+    },
+    tests: (given) => planTests(plan, given),
+  };
+}
+
+function checkTransferred(t, dir, stage) {
+  const manifest = path.posix.normalize(toPosix(t.manifest || ''));
+  if (manifest !== path.posix.join(toPosix(dir), '..', 'run.json')) throw new Error(`manifest di transferred.json non corrisponde alla fase: ${t.manifest}`);
+  if (t.stage !== stage.id) throw new Error(`stage di transferred.json non corrisponde alla fase: ${t.stage}`);
+}
+
+function lightBase(root, spawn, id, dir, stage) {
+  const t = readJson(path.join(workDir(root, spawn, id), 'transferred.json'));
+  if (!t) throw new Error(`transferred.json mancante per ${id}`);
+  checkTransferred(t, dir, stage);
+  if (!OBJECT_ID.test(String(t.baseCommit))) throw new Error(`baseCommit assente o non valido in transferred.json per ${id}`);
+  return revParse(spawn, root, t.baseCommit);
+}
+
+function phaseTarget(root, dir, spawn) {
+  return {
+    where: `${dir}/output`,
+    unresolved: 'fase non risolvibile da run.json',
+    stage: () => stageOf(root, dir).id,
+    outputs: () => codeOutputs(stageOf(root, dir)),
+    base: (base) => (typeof base === 'string' && base.startsWith(LIGHT)
+      ? lightBase(root, spawn, base.slice(LIGHT.length), dir, stageOf(root, dir))
+      : revParse(spawn, root, base || 'HEAD')),
+    tests: (given) => given,
+    out: path.resolve(root, dir, 'output'),
+  };
+}
+
+const targetOf = (root, dir, opts, spawn) => (opts.plan ? planTarget(root, opts.plan, spawn) : phaseTarget(root, dir, spawn));
+const outDirOf = (t) => t.out || t.where;
+
 function review(root, dir, opts = {}) {
   const spawn = opts.spawn || spawnSync;
-  const stage = stageOf(root, dir);
-  const baseCommit = revParse(spawn, root, opts.base || 'HEAD');
-  const files = [...codeOutputs(stage)].sort().map((rel) => reviewEntry(root, baseCommit, rel, spawn));
+  const t = targetOf(root, dir, opts, spawn);
+  const stage = t.stage();
+  const baseCommit = t.base(opts.base);
+  const files = [...t.outputs()].sort().map((rel) => reviewEntry(root, baseCommit, rel, spawn));
   const data = {
     version: 1,
-    stage: stage.id,
+    stage,
     baseCommit,
     reviewedAt: new Date().toISOString(),
     files,
     diffSha256: diffDigest(files),
     equivalent: opts.equivalent || [],
   };
-  writeAtomic(path.resolve(root, dir, 'output', 'review.json'), data);
+  const file = path.join(outDirOf(t), 'review.json');
+  writeAtomic(file, data);
+  if (opts.report) opts.report(file);
   return data;
 }
 
@@ -147,22 +236,22 @@ const findEntry = (list, rel) => list.find((e) => e.path === rel);
 const rangesOf = (review, rel) => (findEntry(review.files, rel) || { ranges: 'new' }).ranges;
 const sourceFiles = (outputs) => outputs.filter((o) => !TEST_PATTERN.test(o));
 
-function missingReceipt(dir, quality, review) {
+function missingReceipt(where, quality, review) {
   return [['quality.json', quality], ['review.json', review]]
     .filter(([, data]) => !data)
-    .map(([name]) => `${name} mancante o non valido in ${dir}/output`);
+    .map(([name]) => `${name} mancante o non valido in ${where}`);
 }
 
-function loadReceipt(root, dir) {
-  const out = path.resolve(root, dir, 'output');
+function loadReceipt(t) {
+  const out = outDirOf(t);
   const quality = readJson(path.join(out, 'quality.json'));
   const review = readJson(path.join(out, 'review.json'));
-  const missing = missingReceipt(dir, quality, review);
+  const missing = missingReceipt(t.where, quality, review);
   if (missing.length) return { reasons: missing };
   try {
-    return { reasons: [], quality, review, outputs: codeOutputs(stageOf(root, dir)) };
+    return { reasons: [], quality, review, outputs: t.outputs() };
   } catch (e) {
-    return { reasons: [`fase non risolvibile da run.json: ${e.message}`] };
+    return { reasons: [`${t.unresolved}: ${e.message}`] };
   }
 }
 
@@ -257,8 +346,9 @@ function checkForms(quality, review) {
   return [...survivors, ...uncovered];
 }
 
-function collectReasons(root, dir, tests, spawn) {
-  const rc = loadReceipt(root, dir);
+function collectReasons(root, t, given, spawn) {
+  const tests = t.tests(given);
+  const rc = loadReceipt(t);
   if (rc.reasons.length) return rc.reasons;
   const { quality, review: rev, outputs } = rc;
   return [
@@ -274,9 +364,10 @@ function collectReasons(root, dir, tests, spawn) {
 }
 
 function check(root, dir, tests, opts = {}) {
+  const spawn = opts.spawn || spawnSync;
   let reasons;
   try {
-    reasons = collectReasons(root, dir, tests, opts.spawn || spawnSync);
+    reasons = collectReasons(root, targetOf(root, dir, opts, spawn), tests, spawn);
   } catch (e) {
     reasons = [`ricevuta non valida: ${e.message}`];
   }
@@ -290,32 +381,40 @@ function parseEquivalent(text) {
 }
 
 function parseReviewArgs(args) {
-  const o = { dir: null, base: undefined, equivalent: [] };
+  const o = { dir: null, plan: undefined, base: undefined, equivalent: [] };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--base') o.base = args[++i];
+    else if (args[i] === '--plan') o.plan = args[++i];
     else if (args[i] === '--equivalent') o.equivalent.push(parseEquivalent(args[++i]));
     else o.dir = args[i];
   }
-  if (!o.dir) throw new UsageError(USO);
+  if (!o.dir && !o.plan) throw new UsageError(USO);
   return o;
 }
 
+function parsePlanCheck(args) {
+  const rest = args.slice(2);
+  if (!args[1] || (rest.length && (rest[0] !== '--tests' || rest.length < 2))) throw new UsageError(USO);
+  return { plan: args[1], tests: rest.length ? rest.slice(1) : undefined };
+}
+
 function parseCheckArgs(args) {
+  if (args[0] === '--plan') return parsePlanCheck(args);
   if (args.length < 3 || args[1] !== '--tests') throw new UsageError(USO);
   return { dir: args[0], tests: args.slice(2) };
 }
 
 function cmdReview(root, args, out, deps) {
   const o = parseReviewArgs(args);
-  review(root, o.dir, { base: o.base, equivalent: o.equivalent, spawn: deps.spawn });
-  out(`review: ${toPosix(o.dir)}/output/review.json`);
+  review(root, o.dir, { base: o.base, plan: o.plan, equivalent: o.equivalent, spawn: deps.spawn, report: (file) => out(`review: ${o.plan ? file : `${toPosix(o.dir)}/output/review.json`}`) });
   return 0;
 }
 
 function cmdCheck(root, args, out, deps) {
-  const { dir, tests } = parseCheckArgs(args);
-  const res = check(root, dir, tests, { spawn: deps.spawn });
-  if (res.ok) out(`OK ${dir}`);
+  const { dir, plan, tests } = parseCheckArgs(args);
+  const res = check(root, dir, tests, { spawn: deps.spawn, plan });
+  const label = plan ? `piano ${plan}` : dir;
+  if (res.ok) out(`OK ${label}`);
   else res.reasons.forEach((r) => out(`RIFIUTO: ${r}`));
   return res.ok ? 0 : 1;
 }

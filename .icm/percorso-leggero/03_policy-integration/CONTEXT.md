@@ -7,16 +7,16 @@ Attivare il percorso leggero nel routing:
 - `policy.cjs` (`checkRouting`) delega il gate di scrittura a `light-path.gate`;
 - l'hook `validate-agent-brief.cjs` riconosce i metadati di INPUT `LAVORO_LEGGERO` e `RIMEDIO` e passa l'OBIETTIVO al gate;
 - `policy.json` riceve il blocco `lightPath`;
-- `.claude/settings.json` del repository Caronte imposta l'interruttore (valore raccomandato `off`, sezione 0);
+- `.claude/settings.json` del repository Caronte imposta l'interruttore a `off` (scelta 1 della sezione 0, confermata dall'utente);
 - i testi di `routingHint` e `blockReason` seguono la sezione 5.
 
-## Scelte dell'utente in attesa
-Le tre scelte della sezione 0 del disegno sono raccomandazioni in attesa dell'utente, nessuna è confermata:
+## Scelte confermate dall'utente
+Le scelte della sezione 0 del disegno sono confermate dall'utente e l'implementazione ha il via libera:
 1. ICM sempre nel repository Caronte (`.claude/settings.json` con `CARONTE_LIGHT=off`, file non distribuito);
 2. soglie 4 file / 2 di codice in balanced, 2 / 1 in strict;
-3. runner diversi da node ammessi, con «non applicabile» calcolato dal codice.
+3. runner diversi da node: respinta. Crapper e mutator si eseguono sempre sul codice consegnato; un piano con codice che non può produrre la ricevuta di qualità è negato nel percorso leggero (criterio c2 della sezione 4 del disegno). Non esiste uno stato «non applicabile».
 
-Se l'utente le conferma, si applicano i valori raccomandati scritti in questo contratto. L'implementazione di questa fase non parte prima della conferma e del via libera dell'utente. Se l'utente sceglie valori diversi, la fase torna ad architetto-icm prima di partire.
+Valori diversi da questi riportano la fase ad architetto-icm prima di partire.
 
 ## Chi scrive cosa
 - Worker (implementazione-sonnet oppure ecc-tdd-guide, classe sviluppo, CAPABILITY: write) scrive nel clone candidato:
@@ -46,7 +46,7 @@ Sola lettura:
 - gli output delle fasi 01 e 02, coperti da `dependsOn`
 
 ## Criteri di accettazione
-1. Attraverso `checkRouting` e l'hook valgono i criteri 1-7, 14, 15 e 17 della sezione 11 del disegno, con i messaggi della sezione 5.
+1. Attraverso `checkRouting` e l'hook valgono i criteri 1-7, 14, 15, 17, 22, 23, 25 e 26 della sezione 11 del disegno, con i messaggi della sezione 5. Il criterio c2 (qualità eseguibile) si applica attraverso il routing: `checkRouting` passa al gate `UB_TOOLS_DIR` dall'ambiente, con il default di `ub-quality.cjs`.
 2. Non regressione (criterio 14):
    - `ICM_SKIP` resta negato;
    - le deleghe ICM senza debito passano con lo stesso esito di oggi;
@@ -62,8 +62,10 @@ Sola lettura:
    - `thresholds.balanced` con 4 file e 2 di codice
    - `thresholds.strict` con 2 file e 1 di codice
    - `sensitivePrefixes`
-   Questi sono i valori raccomandati della sezione 0. Le soglie stanno solo qui: il codice non ha valori di soglia propri, salvo predefiniti identici a questi.
-6. `.claude/settings.json` contiene solo `{"env":{"CARONTE_LIGHT":"off"}}`. È il valore raccomandato, in attesa della conferma dell'utente: si scrive solo se la scelta è confermata. Con `off` ogni delega leggera è negata, ma `close` e il rimedio via ICM funzionano (criteri 7, 9b e 16).
+   - `qualityExt: [".js", ".cjs", ".mjs"]`
+   - `docExt: [".md", ".txt", ".json", ".yml", ".yaml", ".toml"]`
+   Questi sono i valori confermati delle sezioni 0 e 2. Le soglie stanno solo qui: il codice non ha valori di soglia propri, salvo predefiniti identici a questi.
+6. `.claude/settings.json` contiene solo `{"env":{"CARONTE_LIGHT":"off"}}`. La scelta 1 è confermata dall'utente: il file si scrive in questa fase. Con `off` ogni delega leggera è negata, ma `close` e il rimedio via ICM funzionano (criteri 7, 9b e 16).
 7. Piano mancante (criterio 17): `LAVORO_LEGGERO` senza `REVIEW_ID` o con piano non trovato è negato con reason `icm_gate`; il messaggio contiene «piano di consegna» e indica `REVIEW_ID` / `delivery.cjs plan` oppure `ICM_RUN`/`ICM_STAGE`.
 8. Le funzioni nuove o modificate in `policy.cjs` e nell'hook hanno CRAP < 10. Le logiche si estraggono in funzioni piccole.
 9. Propagazione dell'env: un test mostra che `CARONTE_LIGHT` arriva al gate dall'ambiente dell'hook. Se non è verificabile in un test, l'handoff lo dichiara «non verificato» (P5).
@@ -78,13 +80,17 @@ Sola lettura:
 - interruttore spento;
 - `ICM_SKIP`;
 - debito aperto senza `RIMEDIO`;
-- `LAVORO_LEGGERO` scritto in VINCOLI invece che in INPUT: non vale come metadato.
+- `LAVORO_LEGGERO` scritto in VINCOLI invece che in INPUT: non vale come metadato;
+- piano con codice e un test vitest (messaggio c2);
+- piano con un sorgente `.ts` o `.rb` (messaggio c2);
+- `UB_TOOLS_DIR` vuoto e piano con codice (messaggio c2).
 
 ## Regole dei test
 - Le fixture usano `mkdtempSync`.
 - Le copie si fanno con `cpSync` e `dereference:true`.
 - I test reggono una root con symlink.
 - L'env si passa esplicitamente ai processi figli.
+- Ogni test prepara un proprio `UB_TOOLS_DIR` temporaneo (tool finti per i casi ammessi, vuoto per il caso dei tool mancanti) e non dipende dai tool installati sulla macchina.
 - Il worker esegue solo:
   `node --test tests/policy.test.cjs tests/light-path.test.cjs`
 

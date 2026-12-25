@@ -1,7 +1,7 @@
 {
   "version": 1,
   "runId": "percorso-leggero-001",
-  "objective": "Rendere predefinito il percorso leggero di Caronte: LAVORO_LEGGERO ammesso solo entro soglie deterministiche calcolate dal codice sul piano di consegna, con debito di qualita' legato al REVIEW_ID che blocca nuove deleghe di scrittura finche' non e' chiuso o rimediato; la catena ICM resta per lavori grandi, sensibili o scelti da chi delega. Disegno in input/disegno-consolidato.md (base 80d6f0e). L'implementazione parte solo dopo un nuovo via libera dell'utente.",
+  "objective": "Rendere predefinito il percorso leggero di Caronte: LAVORO_LEGGERO ammesso solo entro soglie deterministiche calcolate dal codice sul piano di consegna, con debito di qualita' legato al REVIEW_ID che blocca nuove deleghe di scrittura finche' non e' chiuso o rimediato; la catena ICM resta per lavori grandi, sensibili o scelti da chi delega. Disegno in input/disegno-consolidato.md (base 80d6f0e). Scelte della sezione 0 confermate e via libera dato dall'utente; crapper e mutator sempre obbligatori sul codice consegnato, senza stato non applicabile (criterio c2).",
   "stages": [
     {
       "id": "01_quality-plan-mode",
@@ -41,7 +41,7 @@
     },
     {
       "id": "02_light-path-core",
-      "objective": "Nuovo modulo light-path.cjs con classify, gate, debt, qualityApplicable, close, settle, void e riga di comando close/settle/status (close senza --tests), rimedio via ICM con commit-tree e refs/caronte/light/<X>, con test sui criteri 1-13 e 15-20 a livello di modulo.",
+      "objective": "Nuovo modulo light-path.cjs con classify, gate, debt, qualityReady (criterio c2), close, settle, void e riga di comando close/settle/status (close senza --tests), rimedio via ICM con commit-tree e refs/caronte/light/<X>, con test sui criteri 1-13, 15-20 e 22-27 a livello di modulo.",
       "contract": ".icm/percorso-leggero/02_light-path-core/CONTEXT.md",
       "inputs": [
         ".icm/percorso-leggero/input/disegno-consolidato.md",
@@ -75,7 +75,7 @@
     },
     {
       "id": "03_policy-integration",
-      "objective": "policy.cjs delega il gate di scrittura a light-path.gate (estrazioni sotto CRAP 10), l'hook riconosce LAVORO_LEGGERO e RIMEDIO e passa l'OBIETTIVO, policy.json ha il blocco lightPath, .claude/settings.json imposta CARONTE_LIGHT=off solo se l'utente conferma la scelta 1; testi routingHint e blockReason aggiornati; LAVORO_LEGGERO senza piano negato. Il test del banco resta rosso fino alla 04 e non si pubblica.",
+      "objective": "policy.cjs delega il gate di scrittura a light-path.gate (estrazioni sotto CRAP 10), l'hook riconosce LAVORO_LEGGERO e RIMEDIO e passa l'OBIETTIVO, policy.json ha il blocco lightPath, .claude/settings.json imposta CARONTE_LIGHT=off (scelta 1 confermata); il criterio c2 vale attraverso il routing; testi routingHint e blockReason aggiornati; LAVORO_LEGGERO senza piano negato. Il test del banco resta rosso fino alla 04 e non si pubblica.",
       "contract": ".icm/percorso-leggero/03_policy-integration/CONTEXT.md",
       "inputs": [
         ".icm/percorso-leggero/input/disegno-consolidato.md",
@@ -148,7 +148,7 @@
     },
     {
       "id": "05_docs-rules",
-      "objective": "Regole e documentazione descrivono il percorso leggero, il debito, RIMEDIO, close/settle/check --plan/light: e la frase del limite; ICM sempre solo nel repository Caronte; doc/14 descrive i bracci; previous-files.json contiene in sidebarHashes gli hash degli 8 file del kit alla base 80d6f0e.",
+      "objective": "Regole e documentazione descrivono il percorso leggero, il debito, RIMEDIO, close/settle/check --plan/light:, il criterio c2 senza stato non applicabile e la frase del limite; ICM sempre solo nel repository Caronte; doc/14 descrive i bracci; previous-files.json contiene in sidebarHashes gli hash degli 8 file del kit alla base 80d6f0e.",
       "contract": ".icm/percorso-leggero/05_docs-rules/CONTEXT.md",
       "inputs": [
         ".icm/percorso-leggero/input/disegno-consolidato.md",
@@ -172,7 +172,7 @@
         "command": "node",
         "args": [
           "-e",
-          "const fs=require('fs'),c=require('crypto'),{execFileSync:x}=require('child_process');const e=[];const rd=f=>{try{return fs.readFileSync(f,'utf8')}catch{e.push(f+': file mancante');return ''}};const FR=\"Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.\";const need={'CLAUDE.md':[FR,'LAVORO_LEGGERO','RIMEDIO','CARONTE_LIGHT','repository Caronte'],'.claude/routing/CONSEGNA.md':[FR,'LAVORO_LEGGERO','RIMEDIO','light-path.cjs close','light-path.cjs settle','check --plan','tests fuori piano','light:'],'doc/14-Benchmark.md':[FR,'CARONTE_LIGHT=off','CARONTE_LIGHT=on'],'.claude/skills/implementa/SKILL.md':['LAVORO_LEGGERO','RIMEDIO'],'.claude/skills/sviluppo-icm/SKILL.md':['LAVORO_LEGGERO','RIMEDIO']};for(const [f,ks] of Object.entries(need)){const t=rd(f);for(const k of ks)if(!t.includes(k))e.push(f+': manca '+JSON.stringify(k.slice(0,60)));}const ins=rd('install.cjs');if(!ins.includes(\"['.claude/settings.json'\"))e.push(\"install.cjs non esclude piu' .claude/settings.json\");const hg=(ins.split('const hashGroups = [')[1]||'').split(']')[0];const G=hg.split(',').map(v=>v.trim().replace(/'/g,'')).filter(Boolean);if(!G.includes('sidebarHashes'))e.push('hashGroups di install.cjs senza sidebarHashes');let P={};try{P=JSON.parse(rd('previous-files.json')||'{}')}catch{e.push('previous-files.json non valido')}const known=f=>G.flatMap(g=>[].concat(P[g]?.[f]??[]));for(const f of ['.claude/routing/quality-receipt.cjs','tools/ub-quality/ub-quality.cjs','.claude/routing/policy.cjs','.claude/routing/policy.json','.claude/hooks/validate-agent-brief.cjs','.claude/routing/CONSEGNA.md','.claude/skills/implementa/SKILL.md','.claude/skills/sviluppo-icm/SKILL.md']){const h=c.createHash('sha256').update(x('git',['show','80d6f0e:'+f])).digest('hex');const sb=[].concat(P.sidebarHashes?.[f]??[]);if(!sb.includes(h)||!known(f).includes(h))e.push(f+': hash di 80d6f0e assente da sidebarHashes di previous-files.json');}if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('docs-rules ok');"
+          "const fs=require('fs'),c=require('crypto'),{execFileSync:x}=require('child_process');const e=[];const rd=f=>{try{return fs.readFileSync(f,'utf8')}catch{e.push(f+': file mancante');return ''}};const FR=\"Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.\";const need={'CLAUDE.md':[FR,'LAVORO_LEGGERO','RIMEDIO','CARONTE_LIGHT','repository Caronte','crapper e mutator non si possono eseguire'],'.claude/routing/CONSEGNA.md':[FR,'LAVORO_LEGGERO','RIMEDIO','light-path.cjs close','light-path.cjs settle','check --plan','tests fuori piano','light:','crapper e mutator non si possono eseguire'],'doc/14-Benchmark.md':[FR,'CARONTE_LIGHT=off','CARONTE_LIGHT=on'],'.claude/skills/implementa/SKILL.md':['LAVORO_LEGGERO','RIMEDIO'],'.claude/skills/sviluppo-icm/SKILL.md':['LAVORO_LEGGERO','RIMEDIO']};for(const [f,ks] of Object.entries(need)){const t=rd(f);for(const k of ks)if(!t.includes(k))e.push(f+': manca '+JSON.stringify(k.slice(0,60)));if(/non applicabil/i.test(t))e.push(f+': cita uno stato non applicabile');}const ins=rd('install.cjs');if(!ins.includes(\"['.claude/settings.json'\"))e.push(\"install.cjs non esclude piu' .claude/settings.json\");const hg=(ins.split('const hashGroups = [')[1]||'').split(']')[0];const G=hg.split(',').map(v=>v.trim().replace(/'/g,'')).filter(Boolean);if(!G.includes('sidebarHashes'))e.push('hashGroups di install.cjs senza sidebarHashes');let P={};try{P=JSON.parse(rd('previous-files.json')||'{}')}catch{e.push('previous-files.json non valido')}const known=f=>G.flatMap(g=>[].concat(P[g]?.[f]??[]));for(const f of ['.claude/routing/quality-receipt.cjs','tools/ub-quality/ub-quality.cjs','.claude/routing/policy.cjs','.claude/routing/policy.json','.claude/hooks/validate-agent-brief.cjs','.claude/routing/CONSEGNA.md','.claude/skills/implementa/SKILL.md','.claude/skills/sviluppo-icm/SKILL.md']){const h=c.createHash('sha256').update(x('git',['show','80d6f0e:'+f])).digest('hex');const sb=[].concat(P.sidebarHashes?.[f]??[]);if(!sb.includes(h)||!known(f).includes(h))e.push(f+': hash di 80d6f0e assente da sidebarHashes di previous-files.json');}if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('docs-rules ok');"
         ],
         "timeoutMs": 60000
       }

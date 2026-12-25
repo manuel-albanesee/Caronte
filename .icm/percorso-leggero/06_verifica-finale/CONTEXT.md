@@ -10,7 +10,7 @@ Provare che l'insieme regge:
 - `policy.cjs` collegato a `light-path.cjs`.
 
 ## Scelte dell'utente
-Questa fase verifica ciò che le fasi 01-05 hanno applicato con i valori confermati della sezione 0 del disegno. Non parte se le scelte non sono confermate.
+Questa fase verifica ciò che le fasi 01-05 hanno applicato con i valori confermati della sezione 0 del disegno. Le scelte sono confermate dall'utente; crapper e mutator sono sempre obbligatori sul codice consegnato.
 
 ## Chi scrive cosa
 - Questa fase la esegue l'orchestratore, perché solo l'orchestratore lancia la suite completa e i tool di qualità.

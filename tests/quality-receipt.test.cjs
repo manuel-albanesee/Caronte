@@ -19,11 +19,11 @@ function git(cwd, ...args) {
 }
 
 function put(root, rel, text) {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
+  fs.mkdirSync(path.dirname(path.resolve(root, rel)), { recursive: true });
+  fs.writeFileSync(path.resolve(root, rel), text);
 }
 
-const read = (root, rel) => fs.readFileSync(path.join(root, rel));
+const read = (root, rel) => fs.readFileSync(path.resolve(root, rel));
 
 const BASE_A = [
   "'use strict';",
@@ -77,26 +77,26 @@ const CRAP = [
 ];
 
 // Scrive log e quality.json coerenti con lo stato corrente dei file.
-function writeReceipt(root, mutate = () => {}) {
-  put(root, `${DIR}/output/logs/crapper.log`, 'crapper\n');
-  put(root, `${DIR}/output/logs/mutator.log`, 'mutator\n');
-  put(root, `${DIR}/output/logs/lcov.info`, 'SF:src/a.cjs\nend_of_record\nSF:src/b.cjs\nend_of_record\n');
-  const logSha = (n) => sha(read(root, `${DIR}/output/logs/${n}`));
+function writeReceipt(root, mutate = () => {}, dir = DIR) {
+  put(root, `${dir}/output/logs/crapper.log`, 'crapper\n');
+  put(root, `${dir}/output/logs/mutator.log`, 'mutator\n');
+  put(root, `${dir}/output/logs/lcov.info`, 'SF:src/a.cjs\nend_of_record\nSF:src/b.cjs\nend_of_record\n');
+  const logSha = (n) => sha(read(root, `${dir}/output/logs/${n}`));
   const q = {
     version: 1,
     testCommand: 'node --test tests/a.test.cjs',
     files: ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'].map((p) => ({ path: p, sha256: qr.sha256Text(read(root, p)) })),
-    coverage: { log: `${DIR}/output/logs/lcov.info`, sha256: logSha('lcov.info') },
+    coverage: { log: `${dir}/output/logs/lcov.info`, sha256: logSha('lcov.info') },
     tools: {
-      crapper: { exit: 0, log: `${DIR}/output/logs/crapper.log`, logSha256: logSha('crapper.log') },
-      mutator: { exit: 0, log: `${DIR}/output/logs/mutator.log`, logSha256: logSha('mutator.log') },
+      crapper: { exit: 0, log: `${dir}/output/logs/crapper.log`, logSha256: logSha('crapper.log') },
+      mutator: { exit: 0, log: `${dir}/output/logs/mutator.log`, logSha256: logSha('mutator.log') },
     },
     crap: CRAP.map((c) => ({ ...c })),
     survivors: [],
     uncovered: [],
   };
   mutate(q);
-  put(root, `${DIR}/output/quality.json`, JSON.stringify(q));
+  put(root, `${dir}/output/quality.json`, JSON.stringify(q));
   return q;
 }
 
@@ -458,4 +458,309 @@ test('check con un test che fallisce davvero respinge la ricevuta', () => {
   put(root, 'tests/bad.test.cjs', "require('node:test')('ko', () => { throw new Error('no'); });\n");
   const r = qr.check(root, DIR, ['tests/bad.test.cjs']);
   assert.ok(r.reasons.some((x) => /^node --test fallito \(exit [1-9]/.test(x)));
+});
+
+// ---- modalita' piano e base light ----
+const PLAN_ID = '3a785cd4-07aa-43da-a181-51eec3719381';
+const OTHER_ID = '11111111-2222-3333-4444-555555555555';
+
+const workOf = (root, id = PLAN_ID) => path.join(root, '.git', 'claude-routing-work', id);
+const planOut = (root, id = PLAN_ID) => path.join(workOf(root, id), 'quality', 'output');
+
+function writePlan(root, over = {}, id = PLAN_ID) {
+  const plan = {
+    id,
+    files: ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs', '.icm/r/02/output/note.md', 'README.md'],
+    tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }],
+    baseline: git(root, 'rev-parse', 'HEAD^{tree}'),
+    ...over,
+  };
+  put(root, path.join(workOf(root, id), 'plan.json'), JSON.stringify(plan));
+  return plan;
+}
+
+function planReady(over, mutate) {
+  const root = makeRepo();
+  writePlan(root, over);
+  const rev = qr.review(root, null, { plan: PLAN_ID, spawn: fakeSpawn() });
+  writeReceipt(root, mutate, path.dirname(planOut(root)));
+  return { root, rev };
+}
+
+const runMain = (root, argv, deps = { spawn: fakeSpawn() }) => {
+  const out = [];
+  const err = [];
+  const status = qr.main(argv, { CLAUDE_PROJECT_DIR: root }, (s) => out.push(s), (s) => err.push(s), deps);
+  return { status, out, err, text: [...out, ...err].join('\n') };
+};
+
+test('review --plan scrive review.json solo nella cartella del piano, sul codice con righe cambiate', () => {
+  const root = makeRepo();
+  writePlan(root);
+  const r = runMain(root, ['review', '--plan', PLAN_ID]);
+  const file = path.join(planOut(root), 'review.json');
+  assert.deepEqual(r, { status: 0, out: [`review: ${file}`], err: [], text: `review: ${file}` });
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(data.stage, PLAN_ID);
+  assert.equal(data.baseCommit, git(root, 'rev-parse', 'HEAD^{tree}'));
+  assert.deepEqual(data.files.map((f) => f.path), ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs']);
+  assert.deepEqual(data.files[0].ranges, [[7, 7], [12, 12]]);
+  assert.equal(data.files[1].ranges, 'new');
+  assert.deepEqual(fs.readdirSync(workOf(root)).sort(), ['plan.json', 'quality']);
+  assert.deepEqual(fs.readdirSync(planOut(root)), ['review.json']);
+  assert.equal(fs.existsSync(path.join(root, DIR, 'output', 'review.json')), false);
+});
+
+test('check --plan accetta la ricevuta e ricava i test dal piano', () => {
+  const { root } = planReady();
+  assert.deepEqual(runMain(root, ['check', '--plan', PLAN_ID]), { status: 0, out: [`OK piano ${PLAN_ID}`], err: [], text: `OK piano ${PLAN_ID}` });
+  assert.deepEqual(qr.check(root, null, undefined, { plan: PLAN_ID, spawn: fakeSpawn() }), { ok: true, reasons: [] });
+});
+
+test('check --plan esegue davvero i test del piano e riporta il fallimento', () => {
+  const { root } = planReady();
+  assert.equal(runMain(root, ['check', '--plan', PLAN_ID], { spawn: fakeSpawn(1) }).status, 1);
+  assert.match(runMain(root, ['check', '--plan', PLAN_ID], { spawn: fakeSpawn(1) }).text, /node --test fallito \(exit 1\)/);
+});
+
+test('check --plan: --tests uguale o sottoinsieme del piano, altrimenti tests fuori piano', () => {
+  const two = [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }, { runner: 'node', file: 'tests/b.test.cjs', because: 'y' }];
+  const { root } = planReady({ tests: two }, (q) => { q.testCommand = 'node --test tests/a.test.cjs tests/b.test.cjs'; });
+  put(root, 'tests/b.test.cjs', "'use strict';\n");
+  const spawn = { spawn: fakeSpawn() };
+  assert.equal(runMain(root, ['check', '--plan', PLAN_ID, '--tests', 'tests/a.test.cjs'], spawn).status, 0);
+  assert.equal(runMain(root, ['check', '--plan', PLAN_ID, '--tests', 'tests/b.test.cjs', 'tests/a.test.cjs'], spawn).status, 0);
+  const out = runMain(root, ['check', '--plan', PLAN_ID, '--tests', 'tests/a.test.cjs', 'tests/c.test.cjs'], spawn);
+  assert.equal(out.status, 1);
+  assert.match(out.text, /tests fuori piano: tests\/c\.test\.cjs/);
+  assert.doesNotMatch(out.text, /tests fuori piano: .*tests\/a\.test/);
+});
+
+test('check --plan: solo i test node contano e senza test node il piano e respinto', () => {
+  const { root } = planReady({ tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }, { runner: 'pytest', file: 'tests/t.py', because: 'y' }] });
+  assert.equal(runMain(root, ['check', '--plan', PLAN_ID, '--tests', 'tests/t.py']).status, 1);
+  assert.equal(runMain(root, ['check', '--plan', PLAN_ID]).status, 0);
+  writePlan(root, { tests: [{ runner: 'pytest', file: 'tests/t.py', because: 'y' }] });
+  const none = runMain(root, ['check', '--plan', PLAN_ID]);
+  assert.equal(none.status, 1);
+  assert.match(none.text, /nessun test node nel piano/);
+  writePlan(root, { tests: undefined });
+  assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /nessun test node nel piano/);
+});
+
+test('check --plan: piano inesistente, id non valido, quality.json o review.json mancanti', () => {
+  const { root } = planReady();
+  const absent = runMain(root, ['check', '--plan', OTHER_ID]);
+  assert.equal(absent.status, 1);
+  assert.match(absent.text, /piano non trovato o non leggibile: 11111111/);
+  assert.match(runMain(root, ['check', '--plan', '../x']).text, /ID non valido: \.\.\/x/);
+  fs.rmSync(path.join(planOut(root), 'quality.json'));
+  const noQuality = runMain(root, ['check', '--plan', PLAN_ID]);
+  assert.equal(noQuality.status, 1);
+  assert.equal(noQuality.out[0], `RIFIUTO: quality.json mancante o non valido in ${planOut(root)}`);
+  fs.rmSync(path.join(planOut(root), 'review.json'));
+  assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /RIFIUTO: quality\.json mancante.*\nRIFIUTO: review\.json mancante/);
+});
+
+test('check --plan: file di codice senza righe cambiate, test fuori dal testCommand, mutanti e CRAP', () => {
+  const files = ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs', 'src/c.cjs'];
+  const unchanged = { root: makeRepo() };
+  put(unchanged.root, 'src/c.cjs', "'use strict';\n");
+  git(unchanged.root, 'add', '-A');
+  git(unchanged.root, 'commit', '-q', '-m', 'c');
+  writePlan(unchanged.root, { files, baseline: git(unchanged.root, 'rev-parse', 'HEAD^{tree}') });
+  qr.review(unchanged.root, null, { plan: PLAN_ID, spawn: fakeSpawn() });
+  writeReceipt(unchanged.root, undefined, path.dirname(planOut(unchanged.root)));
+  const same = runMain(unchanged.root, ['check', '--plan', PLAN_ID]);
+  assert.match(same.text, /nessuna riga cambiata in src\/a\.cjs/);
+
+  const notInCmd = planReady({}, (q) => { q.testCommand = 'node --test tests/altro.test.cjs'; });
+  assert.match(runMain(notInCmd.root, ['check', '--plan', PLAN_ID]).text, /test non presente nel testCommand: tests\/a\.test\.cjs/);
+
+  const survivor = planReady({}, (q) => { q.survivors = [{ id: 'abcdef012345', file: 'src/a.cjs', form: 'defn/x', line: 6, endLine: 8 }]; });
+  assert.match(runMain(survivor.root, ['check', '--plan', PLAN_ID]).text, /sopravvissuto abcdef012345 .* in src\/a\.cjs senza motivazione/);
+
+  const crap = planReady({}, (q) => { q.crap[1].crap = 10; });
+  const bad = runMain(crap.root, ['check', '--plan', PLAN_ID]);
+  assert.equal(bad.status, 1);
+  assert.match(bad.text, /src\/a\.cjs: target ha CRAP 10 \(limite 10\)/);
+});
+
+test('check --plan respinge un baseline non valida e un file di codice modificato dopo la review', () => {
+  const { root } = planReady();
+  put(root, 'src/a.cjs', `${NEW_A}// extra\n`);
+  assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /sha256 di src\/a\.cjs diverso/);
+  const bad = makeRepo();
+  writePlan(bad, { baseline: 'zzz' });
+  const r = runMain(bad, ['review', '--plan', PLAN_ID]);
+  assert.equal(r.status, 1);
+  assert.match(r.err[0], /^errore: baseline del piano non valida: zzz/);
+  writePlan(bad, { baseline: '0'.repeat(40) });
+  assert.match(runMain(bad, ['review', '--plan', PLAN_ID]).err[0], /baseline del piano non valida/);
+});
+
+test('argomenti --plan: uso errato esce 2, --base con --plan e vietato', () => {
+  const root = makeRepo();
+  writePlan(root);
+  for (const argv of [['check', '--plan'], ['check', '--plan', PLAN_ID, 'x'], ['check', '--plan', PLAN_ID, '--tests'], ['check', '--plan', PLAN_ID, '--altro', 'a'], ['review', '--base', 'HEAD']]) {
+    assert.equal(runMain(root, argv).status, 2, argv.join(' '));
+  }
+  const both = runMain(root, ['review', '--plan', PLAN_ID, '--base', 'HEAD']);
+  assert.equal(both.status, 2);
+  assert.match(both.err[0], /--base non ammesso con --plan/);
+});
+
+// ---- review --base light:<id> ----
+const LIGHT_ID = OTHER_ID;
+
+function lightRepo(transferred) {
+  const root = makeRepo();
+  const baseCommit = git(root, 'rev-parse', 'HEAD');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'lavoro di X');
+  if (transferred) put(root, path.join(workOf(root, LIGHT_ID), 'transferred.json'), JSON.stringify({ manifest: '.icm/r/run.json', stage: '02', baseCommit, ref: 'refs/caronte/x', ...transferred }));
+  return { root, baseCommit };
+}
+
+test('review --base light:<id> usa baseCommit di transferred.json e produce intervalli', () => {
+  const { root, baseCommit } = lightRepo({});
+  const plain = qr.review(root, DIR, { spawn: fakeSpawn() });
+  assert.deepEqual(plain.files.find((f) => f.path === 'src/a.cjs').ranges, []);
+  const r = runMain(root, ['review', DIR, '--base', `light:${LIGHT_ID}`]);
+  assert.equal(r.status, 0, r.text);
+  const data = JSON.parse(read(root, `${DIR}/output/review.json`));
+  assert.equal(data.baseCommit, baseCommit);
+  assert.deepEqual(data.files.find((f) => f.path === 'src/a.cjs').ranges, [[7, 7], [12, 12]]);
+  assert.equal(data.files.find((f) => f.path === 'src/b.cjs').ranges, 'new');
+});
+
+test('review --base light:<id> rifiuta id non valido, transferred.json assente o senza baseCommit', () => {
+  const { root } = lightRepo(null);
+  for (const bad of ['xyz', '../x', '', "3A785CD4-07AA-43DA-A181-51EEC3719381", `${LIGHT_ID}/..`]) {
+    const r = runMain(root, ['review', DIR, '--base', `light:${bad}`]);
+    assert.equal(r.status, 1, bad);
+    assert.match(r.err[0], /^errore: ID non valido: /);
+  }
+  const missing = runMain(root, ['review', DIR, '--base', `light:${LIGHT_ID}`]);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.err[0], `errore: transferred.json mancante per ${LIGHT_ID}`);
+  assert.equal(fs.existsSync(path.join(root, DIR, 'output', 'review.json')), false);
+  for (const baseCommit of [undefined, '', 'HEAD', '--foo', 7]) {
+    const t = lightRepo({ baseCommit });
+    const r = runMain(t.root, ['review', DIR, '--base', `light:${LIGHT_ID}`]);
+    assert.equal(r.status, 1, String(baseCommit));
+    assert.equal(r.err[0], `errore: baseCommit assente o non valido in transferred.json per ${LIGHT_ID}`);
+  }
+  const ghost = lightRepo({ baseCommit: '0'.repeat(40) });
+  assert.match(runMain(ghost.root, ['review', DIR, '--base', `light:${LIGHT_ID}`]).err[0], /^errore: commit base non valido: 0{40}/);
+});
+
+test('review --base light:<id> controlla manifest e stage di transferred.json', () => {
+  const wrongManifest = lightRepo({ manifest: '.icm/altro/run.json' });
+  const m = runMain(wrongManifest.root, ['review', DIR, '--base', `light:${LIGHT_ID}`]);
+  assert.equal(m.status, 1);
+  assert.equal(m.err[0], 'errore: manifest di transferred.json non corrisponde alla fase: .icm/altro/run.json');
+  const noManifest = lightRepo({ manifest: undefined });
+  assert.match(runMain(noManifest.root, ['review', DIR, '--base', `light:${LIGHT_ID}`]).err[0], /manifest di transferred\.json non corrisponde/);
+  const wrongStage = lightRepo({ stage: '03' });
+  const s = runMain(wrongStage.root, ['review', DIR, '--base', `light:${LIGHT_ID}`]);
+  assert.equal(s.status, 1);
+  assert.equal(s.err[0], 'errore: stage di transferred.json non corrisponde alla fase: 03');
+  const spaced = lightRepo({ manifest: '.icm\\r\\run.json' });
+  assert.equal(runMain(spaced.root, ['review', `${DIR}/`, '--base', `light:${LIGHT_ID}`]).status, 0);
+});
+
+test('review accetta ancora un riferimento Git che inizia come light senza prefisso', () => {
+  const { root } = lightRepo(null);
+  assert.equal(runMain(root, ['review', DIR, '--base', 'HEAD']).status, 0);
+  assert.match(runMain(root, ['review', DIR, '--base', 'light']).err[0], /commit base non valido: light/);
+});
+
+// ---- worktree reale e prova da capo a fondo con ub-quality ----
+test('review e check --plan in un worktree reale usano il git-dir del worktree', () => {
+  const main = makeRepo();
+  const baseTree = git(main, 'rev-parse', 'HEAD^{tree}');
+  git(main, 'add', '-A');
+  git(main, 'commit', '-q', '-m', 'lavoro');
+  const holder = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-wt-'));
+  const wt = path.join(holder, 'wt');
+  try {
+    git(main, 'worktree', 'add', '-q', '-b', 'lavoro-wt', wt);
+    const gitDir = git(wt, 'rev-parse', '--absolute-git-dir');
+    assert.notEqual(gitDir, path.join(main, '.git'));
+    const work = path.join(gitDir, 'claude-routing-work', PLAN_ID);
+    put(wt, path.join(work, 'plan.json'), JSON.stringify({
+      files: ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'],
+      tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }],
+      baseline: baseTree,
+    }));
+    const before = fs.readdirSync(wt).sort();
+    const rev = runMain(wt, ['review', '--plan', PLAN_ID]);
+    assert.equal(rev.status, 0, rev.text);
+    const outDir = path.join(work, 'quality', 'output');
+    assert.equal(rev.out[0], `review: ${path.join(outDir, 'review.json')}`);
+    assert.deepEqual(JSON.parse(read(wt, path.join(outDir, 'review.json'))).files.map((f) => f.path), ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs']);
+    writeReceipt(wt, undefined, path.join(work, 'quality'));
+    const chk = runMain(wt, ['check', '--plan', PLAN_ID]);
+    assert.deepEqual([chk.status, chk.out], [0, [`OK piano ${PLAN_ID}`]], chk.text);
+    assert.deepEqual(fs.readdirSync(path.join(work, 'quality')).sort(), ['output']);
+    assert.deepEqual(fs.readdirSync(wt).sort(), before);
+    assert.equal(git(wt, 'status', '--porcelain'), '');
+    assert.equal(fs.existsSync(path.join(main, '.git', 'claude-routing-work')), false);
+  } finally {
+    spawnSync('git', ['worktree', 'remove', '--force', wt], { cwd: main });
+    fs.rmSync(holder, { recursive: true, force: true });
+    fs.rmSync(main, { recursive: true, force: true });
+  }
+});
+
+const ubq = require('../tools/ub-quality/ub-quality.cjs');
+
+const mutDoc = (source, ns, forms) => `{:version 1 :tested-at "${new Date().toISOString()}" :source "${source}" :namespace "${ns}" :outcomes {} :forms [${forms.map(([n, s, e]) => `{:id "defn/${n}" :kind "defn" :file "x" :line ${s} :end-line ${e} :hash "h" :killed 1 :survived 0 :uncovered 0 :sites 1}`).join(' ')}]}`;
+const crapEdn = (entries) => `{:entries [${entries.map(([n, ns, c]) => `{:name "${n}", :namespace "${ns}", :complexity 1, :coverage 1.0, :crap ${c}.0}`).join(' ')}]}`;
+
+// Esegue il vero ub-quality con tool finti che producono lcov, crap e mutazioni coerenti col repository.
+function realUbQuality(root, qualityDir) {
+  const tools = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-tools-'));
+  for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(tools, t));
+  const spawn = (cmd) => {
+    if (cmd === process.execPath) {
+      put(root, 'coverage/lcov.info', `SF:${root}/src/a.cjs\nend_of_record\nSF:${root}/src/b.cjs\nend_of_record\n`);
+    } else if (path.basename(cmd) === 'crapper') {
+      put(root, '.metrics/crap.edn', crapEdn([['oldFn', 'src.a', 1], ['target', 'src.a', 2], ['outer', 'src.a', 3], ['inner', 'src.a', 2], ['b', 'src.b', 2]]));
+    } else if (path.basename(cmd) === 'mutator') {
+      put(root, '.metrics/mutate/src.a.edn', mutDoc('src/a.cjs', 'src.a', [['oldFn', 2, 4], ['target', 6, 8], ['outer', 10, 15], ['inner', 11, 13]]));
+      put(root, '.metrics/mutate/src.b.edn', mutDoc('src/b.cjs', 'src.b', [['b', 2, 4]]));
+    }
+    return { status: 0, stdout: '' };
+  };
+  const lines = [];
+  try {
+    const status = ubq.main(['--run', '--receipt', qualityDir, '--test-command', 'node --test tests/a.test.cjs', 'src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'],
+      { UB_TOOLS_DIR: tools }, (s) => lines.push(s), { spawn, platform: 'linux', exists: () => true, root });
+    return { status, lines };
+  } finally {
+    fs.rmSync(tools, { recursive: true, force: true });
+  }
+}
+
+test('ricevuta del vero ub-quality con --receipt assoluto: check --plan la accetta e dopo una modifica la respinge', () => {
+  const root = makeRepo();
+  try {
+    writePlan(root);
+    assert.equal(runMain(root, ['review', '--plan', PLAN_ID]).status, 0);
+    const qualityDir = path.dirname(planOut(root));
+    const made = realUbQuality(root, qualityDir);
+    assert.equal(made.status, 0, made.lines.join('\n'));
+    assert.equal(JSON.parse(read(root, path.join(planOut(root), 'quality.json'))).stage, PLAN_ID);
+    assert.deepEqual(fs.readdirSync(qualityDir).sort(), ['output']);
+    const ok = runMain(root, ['check', '--plan', PLAN_ID]);
+    assert.deepEqual([ok.status, ok.out], [0, [`OK piano ${PLAN_ID}`]], ok.text);
+    put(root, 'src/a.cjs', `${NEW_A}// modificato\n`);
+    const ko = runMain(root, ['check', '--plan', PLAN_ID]);
+    assert.equal(ko.status, 1);
+    assert.match(ko.text, /sha256 di src\/a\.cjs diverso/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
