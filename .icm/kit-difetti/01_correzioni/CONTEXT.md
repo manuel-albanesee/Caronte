@@ -11,6 +11,7 @@ Un solo compito: correggere D1-D4 e l'aggiornamento senza falsi conflitti, con t
 - Riferimento (sola lettura): `../../../docs/Caronte_Autopilota.md`
 - Riferimento (sola lettura): `../../../.claude/routing/quality-receipt.cjs`
 - Riferimento (sola lettura): `../../../tests/ptc-v3-install.test.cjs` (deve restare verde senza modifiche)
+- Riferimento (sola lettura): `../../../tests/autopilot-install.test.cjs` (C1 impone gli hash precedenti in `sidebarHashes`; deve restare verde senza modifiche)
 
 Da modificare dal worker (output della fase, leggili per intervalli mirati): `install.cjs` (`kitAsset` righe 15-28, `known` righe 89-92, ramo `configureRtk`/`automatic` righe 220-227; `updateProject` in `auto-update.cjs:143` chiama sempre `applyCheckout` con `configureRtk` null e `automatic` true), `auto-update.cjs` (`snapshotAt`, riga 35 circa), `previous-files.json`, `tests/ptc-local-install.test.cjs` (righe 25-29).
 
@@ -75,10 +76,11 @@ Prova gia' fatta con Claude Code reale: plan e letture passano; `--output`/`--ou
 - `tests/ptc-local-install.test.cjs` righe 25-29: `tools/ub-quality/ub-quality.cjs` esce dalla lista dei rifiutati (ora e' ammesso); restano rifiutati `tools/ptc-poc/ptc-runner.cjs`, `tests/ptc-local.test.cjs`, `tools/ptc-localx/a.cjs`. Aggiorna il titolo del test di conseguenza.
 
 ### Aggiornamento senza falsi conflitti
-- `previous-files.json`: nuovo gruppo `benchKitHashes` con
-  - `.claude/routing/delivery.cjs`: `c7f3bf47291162c83f4dc4be542677d2edd0d5a9be83aea87bbb0c6f8a949407` (sha256 della versione in HEAD, verificato);
-  - `.claude/routing/CONSEGNA.md`: `2989af55f89205d68eb014a7a43951c936906e70680f2b32b202ed86cf79d2a8` (sha256 in HEAD, verificato; serve perche' la fase lo modifica).
-- `install.cjs` `known`: aggiunge `previous.benchKitHashes?.[rel]` come gli altri gruppi.
+- `previous-files.json`: nessun gruppo nuovo. I due sha256 si aggiungono agli elenchi esistenti di `sidebarHashes` (lo impone `tests/autopilot-install.test.cjs` C1, che cerca gli hash precedenti in `sidebarHashes`):
+  - `sidebarHashes[".claude/routing/delivery.cjs"]` include `c7f3bf47291162c83f4dc4be542677d2edd0d5a9be83aea87bbb0c6f8a949407` (sha256 della versione in HEAD, verificato);
+  - `sidebarHashes[".claude/routing/CONSEGNA.md"]` include `2989af55f89205d68eb014a7a43951c936906e70680f2b32b202ed86cf79d2a8` (sha256 in HEAD, verificato; serve perche' la fase lo modifica).
+  Gli hash gia' presenti negli elenchi restano; nessuna chiave `benchKitHashes`.
+- `install.cjs`: il comportamento di `known` resta invariato (legge gia' gli elenchi di `sidebarHashes` tramite i gruppi esistenti); nessun gruppo aggiunto all'elenco dei gruppi.
 
 ## Process
 1. Se un input manca, fermati e dillo.
@@ -112,7 +114,7 @@ Prova gia' fatta con Claude Code reale: plan e letture passano; `--output`/`--ou
   - A9d `configureRtk` finto che restituisce `{ executable: <percorso>, error: '...' }` (e il caso senza `executable`): le 20 regole vengono rimosse, le regole dell'utente restano.
 - A10 dopo l'installazione `tools/ub-quality/ub-quality.cjs` e `docs/Caronte_Autopilota.md` nel progetto sono identici al kit; `node tools/ub-quality/ub-quality.cjs --check` nel progetto parte senza `Cannot find module` (l'esito dei tool esterni non conta).
 - A11 lo snapshot di `auto-update.cjs` (`snapshotAt` su un repository git temporaneo) include i due file.
-- A12 progetto con il `delivery.cjs` di HEAD (hash sopra) si aggiorna senza conflitto; lo stesso file con un byte alterato da' ancora `Conflitto, file personalizzato`.
+- A12 `previous-files.json` non ha la chiave `benchKitHashes` e i due sha256 sopra stanno negli elenchi `sidebarHashes` dei rispettivi file; un progetto con il `delivery.cjs` di HEAD (hash sopra) si aggiorna senza conflitto; lo stesso file con un byte alterato da' ancora `Conflitto, file personalizzato`. `tests/autopilot-install.test.cjs` resta verde senza modifiche.
 - A13 in un progetto temporaneo un piano reale con un test `.test.ts` (runner `node`) supera `delivery.cjs plan` e `check` sul Node corrente; se il Node corrente non supporta TypeScript il test si salta con motivo esplicito, non passa a vuoto.
 
 ## Casi negativi da coprire
@@ -133,6 +135,6 @@ Hook coordinatore presente ma `CARONTE_RTK_EXECUTABLE` assente o diversa (A9c); 
 L'orchestratore, dopo la revisione del diff, esegue `node .claude/routing/icm.cjs check .icm/kit-difetti/run.json 01_correzioni`, che lancia dalla root:
 
 ```text
-node --test tests/delivery-node-ts.test.cjs tests/rtk-allow.test.cjs tests/kit-extra-assets.test.cjs tests/ptc-local-install.test.cjs tests/ptc-v3-install.test.cjs tests/auto-update.test.cjs tests/routing.test.cjs
+node --test tests/delivery-node-ts.test.cjs tests/rtk-allow.test.cjs tests/kit-extra-assets.test.cjs tests/ptc-local-install.test.cjs tests/ptc-v3-install.test.cjs tests/autopilot-install.test.cjs tests/auto-update.test.cjs tests/routing.test.cjs
 ```
 (timeout 300000 ms). Fallisce finche' i tre test nuovi mancano o un criterio non e' soddisfatto. Poi crapper e mutator sui soli file di codice del piano, con questi test come test command.

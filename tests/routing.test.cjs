@@ -373,7 +373,7 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   const target = temporary(t);
   const settingsFile = '.claude/settings.local.json';
   copyKitFiles(kit, source, [
-    '.claude', 'CLAUDE.md', 'install.cjs', 'previous-files.json', 'rtk-setup.cjs',
+    '.claude', 'CLAUDE.md', 'install.cjs', 'previous-files.json', 'rtk-setup.cjs', 'rtk-permissions.cjs',
     'ecc-setup.cjs', 'headroom-setup.cjs', 'fsr-setup.cjs', 'repository-setup.cjs', 'terminal-ui.cjs',
     'ptc-mcp.cjs', 'mcp-register.cjs',
   ]);
