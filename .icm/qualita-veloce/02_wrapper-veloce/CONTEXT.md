@@ -18,9 +18,16 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 - I9, incremental dopo lines: se la corsa precedente salvata era `lines`, la corsa `incremental` ripassa le stesse righe (`--lines` identico) e la ricevuta le riporta in `mutation.lines`. Se le funzioni toccate ora non coincidono con quelle coperte dalla corsa precedente, niente riuso: `lines` o `full`.
 - D4, I1: per ogni sorgente si seleziona il sottoinsieme dei test del comando canonico che lo raggiungono, con una regola prudente. Un test si esclude solo se è provato che non raggiunge il sorgente, cioè se nessun `require` statico, diretto o transitivo, porta al sorgente e il test non avvia processi figli. Nel dubbio il test resta incluso. Con `--all-tests` si usano tutti i test.
 - Ogni sorgente ha una sua invocazione del mutator, con `--test-command "node tools/ub-quality/bail-runner.cjs <test...>"`. Eccezione I10: con `--all-tests` il mutator riceve direttamente il comando canonico, senza bail runner, così la corsa A di `--compare` ha `command` canonico.
-- I12: la ricevuta riporta per file `mutation.tests {selected, excluded}`.
+- I12: la ricevuta riporta per file `mutation.tests {selected, excluded}`; `selected` è nello stesso ordine dei test nel `command` per file (O1).
+- O1, ordine dei test (decisione Opus, da applicare senza cambiarla). L'ordine lo calcola il wrapper, non il bail-runner:
+  - nuova funzione pura esportata `orderTests(root, rel, tests)` in `ub-quality.cjs`, usata in `testsFor` solo sul ramo che compone il comando con il bail-runner; i rami con il comando canonico (`--all-tests` e `bail-runner.cjs` stesso) restano invariati;
+  - `stem(p)`: separatori normalizzati a `/`, basename in minuscolo, tolta l'ultima estensione, poi tolti il suffisso `/[._-](test|spec)$/` e il prefisso `/^test_/`;
+  - rango 0 se `stem(test) === stem(rel)` e lo stem non è vuoto, altrimenti 1; i test di rango 0 vengono prima;
+  - a parità di rango, dimensione in byte crescente (file illeggibile = 0);
+  - a parità ancora, ordine di ingresso, con sort stabile e senza indice;
+  - `mutation.tests.selected` ha lo stesso ordine del comando. L'impronta cambia una sola volta, per il campo `command`. Il formato di `UB_BAIL_LOG` non cambia.
 - `bail-runner.cjs`:
-  - ordina i test per dimensione crescente;
+  - esegue i file nell'ordine degli argomenti, senza riordinarli; `sizeOf`, `sortBySize` e il loro export si tolgono;
   - esegue `spawnSync(process.execPath, ['--test', f], {stdio: 'inherit'})` senza shell;
   - esce con il primo codice diverso da zero;
   - esce con 2 se non riceve file;
@@ -48,7 +55,7 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
     - `fingerprint` uguale a quello di B;
     - `outcomes` uguali a quelli di B;
     - `executed` uguale al numero dei sopravvissuti di B per file.
-  - Timeout (I11): B e C hanno `timeouts` = 0 per ogni file; un valore > 0 o `null` dà exit 1.
+  - Timeout (I11): B e C hanno `timeouts` = 0 per ogni file; un valore > 0 o `null` dà exit 1. Il motivo di `checkTimeoutsAndHost` è `<corsa> <file>: timeouts ${t}, atteso 0`, con il valore interpolato così com'è (`null` stampa `null`, `undefined` stampa `undefined`).
   - Selezione (I13): in B ogni file ha almeno un test in `tests.excluded` e almeno due in `tests.selected`.
   - Ogni ricevuta ha `host`, `startedAt` e `finishedAt`.
 - DR1: il dryer gira su copie in `fs.mkdtempSync` sotto la cartella del run R (T1a), quindi fuori dalla root; `.js/.cjs/.mjs` diventano `.js.ts/.cjs.ts/.mjs.ts`, `.jsx` diventa `.jsx.tsx`, i file TS restano invariati. Invocazione: `dryer --root <tmp> --threshold 0.8 --min-lines 4 --min-nodes 20 --format edn <file nominati uno per uno>`. I percorsi dell'esito tornano ai nomi originali. `DRYER_EXT` e `supportsTool` comprendono la famiglia JS; la nota «dryer: non supporta» sparisce. `dry.edn` nasce in tmp e si copia in `output/logs/dry.edn`.
@@ -133,7 +140,7 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 ## File esatti
 - `tools/ub-quality/ub-quality.cjs` (modifica)
 - `tools/ub-quality/bail-runner.cjs` (nuovo, è l'unico file nuovo)
-- `tests/ub-quality.test.cjs` (modifica: test del wrapper, del bail runner, del dryer e correzione W3)
+- `tests/ub-quality.test.cjs` (modifica: test del wrapper, dell'ordine dei test O1, del bail runner, del dryer e correzione W3)
 - `tests/ub-quality-metrics.test.cjs` (modifica: test sulla cache nel git common dir, sull'assenza di riuso senza git e sulla root pulita dopo il riuso)
 
 ## Criteri di accettazione
@@ -142,7 +149,14 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 3. D3, I4: un test copre ciascun caso: impronta uguale (`incremental`, `same`), test esteso per prefisso (`test-prefix`), test modificato in mezzo (`full`), dipendenza cambiata (`full`), impronta `null` (`full`), sorgente cambiato con resto uguale (`lines`, mai `incremental`).
 3b. I9: dopo una corsa `lines`, l'incrementale ripassa lo stesso `--lines` e la ricevuta lo riporta; con funzioni toccate diverse da quelle coperte prima non c'è riuso.
 4. D4: la selezione per file esclude un test non collegato e senza processi figli, mantiene un test che usa `spawn` e lancia un'invocazione per file. `--all-tests` disattiva la selezione e passa il comando canonico senza bail runner (I10). `mutation.tests` riporta selezionati ed esclusi.
-5. Bail runner: l'ordine per dimensione, l'arresto al primo fallimento con il suo codice, l'exit 2 senza file e l'assenza di shell sono coperti da test. I11: con `UB_BAIL_LOG` il log ha inizio e fine per ogni esecuzione; un inizio senza fine produce `timeouts` = 1; con comando canonico `timeouts` è `null`.
+5. Bail runner: l'esecuzione nell'ordine degli argomenti senza riordino (o6), l'arresto al primo fallimento con il suo codice, l'exit 2 senza file e l'assenza di shell sono coperti da test; `sortBySize` e `sizeOf` non esistono più nel modulo né nel suo export. I11: con `UB_BAIL_LOG` il log ha inizio e fine per ogni esecuzione; un inizio senza fine produce `timeouts` = 1; con comando canonico `timeouts` è `null`.
+5b. O1, ordine dei test, con test su `orderTests` e sul comando prodotto:
+    - (o1) per `tools/ub-quality/ub-quality.cjs` l'ordine è `ub-quality.test`, `ub-quality-metrics.test`, `quality-receipt.test`, anche se il primo è il più grande;
+    - (o2) corrispondono a `x.cjs` le varianti `x.spec.js`, `x_test.cjs`, `test_x.cjs`, quelle in maiuscolo e quelle con percorso separato da `\`; `x-metrics.test.cjs` non corrisponde a `x.cjs`;
+    - (o3) un sorgente che è esso stesso un test mette se stesso per primo;
+    - (o4) due test di rango 0 si ordinano per dimensione; a pari dimensione restano in ordine di ingresso; un file mancante in posizione 0 e un file vuoto in posizione 1 (entrambi dimensione 0) restano in quest'ordine;
+    - (o5) il `command` in ricevuta e `mutation.tests.selected` hanno lo stesso ordine;
+    - (o6) il bail-runner esegue i file nell'ordine degli argomenti, si ferma al primo exit diverso da 0 ed esegue tutti i file se sono verdi.
 6. D7: uno snapshot con `tested-at` recente ma senza invocazione in questa corsa non entra nella ricevuta. Una forma eseguita sì.
 7. I6: senza `.caronte` la cache sta nel git common dir e `git status --porcelain` resta vuoto. Senza git non c'è riuso. M1-M12 restano verdi.
 8. La ricevuta v2 prodotta in un test passa `quality-receipt.cjs check`. Una v2 manomessa (somma degli esiti, righe) fallisce.
@@ -162,7 +176,9 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
     - un errore simulato di `fs.rmSync` su R produce l'avviso con il percorso e lascia invariato l'exit;
     - bail-runner con `UB_BAIL_TMP`: i figli ricevono E. Alla fine E non esiste più, sia con test verdi sia con un fallimento, e l'exit non cambia. Senza `UB_BAIL_TMP` il bail-runner non crea cartelle;
     - pulizia all'avvio, per il bail-runner e per il wrapper. Viene cancellata la cartella sorella con `.owner` di un pid morto. Restano la cartella con il proprio pid, quella con il pid di un processo vivo (un figlio avviato dal test), quella senza `.owner` e quella con `.owner` malformato;
-    - bail-runner con ENOSPC simulato su `mkdtemp` (tramite `fs` iniettato quando il modulo è richiesto dai test): `UB_BAIL_LOG` riceve la riga `enospc` e l'exit è 1.
+    - bail-runner con ENOSPC simulato su `mkdtemp` (tramite `fs` iniettato quando il modulo è richiesto dai test): `UB_BAIL_LOG` riceve la riga `enospc` e l'exit è 1;
+    - rafforzamento: `rmSync` finale del bail-runner con la cartella E già cancellata dal figlio: exit 0, nessuna eccezione, E assente;
+    - rafforzamento: `runDryer` con la cartella temporanea già rimossa produce lo stesso status del caso normale (asserito per valore, non un qualsiasi status numerico come oggi) e nessuna riga d'uscita contiene `ENOENT`.
 14. T2, spazio e inode, con `deps.statfs` finto e senza riempire il disco:
     - con valori sopra soglia le invocazioni partono, la ricevuta viene scritta e compare la riga `minimo libero`;
     - byte sotto 1 GiB prima della prima invocazione. Il mutator finto non parte (non lascia traccia), l'exit è 1 e il messaggio riporta percorso e soglia. `quality.json` non viene scritto e un `quality.json` vecchio già presente viene cancellato;
@@ -170,6 +186,7 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
     - con `files` = 0, `ffree` = 0 e byte sufficienti la corsa passa: gli inode non contano, come sotto Windows;
     - `deps.statfs` che lancia un'eccezione: exit 1, nessuna ricevuta;
     - mutator finto che scrive ENOSPC nel suo log, oppure `No space left on device` in `UB_BAIL_LOG`: exit 1, nessuna ricevuta e messaggio con il percorso del log.
+15. CRAP: ogni funzione di `tools/ub-quality/ub-quality.cjs` e di `tools/ub-quality/bail-runner.cjs` toccata in questa fase (nuova o modificata, compresa `orderTests`) ha CRAP < 10 nell'esito del crapper della ricevuta. Il valore si ottiene scomponendo in funzioni più piccole e aggiungendo test, senza cambiare comportamento: i criteri 1-14 restano verdi e non si alzano soglie né si escludono funzioni. Al giro ufficiale precedente (59 minuti, 365 mutanti uccisi su 370) superavano il limite `checkModes` 27.8, `planMode` 13, `checkTimeoutsAndHost` 12.7, `checkAB` 11.4, `cmdRun` 11, `mutateFile` 11 e `checkBC` 10.4.
 
 ## Casi negativi obbligatori
 - `--workers 0`, `--workers abc` e `UB_MUTATOR_WORKERS=-1`;
@@ -195,7 +212,13 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 - ENOSPC simulato su `mkdtemp` nel bail-runner: riga `enospc` ed exit 1;
 - byte o inode sotto soglia, prima o dopo un'invocazione: exit 1, nessuna ricevuta, ricevuta vecchia cancellata;
 - `deps.statfs` che lancia un'eccezione: exit 1, nessuna ricevuta;
-- ENOSPC nel log del mutator o in `UB_BAIL_LOG`: exit 1, nessuna ricevuta.
+- ENOSPC nel log del mutator o in `UB_BAIL_LOG`: exit 1, nessuna ricevuta;
+- `x-metrics.test.cjs` per il sorgente `x.cjs`: rango 1, non 0;
+- file di test mancante o illeggibile in `orderTests`: dimensione 0, nessuna eccezione;
+- bail-runner con un fallimento al secondo argomento: il terzo non parte anche se è il più piccolo;
+- cartella E già cancellata dal figlio prima del `finally` del bail-runner: exit 0, nessuna eccezione;
+- cartella temporanea del dryer già rimossa: stesso status del caso normale, nessun `ENOENT` in uscita;
+- `checkTimeoutsAndHost` con `timeouts` `undefined`: il motivo riporta `undefined`, non `null`.
 
 ## Regole dei test
 Le fixture vanno in `fs.mkdtempSync` e si copiano con `cpSync` e `dereference: true`. Per il mutator si usa un finto binario nella fixture, come nei test attuali; il mutator reale non va eseguito nei test. Anche il dryer è un binario finto nella fixture che scrive un `dry.edn` noto (compresa la fixture «errore di sintassi, nessuna coppia»); il dryer reale non va eseguito nei test. I test devono passare con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"` e root contenente symlink. Niente letture di file reali tramite il runner PTC e nessuna dipendenza nuova.
@@ -216,7 +239,7 @@ Il worker esegue solo `node --test tests/ub-quality.test.cjs tests/ub-quality-me
    NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/qualita-veloce/02_wrapper-veloce --test-command "node --test tests/quality-receipt.test.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs" tools/ub-quality/ub-quality.cjs tools/ub-quality/bail-runner.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs
    ```
    Il comando usa il wrapper nuovo, quindi la ricevuta è v2 con dryer. `bail-runner.cjs`, essendo un file nuovo, deve risultare in `full` ed è soggetto per intero del dryer. Il `--test-command` nomina i tre test del verify di fase, nello stesso ordine. `quality-receipt.cjs check` respinge una ricevuta il cui `testCommand` non contiene ogni test passato con `--tests` («test non presente nel testCommand»). `tests/quality-receipt.test.cjs` entra solo nel comando dei test: non è un file del piano e non viene mutato. Il wrapper applica T1 e T2. Si può tenere anche la procedura provvisoria dell'orchestratore con `TMPDIR` dedicata, perché R nasce dentro quella cartella.
-4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff.
+4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 in una funzione toccata (criterio 15) il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff.
 5. Per ogni coppia di `dry.pairs`: `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02> --equivalent <id>:<motivo>` (stessa base del punto 2, un `--equivalent` per id). Una duplicazione non motivabile torna al worker.
 6. Handoff con la riga `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <primi 12 di dry.edn.sha256>` e gli id citati, poi `node .claude/routing/icm.cjs check .icm/qualita-veloce/run.json 02_wrapper-veloce`.
 
@@ -246,4 +269,4 @@ Sezioni:
 - Se `fs.rmSync` con `maxRetries: 3` basta sotto Windows con antivirus attivo. Un avanzo produce solo l'avviso di T1a.
 
 ## Criterio di arresto
-La fase è chiusa quando il check di fase passa con ricevuta v2 e i criteri 1-14 (con 3b) sono coperti e l'handoff porta la riga `Dryer:`. Ci si ferma lì; le corse D8 appartengono alla fase 03.
+La fase è chiusa quando il check di fase passa con ricevuta v2 e i criteri 1-15 (con 3b e 5b) sono coperti e l'handoff porta la riga `Dryer:`. Ci si ferma lì; le corse D8 appartengono alla fase 03.
