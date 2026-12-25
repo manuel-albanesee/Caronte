@@ -36,7 +36,7 @@ Il comando salva la baseline del contenuto corrente dei soli file dichiarati, an
 
 | Runner | Destinazione esplicita |
 | --- | --- |
-| `node` | `file` di test JavaScript |
+| `node` | `file` di test JavaScript o TypeScript (`.ts`, `.mts`, `.cts`; Node 22.18 o successivo, da 22.6 a 22.17 aggiunge `--experimental-strip-types`; `.tsx` e `.jsx` solo con Vitest o Jest) |
 | `vitest`, `jest` | `file` di test e runner installato nel `node_modules` della root |
 | `pytest` | `file` Python, con pytest disponibile nell’interprete corrente |
 | `dotnet` | `file` del progetto test e `selector` con nome test pienamente qualificato, tramite filtro VSTest |

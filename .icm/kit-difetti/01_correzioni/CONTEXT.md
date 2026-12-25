@@ -2,6 +2,9 @@
 
 Un solo compito: correggere D1-D4 e l'aggiornamento senza falsi conflitti, con test mirati e documentazione breve. Run `kit-difetti-001`, profilo `implementazione-sonnet`, classe `sviluppo`. Metodo ub-mode: test prima (TDD), poi codice piccolo e puro dove possibile. Percorsi fuori dalla sezione Inputs relativi alla root del repository; comandi dalla root.
 
+## Chi scrive cosa
+`delivery.cjs plan` rifiuta i file `.claude/routing/*` nel piano del worker. Quindi `.claude/routing/delivery.cjs` (D1) e `.claude/routing/CONSEGNA.md` (riga di documentazione) li modifica il coordinatore prima della delega, secondo le sezioni D1 e Process 4 di questo contratto. Il worker scrive tutto il resto, compreso `tests/delivery-node-ts.test.cjs`; non tocca i due file di `.claude/routing/`, li legge soltanto, e se A1-A5 o A13 falliscono per il codice di `delivery.cjs` si ferma e lo riporta nell'handoff.
+
 ## Inputs
 - Riferimento (sola lettura): `../../../rtk-setup.cjs` (configureRtk/prepareRtk, removeStandaloneRtk)
 - Riferimento (sola lettura): `../../../tools/ub-quality/ub-quality.cjs` (richiede `.claude/routing/quality-receipt.cjs`)
@@ -9,7 +12,7 @@ Un solo compito: correggere D1-D4 e l'aggiornamento senza falsi conflitti, con t
 - Riferimento (sola lettura): `../../../.claude/routing/quality-receipt.cjs`
 - Riferimento (sola lettura): `../../../tests/ptc-v3-install.test.cjs` (deve restare verde senza modifiche)
 
-Da modificare (sono output della fase, leggili per intervalli mirati): `.claude/routing/delivery.cjs` (riga 84 circa, `case 'node'`), `install.cjs` (`kitAsset` righe 15-28, `known` righe 89-92, ramo `configureRtk`/`automatic` righe 220-227), `auto-update.cjs` (`snapshotAt`, riga 35 circa), `previous-files.json`, `tests/ptc-local-install.test.cjs` (righe 25-29).
+Da modificare dal worker (output della fase, leggili per intervalli mirati): `install.cjs` (`kitAsset` righe 15-28, `known` righe 89-92, ramo `configureRtk`/`automatic` righe 220-227; `updateProject` in `auto-update.cjs:143` chiama sempre `applyCheckout` con `configureRtk` null e `automatic` true), `auto-update.cjs` (`snapshotAt`, riga 35 circa), `previous-files.json`, `tests/ptc-local-install.test.cjs` (righe 25-29).
 
 Non caricare: `tools/caronte-bench/`, `.icm/bench-kit/`, altre catene `.icm/*`, cartelle `output/` o `.state-*` di altri run.
 
@@ -26,10 +29,15 @@ Non caricare: `tools/caronte-bench/`, `.icm/bench-kit/`, altre catene `.icm/*`, 
 ### D2 - permessi rtk (modulo nuovo `rtk-permissions.cjs`)
 Scelta: modulo nuovo e piccolo alla radice, `rtk-permissions.cjs`, non dentro `rtk-setup.cjs`. Motivo: `rtk-setup.cjs` (267 righe) mescola rete, eseguibili e hook; funzioni pure isolate tengono basso il CRAP, limitano il mutator a un file piccolo e si testano senza fixture. Costo accettato: `install.cjs` lo richiede staticamente, quindi va aggiunto alle liste di file copiati nelle fixture di `tests/auto-update.test.cjs` (righe 56-58, `updaterFiles`) e `tests/routing.test.cjs` (righe 375-378, `copyKitFiles`); solo quella riga, nessun'altra modifica a questi due test.
 
-Esporta `RTK_ALLOW` (14), `RTK_ASK` (6), `applyRtkPermissions(settings)` e `removeRtkPermissions(settings)`:
+Esporta `RTK_ALLOW` (14), `RTK_ASK` (6), `applyRtkPermissions(settings)`, `removeRtkPermissions(settings)` e `rtkConfigured(settings)`:
 - Unione idempotente in `settings.permissions.allow` e `settings.permissions.ask`: conserva ordine e regole dell'utente, nessun duplicato, seconda chiamata senza modifiche. Liste non array: errore come fa oggi `install.cjs` per `permissions.ask`.
 - Rimozione: toglie solo le regole esatte delle due liste; non crea mai `permissions`, `allow` o `ask` se assenti; lascia intatte le altre regole.
-- In `install.cjs`: applica dopo `configureRtk` quando `status.executable && !status.error`; nel ramo `else if (automatic)` (senza configureRtk) rimuove.
+- Funzione pura esportata `rtkConfigured(settings)`: vera solo se in `settings.hooks.PreToolUse` esiste l'hook coordinatore con `args[0] === '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs'` e `args[2]` stringa non vuota, e `settings.env.CARONTE_RTK_EXECUTABLE === args[2]`. Motivo: hook ed env sono scritti insieme solo quando configureRtk riesce; il solo hook puo' restare da un'installazione precedente fallita, la sola env puo' essere stantia. Nessuna lettura del disco.
+- Regola in `install.cjs`, valutata dopo il blocco `configureRtk`/`automatic` (righe 220-227):
+  - `configureRtk` presente con `status.executable && !status.error`: applica;
+  - `configureRtk` presente con `status.error` o senza `status.executable`: rimuove (scelta conservativa: senza RTK funzionante nessuna regola `rtk ...` resta consentita senza conferma; la prossima installazione riuscita le riaggiunge);
+  - ramo `automatic` senza `configureRtk` (aggiornamento automatico di `updateProject`): applica se `rtkConfigured(settings)`, altrimenti rimuove. Cosi' un aggiornamento automatico non cancella i permessi di un progetto con RTK configurato;
+  - nessuno dei casi sopra (installazione manuale senza RTK): nessuna modifica ai permessi.
 
 `RTK_ALLOW` (esatte, 14):
 ```text
@@ -74,14 +82,14 @@ Prova gia' fatta con Claude Code reale: plan e letture passano; `--output`/`--ou
 
 ## Process
 1. Se un input manca, fermati e dillo.
-2. Scrivi prima i test (falliscono), poi il codice:
+2. Scrivi prima i test (falliscono), poi il codice. Per D1 il codice e' gia' scritto dal coordinatore: i test lo verificano.
    - `tests/delivery-node-ts.test.cjs`: A1-A5 su `nodeTypeScriptFlags` e sul comando del runner node; A13 in progetto temporaneo.
-   - `tests/rtk-allow.test.cjs`: A6-A8b su `rtk-permissions.cjs`; A9 su `install()` con `configureRtk` finto.
+   - `tests/rtk-allow.test.cjs`: A6-A8b e `rtkConfigured` su `rtk-permissions.cjs`; A9a-A9d su `install()`.
    - `tests/kit-extra-assets.test.cjs`: A10-A12.
    - aggiorna `tests/ptc-local-install.test.cjs` (D3/D4) e le due liste fixture (D2).
 3. Fixture sempre in directory temporanee (`fs.mkdtempSync(os.tmpdir())`), copie con `fs.cpSync(..., { recursive: true, dereference: true })`, `t.after` per pulire. I test devono funzionare con root che contiene symlink (il mutator li usa con `--preserve-symlinks`): nessuna lettura di file reali via runner PTC, nessun percorso assoluto fisso.
 4. Documentazione, solo queste righe:
-   - `.claude/routing/CONSEGNA.md`: una riga: i test node `.ts/.mts/.cts` sono ammessi; richiedono Node 22.18+ (su 22.6-22.17 il runner aggiunge `--experimental-strip-types`); `.tsx/.jsx` restano a vitest/jest.
+   - `.claude/routing/CONSEGNA.md` (la scrive il coordinatore prima della delega): una riga: i test node `.ts/.mts/.cts` sono ammessi; richiedono Node 22.18+ (su 22.6-22.17 il runner aggiunge `--experimental-strip-types`); `.tsx/.jsx` restano a vitest/jest.
    - `CHANGELOG.md`: una voce in testa con D1-D4.
    - `README.it.md` e `README.md`: nota breve sui permessi rtk aggiunti (letture git e plan/review/handoff di delivery senza conferma; `--output`, apply e scritture chiedono conferma).
 5. Esegui solo i test mirati del verify (sotto). Non eseguire la suite completa ne' i tool di qualita': li lancia l'orchestratore.
@@ -97,24 +105,28 @@ Prova gia' fatta con Claude Code reale: plan e letture passano; `--output`/`--ou
 - A7 rimozione delle sole regole esatte; settings senza `permissions`/`allow`/`ask` restano senza quelle chiavi.
 - A8 nessuna regola di `RTK_ALLOW` contiene `apply`, `check`, `discard`, `remove`, `--ou`, ne' un `*` fuori dal suffisso finale `:*`; `RTK_ALLOW` ha esattamente 14 voci uniche.
 - A8b dopo l'applicazione `ask` contiene le 6 regole di `RTK_ASK` e tutte le regole preesistenti.
-- A9 `install()` su progetto temporaneo con `configureRtk` finto che restituisce `{ executable: <percorso>, error: null }`: regole presenti in `.claude/settings.local.json`; seconda installazione senza modifiche (`summary.changed` non include `settings.local.json`). Con `automatic` e senza configureRtk le regole vengono rimosse.
+- A9 `install()` su progetto temporaneo, tre casi piu' l'idempotenza:
+  - A9a `configureRtk` finto che restituisce `{ executable: <percorso>, error: null }`: regole presenti in `.claude/settings.local.json`; seconda installazione uguale senza modifiche (`summary.changed` non include `settings.local.json`).
+  - A9b `automatic: true` senza `configureRtk`, su un progetto gia' installato come in A9a (hook coordinatore ed env coerenti): le 20 regole restano.
+  - A9c `automatic: true` senza `configureRtk`, su un progetto senza hook coordinatore (o con env diversa da `args[2]`): le 20 regole vengono rimosse, le regole dell'utente restano.
+  - A9d `configureRtk` finto che restituisce `{ executable: <percorso>, error: '...' }` (e il caso senza `executable`): le 20 regole vengono rimosse, le regole dell'utente restano.
 - A10 dopo l'installazione `tools/ub-quality/ub-quality.cjs` e `docs/Caronte_Autopilota.md` nel progetto sono identici al kit; `node tools/ub-quality/ub-quality.cjs --check` nel progetto parte senza `Cannot find module` (l'esito dei tool esterni non conta).
 - A11 lo snapshot di `auto-update.cjs` (`snapshotAt` su un repository git temporaneo) include i due file.
 - A12 progetto con il `delivery.cjs` di HEAD (hash sopra) si aggiorna senza conflitto; lo stesso file con un byte alterato da' ancora `Conflitto, file personalizzato`.
 - A13 in un progetto temporaneo un piano reale con un test `.test.ts` (runner `node`) supera `delivery.cjs plan` e `check` sul Node corrente; se il Node corrente non supporta TypeScript il test si salta con motivo esplicito, non passa a vuoto.
 
 ## Casi negativi da coprire
-`.tsx`/`.jsx` col runner node; Node 22.5; Node 22.18+ con `typescript` disattivato; `permissions.allow` non array; rimozione su settings vuoti; regola dell'utente identica a una di `RTK_ALLOW` (non duplicata, rimossa solo se esatta); `tools/ub-quality/x.log`, `docs/altro.md`, `tools/ptc-poc/ptc-runner.cjs` rifiutati da `kitAsset`; `delivery.cjs` alterato -> conflitto.
+Hook coordinatore presente ma `CARONTE_RTK_EXECUTABLE` assente o diversa (A9c); `configureRtk` in errore con regole gia' presenti (A9d); `.tsx`/`.jsx` col runner node; Node 22.5; Node 22.18+ con `typescript` disattivato; `permissions.allow` non array; rimozione su settings vuoti; regola dell'utente identica a una di `RTK_ALLOW` (non duplicata, rimossa solo se esatta); `tools/ub-quality/x.log`, `docs/altro.md`, `tools/ptc-poc/ptc-runner.cjs` rifiutati da `kitAsset`; `delivery.cjs` alterato -> conflitto.
 
 ## Esclusioni
 - Fuori perimetro: `tools/caronte-bench/`, `.icm/bench-kit/` (misura congelata), `.claude/routing/policy.json` e ogni policy, branch `main`, release, `package.json`.
-- Nessun file oltre agli output del manifest. In `tests/auto-update.test.cjs` e `tests/routing.test.cjs` solo l'aggiunta di `rtk-permissions.cjs` alle liste fixture.
+- Il worker non modifica `.claude/routing/delivery.cjs` ne' `.claude/routing/CONSEGNA.md` (li scrive il coordinatore, vedi Chi scrive cosa). Nessun file oltre agli output del manifest. In `tests/auto-update.test.cjs` e `tests/routing.test.cjs` solo l'aggiunta di `rtk-permissions.cjs` alle liste fixture.
 - Nessuna altra regola di permesso oltre alle 20 elencate; nessun prefisso in `kitAsset`.
 
 ## Outputs
-- Codice: `.claude/routing/delivery.cjs`, `rtk-permissions.cjs` (nuovo), `install.cjs`, `auto-update.cjs`, `previous-files.json`.
+- Codice: `.claude/routing/delivery.cjs` (coordinatore, prima della delega), `rtk-permissions.cjs` (nuovo), `install.cjs`, `auto-update.cjs`, `previous-files.json`.
 - Test: `tests/delivery-node-ts.test.cjs`, `tests/rtk-allow.test.cjs`, `tests/kit-extra-assets.test.cjs` (nuovi), `tests/ptc-local-install.test.cjs`, `tests/auto-update.test.cjs`, `tests/routing.test.cjs`.
-- Documentazione: `.claude/routing/CONSEGNA.md`, `CHANGELOG.md`, `README.it.md`, `README.md`.
+- Documentazione: `.claude/routing/CONSEGNA.md` (coordinatore, prima della delega), `CHANGELOG.md`, `README.it.md`, `README.md`.
 - Handoff: `output/kit-difetti-001/handoff.md` con file toccati, azioni e motivi, esito dei test mirati, criteri A1-A13 con il test che li copre, mutanti attesi o equivalenti noti.
 
 ## Check
