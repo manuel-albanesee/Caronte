@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "runId": "qualita-veloce-001",
+  "objective": "Rendere mutator e crapper piu' veloci senza eliminare controlli: parallelismo (D1), righe delle funzioni toccate (D2), riuso solo con impronta coincidente (D3, I3, I4), test per file con bail runner (D4, I1), ricevuta v2 controllata dal check (D5, D6), prova di esecuzione al posto di tested-at (D7), confronto sequenziale/parallelo/incrementale (D8), poi rivalidazione di percorso-leggero 01-03. Parte dopo la chiusura di percorso-leggero 03 e precede la sua 04. Disegno in input/disegno-consolidato.md (base 44e6f30). Crapper sotto 10 e mutator obbligatori su ogni file di codice consegnato.",
+  "stages": [
+    {
+      "id": "01_ricevuta-v2",
+      "objective": "quality-receipt.cjs: check accetta ricevute v1 invariate e v2 con le regole D6, verifica il riuso dichiarato (same / test-prefix, I4) ed esporta la funzione d'impronta condivisa (I3); test in tests/quality-receipt.test.cjs. Impronta con sha256 del sorgente (incremental solo a sorgente identico), funzione toccata dentro lines anche in incremental (I9), campi timeouts e tests validati (I11, I12).",
+      "contract": ".icm/qualita-veloce/01_ricevuta-v2/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/quality-receipt.cjs",
+        "tests/quality-receipt.test.cjs",
+        ".icm/qualita-veloce/01_ricevuta-v2/output/quality.json",
+        ".icm/qualita-veloce/01_ricevuta-v2/output/review.json",
+        ".icm/qualita-veloce/01_ricevuta-v2/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/01_ricevuta-v2",
+          "--tests",
+          "tests/quality-receipt.test.cjs",
+          "tests/ub-quality.test.cjs",
+          "tests/ub-quality-metrics.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_wrapper-veloce",
+      "objective": "ub-quality.cjs: --workers/UB_MUTATOR_WORKERS (D1), --lines dalle funzioni toccate (D2), impronta e riuso con cache fuori da Git (D3, I3, I4, I6), un'invocazione per file con i soli test che lo raggiungono tramite il nuovo bail-runner.cjs (D4, I1), --use-existing-coverage (I2), prova di esecuzione al posto di tested-at (D7, A5), ricevuta v2 (D5, A1), opzioni --full e --all-tests, modalita' --compare (A4). Lines espanse in numeri singoli (oltre 8000 caratteri: full), incremental solo a sorgente identico e dopo lines con le stesse righe (I9), --all-tests col comando canonico (I10), timeout via UB_BAIL_LOG (I11), test selezionati/esclusi in ricevuta (I12), --compare con timeouts e selezione (I13).",
+      "contract": ".icm/qualita-veloce/02_wrapper-veloce/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        ".claude/routing/quality-receipt.cjs"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/ub-quality-metrics.test.cjs",
+        ".icm/qualita-veloce/02_wrapper-veloce/output/quality.json",
+        ".icm/qualita-veloce/02_wrapper-veloce/output/review.json",
+        ".icm/qualita-veloce/02_wrapper-veloce/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_ricevuta-v2"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/02_wrapper-veloce",
+          "--tests",
+          "tests/quality-receipt.test.cjs",
+          "tests/ub-quality.test.cjs",
+          "tests/ub-quality-metrics.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_confronto",
+      "objective": "Corse D8 sugli stessi file (<60 siti ciascuno, macchina scarica): A sequenziale completa, B nuovo metodo completo, C ripetizione incrementale di B; ricevute copiate in output e confrontate da ub-quality.cjs --compare (stessi id ed esiti tra A e B, C con impronta di B e soli sopravvissuti rieseguiti), tempi e carico nell'handoff. File scelto prima delle corse senza cicli infinitamente mutabili e con >=1 test escluso e >=2 inclusi (I13); B e C senza timeout; un confronto fallito riapre la fase 02 (A7).",
+      "contract": ".icm/qualita-veloce/03_confronto/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        "tools/ub-quality/ub-quality.cjs",
+        "tools/ub-quality/bail-runner.cjs"
+      ],
+      "outputs": [
+        ".icm/qualita-veloce/03_confronto/output/A.json",
+        ".icm/qualita-veloce/03_confronto/output/B.json",
+        ".icm/qualita-veloce/03_confronto/output/C.json",
+        ".icm/qualita-veloce/03_confronto/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_wrapper-veloce"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "tools/ub-quality/ub-quality.cjs",
+          "--compare",
+          ".icm/qualita-veloce/03_confronto/output/A.json",
+          ".icm/qualita-veloce/03_confronto/output/B.json",
+          ".icm/qualita-veloce/03_confronto/output/C.json"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "04_rivalidazione",
+      "objective": "Rivalidare percorso-leggero dopo la modifica di quality-receipt.cjs, ub-quality.cjs e dei loro test: rigenerare review (base 7620f49) e ricevuta di qualita' di percorso-leggero 01 con il wrapper nuovo, aggiornarne l'handoff, poi icm.cjs check di percorso-leggero 01, 02 e 03 in ordine; il gate di 04_banco deve tornare aperto. Non parte senza confronto superato (A7).",
+      "contract": ".icm/qualita-veloce/04_rivalidazione/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/run.json",
+        ".icm/percorso-leggero/01_quality-plan-mode/CONTEXT.md"
+      ],
+      "outputs": [
+        ".icm/qualita-veloce/04_rivalidazione/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_confronto"
+      ],
+      "profile": "catena-icm",
+      "class": "catena",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/icm.cjs",
+          "gate",
+          ".icm/percorso-leggero/run.json",
+          "04_banco"
+        ],
+        "timeoutMs": 60000
+      }
+    }
+  ]
+}
