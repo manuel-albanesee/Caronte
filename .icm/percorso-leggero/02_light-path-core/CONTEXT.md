@@ -1,6 +1,6 @@
 # Fase 02 - light-path-core
 
-Run: `.icm/percorso-leggero/run.json`. Base Git: `80d6f0e` più la fase 01 applicata, compresa la sua riapertura (criteri 11-20 del contratto 01). Disegno: `input/disegno-consolidato.md`, sezioni 0 e 2-11, con le due decisioni sul debito di qualità (criteri 28-44; la seconda prevale).
+Run: `.icm/percorso-leggero/run.json`. Base Git: `80d6f0e` più la fase 01 applicata, compresa la sua riapertura (criteri 11-20 del contratto 01). Disegno: `input/disegno-consolidato.md`, sezioni 0 e 2-11, con le due decisioni sul debito di qualità (criteri 28-44; la seconda prevale) e le due precisazioni successive: `void.json` solo a grant chiuso, rimedio non revisionato non debito finché il debito che rimedia è aperto (criteri 9, 10, 12, 33, 36, 41, 44).
 
 Stato: fase in corso con una bozza del modulo; il piano di consegna già registrato non vale più e va rifatto (decisione-opus) dopo la chiusura della 01 riaperta, sui criteri di questo contratto.
 
@@ -44,12 +44,12 @@ I numeri sono quelli della sezione 11 del disegno, verificati a livello di modul
 5. Piano con `.claude/skills/x/SKILL.md`: negato come percorso sensibile.
 6. Piano senza test o con `noTestsReason`: negato.
 7. `CARONTE_LIGHT=off` o `enabled=false`: negato con il messaggio dedicato della sezione 5 (P7 deciso); `CARONTE_LIGHT=on` non riabilita contro `enabled=false`.
-8. (riscritto) Debito su un piano con `light.json` e senza `quality-ok.json`, `void.json`, `superseded.json`, `settled.json`: nasce se almeno un file di codice del piano differisce dalla baseline della radice (criterio di «diverso», sezione 7) oppure se `review.json` ha `diff: present` con almeno un file di codice in `changed`, qualunque sia l'esito di `checks` e `acceptance`; nega la delega successiva senza RIMEDIO. Con `diff: empty` o `rejected` non nasce. `codeFiles` = file di codice esistenti che differiscono (per un rimedio l'unione della catena); i file eliminati sono esclusi da `codeFiles` e da `filesDigest`.
-9. Rimedio leggero con X di 4 file: 2 test nuovi più i soli file di codice di X (e i test node di X) ammesso; 1 sorgente nuovo in balanced ammesso; 3 sorgenti nuovi negato con l'indicazione della via ICM; secondo rimedio aperto negato. `maxFiles` non si applica al rimedio leggero (P10 deciso).
+8. (riscritto) Debito su un piano con `light.json` e senza `quality-ok.json`, `void.json`, `superseded.json`, `settled.json`: nasce se almeno un file di codice del piano differisce dalla baseline della radice (criterio di «diverso», sezione 7) oppure se `review.json` ha `diff: present` con almeno un file di codice in `changed`, qualunque sia l'esito di `checks` e `acceptance`; nega la delega successiva senza RIMEDIO. Con `diff: empty` o `rejected` non nasce. `codeFiles` = file di codice esistenti che differiscono (per un rimedio l'unione della catena); i file eliminati sono esclusi da `codeFiles` e da `filesDigest`. Per un rimedio vale il criterio 10.
+9. Rimedio leggero con X di 4 file: 2 test nuovi più i soli file di codice di X (e i test node di X) ammesso; 1 sorgente nuovo in balanced ammesso; 3 sorgenti nuovi negato con l'indicazione della via ICM; secondo rimedio aperto (`light.json` con `remediates` e senza review di delivery) negato. `maxFiles` non si applica al rimedio leggero (P10 deciso).
 9b. Rimedio via ICM: ammesso anche oltre le soglie e con interruttore spento; deleghe dello stesso run ammesse, di un altro run negate; fase che non dichiara `X.codeFiles` negata.
-10. Trasferimento a Y con l'unione dei file alla prima review di Y con `diff: present` (qualunque file, test compresi); con `diff: empty` di Y resta su X.
+10. Trasferimento a Y con l'unione dei file alla prima review di Y con `diff: present` (qualunque file, test compresi); con `diff: empty` di Y resta su X. Un rimedio Y senza review non è un debito finché X è il debito aperto; se X viene chiuso o decade prima della review di Y, Y segue la regola di nascita del criterio 8 con l'unione della catena, compresi i file nuovi di Y.
 11. Dopo un `close` riuscito, una modifica dei file non riapre il debito.
-12. (riscritto) `codeFiles` riportati alla baseline della radice (nessun file differisce secondo `changedRanges`): il debito decade con `void.json`.
+12. (riscritto) `codeFiles` riportati alla baseline della radice (nessun file differisce secondo `changedRanges`): se esiste la review di delivery del titolare il debito decade con `void.json { reason: 'baseline' }`; senza review non si scrive nulla e il debito non risulta finché nessun file differisce.
 13. `close <id>` senza `--tests` (P11): usa sempre tutti i test del piano con `quality-receipt.cjs check --plan <id>` (fase 01); fallisce con test `fail`, `stale` o `not-run`; con delivery check `pass` ma senza ricevuta di qualità valida (`check --plan`) fallisce con il secondo testo di rifiuto della sezione 5. Dopo ogni rifiuto `quality-ok.json` non esiste; dopo un successo vale `{ esito: 'ok', sha }`. Un `--tests` passato a `close` è un errore d'uso (exit 2).
 15. OBIETTIVO con «migrazione» o di almeno 1200 caratteri, piano di 1 sorgente: negato (criterio h).
 16. Interruttore spento con debito preesistente: `close` funziona, rimedio leggero negato.
@@ -72,24 +72,26 @@ I numeri sono quelli della sezione 11 del disegno, verificati a livello di modul
 30. Gate di un rimedio leggero il cui piano non include un file di codice esistente del debito o un test node del membro aperto: negato con «RIMEDIO: <Y> deve includere tra i file <…> e tra i test <…>.».
 31. Rimedio Y di soli test con review `diff: present`: X diventa superseded; `close Y` riesce con `test.json` pass fresco e ricevuta di qualità su `light:<X>`.
 32. `close Y` (rimedio) con ricevuta di qualità generata sulla baseline di Y (`baseRef` diverso da `light:<radice>`): rifiutato con «QUALITÀ: rigenera con review --plan <Y> --base light:<radice> e poi check --plan <Y>.».
-33. Consegna autorizzata che modifica codice senza review: il gate rileva il debito e nega la delega successiva; dopo il ripristino dei file scrive `void.json`.
+33. Consegna autorizzata che modifica codice senza review: il gate rileva il debito e nega la delega successiva. Dopo il ripristino dei file, finché manca la review di delivery, il debito non risulta e `void.json` non esiste; se il file viene rimodificato il debito riappare. Con la review presente il ripristino scrive `void.json { reason: 'baseline' }`.
 34. Piano isolato non applicato (worktree che non differisce): nessun debito.
 35. Un file del piano eliminato e uno modificato: `review --plan` e `check --plan` non lanciano errori e misurano il file rimasto; `filesDigest` non fallisce; il file eliminato non è in `codeFiles`.
-36. Tutti i file di codice del debito eliminati: `void.json` con `reason: 'deleted'`. Se resta almeno un file di codice, niente void: il debito si chiude con `close` e ricevuta, e tutti i test del piano devono passare.
+36. Tutti i file di codice del debito eliminati: con la review di delivery presente `void.json { reason: 'deleted' }`; senza review nessun debito e nessun file scritto. Se resta almeno un file di codice che differisce, niente void: il debito si chiude con `close` e ricevuta, e tutti i test del piano devono passare.
 37. Il rimedio via ICM non crea `light.json` per il piano della fase; il gate non vede una seconda catena aperta.
 38. Catena X, Y, Z: il ref è `refs/caronte/light/<X>`; Z deve includere X∪Y; `close Z` misura le righe cambiate da X e da Y.
 39. X dichiara `a.js` e `b.js` e modifica solo `a.js`: `codeFiles` = [`a.js`], `check --plan` riesce, `close X` riesce senza rimedio.
 40. `b.js` modificato dopo la review di X: `close X` fallisce perché `check --plan` rifiuta con «b.js assente da review.json»; il debito resta aperto.
-41. Nessun file del piano differisce: il debito non nasce; se era nato, decade con `void.json` (nessuna chiamata a `review --plan`, che uscirebbe con «niente da misurare»).
+41. Nessun file del piano differisce: il debito non nasce e non si scrive nulla; se era nato e la review di delivery esiste, decade con `void.json { reason: 'baseline' }` (nessuna chiamata a `review --plan`, che uscirebbe con «niente da misurare»).
 42. Un file revisionato e poi riportato alla base, in un piano con almeno un altro file che differisce: `close` fallisce perché `check --plan` rifiuta con «non differisce più dalla base: rigenera review»; il file riportato esce da `codeFiles`.
 43. `baseCommit` di `review.json` alterato: `close` fallisce perché `check --plan` rifiuta con «non corrisponde alla base ammessa».
-44. Un file con soli cambi di fine riga è escluso da `debt.codeFiles`; se è l'unico cambiamento, il debito decade con `void.json`.
+44. Un file con soli cambi di fine riga è escluso da `debt.codeFiles`; se è l'unico cambiamento il debito non risulta, e con la review di delivery presente decade con `void.json { reason: 'baseline' }`.
 
 Corrispondenze con la sezione 11 del disegno: il criterio 13 qui sopra copre anche il 19 del disegno (`close` senza `--tests`, «tests fuori piano»); il 19 qui sopra è il 20 del disegno (`settle`). Il 14 e il 21 del disegno spettano alle fasi 03 e 04; il 29 è coperto dalla fase 01 (criterio 12 del contratto 01) e qui non si ritesta.
 
 Precisazioni operative:
 - Grant attivo: una delega chiesta mentre il grant di una consegna precedente è ancora attivo (worker al lavoro, nessuna review) la nega già `delivery.cjs authorize` con «Chiudi la delega scrivibile precedente con review <id>.»; il gate di questa fase non la duplica e valuta il debito dopo la review di quella consegna.
-- `debt` e il gate possono scrivere `superseded.json` e `void.json` durante una lettura dello stato: effetto collaterale dichiarato, idempotente (una seconda lettura non cambia nulla).
+- `debt` e il gate possono scrivere `superseded.json` e `void.json` durante una lettura dello stato: effetto collaterale dichiarato, idempotente (una seconda lettura non cambia nulla). `void.json` si scrive solo con la review di delivery del titolare presente.
+- «Review di delivery» è `<git-dir>/claude-routing-work/<id>/review.json`, non `quality/output/review.json`, che può esistere a grant aperto. `void.json` ha sempre `reason`, con i soli valori `'baseline'` e `'deleted'`.
+- I `codeFiles` di un titolare risalgono la catena fino alla radice e non includono mai i file dei rimedi a valle.
 - Il gate non scrive `light.json` per il piano di una fase ICM di rimedio.
 
 Il gate non esegue test né tool di qualità. Gli unici processi ammessi sono comandi git (lettura dello stato, `show` tramite `changedRanges`/`differs` della fase 01 per il criterio di «diverso», `commit-tree`, `update-ref`); `git diff --quiet` non si usa. Per il criterio c2 il gate legge solo l'esistenza dei tool in `UB_TOOLS_DIR` (come `checkTools` in `tools/ub-quality/ub-quality.cjs:22-24`), senza eseguirli. Ogni funzione esportata ha CRAP < 10.
@@ -125,7 +127,7 @@ Ogni criterio ha almeno un test di rifiuto con il testo della sezione 5. In più
 
 ## Da verificare (segnalare, non decidere)
 - P2 ricevute dei run chiusi; P4 reset di `claude-routing-work` (limite dichiarato); P6 altri runner e linguaggi: negati dal criterio c2, il supporto è lavoro futuro da autorizzare; P9 CRAP misurato.
-- Rimedio che riporta un file della radice alla baseline: quel file esce da `codeFiles`; se non resta nulla il debito decade con void, altrimenti serve un nuovo rimedio o `close`.
+- Rimedio che riporta un file della radice alla baseline: quel file esce da `codeFiles`; se non resta nulla il debito non risulta e, con la review di delivery del titolare presente, decade con `void.json { reason: 'baseline' }`; altrimenti serve un nuovo rimedio o `close`.
 - Rischio P8: se la ricevuta decade prima di essere osservata, il debito resta aperto. Per questo chi esegue il check della fase di rimedio lancia `settle` subito dopo.
 
 ## Criterio di arresto
