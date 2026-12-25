@@ -5,7 +5,7 @@
   "stages": [
     {
       "id": "01_quality-plan-mode",
-      "objective": "quality-receipt.cjs accetta review --plan e check --plan per un piano di delivery (ricevute sotto <git-dir>/claude-routing-work/<id>/quality/output/) e ub-quality.cjs accetta --receipt assoluto con path.resolve; modalita' di fase invariata.",
+      "objective": "quality-receipt.cjs accetta review --plan e check --plan per un piano di delivery (ricevute sotto <git-dir>/claude-routing-work/<id>/quality/output/) e ub-quality.cjs accetta --receipt assoluto con path.resolve; modalita' di fase invariata. Riaperta (base codice ce2d673, base ricevuta 7620f49): in --plan misura solo i file esistenti che differiscono dalla base secondo changedRanges (helper differs esportato), 'niente da misurare' se nessuno differisce, baseRef in review.json, --base light:<id> ammesso in --plan via refs/caronte/light/<id>, check verifica baseCommit e file non piu' diversi (criteri disegno 28, 29, 35, 39-44).",
       "contract": ".icm/percorso-leggero/01_quality-plan-mode/CONTEXT.md",
       "inputs": [
         ".icm/percorso-leggero/input/disegno-consolidato.md",
@@ -41,12 +41,13 @@
     },
     {
       "id": "02_light-path-core",
-      "objective": "Nuovo modulo light-path.cjs con classify, gate, debt, qualityReady (criterio c2), close, settle, void e riga di comando close/settle/status (close senza --tests), rimedio via ICM con commit-tree e refs/caronte/light/<X>, con test sui criteri 1-13, 15-20 e 22-27 a livello di modulo.",
+      "objective": "Nuovo modulo light-path.cjs con classify, gate, debt, qualityReady (criterio c2), close, settle, void e riga di comando close/settle/status (close senza --tests), rimedio via ICM con commit-tree e refs/caronte/light/<X>, nascita e void secondo changedRanges/differs sulla baseline della radice, lightRef condiviso da gate e transfer, rimedio leggero con unione dei file della catena, con test sui criteri 1-13, 15-20, 22-27, 28 e 30-44 a livello di modulo.",
       "contract": ".icm/percorso-leggero/02_light-path-core/CONTEXT.md",
       "inputs": [
         ".icm/percorso-leggero/input/disegno-consolidato.md",
         ".claude/routing/delivery.cjs",
         ".claude/routing/icm.cjs",
+        ".claude/routing/quality-receipt.cjs",
         "tests/isolated-delivery.test.cjs"
       ],
       "outputs": [
