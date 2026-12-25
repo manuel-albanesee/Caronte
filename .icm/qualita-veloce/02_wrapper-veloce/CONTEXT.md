@@ -1,6 +1,6 @@
 # Fase 02 - wrapper-veloce
 
-Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita-veloce/input/disegno-consolidato.md`, che copre D1-D5, D7, I1-I4, I6, I9-I13, A1-A5, A7, la sezione «Dryer obbligatorio» (qui DR1, DR2, DR4, la scrittura di DR7, DR9 per l'handoff e DR10) e W3 della sezione «Test Windows». Dipende da 01_ricevuta-v2 e usa la funzione d'impronta esportata da `quality-receipt.cjs`.
+Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita-veloce/input/disegno-consolidato.md`, che copre D1-D5, D7, I1-I4, I6, I9-I13, A1-A5, A7, la sezione «Dryer obbligatorio» (qui DR1, DR2, DR4, la scrittura di DR7, DR9 per l'handoff e DR10) e W3 della sezione «Test Windows». Dipende da 01_ricevuta-v2 e usa la funzione d'impronta esportata da `quality-receipt.cjs`. Le regole T1 (cartelle temporanee) e T2 (spazio e inode) sono definite in questo contratto e non nel disegno.
 
 ## Obiettivo
 `ub-quality.cjs --run` diventa più veloce a parità di controlli: crapper, dryer e mutator restano tutti eseguiti. Con `--receipt` scrive una ricevuta v2 che il check della fase 01 accetta, dryer compreso: il dryer analizza davvero anche i file JS (oggi li salta con «dryer: non supporta») e la ricevuta prova la lettura di ogni file soggetto.
@@ -33,7 +33,7 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
   - altrimenti va in `<git rev-parse --git-common-dir>/caronte-ub-quality/`;
   - senza git non ci sono cache né riuso.
 
-  La root resta pulita e il comportamento di M1-M12 non cambia. Il file `UB_BAIL_LOG` sta nella stessa cache o in `os.tmpdir()`, mai nella root.
+  La root resta pulita e il comportamento di M1-M12 non cambia. Il file `UB_BAIL_LOG` sta nella stessa cache o nella cartella del run R (T1a, fuori dalla cartella M di T1b), mai nella root. Il wrapper lo crea vuoto prima di ogni invocazione.
 - D5, A1: ricevuta `version: 2` con `host`, e con `files[i].mutation` per ogni sorgente analizzato dal mutator, nella forma definita dal contratto 01. `testCommand` resta il comando canonico, mentre `command` è quello effettivo per file.
 - A4: `--compare A.json B.json C.json` ha exit 0 solo se valgono tutte le condizioni seguenti, altrimenti exit 1 con l'elenco dei motivi:
   - Insiemi di file:
@@ -51,12 +51,80 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
   - Timeout (I11): B e C hanno `timeouts` = 0 per ogni file; un valore > 0 o `null` dà exit 1.
   - Selezione (I13): in B ogni file ha almeno un test in `tests.excluded` e almeno due in `tests.selected`.
   - Ogni ricevuta ha `host`, `startedAt` e `finishedAt`.
-- DR1: il dryer gira su copie in `fs.mkdtempSync` fuori dalla root; `.js/.cjs/.mjs` diventano `.js.ts/.cjs.ts/.mjs.ts`, `.jsx` diventa `.jsx.tsx`, i file TS restano invariati. Invocazione: `dryer --root <tmp> --threshold 0.8 --min-lines 4 --min-nodes 20 --format edn <file nominati uno per uno>`. I percorsi dell'esito tornano ai nomi originali. `DRYER_EXT` e `supportsTool` comprendono la famiglia JS; la nota «dryer: non supporta» sparisce. `dry.edn` nasce in tmp e si copia in `output/logs/dry.edn`.
+- DR1: il dryer gira su copie in `fs.mkdtempSync` sotto la cartella del run R (T1a), quindi fuori dalla root; `.js/.cjs/.mjs` diventano `.js.ts/.cjs.ts/.mjs.ts`, `.jsx` diventa `.jsx.tsx`, i file TS restano invariati. Invocazione: `dryer --root <tmp> --threshold 0.8 --min-lines 4 --min-nodes 20 --format edn <file nominati uno per uno>`. I percorsi dell'esito tornano ai nomi originali. `DRYER_EXT` e `supportsTool` comprendono la famiglia JS; la nota «dryer: non supporta» sparisce. `dry.edn` nasce in tmp e si copia in `output/logs/dry.edn`.
 - DR2: il canarino `__caronteDryCanary__` (almeno 6 righe, più di 20 nodi) si appende solo alle copie dei file soggetto; in tmp si aggiunge `__caronte_canary__.ts`. Un soggetto è letto solo se il suo canarino (start-line maggiore delle righe originali) fa coppia con il file canarino; le coppie con un canarino si scartano. `node --check` via `spawnSync(process.execPath, ...)` su ogni soggetto `.js/.cjs/.mjs`, con exit in `nodeCheck`.
 - DR4: soggetti = file di `review.json` con estensione in `SUPPORTED`, test compresi. Corpus = `git ls-files --cached --others --exclude-standard` filtrato sulle estensioni analizzabili, esclusi `.icm/`, `coverage/`, `target/`, `.metrics/`, `node_modules/` e le cartelle con un `.git` annidato; deduplica con `fs.realpathSync`; le copie byte per byte non si fondono.
 - DR7, scrittura: oggetto `dry {threshold, minLines, minNodes, edn{path, sha256}, corpus{count, sha256}, analyzed[], pairs[], untouched}` con le sole coppie toccate (lati con `file`, `start`, `end`, `sha256` e id da `dryPairId` di `quality-receipt.cjs`, senza copie locali), e `tools.dryer {exit, log, logSha256}`.
 - DR10: un soggetto fuori dalla famiglia JS/TS entra in `analyzed` con `canary:false` e `nodeCheck:null`; il check lo respinge.
 - W3: le attese di `tests/ub-quality.test.cjs:517-524` (`--receipt` assoluto) usano separatori `\` dove il wrapper restituisce `/`; si corregge l'attesa (percorso POSIX), non il wrapper e senza indebolire l'asserzione.
+- T1, cartelle temporanee. Motivo: il 25 dicembre circa 200.000 cartelle `mkdtemp`, ognuna con un repository Git, sono rimaste in `/tmp` perché il mutator ha interrotto i test a metà, e gli inode sono finiti.
+  - T1a, cartella del run. All'avvio di `--run` il wrapper:
+    - crea `R = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-ubq-'))`;
+    - scrive `R/.owner` con il proprio pid, con una sola `fs.writeFileSync`;
+    - esce con 2 prima di avviare qualsiasi strumento se `fs.realpathSync(R)` sta dentro `fs.realpathSync(root)`.
+
+    Ogni processo figlio del wrapper riceve `TMPDIR`, `TMP` e `TEMP` uguali a R, su ogni piattaforma, Windows compreso. Vale per copertura, crapper, dryer, `node --check` e mutator (per il mutator vedi T1b). Il resto dell'ambiente non cambia, `NODE_OPTIONS` del mutator compreso. Anche le copie DR1 e ogni altra `mkdtemp` del wrapper nascono sotto R.
+
+    Il wrapper cancella R in un `finally` con `fs.rmSync(R, {recursive: true, force: true, maxRetries: 3})`. Lo fa anche dopo un'eccezione o un exit diverso da 0. Se la cancellazione fallisce (per esempio EBUSY sotto Windows), scrive su stderr un avviso con il percorso e l'exit non cambia.
+  - T1b, cartella per invocazione del mutator. Prima di ogni invocazione il wrapper crea `M = fs.mkdtempSync(path.join(R, 'm-'))` e la passa al mutator in `TMPDIR`, `TMP`, `TEMP` e `UB_BAIL_TMP`. Cancella M dopo il ritorno di `spawnSync`, la misura T2 e la lettura dei log, prima dell'invocazione successiva. È sicuro perché le invocazioni sono una dopo l'altra (D4): quando M si cancella, il mutator non aspetta più nessuna esecuzione di quell'invocazione.
+  - T1c, cartella per esecuzione del bail-runner. Vale solo se è impostata `UB_BAIL_TMP` e solo se il bail-runner ha ricevuto file (senza file esce con 2 come prima). Il bail-runner:
+    - crea `E = fs.mkdtempSync(path.join(UB_BAIL_TMP, 'br-'))`;
+    - scrive `E/.owner` con il proprio pid, con una sola `fs.writeFileSync`;
+    - passa E ai suoi figli in `TMPDIR`, `TMP` e `TEMP`;
+    - cancella E in un `finally`, quando i figli sono finiti.
+
+    La pulizia non cambia mai l'exit: resta il primo codice diverso da zero. Se il bail-runner riceve un errore con codice ENOSPC (per esempio su `mkdtemp` o su `.owner`), fa tre cose:
+    - prova ad aggiungere una riga `enospc <id> <messaggio>` a `UB_BAIL_LOG`, che esiste già, quindi non serve un inode nuovo;
+    - scrive l'errore su stderr;
+    - esce con 1.
+
+    T2 fa poi fallire la corsa.
+  - Pulizia degli avanzi. Un processo ucciso lascia la sua cartella: il mutator può uccidere il bail-runner per timeout, e `spawnSync` blocca i gestori dei segnali. Per questo, all'avvio:
+    - il bail-runner esamina le cartelle sorelle `br-*` dentro `UB_BAIL_TMP`;
+    - il wrapper esamina le cartelle sorelle `caronte-ubq-*` accanto a R.
+
+    Ciascuno cancella una cartella solo se valgono tutte e tre le condizioni:
+    - `.owner` esiste e contiene un pid intero positivo;
+    - il pid non è il proprio;
+    - `process.kill(pid, 0)` lancia ESRCH.
+
+    Una cartella resta dov'è in questi casi:
+    - non ha `.owner`, anche se un'altra esecuzione l'ha appena creata e non l'ha ancora scritto;
+    - `.owner` è malformato;
+    - il pid è vivo oppure `process.kill` risponde EPERM.
+
+    Se un pid è stato riusato da un altro processo, si produce al più un avanzo, mai la cancellazione di una cartella viva. Un'esecuzione è viva se il suo bail-runner (o il suo wrapper) è vivo. Se il mutator ha ucciso un bail-runner, un processo di test rimasto orfano non è un'esecuzione viva: il mutator ne ha già scartato l'esito, quindi la sua cartella si può cancellare.
+  - Senza `UB_BAIL_TMP` (bail-runner lanciato a mano) non ci sono cartella propria né pulizia: il comportamento resta quello di prima. Con `--all-tests` (I10) il bail-runner non c'è e valgono solo T1a e T1b.
+- T2, spazio e inode.
+  - Misure. Prima e dopo ogni invocazione del mutator, il wrapper misura con `fs.statfsSync` la cartella R e la root:
+    - byte liberi = `bavail * bsize`;
+    - inode liberi = `ffree`, considerati solo se `files` > 0. Sotto Windows `files` vale 0 e gli inode non contano.
+
+    La misura dopo l'invocazione si fa prima di cancellare M, così vede anche gli avanzi dell'invocazione.
+  - Soglie fisse. Nessuna variabile d'ambiente né opzione le abbassa:
+    - byte liberi: almeno 1 GiB (1073741824). Sotto questa riserva, le copie di lavoro dei worker, l'lcov, i log e le copie del dryer rischiano di esaurire il disco a metà corsa.
+    - inode liberi: almeno 200000. Il 25 dicembre 16.777.216 inode sono finiti con circa 200.000 cartelle, cioè circa 84 inode per fixture Git. Quindi 200000 inode bastano per circa 2400 fixture in volo tra tutti i worker, più le copie di lavoro.
+  - Log. Dopo ogni invocazione il wrapper cerca tre stringhe, senza distinguere maiuscole e minuscole: `ENOSPC`, `No space left on device` e `There is not enough space on the disk`. Le cerca nel log per file `output/logs/mutator-<n>.log` e nel file `UB_BAIL_LOG`.
+  - Errore. Si ha un errore se un valore è sotto soglia, se `fs.statfsSync` lancia un'eccezione, oppure se un log contiene una delle tre stringhe. In questi casi il wrapper:
+    - non avvia altre invocazioni del mutator; se l'errore viene dalla misura prima, non avvia neanche quella corrente;
+    - scrive un messaggio esplicito con percorso, valore misurato e soglia. Esempi: `ub-quality: inode insufficienti su <percorso>: <x> liberi (minimo 200000)` oppure `ub-quality: ENOSPC nel log <percorso>`. I messaggi passano da una funzione di uscita iniettabile, come `out`;
+    - non scrive `quality.json` e cancella un `<receipt>/output/quality.json` già presente, così una ricevuta vecchia non passa il check;
+    - esce con 1. R viene cancellata comunque (T1a).
+
+    La cancellazione della ricevuta vecchia vale anche per l'exit 2 di T1a.
+  - Corsa senza errori. Il wrapper scrive la riga `ub-quality: minimo libero <byte> byte, <inode oppure n/d> inode`, da riportare nell'handoff. La ricevuta v2 non riceve campi nuovi: lo schema è chiuso in 01.
+  - Iniezione. `fs.statfsSync` arriva da `deps.statfs` (default `fs.statfsSync`), come gli altri `deps` di `main`. Nessuna variabile d'ambiente lo sostituisce.
+  - Limite. Due misure per invocazione non vedono un esaurimento temporaneo a metà corsa che si libera prima della misura successiva, per esempio perché un test pulisce le sue fixture. Le stringhe cercate nei log coprono questo caso quando l'errore arriva in un log:
+    - errori del mutator stesso;
+    - uscita dei test che il mutator registra nel suo log;
+    - la riga `enospc` del bail-runner (T1c).
+
+    Restano scoperti tre casi:
+    - un test che intercetta l'errore e fallisce con un altro messaggio;
+    - un'uscita che il mutator non registra;
+    - con `--all-tests`, l'errore di un test, perché non c'è il bail-runner.
+
+    Le soglie e la pulizia T1 riducono questo rischio, ma non lo annullano.
 
 ## Chi scrive cosa
 - Il worker (implementazione-sonnet o ecc-tdd-guide, classe sviluppo, CAPABILITY: write) scrive i file esatti qui sotto. Nessuno è un file di controllo.
@@ -87,6 +155,21 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
     - un `.py` modificato entra in `analyzed` con `canary:false` e il check lo respinge;
     - la ricevuta v2 prodotta passa `quality-receipt.cjs check` con `dry` completo.
 12. W3: il test `--receipt` assoluto confronta percorsi POSIX con l'uscita del wrapper e passa su Linux senza asserzioni rimosse.
+13. T1, cartelle temporanee, con binari finti che registrano il proprio ambiente:
+    - copertura, crapper, dryer e mutator finti ricevono `TMPDIR`, `TMP` e `TEMP` uguali a R. Il mutator li riceve uguali a M, che sta dentro R, e riceve anche `UB_BAIL_TMP` = M. Le copie del dryer nascono sotto R;
+    - R non esiste più dopo una corsa riuscita, dopo un exit 1 e dopo un'eccezione lanciata da un binario finto. M non esiste più quando parte l'invocazione successiva;
+    - con `os.tmpdir()` dentro la root (`TMPDIR` puntato su una sottocartella della fixture), il wrapper esce con 2 senza avviare strumenti e cancella un `quality.json` vecchio già presente;
+    - un errore simulato di `fs.rmSync` su R produce l'avviso con il percorso e lascia invariato l'exit;
+    - bail-runner con `UB_BAIL_TMP`: i figli ricevono E. Alla fine E non esiste più, sia con test verdi sia con un fallimento, e l'exit non cambia. Senza `UB_BAIL_TMP` il bail-runner non crea cartelle;
+    - pulizia all'avvio, per il bail-runner e per il wrapper. Viene cancellata la cartella sorella con `.owner` di un pid morto. Restano la cartella con il proprio pid, quella con il pid di un processo vivo (un figlio avviato dal test), quella senza `.owner` e quella con `.owner` malformato;
+    - bail-runner con ENOSPC simulato su `mkdtemp` (tramite `fs` iniettato quando il modulo è richiesto dai test): `UB_BAIL_LOG` riceve la riga `enospc` e l'exit è 1.
+14. T2, spazio e inode, con `deps.statfs` finto e senza riempire il disco:
+    - con valori sopra soglia le invocazioni partono, la ricevuta viene scritta e compare la riga `minimo libero`;
+    - byte sotto 1 GiB prima della prima invocazione. Il mutator finto non parte (non lascia traccia), l'exit è 1 e il messaggio riporta percorso e soglia. `quality.json` non viene scritto e un `quality.json` vecchio già presente viene cancellato;
+    - inode sotto 200000 solo nella misura dopo la prima di due invocazioni: la seconda non parte, l'exit è 1 e la ricevuta non c'è;
+    - con `files` = 0, `ffree` = 0 e byte sufficienti la corsa passa: gli inode non contano, come sotto Windows;
+    - `deps.statfs` che lancia un'eccezione: exit 1, nessuna ricevuta;
+    - mutator finto che scrive ENOSPC nel suo log, oppure `No space left on device` in `UB_BAIL_LOG`: exit 1, nessuna ricevuta e messaggio con il percorso del log.
 
 ## Casi negativi obbligatori
 - `--workers 0`, `--workers abc` e `UB_MUTATOR_WORKERS=-1`;
@@ -105,18 +188,34 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 - dryer finto con exit 1: `tools.dryer.exit` diverso da 0, check respinto;
 - coppia toccata senza `--equivalent`: check respinto;
 - soggetto `.py`: respinto con «dryer: lettura non provabile per .py».
+- `os.tmpdir()` dentro la root: exit 2, nessuno strumento avviato;
+- binario finto che lancia un'eccezione: R cancellata comunque;
+- mutator finto che esce con codice diverso da 0 alla prima di due invocazioni: M cancellata prima della seconda;
+- cartella sorella con `.owner` di un pid vivo, senza `.owner` o con `.owner` malformato: non cancellata, né dal bail-runner né dal wrapper;
+- ENOSPC simulato su `mkdtemp` nel bail-runner: riga `enospc` ed exit 1;
+- byte o inode sotto soglia, prima o dopo un'invocazione: exit 1, nessuna ricevuta, ricevuta vecchia cancellata;
+- `deps.statfs` che lancia un'eccezione: exit 1, nessuna ricevuta;
+- ENOSPC nel log del mutator o in `UB_BAIL_LOG`: exit 1, nessuna ricevuta.
 
 ## Regole dei test
-Le fixture vanno in `fs.mkdtempSync` e si copiano con `cpSync` e `dereference: true`. Per il mutator si usa un finto binario nella fixture, come nei test attuali; il mutator reale non va eseguito nei test. Anche il dryer è un binario finto nella fixture che scrive un `dry.edn` noto (compresa la fixture «errore di sintassi, nessuna coppia»); il dryer reale non va eseguito nei test. I test devono passare con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"` e root contenente symlink. Niente letture di file reali tramite il runner PTC e nessuna dipendenza nuova. Il worker esegue solo `node --test tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs`.
+Le fixture vanno in `fs.mkdtempSync` e si copiano con `cpSync` e `dereference: true`. Per il mutator si usa un finto binario nella fixture, come nei test attuali; il mutator reale non va eseguito nei test. Anche il dryer è un binario finto nella fixture che scrive un `dry.edn` noto (compresa la fixture «errore di sintassi, nessuna coppia»); il dryer reale non va eseguito nei test. I test devono passare con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"` e root contenente symlink. Niente letture di file reali tramite il runner PTC e nessuna dipendenza nuova.
+
+Regole per T1 e T2:
+- Spazio e inode si simulano solo con `deps.statfs` finto. Nessun test riempie il disco o crea molti file per avvicinarsi all'esaurimento.
+- Un pid morto si ottiene da un processo figlio già terminato. Un pid vivo viene da un figlio avviato dal test e terminato in un `finally`.
+- Ogni test pulisce le proprie fixture in un `finally` o in `t.after`. Un test che crea R o E controlla poi che non esistano più.
+- Le tre stringhe di T2 non compaiono nei nomi dei test, nei percorsi né nei messaggi delle asserzioni. Le fixture le compongono a runtime (per esempio `'ENO' + 'SPC'`). I messaggi del wrapper si catturano con la funzione di uscita iniettata. L'uscita dei processi figli dei test si cattura e non si eredita né si stampa. Motivo: il mutator reale esegue questi test e il suo log passa dal controllo T2. Una stringa stampata dai test farebbe fallire la corsa di qualità della fase.
+
+Il worker esegue solo `node --test tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs`. Il `--test-command` della procedura di qualità comprende anche `tests/quality-receipt.test.cjs`, perché il verify di fase lo richiede, ma quel file resta fuori dal perimetro del worker. Il worker non lo esegue e non lo modifica.
 
 ## Procedura di qualità (orchestratore)
 1. `node tools/ub-quality/ub-quality.cjs --check`
 2. `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02>`, dove BASE_02 è il commit registrato all'inizio della fase, dopo il commit della fase 01.
 3. Esegui:
    ```
-   NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/qualita-veloce/02_wrapper-veloce --test-command "node --test tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs" tools/ub-quality/ub-quality.cjs tools/ub-quality/bail-runner.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs
+   NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/qualita-veloce/02_wrapper-veloce --test-command "node --test tests/quality-receipt.test.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs" tools/ub-quality/ub-quality.cjs tools/ub-quality/bail-runner.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs
    ```
-   Il comando usa il wrapper nuovo, quindi la ricevuta è v2 con dryer. `bail-runner.cjs`, essendo un file nuovo, deve risultare in `full` ed è soggetto per intero del dryer.
+   Il comando usa il wrapper nuovo, quindi la ricevuta è v2 con dryer. `bail-runner.cjs`, essendo un file nuovo, deve risultare in `full` ed è soggetto per intero del dryer. Il `--test-command` nomina i tre test del verify di fase, nello stesso ordine. `quality-receipt.cjs check` respinge una ricevuta il cui `testCommand` non contiene ogni test passato con `--tests` («test non presente nel testCommand»). `tests/quality-receipt.test.cjs` entra solo nel comando dei test: non è un file del piano e non viene mutato. Il wrapper applica T1 e T2. Si può tenere anche la procedura provvisoria dell'orchestratore con `TMPDIR` dedicata, perché R nasce dentro quella cartella.
 4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff.
 5. Per ogni coppia di `dry.pairs`: `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02> --equivalent <id>:<motivo>` (stessa base del punto 2, un `--equivalent` per id). Una duplicazione non motivabile torna al worker.
 6. Handoff con la riga `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <primi 12 di dry.edn.sha256>` e gli id citati, poi `node .claude/routing/icm.cjs check .icm/qualita-veloce/run.json 02_wrapper-veloce`.
@@ -130,7 +229,7 @@ Sezioni:
 - Modificato
 - Corretto
 - Motivi
-- Comandi ed esiti (orchestratore), con i tempi della ricevuta
+- Comandi ed esiti (orchestratore), con i tempi della ricevuta e la riga `minimo libero` di T2
 - Dryer: la riga di DR9 e gli id delle coppie con il motivo
 - Mutanti
 - Limiti e voci da verificare
@@ -141,6 +240,10 @@ Sezioni:
 - Se `fs.appendFileSync` di una riga corta resta atomica sotto Windows con più processi; l'id univoco permette di scartare righe malformate contandole come timeout.
 - Il conteggio di `executed` dalle righe `LABEL file:line desc` del log.
 - I `.jsx` del corpus non hanno `node --check` (rischio residuo DR); il costo del dryer sul repository intero è di circa 11 s.
+- Se il mutator passa al comando dei test `TMPDIR`, `TMP`, `TEMP` e `UB_BAIL_TMP` (I11 dà già per scontato il passaggio di `UB_BAIL_LOG`), e dove crea le sue copie di lavoro. Se non li passa, T1c non si attiva e restano T1a e T1b.
+- Se il log per file del mutator contiene l'uscita dei test. Se non la contiene, la ricerca di ENOSPC copre soprattutto gli errori del mutator e del bail-runner (limite T2). Un possibile rafforzamento è un bail-runner che legge l'uscita dei figli: va segnalato, non deciso.
+- Falsi positivi T2: una corsa reale che trova legittimamente una delle tre stringhe nel log fallisce. È una scelta prudente; l'orchestratore riporta il caso.
+- Se `fs.rmSync` con `maxRetries: 3` basta sotto Windows con antivirus attivo. Un avanzo produce solo l'avviso di T1a.
 
 ## Criterio di arresto
-La fase è chiusa quando il check di fase passa con ricevuta v2 e i criteri 1-12 (con 3b) sono coperti e l'handoff porta la riga `Dryer:`. Ci si ferma lì; le corse D8 appartengono alla fase 03.
+La fase è chiusa quando il check di fase passa con ricevuta v2 e i criteri 1-14 (con 3b) sono coperti e l'handoff porta la riga `Dryer:`. Ci si ferma lì; le corse D8 appartengono alla fase 03.
