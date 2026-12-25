@@ -9,6 +9,17 @@ const { spawnSync } = require('node:child_process');
 
 const qr = require('../.claude/routing/quality-receipt.cjs');
 
+// Unico punto di creazione delle cartelle temporanee: tutte vengono rimosse a fine esecuzione.
+const TMP_DIRS = [];
+function mkTmp(prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  TMP_DIRS.push(dir);
+  return dir;
+}
+test.after(() => {
+  for (const dir of TMP_DIRS) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+});
+
 const DIR = '.icm/r/02';
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
@@ -54,7 +65,7 @@ const OUTPUTS = ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs', '.icm/r/02/output
 const fakeSpawn = (status = 0) => (cmd, args, opts) => (cmd === process.execPath ? { status } : spawnSync(cmd, args, opts));
 
 function makeRepo(outputs = OUTPUTS) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-'));
+  const root = mkTmp('qr-');
   git(root, 'init', '-q');
   put(root, '.icm/r/run.json', JSON.stringify({ stages: [{ id: '02', contract: `${DIR}/CONTEXT.md`, inputs: [], outputs }] }));
   put(root, 'src/a.cjs', BASE_A);
@@ -290,7 +301,7 @@ test('CRAP: intervallo fuori da ogni voce, conta solo chi lo interseca (bordo in
 });
 
 test('changedRanges: maxBuffer dei comandi git e pulizia della cartella temporanea', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-'));
+  const root = mkTmp('qr-');
   git(root, 'init', '-q');
   put(root, 'f.txt', 'a\nb\n');
   git(root, 'add', '-A');
@@ -388,7 +399,7 @@ test('stageOf normalizza i separatori e codeOutputs filtra .icm e estensioni', (
 });
 
 test('changedRanges: cancellazione, aggiunta in coda, solo fine riga, file non tracciato', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-'));
+  const root = mkTmp('qr-');
   git(root, 'init', '-q');
   put(root, 'f.txt', 'a\nb\nc\nd\n');
   git(root, 'add', '-A');
@@ -823,7 +834,7 @@ test('review e check --plan in un worktree reale usano il git-dir del worktree',
   const baseTree = git(main, 'rev-parse', 'HEAD^{tree}');
   git(main, 'add', '-A');
   git(main, 'commit', '-q', '-m', 'lavoro');
-  const holder = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-wt-'));
+  const holder = mkTmp('qr-wt-');
   const wt = path.join(holder, 'wt');
   try {
     git(main, 'worktree', 'add', '-q', '-b', 'lavoro-wt', wt);
@@ -860,25 +871,46 @@ const ubq = require('../tools/ub-quality/ub-quality.cjs');
 const mutDoc = (source, ns, forms) => `{:version 1 :tested-at "${new Date().toISOString()}" :source "${source}" :namespace "${ns}" :outcomes {} :forms [${forms.map(([n, s, e]) => `{:id "defn/${n}" :kind "defn" :file "x" :line ${s} :end-line ${e} :hash "h" :killed 1 :survived 0 :uncovered 0 :sites 1}`).join(' ')}]}`;
 const crapEdn = (entries) => `{:entries [${entries.map(([n, ns, c]) => `{:name "${n}", :namespace "${ns}", :complexity 1, :coverage 1.0, :crap ${c}.0}`).join(' ')}]}`;
 
+const CANARY_NAME = '__caronte_canary__.ts';
+// Dryer finto: scrive <--root>/.metrics/dry.edn con la coppia canarino-copia per ogni file analizzato.
+function fakeDryerRun(args) {
+  const tmpRoot = args[args.indexOf('--root') + 1];
+  const names = args.slice(args.indexOf('--format') + 2);
+  const cands = [];
+  for (const f of names.filter((n) => n !== CANARY_NAME)) {
+    const text = fs.readFileSync(path.join(tmpRoot, f), 'utf8');
+    if (spawnSync(process.execPath, ['--check', '-'], { input: text }).status !== 0) continue;
+    const at = text.split('\n').findIndex((l) => l.includes('function __caronteDryCanary__')) + 1;
+    if (at > 0) cands.push(`{:score 1.0 :language "ts" :left-nodes 30 :right-nodes 30 :left {:file "${f}" :start-line ${at} :end-line ${at + 8}} :right {:file "${CANARY_NAME}" :start-line 1 :end-line 9}}`);
+  }
+  fs.mkdirSync(path.join(tmpRoot, '.metrics'), { recursive: true });
+  fs.writeFileSync(path.join(tmpRoot, '.metrics', 'dry.edn'), `{:candidates [${cands.join(' ')}]}\n`);
+}
+
 // Esegue il vero ub-quality con tool finti che producono lcov, crap e mutazioni coerenti col repository.
 function realUbQuality(root, qualityDir) {
-  const tools = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-tools-'));
+  const tools = mkTmp('qr-tools-');
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(tools, t));
-  const spawn = (cmd) => {
+  const spawn = (cmd, args, opts) => {
+    const base = path.basename(cmd);
     if (cmd === process.execPath) {
       put(root, 'coverage/lcov.info', `SF:${root}/src/a.cjs\nend_of_record\nSF:${root}/src/b.cjs\nend_of_record\n`);
-    } else if (path.basename(cmd) === 'crapper') {
+    } else if (base === 'crapper') {
       put(root, '.metrics/crap.edn', crapEdn([['oldFn', 'src.a', 1], ['target', 'src.a', 2], ['outer', 'src.a', 3], ['inner', 'src.a', 2], ['b', 'src.b', 2]]));
-    } else if (path.basename(cmd) === 'mutator') {
+    } else if (base === 'mutator') {
       put(root, '.metrics/mutate/src.a.edn', mutDoc('src/a.cjs', 'src.a', [['oldFn', 2, 4], ['target', 6, 8], ['outer', 10, 15], ['inner', 11, 13]]));
       put(root, '.metrics/mutate/src.b.edn', mutDoc('src/b.cjs', 'src.b', [['b', 2, 4]]));
+    } else if (base === 'dryer') {
+      if (args.includes('--root')) fakeDryerRun(args);
+    } else if (/^git(\.exe)?$/.test(base)) {
+      return spawnSync(cmd, args, opts);
     }
     return { status: 0, stdout: '' };
   };
   const lines = [];
   try {
     const status = ubq.main(['--run', '--receipt', qualityDir, '--test-command', 'node --test tests/a.test.cjs', 'src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'],
-      { UB_TOOLS_DIR: tools }, (s) => lines.push(s), { spawn, platform: 'linux', exists: () => true, root });
+      { UB_TOOLS_DIR: tools }, (s) => lines.push(s), { spawn, platform: 'linux', exists: () => true, root, statfs: () => ({ bavail: 4e9, bsize: 1, files: 1e6, ffree: 1e6 }) });
     return { status, lines };
   } finally {
     fs.rmSync(tools, { recursive: true, force: true });
@@ -920,7 +952,7 @@ const form = (id, line, endLine, sites = 2) => ({ id, line, endLine, sites, kill
 const A_FORMS = [form('oldFn', 2, 4), form('target', 6, 8), form('outer', 10, 15), form('inner', 11, 13)];
 
 function makeTools() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-tools-'));
+  const dir = mkTmp('qr-tools-');
   put(dir, 'mutator/src/mutator/engine.py', 'x = 1\n');
   put(dir, 'mutator/src/mutator/cli.py', 'y = 2\n');
   return dir;
@@ -1154,7 +1186,7 @@ test('fingerprint: componenti, esclusioni, determinismo e null', () => {
   assert.equal(qr.fingerprint({ ...args, spawn: () => ({ status: 128, stdout: '' }) }), null);
   assert.equal(qr.fingerprint({ ...args, tests: ['tests/nope.cjs'] }), null);
   assert.equal(qr.fingerprint({ ...args, source: 'src/nope.cjs' }), null);
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-empty-'));
+  const empty = mkTmp('qr-empty-');
   assert.equal(qr.fingerprint({ ...args, toolsDir: empty }), null);
 });
 
@@ -1489,7 +1521,7 @@ test('mutatorDigest: cartella senza file .py o con un .py illeggibile rende l im
   const args = { root, source: 'src/a.cjs', tests: ['tests/a.test.cjs'], command: TEST_CMD, timeoutFactor: 2 };
   const dirs = [];
   try {
-    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'qr-tools-'));
+    const empty = mkTmp('qr-tools-');
     dirs.push(empty);
     fs.mkdirSync(path.join(empty, 'mutator', 'src', 'mutator'), { recursive: true });
     put(empty, 'mutator/src/mutator/readme.txt', 'x\n');

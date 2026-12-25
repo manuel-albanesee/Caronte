@@ -6,6 +6,8 @@
 - `tests/quality-receipt.test.cjs`: 692 righe in coda, nessuna riga esistente cambiata.
 
 ## Modificato
+- Riapertura: `tests/quality-receipt.test.cjs` adattato al wrapper della fase 02 (dryer finto con canarini, git reale, `statfs` iniettato) e cartelle temporanee cancellate a fine suite. Nessuna asserzione cambiata; `quality-receipt.cjs` invariato.
+- Manifest: tolti dagli input di questa fase `ub-quality.cjs` e il suo test. La fase 02 li modifica e avrebbe invalidato questa.
 - Le ricevute con `version` diversa da 1 e 2 sono respinte. Le v1 seguono le regole di prima.
 
 ## Corretto
@@ -24,6 +26,10 @@
   3. 379 uccisi e 1 sopravvissuto su 380, circa 22 minuti: ricevuta rifiutata.
   4. 380 uccisi su 380, 0 non coperti, 69 secondi: il mutator ha riusato gli esiti del giro 3 per le funzioni invariate.
 - Giri 2, 3 e 4: nessun errore ENOSPC nel log, inode liberi mai sotto 8 milioni.
+- Riapertura, due giri:
+  1. 380 su 380 in 33 secondi, scartato: il mutator aveva riusato esiti vecchi anche se i test erano cambiati.
+  2. Rifatto da zero: 380 uccisi su 380, 0 sopravvissuti, 0 non coperti, circa 30 minuti; nessun ENOSPC, inode liberi mai sotto 14,6 milioni. È la ricevuta registrata.
+- Riapertura, `node --test tests/quality-receipt.test.cjs`: 106 su 106 sia col wrapper attuale sia con quello della fase 02, 0 cartelle temporanee rimaste.
 - `quality-receipt.cjs check`: exit 0.
 - `delivery.cjs check`: non eseguito, le modifiche sono avvenute nel clone candidato.
 - Suite completa: non eseguita in questa fase (spetta a percorso-leggero 06).
@@ -32,7 +38,8 @@
 - Nessun sopravvissuto e nessuna equivalenza da motivare. Dei 27 iniziali, 23 uccisi con test e 4 tolti semplificando il codice; l'ultimo ucciso con un test visto fallire sulla mutazione.
 
 ## Dryer
-Dryer: 0 coppie toccate, 0 motivate, 95 non toccate, log afed6d02e48b
+Dryer: 1 coppie toccate, 1 motivate, 95 non toccate, log 06e63cfc565b
+- 811f50a437f4 (`tests/isolated-delivery.test.cjs:12-16` e `tests/quality-receipt.test.cjs:14-18`, punteggio 0,85): creazione e pulizia delle cartelle temporanee, cinque righe. Le suite del repository sono autonome e non hanno un modulo di supporto comune; estrarlo toccherebbe file fuori dal piano.
 - Misura manuale: la ricevuta di questa fase è v1 e il check non la verifica (DR11).
 - Lettura dei due file modificati provata con un canarino in coda a ciascuno: entrambi trovati.
 
