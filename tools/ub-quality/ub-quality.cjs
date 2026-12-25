@@ -382,6 +382,90 @@ function runReceipt(plan, ctx, o) {
   return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests));
 }
 
+// ---- .metrics: non resta nella root del progetto ----
+
+const METRICS = '.metrics';
+const CARONTE_DIR = '.caronte';
+const METRICS_MARK = '# Dati locali di Caronte: non versionare.\n*\n';
+
+const attempt = (fn) => {
+  try {
+    fn();
+    return undefined;
+  } catch (e) {
+    return e;
+  }
+};
+
+const warnMetrics = (out, e) => out(`avviso: ${METRICS} non gestita (${e.code})`);
+
+function isMarked(f, dir) {
+  return attempt(() => {
+    if (f.readFileSync(path.join(dir, '.gitignore'), 'utf8') !== METRICS_MARK) throw new Error('marcatore diverso');
+  }) === undefined;
+}
+
+function isDir(f, p) {
+  try {
+    return f.statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function markMetrics(f, dir) {
+  if (!isMarked(f, dir)) f.writeFileSync(path.join(dir, '.gitignore'), METRICS_MARK);
+}
+
+function resumeMetrics(f, dir, cache, out) {
+  const e = f.existsSync(cache) ? attempt(() => f.renameSync(cache, dir)) : undefined;
+  if (e) warnMetrics(out, e);
+  if (!f.existsSync(dir)) f.mkdirSync(dir);
+}
+
+// Ritorna true se la cartella e' nostra (assente o con il marcatore).
+function prepareMetrics(f, root, out) {
+  const dir = path.join(root, METRICS);
+  if (f.existsSync(dir) && !isMarked(f, dir)) return false;
+  const e = attempt(() => {
+    if (!f.existsSync(dir)) resumeMetrics(f, dir, path.join(root, CARONTE_DIR, METRICS), out);
+    markMetrics(f, dir);
+  });
+  if (e) warnMetrics(out, e);
+  return true;
+}
+
+function parkMetrics(f, root, dir) {
+  const home = path.join(root, CARONTE_DIR);
+  const gone = { recursive: true, force: true, maxRetries: 3 };
+  if (isDir(f, home)) {
+    const cache = path.join(home, METRICS);
+    f.rmSync(cache, gone);
+    f.renameSync(dir, cache);
+  } else f.rmSync(dir, gone);
+}
+
+function finishMetrics(f, root, out) {
+  const dir = path.join(root, METRICS);
+  if (!f.existsSync(dir)) return;
+  const e = attempt(() => {
+    markMetrics(f, dir);
+    parkMetrics(f, root, dir);
+  });
+  if (!e) return;
+  attempt(() => f.existsSync(dir) && markMetrics(f, dir));
+  warnMetrics(out, e);
+}
+
+function withMetricsDir(root, fn, out, f = fs) {
+  const owned = prepareMetrics(f, root, out);
+  try {
+    return fn();
+  } finally {
+    if (owned) finishMetrics(f, root, out);
+  }
+}
+
 // Ritorna la shell (o null) se i prerequisiti ci sono, false altrimenti.
 function preflight(toolsDir, env, deps, out) {
   const r = checkTools(toolsDir);
@@ -405,8 +489,10 @@ function cmdRun(files, toolsDir, out, { testCommand, receipt, env = process.env,
   const plan = buildPlan({ files, toolsDir, root });
   describePlan(plan).forEach(out);
   const ctx = { out, spawn: deps.spawn, platform: deps.platform, shell, testCommand, env };
-  if (receipt) return runReceipt(plan, ctx, { receipt, files, testCommand, root });
-  return plan.commands.reduce((worst, c) => Math.max(worst, runTool(c, ctx)), 0);
+  const run = () => (receipt
+    ? runReceipt(plan, ctx, { receipt, files, testCommand, root })
+    : plan.commands.reduce((worst, c) => Math.max(worst, runTool(c, ctx)), 0));
+  return withMetricsDir(root, run, out, deps.fs);
 }
 
 function main(argv, env = process.env, out = (s) => console.log(s), deps = defaultDeps()) {

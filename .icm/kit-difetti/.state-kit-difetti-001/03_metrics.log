@@ -1,0 +1,693 @@
+TAP version 13
+# fatal: path '.claude/routing/autopilot.cjs' exists on disk, but not in '9b69fd9'
+# fatal: path '.claude/routing/quality-receipt.cjs' exists on disk, but not in '9b69fd9'
+# fatal: path 'docs/Caronte_Autopilota.md' exists on disk, but not in '9b69fd9'
+# Subtest: C1 sidebarHashes include gli hash a 9b69fd9 dei file kit cambiati dopo
+ok 1 - C1 sidebarHashes include gli hash a 9b69fd9 dei file kit cambiati dopo
+  ---
+  duration_ms: 56.699486
+  type: 'test'
+  ...
+# Subtest: C2 file kit con hash rilasciato a 9b69fd9 si aggiorna senza conflitto, anche con CRLF
+ok 2 - C2 file kit con hash rilasciato a 9b69fd9 si aggiorna senza conflitto, anche con CRLF
+  ---
+  duration_ms: 76.326217
+  type: 'test'
+  ...
+# Subtest: C3 prima installazione e riesecuzione: file assente creato, identico invariato
+ok 3 - C3 prima installazione e riesecuzione: file assente creato, identico invariato
+  ---
+  duration_ms: 28.271947
+  type: 'test'
+  ...
+# Subtest: C4 file personalizzato: conflitto senza modifiche; pannello sidebar salvato in backup
+ok 4 - C4 file personalizzato: conflitto senza modifiche; pannello sidebar salvato in backup
+  ---
+  duration_ms: 328.437372
+  type: 'test'
+  ...
+# Subtest: C5 installedFiles noto aggiorna senza conflitto, anche con CRLF
+ok 5 - C5 installedFiles noto aggiorna senza conflitto, anche con CRLF
+  ---
+  duration_ms: 49.927953
+  type: 'test'
+  ...
+# Subtest: A10 asset extra installati identici al kit e ub-quality si avvia nel progetto
+ok 6 - A10 asset extra installati identici al kit e ub-quality si avvia nel progetto
+  ---
+  duration_ms: 66.315093
+  type: 'test'
+  ...
+# Subtest: A10b extraAssets esportato con i soli due asset
+ok 7 - A10b extraAssets esportato con i soli due asset
+  ---
+  duration_ms: 0.279293
+  type: 'test'
+  ...
+# Subtest: A11 snapshotAt include gli asset extra dalla revisione git
+ok 8 - A11 snapshotAt include gli asset extra dalla revisione git
+  ---
+  duration_ms: 523.958775
+  type: 'test'
+  ...
+# Subtest: A12 hash noti: la versione precedente degli asset del banco non genera conflitto
+ok 9 - A12 hash noti: la versione precedente degli asset del banco non genera conflitto
+  ---
+  duration_ms: 43.563585
+  type: 'test'
+  ...
+# Subtest: findShell legge PATH quando Path non esiste (riga 102)
+ok 10 - findShell legge PATH quando Path non esiste (riga 102)
+  ---
+  duration_ms: 1.594548
+  type: 'test'
+  ...
+# Subtest: findShell legge Path quando PATH non esiste (riga 102)
+ok 11 - findShell legge Path quando PATH non esiste (riga 102)
+  ---
+  duration_ms: 0.472697
+  type: 'test'
+  ...
+# Subtest: findShell scarta system32 e prende la prima cartella valida (riga 103)
+ok 12 - findShell scarta system32 e prende la prima cartella valida (riga 103)
+  ---
+  duration_ms: 0.397677
+  type: 'test'
+  ...
+# Subtest: findShell senza ProgramFiles usa C:\\Program Files (riga 105)
+ok 13 - findShell senza ProgramFiles usa C:\\Program Files (riga 105)
+  ---
+  duration_ms: 0.175413
+  type: 'test'
+  ...
+# Subtest: findShell con ProgramFiles impostato lo usa al posto del default (riga 105)
+ok 14 - findShell con ProgramFiles impostato lo usa al posto del default (riga 105)
+  ---
+  duration_ms: 0.322635
+  type: 'test'
+  ...
+# Subtest: EPERM solo su stderr stampa il suggerimento (riga 122)
+ok 15 - EPERM solo su stderr stampa il suggerimento (riga 122)
+  ---
+  duration_ms: 1.823318
+  type: 'test'
+  ...
+# Subtest: EPERM solo su error.code stampa il suggerimento (riga 122)
+ok 16 - EPERM solo su error.code stampa il suggerimento (riga 122)
+  ---
+  duration_ms: 0.403416
+  type: 'test'
+  ...
+# Subtest: senza EPERM nessun suggerimento, anche per il mutator (righe 122, 139)
+ok 17 - senza EPERM nessun suggerimento, anche per il mutator (righe 122, 139)
+  ---
+  duration_ms: 0.933476
+  type: 'test'
+  ...
+# Subtest: EPERM su un tool diverso dal mutator non stampa il suggerimento (riga 139)
+ok 18 - EPERM su un tool diverso dal mutator non stampa il suggerimento (riga 139)
+  ---
+  duration_ms: 0.964443
+  type: 'test'
+  ...
+# Subtest: stdio: pipe su stderr solo per il mutator (riga 134)
+ok 19 - stdio: pipe su stderr solo per il mutator (riga 134)
+  ---
+  duration_ms: 2.060682
+  type: 'test'
+  ...
+# Subtest: lo stderr del mutator viene riemesso solo se stringa non vuota (riga 136)
+ok 20 - lo stderr del mutator viene riemesso solo se stringa non vuota (riga 136)
+  ---
+  duration_ms: 0.860822
+  type: 'test'
+  ...
+# Subtest: check accetta una ricevuta coerente
+ok 21 - check accetta una ricevuta coerente
+  ---
+  duration_ms: 68.741548
+  type: 'test'
+  ...
+# Subtest: review scrive review.json con commit, file ordinati, intervalli e digest
+ok 22 - review scrive review.json con commit, file ordinati, intervalli e digest
+  ---
+  duration_ms: 342.736194
+  type: 'test'
+  ...
+# Subtest: review con --base usa il commit indicato e rifiuta un riferimento inesistente
+ok 23 - review con --base usa il commit indicato e rifiuta un riferimento inesistente
+  ---
+  duration_ms: 60.350384
+  type: 'test'
+  ...
+# Subtest: check respinge un file modificato dopo la ricevuta
+ok 24 - check respinge un file modificato dopo la ricevuta
+  ---
+  duration_ms: 57.843388
+  type: 'test'
+  ...
+# Subtest: check ignora le sole differenze di fine riga
+ok 25 - check ignora le sole differenze di fine riga
+  ---
+  duration_ms: 56.644634
+  type: 'test'
+  ...
+# Subtest: check respinge un output assente da quality.json
+ok 26 - check respinge un output assente da quality.json
+  ---
+  duration_ms: 59.541349
+  type: 'test'
+  ...
+# Subtest: check respinge un testCommand senza il test richiesto o non valido
+ok 27 - check respinge un testCommand senza il test richiesto o non valido
+  ---
+  duration_ms: 173.139556
+  type: 'test'
+  ...
+# Subtest: check riesegue i test e riporta il fallimento
+ok 28 - check riesegue i test e riporta il fallimento
+  ---
+  duration_ms: 64.40198
+  type: 'test'
+  ...
+# Subtest: check esegue davvero node --test sul file indicato
+ok 29 - check esegue davvero node --test sul file indicato
+  ---
+  duration_ms: 180.480055
+  type: 'test'
+  ...
+# Subtest: check respinge log con sha256 diverso o mancante
+ok 30 - check respinge log con sha256 diverso o mancante
+  ---
+  duration_ms: 76.455428
+  type: 'test'
+  ...
+# Subtest: check respinge un file sorgente assente da lcov e accetta separatori Windows
+ok 31 - check respinge un file sorgente assente da lcov e accetta separatori Windows
+  ---
+  duration_ms: 59.369152
+  type: 'test'
+  ...
+# Subtest: check richiede exit numerico e controlla il log del dryer se presente
+ok 32 - check richiede exit numerico e controlla il log del dryer se presente
+  ---
+  duration_ms: 190.869886
+  type: 'test'
+  ...
+# Subtest: CRAP: soglia 10 esclusa sulle funzioni toccate e voce piu interna
+ok 33 - CRAP: soglia 10 esclusa sulle funzioni toccate e voce piu interna
+  ---
+  duration_ms: 171.057081
+  type: 'test'
+  ...
+# Subtest: CRAP: un file nuovo e tutte le sue voci sono toccate; voce senza riga conta
+ok 34 - CRAP: un file nuovo e tutte le sue voci sono toccate; voce senza riga conta
+  ---
+  duration_ms: 171.262097
+  type: 'test'
+  ...
+# Subtest: CRAP: un intervallo fuori da ogni voce tocca le voci che lo intersecano
+ok 35 - CRAP: un intervallo fuori da ogni voce tocca le voci che lo intersecano
+  ---
+  duration_ms: 60.205326
+  type: 'test'
+  ...
+# Subtest: CRAP: tra voci che contengono l intervallo vale la piu stretta, a parita la prima
+ok 36 - CRAP: tra voci che contengono l intervallo vale la piu stretta, a parita la prima
+  ---
+  duration_ms: 117.669077
+  type: 'test'
+  ...
+# Subtest: CRAP: una voce che coincide con i bordi dell intervallo lo contiene
+ok 37 - CRAP: una voce che coincide con i bordi dell intervallo lo contiene
+  ---
+  duration_ms: 58.351902
+  type: 'test'
+  ...
+# Subtest: CRAP: intervallo fuori da ogni voce, conta solo chi lo interseca (bordo incluso)
+ok 38 - CRAP: intervallo fuori da ogni voce, conta solo chi lo interseca (bordo incluso)
+  ---
+  duration_ms: 60.264018
+  type: 'test'
+  ...
+# Subtest: changedRanges: maxBuffer dei comandi git e pulizia della cartella temporanea
+ok 39 - changedRanges: maxBuffer dei comandi git e pulizia della cartella temporanea
+  ---
+  duration_ms: 35.468142
+  type: 'test'
+  ...
+# Subtest: sopravvissuti: toccati richiedono motivazione, non toccati sono ignorati
+ok 40 - sopravvissuti: toccati richiedono motivazione, non toccati sono ignorati
+  ---
+  duration_ms: 412.336471
+  type: 'test'
+  ...
+# Subtest: non coperti: conta solo count > 0 e il mancante del mutator e sempre un rifiuto
+ok 41 - non coperti: conta solo count > 0 e il mancante del mutator e sempre un rifiuto
+  ---
+  duration_ms: 178.976885
+  type: 'test'
+  ...
+# Subtest: check respinge intervalli diversi e righe non cambiate
+ok 42 - check respinge intervalli diversi e righe non cambiate
+  ---
+  duration_ms: 117.693898
+  type: 'test'
+  ...
+# Subtest: check respinge ricevute mancanti o fase non risolvibile
+ok 43 - check respinge ricevute mancanti o fase non risolvibile
+  ---
+  duration_ms: 97.753419
+  type: 'test'
+  ...
+# Subtest: stageOf normalizza i separatori e codeOutputs filtra .icm e estensioni
+ok 44 - stageOf normalizza i separatori e codeOutputs filtra .icm e estensioni
+  ---
+  duration_ms: 18.144104
+  type: 'test'
+  ...
+# Subtest: changedRanges: cancellazione, aggiunta in coda, solo fine riga, file non tracciato
+ok 45 - changedRanges: cancellazione, aggiunta in coda, solo fine riga, file non tracciato
+  ---
+  duration_ms: 64.932108
+  type: 'test'
+  ...
+# Subtest: main: codici di uscita e messaggi
+ok 46 - main: codici di uscita e messaggi
+  ---
+  duration_ms: 79.331797
+  type: 'test'
+  ...
+# Subtest: main usa la directory corrente quando CLAUDE_PROJECT_DIR manca
+ok 47 - main usa la directory corrente quando CLAUDE_PROJECT_DIR manca
+  ---
+  duration_ms: 39.464433
+  type: 'test'
+  ...
+# Subtest: check con un test che fallisce davvero respinge la ricevuta
+ok 48 - check con un test che fallisce davvero respinge la ricevuta
+  ---
+  duration_ms: 137.524666
+  type: 'test'
+  ...
+# Subtest: M1 senza .caronte la root non conserva .metrics e .caronte non nasce
+ok 49 - M1 senza .caronte la root non conserva .metrics e .caronte non nasce
+  ---
+  duration_ms: 4.448281
+  type: 'test'
+  ...
+# Subtest: M1 il codice di uscita e quello dei tool
+ok 50 - M1 il codice di uscita e quello dei tool
+  ---
+  duration_ms: 1.562123
+  type: 'test'
+  ...
+# Subtest: M1 con --receipt quality.json contiene i dati dei tool
+ok 51 - M1 con --receipt quality.json contiene i dati dei tool
+  ---
+  duration_ms: 6.645973
+  type: 'test'
+  ...
+# Subtest: M2 con .caronte i dati finiscono in .caronte/.metrics e il resto non cambia
+ok 52 - M2 con .caronte i dati finiscono in .caronte/.metrics e il resto non cambia
+  ---
+  duration_ms: 2.035723
+  type: 'test'
+  ...
+# Subtest: M3 e M11 durante i tool il marcatore c e gia e coincide con ensureCaronteDir
+ok 53 - M3 e M11 durante i tool il marcatore c e gia e coincide con ensureCaronteDir
+  ---
+  duration_ms: 1.673868
+  type: 'test'
+  ...
+# Subtest: M4 i dati si riusano tra due esecuzioni tramite .caronte/.metrics
+ok 54 - M4 i dati si riusano tra due esecuzioni tramite .caronte/.metrics
+  ---
+  duration_ms: 1.233275
+  type: 'test'
+  ...
+# Subtest: M5 il residuo marcato ha la precedenza e sostituisce la cache
+ok 55 - M5 il residuo marcato ha la precedenza e sostituisce la cache
+  ---
+  duration_ms: 1.889779
+  type: 'test'
+  ...
+# Subtest: M6 cartella dell'utente (senza gitignore, caronte=false) resta intatta
+ok 56 - M6 cartella dell'utente (senza gitignore, caronte=false) resta intatta
+  ---
+  duration_ms: 0.91995
+  type: 'test'
+  ...
+# Subtest: M6 cartella dell'utente (senza gitignore, caronte=true) resta intatta
+ok 57 - M6 cartella dell'utente (senza gitignore, caronte=true) resta intatta
+  ---
+  duration_ms: 0.964761
+  type: 'test'
+  ...
+# Subtest: M6 cartella dell'utente (gitignore diverso, caronte=false) resta intatta
+ok 58 - M6 cartella dell'utente (gitignore diverso, caronte=false) resta intatta
+  ---
+  duration_ms: 1.882041
+  type: 'test'
+  ...
+# Subtest: M6 cartella dell'utente (gitignore diverso, caronte=true) resta intatta
+ok 59 - M6 cartella dell'utente (gitignore diverso, caronte=true) resta intatta
+  ---
+  duration_ms: 0.999044
+  type: 'test'
+  ...
+# Subtest: M6 cartella dell'utente (file, caronte=false) resta intatta
+ok 60 - M6 cartella dell'utente (file, caronte=false) resta intatta
+  ---
+  duration_ms: 1.057362
+  type: 'test'
+  ...
+# Subtest: M6 cartella dell'utente (file, caronte=true) resta intatta
+ok 61 - M6 cartella dell'utente (file, caronte=true) resta intatta
+  ---
+  duration_ms: 0.760949
+  type: 'test'
+  ...
+# Subtest: M7 un errore del tool si propaga e la root resta pulita
+ok 62 - M7 un errore del tool si propaga e la root resta pulita
+  ---
+  duration_ms: 2.704531
+  type: 'test'
+  ...
+# Subtest: M8 rename EPERM: .metrics resta marcata con i dati, esito invariato, un solo avviso
+ok 63 - M8 rename EPERM: .metrics resta marcata con i dati, esito invariato, un solo avviso
+  ---
+  duration_ms: 9.193419
+  type: 'test'
+  ...
+# Subtest: M8 rename EBUSY: .metrics resta marcata con i dati, esito invariato, un solo avviso
+ok 64 - M8 rename EBUSY: .metrics resta marcata con i dati, esito invariato, un solo avviso
+  ---
+  duration_ms: 10.316296
+  type: 'test'
+  ...
+# Subtest: M8 rm senza .caronte: .metrics resta marcata con i dati, esito invariato, un solo avviso
+ok 65 - M8 rm senza .caronte: .metrics resta marcata con i dati, esito invariato, un solo avviso
+  ---
+  duration_ms: 6.237802
+  type: 'test'
+  ...
+# Subtest: M8 con rm fallito la cartella parziale riceve di nuovo il marcatore
+ok 66 - M8 con rm fallito la cartella parziale riceve di nuovo il marcatore
+  ---
+  duration_ms: 0.666478
+  type: 'test'
+  ...
+# Subtest: M10 errori di preparazione: avviso e stesso esito
+ok 67 - M10 errori di preparazione: avviso e stesso esito
+  ---
+  duration_ms: 4.831945
+  type: 'test'
+  ...
+# Subtest: M10 ripresa fallita: tool su .metrics vuota e root pulita
+ok 68 - M10 ripresa fallita: tool su .metrics vuota e root pulita
+  ---
+  duration_ms: 1.120231
+  type: 'test'
+  ...
+# Subtest: M12 con tool mancanti non si tocca nulla
+ok 69 - M12 con tool mancanti non si tocca nulla
+  ---
+  duration_ms: 0.378255
+  type: 'test'
+  ...
+# Subtest: M9 git resta pulito anche a meta esecuzione (caronte=false)
+ok 70 - M9 git resta pulito anche a meta esecuzione (caronte=false)
+  ---
+  duration_ms: 115.378803
+  type: 'test'
+  ...
+# Subtest: M9 git resta pulito anche a meta esecuzione (caronte=true)
+ok 71 - M9 git resta pulito anche a meta esecuzione (caronte=true)
+  ---
+  duration_ms: 127.681297
+  type: 'test'
+  ...
+# Subtest: --check con cartella vuota elenca i tre tool mancanti
+ok 72 - --check con cartella vuota elenca i tre tool mancanti
+  ---
+  duration_ms: 40.468455
+  type: 'test'
+  ...
+# Subtest: --check con tre cartelle finte non segnala mancanze
+ok 73 - --check con tre cartelle finte non segnala mancanze
+  ---
+  duration_ms: 28.587407
+  type: 'test'
+  ...
+# Subtest: --plan filtra test e documentazione e usa il percorso assoluto del tool
+ok 74 - --plan filtra test e documentazione e usa il percorso assoluto del tool
+  ---
+  duration_ms: 33.95018
+  type: 'test'
+  ...
+# Subtest: --plan scarta i file senza estensione supportata con messaggio
+ok 75 - --plan scarta i file senza estensione supportata con messaggio
+  ---
+  duration_ms: 29.847286
+  type: 'test'
+  ...
+# Subtest: buildPlan e puro e dryer riceve solo le sue estensioni
+ok 76 - buildPlan e puro e dryer riceve solo le sue estensioni
+  ---
+  duration_ms: 0.851004
+  type: 'test'
+  ...
+# Subtest: buildPlan senza file per dryer omette il comando dryer
+ok 77 - buildPlan senza file per dryer omette il comando dryer
+  ---
+  duration_ms: 0.265668
+  type: 'test'
+  ...
+# Subtest: --run esegue i tool con cwd nella radice del progetto
+ok 78 - --run esegue i tool con cwd nella radice del progetto
+  ---
+  duration_ms: 44.849934
+  type: 'test'
+  ...
+# Subtest: --check stampa la nota sul pin di tree-sitter-language-pack
+ok 79 - --check stampa la nota sul pin di tree-sitter-language-pack
+  ---
+  duration_ms: 63.522712
+  type: 'test'
+  ...
+# Subtest: buildPlan senza file utili non produce comandi
+ok 80 - buildPlan senza file utili non produce comandi
+  ---
+  duration_ms: 0.496252
+  type: 'test'
+  ...
+# Subtest: --run con tool mancanti non esegue nulla
+ok 81 - --run con tool mancanti non esegue nulla
+  ---
+  duration_ms: 32.300362
+  type: 'test'
+  ...
+# Subtest: win32: lancia ogni tool con sh e lo script dentro la cartella del tool
+ok 82 - win32: lancia ogni tool con sh e lo script dentro la cartella del tool
+  ---
+  duration_ms: 2.108502
+  type: 'test'
+  ...
+# Subtest: win32 senza shell POSIX: errore esplicito e status 1 senza lanciare nulla
+ok 83 - win32 senza shell POSIX: errore esplicito e status 1 senza lanciare nulla
+  ---
+  duration_ms: 0.680615
+  type: 'test'
+  ...
+# Subtest: spawn con error o status null: messaggio e status 1
+ok 84 - spawn con error o status null: messaggio e status 1
+  ---
+  duration_ms: 1.342348
+  type: 'test'
+  ...
+# Subtest: --run esegue sempre crapper, dryer, mutator e restituisce il peggiore
+ok 85 - --run esegue sempre crapper, dryer, mutator e restituisce il peggiore
+  ---
+  duration_ms: 0.739721
+  type: 'test'
+  ...
+# Subtest: --run senza receipt: stdio del mutator con stderr in pipe, hint EPERM solo per il mutator con EPERM
+ok 86 - --run senza receipt: stdio del mutator con stderr in pipe, hint EPERM solo per il mutator con EPERM
+  ---
+  duration_ms: 0.842447
+  type: 'test'
+  ...
+# Subtest: --run con tool mancanti non lancia alcun processo
+ok 87 - --run con tool mancanti non lancia alcun processo
+  ---
+  duration_ms: 0.605109
+  type: 'test'
+  ...
+# Subtest: --test-command e NODE_OPTIONS vanno solo al mutator
+ok 88 - --test-command e NODE_OPTIONS vanno solo al mutator
+  ---
+  duration_ms: 0.602263
+  type: 'test'
+  ...
+# Subtest: mutator con EPERM: stampa il suggerimento sui symlink
+ok 89 - mutator con EPERM: stampa il suggerimento sui symlink
+  ---
+  duration_ms: 0.433202
+  type: 'test'
+  ...
+# Subtest: --run senza tool stampa i git clone come prima
+ok 90 - --run senza tool stampa i git clone come prima
+  ---
+  duration_ms: 0.249702
+  type: 'test'
+  ...
+# Subtest: parseRunArgs riconosce --receipt
+ok 91 - parseRunArgs riconosce --receipt
+  ---
+  duration_ms: 0.091877
+  type: 'test'
+  ...
+# Subtest: parseCrapEdn legge nome, namespace e crap
+ok 92 - parseCrapEdn legge nome, namespace e crap
+  ---
+  duration_ms: 0.374761
+  type: 'test'
+  ...
+# Subtest: parseMutateEdn legge forme, sopravvissuti e chiavi con virgolette
+ok 93 - parseMutateEdn legge forme, sopravvissuti e chiavi con virgolette
+  ---
+  duration_ms: 0.884064
+  type: 'test'
+  ...
+# Subtest: --receipt scrive quality.json con log, copertura, crap, sopravvissuti e non coperti
+ok 94 - --receipt scrive quality.json con log, copertura, crap, sopravvissuti e non coperti
+  ---
+  duration_ms: 6.076032
+  type: 'test'
+  ...
+# Subtest: --receipt genera lcov con gli argomenti previsti e il NODE_OPTIONS del mutator
+ok 95 - --receipt genera lcov con gli argomenti previsti e il NODE_OPTIONS del mutator
+  ---
+  duration_ms: 3.157351
+  type: 'test'
+  ...
+# Subtest: --receipt registra l exit dei tool senza fallire e conserva la cartella coverage esistente
+ok 96 - --receipt registra l exit dei tool senza fallire e conserva la cartella coverage esistente
+  ---
+  duration_ms: 3.037558
+  type: 'test'
+  ...
+# Subtest: --receipt non eredita NODE_TEST_CONTEXT nella generazione della copertura
+ok 97 - --receipt non eredita NODE_TEST_CONTEXT nella generazione della copertura
+  ---
+  duration_ms: 2.55315
+  type: 'test'
+  ...
+# Subtest: --receipt scarta un crap.edn vecchio se crapper non scrive nulla
+ok 98 - --receipt scarta un crap.edn vecchio se crapper non scrive nulla
+  ---
+  duration_ms: 1.65532
+  type: 'test'
+  ...
+# Subtest: --receipt senza risultati recenti del mutator segna il file come missing
+ok 99 - --receipt senza risultati recenti del mutator segna il file come missing
+  ---
+  duration_ms: 1.94234
+  type: 'test'
+  ...
+# Subtest: --receipt senza lcov o con test falliti esce 1 senza ricevuta e ripulisce
+ok 100 - --receipt senza lcov o con test falliti esce 1 senza ricevuta e ripulisce
+  ---
+  duration_ms: 1.600009
+  type: 'test'
+  ...
+# Subtest: --receipt con spawn in errore o senza codice esce 1 senza ricevuta
+ok 101 - --receipt con spawn in errore o senza codice esce 1 senza ricevuta
+  ---
+  duration_ms: 2.093318
+  type: 'test'
+  ...
+# Subtest: --receipt senza --test-command node --test esce 2
+ok 102 - --receipt senza --test-command node --test esce 2
+  ---
+  duration_ms: 1.394522
+  type: 'test'
+  ...
+# Subtest: --receipt elimina un vecchio lcov prima di generarlo
+ok 103 - --receipt elimina un vecchio lcov prima di generarlo
+  ---
+  duration_ms: 1.987389
+  type: 'test'
+  ...
+# Subtest: buildReceipt usa il namespace derivato dal percorso quando manca l EDN
+ok 104 - buildReceipt usa il namespace derivato dal percorso quando manca l EDN
+  ---
+  duration_ms: 0.479928
+  type: 'test'
+  ...
+# Subtest: parseCrapEdn scarta voci con nome o crap non leggibili
+ok 105 - parseCrapEdn scarta voci con nome o crap non leggibili
+  ---
+  duration_ms: 0.140143
+  type: 'test'
+  ...
+# Subtest: parseMutateEdn accetta chiavi array da 5 elementi e scarta le altre
+ok 106 - parseMutateEdn accetta chiavi array da 5 elementi e scarta le altre
+  ---
+  duration_ms: 0.252295
+  type: 'test'
+  ...
+# Subtest: parseMutateEdn: una form senza contatori li vale 0
+ok 107 - parseMutateEdn: una form senza contatori li vale 0
+  ---
+  duration_ms: 0.117387
+  type: 'test'
+  ...
+# Subtest: buildReceipt include il risultato del mutator a startedAt - 1000 e scarta quello precedente
+ok 108 - buildReceipt include il risultato del mutator a startedAt - 1000 e scarta quello precedente
+  ---
+  duration_ms: 0.84712
+  type: 'test'
+  ...
+# Subtest: --receipt: lcov di 0 byte non vale, di 1 byte si
+ok 109 - --receipt: lcov di 0 byte non vale, di 1 byte si
+  ---
+  duration_ms: 3.153546
+  type: 'test'
+  ...
+# Subtest: --receipt ripulisce coverage creata con altri file e tollera che sparisca
+ok 110 - --receipt ripulisce coverage creata con altri file e tollera che sparisca
+  ---
+  duration_ms: 3.318796
+  type: 'test'
+  ...
+# Subtest: --receipt elimina anche una cartella .metrics/crap con file vecchi
+ok 111 - --receipt elimina anche una cartella .metrics/crap con file vecchi
+  ---
+  duration_ms: 1.767364
+  type: 'test'
+  ...
+# Subtest: CLAUDE.md cita ub-mode
+ok 112 - CLAUDE.md cita ub-mode
+  ---
+  duration_ms: 0.122637
+  type: 'test'
+  ...
+# Subtest: SKILL.md non contiene "main line" fuori dalla nota di adattamento
+ok 113 - SKILL.md non contiene "main line" fuori dalla nota di adattamento
+  ---
+  duration_ms: 0.098202
+  type: 'test'
+  ...
+1..113
+# tests 113
+# suites 0
+# pass 113
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3349.258891
+OK .icm/kit-difetti/03_metrics
+03_metrics ok
