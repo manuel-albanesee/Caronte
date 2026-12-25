@@ -96,3 +96,21 @@ Limiti:
 - 2 sessioni sono state ripetute per il limite di utilizzo dell'account.
 
 Spesa: 52,81 USD su 80 USD disponibili, pilota compreso.
+
+## Rimisura dopo le correzioni (kit-difetti-001)
+
+Rimisura separata di C su T6 e T8 dopo le correzioni del kit (commit `919582a`), con lo stesso protocollo (`9ac127f98b93`). La rimisura non modifica il verdetto di bench-kit-001.
+
+| Sessione | Oracolo prima | Oracolo ora | Mutanti eliminati prima | Mutanti eliminati ora | Revisione prima (su 10) | Revisione ora (su 10) | Costo ora (USD) | Tempo ora (s) |
+|---|---|---|---|---|---|---|---|---|
+| C-T6-r1 | 1 | 1 | 100% | 100% | 10 | 9 | 1,46 | 255 |
+| C-T6-r2 | 0 | 1 | 0% | 100% | 0 | 10 | 1,57 | 301 |
+| C-T8-r1 | 1 | 1 | 57% | 71% | 9 | 7 | 1,87 | 393 |
+| C-T8-r2 | 0 | 1 | 0% | 0% | 0 | 7 | 2,40 | 543 |
+
+Lettura: le due sessioni che prima si fermavano senza codice ora riescono. I file fuori perimetro (`out_of_scope`) salgono da 0 a 1-4 per sessione: sono `docs/Caronte_Autopilota.md`, ora installato dal kit (1 per sessione), e i 3 file `.metrics/` lasciati dagli strumenti di qualità che C ora può eseguire (3 sessioni su 4). Gonfiano anche `diff_size`; il codice sta solo nei file del lavoro. Lo 0% di mutanti di C-T8-r2 è un limite della metrica: i suoi 9 test passano sul suo codice ma falliscono tutti sulla soluzione di riferimento (controllano testi d'errore esatti e una scelta sui tassi), quindi il banco non li può usare. In quella sessione `ub-quality.cjs --check` tramite `rtk proxy` è stato negato dai permessi.
+
+Limiti: 2 lavori, 2 prove ciascuno, braccio C soltanto. La sessione `C-T8-r2~a2` è stata interrotta per il limite di utilizzo e ripetuta.
+
+Spesa: 60,97 USD su 80 USD disponibili, pilota e rimisura compresi.
+Dettaglio della rimisura (`costiUsd`): sessioni 7,299274 USD, interrotte 0,735248 USD, revisioni 0,125796 USD, totale 8,160318 USD.

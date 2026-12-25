@@ -51,6 +51,34 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "02_rimisura",
+      "objective": "Registrare la rimisura di C su T6 e T8 dopo le correzioni: copia di rimisura.json, sezione in coda a doc/14-Benchmark.md, handoff; non modifica il verdetto bench-kit-001.",
+      "contract": ".icm/kit-difetti/02_rimisura/CONTEXT.md",
+      "inputs": [
+        ".icm/kit-difetti/02_rimisura/input/rimisura.json",
+        ".icm/bench-kit/07_misura/output/bench-kit-001/results.json",
+        ".icm/bench-kit/01_protocollo/output/bench-kit-001/protocol.json"
+      ],
+      "outputs": [
+        ".icm/kit-difetti/02_rimisura/output/kit-difetti-001/rimisura.json",
+        ".icm/kit-difetti/02_rimisura/output/kit-difetti-001/handoff.md",
+        "doc/14-Benchmark.md"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "dependsOn": [
+        "01_correzioni"
+      ],
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),a=require('assert'),c=require('crypto');\nconst j=p=>JSON.parse(fs.readFileSync(p,'utf8'));\nconst S='.icm/kit-difetti/02_rimisura/',O=S+'output/kit-difetti-001/';\na.ok(fs.readFileSync(O+'rimisura.json').equals(fs.readFileSync(S+'input/rimisura.json')),'R1 rimisura.json diverso da input');\nconst r=j(O+'rimisura.json'),res=j('.icm/bench-kit/07_misura/output/bench-kit-001/results.json');\nconst ids=['C-T6-r1','C-T6-r2','C-T8-r1','C-T8-r2'];\na.deepStrictEqual(r.ora.map(x=>x.id).sort(),ids,'R2 ora');\na.ok(r.ora.every(x=>x.status==='ok'),'R2 status ora');\na.deepStrictEqual(r.prima.map(x=>x.id).sort(),ids,'R2 prima');\nfor(const p of r.prima){const q=res.sessions.find(x=>x.id===p.id);a.ok(q,'R2 '+p.id);a.strictEqual(p.costUsd,q.costUsd,'R2 costo '+p.id);a.deepStrictEqual(p.metrics,q.metrics,'R2 metrics '+p.id)}\na.deepStrictEqual(r.frozen,res.frozen,'R2 frozen');\nconst sum=l=>l.reduce((t,x)=>t+x.costUsd,0),eq=(x,y,m)=>a.ok(typeof x==='number'&&Math.abs(x-y)<1e-6,m);\nconst k=r.costiUsd;eq(k.sessioni,sum(r.ora),'R3 sessioni');eq(k.interrotte,sum(r.interrotte),'R3 interrotte');eq(k.revisioni,sum(r.revisioniOra),'R3 revisioni');eq(k.totale,k.sessioni+k.interrotte+k.revisioni,'R3 totale');\neq(res.costs.sessionsUsd+res.costs.reviewsUsd+res.costs.cutUsd,45.999687,'R3 misura');\nconst spesa=6.805323+45.999687+k.totale;a.ok(spesa<=80,'R3 tetto');\na.strictEqual(r.revisioniOra.length,4,'R3 revisioniOra');\nconst d=fs.readFileSync('doc/14-Benchmark.md','utf8').replace(/\\r\\n/g,'\\n');\nconst H='## Rimisura dopo le correzioni (kit-difetti-001)',N='## Note di lettura (bench-kit-001)';\na.strictEqual(d.split(H).length-1,1,'R4 sezione una volta');\na.ok(d.includes('## Misura del kit (bench-kit-001)')&&d.includes(N),'R4 sezioni esistenti');\nconst i=d.indexOf(H);a.ok(i>d.indexOf(N)&&d[i-1]==='\\n','R4 posizione');\na.strictEqual(c.createHash('sha256').update(d.slice(0,i).trimEnd()).digest('hex'),'29fc1394021439ddac3fe842ec84f348fd4e2a0886bcdc8467041570e68a98d4','R4 testo precedente modificato');\nconst sez=d.slice(i);a.ok(sez.includes('non modifica il verdetto'),'R4 frase');a.ok(sez.includes(spesa.toFixed(2).replace('.',',')),'R4 spesa');\na.ok(fs.readFileSync(O+'handoff.md','utf8').trim().length>0,'R5 handoff');\nconsole.log('02_rimisura ok');"
+        ],
+        "timeoutMs": 60000
+      }
     }
   ]
 }
