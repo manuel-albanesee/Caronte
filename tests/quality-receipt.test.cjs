@@ -562,18 +562,7 @@ test('check --plan: piano inesistente, id non valido, quality.json o review.json
   assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /RIFIUTO: quality\.json mancante.*\nRIFIUTO: review\.json mancante/);
 });
 
-test('check --plan: file di codice senza righe cambiate, test fuori dal testCommand, mutanti e CRAP', () => {
-  const files = ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs', 'src/c.cjs'];
-  const unchanged = { root: makeRepo() };
-  put(unchanged.root, 'src/c.cjs', "'use strict';\n");
-  git(unchanged.root, 'add', '-A');
-  git(unchanged.root, 'commit', '-q', '-m', 'c');
-  writePlan(unchanged.root, { files, baseline: git(unchanged.root, 'rev-parse', 'HEAD^{tree}') });
-  qr.review(unchanged.root, null, { plan: PLAN_ID, spawn: fakeSpawn() });
-  writeReceipt(unchanged.root, undefined, path.dirname(planOut(unchanged.root)));
-  const same = runMain(unchanged.root, ['check', '--plan', PLAN_ID]);
-  assert.match(same.text, /nessuna riga cambiata in src\/a\.cjs/);
-
+test('check --plan: test fuori dal testCommand, mutanti e CRAP', () => {
   const notInCmd = planReady({}, (q) => { q.testCommand = 'node --test tests/altro.test.cjs'; });
   assert.match(runMain(notInCmd.root, ['check', '--plan', PLAN_ID]).text, /test non presente nel testCommand: tests\/a\.test\.cjs/);
 
@@ -608,6 +597,158 @@ test('argomenti --plan: uso errato esce 2, --base con --plan e vietato', () => {
   const both = runMain(root, ['review', '--plan', PLAN_ID, '--base', 'HEAD']);
   assert.equal(both.status, 2);
   assert.match(both.err[0], /--base non ammesso con --plan/);
+});
+
+// ---- riapertura: output = file che differiscono dalla base, --base light:<X> ----
+const planFiles = (...files) => ({ files, tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }] });
+const reviewPlan = (root, ...extra) => runMain(root, ['review', '--plan', PLAN_ID, ...extra]);
+const checkPlan = (root) => runMain(root, ['check', '--plan', PLAN_ID]);
+const planReviewFile = (root) => path.join(planOut(root), 'review.json');
+const readReview = (root) => JSON.parse(fs.readFileSync(planReviewFile(root), 'utf8'));
+
+function committedRepo() {
+  const root = makeRepo();
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'lavoro');
+  return root;
+}
+
+test('differs: new oppure almeno un intervallo, mai per righe uguali o soli fine riga', () => {
+  const root = makeRepo();
+  const spawn = fakeSpawn();
+  assert.equal(qr.differs(root, 'HEAD', 'src/a.cjs', spawn), true);
+  assert.equal(qr.differs(root, 'HEAD', 'src/b.cjs', spawn), true);
+  put(root, 'src/a.cjs', BASE_A.replace(/\n/g, '\r\n'));
+  assert.equal(qr.differs(root, 'HEAD', 'src/a.cjs', spawn), false);
+  assert.equal(qr.differs(root, 'HEAD', 'tests/a.test.cjs'), true);
+});
+
+test('criterio 13: file eliminato e file modificato, si misura solo quello rimasto', () => {
+  const root = makeRepo();
+  fs.rmSync(path.join(root, 'src/b.cjs'));
+  writePlan(root, planFiles('src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'));
+  const r = reviewPlan(root);
+  assert.equal(r.status, 0, r.text);
+  assert.deepEqual(readReview(root).files.map((f) => f.path), ['src/a.cjs', 'tests/a.test.cjs']);
+  put(root, 'src/b.cjs', B_SRC);
+  writeReceipt(root, (q) => { q.files = q.files.filter((f) => f.path !== 'src/b.cjs'); q.crap = q.crap.filter((c) => c.file !== 'src/b.cjs'); }, path.dirname(planOut(root)));
+  fs.rmSync(path.join(root, 'src/b.cjs'));
+  const c = checkPlan(root);
+  assert.equal(c.status, 0, c.text);
+});
+
+test('criteri 14-15: solo il file cambiato e misurato, poi un file non in ricevuta lo respinge', () => {
+  const root = committedRepo();
+  put(root, 'src/a.cjs', `${NEW_A}// più\n`);
+  writePlan(root, { ...planFiles('src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'), baseline: git(root, 'rev-parse', 'HEAD^{tree}') });
+  const r = reviewPlan(root);
+  assert.equal(r.status, 0, r.text);
+  assert.deepEqual(readReview(root).files.map((f) => f.path), ['src/a.cjs']);
+  writeReceipt(root, (q) => { q.files = q.files.filter((f) => f.path === 'src/a.cjs'); q.crap = q.crap.filter((c) => c.file === 'src/a.cjs'); }, path.dirname(planOut(root)));
+  const ok = checkPlan(root);
+  assert.equal(ok.status, 0, ok.text);
+  put(root, 'src/b.cjs', `${B_SRC}// b\n`);
+  const bad = checkPlan(root);
+  assert.equal(bad.status, 1);
+  assert.match(bad.text, /src\/b\.cjs assente da review\.json/);
+});
+
+test('criteri 16 e 19: niente da misurare, anche con soli fine riga; review.json non scritto', () => {
+  const root = committedRepo();
+  const baseline = git(root, 'rev-parse', 'HEAD^{tree}');
+  writePlan(root, { ...planFiles('src/a.cjs', 'src/b.cjs'), baseline });
+  const none = reviewPlan(root);
+  assert.equal(none.status, 1);
+  assert.equal(none.err[0], `errore: nessun file di codice del piano ${PLAN_ID} differisce dalla base ${baseline}: niente da misurare`);
+  assert.equal(fs.existsSync(planReviewFile(root)), false);
+  put(root, 'src/a.cjs', NEW_A.replace(/\n/g, '\r\n'));
+  assert.match(reviewPlan(root).err[0], /niente da misurare/);
+  assert.equal(fs.existsSync(planReviewFile(root)), false);
+});
+
+test('criterio 17: un file riportato alla base dopo la review fa rigenerare la review', () => {
+  const { root } = planReady();
+  git(root, 'checkout', '--', 'src/a.cjs');
+  const r = checkPlan(root);
+  assert.equal(r.status, 1);
+  assert.match(r.text, /src\/a\.cjs in review\.json non differisce più dalla base: rigenera review/);
+  assert.doesNotMatch(r.text, /src\/b\.cjs in review\.json/);
+});
+
+test('criteri 18 e 20: baseCommit alterato rifiutato, review senza baseRef confrontata con la baseline', () => {
+  const { root } = planReady();
+  const file = planReviewFile(root);
+  const rev = readReview(root);
+  assert.equal(rev.baseRef, null);
+  fs.writeFileSync(file, JSON.stringify({ ...rev, baseCommit: git(root, 'rev-parse', 'HEAD') }));
+  const bad = checkPlan(root);
+  assert.equal(bad.status, 1);
+  assert.match(bad.text, /baseCommit di review\.json non corrisponde alla base ammessa \(baseline del piano\)/);
+  const { baseRef: _tolto, ...old } = rev;
+  fs.writeFileSync(file, JSON.stringify(old));
+  assert.equal(checkPlan(root).status, 0);
+});
+
+function lightPlanRepo(extra) {
+  const root = makeRepo();
+  const baseCommit = git(root, 'rev-parse', 'HEAD');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'lavoro di X');
+  if (extra !== false) git(root, 'update-ref', `refs/caronte/light/${LIGHT_ID}`, baseCommit);
+  writePlan(root, { ...planFiles('src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'), baseline: git(root, 'rev-parse', 'HEAD^{tree}') });
+  return { root, baseCommit };
+}
+
+test('criteri 11 e 20: --base light:<X> misura il file di X, check ricalcola la base dal ref', () => {
+  const { root, baseCommit } = lightPlanRepo();
+  assert.match(reviewPlan(root).err[0], /niente da misurare/);
+  const r = reviewPlan(root, '--base', `light:${LIGHT_ID}`);
+  assert.equal(r.status, 0, r.text);
+  const rev = readReview(root);
+  assert.equal(rev.baseCommit, baseCommit);
+  assert.equal(rev.baseRef, `light:${LIGHT_ID}`);
+  assert.deepEqual(rev.files.find((f) => f.path === 'src/a.cjs').ranges, [[7, 7], [12, 12]]);
+  writeReceipt(root, undefined, path.dirname(planOut(root)));
+  const c = checkPlan(root);
+  assert.equal(c.status, 0, c.text);
+  const q = JSON.parse(fs.readFileSync(path.join(planOut(root), 'quality.json'), 'utf8'));
+  assert.ok(q.files.some((f) => f.path === 'src/a.cjs'));
+  fs.writeFileSync(planReviewFile(root), JSON.stringify({ ...rev, baseRef: null }));
+  assert.match(checkPlan(root).text, /baseCommit di review\.json non corrisponde alla base ammessa \(baseline del piano\)/);
+  fs.writeFileSync(planReviewFile(root), JSON.stringify({ ...rev, baseCommit: git(root, 'rev-parse', 'HEAD') }));
+  assert.match(checkPlan(root).text, /non corrisponde alla base ammessa \(light:/);
+});
+
+test('criterio 20: ref light mancante durante check rifiuta con exit 1', () => {
+  const { root } = lightPlanRepo();
+  reviewPlan(root, '--base', `light:${LIGHT_ID}`);
+  writeReceipt(root, undefined, path.dirname(planOut(root)));
+  git(root, 'update-ref', '-d', `refs/caronte/light/${LIGHT_ID}`);
+  const c = checkPlan(root);
+  assert.equal(c.status, 1);
+  assert.match(c.text, new RegExp(`ref light:${LIGHT_ID} assente`));
+});
+
+test('criterio 12: --base con --plan ammette solo light:<X> valido con ref presente', () => {
+  const { root } = lightPlanRepo(false);
+  for (const bad of ['HEAD', 'light:../x', 'light:', 'light:a/b', 'xlight:abc', 'light:abc ']) {
+    const r = reviewPlan(root, '--base', bad);
+    assert.equal(r.status, 2, bad);
+    assert.match(r.err[0], /--base non ammesso con --plan/);
+  }
+  const notId = reviewPlan(root, '--base', 'light:abc');
+  assert.equal(notId.status, 1);
+  assert.equal(notId.err[0], 'errore: ID non valido: abc');
+  const absent = reviewPlan(root, '--base', `light:${LIGHT_ID}`);
+  assert.equal(absent.status, 2);
+  assert.equal(absent.err[0], `errore: ref light:${LIGHT_ID} assente: concedi il rimedio dal gate`);
+  assert.equal(fs.existsSync(planReviewFile(root)), false);
+});
+
+test('la riga USO mostra --base light:<id> per --plan', () => {
+  const err = [];
+  assert.equal(qr.main(['x'], {}, () => {}, (s) => err.push(s)), 2);
+  assert.match(err[0], /--plan <id> \[--base light:<id>\]/);
 });
 
 // ---- review --base light:<id> ----

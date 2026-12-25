@@ -29,3 +29,35 @@
 - `planTests` confronta `--tests` come testo.
 - `stageIdOf` tratta allo stesso modo qualsiasi errore di lettura del manifest per i percorsi assoluti.
 - Un mutante di `quality-receipt.cjs` può scrivere una `review.json` nella cartella corrente: dopo ogni mutator controllare i residui.
+
+---
+
+# Riapertura: base e output del piano (criteri 11-20)
+
+## Aggiunto
+- `quality-receipt.cjs`: `differs` (esportata), `lightRefBase`, `planBase`, `planOutputs`, `staleReasons`; `review --plan <id> --base light:<X>` legge il ref `refs/caronte/light/<X>`; `review.json` registra `baseRef`.
+- `tests/quality-receipt.test.cjs`: dieci test nuovi sui criteri 11-20.
+
+## Modificato
+- In modalità piano si misurano solo i file di codice esistenti che differiscono dalla base. Se non ce ne sono: «niente da misurare», exit 1, nessuna `review.json`.
+- `check --plan` ricalcola base e output e rifiuta una `baseCommit` diversa o un file riportato alla base dopo la review.
+- Tolta dal test `check --plan` la parte «nessuna riga cambiata»: in modalità piano il caso non esiste più. In modalità fase la regola resta coperta.
+
+## Corretto
+- Il debito leggero ora può essere misurato sulla base della radice anche quando il codice è già registrato in un commit.
+
+## Motivi
+- La ricevuta deve coprire tutto e solo ciò che è cambiato rispetto a una base che chi consegna non può scegliere.
+- Test scritti prima del codice: esito iniziale riportato dal worker 43 riusciti e 10 falliti su 53. Il criterio 13 è rimasto rosso per un difetto della fixture, poi corretto.
+
+## Comandi ed esiti (orchestratore)
+- `node --test tests/quality-receipt.test.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs`: 121 riusciti, 0 falliti.
+- Review della fase con `--base 7620f49`. crapper: massimo 8 (`runTool`, non toccata). mutator: 265 uccisi su 270 (98,1%), 0 non coperti.
+- `delivery.cjs handoff` e `review` su `762d5b6e-4e6e-4c4e-8f32-5e6689d73a31`: registrati, diff letto. `delivery.cjs check`: non eseguito, stesso motivo della prima consegna.
+- Suite completa: non eseguita (spetta alla 06).
+
+## Mutanti
+- 5 sopravvissuti, tutti in `ub-quality.cjs` e in funzioni non toccate, gli stessi della prima consegna.
+
+## Limiti e voci da verificare
+- In `check --plan` gli errori di base e «niente da misurare» portano il prefisso «piano non risolvibile».

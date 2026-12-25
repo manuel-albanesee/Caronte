@@ -11,7 +11,7 @@ const { spawnSync } = require('node:child_process');
 const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java']);
 const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$/;
 const CRAP_LIMIT = 10;
-const USO = 'Uso: quality-receipt.cjs review (<dir-fase> [--base <commit>|light:<id>] | --plan <id>) [--equivalent <id>:<motivo>]... | check (<dir-fase> --tests <file...> | --plan <id> [--tests <file...>])';
+const USO = 'Uso: quality-receipt.cjs review (<dir-fase> [--base <commit>|light:<id>] | --plan <id> [--base light:<id>]) [--equivalent <id>:<motivo>]... | check (<dir-fase> --tests <file...> | --plan <id> [--tests <file...>])';
 // Stesso pattern degli ID di delivery.cjs (non esportato).
 const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LIGHT = 'light:';
@@ -100,6 +100,11 @@ function changedRanges(root, base, rel, spawn = spawnSync) {
   return diffTexts(spawn, old, fs.readFileSync(path.resolve(root, rel), 'utf8'));
 }
 
+function differs(root, base, rel, spawn = spawnSync) {
+  const r = changedRanges(root, base, rel, spawn);
+  return r === 'new' || r.length > 0;
+}
+
 function revParse(spawn, root, ref) {
   const out = gitText(spawn, root, ['rev-parse', '--verify', `${ref}^{commit}`]);
   if (out === null || !/^[0-9a-f]{40}$/.test(out.trim())) throw new Error(`commit base non valido: ${ref}`);
@@ -149,16 +154,43 @@ function planBaseline(spawn, root, plan) {
   return out.trim();
 }
 
+const LIGHT_REF = /^light:([A-Za-z0-9._-]+)$/;
+
+function lightRefBase(spawn, root, id) {
+  validId(id);
+  try {
+    return revParse(spawn, root, `refs/caronte/light/${id}`);
+  } catch {
+    throw new UsageError(`ref light:${id} assente: concedi il rimedio dal gate`);
+  }
+}
+
+function planBase(spawn, root, plan, ref) {
+  if (!ref) return planBaseline(spawn, root, plan);
+  const m = LIGHT_REF.exec(String(ref));
+  if (!m) throw new UsageError('--base non ammesso con --plan');
+  return lightRefBase(spawn, root, m[1]);
+}
+
+function planOutputs(root, plan, id, base, spawn) {
+  const own = codeOutputs({ outputs: plan.files }).filter((rel) => fs.existsSync(path.resolve(root, rel)));
+  const out = own.filter((rel) => differs(root, base, rel, spawn));
+  if (!out.length) throw new Error(`nessun file di codice del piano ${id} differisce dalla base ${base}: niente da misurare`);
+  return out;
+}
+
 function planTarget(root, id, spawn) {
   const plan = loadPlanOf(root, id);
   return {
     where: path.join(workDir(root, spawn, id), 'quality', 'output'),
     unresolved: 'piano non risolvibile',
     stage: () => id,
-    outputs: () => codeOutputs({ outputs: plan.files }),
-    base: (base) => {
-      if (base) throw new UsageError('--base non ammesso con --plan');
-      return planBaseline(spawn, root, plan);
+    outputs: (base) => planOutputs(root, plan, id, base, spawn),
+    base: (ref) => planBase(spawn, root, plan, ref),
+    recheck: (rev) => {
+      const base = planBase(spawn, root, plan, rev.baseRef);
+      if (base !== rev.baseCommit) throw new Error(`baseCommit di review.json non corrisponde alla base ammessa (${rev.baseRef || 'baseline del piano'})`);
+      return base;
     },
     tests: (given) => planTests(plan, given),
   };
@@ -200,11 +232,12 @@ function review(root, dir, opts = {}) {
   const t = targetOf(root, dir, opts, spawn);
   const stage = t.stage();
   const baseCommit = t.base(opts.base);
-  const files = [...t.outputs()].sort().map((rel) => reviewEntry(root, baseCommit, rel, spawn));
+  const files = [...t.outputs(baseCommit)].sort().map((rel) => reviewEntry(root, baseCommit, rel, spawn));
   const data = {
     version: 1,
     stage,
     baseCommit,
+    baseRef: opts.base || null,
     reviewedAt: new Date().toISOString(),
     files,
     diffSha256: diffDigest(files),
@@ -249,7 +282,7 @@ function loadReceipt(t) {
   const missing = missingReceipt(t.where, quality, review);
   if (missing.length) return { reasons: missing };
   try {
-    return { reasons: [], quality, review, outputs: t.outputs() };
+    return { reasons: [], quality, review, outputs: t.outputs(t.recheck && t.recheck(review)) };
   } catch (e) {
     return { reasons: [`${t.unresolved}: ${e.message}`] };
   }
@@ -346,6 +379,11 @@ function checkForms(quality, review) {
   return [...survivors, ...uncovered];
 }
 
+function staleReasons(rev, outputs) {
+  return rev.files.filter((f) => !outputs.includes(f.path))
+    .map((f) => `${f.path} in review.json non differisce più dalla base: rigenera review`);
+}
+
 function collectReasons(root, t, given, spawn) {
   const tests = t.tests(given);
   const rc = loadReceipt(t);
@@ -355,6 +393,7 @@ function collectReasons(root, t, given, spawn) {
     ...checkTestList(quality, tests),
     ...runTests(root, tests, spawn),
     ...outputs.flatMap((rel) => checkOutput(root, quality, rev, rel)),
+    ...(t.recheck ? staleReasons(rev, outputs) : []),
     ...outputs.flatMap((rel) => rangeReasons(root, rev, rel, spawn)),
     ...checkCoverage(root, quality, outputs),
     ...checkToolLogs(root, quality.tools),
@@ -438,4 +477,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), err = (s) =>
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { SUPPORTED, TEST_PATTERN, sha256Text, stageOf, codeOutputs, changedRanges, review, check, main };
+module.exports = { SUPPORTED, TEST_PATTERN, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main };
