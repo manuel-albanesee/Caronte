@@ -9,6 +9,7 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { fsrHome } = require('./caronte-home.cjs');
+const lightPath = require('./light-path.cjs');
 
 const MODES = new Set(['balanced', 'strict']);
 const GENERIC_AGENTS = ['general-purpose', 'claude'];
@@ -21,23 +22,46 @@ function policyError(message, reason = 'routing_policy') {
 }
 const readJSON = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
 
-function load(root, env = process.env) {
-  let data;
-  try { data = readJSON(path.join(root, '.claude', 'routing', 'policy.json')); }
+const LIGHT_DEFAULTS = {
+  enabled: true,
+  minReason: 20,
+  thresholds: { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } },
+  sensitivePrefixes: ['.claude/', '.icm/', '.github/', 'install.cjs', 'previous-files.json', 'package.json'],
+  qualityExt: ['.js', '.cjs', '.mjs'],
+  docExt: ['.md', '.txt', '.json', '.yml', '.yaml', '.toml'],
+};
+function mergeLight(custom = {}) {
+  const thresholds = { ...LIGHT_DEFAULTS.thresholds, ...custom.thresholds };
+  return { ...LIGHT_DEFAULTS, ...custom, thresholds };
+}
+
+function readPolicy(root) {
+  try { return readJSON(path.join(root, '.claude', 'routing', 'policy.json')); }
   catch (error) {
     if (error.code === 'ENOENT') throw policyError('policy.json mancante in .claude/routing: il routing di Caronte è obbligatorio. Ripristinalo con caronte update o caronte install-project.');
     throw policyError('policy.json non leggibile: ' + error.message);
   }
-  // off non è più ammesso: un CARONTE_DELEGATION=off residuo è ignorato a favore del mode della policy.
-  const pick = value => value && value !== 'off' ? value : null;
-  const mode = pick(env.CARONTE_DELEGATION) || pick(data.mode) || 'balanced';
+}
+// off non è più ammesso: un CARONTE_DELEGATION=off residuo è ignorato a favore del mode della policy.
+function pickMode(value) { return value && value !== 'off' ? value : null; }
+function resolveMode(data, env) {
+  const mode = pickMode(env.CARONTE_DELEGATION) || pickMode(data.mode) || 'balanced';
   if (!MODES.has(mode)) throw policyError('Modalità di delega non valida: ' + mode + ' (balanced, strict).');
+  return mode;
+}
+function checkShape(data) {
   if (data.version !== 1 || !data.classes || typeof data.classes !== 'object') throw policyError('policy.json non valido.');
-  for (const [name, cls] of Object.entries(data.classes)) {
-    if (tierOf(cls.maxModel) === null) throw policyError('Classe senza maxModel valido (haiku, sonnet, opus, fable): ' + name);
-    if (cls.maxEffort !== undefined && effortRank(cls.maxEffort) === null) throw policyError('maxEffort non valido nella classe ' + name);
-  }
-  return { ...data, mode };
+}
+function checkClassRule(name, cls) {
+  if (tierOf(cls.maxModel) === null) throw policyError('Classe senza maxModel valido (haiku, sonnet, opus, fable): ' + name);
+  if (cls.maxEffort !== undefined && effortRank(cls.maxEffort) === null) throw policyError('maxEffort non valido nella classe ' + name);
+}
+function load(root, env = process.env) {
+  const data = readPolicy(root);
+  const mode = resolveMode(data, env);
+  checkShape(data);
+  for (const [name, cls] of Object.entries(data.classes)) checkClassRule(name, cls);
+  return { ...data, mode, lightPath: mergeLight(data.lightPath) };
 }
 
 function tier(model) { return tierOf(model); }
@@ -204,20 +228,17 @@ function specialistsFor(policy, root, cls, fsrAgents = [], env = process.env) {
 }
 
 // ---- Dopo il parsing del brief: classe, profilo, specialista, modello, fase ICM ----
-function checkRouting(policy, root, event, { constraints, meta, stage, run, plan, activeRuns, fsrAgents }, env = process.env) {
-  const input = event.tool_input || {};
-  const profile = input.subagent_type;
-  const write = constraints.CAPABILITY === 'write' || constraints.REVIEW_ID !== undefined;
-  // ICM obbligatorio: ogni delega di scrittura appartiene a una fase di un run ICM.
-  if (meta.ICM_SKIP !== undefined) {
-    throw policyError('ICM_SKIP non è più ammesso: la metodologia ICM è obbligatoria. Collega la delega a una fase con ICM_RUN e ICM_STAGE in INPUT.', 'icm_gate');
-  }
-  if (write && (!meta.ICM_RUN || !meta.ICM_STAGE)) {
-    const open = (activeRuns || []).filter(r => r.next);
-    const list = open.length ? ' Run aperti: ' + open.map(r => `${r.manifest} → ${r.next}${r.profile ? ' (' + r.profile + ')' : ''}`).join('; ') + '.' : '';
-    throw policyError('Ogni delega di scrittura richiede un run ICM: aggiungi in INPUT ICM_RUN: <percorso/run.json> e ICM_STAGE: <id>. ' +
-      'Se manca, crea il manifest con la skill sviluppo-icm (status, gate, check).' + list, 'icm_gate');
-  }
+function writeGate(policy, root, { meta, plan, objective, activeRuns }, run, env) {
+  return lightPath.gate(policy, root, { light: meta.LAVORO_LEGGERO, remedy: meta.RIMEDIO }, plan,
+    { run, stage: meta.ICM_STAGE, objective, mode: policy.mode, activeRuns }, env);
+}
+// Gate anticipato: dinieghi senza ICM che non scrivono stato (marcatore assente, o marcatore insieme a ICM).
+function needsEarlyGate(write, meta) {
+  if (!write) return false;
+  if (meta.LAVORO_LEGGERO === undefined) return !meta.ICM_RUN || !meta.ICM_STAGE;
+  return !!meta.ICM_RUN;
+}
+function checkStage(stage, profile, plan) {
   if (stage?.profile && stage.profile !== profile) {
     throw policyError(`La fase ${stage.id} è assegnata a ${stage.profile}: usa quel profilo o aggiorna il manifest (la ricevuta della fase verrà invalidata).`, 'icm_gate');
   }
@@ -226,43 +247,76 @@ function checkRouting(policy, root, event, { constraints, meta, stage, run, plan
     const outside = plan.files.filter(f => !outputs.has(f));
     if (outside.length) throw policyError(`Il piano ${plan.id} modifica file non dichiarati negli output della fase ${stage.id}: ${outside.join(', ')}.`, 'icm_gate');
   }
+}
+function resolveClass(policy, constraints, stage) {
   const classes = Object.keys(policy.classes);
   const cls = constraints.ROUTING || stage?.class;
   if (!cls) throw policyError(`Indica in VINCOLI ROUTING: <classe> (${classes.join(', ')}). Qualsiasi agent installato è ammesso entro il tetto di modello della classe.`);
   if (!Object.hasOwn(policy.classes, cls)) throw policyError(`Classe di routing sconosciuta: ${cls}. Classi: ${classes.join(', ')}.`);
-  const name = profile || 'general-purpose';
-  // Specialista obbligatorio: un agent generico è negato se esiste uno specialista installato per la classe.
-  if (isGeneric(policy, name)) {
-    const specialists = specialistsFor(policy, root, cls, fsrAgents, env);
-    if (specialists.length) {
-      throw policyError(`${name} è un agent generico: per la classe ${cls} usa uno specialista installato (${specialists.join(', ')}). ` +
-        'Gli agent generici sono ammessi solo quando nessuno specialista copre la classe.', 'specialist_required');
-    }
+  return cls;
+}
+// Specialista obbligatorio: un agent generico è negato se esiste uno specialista installato per la classe.
+function checkSpecialist(policy, root, cls, name, fsrAgents, env) {
+  if (!isGeneric(policy, name)) return;
+  const specialists = specialistsFor(policy, root, cls, fsrAgents, env);
+  if (specialists.length) {
+    throw policyError(`${name} è un agent generico: per la classe ${cls} usa uno specialista installato (${specialists.join(', ')}). ` +
+      'Gli agent generici sono ammessi solo quando nessuno specialista copre la classe.', 'specialist_required');
   }
+}
+function modelOver(rule, cls, eff) {
+  return tierOf(eff.model) !== null && tierOf(eff.model) > tierOf(rule.maxModel) ? `modello ${eff.model} (${eff.from}) oltre il tetto ${rule.maxModel} della classe ${cls}` : null;
+}
+function effortOver(rule, cls, effort) {
+  return rule.maxEffort && effort && effortRank(effort) !== null && effortRank(effort) > effortRank(rule.maxEffort) ? `effort ${effort} oltre il tetto ${rule.maxEffort} della classe ${cls}` : null;
+}
+function requestedModelOver(input, info) {
+  return input.model && tierOf(input.model) !== null && tierOf(info.model) !== null && tierOf(input.model) > tierOf(info.model) ? `modello ${input.model} superiore a quello dell'agent (${info.model})` : null;
+}
+function requestedEffortOver(input, info) {
+  return input.effort && effortRank(input.effort) !== null && effortRank(info.effort) !== null && effortRank(input.effort) > effortRank(info.effort) ? `effort ${input.effort} superiore a quello dell'agent (${info.effort})` : null;
+}
+function checkModel(policy, root, { input, name, cls, constraints, run, stage }, env) {
   const rule = policy.classes[cls], info = agentInfo(root, name, policy, env);
   const eff = effectiveModel(policy, info, input, env);
   const effort = input.effort || info.effort;
   const justified = (constraints.ESCALATION && constraints.ESCALATION.length >= 20) || failedReceipt(run, stage);
-  const over = [];
-  if (tierOf(eff.model) !== null && tierOf(eff.model) > tierOf(rule.maxModel)) over.push(`modello ${eff.model} (${eff.from}) oltre il tetto ${rule.maxModel} della classe ${cls}`);
-  if (rule.maxEffort && effort && effortRank(effort) !== null && effortRank(effort) > effortRank(rule.maxEffort)) over.push(`effort ${effort} oltre il tetto ${rule.maxEffort} della classe ${cls}`);
-  if (input.model && tierOf(input.model) !== null && tierOf(info.model) !== null && tierOf(input.model) > tierOf(info.model)) over.push(`modello ${input.model} superiore a quello dell'agent (${info.model})`);
-  if (input.effort && effortRank(input.effort) !== null && effortRank(info.effort) !== null && effortRank(input.effort) > effortRank(info.effort)) over.push(`effort ${input.effort} superiore a quello dell'agent (${info.effort})`);
+  const over = [modelOver(rule, cls, eff), effortOver(rule, cls, effort), requestedModelOver(input, info), requestedEffortOver(input, info)].filter(Boolean);
   if (over.length && !justified) {
     throw policyError(`${name}: ${over.join('; ')}. Passa nella chiamata model: ${rule.maxModel}${rule.maxEffort ? ' ed effort: ' + rule.maxEffort : ''}, ` +
       'oppure aggiungi in VINCOLI ESCALATION: <tentativo precedente e nuova evidenza>. In una fase ICM una ricevuta check fallita vale come motivazione.');
   }
-  // Limiti di scrittura per livello di modello (es. haiku: pochi file e test mirato obbligatorio).
-  const level = TIERS.find(([, v]) => v === tierOf(eff.model))?.[0];
-  const limits = level && policy.writeLimits?.[level];
-  if (limits && plan) {
-    if (limits.maxFiles !== undefined && plan.files.length > limits.maxFiles) {
-      throw policyError(`Un worker ${level} accetta al massimo ${limits.maxFiles} file per piano (${plan.files.length} dichiarati): usa un agent Sonnet o dividi il lavoro in fasi.`);
-    }
-    if (limits.requireTests && !plan.tests?.length) throw policyError(`Un worker ${level} richiede un test mirato nel piano: senza test usa un agent Sonnet.`);
-  }
+  return eff;
 }
-
+// Limiti di scrittura per livello di modello (es. haiku: pochi file e test mirato obbligatorio).
+function levelOf(eff) { return TIERS.find(([, v]) => v === tierOf(eff.model))?.[0]; }
+function limitsFor(policy, level) { return level && policy.writeLimits?.[level]; }
+function checkWriteLimits(policy, eff, plan) {
+  const level = levelOf(eff), limits = limitsFor(policy, level);
+  if (!limits || !plan) return;
+  if (limits.maxFiles !== undefined && plan.files.length > limits.maxFiles) {
+    throw policyError(`Un worker ${level} accetta al massimo ${limits.maxFiles} file per piano (${plan.files.length} dichiarati): usa un agent Sonnet o dividi il lavoro in fasi.`);
+  }
+  if (limits.requireTests && !plan.tests?.length) throw policyError(`Un worker ${level} richiede un test mirato nel piano: senza test usa un agent Sonnet.`);
+}
+function checkRouting(policy, root, event, ctx, env = process.env) {
+  const { constraints, meta, stage, run, plan, fsrAgents } = ctx;
+  const input = event.tool_input || {};
+  const profile = input.subagent_type;
+  const write = constraints.CAPABILITY === 'write' || constraints.REVIEW_ID !== undefined;
+  // ICM obbligatorio: ogni delega di scrittura appartiene a una fase di un run ICM, oppure al percorso leggero.
+  if (meta.ICM_SKIP !== undefined) {
+    throw policyError('ICM_SKIP non è più ammesso: la metodologia ICM è obbligatoria. Collega la delega a una fase con ICM_RUN e ICM_STAGE in INPUT.', 'icm_gate');
+  }
+  if (needsEarlyGate(write, meta)) writeGate(policy, root, ctx, meta.LAVORO_LEGGERO === undefined ? undefined : meta.ICM_RUN, env);
+  checkStage(stage, profile, plan);
+  const cls = resolveClass(policy, constraints, stage);
+  const name = profile || 'general-purpose';
+  checkSpecialist(policy, root, cls, name, fsrAgents, env);
+  const eff = checkModel(policy, root, { input, name, cls, constraints, run, stage }, env);
+  checkWriteLimits(policy, eff, plan);
+  if (write) writeGate(policy, root, ctx, meta.ICM_RUN, env);
+}
 // ---- Run ICM aperti sotto .icm (profondità massima 3) ----
 function findManifests(root) {
   const base = path.join(root, '.icm'), found = [];
@@ -544,14 +598,25 @@ function classify(policy, prompt) {
     paths >= (large.minPaths ?? 5) || String(prompt).length >= (large.minLength ?? 1200);
   return { class: best?.name || null, profiles: best?.profiles || [], maxModel: best?.maxModel || null, maxEffort: best?.maxEffort || null, size: isLarge ? 'large' : paths <= 1 && String(prompt).length < 160 ? 'small' : 'standard' };
 }
+const HINT_OBLIGATIONS = 'obblighi: ogni delega di scrittura in una fase ICM (ICM_RUN, ICM_STAGE) oppure, entro le soglie del percorso leggero, LAVORO_LEGGERO con piano e test mirato; le soglie misurano l\'estensione del piano, non la difficoltà: per un lavoro difficile ma piccolo scegli ICM; specialista al posto degli agent generici, ECC_QUERY ed ECC_TOOLS dagli strumenti FSR';
+function hintable(prompt) { return typeof prompt === 'string' && Boolean(prompt.trim()) && !prompt.trim().startsWith('/'); }
+function classHint(c) {
+  return `classe probabile «${c.class}» (ROUTING: ${c.class}): qualsiasi agent fino a ${c.maxModel}${c.maxEffort ? '/' + c.maxEffort : ''}; preferisci lo specialista installato più adatto, altrimenti ${c.profiles.join(' o ')}`;
+}
+function sizeHint(c) {
+  if (c.size === 'large') return 'lavoro ampio: prepara un run ICM (skill sviluppo-icm) con profile e class per fase, decisione-opus solo per la fase di scelta';
+  if (c.size === 'small' && c.class && ['meccanica', 'ricerca'].includes(c.class)) return 'se resta entro le soglie del coordinatore eseguilo direttamente';
+  return null;
+}
+function runHint(r) { return `run ICM aperto ${r.manifest}: prossima fase ${r.next}${r.profile ? ' → ' + r.profile : ''}`; }
 function routingHint(policy, root, prompt) {
-  if (typeof prompt !== 'string' || !prompt.trim() || prompt.trim().startsWith('/')) return null;
+  if (!hintable(prompt)) return null;
   const c = classify(policy, prompt), runs = activeRuns(root), parts = [];
-  if (c.class) parts.push(`classe probabile «${c.class}» (ROUTING: ${c.class}): qualsiasi agent fino a ${c.maxModel}${c.maxEffort ? '/' + c.maxEffort : ''}; preferisci lo specialista installato più adatto, altrimenti ${c.profiles.join(' o ')}`);
-  if (c.size === 'large') parts.push('lavoro ampio: prepara un run ICM (skill sviluppo-icm) con profile e class per fase, decisione-opus solo per la fase di scelta');
-  else if (c.size === 'small' && c.class && ['meccanica', 'ricerca'].includes(c.class)) parts.push('se resta entro le soglie del coordinatore eseguilo direttamente');
-  for (const r of runs) parts.push(`run ICM aperto ${r.manifest}: prossima fase ${r.next}${r.profile ? ' → ' + r.profile : ''}`);
-  if (c.class) parts.push('obblighi: ogni delega di scrittura in una fase ICM (ICM_RUN, ICM_STAGE), specialista al posto degli agent generici, ECC_QUERY ed ECC_TOOLS dagli strumenti FSR');
+  if (c.class) parts.push(classHint(c));
+  const size = sizeHint(c);
+  if (size) parts.push(size);
+  for (const r of runs) parts.push(runHint(r));
+  if (c.class) parts.push(HINT_OBLIGATIONS);
   if (!parts.length) return null;
   const l = coordinatorLimits(policy);
   return `Routing Caronte (${policy.mode}): ${parts.join('; ')}. Soglie dirette del coordinatore per turno: ${l.maxEditLines} righe, ${l.maxEditFiles} file, ${l.maxReads} letture.`;
@@ -578,7 +643,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, activeRuns, findManifests,
+  load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkModel, checkWriteLimits, mergeLight, requestedModelOver, requestedEffortOver, activeRuns, findManifests,
   coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, nativeFlowName, recentNativeFlow, policyError,
   isGeneric, specialistsFor, workTree, treeFile, markBaseline, stopCheck,
 };

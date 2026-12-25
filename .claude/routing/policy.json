@@ -282,5 +282,16 @@
     ],
     "minPaths": 5,
     "minLength": 1200
+  },
+  "lightPath": {
+    "enabled": true,
+    "minReason": 20,
+    "thresholds": {
+      "balanced": { "maxFiles": 4, "maxCode": 2 },
+      "strict": { "maxFiles": 2, "maxCode": 1 }
+    },
+    "sensitivePrefixes": [".claude/", ".icm/", ".github/", "install.cjs", "previous-files.json", "package.json"],
+    "qualityExt": [".js", ".cjs", ".mjs"],
+    "docExt": [".md", ".txt", ".json", ".yml", ".yaml", ".toml"]
   }
 }

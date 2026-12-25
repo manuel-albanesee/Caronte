@@ -36,20 +36,20 @@ function parseBrief(prompt) {
   }
   return sections;
 }
-function inputMetadata(section, keys = ['INPUT_FILES', 'ICM_RUN', 'ICM_STAGE', 'ECC_TOOLS', 'ECC_QUERY', 'ICM_SKIP', 'FSR_SKIP']) {
+const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+// Una recinzione è una serie di un solo carattere: la chiude una serie dello stesso carattere, non più corta, senza testo dopo.
+function closesFence(mark, fence) { return Boolean(mark) && mark[1].startsWith(fence) && !mark[2].trim(); }
+function metadataLine(line, keys) { return line.match(new RegExp('^(' + keys.join('|') + '):[ \\t]*(.*)$')); }
+function inputMetadata(section, keys = ['INPUT_FILES', 'ICM_RUN', 'ICM_STAGE', 'ECC_TOOLS', 'ECC_QUERY', 'ICM_SKIP', 'FSR_SKIP', 'LAVORO_LEGGERO', 'RIMEDIO']) {
   const meta = {}; let fence;
   for (const line of section.split('\n')) {
-    const mark = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (fence) {
-      if (mark && mark[1][0] === fence.char && mark[1].length >= fence.length && !mark[2].trim()) fence = null;
-      continue;
-    }
-    if (mark) { fence = { char: mark[1][0], length: mark[1].length }; continue; }
-    const m = line.match(new RegExp('^(' + keys.join('|') + '):[ \\t]*(.*)$'));
-    if (m) {
-      if (Object.hasOwn(meta, m[1])) throw Error('Metadato duplicato: ' + m[1]);
-      meta[m[1]] = m[2].trim();
-    }
+    const mark = line.match(FENCE_LINE);
+    if (fence) { if (closesFence(mark, fence)) fence = null; continue; }
+    if (mark) { fence = mark[1]; continue; }
+    const m = metadataLine(line, keys);
+    if (!m) continue;
+    if (Object.hasOwn(meta, m[1])) throw Error('Metadato duplicato: ' + m[1]);
+    meta[m[1]] = m[2].trim();
   }
   return meta;
 }
@@ -112,65 +112,89 @@ function checkArchitectCapability(architect, { CAPABILITY, REVIEW_ID }) {
   if (architect && (CAPABILITY !== 'icm' || REVIEW_ID !== undefined)) throw Error(ARCHITECT_PROFILE + ' richiede CAPABILITY: icm in VINCOLI, senza REVIEW_ID.');
   if (!architect && CAPABILITY === 'icm') throw Error('CAPABILITY: icm è riservata al profilo ' + ARCHITECT_PROFILE + '.');
 }
-function validate(event, root) {
+function stageContext(meta, profile, root) {
+  if (profile === ARCHITECT_PROFILE) {
+    checkArchitectRun(meta);
+    return { stage: null, run: null };
+  }
+  if (profile === 'catena-icm') {
+    // La catena si esegue per intero: basta il manifest (ICM_STAGE facoltativo, ammesso solo se pronto).
+    if (!meta.ICM_RUN) throw Error('catena-icm richiede ICM_RUN: percorso/run.json.');
+    const run = loadRun(root, meta.ICM_RUN);
+    return { stage: meta.ICM_STAGE ? gate(run, meta.ICM_STAGE) : null, run };
+  }
+  if (meta.ICM_RUN === undefined && meta.ICM_STAGE === undefined) return { stage: null, run: null };
+  if (!meta.ICM_RUN || !meta.ICM_STAGE) throw Error('Specifica sia ICM_RUN sia ICM_STAGE.');
+  const run = loadRun(root, meta.ICM_RUN);
+  return { stage: gate(run, meta.ICM_STAGE), run };
+}
+// Una delega leggera può non avere ancora REVIEW_ID: il gate risponde con il messaggio sul piano di consegna.
+function loadPlanOrNull(root, reviewId) {
+  try { return loadPlan(root, reviewId); } catch { return null; /* il piano mancante è segnalato da authorize o dal gate */ }
+}
+function checkWriteRequest(constraints, meta, profile) {
+  const { CAPABILITY, REVIEW_ID } = constraints;
+  if (readingProfiles.has(profile)) throw Error('Destinatario in sola lettura. Usa un worker implementazione.');
+  if (CAPABILITY !== 'write' || (!REVIEW_ID && meta.LAVORO_LEGGERO === undefined)) throw Error('Una delega di scrittura richiede CAPABILITY: write e REVIEW_ID: <id>.');
+}
+function writeContext(constraints, meta, profile, root) {
+  const { CAPABILITY, REVIEW_ID } = constraints;
+  if (writingProfiles.has(profile) && CAPABILITY !== 'write') throw Error('Il profilo di sviluppo richiede CAPABILITY: write e REVIEW_ID.');
+  const write = CAPABILITY === 'write' || REVIEW_ID !== undefined;
+  if (!write) return { write, plan: null };
+  checkWriteRequest(constraints, meta, profile);
+  return { write, plan: loadPlanOrNull(root, REVIEW_ID) };
+}
+// Il profilo con accesso al web esiste solo in modalità isolata e valida (opt-in): altrimenti la delega è rifiutata.
+function checkWebIsolation(profile, root) {
+  if (profile !== 'ricerca-web-haiku') return;
+  const loaded = require('../routing/isolation-guard.cjs').loadIsolation(root);
+  if (!loaded.active) throw Error('ricerca-web-haiku richiede la modalità isolata attiva (caronte isolate enable).');
+  if (loaded.error) throw loaded.error;
+}
+function isKitBrief(prompt) { return typeof prompt === 'string' && prompt.trimStart().startsWith('OBIETTIVO:'); }
+// Solo una procedura ECC nativa delega con i propri prompt: avviata da poco nel thread principale (es. /ecc:tdd)
+// oppure sotto-delega interna di un agent ECC nativo non gestito da un piano Caronte.
+function isNativeCaller(event, managedCaller) { return Boolean(event.agent_id) && !isKitProfile(event.agent_type) && !managedCaller; }
+// In coesistenza con ECC completo: true se la delega nativa passa senza brief Caronte.
+function skipsBrief(policy, root, event) {
+  const { subagent_type: profile, prompt } = event.tool_input || {};
+  const kitProfile = isKitProfile(profile);
+  const managedCaller = isManagedWorker(root, event);
+  if (managedCaller && !kitProfile) throw Error('Usa un profilo Caronte per una sotto-delega gestita dal kit.');
+  if (kitProfile || isKitBrief(prompt)) return false;
+  return isNativeCaller(event, managedCaller) || Boolean(policyRules.recentNativeFlow(policy, root, event));
+}
+function checkInputFiles(meta, root) {
+  if (meta.INPUT_FILES === undefined) return;
+  const files = JSON.parse(meta.INPUT_FILES);
+  if (!Array.isArray(files) || files.some(f => typeof f !== 'string')) throw Error('INPUT_FILES deve essere un array JSON di percorsi.');
+  for (const f of files) filePath(root, f, true);
+}
+// Lega le scritture di architetto-icm al run del brief; senza Git la registrazione manca e le scritture restano negate.
+function registerArchitect(profile, meta, root) {
+  if (profile !== ARCHITECT_PROFILE) return;
+  try { registerArchitectRun(root, meta.ICM_RUN); } catch { /* scritture negate dal controllo del worker */ }
+}
+function validate(event, root, env = process.env) {
   if (!['Agent', 'Task'].includes(event.tool_name)) return;
   const { subagent_type: profile, prompt } = event.tool_input || {};
   // Routing obbligatorio: la policy deve esistere e ogni delega porta un brief completo.
-  const policy = policyRules.load(root);
+  const policy = policyRules.load(root, env);
   const coexist = eccFull();
-  const kitProfile = isKitProfile(profile);
-  // Il profilo con accesso al web esiste solo in modalità isolata e valida (opt-in): altrimenti la delega è rifiutata.
-  if (profile === 'ricerca-web-haiku') {
-    const loaded = require('../routing/isolation-guard.cjs').loadIsolation(root);
-    if (!loaded.active) throw Error('ricerca-web-haiku richiede la modalità isolata attiva (caronte isolate enable).');
-    if (loaded.error) throw loaded.error;
-  }
-  if (coexist) {
-    const managedCaller = isManagedWorker(root, event);
-    if (managedCaller && !kitProfile) throw Error('Usa un profilo Caronte per una sotto-delega gestita dal kit.');
-    const kitBrief = typeof prompt === 'string' && prompt.trimStart().startsWith('OBIETTIVO:');
-    // Solo una procedura ECC nativa delega con i propri prompt: avviata da poco nel thread principale (es. /ecc:tdd)
-    // oppure sotto-delega interna di un agent ECC nativo non gestito da un piano Caronte.
-    const nativeCaller = Boolean(event.agent_id) && !isKitProfile(event.agent_type) && !managedCaller;
-    if (!kitProfile && !kitBrief && (nativeCaller || policyRules.recentNativeFlow(policy, root, event))) return;
-  }
+  checkWebIsolation(profile, root);
+  if (coexist && skipsBrief(policy, root, event)) return;
   const sections = parseBrief(prompt), meta = inputMetadata(sections.INPUT);
   const fsrAgents = checkFsr(meta, sections, root);
-  if (meta.INPUT_FILES !== undefined) {
-    const files = JSON.parse(meta.INPUT_FILES);
-    if (!Array.isArray(files) || files.some(f => typeof f !== 'string')) throw Error('INPUT_FILES deve essere un array JSON di percorsi.');
-    for (const f of files) filePath(root, f, true);
-  }
-  let stage = null, run = null;
-  const architect = profile === ARCHITECT_PROFILE;
-  if (architect) {
-    checkArchitectRun(meta);
-  } else if (profile === 'catena-icm') {
-    // La catena si esegue per intero: basta il manifest (ICM_STAGE facoltativo, ammesso solo se pronto).
-    if (!meta.ICM_RUN) throw Error('catena-icm richiede ICM_RUN: percorso/run.json.');
-    run = loadRun(root, meta.ICM_RUN);
-    if (meta.ICM_STAGE) stage = gate(run, meta.ICM_STAGE);
-  } else if (meta.ICM_RUN !== undefined || meta.ICM_STAGE !== undefined) {
-    if (!meta.ICM_RUN || !meta.ICM_STAGE) throw Error('Specifica sia ICM_RUN sia ICM_STAGE.');
-    run = loadRun(root, meta.ICM_RUN);
-    stage = gate(run, meta.ICM_STAGE);
-  }
+  checkInputFiles(meta, root);
+  const { stage, run } = stageContext(meta, profile, root);
   const constraints = inputMetadata(sections.VINCOLI, ['CAPABILITY', 'REVIEW_ID', 'ROUTING', 'ESCALATION']);
-  const { CAPABILITY, REVIEW_ID } = constraints;
-  checkArchitectCapability(architect, constraints);
-  if (writingProfiles.has(profile) && CAPABILITY !== 'write') throw Error('Il profilo di sviluppo richiede CAPABILITY: write e REVIEW_ID.');
-  const write = CAPABILITY === 'write' || REVIEW_ID !== undefined;
-  if (write) {
-    if (readingProfiles.has(profile)) throw Error('Destinatario in sola lettura. Usa un worker implementazione.');
-    if (CAPABILITY !== 'write' || !REVIEW_ID) throw Error('Una delega di scrittura richiede CAPABILITY: write e REVIEW_ID: <id>.');
-  }
+  checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
+  const { write, plan } = writeContext(constraints, meta, profile, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
-  let plan = null;
-  if (write) { try { plan = loadPlan(root, REVIEW_ID); } catch { /* il piano mancante è segnalato da authorize */ } }
-  policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents });
-  if (write) authorize(root, REVIEW_ID, event);
-  // Lega le scritture di architetto-icm al run del brief; senza Git la registrazione manca e le scritture restano negate.
-  if (architect) { try { registerArchitectRun(root, meta.ICM_RUN); } catch { /* scritture negate dal controllo del worker */ } }
+  policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
+  if (write) authorize(root, constraints.REVIEW_ID, event);
+  registerArchitect(profile, meta, root);
 }
 function main() {
   let event, root;
@@ -189,4 +213,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { parseBrief, inputMetadata, validate, suggestTools, fsrHits, checkFsr };
+module.exports = { parseBrief, inputMetadata, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr };

@@ -8,6 +8,9 @@ const { spawnSync } = require('node:child_process');
 delete process.env.CARONTE_ECC_FULL;
 delete process.env.CARONTE_DELEGATION;
 delete process.env.CLAUDE_CODE_SUBAGENT_MODEL;
+delete process.env.CARONTE_LIGHT;
+delete process.env.UB_TOOLS_DIR;
+Object.assign(process.env, { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 't@example.invalid' });
 process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte config vuota-'));
 const { validate } = require('../.claude/hooks/validate-agent-brief.cjs');
 const policyRules = require('../.claude/routing/policy.cjs');
@@ -269,4 +272,415 @@ test('classificazione deterministica e suggerimento di routing con obblighi e av
   assert.doesNotMatch(suggest.run({ session_id: 's2', cwd: root, prompt: '/ecc:plan' }, env).hookSpecificOutput.additionalContext, /ROUTING: /);
   // off è ignorato: il suggerimento resta attivo.
   assert.match(suggest.run({ session_id: 's2', cwd: root, prompt: 'cerca x' }, { ...env, CARONTE_DELEGATION: 'off' }).hookSpecificOutput.additionalContext, /ROUTING: ricerca/);
+});
+
+// ---- Percorso leggero (fase 03): integrazione nel routing ----
+const LIGHT = 'modifica circoscritta con test mirato';
+const NODE_T = { runner: 'node', file: 'tests/a.test.cjs', because: 'copre il modulo' };
+const CRIT = [{ id: 'c1', description: 'funziona' }];
+function light(t, { enabled = true } = {}) {
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte light-')));
+  const link = base + '-link';
+  fs.symlinkSync(base, link);
+  t.after(() => { fs.rmSync(link, { force: true }); fs.rmSync(base, { recursive: true, force: true }); });
+  const g = (...a) => assert.equal(spawnSync('git', a, { cwd: base }).status, 0);
+  g('init', '-q');
+  for (const f of ['src/a.cjs', 'src/b.cjs', 'src/c.cjs', 'tests/a.test.cjs', 'docs/1.md', 'docs/2.md', 'docs/3.md']) write(base, f, 'base ' + f + '\n');
+  fs.cpSync(path.join(kit, '.claude', 'agents'), path.join(base, '.claude', 'agents'), { recursive: true, dereference: true });
+  fs.mkdirSync(path.join(base, '.claude', 'routing'), { recursive: true });
+  const pol = JSON.parse(fs.readFileSync(path.join(kit, '.claude', 'routing', 'policy.json'), 'utf8'));
+  pol.lightPath.enabled = enabled;
+  write(base, '.claude/routing/policy.json', JSON.stringify(pol));
+  g('add', '-A');
+  g('commit', '-q', '-m', 'base');
+  const tools = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte tools-'));
+  t.after(() => fs.rmSync(tools, { recursive: true, force: true }));
+  for (const n of ['crapper', 'dryer', 'mutator']) fs.writeFileSync(path.join(tools, n), '');
+  const env = (extra = {}) => ({ ...process.env, UB_TOOLS_DIR: tools, ...extra });
+  return { root: link, base, tools, env };
+}
+const lplan = (f, o = {}) => plan(f.root, { profile: o.profile || 'implementazione-sonnet', files: o.files || ['src/a.cjs'], tests: o.tests || [NODE_T], criteria: CRIT, ...(o.noTests ? { tests: [], noTestsReason: 'nessun test pertinente' } : {}) });
+const lbrief = ({ id, reason = LIGHT, objective, input = [], constraints = [], review = true, marker = true }) => {
+  let b = brief({ input: [...(marker ? ['LAVORO_LEGGERO: ' + reason] : []), ...input], constraints: ['ROUTING: sviluppo', 'CAPABILITY: write', ...(review ? ['REVIEW_ID: ' + id] : []), ...constraints] });
+  if (objective) b = b.replace('OBIETTIVO: trova il chiamante', 'OBIETTIVO: ' + objective);
+  return b;
+};
+let sess = 0;
+const lgo = (f, p, o = {}, extra = {}, profile = 'implementazione-sonnet') => {
+  try { return validate({ ...agent(profile, p, o), session_id: 'light-' + (++sess) }, f.root, f.env(extra)); } finally {
+    // Una delega scrivibile alla volta: libera la concessione per il caso successivo.
+    fs.rmSync(path.join(f.base, '.git', 'claude-routing-work', 'active.json'), { force: true });
+  }
+};
+const fails = (fn, pattern, reason) => assert.throws(fn, e => (pattern.test(e.message) && (!reason || e.reason === reason)) || assert.fail(e.message + ' / ' + e.reason));
+const lightFile = (f, id) => path.join(f.base, '.git', 'claude-routing-work', id, 'light.json');
+function makeDebt(f) {
+  const p = lplan(f);
+  lgo(f, lbrief({ id: p.id }));
+  assert.ok(fs.existsSync(lightFile(f, p.id)));
+  fs.writeFileSync(path.join(f.base, 'src/a.cjs'), 'changed\n');
+  return p.id;
+}
+
+test('T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata', t => {
+  const f = light(t);
+  const p = lplan(f);
+  lgo(f, lbrief({ id: p.id }));
+  assert.deepEqual(JSON.parse(fs.readFileSync(lightFile(f, p.id), 'utf8')), { id: p.id, codeFiles: ['src/a.cjs'] });
+  const q = lplan(f);
+  fails(() => lgo(f, lbrief({ id: q.id, marker: false })), /Ogni delega di scrittura richiede/, 'icm_gate');
+});
+test('T2 motivo: 19 caratteri negato, 20 ammesso', t => {
+  const f = light(t);
+  fails(() => lgo(f, lbrief({ id: lplan(f).id, reason: 'x'.repeat(19) })), /almeno 20 caratteri/, 'icm_gate');
+  lgo(f, lbrief({ id: lplan(f).id, reason: 'x'.repeat(20) }));
+});
+test('T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore', t => {
+  const f = light(t);
+  icm(f.base);
+  fails(() => lgo(f, lbrief({ id: lplan(f).id, input: stageInput })), /non entrambi/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: lplan(f).id, input: ['ICM_SKIP: motivo qualsiasi lungo'] })), /ICM_SKIP/, 'icm_gate');
+});
+test('T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1', t => {
+  const f = light(t);
+  lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'src/b.cjs', 'docs/1.md', 'docs/2.md'] }).id }));
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'docs/1.md', 'docs/2.md', 'docs/3.md', 'docs/4.md'] }).id })), /dichiara 5 file \(1 di codice\), soglia 4\/2 in balanced/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'src/b.cjs', 'src/c.cjs'] }).id })), /dichiara 3 file \(3 di codice\), soglia 4\/2 in balanced/);
+  const s = { CARONTE_DELEGATION: 'strict' };
+  lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'docs/1.md'] }).id }), {}, s);
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'docs/1.md', 'docs/2.md'] }).id }), {}, s), /dichiara 3 file \(1 di codice\), soglia 2\/1 in strict/);
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'src/b.cjs'] }).id }), {}, s), /dichiara 2 file \(2 di codice\), soglia 2\/1 in strict/);
+});
+test('T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio', t => {
+  const f = light(t);
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['.claude/skills/x/SKILL.md'] }).id })), /\.claude\/skills\/x\/SKILL\.md è un percorso sensibile \(\.claude\/\)/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: lplan(f, { noTests: true }).id })), /non ha test mirati/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: lplan(f).id, objective: 'Prepara la migrazione dei dati' })), /OBIETTIVO risulta ampio/, 'icm_gate');
+});
+test('T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false', t => {
+  const f = light(t);
+  fails(() => lgo(f, lbrief({ id: lplan(f).id }), {}, { CARONTE_LIGHT: 'off' }), /Percorso leggero disattivato/, 'icm_gate');
+  const g = light(t, { enabled: false });
+  fails(() => lgo(g, lbrief({ id: lplan(g).id }), {}, { CARONTE_LIGHT: 'on' }), /Percorso leggero disattivato/, 'icm_gate');
+});
+test('T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate', t => {
+  const f = light(t);
+  const id = makeDebt(f);
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/b.cjs'] }).id })), new RegExp('Debito di qualità aperto sul piano ' + id), 'icm_gate');
+  icm(f.base, { profile: 'implementazione-sonnet', class: 'sviluppo', outputs: ['src/b.cjs'] });
+  const q = plan(f.root, { profile: 'implementazione-sonnet', files: ['src/b.cjs'], tests: [NODE_T], criteria: CRIT });
+  fails(() => lgo(f, brief({ input: stageInput, constraints: ['CAPABILITY: write', 'REVIEW_ID: ' + q.id] })), new RegExp('Debito di qualità aperto sul piano ' + id), 'icm_gate');
+});
+test('T16 con off: RIMEDIO via ICM ammesso, close non dipende dall\'interruttore', t => {
+  const f = light(t);
+  const id = makeDebt(f);
+  icm(f.base, { profile: 'implementazione-sonnet', class: 'sviluppo', outputs: ['src/a.cjs'] });
+  const q = plan(f.root, { profile: 'implementazione-sonnet', files: ['src/a.cjs'], tests: [NODE_T], criteria: CRIT });
+  const b = brief({ input: [...stageInput, 'RIMEDIO: ' + id], constraints: ['CAPABILITY: write', 'REVIEW_ID: ' + q.id] });
+  lgo(f, b, {}, { CARONTE_LIGHT: 'off' });
+  assert.throws(() => require('../.claude/routing/light-path.cjs').close(f.root, id), /ricevuta di test è not-run|ricevuta di test è/);
+});
+test('T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente', t => {
+  const f = light(t);
+  fails(() => lgo(f, lbrief({ id: lplan(f).id, marker: false, constraints: ['LAVORO_LEGGERO: ' + LIGHT] })), /oppure, per un lavoro entro le soglie, LAVORO_LEGGERO/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: 'x', review: false })), /piano di consegna/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: '00000000-0000-4000-8000-000000000000' })), /piano di consegna/, 'icm_gate');
+});
+test('T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti', t => {
+  const f = light(t);
+  fails(() => lgo(f, lbrief({ id: lplan(f, { tests: [{ runner: 'vitest', file: 'tests/a.test.cjs', because: 'x' }] }).id })), /test tests\/a\.test\.cjs con runner vitest/, 'icm_gate');
+  write(f.base, 'src/x.ts', 'x'); write(f.base, 'src/x.rb', 'x');
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/x.ts'] }).id })), /src\/x\.ts: estensione \.ts senza ricevuta di qualità/, 'icm_gate');
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/x.rb'] }).id })), /src\/x\.rb: estensione \.rb senza ricevuta di qualità/, 'icm_gate');
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte vuoto-'));
+  t.after(() => fs.rmSync(empty, { recursive: true, force: true }));
+  fails(() => lgo(f, lbrief({ id: lplan(f).id }), {}, { UB_TOOLS_DIR: empty }), new RegExp('tool mancanti in ' + empty.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ': crapper, dryer, mutator'), 'icm_gate');
+});
+test('T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette', t => {
+  const f = light(t);
+  const run = extra => {
+    const ev = { tool_name: 'Agent', session_id: 'sessione-test', cwd: f.root, tool_input: { subagent_type: 'implementazione-sonnet', prompt: lbrief({ id: lplan(f).id }) } };
+    const env = f.env({ CLAUDE_PROJECT_DIR: f.root, ...extra });
+    if (!extra.CARONTE_LIGHT) delete env.CARONTE_LIGHT;
+    const r = spawnSync(process.execPath, [path.join(kit, '.claude', 'hooks', 'validate-agent-brief.cjs')], { input: JSON.stringify(ev), env, encoding: 'utf8' });
+    return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  };
+  const off = run({ CARONTE_LIGHT: 'off' });
+  assert.equal(off.permissionDecision, 'deny');
+  assert.match(off.permissionDecisionReason, /Percorso leggero disattivato/);
+  assert.equal(run({}), null);
+});
+test('T18 limiti haiku prima del gate: nessun light.json', t => {
+  const f = light(t);
+  const p = lplan(f, { profile: 'implementazione-haiku', files: ['src/a.cjs', 'src/b.cjs', 'docs/1.md'] });
+  fails(() => lgo(f, lbrief({ id: p.id }), {}, {}, 'implementazione-haiku'), /al massimo 2 file/);
+  assert.ok(!fs.existsSync(lightFile(f, p.id)));
+});
+test('T19 settings.json del kit: solo CARONTE_LIGHT=off', () => {
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(kit, '.claude', 'settings.json'), 'utf8')), { env: { CARONTE_LIGHT: 'off' } });
+});
+
+test('funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight', t => {
+  const root = project(t);
+  const policy = policyRules.load(root, {});
+  assert.equal(policyRules.needsEarlyGate(false, {}), false);
+  assert.equal(policyRules.needsEarlyGate(true, {}), true);
+  assert.equal(policyRules.needsEarlyGate(true, { ICM_RUN: 'r' }), true);
+  assert.equal(policyRules.needsEarlyGate(true, { ICM_STAGE: 's' }), true);
+  assert.equal(policyRules.needsEarlyGate(true, { ICM_RUN: 'r', ICM_STAGE: 's' }), false);
+  assert.equal(policyRules.needsEarlyGate(true, { LAVORO_LEGGERO: 'x' }), false);
+  assert.equal(policyRules.needsEarlyGate(true, { LAVORO_LEGGERO: 'x', ICM_RUN: 'r' }), true);
+  assert.equal(policyRules.needsEarlyGate(false, { LAVORO_LEGGERO: 'x', ICM_RUN: 'r' }), false);
+  // checkStage
+  policyRules.checkStage(null, 'p', null);
+  policyRules.checkStage({ id: 's', outputs: ['a'] }, 'p', { id: 'i', files: ['a'] });
+  policyRules.checkStage({ id: 's', outputs: ['a'] }, 'p', null);
+  policyRules.checkStage({ id: 's', profile: 'p', outputs: [] }, 'p', null);
+  assert.throws(() => policyRules.checkStage({ id: 's', profile: 'q', outputs: [] }, 'p', null), e => e.reason === 'icm_gate' && e.message === 'La fase s è assegnata a q: usa quel profilo o aggiorna il manifest (la ricevuta della fase verrà invalidata).');
+  assert.throws(() => policyRules.checkStage({ id: 's', outputs: ['a'] }, 'p', { id: 'i', files: ['a', 'b', 'c'] }), e => e.reason === 'icm_gate' && e.message === 'Il piano i modifica file non dichiarati negli output della fase s: b, c.');
+  // resolveClass
+  assert.equal(policyRules.resolveClass(policy, { ROUTING: 'ricerca' }, { class: 'sviluppo' }), 'ricerca');
+  assert.equal(policyRules.resolveClass(policy, {}, { class: 'sviluppo' }), 'sviluppo');
+  assert.throws(() => policyRules.resolveClass(policy, {}, null), /Indica in VINCOLI ROUTING: <classe> \(/);
+  assert.throws(() => policyRules.resolveClass(policy, { ROUTING: 'toString' }, null), e => /^Classe di routing sconosciuta: toString\. Classi: /.test(e.message));
+  // checkSpecialist
+  policyRules.checkSpecialist(policy, root, 'ricerca', 'ricerca-haiku', [], {});
+  assert.throws(() => policyRules.checkSpecialist(policy, root, 'ricerca', 'general-purpose', [], {}), e => e.reason === 'specialist_required' && /^general-purpose è un agent generico: per la classe ricerca usa uno specialista installato \(.*ricerca-haiku.*\)\. Gli agent generici sono ammessi solo quando nessuno specialista copre la classe\.$/.test(e.message));
+  // checkWriteLimits
+  const files = n => ({ files: Array.from({ length: n }, (_, i) => 'f' + i), tests: [{}] });
+  policyRules.checkWriteLimits(policy, { model: 'haiku' }, files(2));
+  policyRules.checkWriteLimits(policy, { model: 'haiku' }, null);
+  policyRules.checkWriteLimits(policy, { model: 'sonnet' }, { files: files(9).files, tests: [] });
+  assert.throws(() => policyRules.checkWriteLimits(policy, { model: 'haiku' }, files(3)), e => e.message === 'Un worker haiku accetta al massimo 2 file per piano (3 dichiarati): usa un agent Sonnet o dividi il lavoro in fasi.');
+  assert.throws(() => policyRules.checkWriteLimits(policy, { model: 'haiku' }, { files: ['a'], tests: [] }), e => e.message === 'Un worker haiku richiede un test mirato nel piano: senza test usa un agent Sonnet.');
+  // mergeLight
+  const d = policyRules.mergeLight();
+  assert.equal(d.enabled, true); assert.equal(d.minReason, 20);
+  assert.deepEqual(d.thresholds, { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } });
+  const m = policyRules.mergeLight({ minReason: 5, thresholds: { strict: { maxFiles: 9 } } });
+  assert.equal(m.minReason, 5);
+  assert.deepEqual(m.thresholds, { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 9 } });
+  assert.deepEqual(policy.lightPath, d);
+});
+test('checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri', t => {
+  const root = project(t);
+  const policy = policyRules.load(root, {});
+  const args = (c, input = {}) => ({ input, name: 'implementazione-sonnet', cls: 'meccanica', constraints: c, run: null, stage: null });
+  assert.throws(() => policyRules.checkModel(policy, root, args({}), {}), e => /^implementazione-sonnet: effort medium oltre il tetto low della classe meccanica\. Passa nella chiamata model: /.test(e.message));
+  assert.throws(() => policyRules.checkModel(policy, root, args({ ESCALATION: 'x'.repeat(19) }), {}), /oltre il tetto low/);
+  assert.equal(policyRules.checkModel(policy, root, args({ ESCALATION: 'x'.repeat(20) }), {}).model, 'claude-sonnet-5-5');
+  assert.equal(policyRules.checkModel(policy, root, args({}, { effort: 'low' }), {}).model, 'claude-sonnet-5-5');
+  assert.throws(() => policyRules.checkModel(policy, root, { ...args({}, { model: 'opus' }), cls: 'sviluppo' }, {}), /modello opus/);
+});
+test('stageContext e writeContext del hook', t => {
+  const hook = require('../.claude/hooks/validate-agent-brief.cjs');
+  const root = project(t);
+  icm(root);
+  assert.deepEqual(hook.stageContext({}, 'implementazione-sonnet', root), { stage: null, run: null });
+  assert.throws(() => hook.stageContext({ ICM_RUN: '.icm/task/run.json' }, 'implementazione-sonnet', root), e => e.message === 'Specifica sia ICM_RUN sia ICM_STAGE.');
+  assert.throws(() => hook.stageContext({ ICM_STAGE: 'a' }, 'implementazione-sonnet', root), /Specifica sia ICM_RUN sia ICM_STAGE\./);
+  const ok = hook.stageContext({ ICM_RUN: '.icm/task/run.json', ICM_STAGE: 'a' }, 'implementazione-sonnet', root);
+  assert.equal(ok.stage.id, 'a'); assert.ok(ok.run);
+  assert.deepEqual(hook.stageContext({ ICM_RUN: '.icm/x/run.json' }, 'architetto-icm', root), { stage: null, run: null });
+  assert.throws(() => hook.stageContext({ ICM_RUN: '.icm/x/run.json', ICM_STAGE: 'a' }, 'architetto-icm', root), /ICM_STAGE non è ammesso/);
+  assert.throws(() => hook.stageContext({}, 'catena-icm', root), e => e.message === 'catena-icm richiede ICM_RUN: percorso/run.json.');
+  assert.equal(hook.stageContext({ ICM_RUN: '.icm/task/run.json' }, 'catena-icm', root).stage, null);
+  // writeContext
+  assert.deepEqual(hook.writeContext({}, {}, 'ricerca-haiku', root), { write: false, plan: null });
+  assert.throws(() => hook.writeContext({}, {}, 'implementazione-sonnet', root), /richiede CAPABILITY: write e REVIEW_ID/);
+  assert.throws(() => hook.writeContext({ CAPABILITY: 'write' }, {}, 'ricerca-haiku', root), /Destinatario in sola lettura/);
+  assert.throws(() => hook.writeContext({ CAPABILITY: 'write' }, {}, 'implementazione-sonnet', root), /Una delega di scrittura richiede CAPABILITY: write e REVIEW_ID: <id>\./);
+  assert.throws(() => hook.writeContext({ REVIEW_ID: 'x' }, {}, 'implementazione-sonnet', root), /Il profilo di sviluppo richiede CAPABILITY: write/);
+  assert.deepEqual(hook.writeContext({ CAPABILITY: 'write' }, { LAVORO_LEGGERO: 'x' }, 'implementazione-sonnet', root), { write: true, plan: null });
+  assert.deepEqual(hook.writeContext({ CAPABILITY: 'write', REVIEW_ID: 'inesistente' }, {}, 'implementazione-sonnet', root), { write: true, plan: null });
+});
+
+// ---- Copertura in-process delle funzioni estratte (load, soglie, hint, metadati, validate) ----
+const hook = require('../.claude/hooks/validate-agent-brief.cjs');
+const delivery = require('../.claude/routing/delivery.cjs');
+const baseRules = JSON.parse(fs.readFileSync(path.join(kit, '.claude', 'routing', 'policy.json'), 'utf8'));
+function tmpDir(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte policy-unit-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+function withEnv(name, value, fn) {
+  const before = process.env[name];
+  if (value === undefined) delete process.env[name]; else process.env[name] = value;
+  try { return fn(); } finally { if (before === undefined) delete process.env[name]; else process.env[name] = before; }
+}
+const errorOf = fn => { try { fn(); } catch (e) { return e; } return null; };
+
+test('load: messaggi, motivo e modalità di ogni controllo', t => {
+  const root = tmpDir(t);
+  const put = text => { fs.mkdirSync(path.join(root, '.claude', 'routing'), { recursive: true }); fs.writeFileSync(path.join(root, '.claude', 'routing', 'policy.json'), typeof text === 'string' ? text : JSON.stringify(text)); };
+  const classes = { ok: { maxModel: 'haiku' } };
+  const cases = [
+    [{ version: 2, classes }, 'policy.json non valido.'],
+    [{ version: 1 }, 'policy.json non valido.'],
+    [{ version: 1, classes: 'x' }, 'policy.json non valido.'],
+    [{ version: 1, classes: { foo: { maxModel: 'zzz' } } }, 'Classe senza maxModel valido (haiku, sonnet, opus, fable): foo'],
+    [{ version: 1, classes: { bar: { maxModel: 'haiku', maxEffort: 'zzz' } } }, 'maxEffort non valido nella classe bar'],
+    [{ version: 1, mode: 'xx', classes }, 'Modalità di delega non valida: xx (balanced, strict).'],
+  ];
+  for (const [data, message] of cases) {
+    put(data);
+    const e = errorOf(() => policyRules.load(root, {}));
+    assert.ok(e, message);
+    assert.equal(e.message, message);
+    assert.equal(e.reason, 'routing_policy');
+  }
+  put('{non json');
+  const bad = errorOf(() => policyRules.load(root, {}));
+  assert.equal(bad.message, 'policy.json non leggibile: ' + errorOf(() => JSON.parse('{non json')).message);
+  assert.equal(bad.reason, 'routing_policy');
+  const modes = [[{ version: 1, classes }, {}, 'balanced'], [{ version: 1, classes, mode: 'strict' }, {}, 'strict'],
+    [{ version: 1, classes, mode: 'balanced' }, { CARONTE_DELEGATION: 'strict' }, 'strict'], [{ version: 1, classes, mode: 'strict' }, { CARONTE_DELEGATION: 'off' }, 'strict'],
+    [{ version: 1, classes, mode: 'strict' }, { CARONTE_DELEGATION: '' }, 'strict']];
+  for (const [data, env, mode] of modes) { put(data); assert.equal(policyRules.load(root, env).mode, mode, JSON.stringify([data.mode, env])); }
+  put({ version: 1, classes });
+  assert.deepEqual(policyRules.load(root, {}).classes, classes);
+  assert.ok(policyRules.load(root, {}).lightPath);
+  const missing = tmpDir(t);
+  const e = errorOf(() => policyRules.load(missing, {}));
+  assert.equal(e.message, 'policy.json mancante in .claude/routing: il routing di Caronte è obbligatorio. Ripristinalo con caronte update o caronte install-project.');
+  assert.equal(e.reason, 'routing_policy');
+});
+
+test('requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente', () => {
+  const m = policyRules.requestedModelOver, f = policyRules.requestedEffortOver;
+  assert.equal(m({ model: 'opus' }, { model: 'sonnet' }), "modello opus superiore a quello dell'agent (sonnet)");
+  assert.equal(m({ model: 'sonnet' }, { model: 'sonnet' }), null);
+  assert.equal(m({ model: 'haiku' }, { model: 'sonnet' }), null);
+  assert.equal(m({ model: 'zzz' }, { model: 'sonnet' }), null);
+  assert.equal(m({ model: 'opus' }, { model: 'zzz' }), null);
+  assert.equal(m({ model: 'opus' }, { model: null }), null);
+  assert.equal(m({}, { model: 'haiku' }), null);
+  assert.equal(f({ effort: 'high' }, { effort: 'medium' }), "effort high superiore a quello dell'agent (medium)");
+  assert.equal(f({ effort: 'medium' }, { effort: 'medium' }), null);
+  assert.equal(f({ effort: 'low' }, { effort: 'medium' }), null);
+  assert.equal(f({ effort: 'zzz' }, { effort: 'low' }), null);
+  assert.equal(f({ effort: 'high' }, { effort: 'zzz' }), null);
+  assert.equal(f({ effort: 'high' }, { effort: undefined }), null);
+  assert.equal(f({}, { effort: 'low' }), null);
+});
+
+test('checkModel: il testo include l\'effort massimo solo se la classe lo ha', t => {
+  const root = project(t);
+  const rules = { ...baseRules, classes: { x: { maxModel: 'haiku' }, y: { maxModel: 'haiku', maxEffort: 'low' } } };
+  const call = cls => errorOf(() => policyRules.checkModel(rules, root, { input: {}, name: 'implementazione-sonnet', cls, constraints: {}, run: null, stage: null }, {}));
+  assert.match(call('x').message, /^implementazione-sonnet: .*\. Passa nella chiamata model: haiku, oppure aggiungi in VINCOLI ESCALATION: <tentativo precedente e nuova evidenza>\. In una fase ICM/);
+  assert.match(call('y').message, /Passa nella chiamata model: haiku ed effort: low, oppure aggiungi/);
+  assert.equal(call('x').reason, 'routing_policy');
+});
+
+test('checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso', () => {
+  const haiku = { model: 'haiku' };
+  assert.doesNotThrow(() => policyRules.checkWriteLimits(baseRules, { model: 'zzz' }, { files: ['a', 'b', 'c'] }));
+  assert.doesNotThrow(() => policyRules.checkWriteLimits({ ...baseRules, writeLimits: undefined }, haiku, { files: ['a', 'b', 'c'] }));
+  assert.doesNotThrow(() => policyRules.checkWriteLimits(baseRules, haiku, null));
+  assert.doesNotThrow(() => policyRules.checkWriteLimits(baseRules, { model: 'sonnet' }, { files: ['a', 'b', 'c'] }));
+  assert.doesNotThrow(() => policyRules.checkWriteLimits(baseRules, haiku, { files: ['a', 'b'], tests: ['t'] }));
+  assert.equal(errorOf(() => policyRules.checkWriteLimits(baseRules, haiku, { files: ['a'] })).message, 'Un worker haiku richiede un test mirato nel piano: senza test usa un agent Sonnet.');
+  assert.equal(errorOf(() => policyRules.checkWriteLimits(baseRules, haiku, { files: ['a'], tests: [] })).message, 'Un worker haiku richiede un test mirato nel piano: senza test usa un agent Sonnet.');
+  assert.equal(errorOf(() => policyRules.checkWriteLimits(baseRules, haiku, { files: ['a', 'b', 'c'], tests: ['t'] })).message,
+    'Un worker haiku accetta al massimo 2 file per piano (3 dichiarati): usa un agent Sonnet o dividi il lavoro in fasi.');
+  const noMax = { ...baseRules, writeLimits: { haiku: { requireTests: false } } };
+  assert.doesNotThrow(() => policyRules.checkWriteLimits(noMax, haiku, { files: ['a', 'b', 'c', 'd'] }));
+});
+
+test('routingHint: prompt non valido, slash, dimensione e classe', t => {
+  const root = project(t);
+  const rules = { ...baseRules, mode: 'balanced', largeTask: { keywords: ['ampissimo'] },
+    classes: { meccanica: { maxModel: 'haiku', keywords: ['rinomina'], preferred: ['implementazione-haiku'] }, build: { maxModel: 'sonnet', maxEffort: 'low', keywords: ['costruisci'], preferred: ['a', 'b'] } } };
+  const hint = p => policyRules.routingHint(rules, root, p);
+  assert.equal(hint('rinomina x'), 'Routing Caronte (balanced): classe probabile «meccanica» (ROUTING: meccanica): qualsiasi agent fino a haiku; preferisci lo specialista installato più adatto, altrimenti implementazione-haiku; se resta entro le soglie del coordinatore eseguilo direttamente; obblighi: ogni delega di scrittura in una fase ICM (ICM_RUN, ICM_STAGE) oppure, entro le soglie del percorso leggero, LAVORO_LEGGERO con piano e test mirato; le soglie misurano l\'estensione del piano, non la difficoltà: per un lavoro difficile ma piccolo scegli ICM; specialista al posto degli agent generici, ECC_QUERY ed ECC_TOOLS dagli strumenti FSR. Soglie dirette del coordinatore per turno: 0 righe, 0 file, 25 letture.');
+  const small = hint('costruisci x');
+  assert.match(small, /qualsiasi agent fino a sonnet\/low; .* altrimenti a o b;/);
+  assert.doesNotMatch(small, /se resta entro/);
+  assert.doesNotMatch(small, /lavoro ampio/);
+  assert.equal(hint('niente di speciale'), null);
+  assert.match(hint('rinomina ampissimo'), /lavoro ampio: prepara un run ICM \(skill sviluppo-icm\)/);
+  assert.doesNotMatch(hint('rinomina ampissimo'), /se resta entro/);
+  assert.match(hint('rinomina a.js e b.js'), /classe probabile/);
+  assert.doesNotMatch(hint('rinomina a.js e b.js'), /se resta entro|lavoro ampio/);
+  assert.doesNotMatch(hint('rinomina ' + 'x'.repeat(200)), /se resta entro/);
+  assert.match(hint('rinomina x\n' + 'y'.repeat(1300)), /lavoro ampio/);
+  assert.match(hint('rinomina a/b a/c a/d a/e a/f'), /lavoro ampio/);
+  assert.doesNotMatch(hint('rinomina a/b a/c a/d a/e'), /lavoro ampio/);
+  icm(root);
+  for (const p of [undefined, null, 42, '', '   ', '/cmd rinomina', '  /cmd']) assert.equal(hint(p), null, String(p));
+  const none = hint('niente di speciale');
+  assert.match(none, /run ICM aperto \.icm\/task\/run\.json: prossima fase a/);
+  assert.doesNotMatch(none, /se resta entro|classe probabile|obblighi/);
+  assert.doesNotMatch(hint('costruisci x'), /se resta entro/);
+  assert.match(hint('rinomina x'), /se resta entro le soglie del coordinatore eseguilo direttamente; run ICM aperto/);
+});
+
+test('inputMetadata: recinzioni, chiusure, duplicati e chiavi', () => {
+  const m = hook.inputMetadata;
+  const key = 'ICM_RUN: a';
+  const cases = [
+    ['```\n' + key + '\n```', {}], ['~~~\n' + key + '\n~~~', {}], ['  ```js\n' + key + '\n  ```', {}],
+    ['````\n```\n' + key + '\n````', {}], ['````\n' + key + '\n```\n' + key + '\n````', {}],
+    ['```\n~~~\n' + key + '\n~~~', {}], ['~~~\n```\n' + key + '\n```', {}],
+    ['```\n```x\n' + key + '\n```', {}], ['```\n' + key, {}],
+    ['```\n' + key + '\n``` \n' + key, { ICM_RUN: 'a' }], ['```\n' + key + '\n```\n' + key, { ICM_RUN: 'a' }],
+    ['````\n' + key + '\n`````\nICM_STAGE: b', { ICM_STAGE: 'b' }],
+    ['    ```\n' + key, { ICM_RUN: 'a' }], ['x ```\n' + key, { ICM_RUN: 'a' }],
+    ['ICM_RUN:   spazi  \nICM_STAGE:z', { ICM_RUN: 'spazi', ICM_STAGE: 'z' }], ['ALTRO: x', {}], ['', {}],
+  ];
+  for (const [text, expected] of cases) assert.deepEqual(m(text), expected, text);
+  assert.deepEqual(m('ALTRO: x\nICM_RUN: y', ['ALTRO']), { ALTRO: 'x' });
+  assert.equal(errorOf(() => m(key + '\n' + key)).message, 'Metadato duplicato: ICM_RUN');
+  assert.equal(errorOf(() => m('ICM_STAGE: 1\nICM_STAGE: 2')).message, 'Metadato duplicato: ICM_STAGE');
+  assert.doesNotThrow(() => m('```\n' + key + '\n```\n' + key));
+});
+
+test('validate: coesistenza con ECC completo', t => {
+  const root = project(t);
+  const nativeCall = (prompt, extra = {}) => ({ tool_name: 'Agent', session_id: 'sessione-ecc', agent_id: 'n1', agent_type: 'ecc:planner', tool_input: { subagent_type: 'general-purpose', prompt, ...extra } });
+  const ecc = fn => withEnv('CARONTE_ECC_FULL', '1', fn);
+  assert.doesNotThrow(() => ecc(() => validate(nativeCall('fai qualcosa'), root)));
+  assert.doesNotThrow(() => ecc(() => validate(nativeCall(undefined), root)));
+  assert.throws(() => validate(nativeCall('fai qualcosa'), root));
+  denied(() => ecc(() => validate(nativeCall('OBIETTIVO: x'), root)), /Mancano campi obbligatori/);
+  denied(() => ecc(() => validate(nativeCall('fai qualcosa', { subagent_type: 'implementazione-sonnet' }), root)), /Inizia con OBIETTIVO/);
+  const managed = { ...nativeCall('fai qualcosa'), agent_type: 'implementazione-sonnet' };
+  denied(() => ecc(() => validate(managed, root)), /^Usa un profilo Caronte per una sotto-delega gestita dal kit\.$/);
+  const top = { tool_name: 'Agent', session_id: 'sessione-ecc', tool_input: { subagent_type: 'general-purpose', prompt: 'fai qualcosa' } };
+  assert.throws(() => ecc(() => validate(top, root)));
+  const flow = policyRules.readState(root, 'sessione-ecc');
+  fs.mkdirSync(path.dirname(flow.file), { recursive: true });
+  fs.writeFileSync(flow.file, JSON.stringify({ nativeFlowAt: Date.now() }));
+  assert.doesNotThrow(() => ecc(() => validate(top, root)));
+  denied(() => ecc(() => validate({ ...top, tool_input: { subagent_type: 'ricerca-haiku', prompt: 'fai qualcosa' } }, root)), /Inizia con OBIETTIVO/);
+  assert.doesNotThrow(() => ecc(() => validate(agent('ricerca-haiku', brief({ constraints: ['ROUTING: ricerca'] })), root)));
+  fs.writeFileSync(flow.file, JSON.stringify({ nativeFlowAt: Date.now() - 3600000 }));
+  assert.throws(() => ecc(() => validate(top, root)));
+});
+
+test('validate: INPUT_FILES, isolamento web e registrazione architetto', t => {
+  const root = project(t);
+  icm(root);
+  const ro = input => agent('ricerca-haiku', brief({ input, constraints: ['ROUTING: ricerca'] }));
+  for (const bad of ['INPUT_FILES: {"a":1}', 'INPUT_FILES: [1]', 'INPUT_FILES: ["input.txt", 2]']) {
+    denied(() => validate(ro([bad]), root), /^INPUT_FILES deve essere un array JSON di percorsi\.$/);
+  }
+  assert.throws(() => validate(ro(['INPUT_FILES: ["manca.txt"]']), root));
+  assert.doesNotThrow(() => validate(ro(['INPUT_FILES: ["input.txt"]']), root));
+  assert.doesNotThrow(() => validate(ro(['INPUT_FILES: []']), root));
+  const web = agent('ricerca-web-haiku', brief({ constraints: ['ROUTING: ricerca'] }));
+  withEnv('CARONTE_ISOLATION', undefined, () => denied(() => validate(web, root), /^ricerca-web-haiku richiede la modalità isolata attiva \(caronte isolate enable\)\.$/));
+  withEnv('CARONTE_ISOLATION_MODULE', undefined, () => withEnv('CARONTE_ISOLATION', '1', () => denied(() => validate(web, root), /^BLOCCATO \(modulo-isolamento-mancante\)/)));
+  // Solo architetto-icm registra il run: un altro profilo con ICM_RUN non apre scritture sotto .icm.
+  const writer = file => ({ agent_id: 'a1', agent_type: delivery.ARCHITECT_PROFILE, tool_name: 'Write', tool_input: { file_path: file, content: 'x' }, cwd: root });
+  validate(ro(['ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a']), root);
+  assert.throws(() => delivery.enforceWorker(root, writer('.icm/task/run.json')), /run del brief|registrat/i);
+});
+
+test('inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero', () => {
+  const m = hook.inputMetadata;
+  assert.deepEqual(m('```\nICM_RUN: finto\n  ```\nICM_STAGE: vero'), { ICM_STAGE: 'vero' });
+  assert.deepEqual(m('```json\nICM_RUN: finto\n```\nICM_STAGE: vero'), { ICM_STAGE: 'vero' });
 });
