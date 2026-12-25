@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "runId": "kit-difetti-001",
+  "objective": "Correggere quattro difetti del kit: test node .ts nel runner di delivery, permessi rtk allow/ask per letture e piano, distribuzione di ub-quality.cjs e Caronte_Autopilota.md, aggiornamento senza falsi conflitti su delivery.cjs.",
+  "stages": [
+    {
+      "id": "01_correzioni",
+      "objective": "D1-D4 e aggiornamento senza falsi conflitti, con test mirati A1-A13 e documentazione breve.",
+      "contract": ".icm/kit-difetti/01_correzioni/CONTEXT.md",
+      "inputs": [
+        "rtk-setup.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "docs/Caronte_Autopilota.md",
+        ".claude/routing/quality-receipt.cjs",
+        "tests/ptc-v3-install.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/delivery.cjs",
+        "rtk-permissions.cjs",
+        "install.cjs",
+        "auto-update.cjs",
+        "previous-files.json",
+        "tests/delivery-node-ts.test.cjs",
+        "tests/rtk-allow.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        "tests/ptc-local-install.test.cjs",
+        "tests/auto-update.test.cjs",
+        "tests/routing.test.cjs",
+        ".claude/routing/CONSEGNA.md",
+        "CHANGELOG.md",
+        "README.it.md",
+        "README.md",
+        ".icm/kit-difetti/01_correzioni/output/kit-difetti-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/delivery-node-ts.test.cjs",
+          "tests/rtk-allow.test.cjs",
+          "tests/kit-extra-assets.test.cjs",
+          "tests/ptc-local-install.test.cjs",
+          "tests/ptc-v3-install.test.cjs",
+          "tests/auto-update.test.cjs",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    }
+  ]
+}
