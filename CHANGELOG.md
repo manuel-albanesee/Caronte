@@ -1,5 +1,12 @@
 # Changelog
 
+## Registro delle decisioni
+
+- `docs/decisioni/`: un file `.md` per decisione, con un nome che dice che cosa è stato deciso. Contiene le prime 12 decisioni di Caronte e non viene distribuita.
+- `tools/ptc-local/decision-search.cjs` trova fino a 5 decisioni pertinenti e ne cita fonte e percorso (`--json`, `--all` per le superate); `--check` controlla il formato dei file. Riusa la ricerca di `reuse-search.cjs`.
+- `CLAUDE.md` e le skill `decisione` e `procedure` chiedono di cercare prima di scegliere.
+- Limiti: ricerca lessicale con sinonimi fissi, quindi richieste con parole diverse possono non trovare nulla; parole di una lettera ignorate (C, C++). Il controllo del formato è un comando e un test, non blocca nulla. Nessun collegamento a Teseo: solo campi compatibili.
+
 ## Ricerca dei componenti da riusare
 
 - `tools/ptc-local/reuse-search.cjs` riceve un obiettivo in italiano o in inglese e restituisce al massimo 5 funzioni JavaScript esistenti (.js, .cjs, .mjs), con file e riga, firma, export, file che le usano e test (`importa` o `nomina`); `--json` per l'uscita strutturata. Nessun modello, nessuna dipendenza, nessuno stato: indice in memoria a ogni esecuzione.
