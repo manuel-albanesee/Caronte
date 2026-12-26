@@ -169,6 +169,15 @@ function writeState({ file, state }) {
   fs.writeFileSync(tmp, JSON.stringify(state) + '\n', { mode: 0o600 });
   try { fs.renameSync(tmp, file); } finally { fs.rmSync(tmp, { force: true }); }
 }
+// Segna una volta sola la chiave nello stato di sessione: null senza stato, false se già segnata, true alla prima.
+function claimOnce(root, session, key) {
+  const s = readState(root, session);
+  if (!s) return null;
+  if (s.state[key]) return false;
+  s.state[key] = Date.now();
+  writeState(s);
+  return true;
+}
 function cleanupStates(dir, now = Date.now()) {
   try {
     for (const name of fs.readdirSync(dir)) {
@@ -642,6 +651,6 @@ if (require.main === module) {
 
 module.exports = {
   load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkModel, checkWriteLimits, mergeLight, requestedModelOver, requestedEffortOver, activeRuns, findManifests,
-  coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, nativeFlowName, recentNativeFlow, policyError,
+  coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, claimOnce, nativeFlowName, recentNativeFlow, policyError,
   isGeneric, specialistsFor, workTree, treeFile, markBaseline, stopCheck,
 };

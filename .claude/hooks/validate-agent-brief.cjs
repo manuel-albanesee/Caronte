@@ -196,21 +196,56 @@ function validate(event, root, env = process.env) {
   if (write) authorize(root, constraints.REVIEW_ID, event);
   registerArchitect(profile, meta, root);
 }
-function main() {
+const NOTICE_HEAD = (agent) => `Caronte: il subagent "${agent}" non è un profilo di Caronte e in modalità normale Caronte non limita le sue scritture né la shell. `;
+const NOTICE_TAIL = 'Questo avviso compare una volta per sessione.';
+const NOTICE_BY_PLATFORM = {
+  linux: 'Per limitarlo installa Sandlock (kernel Linux 6.12 o successivo) e attiva l\'isolamento dei subagent: caronte isolate enable --backend sandlock. Con l\'isolamento attivo i subagent senza piano possono solo leggere e i flussi /ecc: che scrivono si fermano. Il confinamento è attestato solo su alcuni host: docs/Caronte_Dossier_Accettazione_Isolamento.md. ',
+  win32: 'Per limitarlo usa Caronte in WSL2 con Sandlock e attiva l\'isolamento dei subagent: caronte isolate enable --backend sandlock. Su Windows il backend mxc non esegue ancora i test delle consegne. Con l\'isolamento attivo i subagent senza piano possono solo leggere e i flussi /ecc: che scrivono si fermano. ',
+};
+const NOTICE_OTHER = 'Su questo sistema non c\'è un backend di isolamento dei subagent: controlla con attenzione le richieste di permesso di Claude Code. ';
+function noticeText(profile, platform = process.platform) {
+  const agent = /^[\w:.-]+$/.test(profile) ? profile : 'general-purpose';
+  return NOTICE_HEAD(agent) + (NOTICE_BY_PLATFORM[platform] || NOTICE_OTHER) + NOTICE_TAIL;
+}
+function needsIsolationNotice(event, root, env = process.env) {
+  if (!['Agent', 'Task'].includes(event.tool_name) || env.CARONTE_ECC_FULL !== '1' || event.agent_id) return false;
+  const { subagent_type: profile = 'general-purpose', prompt } = event.tool_input || {};
+  if (isKitProfile(profile) || profile === 'Explore' || /^REVIEW_ID:[ \t]*\S/m.test(prompt)) return false;
+  return require('../routing/isolation-guard.cjs').loadIsolation(root, env).active === false;
+}
+function isolationNotice(event, root, env = process.env, platform = process.platform) {
+  try {
+    if (!needsIsolationNotice(event, root, env) || policyRules.claimOnce(root, event.session_id, 'isolationNoticeAt') !== true) return null;
+    return noticeText((event.tool_input || {}).subagent_type || 'general-purpose', platform);
+  } catch { return null; }
+}
+function denyReason(error) {
+  const message = error.message;
+  return error.reason || (/ICM|manifest|dipendenz/i.test(message) ? 'icm_gate'
+    : /REVIEW_ID|piano|baseline|orchestratore|delega scrivibile/i.test(message) ? 'review_plan' : 'brief_invalid');
+}
+function denyOutput(error) {
+  return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `${error.message} Brief: ${fields.join(', ')}. Conserva i letterali in blocchi di codice.` } };
+}
+function blockTelemetry(root, event, error, record = toolEvent) {
+  try { record(root, event, 'blocked', denyReason(error)); } catch { /* la telemetria non deve impedire il diniego */ }
+}
+function hookOutput(text, env = process.env) {
   let event, root;
   try {
-    event = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, ''));
-    root = process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
-    validate(event, root);
+    event = JSON.parse(text.replace(/^\uFEFF/, ''));
+    root = env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
+    validate(event, root, env);
   } catch (error) {
-    if (event && root) {
-      const message = error.message;
-      const reason = error.reason || (/ICM|manifest|dipendenz/i.test(message) ? 'icm_gate'
-        : /REVIEW_ID|piano|baseline|orchestratore|delega scrivibile/i.test(message) ? 'review_plan' : 'brief_invalid');
-      try { toolEvent(root, event, 'blocked', reason); } catch { /* la telemetria non deve impedire il diniego */ }
-    }
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `${error.message} Brief: ${fields.join(', ')}. Conserva i letterali in blocchi di codice.` } }));
+    if (event && root) blockTelemetry(root, event, error);
+    return denyOutput(error);
   }
+  const notice = isolationNotice(event, root, env);
+  return notice ? { systemMessage: notice } : null;
+}
+function main() {
+  const output = hookOutput(fs.readFileSync(0, 'utf8'));
+  if (output) process.stdout.write(JSON.stringify(output));
 }
 if (require.main === module) main();
-module.exports = { parseBrief, inputMetadata, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr };
+module.exports = { parseBrief, inputMetadata, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, blockTelemetry, hookOutput };

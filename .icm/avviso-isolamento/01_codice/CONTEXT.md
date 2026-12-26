@@ -39,8 +39,10 @@ come test command) e il check.
 ## Criteri di accettazione
 c1-c10 di decisione.md. Il verify controlla: file vietati identici alla base, hash in
 `previous-files.json`, export presenti, inizio/fine e piattaforme di `noticeText`, poi
-`quality-receipt.cjs check` con `tests/isolation-notice.test.cjs`, `tests/routing.test.cjs`,
-`tests/policy.test.cjs`.
+`node --test` su `tests/isolation-notice.test.cjs`, `tests/routing.test.cjs` e
+`tests/policy.test.cjs` (stato diverso da 0: verify fallito), infine `quality-receipt.cjs check`
+con il solo `tests/isolation-notice.test.cjs`, perché con i tre test il mutator si ferma prima
+di mutare (`tests/routing.test.cjs` fallisce nella sua copia di lavoro).
 
 ## Casi limite
 Stato assente (niente `session_id` o Git): nessun avviso e nessun deny. Eccezione interna:
