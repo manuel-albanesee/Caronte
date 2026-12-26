@@ -1,0 +1,943 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      1.08,
+      1.39,
+      1.4
+    ]
+  },
+  "stage": "02_server",
+  "createdAt": "2026-12-26T13:55:29.362Z",
+  "startedAt": "2026-12-26T13:54:49.449Z",
+  "finishedAt": "2026-12-26T13:55:29.362Z",
+  "testCommand": "node --test tests/ptc-mcp-server.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-mcp-schema.test.cjs tests/ptc-adoption.test.cjs",
+  "files": [
+    {
+      "path": "tools/ptc-local/ptc-mcp-server.cjs",
+      "test": false,
+      "sha256": "0d3887a18caa3d28f4312bdc40b4b48f1a24397bc1048531e56fa1fc96b001b8",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          55,
+          56,
+          57,
+          58,
+          109,
+          110,
+          112,
+          113,
+          114,
+          115,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "0d3887a18caa3d28f4312bdc40b4b48f1a24397bc1048531e56fa1fc96b001b8",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/ptc-mcp-server.test.cjs tests/ptc-mcp-schema.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-adoption.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/ptc-adoption.test.cjs": {
+              "size": 6822,
+              "sha256": "8faa40eccc23b9030307d680bd67884c38ae84127538f6ae345ec89d223b56a0"
+            },
+            "tests/ptc-mcp-schema.test.cjs": {
+              "size": 1479,
+              "sha256": "4d390838e0e66507430577602d5107531131d41e49639ef75931375e9f1549da"
+            },
+            "tests/ptc-mcp-server.test.cjs": {
+              "size": 24590,
+              "sha256": "b2df27827070145efe8a9ef675f0024816112a871116b7e316be674665e8c9f8"
+            },
+            "tests/ptc-run-desc.test.cjs": {
+              "size": 4880,
+              "sha256": "ab1c4a7e98488be685514da2303545722533aa5e0ce803e58df28408eaee3f80"
+            }
+          },
+          "deps": "4c9270c26c9c65c1147e6aa0d233181a39afccaf43e72c3a7f99a3105ad1649d"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/ptc-solo-conveniente/02_server/output/logs/mutator-1.log",
+          "sha256": "579b46000607db03f0a78a13528188e4a7cac11e6dadeead618c9d39af6e6521"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/ptc-mcp-server.test.cjs tests/ptc-mcp-schema.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-adoption.test.cjs",
+        "sites": 122,
+        "killed": 22,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 22,
+        "forms": [
+          {
+            "id": "defn/sha",
+            "line": 16,
+            "endLine": 16,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/realOf",
+            "line": 17,
+            "endLine": 17,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/makeStore",
+            "line": 20,
+            "endLine": 20,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/makeCache",
+            "line": 21,
+            "endLine": 21,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/makeBinding",
+            "line": 22,
+            "endLine": 25,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/clearAll",
+            "line": 26,
+            "endLine": 26,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/createSession",
+            "line": 28,
+            "endLine": 43,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/describeArg",
+            "line": 50,
+            "endLine": 53,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/describeRecipe",
+            "line": 54,
+            "endLine": 54,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runDescription",
+            "line": 55,
+            "endLine": 58,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rpcError",
+            "line": 87,
+            "endLine": 87,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rpcResult",
+            "line": 88,
+            "endLine": 88,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toolText",
+            "line": 89,
+            "endLine": 89,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/schemaError",
+            "line": 90,
+            "endLine": 90,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/initialize",
+            "line": 92,
+            "endLine": 99,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isKnownTool",
+            "line": 101,
+            "endLine": 101,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/argsOf",
+            "line": 102,
+            "endLine": 102,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/expectOf",
+            "line": 103,
+            "endLine": 103,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/errText",
+            "line": 105,
+            "endLine": 105,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isPlainObject",
+            "line": 109,
+            "endLine": 109,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/handleOpOf",
+            "line": 110,
+            "endLine": 110,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parsePlan",
+            "line": 112,
+            "endLine": 114,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inScope",
+            "line": 115,
+            "endLine": 115,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isInt",
+            "line": 117,
+            "endLine": 117,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validOffset",
+            "line": 118,
+            "endLine": 118,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validLimit",
+            "line": 119,
+            "endLine": 119,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/orDefault",
+            "line": 120,
+            "endLine": 120,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseData",
+            "line": 121,
+            "endLine": 123,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sliceOf",
+            "line": 124,
+            "endLine": 132,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/notFound",
+            "line": 134,
+            "endLine": 134,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/releaseOp",
+            "line": 136,
+            "endLine": 139,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readOp",
+            "line": 141,
+            "endLine": 145,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runHandleOp",
+            "line": 147,
+            "endLine": 152,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runOptions",
+            "line": 154,
+            "endLine": 165,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/callTool",
+            "line": 167,
+            "endLine": 178,
+            "sites": 11,
+            "killed": 11,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dispatch",
+            "line": 180,
+            "endLine": 190,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isRequest",
+            "line": 192,
+            "endLine": 192,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isClientReply",
+            "line": 194,
+            "endLine": 194,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/handleLine",
+            "line": 197,
+            "endLine": 212,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/createFramer",
+            "line": 215,
+            "endLine": 237,
+            "sites": 12,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/startServer",
+            "line": 239,
+            "endLine": 247,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "cefbb2923593",
+            "outcome": "killed"
+          },
+          {
+            "id": "c48e7efdf70f",
+            "outcome": "killed"
+          },
+          {
+            "id": "3cb2835ff427",
+            "outcome": "killed"
+          },
+          {
+            "id": "42080bcdb97b",
+            "outcome": "killed"
+          },
+          {
+            "id": "71b97ba57930",
+            "outcome": "killed"
+          },
+          {
+            "id": "42b2fd5c63fe",
+            "outcome": "killed"
+          },
+          {
+            "id": "452657a8a120",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b6d1939ba58",
+            "outcome": "killed"
+          },
+          {
+            "id": "c3ac18a5632b",
+            "outcome": "killed"
+          },
+          {
+            "id": "67ecb0c503e9",
+            "outcome": "killed"
+          },
+          {
+            "id": "01b6aba23d21",
+            "outcome": "killed"
+          },
+          {
+            "id": "b5eb15cf7874",
+            "outcome": "killed"
+          },
+          {
+            "id": "14d84a7071e4",
+            "outcome": "killed"
+          },
+          {
+            "id": "c5ef46c20784",
+            "outcome": "killed"
+          },
+          {
+            "id": "a7023cda3dfe",
+            "outcome": "killed"
+          },
+          {
+            "id": "ba1c251b945d",
+            "outcome": "killed"
+          },
+          {
+            "id": "9da8cef6e397",
+            "outcome": "killed"
+          },
+          {
+            "id": "6fbcf42dec80",
+            "outcome": "killed"
+          },
+          {
+            "id": "92ac987f13ee",
+            "outcome": "killed"
+          },
+          {
+            "id": "94f6d8281efd",
+            "outcome": "killed"
+          },
+          {
+            "id": "e12bc5f7c86f",
+            "outcome": "killed"
+          },
+          {
+            "id": "114accdc5720",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/ptc-mcp-server.test.cjs",
+            "tests/ptc-mcp-schema.test.cjs",
+            "tests/ptc-run-desc.test.cjs",
+            "tests/ptc-adoption.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "12b945b76b4df3fe3b39a4db711e789febc79650fdfc998fad24b62dede58ac3",
+          "after": "1fc38f26d439cd401c0a67aa8b513bd8a0a0db2182d1a5bf001bc4d9b1044eda"
+        }
+      }
+    },
+    {
+      "path": "tests/ptc-mcp-server.test.cjs",
+      "test": true,
+      "sha256": "b2df27827070145efe8a9ef675f0024816112a871116b7e316be674665e8c9f8"
+    },
+    {
+      "path": "tests/ptc-run-desc.test.cjs",
+      "test": true,
+      "sha256": "ab1c4a7e98488be685514da2303545722533aa5e0ce803e58df28408eaee3f80"
+    },
+    {
+      "path": "tests/ptc-mcp-schema.test.cjs",
+      "test": true,
+      "sha256": "4d390838e0e66507430577602d5107531131d41e49639ef75931375e9f1549da"
+    },
+    {
+      "path": "tests/ptc-adoption.test.cjs",
+      "test": true,
+      "sha256": "8faa40eccc23b9030307d680bd67884c38ae84127538f6ae345ec89d223b56a0"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/ptc-solo-conveniente/02_server/output/logs/lcov.info",
+    "sha256": "e8f8b83bb59af4b320548d6787d09b5fed60b112ff5df3f46e7757f5dc66768d"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/ptc-solo-conveniente/02_server/output/logs/crapper.log",
+      "logSha256": "3108c30ae55f5de41839b1b822a76775e802491739be2adc986d082042a39ec7"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/ptc-solo-conveniente/02_server/output/logs/dryer.log",
+      "logSha256": "66f4369aff018c642bd565f8f46806ece4604f0a52eed891344ea715cb1ed3ea"
+    },
+    "mutator": {
+      "exit": 0,
+      "log": ".icm/ptc-solo-conveniente/02_server/output/logs/mutator.log",
+      "logSha256": "579b46000607db03f0a78a13528188e4a7cac11e6dadeead618c9d39af6e6521"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/ptc-solo-conveniente/02_server/output/logs/dry.edn",
+      "sha256": "d9afd0892adc46d5100ea8050fc60763a29e9620649749ca22510ad8c265acb9"
+    },
+    "corpus": {
+      "count": 163,
+      "sha256": "d7bc307ebac462ab129f736c51cbcd2310ca48a3b499d6912ee144c2cbad4d0d"
+    },
+    "analyzed": [
+      {
+        "file": "tools/ptc-local/ptc-mcp-server.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ptc-mcp-server.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ptc-run-desc.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ptc-mcp-schema.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ptc-adoption.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 98
+  },
+  "crap": [
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "callTool",
+      "line": 167,
+      "endLine": 178,
+      "crap": 9
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "runHandleOp",
+      "line": 147,
+      "endLine": 152,
+      "crap": 7.049
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "createFramer",
+      "line": 215,
+      "endLine": 237,
+      "crap": 7
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "dispatch",
+      "line": 180,
+      "endLine": 190,
+      "crap": 6
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "handleLine",
+      "line": 197,
+      "endLine": 212,
+      "crap": 6
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "isClientReply",
+      "line": 194,
+      "endLine": 194,
+      "crap": 6
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "runOptions",
+      "line": 154,
+      "endLine": 165,
+      "crap": 6
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "createSession",
+      "line": 28,
+      "endLine": 43,
+      "crap": 5
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "expectOf",
+      "line": 103,
+      "endLine": 103,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "isRequest",
+      "line": 192,
+      "endLine": 192,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "parseData",
+      "line": 121,
+      "endLine": 123,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "sliceOf",
+      "line": 124,
+      "endLine": 132,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "startServer",
+      "line": 239,
+      "endLine": 247,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "argsOf",
+      "line": 102,
+      "endLine": 102,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "clearAll",
+      "line": 26,
+      "endLine": 26,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "describeArg",
+      "line": 50,
+      "endLine": 53,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "handleOpOf",
+      "line": 110,
+      "endLine": 110,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "initialize",
+      "line": 92,
+      "endLine": 99,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "isPlainObject",
+      "line": 109,
+      "endLine": 109,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "makeCache",
+      "line": 21,
+      "endLine": 21,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "readOp",
+      "line": 141,
+      "endLine": 145,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "validLimit",
+      "line": 119,
+      "endLine": 119,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "realOf",
+      "line": 17,
+      "endLine": 17,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "releaseOp",
+      "line": 136,
+      "endLine": 139,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "describeRecipe",
+      "line": 54,
+      "endLine": 54,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "inScope",
+      "line": 115,
+      "endLine": 115,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "makeBinding",
+      "line": 22,
+      "endLine": 25,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "makeStore",
+      "line": 20,
+      "endLine": 20,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "orDefault",
+      "line": 120,
+      "endLine": 120,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "parsePlan",
+      "line": 112,
+      "endLine": 114,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "validOffset",
+      "line": 118,
+      "endLine": 118,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "errText",
+      "line": 105,
+      "endLine": 105,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "isInt",
+      "line": 117,
+      "endLine": 117,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "isKnownTool",
+      "line": 101,
+      "endLine": 101,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "notFound",
+      "line": 134,
+      "endLine": 134,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "rpcError",
+      "line": 87,
+      "endLine": 87,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "rpcResult",
+      "line": 88,
+      "endLine": 88,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "runDescription",
+      "line": 55,
+      "endLine": 58,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "schemaError",
+      "line": 90,
+      "endLine": 90,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "sha",
+      "line": 16,
+      "endLine": 16,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/ptc-mcp-server.cjs",
+      "name": "toolText",
+      "line": 89,
+      "endLine": 89,
+      "crap": 1
+    }
+  ],
+  "survivors": [],
+  "uncovered": []
+}

@@ -3,7 +3,7 @@ name: ecc-tdd-guide
 description: Correggi regressioni o implementa comportamenti guidati da test mirati.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 maxTurns: 10
 autoCompactWindow: 100000
 ---

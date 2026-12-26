@@ -475,7 +475,7 @@ Nessuna fase di codice si chiude senza una ricevuta di qualità valida. È stato
 
 Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale.
 
-Usalo solo da un agent di sola lettura senza Bash, e solo per tre operazioni:
+Via MCP (`mcp__ptc__ptc_run`) usalo solo da un agent di sola lettura senza Bash (ricerca-haiku, Explore, decisione-opus, reviewer ECC), e solo per tre operazioni:
 
 - `icm_summary`: stato di un run ICM;
 - `file_stats`: byte e righe di più file;
@@ -483,7 +483,7 @@ Usalo solo da un agent di sola lettura senza Bash, e solo per tre operazioni:
 
 Solo in quel caso la misura mostra un risparmio, dovuto in gran parte alle risposte corrette in più. Con Bash libero non c'è risparmio misurato. Per un lookup singolo e per leggere e capire il codice si usano gli strumenti nativi (Read, Grep, Glob). Nessuna soglia numerica. I dettagli sono in `docs/Caronte_PTC_Benchmark.md`.
 
-`ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). Il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` costa 1 lettura al coordinatore, i subagent non isolati lo possono usare, in isolamento strict è negato. In alternativa si usa il runner via Bash con RTK. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
+`ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). Il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` è negato sempre al coordinatore (`ptc_scope`): deve delegare a ricerca-haiku o usare Read, Grep, Glob. Tra i subagent lo usano solo gli agent di sola lettura senza Bash in un'allowlist per nome; è negato a implementazione-haiku, implementazione-sonnet, ecc-tdd-guide, ecc-build-error-resolver, ecc-java-build-resolver, ricerca-web-haiku e agli agent sconosciuti (limite noto: anche un agent utente senza Bash), e in isolamento strict a tutti i worker. Il server MCP rifiuta con `E_SCOPE` le altre ricette e i piani liberi, che restano nel runner via Bash con RTK (debug e banchi di misura); il runner via Bash costa 1 lettura al coordinatore. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
 
 ```
 node tools/ptc-local/ptc-local.cjs <piano.json|->

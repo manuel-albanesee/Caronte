@@ -351,7 +351,7 @@ test('T19: installazione idempotente senza duplicati, server estranei preservati
 // T19 resta aperto per fase 14/15: aggiornamento di una voce ptc obsoleta e rimozione dopo disattivazione su progetto gia installato.
 
 // ---- T20..T25 ----
-test('T20: budget del coordinatore: ptc_run a 24 letture passa, a 25 e negato; ptc_validate mai negato', () => {
+test('T20: ptc_run del coordinatore sempre negato (ptc_scope); ptc_validate mai negato; confine 24/25 provato con il CLI via Bash', () => {
   const budget = require('../.claude/hooks/coordinator-budget.cjs');
   const root = mkRoot({});
   try {
@@ -363,18 +363,28 @@ test('T20: budget del coordinatore: ptc_run a 24 letture passa, a 25 e negato; p
     const ev = (tool_name, tool_input) => ({ hook_event_name: 'PreToolUse', session_id: 's1', cwd: root, tool_name, tool_input });
     const file = path.join(gitDir, 'caronte-routing', 'session-' + sha('s1').slice(0, 16) + '.json');
     const setState = (patch) => fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), ...patch }) + '\n');
+    const reads = () => JSON.parse(fs.readFileSync(file, 'utf8')).reads;
     assert.strictEqual(budget.run(ev('Read', { file_path: 'src/primo.js' }), env), null);
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15);
     const run = ev('mcp__ptc__ptc_run', { plan: { calls: [] } });
     const validate = ev('mcp__ptc__ptc_validate', { plan: { calls: [] } });
+    const cli = ev('Bash', { command: 'node tools/ptc-local/ptc-local.cjs piano.json' });
+    for (const n of [0, 24, 25]) {
+      setState({ reads: n });
+      const out = budget.run(run, env).hookSpecificOutput;
+      assert.strictEqual(out.permissionDecision, 'deny', 'reads ' + n);
+      assert.match(out.permissionDecisionReason, /non usa mcp__ptc__ptc_run/, 'reads ' + n);
+      assert.strictEqual(reads(), n, 'reads ' + n + ' invariato');
+    }
+    for (const n of [25, 1000]) {
+      setState({ reads: n });
+      assert.strictEqual(budget.run(validate, env), null, 'validate a ' + n);
+      assert.strictEqual(reads(), n, 'validate reads invariato a ' + n);
+    }
     setState({ reads: 24 });
-    assert.strictEqual(budget.run(run, env), null);
+    assert.strictEqual(budget.run(cli, env), null);
     setState({ reads: 25 });
-    assert.strictEqual(budget.run(run, env).hookSpecificOutput.permissionDecision, 'deny');
-    assert.strictEqual(budget.run(validate, env), null);
-    setState({ reads: 1000 });
-    assert.strictEqual(budget.run(validate, env), null);
-    assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).reads, 1000);
+    assert.strictEqual(budget.run(cli, env).hookSpecificOutput.permissionDecision, 'deny');
   } finally { rm(root); }
 });
 // T20 resta aperto per fase 14/15: calls.jsonl e enforce-worker.

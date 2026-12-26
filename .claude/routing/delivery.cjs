@@ -299,12 +299,16 @@ const HOME_PRIVATE = ['.claude/projects', '.claude/history.jsonl', '.claude/sett
 const FSR_READ_TOOLS = new Set(['search_capabilities', 'plan_capabilities', 'prepare_capability_use', 'load_capability', 'read_capability_resource', 'registry_diagnostics']);
 // Tool MCP del runner PTC locale (server "ptc", sola lettura): ammessi ai worker fuori dall'isolamento strict; in strict negati perché il server
 // legge la root reale e non la copia candidata. Qualsiasi altro nome con quel prefisso è negato.
+// Fuori dall'isolamento il tool è riservato ai lettori senza Bash (PTC_PROFILES): con Bash la misura non mostra vantaggio.
 const PTC_MCP_TOOLS = new Set(['mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
+// Agent ammessi ai tool PTC: lettori senza Bash (readingProfiles senza il profilo web) più Explore; ogni altro tipo, anche assente o sconosciuto, è negato.
+const PTC_PROFILES = new Set([...[...readingProfiles].filter(n => n !== 'ricerca-web-haiku'), 'Explore']);
 function enforcePtcMcp(root, event) {
   const name = String(event.tool_name || '');
   if (!/^mcp__ptc__/.test(name)) return false;
   if (!PTC_MCP_TOOLS.has(name)) throw Error('Strumento ptc non riconosciuto negato al worker (' + name + ').');
   if (isolationStrict(root)) throw Error('Modalità isolata: il runner PTC legge la root reale, non la copia del worker; strumento negato (' + name + ').');
+  if (!PTC_PROFILES.has(event.agent_type)) throw Error('Strumento PTC riservato agli agent di sola lettura senza Bash: negato a ' + event.agent_type + ' (' + name + ').');
   return true;
 }
 function enforceStrictTool(event, root) {

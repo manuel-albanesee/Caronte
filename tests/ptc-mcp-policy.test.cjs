@@ -56,15 +56,28 @@ function started(t) {
 }
 function codeOf(fn) { try { fn(); } catch (error) { return error.reason; } return null; }
 
-test('(1) ptc_run a budget non esaurito passa, a budget esaurito e negato con coordinator_budget', t => {
+const SCOPE_TEXT = "Il coordinatore non usa mcp__ptc__ptc_run: con Bash la misura non mostra vantaggio. Delega l'aggregazione (icm_summary, file_stats, multi_grep) a ricerca-haiku (ROUTING: ricerca) oppure usa Read, Grep o Glob.";
+const BUDGET_TAIL = 'Il coordinatore non usa mcp__ptc__ptc_run: per aggregazioni (icm_summary, file_stats, multi_grep) delega a un agent di sola lettura.';
+
+test('(1) ptc_run del coordinatore e sempre negato con ptc_scope, anche con reads 0, in nativeFlow e senza stato', t => {
   const p = started(t);
-  setState(p, { reads: 24 });
-  assert.equal(budget.run(ptcRun(p), p.env), null);
-  setState(p, { reads: 25 });
-  const out = budget.run(ptcRun(p), p.env);
-  assert.equal(decision(out), 'deny');
   const policy = policyRules.load(p.root, p.env);
-  assert.equal(codeOf(() => policyRules.coordinatorPre(policy, p.root, ptcRun(p))), 'coordinator_budget');
+  for (const reads of [0, 1, 24, 25]) {
+    setState(p, { reads });
+    const out = budget.run(ptcRun(p), p.env);
+    assert.equal(decision(out), 'deny', 'reads ' + reads);
+    assert.equal(reasonOf(out), SCOPE_TEXT);
+    assert.equal(codeOf(() => policyRules.coordinatorPre(policy, p.root, ptcRun(p))), 'ptc_scope');
+  }
+  setState(p, { reads: 0, nativeFlowAt: Date.now() });
+  assert.equal(decision(budget.run(ptcRun(p), p.env)), 'deny');
+  const q = project(t);
+  assert.equal(codeOf(() => policyRules.coordinatorPre(policyRules.load(q.root, q.env), q.root, ptcRun(q))), 'ptc_scope');
+  // Un subagent (agent_id presente) non riceve il diniego del coordinatore.
+  assert.equal(codeOf(() => policyRules.coordinatorPre(policy, p.root, { ...ptcRun(p), agent_id: 'w1' })), null);
+  // Il budget esaurito resta negato per Read, con coordinator_budget.
+  setState(p, { reads: 25, nativeFlowAt: 0 });
+  assert.equal(codeOf(() => policyRules.coordinatorPre(policy, p.root, read(p, 'x'))), 'coordinator_budget');
 });
 
 test('(2) ptc_validate non e mai negato dal budget e non costa', t => {
@@ -76,16 +89,18 @@ test('(2) ptc_validate non e mai negato dal budget e non costa', t => {
   assert.equal(state(p).reads, 1000);
 });
 
-test('(3) i record di calls.jsonl valgono 1 lettura ciascuno, anche con 30 chiamate interne', t => {
+test('(3) i record di calls.jsonl valgono 1 lettura ciascuno, anche con 30 chiamate interne (CLI via Bash e Read)', t => {
+  const cli = p => ev(p, 'Bash', { command: 'node tools/ptc-local/ptc-local.cjs piano.json' });
   const p = started(t);
   addRecords(p, record(Date.now(), 30));
-  assert.equal(budget.run(ptcRun(p), p.env), null);
+  assert.equal(budget.run(cli(p), p.env), null);
   assert.equal(state(p).reads, 1 + 1);
   sleep(15);
-  // 30 record da 30 chiamate interne portano oltre maxReads, come per il CLI.
+  // 30 record da 30 chiamate interne portano oltre maxReads: l'addebito scatta alla Read successiva.
   addRecords(p, ...many(30, 30));
-  assert.equal(decision(budget.run(ptcRun(p), p.env)), 'deny');
-  assert.equal(state(p).reads, 1 + 1 + 30);
+  assert.equal(decision(budget.run(read(p, 'c'), p.env)), 'deny');
+  assert.equal(state(p).reads, 1 + 1 + 30 + 1);
+  assert.equal(decision(budget.run(cli(p), p.env)), 'deny');
   // La stessa cosa vale per un record con 30 chiamate interne in un budget lontano dal limite.
   const q = started(t);
   addRecords(q, record(Date.now(), 30));
@@ -147,7 +162,10 @@ test('(7) il hook non emette mai additionalContext ne deny sotto soglia (nessun 
   assert.equal(budget.run(read(q, 'a'), q.env), null);
   assert.equal(budget.run(read(q, 'b'), q.env), null);
   assert.equal(budget.run(ev(q, 'Bash', { command: 'git status' }), q.env), null);
-  assert.equal(budget.run(ptcRun(q), q.env), null);
+  const denied7 = budget.run(ptcRun(q), q.env);
+  assert.equal(decision(denied7), 'deny');
+  assert.equal(denied7.hookSpecificOutput.permissionDecisionReason, SCOPE_TEXT);
+  assert.equal(denied7.hookSpecificOutput.additionalContext, undefined);
   assert.equal(budget.run(ptcValidate(q), q.env), null);
   assert.equal(state(q).reads, 2);
 });
@@ -177,11 +195,75 @@ test('(8) il matcher del sample intercetta ptc_run, Read, Bash e non ptc_validat
   for (const name of Object.keys(expected)) assert.deepEqual(actual[name], expected[name], name);
 });
 
-test('(9) il messaggio di readBudgetError cita mcp__ptc__ptc_run', t => {
+test('(9) il messaggio di readBudgetError dice che il coordinatore non usa ptc_run', t => {
   const p = started(t);
   setState(p, { reads: 25 });
   const out = budget.run(read(p, 'z'), p.env);
   assert.equal(decision(out), 'deny');
-  assert.match(reasonOf(out), /mcp__ptc__ptc_run/);
-  assert.match(reasonOf(budget.run(ptcRun(p), p.env)), /mcp__ptc__ptc_run/);
+  assert.match(reasonOf(out), /non usa mcp__ptc__ptc_run/);
+  assert.ok(reasonOf(out).endsWith(BUDGET_TAIL));
+  assert.ok(!reasonOf(out).includes('Per fan-out'));
+});
+
+const allowedTypes = ['ricerca-haiku', 'Explore', 'decisione-opus', 'ecc-typescript-reviewer', 'ecc-java-reviewer', 'ecc-csharp-reviewer', 'ecc-code-reviewer'];
+const deniedTypes = ['implementazione-haiku', 'implementazione-sonnet', 'ecc-tdd-guide', 'ecc-build-error-resolver', 'ecc-java-build-resolver', 'ricerca-web-haiku', 'general-purpose', 'plugin:x', '', undefined];
+
+test('(10) tabella agent x tool: ammessi i lettori senza Bash, negati gli altri con il testo esatto', t => {
+  const root = temporary(t), env = baseEnv();
+  for (const tool of [RUN, VALIDATE]) {
+    for (const type of allowedTypes) assert.equal(enforce(root, env, worker(type, tool, { plan: {} })), null, type + ' ' + tool);
+    for (const type of deniedTypes) {
+      const d = enforce(root, env, worker(type, tool, { plan: {} }));
+      denied(d);
+      // ricerca-web-haiku è negato prima, dal proprio controllo di sola lettura web.
+      if (type === 'ricerca-web-haiku') { assert.ok(d.permissionDecisionReason.includes('strumento non consentito (' + tool + ')')); continue; }
+      assert.ok(d.permissionDecisionReason.includes('Strumento PTC riservato agli agent di sola lettura senza Bash: negato a ' + type + ' (' + tool + ').'), String(type) + ' ' + tool + ' ' + d.permissionDecisionReason);
+    }
+  }
+});
+
+test('(11) in strict ptc_run e ptc_validate sono negati a tutti i tipi', t => {
+  const root = temporary(t), env = isolatedEnv();
+  for (const tool of [RUN, VALIDATE]) for (const type of [...allowedTypes, ...deniedTypes]) denied(enforce(root, env, worker(type, tool, { plan: {} })));
+});
+
+test('(12) nessun agent con Bash dichiara mcp__ptc__ nel frontmatter', () => {
+  const dir = path.join(kit, '.claude', 'agents');
+  let withBash = 0;
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.md'))) {
+    const line = (fs.readFileSync(path.join(dir, f), 'utf8').match(/^tools:.*$/m) || [''])[0];
+    if (/\bBash\b/.test(line)) { withBash += 1; assert.ok(!line.includes('mcp__ptc__'), f); }
+  }
+  assert.ok(withBash >= 5);
+});
+
+// ---- Copertura in-process di enforcePtcMcp e confine esatto del budget ----
+const { enforceWorker } = require('../.claude/routing/delivery.cjs');
+const inProcess = (root, type, tool_name) => () => enforceWorker(root, { agent_id: 'w1', agent_type: type, tool_name, tool_input: {}, session_id: 's', cwd: root });
+function withIsolation(t) {
+  const saved = {};
+  const env = isolatedEnv();
+  for (const key of Object.keys(env).filter(k => k.startsWith('CARONTE_'))) { saved[key] = process.env[key]; process.env[key] = env[key]; }
+  t.after(() => { for (const key of Object.keys(saved)) { if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key]; } });
+}
+
+test('(13) il confine del budget e esatto: con reads 24 la Read che porta a 25 e ammessa, la successiva e negata', t => {
+  const p = started(t);
+  setState(p, { reads: 24 });
+  assert.equal(budget.run(read(p, 'u'), p.env), null);
+  assert.equal(state(p).reads, 25);
+  assert.equal(decision(budget.run(read(p, 'v'), p.env)), 'deny');
+});
+
+test('(14) enforceWorker in-process: testi esatti dei dinieghi PTC e ricaduta sui controlli successivi', t => {
+  const root = temporary(t);
+  assert.throws(inProcess(root, 'ricerca-haiku', 'mcp__ptc__altro'), { message: 'Strumento ptc non riconosciuto negato al worker (mcp__ptc__altro).' });
+  assert.throws(inProcess(root, 'implementazione-sonnet', RUN), { message: 'Strumento PTC riservato agli agent di sola lettura senza Bash: negato a implementazione-sonnet (' + RUN + ').' });
+  assert.equal(inProcess(root, 'ricerca-haiku', RUN)(), undefined);
+  assert.equal(inProcess(root, 'Explore', VALIDATE)(), undefined);
+  // Un tool non ptc non e ammesso da enforcePtcMcp: i controlli successivi lo negano.
+  assert.throws(inProcess(root, 'ricerca-haiku', 'Bash'), { message: 'Nessun piano scrivibile attivo per questo worker.' });
+  withIsolation(t);
+  const message = tool => 'Modalità isolata: il runner PTC legge la root reale, non la copia del worker; strumento negato (' + tool + ').';
+  for (const tool of [RUN, VALIDATE]) assert.throws(inProcess(root, 'ricerca-haiku', tool), { message: message(tool) });
 });

@@ -388,8 +388,9 @@ function coordinatorLimits(policy) {
 // Il runner accoda {at, calls, planHash} a <git-dir>/claude-routing-work/ptc-local/calls.jsonl; ptcSeenAt evita doppi conteggi.
 // Qualsiasi comando che nomini il runner (anche con ;, |, $(), cd o ./) conta come avvio del runner.
 const PTC_RUNNER = /ptc-local\.cjs/;
-// Tool MCP del runner (server "ptc"): costa come il CLI, a budget esaurito è negato. ptc_validate non costa letture.
+// Tool MCP del runner (server "ptc"): negato sempre al coordinatore (ptc_scope). ptc_validate non costa letture.
 const PTC_MCP_RUN = 'mcp__ptc__ptc_run';
+const PTC_SCOPE_MESSAGE = "Il coordinatore non usa mcp__ptc__ptc_run: con Bash la misura non mostra vantaggio. Delega l'aggregazione (icm_summary, file_stats, multi_grep) a ricerca-haiku (ROUTING: ricerca) oppure usa Read, Grep o Glob.";
 // Record valido e non nel futuro: un 'at' futuro porterebbe avanti ptcSeenAt e nasconderebbe le chiamate successive.
 function ptcRecord(line, now) {
   try {
@@ -417,7 +418,7 @@ function readBudgetError(policy, limits) {
   return policyError(`Il coordinatore ha superato ${limits.maxReads} letture dirette dall'ultima delega in questo turno (policy ${policy.mode}). ` +
     'Affida l\'esplorazione a ricerca-haiku o a un altro agent Haiku con un brief (ROUTING: ricerca) e lavora sui riferimenti restituiti; ' +
     'le letture sotto .icm, .claude e .git (diff di review) restano libere; le chiamate interne del runner PTC locale contano come letture. ' +
-    'Per fan-out o aggregazioni su più letture usa mcp__ptc__ptc_run.', 'coordinator_budget');
+    'Il coordinatore non usa mcp__ptc__ptc_run: per aggregazioni (icm_summary, file_stats, multi_grep) delega a un agent di sola lettura.', 'coordinator_budget');
 }
 function coordinatorRead(policy, root, event, holder, limits) {
   const input = event.tool_input || {};
@@ -426,10 +427,6 @@ function coordinatorRead(policy, root, event, holder, limits) {
   holder.state.reads += 1;
   writeState(holder);
   if (holder.state.reads > limits.maxReads) throw readBudgetError(policy, limits);
-}
-// Il tool MCP del runner non conta come lettura diretta: lo contano le chiamate registrate (pendingPtcRuns); a budget esaurito è negato come il CLI.
-function coordinatorPtcMcp(policy, holder, limits) {
-  if (holder.state.reads >= limits.maxReads) throw readBudgetError(policy, limits);
 }
 // Bash non conta come lettura: nega solo un nuovo avvio del runner PTC a budget già esaurito.
 function coordinatorBash(policy, event, holder, limits) {
@@ -462,10 +459,11 @@ function inNativeFlow(policy, state) {
 const COORDINATOR_CHECKS = {
   Read: coordinatorRead, Grep: coordinatorRead, Bash: (policy, root, event, holder, limits) => coordinatorBash(policy, event, holder, limits),
   Edit: coordinatorEdit, Write: coordinatorEdit, MultiEdit: coordinatorEdit, NotebookEdit: coordinatorEdit,
-  [PTC_MCP_RUN]: (policy, root, event, holder, limits) => coordinatorPtcMcp(policy, holder, limits),
 };
 function coordinatorPre(policy, root, event) {
   if (event.agent_id) return;
+  // ptc_run è negato sempre al coordinatore (anche con reads 0, in nativeFlow e senza stato): con Bash la misura non mostra vantaggio.
+  if (event.tool_name === PTC_MCP_RUN) throw policyError(PTC_SCOPE_MESSAGE, 'ptc_scope');
   const holder = readState(root, event.session_id);
   // La finestra nativeFlow si apre solo da un comando digitato dall'utente (newTurn): una Skill chiamata dal modello non la apre.
   if (!holder || event.tool_name === 'Skill') return;

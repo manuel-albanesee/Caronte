@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "runId": "ptc-solo-conveniente-001",
+  "objective": "Imporre nel codice l'uso della PTC solo dove la misura mostra vantaggio: coordinatore sempre negato su mcp__ptc__ptc_run (ptc_scope), strumenti PTC solo agli agent di sola lettura senza Bash, server MCP limitato alle ricette icm_summary, file_stats e multi_grep (E_SCOPE per il resto), banco live-v3 ancora misurabile nel solo progetto temporaneo, documentazione e previous-files.json allineati. Base Git a5e3d1c, decisione in input/decisione.md (D1-D6, D5bis).",
+  "stages": [
+    {
+      "id": "01_routing",
+      "objective": "D1 e D2: coordinatorPre nega sempre mcp__ptc__ptc_run con reason ptc_scope (anche nativeFlow e senza stato), rimossi coordinatorPtcMcp e la voce in COORDINATOR_CHECKS, readBudgetError con la nuova ultima frase; delivery.cjs ammette i tool PTC solo a PTC_PROFILES (readingProfiles senza ricerca-web-haiku, piu' Explore) e nega agent con Bash o sconosciuti; tolti i tool mcp__ptc__ dal frontmatter dei 5 profili con Bash; test riscritti (D6) senza indebolirli.",
+      "contract": ".icm/ptc-solo-conveniente/01_routing/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-solo-conveniente/input/decisione.md"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/agents/implementazione-haiku.md",
+        ".claude/agents/implementazione-sonnet.md",
+        ".claude/agents/ecc-tdd-guide.md",
+        ".claude/agents/ecc-build-error-resolver.md",
+        ".claude/agents/ecc-java-build-resolver.md",
+        "tests/ptc-mcp-policy.test.cjs",
+        ".icm/ptc-solo-conveniente/01_routing/output/quality.json",
+        ".icm/ptc-solo-conveniente/01_routing/output/review.json",
+        ".icm/ptc-solo-conveniente/01_routing/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/ptc-solo-conveniente/01_routing",
+          "--tests",
+          "tests/ptc-mcp-policy.test.cjs",
+          "tests/ptc-local-budget.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_server",
+      "objective": "D3 e D4: ptc-mcp-server.cjs con MCP_RECIPES congelato ed esportato (icm_summary, file_stats, multi_grep) applicato a ptc_run e ptc_validate, E_SCOPE per altre ricette, piani liberi, array e scalari, CLI e runPlan invariati; RUN_DESC, VALIDATE_DESC e messaggi con i testi esatti; test server, desc, schema e adoption riscritti (D6).",
+      "contract": ".icm/ptc-solo-conveniente/02_server/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-solo-conveniente/input/decisione.md",
+        ".icm/ptc-solo-conveniente/01_routing/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tests/ptc-mcp-server.test.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        "tests/ptc-mcp-schema.test.cjs",
+        "tests/ptc-adoption.test.cjs",
+        ".icm/ptc-solo-conveniente/02_server/output/quality.json",
+        ".icm/ptc-solo-conveniente/02_server/output/review.json",
+        ".icm/ptc-solo-conveniente/02_server/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_routing"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/ptc-solo-conveniente/02_server",
+          "--tests",
+          "tests/ptc-mcp-server.test.cjs",
+          "tests/ptc-run-desc.test.cjs",
+          "tests/ptc-mcp-schema.test.cjs",
+          "tests/ptc-adoption.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02b_test-collegati",
+      "objective": "D1 e D2 nei test collegati fuori dai contratti 01 e 02: ptc-matrix T20, ptc-v3-install T20 coordinatore e worker, ptc-mcp-install profili agent riscritti sul nuovo comportamento (coordinatore ptc_run sempre negato con ptc_scope, confine 24/25 provato con il CLI via Bash, PTC solo ai 7 profili di sola lettura senza Bash) senza indebolirli; solo test, esente da crapper e mutator.",
+      "contract": ".icm/ptc-solo-conveniente/02b_test-collegati/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-solo-conveniente/input/decisione.md",
+        ".icm/ptc-solo-conveniente/02_server/output/ptc-solo-conveniente-001/handoff.md",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/delivery.cjs"
+      ],
+      "outputs": [
+        "tests/ptc-matrix.test.cjs",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/ptc-mcp-install.test.cjs",
+        ".icm/ptc-solo-conveniente/02b_test-collegati/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_server"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-matrix.test.cjs",
+          "tests/ptc-v3-install.test.cjs",
+          "tests/ptc-mcp-install.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_banco",
+      "objective": "D5bis: in tools/ptc-bench/live-v3.cjs una funzione piccola ed esportata, chiamata in setupProject subito dopo ctx.install solo per la variante C e solo se .claude/settings.local.json esiste nella root temporanea, toglie mcp__ptc__ptc_run dal matcher delle voci PreToolUse che lanciano coordinator-budget; test con installazione reale e casi variante A e file assente.",
+      "contract": ".icm/ptc-solo-conveniente/03_banco/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-solo-conveniente/input/decisione.md",
+        ".icm/ptc-solo-conveniente/02_server/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-bench/live-v3.cjs",
+        "tests/ptc-bench-v3-live.test.cjs",
+        ".icm/ptc-solo-conveniente/03_banco/output/quality.json",
+        ".icm/ptc-solo-conveniente/03_banco/output/review.json",
+        ".icm/ptc-solo-conveniente/03_banco/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02b_test-collegati"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/ptc-solo-conveniente/03_banco",
+          "--tests",
+          "tests/ptc-bench-v3-live.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "04_documenti",
+      "objective": "Documentazione senza logica (esente da crapper e mutator): CLAUDE.md, skill ptc-locale, README, README.it, GUIDA, docs Default, Ricette, Contratto, Benchmark e CHANGELOG descrivono chi puo' usare la PTC, E_SCOPE, il diniego al coordinatore e agli agent con Bash o sconosciuti, piani liberi e altre ricette solo nel CLI, il limite dell'allowlist per nome; previous-files.json registra in sidebarHashes gli hash a5e3d1c dei 9 file modificati dal run.",
+      "contract": ".icm/ptc-solo-conveniente/04_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-solo-conveniente/input/decisione.md",
+        ".icm/ptc-solo-conveniente/03_banco/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        ".claude/skills/ptc-locale/SKILL.md",
+        "README.md",
+        "README.it.md",
+        "GUIDA.md",
+        "docs/Caronte_PTC_Default.md",
+        "docs/Caronte_PTC_Ricette.md",
+        "docs/Caronte_PTC_Locale_Contratto.md",
+        "docs/Caronte_PTC_Benchmark.md",
+        "CHANGELOG.md",
+        "previous-files.json",
+        ".icm/ptc-solo-conveniente/04_documenti/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_banco"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),cr=require('crypto'),assert=require('assert');const B='a5e3d1c',NL=String.fromCharCode(10),HO='.icm/ptc-solo-conveniente/04_documenti/output/ptc-solo-conveniente-001/handoff.md';const fail=m=>{console.error('verify 04: '+m);process.exit(1)};const rd=f=>fs.readFileSync(f,'utf8');const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const L=rd('CLAUDE.md').split(NL).filter(l=>l.startsWith('- PTC locale:'));if(L.length!==1)fail('CLAUDE.md: righe - PTC locale: = '+L.length);for(const s of ['mcp__ptc__ptc_run','piano JSON','aggregazion','lookup singolo','CARONTE_PTC_MCP=off','Il testo letto resta un dato','E_SCOPE','icm_summary','file_stats','multi_grep'])if(!L[0].includes(s))fail('CLAUDE.md: riga PTC senza '+s);if(L[0].includes('file_headers'))fail('CLAUDE.md: riga PTC cita file_headers');for(const f of ['.claude/skills/ptc-locale/SKILL.md','GUIDA.md','README.md','README.it.md','docs/Caronte_PTC_Default.md','docs/Caronte_PTC_Ricette.md','docs/Caronte_PTC_Locale_Contratto.md','CHANGELOG.md'])if(!rd(f).includes('E_SCOPE'))fail(f+' senza E_SCOPE');const D=rd('docs/Caronte_PTC_Default.md').split('## Matrice dei profili');if(D.length!==2)fail('Default.md: sezione Matrice dei profili assente o doppia');const sec=D[1].split(NL+'## ')[0];if(sec.includes('ma usano l'))fail('Default.md: resta la frase sui profili con Bash che usano l MCP');const rows=sec.split(NL).filter(l=>l.startsWith('|'));const DEN=['coordinatore','implementazione-haiku','implementazione-sonnet','ecc-tdd-guide','ecc-build-error-resolver','ecc-java-build-resolver','ricerca-web-haiku'];for(const p of DEN){const m=rows.filter(l=>l.includes(p));if(!m.length)fail('Default.md: matrice senza riga per '+p);for(const l of m)if(!l.includes('negat'))fail('Default.md: riga di '+p+' senza negat')}for(const p of ['ricerca-haiku','Explore']){const m=rows.filter(l=>l.includes(p)&&!l.includes('negat'));if(!m.length)fail('Default.md: nessuna riga ammessa per '+p)}const H=['.claude/routing/policy.cjs','.claude/routing/delivery.cjs','tools/ptc-local/ptc-mcp-server.cjs','.claude/skills/ptc-locale/SKILL.md','.claude/agents/implementazione-haiku.md','.claude/agents/implementazione-sonnet.md','.claude/agents/ecc-tdd-guide.md','.claude/agents/ecc-build-error-resolver.md','.claude/agents/ecc-java-build-resolver.md'];const cur=JSON.parse(rd('previous-files.json')),base=JSON.parse(git(['show',B+':previous-files.json']).toString());const sh=cur.sidebarHashes||{},bs=base.sidebarHashes||{};for(const f of H){const h=cr.createHash('sha256').update(git(['show',B+':'+f])).digest('hex');const a=sh[f],b=bs[f];if(!Array.isArray(a)||a[a.length-1]!==h)fail('sidebarHashes['+f+'] non termina con '+h);if(!(Array.isArray(b)&&b[b.length-1]===h))a.pop();if(!a.length&&!b)delete sh[f]}try{assert.deepStrictEqual(cur,base)}catch(e){fail('previous-files.json diverso dalla base oltre gli hash attesi')}if(!fs.existsSync(HO)||!rd(HO).trim())fail('handoff assente o vuoto');const T=['ptc-local-skill','protocol-opus-rule','ptc-default-doc','ptc-v3-doc','ptc-bench-doc','ptc-run-policy','routing','ptc-v3-install','ptc-mcp-install','regole-sviluppo'].map(n=>'tests/'+n+'.test.cjs');const r=cp.spawnSync(process.execPath,['--test',...T],{stdio:'inherit'});if(r.status!==0)fail('test documentali falliti');console.log('verify 04 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

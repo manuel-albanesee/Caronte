@@ -148,7 +148,7 @@ test('T20 calls.jsonl: un record per esecuzione, nessun file con telemetria off'
   }
 });
 
-test('T20 coordinatore: ptc_run negato a maxReads, ammesso a maxReads-1, ptc_validate mai negato', () => {
+test('T20 coordinatore: ptc_run sempre negato (testo D1), ptc_validate mai negato, confine maxReads sul CLI via Bash', () => {
   const root = tmp('ptc v3 coord-');
   try {
     assert.strictEqual(spawnSync('git', ['init', '-q', root]).status, 0);
@@ -162,16 +162,23 @@ test('T20 coordinatore: ptc_run negato a maxReads, ammesso a maxReads-1, ptc_val
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify({ turn: 0, reads, editLines: 0, editFiles: [], ptcSeenAt: Date.now() }));
     };
-    const event = (tool_name) => ({ session_id: 's', cwd: root, tool_name, tool_input: {} });
-    put(max - 1);
-    assert.doesNotThrow(() => policyLib.coordinatorPre(policy, root, event('mcp__ptc__ptc_run')));
+    const event = (tool_name, tool_input = {}) => ({ session_id: 's', cwd: root, tool_name, tool_input });
+    const cli = () => event('Bash', { command: 'node tools/ptc-local/ptc-local.cjs piano.json' });
+    for (const reads of [0, max - 1, max]) {
+      put(reads);
+      assert.throws(() => policyLib.coordinatorPre(policy, root, event('mcp__ptc__ptc_run')),
+        /Il coordinatore non usa mcp__ptc__ptc_run: con Bash la misura non mostra vantaggio\. Delega l'aggregazione \(icm_summary, file_stats, multi_grep\) a ricerca-haiku \(ROUTING: ricerca\) oppure usa Read, Grep o Glob\./, 'reads ' + reads);
+    }
     put(max);
-    assert.throws(() => policyLib.coordinatorPre(policy, root, event('mcp__ptc__ptc_run')), /letture/);
     assert.doesNotThrow(() => policyLib.coordinatorPre(policy, root, event('mcp__ptc__ptc_validate')));
+    put(max - 1);
+    assert.doesNotThrow(() => policyLib.coordinatorPre(policy, root, cli()));
+    put(max);
+    assert.throws(() => policyLib.coordinatorPre(policy, root, cli()), /letture/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-test('T20 worker: ptc_run/ptc_validate ammessi, nome ignoto negato, strict nega entrambi', () => {
+test('T20 worker: ptc ammesso solo agli agent di sola lettura senza Bash, strict nega, nome ignoto negato', () => {
   const root = tmp('ptc v3 worker-');
   const config = tmp('ptc v3 wcfg-');
   try {
@@ -187,10 +194,15 @@ test('T20 worker: ptc_run/ptc_validate ammessi, nome ignoto negato, strict nega 
       assert.strictEqual(r.status, 0, r.stderr);
       return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
     };
-    const worker = (tool_name) => ({ agent_id: 'w1', agent_type: 'ecc-tdd-guide', tool_name });
+    const worker = (tool_name, agent_type = 'ricerca-haiku') => ({ agent_id: 'w1', agent_type, tool_name });
     for (const name of ['mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']) {
       assert.strictEqual(run(base, worker(name)), null, name);
-      assert.strictEqual(run(base, { tool_name: name }), null, name + ' coordinatore');
+      assert.strictEqual(run(base, { tool_name: name }), null, name + ' coordinatore senza agent_id');
+      for (const type of ['ecc-tdd-guide', 'plugin:x']) {
+        const denied = run(base, worker(name, type));
+        assert.strictEqual(denied.permissionDecision, 'deny', name + ' ' + type);
+        assert.match(denied.permissionDecisionReason, /riservato agli agent di sola lettura senza Bash/, name + ' ' + type);
+      }
       const d = run(strictEnv, worker(name));
       assert.strictEqual(d.permissionDecision, 'deny');
       assert.match(d.permissionDecisionReason, /Modalità isolata: il runner PTC legge la root reale/);

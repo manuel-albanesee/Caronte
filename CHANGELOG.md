@@ -1,5 +1,13 @@
 # Changelog
 
+## PTC solo dove conviene
+
+- Il coordinatore non può più usare `mcp__ptc__ptc_run` (negato sempre, `ptc_scope`); `ptc_validate` costa 0.
+- Gli agent con Bash e quelli sconosciuti sono negati; restano ammessi ricerca-haiku, decisione-opus, i reviewer ECC ed Explore.
+- Il server MCP accetta solo `icm_summary`, `file_stats` e `multi_grep`, altrimenti `E_SCOPE`; il CLI è invariato.
+- Limiti: l'allowlist è per nome (blocca anche un agent dell'utente senza Bash); le suite del banco con altre ricette o piani liberi non sono più ripetibili via MCP.
+- L'aggiornamento è senza conflitti: `previous-files.json` è esteso con gli hash precedenti.
+
 ## Correzioni del kit
 
 - D1: i test TypeScript del runner node di `delivery.cjs` partono senza opzioni da Node 22.18; da 22.6 a 22.17 usano `--experimental-strip-types`; nelle versioni precedenti l'errore indica il requisito.
