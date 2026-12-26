@@ -45,6 +45,8 @@ function audit(ledger) {
   const records = Object.values(ledger.records);
   return Object.entries(INVARIANTS).filter(([, holds]) => !holds(ledger, records)).map(([name]) => name);
 }
+// Oltre il limite le ammissioni restano sospese, qualunque sia la causa.
+const excessOf = ({ limit, consumed, reserved }) => (consumed + reserved > limit ? { id: null, used: consumed + reserved, quota: limit } : null);
 const withRecord = (ledger, id, record, change = {}) => ({ ...ledger, ...change, records: { ...ledger.records, [id]: record } });
 const unchanged = (ledger, outcome) => ({ ledger, outcome });
 
@@ -105,11 +107,13 @@ function adopt(ledger, id, freeId) {
   const free = ledger.records[freeId], record = ledger.records[id];
   const { [freeId]: moved, ...records } = ledger.records;
   const used = free.evidence === 'stimato' ? Math.max(free.used, record.quota) : free.used;
-  const suspended = ledger.suspended?.id === freeId ? null : ledger.suspended;
+  const consumed = ledger.consumed - free.used + used, reserved = ledger.reserved - record.quota;
+  const kept = ledger.suspended?.id === freeId ? null : ledger.suspended;
+  const own = used > record.quota ? { id, used, quota: record.quota } : null;
   return {
     ledger: {
-      ...ledger, consumed: ledger.consumed - free.used + used, reserved: ledger.reserved - record.quota,
-      suspended: suspended ?? (used > record.quota ? { id, used, quota: record.quota } : null),
+      // Altri consumi possono tenere il totale oltre il limite anche se questo rientra nella sua quota.
+      ...ledger, consumed, reserved, suspended: kept ?? own ?? excessOf({ limit: ledger.limit, consumed, reserved }),
       samples: Object.fromEntries(Object.entries(ledger.samples).map(([key, owner]) => [key, owner === freeId ? id : owner])),
       records: { ...records, [id]: { ...record, phase: 'settled', used, evidence: free.evidence, duplicates: free.duplicates, agent: free.agent } },
     },
@@ -198,8 +202,7 @@ function update(root, session, config, change) {
     const base = stored ?? emptyLedger(run, config.budgetLimitTokens);
     // Un limite più basso vale subito; con impegni già oltre il nuovo limite le ammissioni si sospendono.
     const limit = Math.min(base.limit, config.budgetLimitTokens);
-    const excess = base.consumed + base.reserved > limit;
-    const current = { ...base, limit, suspended: base.suspended ?? (excess ? { id: null, used: base.consumed + base.reserved, quota: limit } : null) };
+    const current = { ...base, limit, suspended: base.suspended ?? excessOf({ ...base, limit }) };
     const { ledger, outcome } = change(current, run);
     if (ledger !== current || limit !== base.limit) {
       state.writeAtomic(file, canonicalize({ ...compact(ledger), revision: base.revision + 1 }), stillMine);
