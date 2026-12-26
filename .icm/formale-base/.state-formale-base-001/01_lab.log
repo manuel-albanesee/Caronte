@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: aperto con violazione dello stesso id passa
+ok 1 - aperto con violazione dello stesso id passa
+  ---
+  duration_ms: 3.810562
+  type: 'test'
+  ...
+# Subtest: aperto con ritorno normale fallisce con risulta corretto
+ok 2 - aperto con ritorno normale fallisce con risulta corretto
+  ---
+  duration_ms: 1.282466
+  type: 'test'
+  ...
+# Subtest: aperto con TypeError lo rilancia tale e quale
+ok 3 - aperto con TypeError lo rilancia tale e quale
+  ---
+  duration_ms: 0.912633
+  type: 'test'
+  ...
+# Subtest: aperto con FormalViolation di altro id fallisce
+ok 4 - aperto con FormalViolation di altro id fallisce
+  ---
+  duration_ms: 0.805926
+  type: 'test'
+  ...
+# Subtest: corretto con ritorno normale passa
+ok 5 - corretto con ritorno normale passa
+  ---
+  duration_ms: 1.268033
+  type: 'test'
+  ...
+# Subtest: corretto con FormalViolation fallisce
+ok 6 - corretto con FormalViolation fallisce
+  ---
+  duration_ms: 1.082477
+  type: 'test'
+  ...
+# Subtest: id ignoto fallisce
+ok 7 - id ignoto fallisce
+  ---
+  duration_ms: 0.937701
+  type: 'test'
+  ...
+# Subtest: check lancia FormalViolation solo se la condizione è falsa
+ok 8 - check lancia FormalViolation solo se la condizione è falsa
+  ---
+  duration_ms: 0.16518
+  type: 'test'
+  ...
+# Subtest: interleaveRead esegue action una volta dopo la prima lettura
+ok 9 - interleaveRead esegue action una volta dopo la prima lettura
+  ---
+  duration_ms: 2.297917
+  type: 'test'
+  ...
+# Subtest: interleaveRead senza agganci dà errore di impianto
+ok 10 - interleaveRead senza agganci dà errore di impianto
+  ---
+  duration_ms: 0.292477
+  type: 'test'
+  ...
+# Subtest: interleaveRead ripristina fs.readFileSync se il corpo lancia
+ok 11 - interleaveRead ripristina fs.readFileSync se il corpo lancia
+  ---
+  duration_ms: 0.842655
+  type: 'test'
+  ...
+# Subtest: cleanEnv toglie le tre famiglie anche se aggiunte dopo il caricamento
+ok 12 - cleanEnv toglie le tre famiglie anche se aggiunte dopo il caricamento
+  ---
+  duration_ms: 1.668311
+  type: 'test'
+  ...
+# Subtest: registro con id doppio è rifiutato
+ok 13 - registro con id doppio è rifiutato
+  ---
+  duration_ms: 0.800216
+  type: 'test'
+  ...
+# Subtest: registro con stato ignoto è rifiutato
+ok 14 - registro con stato ignoto è rifiutato
+  ---
+  duration_ms: 0.566616
+  type: 'test'
+  ...
+# Subtest: registro reale: 12 voci e file esistenti
+ok 15 - registro reale: 12 voci e file esistenti
+  ---
+  duration_ms: 0.339838
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.102759
+verify 01_lab: ok

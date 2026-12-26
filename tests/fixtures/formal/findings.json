@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "base": "6ed33f2",
+  "findings": [
+    {
+      "id": "R1",
+      "proprieta": "F01",
+      "casi": [
+        "T03"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/delivery.cjs"
+      ],
+      "fase": "P03",
+      "titolo": "Due worker dello stesso profilo ricevono entrambi il permesso alla prima scrittura"
+    },
+    {
+      "id": "R2a",
+      "proprieta": "F02",
+      "casi": [
+        "T05"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/delivery.cjs"
+      ],
+      "fase": "P03",
+      "titolo": "Evento tardivo del vecchio worker si lega alla nuova delega sullo stesso file"
+    },
+    {
+      "id": "R2b",
+      "proprieta": "F02",
+      "casi": [
+        "T05"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/delivery.cjs"
+      ],
+      "fase": "P03",
+      "titolo": "Il vecchio hook risalva la delega A chiusa sopra la delega B"
+    },
+    {
+      "id": "R3a",
+      "proprieta": "F11",
+      "casi": [
+        "T23"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/light-path.cjs"
+      ],
+      "fase": "P06b",
+      "titolo": "Settle accetta un verify che contiene solo il testo quality-receipt.cjs check"
+    },
+    {
+      "id": "R3b",
+      "proprieta": "F11",
+      "casi": [
+        "T24"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/light-path.cjs"
+      ],
+      "fase": "P06b",
+      "titolo": "Un settled.json non JSON fa sparire il debito"
+    },
+    {
+      "id": "R4",
+      "proprieta": "F04",
+      "casi": [
+        "T30"
+      ],
+      "stato": "aperto",
+      "file": [
+        "tools/ptc-local/ptc-local.cjs"
+      ],
+      "fase": "P05",
+      "titolo": "Handle PTC leggibile dopo che l input diventa un link verso fuori root"
+    },
+    {
+      "id": "R5",
+      "proprieta": "F05",
+      "casi": [
+        "T13"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/icm.cjs"
+      ],
+      "fase": "P06",
+      "titolo": "Cambiare policy.json non invalida la ricevuta ICM"
+    },
+    {
+      "id": "R6a",
+      "proprieta": "F07",
+      "casi": [
+        "T17"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/hooks/coordinator-budget.cjs"
+      ],
+      "fase": "P07",
+      "titolo": "Due chiamate CLI PTC nello stesso millisecondo: la seconda non è contata"
+    },
+    {
+      "id": "R6b",
+      "proprieta": "F07",
+      "casi": [
+        "T02"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/hooks/coordinator-budget.cjs",
+        ".claude/routing/policy.cjs"
+      ],
+      "fase": "P07",
+      "titolo": "Policy corrotta: la Read del coordinatore resta ammessa (fail-open)"
+    },
+    {
+      "id": "R7a",
+      "proprieta": "F10",
+      "casi": [
+        "T27"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/autopilot.cjs"
+      ],
+      "fase": "P06b",
+      "titolo": "L impronta dell autopilota non cambia se cambia policy.json"
+    },
+    {
+      "id": "R7b",
+      "proprieta": "F10",
+      "casi": [
+        "T28"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/autopilot.cjs"
+      ],
+      "fase": "P06b",
+      "titolo": "Lo stop da CLI durante onStop va perso: lo stato torna on"
+    },
+    {
+      "id": "R7c",
+      "proprieta": "F10",
+      "casi": [
+        "T27"
+      ],
+      "stato": "aperto",
+      "file": [
+        ".claude/routing/autopilot.cjs"
+      ],
+      "fase": "P06b",
+      "titolo": "File non tracciati: clean resta true nell impronta dell autopilota"
+    }
+  ]
+}
