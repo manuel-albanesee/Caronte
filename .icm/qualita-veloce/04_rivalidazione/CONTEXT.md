@@ -88,7 +88,7 @@ Sezioni:
 
 ## Da verificare (segnalare, non decidere)
 - La durata del mutator su `quality-receipt.cjs`, `ub-quality.cjs`, `policy.cjs` e `validate-agent-brief.cjs` in modalità `lines`, da annotare.
-- percorso-leggero 04_banco dichiara come output `tools/caronte-bench/bench.cjs` e `tests/caronte-bench-runner.test.cjs`, già modificati da 03b. La sua base di review sarà un commit successivo a 03b, registrato dall'orchestratore.
+- percorso-leggero 04_banco possiede `tools/caronte-bench/bench.cjs` e `tests/caronte-bench-runner.test.cjs` e porta il requisito W4 (spostato da 03b, che non modifica più quei file). Il gate di 04_banco qui non richiede il runner test verde: quel test diventa verde solo dentro 04_banco. La base di review di 04_banco sarà un commit successivo alla chiusura di questa fase, registrato dall'orchestratore.
 
 ## Criterio di arresto
 La fase è chiusa quando il gate di percorso-leggero 04_banco esce con 0 e il check di questa fase ha una ricevuta valida.

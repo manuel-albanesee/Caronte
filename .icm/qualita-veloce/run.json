@@ -107,7 +107,7 @@
     },
     {
       "id": "03b_test-windows",
-      "objective": "Correggere i test che falliscono sulla CI Windows della PR 19 prima del merge su main: GIT_CONFIG_GLOBAL 'NUL' su win32 in tests/light-path.test.cjs (W1); findExclude di repository-setup.cjs confronta anche la root canonicalizzata, con regressione su root raggiunta da link (W2); rebuildProject di bench.cjs con core.autocrlf=false, con regressione autocrlf=true via GIT_CONFIG_* (W4); ciclo di correzione guidato dai log della CI (W5). Nessun test saltato o condizionato a win32; crapper, mutator e dryer con ricevuta v2; CI Windows verde come condizione di merge, non di check (W6).",
+      "objective": "Correggere i test che falliscono sulla CI Windows della PR 19 prima del merge su main, nei soli file di W1 e W2: GIT_CONFIG_GLOBAL 'NUL' su win32 in tests/light-path.test.cjs (W1); findExclude di repository-setup.cjs confronta anche la root canonicalizzata, con regressione su root raggiunta da link (W2); ciclo di correzione guidato dai log della CI letti dopo la pubblicazione congiunta con percorso-leggero 04_banco (W5). W4 (rebuildProject di bench.cjs con core.autocrlf=false) e' requisito obbligatorio di percorso-leggero 04_banco, che possiede bench.cjs e il suo test, rossi dalla fase 03 di quella catena. Nessun test saltato o condizionato a win32; crapper, mutator e dryer con ricevuta v2; CI Windows verde come condizione di merge, non di check (W6).",
       "contract": ".icm/qualita-veloce/03b_test-windows/CONTEXT.md",
       "inputs": [
         ".icm/qualita-veloce/input/disegno-consolidato.md",
@@ -118,8 +118,6 @@
         "tests/light-path.test.cjs",
         "repository-setup.cjs",
         "tests/repository-setup.test.cjs",
-        "tools/caronte-bench/bench.cjs",
-        "tests/caronte-bench-runner.test.cjs",
         ".icm/qualita-veloce/03b_test-windows/output/quality.json",
         ".icm/qualita-veloce/03b_test-windows/output/review.json",
         ".icm/qualita-veloce/03b_test-windows/output/qualita-veloce-001/handoff.md"
@@ -137,8 +135,7 @@
           ".icm/qualita-veloce/03b_test-windows",
           "--tests",
           "tests/light-path.test.cjs",
-          "tests/repository-setup.test.cjs",
-          "tests/caronte-bench-runner.test.cjs"
+          "tests/repository-setup.test.cjs"
         ],
         "timeoutMs": 300000
       }
