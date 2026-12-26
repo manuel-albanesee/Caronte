@@ -14,18 +14,19 @@ ICM solo da icm.valid sul worktree effettivo. Conferma, scope, lock e indice inv
   modificati), handoff `output/formale-apply-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
 - Orchestratore (riservato .claude/**): `.claude/routing/delivery.cjs`, `.claude/routing/CONSEGNA.md`; poi `output/review.json`
   (`node .claude/routing/quality-receipt.cjs review .icm/formale-apply/01_apply --base <commit di base>`) e
-  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/apply-binding.test.cjs tests/isolated-delivery.test.cjs" --receipt .icm/formale-apply/01_apply isolated-delivery.cjs .claude/routing/delivery.cjs`.
+  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/apply-binding.test.cjs tests/isolated-delivery.test.cjs tests/delivery-guards.test.cjs" --receipt .icm/formale-apply/01_apply isolated-delivery.cjs .claude/routing/delivery.cjs`.
 
 ## File esatti
 Solo gli outputs del manifest. Unico input: `../input/decisione.md`. CONSEGNA.md e documentazione (esente da mutator).
+`tests/delivery-guards.test.cjs` (dalla PR 7, `.icm/formale-stato/02_delivery`) copre i rifiuti di authorize, discard, review isolata ed enforceWorker isolato di delivery.cjs: si esegue soltanto, non si modifica e non è fra gli outputs.
 
 ## Test mirati
-`node --test tests/apply-binding.test.cjs tests/isolated-delivery.test.cjs`
+`node --test tests/apply-binding.test.cjs tests/isolated-delivery.test.cjs tests/delivery-guards.test.cjs`
 
 ## Criteri
 Quelli di decisione.md: casi F06 T14 T15 T16 T31; ogni diniego lascia impronte e indice invariati; file estraneo
 intatto; CRAP < 10, mutanti e coppie dryer motivati.
-Verify: `node .claude/routing/quality-receipt.cjs check .icm/formale-apply/01_apply --tests <i due test>`.
+Verify: `node .claude/routing/quality-receipt.cjs check .icm/formale-apply/01_apply --tests <i tre test>`.
 
 ## Arresto
 Fermarsi quando i test mirati passano; per modificare un input o un file fuori dagli outputs, fermarsi e chiedere.
