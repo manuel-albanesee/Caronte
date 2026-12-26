@@ -12,8 +12,8 @@ function parseMarker(event) {
   }
   return null;
 }
-// Restituisce null se consentito, altrimenti il motivo del blocco.
-function evaluate(event, root) {
+// Restituisce null se consentito, altrimenti il motivo del blocco. warn riceve gli avvisi che non bloccano.
+function evaluate(event, root, warn = () => {}) {
   const mark = parseMarker(event);
   if (!mark) return null;
   let run;
@@ -28,13 +28,14 @@ function evaluate(event, root) {
   }
   if (event.hook_event_name !== 'TaskCompleted') return null;
   const result = valid(run, mark.stageId);
+  if (result.legacy) warn(`ICM: la fase ${mark.stageId} ha una ricevuta v1 (solo osservazione); ripeti il check.`);
   return result.ok ? null : `ICM: la fase ${mark.stageId} non ha una ricevuta valida (${result.reason}). Esegui il check ICM prima di completare il task.`;
 }
 function main() {
   let reason = null;
   try {
     const event = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^﻿/, ''));
-    reason = evaluate(event, process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
+    reason = evaluate(event, process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd(), text => process.stderr.write(text + '\n'));
   } catch { return; }
   if (reason) { process.stderr.write(reason + '\n'); process.exitCode = 2; }
 }
