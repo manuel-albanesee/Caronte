@@ -604,3 +604,17 @@ test('F07 T17: fine di un worker senza messaggi trattiene la quota', () => {
   assert.equal(none.ledger, empty);
   assert.deepEqual(B.audit(none.ledger), []);
 });
+
+test('F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni', () => {
+  const free = (ledger, agent, key, tokens) => B.finish(ledger, { agent, evidence: 'misurato', samples: [{ key, tokens }], at: 1 }).ledger;
+  const start = take(take(B.emptyLedger('r', 100), 'a', 50), 'b', 50);
+  // Due consumi senza prenotazione: il primo sospende, il secondo resta oltre il limite anche dopo l'adozione del primo.
+  const over = B.attach(free(free(start, 'x', 'k1', 40), 'z', 'k2', 50), { id: 'a', agent: 'x' }).ledger;
+  assert.deepEqual([over.consumed, over.reserved], [90, 50]);
+  assert.deepEqual(over.suspended, { id: null, used: 140, quota: 100 });
+  assert.deepEqual(B.audit(over), []);
+  // Esattamente al limite: la sospensione del primo cade.
+  const edge = B.attach(free(free(start, 'x', 'k1', 40), 'z', 'k2', 10), { id: 'a', agent: 'x' }).ledger;
+  assert.deepEqual([edge.consumed, edge.reserved, edge.suspended], [50, 50, null]);
+  assert.deepEqual(B.audit(edge), []);
+});
