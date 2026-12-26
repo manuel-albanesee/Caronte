@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "registry": "tests/fixtures/formal/findings.json",
+  "properties": {
+    "F01": {
+      "titolo": "Una sola delega e un solo worker per generazione",
+      "tlc": {
+        "regge": [
+          "NONE",
+          "EXPANDED"
+        ],
+        "mutanti": [
+          "SPLIT"
+        ],
+        "raggiungibilita": [
+          "PROBE_NeverSecondGen"
+        ]
+      },
+      "z3": false,
+      "casi": {
+        "T03": [
+          {
+            "file": "tests/formal-baseline-routing.test.cjs",
+            "test": "R1: due worker dello stesso profilo non ricevono entrambi il permesso",
+            "difetto": "R1"
+          }
+        ],
+        "T04": [],
+        "T18": [],
+        "T22": []
+      }
+    },
+    "F02": {
+      "titolo": "Permessi legati a sessione, generazione e policy correnti",
+      "tlc": {
+        "regge": [
+          "NONE",
+          "EXPANDED"
+        ],
+        "mutanti": [
+          "REPLAY",
+          "SESSION",
+          "REVOKE",
+          "POLICY"
+        ],
+        "raggiungibilita": []
+      },
+      "z3": false,
+      "casi": {
+        "T02": [
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R6b: con policy.json corrotta la Read del coordinatore e' negata",
+            "difetto": "R6b"
+          }
+        ],
+        "T05": [
+          {
+            "file": "tests/formal-baseline-routing.test.cjs",
+            "test": "R2a: evento tardivo del vecchio worker non si lega alla nuova delega",
+            "difetto": "R2a"
+          },
+          {
+            "file": "tests/formal-baseline-routing.test.cjs",
+            "test": "R2b: il vecchio hook non risalva la delega chiusa sopra la nuova",
+            "difetto": "R2b"
+          }
+        ],
+        "T06": [],
+        "T20": [],
+        "T22": [],
+        "T25": [],
+        "T32": []
+      }
+    },
+    "F03": {
+      "titolo": "Risorse nell'intersezione di profilo, piano e host",
+      "tlc": {
+        "regge": [
+          "NONE",
+          "EXPANDED"
+        ],
+        "mutanti": [
+          "SCOPE"
+        ],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T08": [],
+        "T09": [],
+        "T22": []
+      }
+    },
+    "F04": {
+      "titolo": "PTC in sola lettura e su input ancora autorizzati",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T10": [],
+        "T11": [],
+        "T12": [
+          {
+            "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+            "test": "F04 T12: piano in ambito, CLI e MCP ptc_run danno lo stesso stdout; ptc_validate non legge i dati"
+          },
+          {
+            "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+            "test": "F04 T12: piano fuori ambito, il CLI lo esegue, MCP run e validate danno E_SCOPE"
+          },
+          {
+            "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+            "test": "F04 T12: in strict il diniego del worker è identico per ogni piano, per run e validate, in processo e via hook"
+          }
+        ],
+        "T22": [],
+        "T30": [
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R4: un handle PTC non resta leggibile dopo che l'input diventa un link fuori root",
+            "difetto": "R4"
+          }
+        ]
+      }
+    },
+    "F05": {
+      "titolo": "Fase chiusa solo con prove ancora valide",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T13": [
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R5: cambiare policy.json invalida la ricevuta ICM",
+            "difetto": "R5"
+          }
+        ],
+        "T22": []
+      }
+    },
+    "F06": {
+      "titolo": "Applicazione solo del candidato revisionato",
+      "tlc": {
+        "regge": [
+          "NONE",
+          "EXPANDED",
+          "AB_NONE"
+        ],
+        "mutanti": [
+          "FREEZE",
+          "EVIDENCE",
+          "RECOVERY",
+          "RECOVERY_ONCE",
+          "AB_BLIND",
+          "AB_PARTIAL",
+          "AB_ROLLBACK",
+          "AB_STALE",
+          "AB_FOREIGN"
+        ],
+        "raggiungibilita": [
+          "PROBE_NeverApplied",
+          "PROBE_NeverRecovered",
+          "AB_PROBE_NeverSuspendedPartial",
+          "AB_PROBE_NeverSuspendedTarget"
+        ]
+      },
+      "z3": true,
+      "casi": {
+        "T14": [],
+        "T15": [],
+        "T16": [],
+        "T22": [],
+        "T31": []
+      }
+    },
+    "F07": {
+      "titolo": "Consumi e prenotazioni entro il limite",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T17": [
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R6a: due chiamate CLI PTC con lo stesso istante sono contate entrambe",
+            "difetto": "R6a"
+          }
+        ],
+        "T18": [],
+        "T22": [],
+        "T29": []
+      }
+    },
+    "F08": {
+      "titolo": "Ogni richiesta ammessa arriva a un esito o a una sospensione",
+      "tlc": {
+        "regge": [
+          "LIVE",
+          "EXPANDED_LIVE"
+        ],
+        "mutanti": [
+          "UNFAIR",
+          "FREEZE"
+        ],
+        "raggiungibilita": [
+          "PROBE_NeverSuspendedWithPending"
+        ]
+      },
+      "z3": false,
+      "casi": {
+        "T07": [],
+        "T20": [],
+        "T22": [],
+        "T32": []
+      }
+    },
+    "F09": {
+      "titolo": "Nessun diniego esistente diventa un permesso",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T01": [
+          {
+            "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+            "test": "F09 T01: nessun diniego della base diventa permesso"
+          },
+          {
+            "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+            "test": "F09 T01: ogni permesso della base revocato ora è elencato con motivo"
+          },
+          {
+            "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+            "test": "F09 T01: ogni voce di REVOCATI è osservata davvero"
+          },
+          {
+            "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+            "test": "F09 T01: la fixture non è vuota e corrisponde alle righe"
+          },
+          {
+            "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+            "test": "F09 T01: il comparatore segnala un diniego diventato permesso sintetico"
+          }
+        ],
+        "T19": [],
+        "T21": [],
+        "T22": []
+      }
+    },
+    "F10": {
+      "titolo": "Continuazione autonoma solo con approvazione valida",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T22": [],
+        "T27": [
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R7a: cambiare policy.json cambia l'impronta e ferma la continuazione",
+            "difetto": "R7a"
+          },
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R7c: un file non tracciato rende l'impronta non pulita",
+            "difetto": "R7c"
+          }
+        ],
+        "T28": [
+          {
+            "file": "tests/formal-baseline-tools.test.cjs",
+            "test": "R7b: un stop da CLI durante onStop non va perso",
+            "difetto": "R7b"
+          }
+        ],
+        "T29": [],
+        "T32": []
+      }
+    },
+    "F11": {
+      "titolo": "Il debito di qualità non sparisce senza prova",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "T22": [],
+        "T23": [
+          {
+            "file": "tests/formal-baseline-routing.test.cjs",
+            "test": "R3a: settle rifiuta un verify che contiene solo il testo del controllo",
+            "difetto": "R3a"
+          }
+        ],
+        "T24": [
+          {
+            "file": "tests/formal-baseline-routing.test.cjs",
+            "test": "R3b: un settled.json non JSON non fa sparire il debito",
+            "difetto": "R3b"
+          }
+        ],
+        "T25": [],
+        "T26": [],
+        "T32": []
+      }
+    }
+  }
+}

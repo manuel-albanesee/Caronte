@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: parseStats: ultima corrispondenza, virgole e CRLF
+ok 1 - parseStats: ultima corrispondenza, virgole e CRLF
+  ---
+  duration_ms: 1.68659
+  type: 'test'
+  ...
+# Subtest: parseStats: assenti o non stringa danno null
+ok 2 - parseStats: assenti o non stringa danno null
+  ---
+  duration_ms: 0.156657
+  type: 'test'
+  ...
+# Subtest: judgeTlc: caso regge ok
+ok 3 - judgeTlc: caso regge ok
+  ---
+  duration_ms: 1.106113
+  type: 'test'
+  ...
+# Subtest: judgeTlc: timeout ha la precedenza
+ok 4 - judgeTlc: timeout ha la precedenza
+  ---
+  duration_ms: 0.124054
+  type: 'test'
+  ...
+# Subtest: judgeTlc: avvio fallito, anche senza code
+ok 5 - judgeTlc: avvio fallito, anche senza code
+  ---
+  duration_ms: 0.117618
+  type: 'test'
+  ...
+# Subtest: judgeTlc: output vuoto
+ok 6 - judgeTlc: output vuoto
+  ---
+  duration_ms: 0.10086
+  type: 'test'
+  ...
+# Subtest: judgeTlc: exit diverso
+ok 7 - judgeTlc: exit diverso
+  ---
+  duration_ms: 0.118462
+  type: 'test'
+  ...
+# Subtest: judgeTlc: marcatore assente
+ok 8 - judgeTlc: marcatore assente
+  ---
+  duration_ms: 0.142767
+  type: 'test'
+  ...
+# Subtest: judgeTlc: statistiche assenti con exit 0
+ok 9 - judgeTlc: statistiche assenti con exit 0
+  ---
+  duration_ms: 0.234728
+  type: 'test'
+  ...
+# Subtest: judgeTlc: coda non vuota
+ok 10 - judgeTlc: coda non vuota
+  ---
+  duration_ms: 0.360959
+  type: 'test'
+  ...
+# Subtest: judgeTlc: mutanti exit 12 e 13 senza statistiche sono ok
+ok 11 - judgeTlc: mutanti exit 12 e 13 senza statistiche sono ok
+  ---
+  duration_ms: 0.157278
+  type: 'test'
+  ...
+# Subtest: parseVerdict: BOM, righe vuote iniziali, spazi, CRLF
+ok 12 - parseVerdict: BOM, righe vuote iniziali, spazi, CRLF
+  ---
+  duration_ms: 0.211533
+  type: 'test'
+  ...
+# Subtest: judgeZ3: ok, exit code ignorato
+ok 13 - judgeZ3: ok, exit code ignorato
+  ---
+  duration_ms: 0.134217
+  type: 'test'
+  ...
+# Subtest: judgeZ3: unknown, vuoto, timeout, errore mai ok
+ok 14 - judgeZ3: unknown, vuoto, timeout, errore mai ok
+  ---
+  duration_ms: 0.157725
+  type: 'test'
+  ...
+# Subtest: tlcArgs e z3Args esatti
+ok 15 - tlcArgs e z3Args esatti
+  ---
+  duration_ms: 0.111559
+  type: 'test'
+  ...
+# Subtest: runPool: ordine dei risultati e concorrenza esatta 2
+ok 16 - runPool: ordine dei risultati e concorrenza esatta 2
+  ---
+  duration_ms: 26.246167
+  type: 'test'
+  ...
+# Subtest: runPool: limite 1 e lista vuota
+ok 17 - runPool: limite 1 e lista vuota
+  ---
+  duration_ms: 0.516468
+  type: 'test'
+  ...
+# Subtest: runPool: limite zero si porta a 1
+ok 18 - runPool: limite zero si porta a 1
+  ---
+  duration_ms: 0.30372
+  type: 'test'
+  ...
+# Subtest: defaultLimit: 8 CPU, 1 CPU, 4 CPU senza availableParallelism
+ok 19 - defaultLimit: 8 CPU, 1 CPU, 4 CPU senza availableParallelism
+  ---
+  duration_ms: 0.181613
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94.866452
+OK .icm/formale-gate/04_giudizi
+verify 04_giudizi: ok

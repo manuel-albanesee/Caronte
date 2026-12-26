@@ -1,0 +1,559 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      0.83,
+      1.14,
+      1.53
+    ]
+  },
+  "stage": "04_giudizi",
+  "createdAt": "2026-12-26T16:54:23.135Z",
+  "startedAt": "2026-12-26T16:53:57.680Z",
+  "finishedAt": "2026-12-26T16:54:23.135Z",
+  "testCommand": "node --test tests/formal-judge.test.cjs",
+  "files": [
+    {
+      "path": "formal/lib/judge.cjs",
+      "test": false,
+      "sha256": "30f3146828d670e997679dfe96cbbd66b20c450347ee384eef7f60e9c3fc53cd",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "30f3146828d670e997679dfe96cbbd66b20c450347ee384eef7f60e9c3fc53cd",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-judge.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-judge.test.cjs": {
+              "size": 5271,
+              "sha256": "cce10413c3ba87c86ba47ec363b6608f153fadc6d6e97cbb686f74d2edd5ff89"
+            }
+          },
+          "deps": "bb17f5533bf16179ab776108f7502a3350d1edd734dcf520b1654720d5138c71"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-gate/04_giudizi/output/logs/mutator-1.log",
+          "sha256": "4913ebfa93ce0c24ce4e34a43bfd32e06d7c3d4d97af3222f2d644db00bf0eb9"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-judge.test.cjs",
+        "sites": 33,
+        "killed": 32,
+        "survived": 1,
+        "uncovered": 0,
+        "executed": 33,
+        "forms": [
+          {
+            "id": "defn/toInt",
+            "line": 6,
+            "endLine": 6,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseStats",
+            "line": 9,
+            "endLine": 14,
+            "sites": 6,
+            "killed": 5,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fail",
+            "line": 16,
+            "endLine": 16,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/processProblem",
+            "line": 19,
+            "endLine": 24,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/statsProblem",
+            "line": 27,
+            "endLine": 32,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tlcProblem",
+            "line": 34,
+            "endLine": 40,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeTlc",
+            "line": 42,
+            "endLine": 45,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseVerdict",
+            "line": 48,
+            "endLine": 52,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeZ3",
+            "line": 54,
+            "endLine": 60,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tlcArgs",
+            "line": 62,
+            "endLine": 65,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/z3Args",
+            "line": 67,
+            "endLine": 69,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "bf7ab5c69fe0",
+            "outcome": "killed"
+          },
+          {
+            "id": "52913554011d",
+            "outcome": "killed"
+          },
+          {
+            "id": "5e703c1ce7a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "727a4db612c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "9001c1437e64",
+            "outcome": "killed"
+          },
+          {
+            "id": "15d46462d553",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec10c9fd0b4a",
+            "outcome": "killed"
+          },
+          {
+            "id": "fad40c78959f",
+            "outcome": "killed"
+          },
+          {
+            "id": "3e549e216447",
+            "outcome": "killed"
+          },
+          {
+            "id": "27275703f3e0",
+            "outcome": "killed"
+          },
+          {
+            "id": "bebee59af65b",
+            "outcome": "killed"
+          },
+          {
+            "id": "b3845f5b931d",
+            "outcome": "killed"
+          },
+          {
+            "id": "eafec7d8ee23",
+            "outcome": "killed"
+          },
+          {
+            "id": "01ce98db6ac3",
+            "outcome": "killed"
+          },
+          {
+            "id": "893c02631b00",
+            "outcome": "survived"
+          },
+          {
+            "id": "d37b2524a1fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "baa99994e458",
+            "outcome": "killed"
+          },
+          {
+            "id": "358950ebdc44",
+            "outcome": "killed"
+          },
+          {
+            "id": "714adc3e85dd",
+            "outcome": "killed"
+          },
+          {
+            "id": "49ec7121fc7b",
+            "outcome": "killed"
+          },
+          {
+            "id": "3de16f492dbf",
+            "outcome": "killed"
+          },
+          {
+            "id": "3b42dfea9354",
+            "outcome": "killed"
+          },
+          {
+            "id": "59b9e2fe7fd3",
+            "outcome": "killed"
+          },
+          {
+            "id": "f4e00ebf9efc",
+            "outcome": "killed"
+          },
+          {
+            "id": "c84e269fe841",
+            "outcome": "killed"
+          },
+          {
+            "id": "72e8f6729925",
+            "outcome": "killed"
+          },
+          {
+            "id": "4382f23ad767",
+            "outcome": "killed"
+          },
+          {
+            "id": "e8e996bac659",
+            "outcome": "killed"
+          },
+          {
+            "id": "b868a9434d9e",
+            "outcome": "killed"
+          },
+          {
+            "id": "02acb87afa6d",
+            "outcome": "killed"
+          },
+          {
+            "id": "aaa6aff6182f",
+            "outcome": "killed"
+          },
+          {
+            "id": "d6e01db716d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "ffe176fd71b4",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-judge.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "832a07d8e201fce54f04363a6e69f7d1cd2c2579a767d2f72c7c1bb8c79df70c",
+          "after": "e375c4257f18cda3d5093b75487d2700f4225f5c0be65c2f4b9236b84bb765ab"
+        }
+      }
+    },
+    {
+      "path": "formal/lib/pool.cjs",
+      "test": false,
+      "sha256": "576f19bc3222801eacb3bcfd3ae803ae15bb48489390c7a2dacf36c5699ea2db",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "576f19bc3222801eacb3bcfd3ae803ae15bb48489390c7a2dacf36c5699ea2db",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-judge.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-judge.test.cjs": {
+              "size": 5271,
+              "sha256": "cce10413c3ba87c86ba47ec363b6608f153fadc6d6e97cbb686f74d2edd5ff89"
+            }
+          },
+          "deps": "331ce4e186affe9417273101b9bdba262c9aaa975befce02bf47d7819dc59acc"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-gate/04_giudizi/output/logs/mutator-2.log",
+          "sha256": "4845360b5054af29ab13f91038f8134f392bdcbbeceaab00c6c39afba5a33c23"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-judge.test.cjs",
+        "sites": 6,
+        "killed": 6,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 6,
+        "forms": [
+          {
+            "id": "defn/runPool",
+            "line": 4,
+            "endLine": 16,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultLimit",
+            "line": 19,
+            "endLine": 22,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "5459d9ca2b31",
+            "outcome": "killed"
+          },
+          {
+            "id": "ca7a4c0c0bcc",
+            "outcome": "killed"
+          },
+          {
+            "id": "4a8c67c1a014",
+            "outcome": "killed"
+          },
+          {
+            "id": "08db6f439fe7",
+            "outcome": "killed"
+          },
+          {
+            "id": "0135274f68a6",
+            "outcome": "killed"
+          },
+          {
+            "id": "54d093b298d5",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-judge.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "220c1ae7b4f613cf12f98e601dc4c9ac0e1fa1817b94499b75bb80273b0fb996",
+          "after": "831b00067329fdd1a94677874505d2783c00b2e516df5deff2878f1d9b1d0f83"
+        }
+      }
+    },
+    {
+      "path": "tests/formal-judge.test.cjs",
+      "test": true,
+      "sha256": "cce10413c3ba87c86ba47ec363b6608f153fadc6d6e97cbb686f74d2edd5ff89"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/formale-gate/04_giudizi/output/logs/lcov.info",
+    "sha256": "b0a73af52073193754888ca4eb27ab345a339dc2dffa114a000d609a07b987f6"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/formale-gate/04_giudizi/output/logs/crapper.log",
+      "logSha256": "3004a00b2035de2b4e11bd5917b12bace1a2550f50174248fa2fcf364f15acb5"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/formale-gate/04_giudizi/output/logs/dryer.log",
+      "logSha256": "8b1e00327da777e676267dd6d48b16fe27575918376d5df9ca0bf354315e972c"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/formale-gate/04_giudizi/output/logs/mutator.log",
+      "logSha256": "0c27d6bfd2087be777946110e5b62152f4c1e9c20739bf97993487d4be0e469e"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/formale-gate/04_giudizi/output/logs/dry.edn",
+      "sha256": "b41280fc0cf5e486387c0b2ca03d30aa9c356f32e7bfcc710f16b94acdbe0a78"
+    },
+    "corpus": {
+      "count": 183,
+      "sha256": "e241eaf4f0ddd66c288a916538cf9311ce53b0eeb0964119cd91612977b2b860"
+    },
+    "analyzed": [
+      {
+        "file": "formal/lib/judge.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal/lib/pool.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-judge.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 104
+  },
+  "crap": [
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "judgeZ3",
+      "line": 54,
+      "endLine": 60,
+      "crap": 5
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "tlcProblem",
+      "line": 34,
+      "endLine": 40,
+      "crap": 5
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "processProblem",
+      "line": 19,
+      "endLine": 24,
+      "crap": 4
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "parseStats",
+      "line": 9,
+      "endLine": 14,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "parseVerdict",
+      "line": 48,
+      "endLine": 52,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "statsProblem",
+      "line": 27,
+      "endLine": 32,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "judgeTlc",
+      "line": 42,
+      "endLine": 45,
+      "crap": 2
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "fail",
+      "line": 16,
+      "endLine": 16,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "tlcArgs",
+      "line": 62,
+      "endLine": 65,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "toInt",
+      "line": 6,
+      "endLine": 6,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/judge.cjs",
+      "name": "z3Args",
+      "line": 67,
+      "endLine": 69,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/pool.cjs",
+      "name": "defaultLimit",
+      "line": 19,
+      "endLine": 22,
+      "crap": 2
+    },
+    {
+      "file": "formal/lib/pool.cjs",
+      "name": "runPool",
+      "line": 4,
+      "endLine": 16,
+      "crap": 2
+    }
+  ],
+  "survivors": [
+    {
+      "id": "893c02631b00",
+      "file": "formal/lib/judge.cjs",
+      "form": "defn/parseStats",
+      "start": 485,
+      "end": 486,
+      "line": 9,
+      "endLine": 14
+    }
+  ],
+  "uncovered": []
+}
