@@ -1169,7 +1169,7 @@ test('F11 T24: base diversa o assente rifiutata prima del controllo', () => {
   assert.equal(L().debt(r.root).id, x);
 });
 test('F11 T24: file del debito fuori dagli output o da quality.json, test del piano passati al check', () => {
-  const r = repo(), { x, run } = transferred(r, { outputs: ['src/a.js'] });
+  const r = repo(), { x, run } = transferred(r); mkRun(r, { outputs: ['src/a.js'] });
   const msg = (f) => 'settle ' + x + ': file di codice del debito non coperti dalla fase o da quality.json: ' + f + '; il debito resta aperto.';
   qualityOut(r, run, x);
   runCheck(r, run);
