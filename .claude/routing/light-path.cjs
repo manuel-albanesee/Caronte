@@ -125,13 +125,13 @@ const MARKER_REASON = {
   'superseded.json': supersededReason,
   'settled.json': settledReason,
 };
-// { present, ok, data, reason }: reason spiega perché un marker presente non vale.
+// { ok, data, reason }: reason spiega perché un marker presente non vale.
 function readMarker(root, id, name) {
-  if (!has(root, id, name)) return { present: false, ok: false, data: null, reason: null };
+  if (!has(root, id, name)) return { ok: false, data: null, reason: null };
   let data = null;
   try { data = state(root, id, name); } catch { /* non JSON: motivo sotto */ }
   const reason = isObj(data) ? MARKER_REASON[name](data, root, id) : 'JSON non valido';
-  return { present: true, ok: reason === null, data, reason };
+  return { ok: reason === null, data, reason };
 }
 const markerOk = (root, id, name) => readMarker(root, id, name).ok;
 const isClosed = (root, id) => Object.keys(MARKER_REASON).some((name) => markerOk(root, id, name));
