@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "runId": "formale-ammissione-001",
+  "objective": "PR 13 (P06b; T25, T32; F02, F08, F11): delega e debito nella stessa transazione: evaluate senza scrittura, valutazione ripetuta sotto il lock della delega, intenzione admission.json con recupero, stato sospeso, debito trasferito non riassegnabile, messaggi di diniego invariati.",
+  "stages": [
+    {
+      "id": "01_ammissione",
+      "objective": "light-path.evaluate con effetti ref e file; policy.checkRouting ritorna la valutazione; delivery.authorize la ripete sotto lock e passa gli effetti a state.authorize; admission.json, recupero, sospensione e resume --confirm in state.cjs; secondo RIMEDIO negato; test in tests/light-admission.test.cjs.",
+      "contract": ".icm/formale-ammissione/01_ammissione/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-ammissione/input/decisione.md",
+        "tests/light-path-settle.test.cjs",
+        "tests/grant-state.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/state.cjs",
+        ".claude/routing/light-path.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        "tests/light-admission.test.cjs",
+        "tests/light-path.test.cjs",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-ammissione/01_ammissione/output/quality.json",
+        ".icm/formale-ammissione/01_ammissione/output/review.json",
+        ".icm/formale-ammissione/01_ammissione/output/formale-ammissione-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-ammissione/01_ammissione",
+          "--tests",
+          "tests/light-admission.test.cjs",
+          "tests/light-path-settle.test.cjs",
+          "tests/grant-state.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
