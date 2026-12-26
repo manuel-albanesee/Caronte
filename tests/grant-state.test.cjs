@@ -512,6 +512,22 @@ test('release: al massimo 512 ritirati, il più vecchio esce', () => {
   assert.equal(after.a511, '1');
 });
 
+test('release: il ritirato più vecchio per generazione esce, non il primo in ordine alfabetico', () => {
+  const dir = fresh(); const retired = {};
+  for (let i = 0; i < state.RETIRED_LIMIT; i++) retired['z' + String(i).padStart(3, '0')] = String(700 - i);
+  retired.a000 = 'legacy';
+  delete retired.z511;
+  put(dir, 'grant-registry.json', registry({ lastGeneration: '800', retired }));
+  put(dir, 'active.json', bound({ generation: '800', agent: 'b-nuovo' }));
+  state.release(dir, A);
+  const after = JSON.parse(get(dir, 'grant-registry.json')).retired;
+  assert.equal(Object.keys(after).length, 512);
+  assert.equal(after.a000, undefined);
+  assert.equal(after['b-nuovo'], '800');
+  assert.equal(after.z000, '700');
+  assert.equal(after.z510, '190');
+});
+
 // ---- Recupero ----
 const intent = (before, after, o = {}) => JSON.stringify({ ts: 't', kind: 'authorize', id: A, requestId: 't1', before, after, outcome: 'intent', ...o }) + '\n';
 

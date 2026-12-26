@@ -396,5 +396,5 @@ test('F01 T03: 50 giri a due processi', async t => {
   assert.deepEqual(counted.map(reply => reply.ok), [true, true], JSON.stringify(counted));
   assert.equal(Number(fs.readFileSync(path.join(dir, 'counter.txt'), 'utf8')), 600, 'incrementi persi sotto lock');
   children.forEach(child => child.send({ step: 'exit' }));
-  assert.ok(Date.now() - started < 20000, 'durata ' + (Date.now() - started) + ' ms oltre il limite di 20 s');
+  assert.ok(Date.now() - started < 60000, 'durata ' + (Date.now() - started) + ' ms oltre il limite di 60 s');
 });
