@@ -36,7 +36,7 @@ Caronte turns Claude Code into a disciplined team: a coordinator that scopes the
 ## Why teams choose Caronte
 
 ### Delegation that stays on target
-Every delegation carries a short, validated brief: goal, inputs, facts, constraints, deliverable and acceptance check. The right model and specialist are chosen for the job, and small or deterministic tasks stay with the orchestrator instead of being delegated for nothing.
+Every delegation carries a short, validated brief: goal, inputs, facts, constraints, deliverable and acceptance check. The right model and specialist are chosen for the job, and every task is delegated, even a small one: the orchestrator never edits files itself, and small work takes the light path (`LAVORO_LEGGERO` with a delivery plan) instead of a full ICM chain.
 
 ### Proof, not promises
 The orchestrator captures a Git baseline before a worker starts. The worker edits only declared files and runs only the targeted tests in its plan. Afterwards, the orchestrator reads the **actual diff** and checks the **test receipt** against the current files. A stale or missing receipt keeps the check open. The full suite is reserved for the orchestrator, after review.
@@ -59,12 +59,13 @@ A sidebar panel inside Claude Code shows live and completed subagent activity, p
 
 ```mermaid
 flowchart TD
-    A["Orchestrator scopes the request"] --> B{"Delegate?"}
-    B -->|Scoped task| C["Worker edits and tests"]
-    B -->|Small task| D["Orchestrator implements"]
-    C --> E["Git diff and test receipt"]
-    D --> F["Verification and user summary"]
-    E --> F
+    A["Orchestrator scopes the request"] --> B{"Plan size?"}
+    B -->|Within light-path thresholds| C["Light delivery plan (LAVORO_LEGGERO)"]
+    B -->|Larger, or chain chosen| D["ICM stage (ICM_RUN / ICM_STAGE)"]
+    C --> E["Worker edits and tests"]
+    D --> E
+    E --> F["Git diff and test receipt"]
+    F --> G["Verification and user summary"]
 ```
 
 | Step | What happens |
@@ -85,7 +86,7 @@ Node.js, Vitest, Jest, pytest, .NET (VSTest filtering), Maven and Gradle. Each t
 
 ## Get started
 
-**Requirements:** Git, Node.js 22+, Python 3.11+ and Claude Code 2.1.327+. The first install fetches dependencies from GitHub and the Python package index. On Windows, RTK is installed through WinGet if it is missing.
+**Requirements:** Git, Node.js 22+, Python 3.13 (required by FastSkillRetrieval) and Claude Code 2.1.327+. The first install fetches dependencies from GitHub and the Python package index. On Windows, RTK is installed through WinGet if it is missing.
 
 ### Option 1: the Caronte CLI (recommended)
 
@@ -123,7 +124,7 @@ node install.cjs "<project-root>" --verify
 
 Keep `.claude/settings.local.json` and `.claude-routing-backups/` out of version control. Then start Claude Code from the target worktree and use `/agents` and `/hooks` to see what the session loaded. Your normal Claude Code permissions still apply.
 
-The installer downloads the full ECC release into `.claude/skills/ecc/` and enables its native Claude Code plugin, preserving an existing marketplace registration. It reuses a working Headroom CLI on PATH, or otherwise downloads it into `.caronte/.headroom/` with its proxy CLI in the checkout's `.venv`. All dependency data lives in the Git-ignored `.caronte/` folder: `.caronte/.fsr` (FastSkillRetrieval, `FSR_HOME`), `.caronte/.headroom` (`HEADROOM_WORKSPACE_DIR`, `HEADROOM_CONFIG_DIR`) and `.caronte/.rtk` (`RTK_CONFIG_DIR`, `RTK_DB_PATH`, `RTK_RECALL_DB`, `RTK_TEE_DIR`, `RTK_AUDIT_DIR`); the installer writes these variables to `.claude/settings.local.json`. Routing, ICM, RTK and FastSkillRetrieval are mandatory: `CARONTE_DELEGATION=off` is ignored, a missing `policy.json` or FSR index denies delegations, write delegations need `ICM_RUN`/`ICM_STAGE`, generic agents are denied when a specialist covers the class, and the RTK hook runs on Bash and PowerShell even with GateGuard off. RTK uses the GateGuard module from the ECC checkout by default. FastSkillRetrieval is mandatory: it is installed from its [official repository](https://github.com/manuel-albanesee/FastSkillRetrieval) at a pinned commit into `~/.fsr/venv` (Python 3.13), and an install without it is reported as incomplete. At each session start `sync-dependencies.cjs` runs `init-index --if-stale` in the background, so `~/.fsr/index/claude` is rebuilt only when skills, agents or commands changed; the `suggest-skills` and `validate-agent-brief` hooks read it read-only with `node:sqlite`. Env: `CARONTE_SKILL_INDEX`, `FSR_HOME`. FastSkillRetrieval suggestions are always on and background indexing always runs at session start; `CARONTE_SKILL_MODE` and `CARONTE_FSR_AUTOINDEX` are no longer read. See the [installation guide](GUIDA.md#installazione).
+The installer downloads the full ECC release into `.claude/skills/ecc/` and enables its native Claude Code plugin, preserving an existing marketplace registration. It reuses a working Headroom CLI on PATH, or otherwise downloads it into `.caronte/.headroom/` with its proxy CLI in the checkout's `.venv`. All dependency data lives in the Git-ignored `.caronte/` folder: `.caronte/.fsr` (FastSkillRetrieval, `FSR_HOME`), `.caronte/.headroom` (`HEADROOM_WORKSPACE_DIR`, `HEADROOM_CONFIG_DIR`) and `.caronte/.rtk` (`RTK_CONFIG_DIR`, `RTK_DB_PATH`, `RTK_RECALL_DB`, `RTK_TEE_DIR`, `RTK_AUDIT_DIR`); the installer writes these variables to `.claude/settings.local.json`. Routing, ICM, RTK and FastSkillRetrieval are mandatory: `CARONTE_DELEGATION=off` is ignored, a missing `policy.json` or FSR index denies delegations, write delegations need an ICM stage (`ICM_RUN`/`ICM_STAGE`) or, within the light-path thresholds, `LAVORO_LEGGERO` with a delivery plan (`REVIEW_ID`), generic agents are denied when a specialist covers the class, and the RTK hook runs on Bash and PowerShell even with GateGuard off. RTK uses the GateGuard module from the ECC checkout by default. FastSkillRetrieval is mandatory: it is installed from its [official repository](https://github.com/manuel-albanesee/FastSkillRetrieval) at a pinned commit into `.caronte/.fsr/venv` (Python 3.13), and an install without it is reported as incomplete. At each session start `sync-dependencies.cjs` runs `init-index --if-stale` in the background, so `.caronte/.fsr/index/claude` is rebuilt only when skills, agents or commands changed; the `suggest-skills` and `validate-agent-brief` hooks read it read-only with `node:sqlite`. Env: `CARONTE_SKILL_INDEX`, `FSR_HOME`. FastSkillRetrieval suggestions are always on and background indexing always runs at session start; `CARONTE_SKILL_MODE` and `CARONTE_FSR_AUTOINDEX` are no longer read. See the [installation guide](GUIDA.md#installazione).
 
 ### Stay up to date automatically
 
