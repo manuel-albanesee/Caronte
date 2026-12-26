@@ -154,9 +154,11 @@ function readRegistry(dir) {
   return parsed.value;
 }
 const nextGeneration = registry => String(BigInt(registry.lastGeneration) + 1n);
+const order = generation => (generation === LEGACY ? 0 : Number(generation));
 function retire(registry, agent, generation) {
   if (!agent) return registry;
-  const entries = Object.entries({ ...registry.retired, [agent]: generation });
+  // Oltre il limite escono i più vecchi per generazione: sul disco le chiavi sono in ordine alfabetico.
+  const entries = Object.entries({ ...registry.retired, [agent]: generation }).sort((a, b) => order(a[1]) - order(b[1]));
   return { ...registry, retired: Object.fromEntries(entries.slice(-RETIRED_LIMIT)) };
 }
 
