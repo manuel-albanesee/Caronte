@@ -827,6 +827,7 @@ function reportedCriteria(report) {
   return new Map((Array.isArray(report?.criteria) ? report.criteria : [])
     .filter(item => item && typeof item.id === 'string').map(item => [item.id, item]));
 }
+const isMet = item => item.outcome === 'soddisfatto' && item.evidence && !item.openConstraint;
 function attachCriteria(result, spec, dir, checks) {
   if (!Array.isArray(spec.criteria) || !spec.criteria.length) return;
   const report = readHandoff(dir);
@@ -834,7 +835,7 @@ function attachCriteria(result, spec, dir, checks) {
   result.criteria = spec.criteria.map(item => reported.get(item.id) || {
     ...item, outcome: 'non verificato', evidence: null, openConstraint: 'handoff del worker non registrato',
   });
-  const met = result.criteria.every(item => item.outcome === 'soddisfatto' && item.evidence && !item.openConstraint);
+  const met = result.criteria.every(isMet);
   result.acceptance = met ? 'worker-reported-met-pending-coordinator-review' : 'blocked';
   if (!met && ['pass', 'not-applicable'].includes(checks)) {
     result.nextCheck = 'chiarire o verificare i criteri di accettazione aperti prima di accettare il lavoro';
