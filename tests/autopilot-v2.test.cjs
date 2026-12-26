@@ -428,3 +428,26 @@ test('F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile
   assert.equal(A.onPrompt(root, { session_id: 's1', prompt: 'ciao' }, T0).message, `Autopilota in pausa: prompt dell'utente. ${hint(root)}`);
   assert.equal(stateOf(root).status, 'paused');
 });
+
+test('F10 T32: la migrazione da v1 azzera revisione e fermate e non tocca il resto', () => {
+  const v1 = { status: 'off', reason: 'x', continuations: 3 };
+  assert.deepEqual(A.migrate(v1), { ...v1, version: 2, revision: 0, stopEpoch: 0, lastEventId: null });
+});
+
+test('F10 T27: cinque file non tracciati sono elencati tutti, senza «e altri»', (t) => {
+  const root = repo(t);
+  for (const n of [1, 2, 3, 4, 5]) write(root, `nuovo${n}.txt`, 'x');
+  const err = [];
+  A.main(['fingerprint', M], { ...process.env, CLAUDE_PROJECT_DIR: root }, () => {}, (s) => err.push(s));
+  assert.ok(err.includes('file non tracciati: nuovo1.txt, nuovo2.txt, nuovo3.txt, nuovo4.txt, nuovo5.txt'), err.join('\n'));
+});
+
+test('F10 T27: un uuid che non è testo, o vuoto, vale come transcript ambiguo', (t) => {
+  for (const uuid of [7, '']) {
+    const root = repo(t);
+    seed2(root);
+    const out = stopOf(t, root, [{ type: 'assistant', uuid, message: { role: 'assistant', content: [] } }], T0 + 1000);
+    assert.notEqual(out?.decision, 'block', String(uuid));
+    assert.equal(stateOf(root).status, 'paused', String(uuid));
+  }
+});
