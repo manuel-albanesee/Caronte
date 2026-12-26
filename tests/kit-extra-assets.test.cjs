@@ -12,7 +12,7 @@ process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'kit extra
 test.after(() => fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true }));
 
 const real = path.resolve(__dirname, '..');
-const extra = ['tools/ub-quality/ub-quality.cjs', 'docs/Caronte_Autopilota.md'];
+const extra = ['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md'];
 const delivery = '.claude/routing/delivery.cjs';
 const sha = buffer => crypto.createHash('sha256').update(buffer).digest('hex');
 
@@ -42,10 +42,11 @@ test('A10 asset extra installati identici al kit e ub-quality si avvia nel proge
   assert.doesNotMatch(run.stdout + run.stderr, /Cannot find module/);
 });
 
-test('A10b extraAssets esportato con i soli due asset', () => {
+test('A10b extraAssets esportato con i tre asset', () => {
   const { extraAssets, kitAsset } = require('../install.cjs');
   assert.deepEqual([...extraAssets].sort(), [...extra].sort());
   assert.equal(kitAsset('tools/ub-quality/ub-quality.cjs'), true);
+  assert.equal(kitAsset('tools/ub-quality/bail-runner.cjs'), true);
   assert.equal(kitAsset('tools/ub-quality/altro.cjs'), false);
   assert.equal(kitAsset('docs/Altro.md'), false);
 });
@@ -86,4 +87,33 @@ test('A12 hash noti: la versione precedente degli asset del banco non genera con
   assert.deepEqual(read(clean, delivery), read(kit, delivery));
   const custom = place(Buffer.concat([old, Buffer.from('x')]));
   assert.throws(() => install(custom, false, null, true), /Conflitto, file personalizzato: \.claude\/routing\/delivery\.cjs/);
+});
+
+// Chiusura transitiva dei require relativi degli asset extra .cjs/.js: restituisce i file non distribuiti.
+function undistributedRequires(root) {
+  const { extraAssets, kitAsset } = require(path.join(root, 'install.cjs'));
+  const pattern = /require\(\s*(['"])(\.\.?\/[^'"]*)\1\s*\)/g;
+  const queue = [...extraAssets].filter(rel => /\.(?:cjs|js)$/.test(rel) && fs.existsSync(path.join(root, rel)));
+  const seen = new Set(queue);
+  const problems = [];
+  while (queue.length) {
+    const from = queue.shift();
+    const source = fs.readFileSync(path.join(root, from), 'utf8');
+    for (const match of source.matchAll(pattern)) {
+      const rel = path.posix.normalize(path.posix.join(path.posix.dirname(from), match[2]));
+      const found = [rel, rel + '.cjs', rel + '.js'].find(c => fs.existsSync(path.join(root, c)) && fs.statSync(path.join(root, c)).isFile());
+      if (!found || !kitAsset(found)) problems.push(`${from} richiede ${found || rel}, non distribuito`);
+      else if (!seen.has(found)) { seen.add(found); queue.push(found); }
+    }
+  }
+  return problems;
+}
+
+test('A13 require relativi degli asset extra risolti in file distribuiti', t => {
+  assert.deepEqual(undistributedRequires(real), []);
+  const kit = kitCopy(t);
+  const wrapper = path.join(kit, 'tools/ub-quality/ub-quality.cjs');
+  fs.appendFileSync(wrapper, "\r\nrequire( \"./non-distribuito.cjs\" );\r\nrequire('node:fs');\r\nrequire('modulo-esterno');\r\n");
+  fs.writeFileSync(path.join(kit, 'tools/ub-quality/non-distribuito.cjs'), '');
+  assert.deepEqual(undistributedRequires(kit), ['tools/ub-quality/ub-quality.cjs richiede tools/ub-quality/non-distribuito.cjs, non distribuito']);
 });

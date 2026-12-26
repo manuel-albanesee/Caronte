@@ -18,8 +18,8 @@ const sidebarPath = '.claude/skills/caronte-panel/';
 const ptcLocalPrefix = 'tools/ptc-local/';
 // Dati generati dal runner (fixture, report, log) mai distribuiti insieme ai moduli.
 const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
-// Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi.
-const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'docs/Caronte_Autopilota.md']);
+// Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi; includono i moduli richiesti con require relativo.
+const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md']);
 function kitAsset(rel) {
   if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
