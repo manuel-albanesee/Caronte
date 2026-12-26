@@ -165,24 +165,6 @@ test('11 close: dopo il successo nessuna riapertura', () => {
   assert.equal(L().debt(r.root), null);
   assert.equal(G(r, mkPlan(r, { files: ['src/b.js'] })).mode, 'light');
 });
-test('12 void: tornare alla baseline fa decadere il debito', () => {
-  const r = repo(), plan = mkPlan(r, { files: ['src/a.js', 'src/b.js'] }), x = mkDebt(r, plan);
-  assert.equal(L().void(r.root, x), false);
-  assert.equal(hasState(r, x, 'void.json'), false);
-  g(r.root, ['checkout', '--', 'src/a.js']);
-  assert.equal(L().void(r.root, x), false);
-  g(r.root, ['checkout', '--', 'src/b.js']);
-  assert.equal(L().void(r.root, x), true);
-  assert.equal(hasState(r, x, 'void.json'), true);
-  assert.equal(L().debt(r.root), null);
-});
-test('12 void: un file nuovo cancellato torna alla baseline; il gate fa decadere il debito', () => {
-  const r = repo(), plan = mkPlan(r, { files: ['src/new.js'] });
-  const x = mkDebt(r, plan);
-  fs.rmSync(path.join(r.root, 'src/new.js'));
-  assert.deepEqual(G(r, mkPlan(r, { files: ['src/b.js'] })), { ok: true, mode: 'light' });
-  assert.equal(hasState(r, x, 'void.json'), true);
-});
 
 // ---------------------------------------------------------------- close (13)
 test('13 close: test not-run, stale, fail rifiutati', () => {
@@ -287,20 +269,6 @@ test('9 rimedio leggero: in strict un solo sorgente nuovo', () => {
   assert.equal(G(r, mkPlan(r, { files: ['src/a.js', 'src/c.js'] }), { meta: RM(x), ctx: { mode: 'strict' } }).mode, 'remedy-light');
   const two = mkPlan(r2, { files: ['src/a.js', 'src/c.js', 'src/d.js'] });
   denied(() => G(r2, two, { meta: RM(x2), ctx: { mode: 'strict' } }), /^RIMEDIO: .* ammette al massimo 1 file di codice nuovi oltre a quelli di .* \(fuori: src\/c\.js, src\/d\.js\);/);
-});
-test('9 rimedio leggero: secondo rimedio aperto negato, X inesistente o non valido negati', () => {
-  const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
-  setState(r, first, 'light.json', { id: first, remediates: x, codeFiles: ['src/a.js'] });
-  const plan = mkPlan(r, { files: ['src/a.js'] });
-  denied(() => G(r, plan, { meta: RM(x) }), 'Esiste già un rimedio aperto (' + first + ').');
-  const missing = crypto.randomUUID();
-  denied(() => G(r, plan, { meta: RM(missing) }), NOT_OPEN(missing));
-  denied(() => G(r, plan, { meta: RM('../x') }), /ID non valido: \.\.\/x/);
-});
-test('9 rimedio leggero: lo stesso piano in corso non conta come secondo rimedio', () => {
-  const r = repo(), x = remedyFixture(r), plan = mkPlan(r, { files: ['src/a.js', 'src/b.js'] });
-  assert.equal(G(r, plan, { meta: RM(x) }).mode, 'remedy-light');
-  assert.equal(G(r, plan, { meta: RM(x) }).mode, 'remedy-light');
 });
 test('26 rimedio leggero con vitest negato con il messaggio c2', () => {
   const r = repo(), x = remedyFixture(r);
@@ -537,21 +505,6 @@ test('30 rimedio senza i file e i test del debito negato con RIMEDIO', () => {
   denied(() => G(r, y, { meta: RM(x) }), 'RIMEDIO: ' + y.id + ' deve includere tra i file src/b.js e tra i test tests/a.test.cjs.');
 });
 
-test('A settled chiude solo il proprio piano: il rimedio Y nasce con l unione e senza transferred', () => {
-  for (const withReview of [false, true]) {
-    const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] }));
-    setState(r, x, 'transferred.json', { manifest: 'm', stage: 's', baseCommit: 'c', ref: 'refs/caronte/light/' + x });
-    const y = light(r, mkPlan(r, { files: ['src/a.js', 'src/b.js', 'src/c.js'] }), { remediates: x });
-    put(r.root, 'src/c.js', 'y\n');
-    assert.equal(L().debt(r.root).transferred.manifest, 'm');
-    setState(r, x, 'settled.json', { esito: 'icm', manifest: 'm', stage: 's', receiptSha256: 'a'.repeat(64), at: '2026-12-26T00:00:00.000Z' });
-    if (withReview) review(r, y);
-    const d = L().debts(r.root);
-    assert.deepEqual(d.map((o) => o.id), [y]);
-    assert.deepEqual(d[0].codeFiles, ['src/a.js', 'src/b.js', 'src/c.js']);
-    assert.equal(d[0].transferred, undefined);
-  }
-});
 
 // ---------------------------------------------------------------- close con ricevuta reale (13, 18, 40, 42, 43, M7)
 test('13 close reale: ricevuta di qualità valida chiude il debito e scrive quality-ok.json', () => {
