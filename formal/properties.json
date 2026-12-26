@@ -238,8 +238,34 @@
       },
       "z3": true,
       "casi": {
-        "T10": [],
-        "T11": [],
+        "T10": [
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T10: link fuori root non cambia il conteggio e non espone segreti"
+          },
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T10: read_file con riferimento dinamico a file .env e negato"
+          },
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T10: secure nega a.txt:s, CON.txt, docs/.env. e .ENV"
+          }
+        ],
+        "T11": [
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T11: cache calda, input sostituito da link verso .env, uscita come a freddo"
+          },
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T11: handle di un'altra sessione, release altrui, binding incompleto"
+          },
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T11: perms diverso, nessun hit"
+          }
+        ],
         "T12": [
           {
             "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
@@ -252,6 +278,10 @@
           {
             "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
             "test": "F04 T12: in strict il diniego del worker è identico per ogni piano, per run e validate, in processo e via hook"
+          },
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T12: stesso piano da CLI e da MCP, stesso testo"
           }
         ],
         "T22": [],
@@ -260,6 +290,10 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R4: un handle PTC non resta leggibile dopo che l'input diventa un link fuori root",
             "difetto": "R4"
+          },
+          {
+            "file": "tests/ptc-authorize.test.cjs",
+            "test": "F04 T30: file sostituito da link con contenuto identico, get e slice negati poi E_HANDLE"
           }
         ]
       }
