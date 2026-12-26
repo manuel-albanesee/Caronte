@@ -88,6 +88,14 @@ Se dopo il lavoro un file di codice differisce dalla baseline della radice, nasc
 
 Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via ICM restano disponibili.
 
+### Stop dopo due correzioni fallite
+
+Una correzione fallita è un piano revisionato che cambia almeno un file di codice e in cui un test mirato fallisce davvero (codice di uscita diverso da 0, senza errore di avvio). La causa è il test: runner e file, il selettore non conta. Dopo due correzioni fallite consecutive sullo stesso test, senza un suo pass in un piano di codice in mezzo, è negata la delega di scrittura che tocca quel test o i file di codice di quelle correzioni. Non contano timeout, errori di avvio, processi uccisi, ricevute obsolete o non eseguite, diff vuoto e piani di soli test (prova o fase rossa TDD).
+
+Per proseguire esegui una prova che dia esiti diversi se la premessa è falsa: un piano di soli test, chiuso con `delivery.cjs review` dopo l'ultimo fallimento. Poi scrivi in INPUT `PREMESSA: confermata|falsa <REVIEW_ID della prova> <strategia distinta o nuova ipotesi, almeno 20 caratteri>`. Con `incerta` lo stop resta e la domanda va all'utente. Se la correzione sbloccata fallisce ancora serve una nuova prova.
+
+Il conteggio riparte al primo pass del test in un piano di codice e considera gli ultimi 40 piani revisionati; un piano illeggibile è ignorato. ESCALATION non sblocca lo stop e PREMESSA non giustifica un modello superiore. L'autopilota conserva il proprio limite di due check falliti per fase.
+
 ## Consegna isolata (opt-in)
 
 Con la modalità isolata attiva (`caronte isolate enable`, mai attiva di default) la consegna cambia così; senza isolamento resta tutto quanto sopra, identico.
