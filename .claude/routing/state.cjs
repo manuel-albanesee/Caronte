@@ -336,7 +336,7 @@ function updateProcesses(dir, id, change) {
 }
 const trackProcess = (dir, id, runId, pid) => updateProcesses(dir, id, procs => ({ ...procs, [runId]: processIdentity(pid) }));
 const untrackProcess = (dir, id, runId) => updateProcesses(dir, id, ({ [runId]: ended, ...procs }) => procs);
-const pendingOf = grant => [...Object.keys(operationsOf(grant)), ...Object.keys(grant?.procs ?? {})];
+const pendingOf = grant => (grant ? [...Object.keys(operationsOf(grant)), ...Object.keys(grant.procs ?? {})] : []);
 function closing(dir, id) {
   return transition(dir, grant => {
     if (grant?.id !== id || grant.phase === 'DRAINING') return null;
