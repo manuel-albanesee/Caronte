@@ -34,3 +34,9 @@
 - Wrapper e controllo divergono sui file misurati che non sono output della fase. L'effetto è un rifiuto in più, mai un'accettazione indebita.
 - Un mutante può scrivere nel repository attraverso i collegamenti delle copie di lavoro: è successo con `.icm/r/`, contenente solo dati finti ed eliminato.
 - `tests/caronte-bench-runner.test.cjs` resta rosso fino a percorso-leggero 04_banco.
+
+## Seconda rivalidazione (2026-12-26)
+- Le correzioni F1 e F3 hanno fatto decadere le ricevute di percorso-leggero 01 e 03, rigenerate entrambe in modalità completa. I log del dryer attuali sono `5fe0cee6f1fa` (01) e `1478f11b6976` (03); quelli elencati sopra sono del primo giro.
+- 01: `quality-receipt.cjs` 380 su 380, `ub-quality.cjs` 452 su 458. 03: nessun sopravvissuto né sito non coperto nel codice toccato.
+- Nota: una ricevuta incrementale decade a ogni modifica di codice nel repository, una completa no. Per una fase da tenere valida a lungo conviene `--full`.
+- Il messaggio del commit 55a7c8c dà per rivalidata anche la 03: non lo era ancora, lo è da questo commit.

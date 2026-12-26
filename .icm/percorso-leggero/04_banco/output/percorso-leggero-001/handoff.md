@@ -45,10 +45,10 @@ BASE_04: `445187497b50a0308ab11820424f4bf9bc05596f` (dopo la chiusura di qualita
 Nessuno.
 
 ## Dryer
-Dryer: 0 coppie toccate, 0 motivate, 98 non toccate, log 8f3a5741a86a
+Dryer: 0 coppie toccate, 0 motivate, 98 non toccate, log a65582fa2989
 
 ## Voci aperte
-- CI Windows: da leggere dopo la pubblicazione congiunta con qualita-veloce 03b. Commit: da registrare. Run: da registrare. Esito: aperto.
+- CI Windows: vedi «Riapertura F4».
 
 ## Per chi ripete la misura vecchia
 - I risultati già pubblicati si riferiscono al vecchio braccio B (copia del kit con ICM saltato). Per ripeterli serve il commit che la fase 05 indica in `doc/14-Benchmark.md`: il banco nuovo misura un confronto diverso.
@@ -56,3 +56,11 @@ Dryer: 0 coppie toccate, 0 motivate, 98 non toccate, log 8f3a5741a86a
 ## Limiti
 - Il benchmark non è stato rieseguito con i bracci nuovi.
 - Le ricevute di altri run che dichiarano `bench.cjs` o il test del runner (per esempio `.icm/bench-kit`) non si rigenerano qui.
+
+## Riapertura F4 (2026-12-26)
+- CI Windows prima della correzione. Commit: d76d5c1. Run: 51896133186. Esito: 7 falliti con Node 22 e gli stessi 7 con Node 24, di cui uno di questa fase («percorso leggero del kit»).
+- Causa: `os.devNull` su Windows vale `\\.\nul`, che Git non accetta come file di configurazione.
+- Correzione: costante `NULL_DEVICE` (`NUL` su Windows, `os.devNull` altrove), usata nei due punti. Nessun test saltato o indebolito.
+- Test mirati su Linux: 132 riusciti su 132. crapper: nessuna funzione toccata a 10 o più.
+- mutator su tutto `bench.cjs`: 798 eliminati su 802, 0 non coperti, 8 timeout; 4 sopravvissuti in funzioni non toccate (`buildPilot`, `sumOf`, `readPilotCap`, `capUsdOf`).
+- Conferma su Windows: aperta, si legge sulla CI dopo la pubblicazione; l'esito va nell'handoff della fase 06.

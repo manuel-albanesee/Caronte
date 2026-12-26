@@ -61,5 +61,10 @@ Ricevuta rigenerata in v2, base `f23a33a50e64419b6349bbb295421c3aba1886c2`, perc
 - mutator, righe toccate: `policy.cjs` 101 eliminati su 101, `validate-agent-brief.cjs` 56 su 56, 0 timeout. I 94 siti non coperti (76 e 18) sono in funzioni non toccate.
 - Mutanti: nessun sopravvissuto.
 
-Dryer: 2 coppie toccate, 2 motivate, 96 non toccate, log cd0e26564081
+Dryer: 2 coppie toccate, 2 motivate, 96 non toccate, log 1478f11b6976
 - be9168d9569a (`tests/policy.test.cjs:502-506`, `tests/rtk-allow.test.cjs:19-23`) e 50ec43cc282e (`tests/dependencies.test.cjs:12-16`, `tests/policy.test.cjs:502-506`): helper di cinque righe per una cartella temporanea. Le suite sono autonome.
+
+## Giro completo (2026-12-26, 07:01 - 07:32 UTC)
+- Perché: la ricevuta precedente era incrementale e decade quando cambia un altro file di codice del repository; la correzione F1 a `install.cjs` l'ha fatta decadere. Codice di questa fase invariato. In modalità completa la ricevuta non dipende più dagli altri file.
+- mutator su tutto il file: `policy.cjs` 244 eliminati, 97 sopravvissuti, 76 non coperti su 417; `validate-agent-brief.cjs` 87, 28, 18 su 133; 1 timeout. Sopravvissuti e non coperti sono tutti in funzioni non toccate; nel codice toccato nessuno.
+- La riga Dryer sopra è quella di questo giro: stesse 2 coppie, stessi motivi.
