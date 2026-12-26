@@ -218,7 +218,7 @@ test('install ok, manifest e seconda esecuzione senza download', t => {
     tla2tools: { path: 'tla2tools-1.7.4.jar', sha256: sha(f.jar) },
     z3: { version: '4.13.3', asset: 'z.zip', zipSha256: sha(f.zipBuf), path: 'z3-4.13.3/bin/z3', sha256: sha(f.z3) },
   });
-  assert.equal(fs.statSync(path.join(f.root, 'z3-4.13.3/bin/z3')).mode & 0o111, 0o111);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(f.root, 'z3-4.13.3/bin/z3')).mode & 0o111, 0o111);
   assert.equal(fs.existsSync(path.join(f.root, 'z3-4.13.3/include/z3.h')), false);
   assert.deepEqual(fs.readdirSync(f.root).filter(n => /\.(part|tmp)$/.test(n)), []);
   ft.install(f.opts);
@@ -374,7 +374,8 @@ test('install: permessi indipendenti dalla umask, nessun bit di esecuzione su wi
   try {
     const f = fixture(t);
     ft.install(f.opts);
-    assert.equal(fs.statSync(path.join(f.root, 'z3-4.13.3/bin/z3')).mode & 0o777, 0o755);
+    // I bit di esecuzione POSIX esistono solo fuori da win32 (NTFS non li ha).
+    if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(f.root, 'z3-4.13.3/bin/z3')).mode & 0o777, 0o755);
     const w = fixture(t, { platform: 'win32' });
     ft.install(w.opts);
     for (const n of ['z3.exe', 'libz3.dll']) assert.equal(fs.statSync(path.join(w.root, 'z3-4.13.3/bin', n)).mode & 0o111, 0);

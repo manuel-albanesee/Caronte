@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 const cov = require('../formal/lib/coverage.cjs');
 const reporter = require('../formal/test-reporter.cjs');
 
@@ -222,7 +223,9 @@ test('reporter reale: pass, skip, todo, fail e sottotest su un file minuscolo', 
     "t('sub', async (c) => { await c.test('inner', () => {}); });",
   ].join('\n'));
   const dest = path.join(dir, 'out.jsonl');
-  spawnSync(process.execPath, ['--test', `--test-reporter=${path.join(ROOT, 'formal/test-reporter.cjs')}`, `--test-reporter-destination=${dest}`, file], { cwd: dir, env, encoding: 'utf8' });
+  const reporterFile = path.join(ROOT, 'formal/test-reporter.cjs');
+  const run = spawnSync(process.execPath, ['--test', `--test-reporter=${pathToFileURL(reporterFile).href}`, `--test-reporter-destination=${dest}`, file], { cwd: dir, env, encoding: 'utf8' });
+  assert.ok(fs.existsSync(dest), `reporter non ha prodotto output (status ${run.status}): ${run.stderr}`);
   const { index, errors } = cov.indexResults(fs.readFileSync(dest, 'utf8').split('\n').filter(Boolean));
   assert.deepEqual(errors, []);
   const status = Object.fromEntries([...index.values()].map((r) => [r.name, r.status]));

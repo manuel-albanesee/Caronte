@@ -9,5 +9,5 @@
 - Motivi aggiuntivi di propertyStatus oltre al contratto: `test fallito: ...`, `test assente: ...`, `modello non ok`, `mutanti non ok`.
 
 ## Qualità (orchestratore)
-Dryer: 0 coppie toccate, 0 motivate, 104 non toccate, log 5238d79575e8
+Dryer: 0 coppie toccate, 0 motivate, 104 non toccate, log ec632946a61b
 - Crapper sotto 10, mutator senza sopravvissuti.
