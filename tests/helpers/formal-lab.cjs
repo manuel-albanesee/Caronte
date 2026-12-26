@@ -68,8 +68,10 @@ async function knownDefect(id, property, { registry } = {}) {
   throw new Error(id + ' risulta corretto: aggiorna stato in findings.json');
 }
 
+// Su Windows os.tmpdir() puo' contenere un nome 8.3 (RUNNER~1): realpathSync non lo
+// espande, realpathSync.native sì, e delivery.cjs usa .native per il perimetro.
 function tempDir(t) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'formal-lab-')));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'formal-lab-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
