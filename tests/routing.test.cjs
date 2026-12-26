@@ -77,7 +77,7 @@ function ready(prompt, cls = 'ricerca') {
 function event(prompt = brief, type = 'Agent', cls) { return { tool_name: type, tool_input: { subagent_type: 'ricerca-haiku', prompt: ready(prompt, cls) } }; }
 // Progetto di prova con policy e agent del kit (obbligatori per validate).
 function kitFiles(root) {
-  fs.cpSync(path.join(kit, '.claude', 'agents'), path.join(root, '.claude', 'agents'), { recursive: true });
+  fs.cpSync(path.join(kit, '.claude', 'agents'), path.join(root, '.claude', 'agents'), { recursive: true, dereference: true });
   fs.mkdirSync(path.join(root, '.claude', 'routing'), { recursive: true });
   fs.copyFileSync(path.join(kit, '.claude', 'routing', 'policy.json'), path.join(root, '.claude', 'routing', 'policy.json'));
   return root;
@@ -372,13 +372,11 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   const source = temporary(t);
   const target = temporary(t);
   const settingsFile = '.claude/settings.local.json';
-  for (const file of [
-    '.claude', 'CLAUDE.md', 'install.cjs', 'previous-files.json', 'rtk-setup.cjs',
+  copyKitFiles(kit, source, [
+    '.claude', 'CLAUDE.md', 'install.cjs', 'previous-files.json', 'rtk-setup.cjs', 'rtk-permissions.cjs',
     'ecc-setup.cjs', 'headroom-setup.cjs', 'fsr-setup.cjs', 'repository-setup.cjs', 'terminal-ui.cjs',
     'ptc-mcp.cjs', 'mcp-register.cjs',
-  ]) {
-    fs.cpSync(path.join(kit, file), path.join(source, file), { recursive: true });
-  }
+  ]);
   const sourceSettings = JSON.stringify({ model: 'source-model', env: { SOURCE_ONLY: '1' } });
   const projectSettings = {
     model: 'project-model',
@@ -406,6 +404,36 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   assert.equal(fs.readFileSync(path.join(target, result.backup, settingsFile), 'utf8'), targetSettings);
   assert.equal(fs.readFileSync(path.join(source, settingsFile), 'utf8'), sourceSettings);
   assert.deepEqual(update(target, true, null, true).changed, []);
+});
+
+// Copia di file del kit in una fixture.
+function copyKitFiles(from, to, files) {
+  for (const file of files) {
+    const dest = path.join(to, file);
+    fs.cpSync(path.join(from, file), dest, { recursive: true, dereference: true });
+    detach(dest);
+  }
+}
+// Alcune versioni di Node lasciano symlink annidati in cpSync: li sostituisce con una copia del bersaglio.
+function detach(entry) {
+  if (fs.lstatSync(entry).isSymbolicLink()) {
+    const target = fs.realpathSync(entry);
+    fs.unlinkSync(entry);
+    fs.cpSync(target, entry, { recursive: true, dereference: true });
+  }
+  if (fs.lstatSync(entry).isDirectory()) for (const name of fs.readdirSync(entry)) detach(path.join(entry, name));
+}
+
+test('la copia del kit non segue i symlink annidati verso il file reale', t => {
+  const from = temporary(t);
+  const to = temporary(t);
+  const real = path.join(temporary(t), 'real-settings.json');
+  fs.writeFileSync(real, 'originale');
+  write(from, '.claude/agents/a.md', 'a');
+  try { fs.symlinkSync(real, path.join(from, '.claude', 'settings.local.json')); } catch (error) { return t.skip('symlinkSync non consentito: ' + error.code); }
+  copyKitFiles(from, to, ['.claude']);
+  write(to, '.claude/settings.local.json', 'modificato');
+  assert.equal(fs.readFileSync(real, 'utf8'), 'originale');
 });
 
 test('fase successiva bloccata prima del check',t=>{const f=fixture(t);assert.throws(()=>gate(f.run(),'b'));});

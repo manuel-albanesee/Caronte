@@ -49,6 +49,8 @@ L’ultima decisione serve solo se la correzione cambia il contratto. Il coordin
 
 **GateGuard** controlla il comando Bash originale prima che RTK lo riscriva. Gli specialisti in sola lettura possono esaminare una patch senza modificarla. Per separare ulteriormente i processi, Caronte supporta sandbox opzionali con Sandlock su Linux e MXC su Windows. In modalità isolata l’accesso alla rete è negato per impostazione predefinita.
 
+**Permessi RTK.** Con RTK configurato, l'installazione aggiunge a `.claude/settings.local.json` 20 regole minime: lettura Git e `delivery.cjs plan|review|handoff` senza richiesta, `apply` e i comandi Git con `--output`, che scrivono file, con richiesta. Le regole proprie dell'utente non cambiano e quelle del kit si tolgono se RTK non è più configurato.
+
 **L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo.
 
 ## Osservabilità

@@ -1,0 +1,173 @@
+{
+  "frozen": {
+    "protocolSha256": "9ac127f98b934ffb2d15cb48ef91322ed1b1495135b02690a72ab864ebf553d2",
+    "tasksDigest": "938a4153cc412c90aa2221002c4067bfa9787bc980094fcbc8d7a6fe0b686bf7"
+  },
+  "comparisons": {
+    "C-A": {
+      "verdict": "veto",
+      "label": "verdetto",
+      "tasks": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8"
+      ],
+      "summary": {
+        "correctnessPp": {
+          "point": -12.5,
+          "lo": -31.25,
+          "hi": 0
+        },
+        "regressions": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "reviewPoints": {
+          "point": 0.875,
+          "lo": -0.18906249999998614,
+          "hi": 1.7515624999999773
+        },
+        "mutantsPp": {
+          "point": 56.28720238095239,
+          "lo": 26.748511904761905,
+          "hi": 82.03125000000001
+        },
+        "costPerSuccessPct": {
+          "point": 1966.1646463646769,
+          "lo": 1503.8529676692406,
+          "hi": 2911.7564135323496
+        }
+      },
+      "reasons": [
+        "veto: correctnessPp sotto la soglia (-12.5)"
+      ]
+    },
+    "B-A": {
+      "verdict": "non dimostrato",
+      "label": "verdetto",
+      "tasks": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8"
+      ],
+      "summary": {
+        "correctnessPp": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "regressions": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "reviewPoints": {
+          "point": 1.6875,
+          "lo": 1.25,
+          "hi": 2.1875
+        },
+        "mutantsPp": {
+          "point": 62.5,
+          "lo": 35.26785714285714,
+          "hi": 87.94642857142857
+        },
+        "costPerSuccessPct": {
+          "point": 1098.848500218485,
+          "lo": 895.2004271857966,
+          "hi": 1231.0347504716956
+        }
+      },
+      "reasons": [
+        "piu-costo-piu-qualita: costo oltre il limite o non valido",
+        "stessa-qualita-migliore: ne correttezza con IC sopra 0 ne costo con IC sotto 0"
+      ]
+    },
+    "B-C": {
+      "verdict": "stessa-qualita-migliore",
+      "label": "indicazione",
+      "tasks": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "summary": {
+        "correctnessPp": {
+          "point": 10,
+          "lo": 0,
+          "hi": 30
+        },
+        "regressions": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "reviewPoints": {
+          "point": 0.7,
+          "lo": -0.5,
+          "hi": 2.4
+        },
+        "mutantsPp": {
+          "point": 1.1904761904761885,
+          "lo": -21.470238095237722,
+          "hi": 28.333333333333332
+        },
+        "costPerSuccessPct": {
+          "point": -59.82367151060011,
+          "lo": -74.71667329440446,
+          "hi": -44.601996226116235
+        }
+      },
+      "reasons": [
+        "correttezza o costo migliorano con IC che esclude zero"
+      ]
+    }
+  },
+  "noiseControl": {
+    "comparison": "B-C",
+    "tasks": [
+      "T5",
+      "T7",
+      "T8"
+    ],
+    "summary": {
+      "correctnessPp": {
+        "point": 16.666666666666664,
+        "lo": 0,
+        "hi": 50
+      },
+      "regressions": {
+        "point": 0,
+        "lo": 0,
+        "hi": 0
+      },
+      "reviewPoints": {
+        "point": 1,
+        "lo": -0.5,
+        "hi": 3.5
+      },
+      "mutantsPp": {
+        "point": 14.583333333333329,
+        "lo": -6.25,
+        "hi": 42.857142857142854
+      },
+      "costPerSuccessPct": {
+        "point": -18.535932590284688,
+        "lo": -45.09063899452204,
+        "hi": -0.9662222142887145
+      }
+    }
+  }
+}

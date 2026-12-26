@@ -49,6 +49,8 @@ The last step only matters if the fix changes the contract. A cheaper model can 
 
 **GateGuard** checks the original Bash command before RTK rewrites it. Read-only specialists can inspect a patch without editing it. For stronger separation, optional sandboxing supports Sandlock on Linux and MXC on Windows, with network access denied by default in isolated mode.
 
+**RTK permissions.** When RTK is configured, installation adds 20 minimal rules to `.claude/settings.local.json`: Git reads and `delivery.cjs plan|review|handoff` run without a prompt, while `apply` and Git commands with `--output`, which write files, ask first. Your own rules are untouched, and the kit rules are removed if RTK is no longer configured.
+
 **Worker isolation is off by default.** Check `caronte isolate status` before relying on confinement. Read the [tested configurations and limitations](docs/Caronte_Dossier_Accettazione_Isolamento.md) before enabling either backend.
 
 ## Observability

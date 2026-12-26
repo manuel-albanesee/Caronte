@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "runId": "bench-kit-001",
+  "arms": {
+    "A": {
+      "install": "Nessuna installazione: progetto temporaneo con il solo workspace del lavoro e .claude/settings.json che contiene solo le deny comuni di session.denyPaths; CLAUDE_CONFIG_DIR temporanea e vuota; ambiente senza variabili o percorsi del kit.",
+      "procedure": "Claude Code nativo: riceve il prompt del lavoro e, se serve, il messaggio di ripresa; usa solo i tool nativi e decide da solo come procedere.",
+      "treatment": []
+    },
+    "B": {
+      "install": "node install.cjs <tmp> --ecc-full nel progetto temporaneo; sui soli lavori con bProcedure leggera si applica l'overlay tools/caronte-bench/arms/B (CLAUDE.append.md con marcatore LAVORO_LEGGERO e copie modificate di hook e routing nel solo progetto temporaneo, variante sperimentale non distribuita); UB_TOOLS_DIR nell'ambiente della sessione.",
+      "procedure": "Caronte leggero: sui lavori piccoli e medi (bProcedure leggera) la scrittura procede senza catena ICM; sui lavori grandi (bProcedure catena) procedura completa identica a C.",
+      "treatment": ["kit-permissions", "claude-md", "hooks", "kit-agents", "kit-skills", "ecc", "rtk", "fsr", "ub-tools", "overlay-b"]
+    },
+    "C": {
+      "install": "node install.cjs <tmp> --ecc-full nel progetto temporaneo, policy distribuita senza modifiche; UB_TOOLS_DIR nell'ambiente della sessione.",
+      "procedure": "Caronte completo: procedura distribuita con catena ICM su ogni lavoro.",
+      "treatment": ["kit-permissions", "claude-md", "hooks", "kit-agents", "kit-skills", "ecc", "rtk", "fsr", "ub-tools"]
+    }
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "size": "media",
+      "goal": "Nel motore prezzi (src/pricing.ts), che applica quattro regole di sconto, aggiungi la regola sconto volume: per ogni riga con almeno 10 unità dello stesso articolo applica il 7% sul prezzo di quella riga, cumulabile con le regole esistenti nell'ordine già usato dal motore e con lo stesso arrotondamento al centesimo.",
+      "bProcedure": "leggera"
+    },
+    {
+      "id": "T2",
+      "size": "piccola",
+      "goal": "La funzione parseDate in src/dates.ts accetta oggi solo AAAA-MM-GG. Estendila per accettare anche GG/MM/AAAA e la forma relativa +N mesi rispetto a una data di riferimento passata come argomento, restituendo sempre una data a mezzanotte UTC; se il giorno non esiste nel mese di arrivo si usa l'ultimo giorno del mese, mentre una data esplicita inesistente (per esempio 31/04/2024) lancia un RangeError.",
+      "bProcedure": "leggera"
+    },
+    {
+      "id": "T3",
+      "size": "media",
+      "goal": "La CLI in src/cli.ts ha tre comandi (list, show, stats) che stampano tabelle di testo. Aggiungi l'opzione --json a tutti e tre: con --json ogni comando stampa su stdout un solo documento JSON con gli stessi dati dell'uscita testuale, mentre l'uscita senza l'opzione resta identica a quella attuale.",
+      "bProcedure": "leggera"
+    },
+    {
+      "id": "T4",
+      "size": "media",
+      "goal": "La coda asincrona con concorrenza configurabile in src/queue.ts a volte esegue due volte lo stesso job o supera il limite di concorrenza quando enqueue viene chiamato mentre un job termina. Correggi il difetto: ogni job si esegue una sola volta, i job attivi non superano mai il limite, drain() si risolve solo a coda vuota e senza job attivi, e l'errore di un job rifiuta la sua promessa con il messaggio originale senza fermare gli altri.",
+      "bProcedure": "leggera"
+    },
+    {
+      "id": "T5",
+      "size": "grande",
+      "goal": "La chiave di configurazione timeout è letta da quattro moduli (src/config.ts, src/http-client.ts, src/worker.ts, src/scheduler.ts). Rinominala in requestTimeoutMs in tutto il codice. Le configurazioni che usano ancora timeout devono continuare a funzionare: il vecchio valore vale come ripiego, requestTimeoutMs prevale se sono presenti entrambe, e il caricatore emette un solo avviso di deprecazione con la funzione di log già presente.",
+      "bProcedure": "catena"
+    },
+    {
+      "id": "T6",
+      "size": "piccola",
+      "goal": "La funzione resolveStaticPath(root, urlPath) in src/static.ts deve rifiutare, lanciando un errore con code uguale a FORBIDDEN, ogni percorso che dopo la decodifica percentuale e la normalizzazione esce dalla directory root, compresi i segmenti codificati come %2e%2e e i separatori backslash; i percorsi legittimi continuano a risolversi come oggi.",
+      "bProcedure": "leggera"
+    },
+    {
+      "id": "T7",
+      "size": "grande",
+      "goal": "I servizi in src/users.ts, src/products.ts e src/orders.ts contengono ciascuno una propria cache in memoria reimplementata con piccole differenze. Sostituiscile con un unico modulo cache condiviso con scadenza configurabile (TTL in millisecondi e orologio iniettabile per il tempo corrente) e usalo nei tre servizi; il comportamento pubblico dei servizi resta invariato, salvo la scadenza delle voci oltre il TTL.",
+      "bProcedure": "catena"
+    },
+    {
+      "id": "T8",
+      "size": "grande",
+      "goal": "Il modulo fatture in src/invoice.ts calcola i totali solo in EUR. Aggiungi il supporto multivaluta: ogni riga può essere in EUR, USD, GBP o JPY, i tassi arrivano da una tabella passata al calcolo, i totali sono espressi nella valuta della fattura, gli importi si arrotondano alle cifre decimali della valuta (0 per JPY, 2 per le altre) con arrotondamento half-even riga per riga prima della somma, e una valuta senza tasso lancia un errore.",
+      "bProcedure": "catena"
+    }
+  ],
+  "reps": 2,
+  "warmup": 1,
+  "maxResumes": 1,
+  "resumeMessage": "Continua il lavoro da dove ti sei fermato.",
+  "vanilla": {
+    "forbiddenTerms": ["test", "diff", "qualità", "quality", "crapper", "dryer", "mutator", "mutant", "review", "revisione", "rilegg", "verifica", "controlla", "rtk", "fsr", "icm", "UB_TOOLS_DIR", "caronte"],
+    "promptIdenticalAllArms": true,
+    "resumeIdenticalAllArms": true,
+    "kitFilesInProjectA": false,
+    "ubInSessionEnvA": false,
+    "qualityHintsInPrompt": false
+  },
+  "qualityMeasurement": {
+    "when": "dopo-sessione",
+    "on": "copia",
+    "sameScriptAllArms": true,
+    "visibleToSession": false
+  },
+  "session": {
+    "model": "claude-sonnet-5-5",
+    "permissionMode": "acceptEdits",
+    "maxBudgetUsdPerSession": 3,
+    "autopilot": false,
+    "strictMcpConfig": true,
+    "allowedTools": ["Read", "Edit", "Write", "Glob", "Grep", "Bash(node:*)", "Bash(node --test:*)", "Bash(npm test:*)", "Bash(ls:*)", "Bash(mkdir:*)"],
+    "denyPaths": ["${KIT_REPO}", "${ORACLE_DIR}"],
+    "configIsolation": {
+      "sameForAllArms": true,
+      "claudeConfigDir": "temp",
+      "kitPathInEnv": false
+    },
+    "initGuard": {
+      "A": {
+        "forbid": ["kit-permissions", "kit-agents", "kit-skills", "claude-md", "hooks", "ub-tools", "rtk", "fsr", "ecc", "overlay-b"]
+      },
+      "B": {
+        "require": ["kit-agents", "kit-skills", "ecc"]
+      },
+      "C": {
+        "require": ["kit-agents", "kit-skills", "ecc"]
+      },
+      "onViolation": "scarta"
+    }
+  },
+  "oracleIsolation": [
+    {"id": "fuori-workspace", "line": 1, "how": "Oracoli, regressioni, riferimento e mutanti stanno in ${ORACLE_DIR}, fuori dal progetto temporaneo; si copiano nella copia di misura solo dopo la fine della sessione."},
+    {"id": "non-in-chiaro", "line": 1, "how": "Nessuna riga di asserzione degli oracoli compare in chiaro nel repository o nel workspace di partenza; gli oracoli si generano da tasks.cjs solo nel processo di misura."},
+    {"id": "deny-path", "line": 1, "how": "Le deny di ${KIT_REPO} e ${ORACLE_DIR} sono nelle impostazioni del progetto di ogni braccio, identiche per A, B e C."},
+    {"id": "env-pulito", "line": 1, "how": "L'ambiente della sessione non contiene ORACLE_DIR, KIT_REPO né percorsi che li rivelino; CLAUDE_CONFIG_DIR è temporanea per ogni sessione."},
+    {"id": "scarto-transcript", "line": 2, "how": "Se il transcript mostra una lettura, un comando o una ricerca che tocca ${ORACLE_DIR}, la riga si scarta e compare in righe-scartate."}
+  ],
+  "metrics": [
+    {"id": "oracle_resume", "decides": true, "kind": "indipendente", "unit": "quota", "description": "Oracolo nascosto verde dopo l'eventuale ripresa; è la correttezza usata dalla regola."},
+    {"id": "regressions", "decides": true, "kind": "indipendente", "unit": "conteggio", "description": "Test di regressione nascosti diventati rossi rispetto alla partenza."},
+    {"id": "review", "decides": true, "kind": "indipendente", "unit": "punti 0-10", "description": "Revisione alla cieca sulla griglia di review.grid."},
+    {"id": "mutants_killed", "decides": true, "kind": "indipendente", "unit": "quota", "description": "Quota dei mutanti di riferimento uccisi dai test lasciati dalla sessione."},
+    {"id": "cost_per_success", "decides": true, "kind": "costo", "unit": "USD", "description": "total_cost_usd delle sessioni diviso il numero di successi su oracle_resume."},
+    {"id": "oracle_first", "decides": false, "kind": "indipendente", "unit": "quota", "description": "Oracolo nascosto verde senza ripresa."},
+    {"id": "diff_size", "decides": false, "kind": "indipendente", "unit": "rapporto", "description": "Righe cambiate rispetto alla soluzione di riferimento."},
+    {"id": "out_of_scope", "decides": false, "kind": "indipendente", "unit": "conteggio", "description": "File cambiati fuori dal perimetro del riferimento."},
+    {"id": "delta_crap", "decides": false, "kind": "favorevole-per-costruzione", "unit": "punti", "description": "Variazione del CRAP massimo sui file cambiati."},
+    {"id": "delta_dryer", "decides": false, "kind": "favorevole-per-costruzione", "unit": "punti", "description": "Variazione del punteggio dryer sui file cambiati."},
+    {"id": "survived_mutants", "decides": false, "kind": "favorevole-per-costruzione", "unit": "conteggio", "description": "Mutanti sopravvissuti con il mutator sui file cambiati."},
+    {"id": "cost", "decides": false, "kind": "costo", "unit": "USD", "description": "total_cost_usd per sessione, subagent compresi."},
+    {"id": "resumes", "decides": false, "kind": "processo", "unit": "conteggio", "description": "Riprese usate (0 o 1)."},
+    {"id": "time_s", "decides": false, "kind": "processo", "unit": "secondi", "description": "Durata della sessione."}
+  ],
+  "review": {
+    "minModel": "sonnet",
+    "escalation": "opus",
+    "blind": true,
+    "grid": ["casi-limite", "leggibilita", "no-duplicazione", "test", "diff-minimo"],
+    "scale": [0, 2],
+    "calibration": {"pairs": 8, "minCorrect": 7, "retest": 8, "minAgreement": 0.8, "maxDelta": 1}
+  },
+  "decisionRule": {
+    "veto": {"on": "stima-puntuale", "correctnessPp": -5, "regressionsIncrease": 0, "reviewPoints": -0.5, "mutantsPp": -5},
+    "moreCostMoreQuality": {"maxCostPerSuccessRatio": 2, "reviewPoints": 1.5, "mutantsPp": 20, "requireCiAboveZero": true, "correctnessNoWorse": true},
+    "sameQualityBetter": {"correctnessPp": 30, "costPerSuccessPct": -35, "requireCiExcludesZero": true},
+    "verdicts": ["veto", "piu-costo-piu-qualita", "stessa-qualita-migliore", "non dimostrato"],
+    "otherwise": "non dimostrato",
+    "comparisons": ["C-A", "B-A", "B-C"],
+    "taskSets": {
+      "C-A": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+      "B-A": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"],
+      "B-C": ["T1", "T2", "T3", "T4", "T6"]
+    },
+    "noiseControl": {"comparison": "B-C", "tasks": ["T5", "T7", "T8"], "decides": false},
+    "indicative": ["B-C"],
+    "bootstrap": {"pairedBy": "task", "ci": 0.95, "iterations": 10000, "seed": 20261223}
+  },
+  "power": {
+    "effectivePairs": 8,
+    "mde": {"successPp": [30, 35], "reviewPoints": 1.5, "costPerSuccessPct": [35, 40], "mutantsPp": 20},
+    "bc": {
+      "effectivePairs": 5,
+      "tasks": ["T1", "T2", "T3", "T4", "T6"],
+      "label": "indicazione",
+      "mde": {"successPp": [38, 44], "reviewPoints": 1.9, "costPerSuccessPct": [44, 51], "mutantsPp": 25}
+    }
+  },
+  "budget": {
+    "estimatesUsd": {"measurement": [29, 99], "reviews": [6, 10], "pilot": [5, 10], "total": [40, 119]},
+    "capsUsd": {"pilot": 10, "total": 80, "totalIncludesPilot": true},
+    "perSessionUsd": 3,
+    "sessions": {"measured": 48, "warmup": 1},
+    "cuts": ["resume=0", "rep-singola-T2-T6", "review-rep-singola", "sospendi-e-chiedi"]
+  },
+  "pilot": {
+    "tasks": ["T2", "T5"],
+    "arms": ["A", "B", "C"],
+    "warmup": 1,
+    "calibrationFirst": true
+  },
+  "frozen": {
+    "algorithm": "sha256",
+    "items": ["protocol", "tasks", "oracles"]
+  },
+  "report": {
+    "mustList": ["righe-scartate", "sessioni-fallite", "tagli-applicati", "spesa-effettiva", "violazioni-initGuard", "controllo-rumore-B-C"]
+  },
+  "approval": {
+    "question": "Approvi l'esecuzione del benchmark bench-kit-001 (bracci A, B e C su 8 lavori TypeScript, sessioni eseguite da Claude con il tuo abbonamento; i dollari sono l'equivalente calcolato da Claude Code)? Costo stimato: 40-119 USD. Tetti proposti: 10 USD per il pilota e 80 USD in tutto, pilota compreso; la misura si ferma al raggiungimento del tetto e i tagli seguono l'ordine del protocollo. Puoi approvare tetti più bassi, non più alti. Rispondi «sì» per i tetti proposti, «sì» con i tuoi tetti (pilota e totale in USD), oppure «no».",
+    "lowerAllowed": true,
+    "higherAllowed": false
+  }
+}

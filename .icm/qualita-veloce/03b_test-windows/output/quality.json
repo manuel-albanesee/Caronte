@@ -1,0 +1,877 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      2.85,
+      3.56,
+      3.4
+    ]
+  },
+  "stage": "03b_test-windows",
+  "createdAt": "2026-12-26T05:33:08.830Z",
+  "startedAt": "2026-12-26T05:30:32.590Z",
+  "finishedAt": "2026-12-26T05:33:08.830Z",
+  "testCommand": "node --test tests/light-path.test.cjs tests/repository-setup.test.cjs",
+  "files": [
+    {
+      "path": "repository-setup.cjs",
+      "test": false,
+      "sha256": "0adc1cab287bcb38931b258868f69a8c34435cf30f345e9049590f808d762073",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "0adc1cab287bcb38931b258868f69a8c34435cf30f345e9049590f808d762073",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/repository-setup.test.cjs tests/light-path.test.cjs",
+          "node": "v22.23.5",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/light-path.test.cjs": {
+              "size": 57976,
+              "sha256": "8930cd1ff8467d7e936c51f4b21dd6d05c20ecec41e40151b10fa4e1d0674d74"
+            },
+            "tests/repository-setup.test.cjs": {
+              "size": 24559,
+              "sha256": "4f79c32cd599ec125f0c4fd665fec88d87127b270a080fd5fcc61fc0e795c0c0"
+            }
+          },
+          "deps": "200eb71dbf1f309ec775b2cbfea8334873dbb0c6d990fdb9ddf441c22fdeee03"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/qualita-veloce/03b_test-windows/output/logs/mutator-1.log",
+          "sha256": "77a8213b93dd21a559d9757052506e2df3e43fae40a0703a45b2b261453f3c77"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/repository-setup.test.cjs tests/light-path.test.cjs",
+        "sites": 98,
+        "killed": 94,
+        "survived": 4,
+        "uncovered": 0,
+        "executed": 98,
+        "forms": [
+          {
+            "id": "defn/gitEnv",
+            "line": 6,
+            "endLine": 10,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/git",
+            "line": 12,
+            "endLine": 14,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/normalizeUrl",
+            "line": 16,
+            "endLine": 18,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validHead",
+            "line": 20,
+            "endLine": 22,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inspect",
+            "line": 24,
+            "endLine": 33,
+            "sites": 15,
+            "killed": 15,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mergeable",
+            "line": 35,
+            "endLine": 39,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/findExclude",
+            "line": 41,
+            "endLine": 48,
+            "sites": 10,
+            "killed": 10,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planRepository",
+            "line": 50,
+            "endLine": 59,
+            "sites": 9,
+            "killed": 8,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/placeCheckout",
+            "line": 61,
+            "endLine": 72,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/assertNoCollision",
+            "line": 74,
+            "endLine": 79,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rollback",
+            "line": 81,
+            "endLine": 86,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cloneArgs",
+            "line": 88,
+            "endLine": 92,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/downloadError",
+            "line": 94,
+            "endLine": 96,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/downloadCheckout",
+            "line": 98,
+            "endLine": 108,
+            "sites": 14,
+            "killed": 14,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/collectExclusions",
+            "line": 110,
+            "endLine": 116,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportInstalled",
+            "line": 118,
+            "endLine": 123,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyRepositories",
+            "line": 125,
+            "endLine": 145,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/appendEntries",
+            "line": 147,
+            "endLine": 152,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ignoreCheckouts",
+            "line": 154,
+            "endLine": 160,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "e776e4f9eaee",
+            "outcome": "killed"
+          },
+          {
+            "id": "6c993267467e",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae1fb71bf060",
+            "outcome": "killed"
+          },
+          {
+            "id": "409062c75be3",
+            "outcome": "killed"
+          },
+          {
+            "id": "688c2d0a5085",
+            "outcome": "killed"
+          },
+          {
+            "id": "22813eafa8d5",
+            "outcome": "killed"
+          },
+          {
+            "id": "3f8bf0ac1479",
+            "outcome": "killed"
+          },
+          {
+            "id": "84f368114ce6",
+            "outcome": "killed"
+          },
+          {
+            "id": "cc011665f2e0",
+            "outcome": "killed"
+          },
+          {
+            "id": "7c348f131d13",
+            "outcome": "killed"
+          },
+          {
+            "id": "7514e456527c",
+            "outcome": "killed"
+          },
+          {
+            "id": "4d419a36bf67",
+            "outcome": "killed"
+          },
+          {
+            "id": "e9664c0333a8",
+            "outcome": "killed"
+          },
+          {
+            "id": "a3fa406b950b",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ab6fcd32d59",
+            "outcome": "killed"
+          },
+          {
+            "id": "9aac31498320",
+            "outcome": "killed"
+          },
+          {
+            "id": "fc76b7784cca",
+            "outcome": "killed"
+          },
+          {
+            "id": "860ade4c7a99",
+            "outcome": "survived"
+          },
+          {
+            "id": "5194d7df27d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "16a629c64443",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe34543bbc6c",
+            "outcome": "killed"
+          },
+          {
+            "id": "584929353041",
+            "outcome": "killed"
+          },
+          {
+            "id": "2de60a1dc1ee",
+            "outcome": "killed"
+          },
+          {
+            "id": "95a3ea01d408",
+            "outcome": "killed"
+          },
+          {
+            "id": "86c4af33908b",
+            "outcome": "killed"
+          },
+          {
+            "id": "5f81acc990bb",
+            "outcome": "killed"
+          },
+          {
+            "id": "216f6b09fc37",
+            "outcome": "killed"
+          },
+          {
+            "id": "45e7348a04c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "f592ef17f675",
+            "outcome": "killed"
+          },
+          {
+            "id": "6efb5f3706e5",
+            "outcome": "killed"
+          },
+          {
+            "id": "a77cc07005de",
+            "outcome": "killed"
+          },
+          {
+            "id": "2ac4f1ad419c",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ff3a73cbcc6",
+            "outcome": "killed"
+          },
+          {
+            "id": "168d8dd94fb4",
+            "outcome": "killed"
+          },
+          {
+            "id": "8e3c6d943b2b",
+            "outcome": "killed"
+          },
+          {
+            "id": "1665ae5f8b38",
+            "outcome": "killed"
+          },
+          {
+            "id": "2b3bad1f8a76",
+            "outcome": "killed"
+          },
+          {
+            "id": "266144fb9e76",
+            "outcome": "killed"
+          },
+          {
+            "id": "07feed3acffe",
+            "outcome": "killed"
+          },
+          {
+            "id": "dc39cf42fcbc",
+            "outcome": "killed"
+          },
+          {
+            "id": "27e9bcc1d07a",
+            "outcome": "killed"
+          },
+          {
+            "id": "b6a9b1d36ee0",
+            "outcome": "killed"
+          },
+          {
+            "id": "5b5a12e4c731",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ac989baa2a8",
+            "outcome": "killed"
+          },
+          {
+            "id": "566ce984a7ea",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ba445a24d16",
+            "outcome": "killed"
+          },
+          {
+            "id": "4f7d7017daa8",
+            "outcome": "killed"
+          },
+          {
+            "id": "696fbaf88a15",
+            "outcome": "killed"
+          },
+          {
+            "id": "5c28331f14f2",
+            "outcome": "killed"
+          },
+          {
+            "id": "8186a4b32525",
+            "outcome": "killed"
+          },
+          {
+            "id": "946d7769c12c",
+            "outcome": "killed"
+          },
+          {
+            "id": "5a894387ef86",
+            "outcome": "survived"
+          },
+          {
+            "id": "40b8654425f2",
+            "outcome": "killed"
+          },
+          {
+            "id": "863976fa812a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7c2f6722416b",
+            "outcome": "killed"
+          },
+          {
+            "id": "c5848823bb59",
+            "outcome": "killed"
+          },
+          {
+            "id": "3424a4839cd1",
+            "outcome": "killed"
+          },
+          {
+            "id": "587ef76fecb6",
+            "outcome": "killed"
+          },
+          {
+            "id": "38aa3181c08c",
+            "outcome": "killed"
+          },
+          {
+            "id": "3d8b6823d621",
+            "outcome": "killed"
+          },
+          {
+            "id": "893c4fc00204",
+            "outcome": "killed"
+          },
+          {
+            "id": "832f075ac3a5",
+            "outcome": "killed"
+          },
+          {
+            "id": "b7cde8ee1558",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8681077a5aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe09df6231aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "b87a8762b995",
+            "outcome": "killed"
+          },
+          {
+            "id": "4936be50346d",
+            "outcome": "killed"
+          },
+          {
+            "id": "b21e5542076b",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae6f3e2924e0",
+            "outcome": "killed"
+          },
+          {
+            "id": "d02fd46abdff",
+            "outcome": "killed"
+          },
+          {
+            "id": "01b6be767119",
+            "outcome": "killed"
+          },
+          {
+            "id": "839a8e8a9216",
+            "outcome": "killed"
+          },
+          {
+            "id": "71feecd866ea",
+            "outcome": "killed"
+          },
+          {
+            "id": "445c3db3faa2",
+            "outcome": "killed"
+          },
+          {
+            "id": "440db1747fea",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b1986b8842c",
+            "outcome": "killed"
+          },
+          {
+            "id": "2aeea289b988",
+            "outcome": "survived"
+          },
+          {
+            "id": "4d7c9d9e2d77",
+            "outcome": "killed"
+          },
+          {
+            "id": "43be864444f4",
+            "outcome": "killed"
+          },
+          {
+            "id": "9a816254d802",
+            "outcome": "killed"
+          },
+          {
+            "id": "d6184abf6aac",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ffd728fc0a1",
+            "outcome": "killed"
+          },
+          {
+            "id": "dc8a370c2a40",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f62e457765e",
+            "outcome": "killed"
+          },
+          {
+            "id": "eebe5d7ceec5",
+            "outcome": "killed"
+          },
+          {
+            "id": "b8e6c74a924d",
+            "outcome": "killed"
+          },
+          {
+            "id": "848008d0bc58",
+            "outcome": "killed"
+          },
+          {
+            "id": "f1eb9c39c0a7",
+            "outcome": "killed"
+          },
+          {
+            "id": "f61be1a17e21",
+            "outcome": "survived"
+          },
+          {
+            "id": "b258c3f5db7e",
+            "outcome": "killed"
+          },
+          {
+            "id": "0a2d9246db55",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e8c24282ee7",
+            "outcome": "killed"
+          },
+          {
+            "id": "1fbdab95dc2e",
+            "outcome": "killed"
+          },
+          {
+            "id": "9e27284fd311",
+            "outcome": "killed"
+          },
+          {
+            "id": "88e88c4d6413",
+            "outcome": "killed"
+          },
+          {
+            "id": "0282208ad423",
+            "outcome": "killed"
+          },
+          {
+            "id": "e6d0acba83b4",
+            "outcome": "killed"
+          },
+          {
+            "id": "e5e0a4360caf",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/repository-setup.test.cjs",
+            "tests/light-path.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "626f33a18a881d62000eb5efc95a7e69ff8c772402d92143da80f3e22b37232b",
+          "after": "02ac1a88c41e135f31321a322f34e362dd431b18390fea491d4bab6b0a60b8d5"
+        }
+      }
+    },
+    {
+      "path": "tests/light-path.test.cjs",
+      "test": true,
+      "sha256": "8930cd1ff8467d7e936c51f4b21dd6d05c20ecec41e40151b10fa4e1d0674d74"
+    },
+    {
+      "path": "tests/repository-setup.test.cjs",
+      "test": true,
+      "sha256": "4f79c32cd599ec125f0c4fd665fec88d87127b270a080fd5fcc61fc0e795c0c0"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/qualita-veloce/03b_test-windows/output/logs/lcov.info",
+    "sha256": "82ab2721e13328be3ef65c7ce49846ec71e271d0482b09cd42b1f116ce77d52c"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/qualita-veloce/03b_test-windows/output/logs/crapper.log",
+      "logSha256": "4f3fba85114abc80a99348c4c6da92211f24535aace11e0b900538c2550d8014"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/qualita-veloce/03b_test-windows/output/logs/dryer.log",
+      "logSha256": "a697c6e04f19322aff03360fd12b9e23dd9d8f41ecc319d5179f77958d653339"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/qualita-veloce/03b_test-windows/output/logs/mutator.log",
+      "logSha256": "77a8213b93dd21a559d9757052506e2df3e43fae40a0703a45b2b261453f3c77"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/qualita-veloce/03b_test-windows/output/logs/dry.edn",
+      "sha256": "64114eed2e62307a4056fd75aaa7137014d0fbc73151a549b7606ddbfff9a948"
+    },
+    "corpus": {
+      "count": 163,
+      "sha256": "e66837acd0da17725a9bde254bc1bce0e836853e4ab97beb71fa63c9de198ad5"
+    },
+    "analyzed": [
+      {
+        "file": "repository-setup.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/light-path.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/repository-setup.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 98
+  },
+  "crap": [
+    {
+      "file": "repository-setup.cjs",
+      "name": "downloadCheckout",
+      "line": 98,
+      "endLine": 108,
+      "crap": 8
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "inspect",
+      "line": 24,
+      "endLine": 33,
+      "crap": 7
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "planRepository",
+      "line": 50,
+      "endLine": 59,
+      "crap": 7
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "applyRepositories",
+      "line": 125,
+      "endLine": 145,
+      "crap": 6.036
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "ignoreCheckouts",
+      "line": 154,
+      "endLine": 160,
+      "crap": 6
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "findExclude",
+      "line": 41,
+      "endLine": 48,
+      "crap": 5.0729
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "appendEntries",
+      "line": 147,
+      "endLine": 152,
+      "crap": 4
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "downloadError",
+      "line": 94,
+      "endLine": 96,
+      "crap": 4
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "reportInstalled",
+      "line": 118,
+      "endLine": 123,
+      "crap": 4
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "rollback",
+      "line": 81,
+      "endLine": 86,
+      "crap": 4
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "assertNoCollision",
+      "line": 74,
+      "endLine": 79,
+      "crap": 3
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "cloneArgs",
+      "line": 88,
+      "endLine": 92,
+      "crap": 3
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "collectExclusions",
+      "line": 110,
+      "endLine": 116,
+      "crap": 3
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "mergeable",
+      "line": 35,
+      "endLine": 39,
+      "crap": 3
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "placeCheckout",
+      "line": 61,
+      "endLine": 72,
+      "crap": 3
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "git",
+      "line": 12,
+      "endLine": 14,
+      "crap": 2
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "validHead",
+      "line": 20,
+      "endLine": 22,
+      "crap": 2
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "gitEnv",
+      "line": 6,
+      "endLine": 10,
+      "crap": 1
+    },
+    {
+      "file": "repository-setup.cjs",
+      "name": "normalizeUrl",
+      "line": 16,
+      "endLine": 18,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "860ade4c7a99",
+      "file": "repository-setup.cjs",
+      "form": "defn/collectExclusions",
+      "start": 4970,
+      "end": 4972,
+      "line": 110,
+      "endLine": 116
+    },
+    {
+      "id": "5a894387ef86",
+      "file": "repository-setup.cjs",
+      "form": "defn/git",
+      "start": 504,
+      "end": 508,
+      "line": 12,
+      "endLine": 14
+    },
+    {
+      "id": "2aeea289b988",
+      "file": "repository-setup.cjs",
+      "form": "defn/mergeable",
+      "start": 1494,
+      "end": 1496,
+      "line": 35,
+      "endLine": 39
+    },
+    {
+      "id": "f61be1a17e21",
+      "file": "repository-setup.cjs",
+      "form": "defn/planRepository",
+      "start": 2614,
+      "end": 2616,
+      "line": 50,
+      "endLine": 59
+    }
+  ],
+  "uncovered": []
+}

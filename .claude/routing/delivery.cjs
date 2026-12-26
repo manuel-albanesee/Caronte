@@ -63,6 +63,13 @@ function tree(root, files) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
+// Node esegue i test TypeScript senza opzioni dalla 22.18; dalla 22.6 alla 22.17 serve l'opzione sperimentale.
+function nodeTypeScriptFlags(file, features = process.features, version = process.versions.node) {
+  if (!/\.[cm]?ts$/i.test(file) || features.typescript) return [];
+  const [major, minor] = version.split('.').map(Number);
+  if (major === 22 && minor >= 6 && minor < 18) return ['--experimental-strip-types'];
+  throw Error('Node ' + version + ' non esegue test TypeScript: serve Node 22.18 o successivo.');
+}
 function testCommand(root, test) {
   if (!test || typeof test.because !== 'string' || !test.because.trim()) throw Error('Indica perché ogni test è impattato.');
   const identified = (value, pattern) => {
@@ -80,8 +87,10 @@ function testCommand(root, test) {
     return file;
   };
   switch (test.runner) {
-    case 'node':
-      return [process.execPath, ['--test', '--test-reporter=tap', ...(test.selector ? ['--test-name-pattern', exactName()] : []), fileFor(/\.[cm]?js$/i)], root];
+    case 'node': {
+      const file = fileFor(/\.[cm]?[jt]s$/i);
+      return [process.execPath, [...nodeTypeScriptFlags(test.file), '--test', '--test-reporter=tap', ...(test.selector ? ['--test-name-pattern', exactName()] : []), file], root];
+    }
     case 'vitest':
       return [process.execPath, [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run', ...(test.selector ? ['-t', exactName()] : []), fileFor(/\.[cm]?[jt]sx?$/i)], root];
     case 'jest':
@@ -829,5 +838,5 @@ if (require.main === module) {
 }
 module.exports = {
   plan, authorize, enforceWorker, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
-  eccFull, isKitProfile, isManagedWorker, loadPlan,
+  eccFull, isKitProfile, isManagedWorker, loadPlan, nodeTypeScriptFlags, testCommand,
 };

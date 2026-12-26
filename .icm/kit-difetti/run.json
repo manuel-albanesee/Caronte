@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "runId": "kit-difetti-001",
+  "objective": "Correggere quattro difetti del kit: test node .ts nel runner di delivery, permessi rtk allow/ask per letture e piano, distribuzione di ub-quality.cjs e Caronte_Autopilota.md, aggiornamento senza falsi conflitti su delivery.cjs.",
+  "stages": [
+    {
+      "id": "01_correzioni",
+      "objective": "D1-D4 e aggiornamento senza falsi conflitti, con test mirati A1-A13 e documentazione breve.",
+      "contract": ".icm/kit-difetti/01_correzioni/CONTEXT.md",
+      "inputs": [
+        "rtk-setup.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "docs/Caronte_Autopilota.md",
+        ".claude/routing/quality-receipt.cjs",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/autopilot-install.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/delivery.cjs",
+        "rtk-permissions.cjs",
+        "install.cjs",
+        "auto-update.cjs",
+        "previous-files.json",
+        "tests/delivery-node-ts.test.cjs",
+        "tests/rtk-allow.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        "tests/ptc-local-install.test.cjs",
+        "tests/auto-update.test.cjs",
+        "tests/routing.test.cjs",
+        ".claude/routing/CONSEGNA.md",
+        "CHANGELOG.md",
+        "README.it.md",
+        "README.md",
+        ".icm/kit-difetti/01_correzioni/output/kit-difetti-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/delivery-node-ts.test.cjs",
+          "tests/rtk-allow.test.cjs",
+          "tests/kit-extra-assets.test.cjs",
+          "tests/ptc-local-install.test.cjs",
+          "tests/ptc-v3-install.test.cjs",
+          "tests/autopilot-install.test.cjs",
+          "tests/auto-update.test.cjs",
+          "tests/routing.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_rimisura",
+      "objective": "Registrare la rimisura di C su T6 e T8 dopo le correzioni: copia di rimisura.json, sezione in coda a doc/14-Benchmark.md, handoff; non modifica il verdetto bench-kit-001.",
+      "contract": ".icm/kit-difetti/02_rimisura/CONTEXT.md",
+      "inputs": [
+        ".icm/kit-difetti/02_rimisura/input/rimisura.json",
+        ".icm/bench-kit/07_misura/output/bench-kit-001/results.json",
+        ".icm/bench-kit/01_protocollo/output/bench-kit-001/protocol.json"
+      ],
+      "outputs": [
+        ".icm/kit-difetti/02_rimisura/output/kit-difetti-001/rimisura.json",
+        ".icm/kit-difetti/02_rimisura/output/kit-difetti-001/handoff.md",
+        "doc/14-Benchmark.md"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "dependsOn": [
+        "01_correzioni"
+      ],
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),a=require('assert'),c=require('crypto');\nconst j=p=>JSON.parse(fs.readFileSync(p,'utf8'));\nconst S='.icm/kit-difetti/02_rimisura/',O=S+'output/kit-difetti-001/';\na.ok(fs.readFileSync(O+'rimisura.json').equals(fs.readFileSync(S+'input/rimisura.json')),'R1 rimisura.json diverso da input');\nconst r=j(O+'rimisura.json'),res=j('.icm/bench-kit/07_misura/output/bench-kit-001/results.json');\nconst ids=['C-T6-r1','C-T6-r2','C-T8-r1','C-T8-r2'];\na.deepStrictEqual(r.ora.map(x=>x.id).sort(),ids,'R2 ora');\na.ok(r.ora.every(x=>x.status==='ok'),'R2 status ora');\na.deepStrictEqual(r.prima.map(x=>x.id).sort(),ids,'R2 prima');\nfor(const p of r.prima){const q=res.sessions.find(x=>x.id===p.id);a.ok(q,'R2 '+p.id);a.strictEqual(p.costUsd,q.costUsd,'R2 costo '+p.id);a.deepStrictEqual(p.metrics,q.metrics,'R2 metrics '+p.id)}\na.deepStrictEqual(r.frozen,res.frozen,'R2 frozen');\nconst sum=l=>l.reduce((t,x)=>t+x.costUsd,0),eq=(x,y,m)=>a.ok(typeof x==='number'&&Math.abs(x-y)<1e-6,m);\nconst k=r.costiUsd;eq(k.sessioni,sum(r.ora),'R3 sessioni');eq(k.interrotte,sum(r.interrotte),'R3 interrotte');eq(k.revisioni,sum(r.revisioniOra),'R3 revisioni');eq(k.totale,k.sessioni+k.interrotte+k.revisioni,'R3 totale');\neq(res.costs.sessionsUsd+res.costs.reviewsUsd+res.costs.cutUsd,45.999687,'R3 misura');\nconst spesa=6.805323+45.999687+k.totale;a.ok(spesa<=80,'R3 tetto');\na.strictEqual(r.revisioniOra.length,4,'R3 revisioniOra');\nconst d=fs.readFileSync('doc/14-Benchmark.md','utf8').replace(/\\r\\n/g,'\\n');\nconst H='## Rimisura dopo le correzioni (kit-difetti-001)',N='## Note di lettura (bench-kit-001)';\na.strictEqual(d.split(H).length-1,1,'R4 sezione una volta');\na.ok(d.includes('## Misura del kit (bench-kit-001)')&&d.includes(N),'R4 sezioni esistenti');\nconst i=d.indexOf(H);a.ok(i>d.indexOf(N)&&d[i-1]==='\\n','R4 posizione');\na.strictEqual(c.createHash('sha256').update(d.slice(0,i).trimEnd()).digest('hex'),'29fc1394021439ddac3fe842ec84f348fd4e2a0886bcdc8467041570e68a98d4','R4 testo precedente modificato');\nconst sez=d.slice(i);a.ok(sez.includes('non modifica il verdetto'),'R4 frase');a.ok(sez.includes(spesa.toFixed(2).replace('.',',')),'R4 spesa');\na.ok(fs.readFileSync(O+'handoff.md','utf8').trim().length>0,'R5 handoff');\nconsole.log('02_rimisura ok');"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "03_metrics",
+      "objective": "ub-quality --run non lascia .metrics nella root: marcatore .gitignore subito (Git pulito se interrotto), a fine run parcheggio in .caronte/.metrics o eliminazione, cartelle utente intatte, esito e ricevuta invariati.",
+      "contract": ".icm/kit-difetti/03_metrics/CONTEXT.md",
+      "inputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/mutants-ubq.test.cjs",
+        ".claude/routing/caronte-home.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "previous-files.json",
+        "tests/autopilot-install.test.cjs",
+        "CHANGELOG.md"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality-metrics.test.cjs",
+        "previous-files.json",
+        "CHANGELOG.md",
+        ".icm/kit-difetti/03_metrics/output/quality.json",
+        ".icm/kit-difetti/03_metrics/output/review.json",
+        ".icm/kit-difetti/03_metrics/output/kit-difetti-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_correzioni"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const {spawnSync}=require('child_process'),fs=require('fs'),a=require('assert');const {NODE_TEST_CONTEXT:_n,...env}=process.env;const run=x=>spawnSync(process.execPath,x,{stdio:'inherit',env}).status;const R=['tests/ub-quality-metrics.test.cjs','tests/ub-quality.test.cjs','tests/mutants-ubq.test.cjs'];a.strictEqual(run(['--test',...R,'tests/kit-extra-assets.test.cjs','tests/autopilot-install.test.cjs','tests/quality-receipt.test.cjs']),0,'M test');const p=JSON.parse(fs.readFileSync('previous-files.json','utf8'));a.ok((p.sidebarHashes['tools/ub-quality/ub-quality.cjs']||[]).includes('7a95f68ff28d6f1ddec90c78de256d5c30b81f4721d9eea755293ee068b83c6b'),'M15 hash HEAD');a.ok(fs.readFileSync('CHANGELOG.md','utf8').includes('.caronte/.metrics'),'M15 CHANGELOG');a.ok(fs.readFileSync('.icm/kit-difetti/03_metrics/output/kit-difetti-001/handoff.md','utf8').trim().length>0,'handoff');a.strictEqual(run(['.claude/routing/quality-receipt.cjs','check','.icm/kit-difetti/03_metrics','--tests',...R]),0,'M14 ricevuta');console.log('03_metrics ok');"
+        ],
+        "timeoutMs": 480000
+      }
+    }
+  ]
+}

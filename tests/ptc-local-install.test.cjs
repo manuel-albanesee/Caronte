@@ -22,9 +22,10 @@ function temporary(t, prefix = 'ptc install-') {
 }
 const read = (root, rel) => fs.readFileSync(path.join(root, rel));
 
-test('kitAsset ammette solo il prefisso tools/ptc-local/', () => {
+test('kitAsset ammette il prefisso tools/ptc-local/ e i due asset extra', () => {
   assert.equal(kitAsset(runnerRel), true);
-  for (const rel of ['tools/ub-quality/ub-quality.cjs', 'tools/ptc-poc/ptc-runner.cjs',
+  for (const rel of ['tools/ub-quality/ub-quality.cjs', 'docs/Caronte_Autopilota.md']) assert.equal(kitAsset(rel), true, rel);
+  for (const rel of ['tools/ub-quality/other.cjs', 'docs/Altro.md', 'tools/ptc-poc/ptc-runner.cjs',
     'tests/ptc-local.test.cjs', 'tools/ptc-localx/a.cjs']) assert.equal(kitAsset(rel), false, rel);
 });
 

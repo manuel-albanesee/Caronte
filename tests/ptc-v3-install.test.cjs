@@ -17,8 +17,10 @@ const { runPlan } = require('../tools/ptc-local/ptc-local.cjs');
 
 const kit = path.resolve(__dirname, '..');
 const ORIGIN = 'c6d3983';
+const HEAD_V3 = '9b69fd9';
 const git = (...args) => execFileSync('git', args, { cwd: kit, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-const hasOrigin = () => { try { execFileSync('git', ['cat-file', '-e', ORIGIN], { cwd: kit, stdio: 'ignore' }); return true; } catch { return false; } };
+const hasCommit = (c) => { try { execFileSync('git', ['cat-file', '-e', c], { cwd: kit, stdio: 'ignore' }); return true; } catch { return false; } };
+const hasOrigin = () => hasCommit(ORIGIN) && hasCommit(HEAD_V3);
 const sha = (text) => crypto.createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
 
 test('kitAsset esclude fixture, report, log e jsonl di tools/ptc-local', () => {
@@ -27,15 +29,18 @@ test('kitAsset esclude fixture, report, log e jsonl di tools/ptc-local', () => {
   for (const rel of ['tools/ptc-local/ptc-local.cjs', 'tools/ptc-local/cache.cjs', 'tools/ptc-local/learn.cjs']) assert.strictEqual(kitAsset(rel), true, rel);
 });
 
-test('ptcV3Hashes elenca i file del kit cambiati rispetto a c6d3983', (t) => {
-  if (!hasOrigin()) { t.skip('commit ' + ORIGIN + ' assente nel clone'); return; }
-  const changed = git('diff', '--name-only', ORIGIN).split('\n').map((s) => s.trim()).filter(Boolean)
-    .filter((rel) => kitAsset(rel) && fs.existsSync(path.join(kit, rel)));
+test('ptcV3Hashes elenca i file del kit cambiati tra c6d3983 e 9b69fd9', (t) => {
+  if (!hasOrigin()) { t.skip('commit ' + ORIGIN + ' o ' + HEAD_V3 + ' assente nel clone'); return; }
+  // Intervallo fisso: il test non dipende dalle modifiche successive.
+  const changed = git('diff', '--name-only', ORIGIN, HEAD_V3).split('\n').map((s) => s.trim()).filter(Boolean)
+    .filter((rel) => kitAsset(rel));
   const expected = {};
   for (const rel of changed.sort()) {
     let old;
     try { old = git('show', ORIGIN + ':' + rel); } catch { continue; }
-    if (sha(old) !== sha(fs.readFileSync(path.join(kit, rel), 'utf8'))) expected[rel] = sha(old);
+    let now;
+    try { now = git('show', HEAD_V3 + ':' + rel); } catch { continue; }
+    if (sha(old) !== sha(now)) expected[rel] = sha(old);
   }
   const previous = JSON.parse(fs.readFileSync(path.join(kit, 'previous-files.json'), 'utf8'));
   assert.deepStrictEqual(previous.ptcV3Hashes, expected);

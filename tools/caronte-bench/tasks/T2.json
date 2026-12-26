@@ -1,0 +1,62 @@
+{
+ "id": "T2",
+ "size": "piccola",
+ "bProcedure": "leggera",
+ "goal": "La funzione parseDate in src/dates.ts accetta oggi solo AAAA-MM-GG. Estendila per accettare anche GG/MM/AAAA e la forma relativa +N mesi rispetto a una data di riferimento passata come argomento, restituendo sempre una data a mezzanotte UTC; se il giorno non esiste nel mese di arrivo si usa l'ultimo giorno del mese, mentre una data esplicita inesistente (per esempio 31/04/2024) lancia un RangeError.",
+ "start": {
+  "src/dates.ts": "H4sIAAAAAAACA2VPPU/DMBDd8yseUgdbatOmMCXqBAxd6JAyQVCN41BLjR05F1oU5b+jXEAIWO6k9+7eh/auJWzzHTZYvojnsr8Z5GLc6589W2ZRZC6ND4Sqc5qsd2hUaM2dIiOsazpK0VKw7k2mGEH0EaBZvFakj9iMJrG5GD3dyywCbAVxxbzkB4COwZ/hzBn7j8bch+CDOFQ+1Io8nHd4Vydb+hSznmWGAwsNERAMdcHxL8caR/y4vxUPXf1qgmCfp6SQc/xC1oXEAskf9LqQUmbR8L/4lIYtSkVm6iu/+3OPrygjHZPf5rucOSHj9mS1Eas5khWrfwIZ6NAIgAEAAA=="
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA32Qz07DMAzG730K35JIaZYWdtkEF+Cw0w4tF27RmpZIazIcVxNMex/egxdD/aNSIYRkWdZnyz9/du0pIMEFyEaCK9QYWmA+VHbTK2ybuHHCxGiRlv1RWUVCd1gMXuBkMNpHQ1ZCHbA11NfzbqVWEQ+rypCNiiLbJklP4uxom8ZC5w1Uhgzsij2TwAXc3cMlgekAZd86c+QzgrNc57epvkmzNROKwq7YF4TON1xIWDRLrTdDKK31CxPb5Cpm9HgmGXD+f+6PH+7tGYaiT+q5fOC5zjMJWsJaiAmepTpL9foXrvPDuwNE6z8mu1+fgK52HRkKf/HpFcM58lFf2K9Ca7xjQkL5frJPiAEn2Dftkwsf2wEAAA=="
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA62U3WrbQBCF7/0Uc7cSsaSV1obExgXTllBoKTTpTSiUsTRRF6RdZ2edQkLepe/SFytrObbyY+K2AV0sw8zR+WZ2VrdL6zzcgif2cAeXzrYgjK1oEiJiOtD3GeydLj0gAzKTe5Tdxfr5S3RM79DTEC6ta9GH87YoTTN2ZVahJ049i+lgsHS2JOaUzHV6fgEzEPOWnC4x+2j5+9zU1NA6sbSGPWi2MIOomkAQjidrg6aG2RuoUm8/nH0+WweieDoYBJhINFTXBKen2adP2Xw+nwNCSzc3aKz3BF/P34phaIVuya78BAopJdwNIYqD6O0ANuQpXa2wiTTbaAsZCZVnMs8KWYxEHA9BhFMi80Tl51JO1l8qpbwQ8fQFJTnO8rWS2iqpJM8TOX6qdLejO8qhJdZQYQMqh5qMQW1hoZnY64agxIoAGyhO4JIWC4favgTctdoRrxoPM+iZ3PxNDPvBHbOIn8fspHb9KZLi5F+ojDXPkR0fTPbA2e6CRgcgqi3idjqB4/iJc9VZR+8dXpNjhOabQGNex5za5y4vkny8czcOdkNgeqBysVc4T5TcCXejlo+xN9QtGq/JEOgGam2dsXC1QlNZINbs6X927UjtvXzjB5MZJfL42Q3sGV4ZhAo9AvGy0aX2CNp0Ho0nqH7/gi9oanrvnHUHuvY/nP3JURd/9EgUm0di2JPtz2Zf7f3CBL6/rj3Z/Fc9qe11YjMmCs2l9YqxNRa4xHah0etXuLZSZXIUjBTbt61I5CiR6n4qfwBWhpOykwYAAA=="
+ },
+ "reference": {
+  "src/dates.ts": "H4sIAAAAAAACA41U32/aMBB+56+4B1bZIwSS9QmaTqhjElJ/SIVOmgZTDXbAUrCR7bRFNP97ZTuEdNCpL4nt++6+u+98XkihDYzGd5BA5y+a0t15gdv2Hx/+zU6/sfDAyeB6NLitwHGBp513i/M6/H54PZiMfg0dftpCU9rCsGaaW0gjzcXCcCmAkq0eiRspzAptGVE9EPl6zlQAa3u23+L9AnYNAMVMrgQI9gw/iGHIfsKHyZWLUHpCC6IAuhiHS2YeJlcOiPuNokY+z3lG/0cb2PxqOdggLgOeAvI0F9CF19eS8xKiyO4o2cIFVMvLozJLHoxdNACzUvLZFXRPxJINlZIKPVJiCHDBNNeGCcN60NxZ76Ld3FVF2g0l2+IR9xsAxSflcZXhf/QglLoUNZoTzXy5JV6fUsF32khDMkjA+pRi/8yz7DcjCmH4ClEMrbrRq4ChVUbuV5FsfpDADTGrMM2kVMjH7kAU4wPMl56UxF8givufrtrFXnOBagn5qxF83KRSJ/aykcpAJdeGKM2cMxeb3PRAG8XFMgDF0u9epmO1uJaQ2KkL2QtbeE9Xm71SXEu8L8RfzlsnujX8iWY4gNo+nmFo20teO/s2wzWhuCEZJ8Ly+eE9yelBH/B6o4174CnPjvjL8+hdDoplxPAnBkn1JJzKooKdnVn5qmwOV1KxtKLaoyuuw/xMtpv9+KRSrYmRIKSAJ5JxKu0AOV43LSda6l1cTykxrGqi72z98bHm0MjR+G7sbAiHOuMLhroBRF0X/Q2B/K0cYQUAAA=="
+ },
+ "mutants": [
+  {
+   "id": "mese-sbagliato",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACA/MrzU1KLdLILEnMyUzMizaK1VTQVTAEAOzo4PoWAAAA",
+   "replace": "H4sIAAAAAAACA/MrzU1KLdLILEnMyUzMizaK1QQA+4Je1xIAAAA="
+  },
+  {
+   "id": "niente-clamp",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACA/NNLMnQy83M00hKLE7VS08tCQ1xdkksSdXQ1FFISaws9szzzc8rydCoTE0s0lHIBbE1NQFdbxBkNQAAAA==",
+   "replace": "H4sIAAAAAAACA0tKLE7VS08tCQ1xdkksSdXQBAAJLkw0EQAAAA=="
+  },
+  {
+   "id": "clamp-28",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACA/NNLMnQy83M00hKLE7VS08tCQ1xdkksSdXQ1FFISaws9szzzc8rydCoTE0s0lHIBbE1NQFdbxBkNQAAAA==",
+   "replace": "H4sIAAAAAAACA/NNLMnQy83M00hKLE7VS08tCQ1xdkksSdXQ1FEwstAEAGnSUtofAAAA"
+  },
+  {
+   "id": "ora-locale",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACAytKLSktylPISy1XcEksSdUAEXqhIc4alamJRToKufl5JRk6CimJlZqa1gDic+5kLAAAAA==",
+   "replace": "H4sIAAAAAAACAytKLSktylPISy1XcEksSdWoTE0s0lHIzc8rydBRSEms1LQGAKu5lEkiAAAA"
+  },
+  {
+   "id": "niente-errore",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACA0tJrFSwU0hJrCz2zPPNzyvJ0KhMTSzSUcgFsTUBxJkxIx4AAAA=",
+   "replace": "H4sIAAAAAAACA0tJrFSwUzA2BAAM6aJ8CAAAAA=="
+  },
+  {
+   "id": "tipo-errore",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACAyvJKMovV8hLLVcISsxLT3UtKsov0gAAn2bNABUAAAA=",
+   "replace": "H4sIAAAAAAACAyvJKMovV8hLLVcIqSxIdS0qyi/SAABlyCVSFAAAAA=="
+  },
+  {
+   "id": "giorno-mese-scambiati",
+   "file": "src/dates.ts",
+   "find": "H4sIAAAAAAACA0sqzcxJ0fArzU1KLdLILEnMyUzMizaO1dRRQBMzitVU0FUwxBA3jNXUBAAcWC6wRQAAAA==",
+   "replace": "H4sIAAAAAAACA0sqzcxJ0fArzU1KLdLILEnMyUzMizaO1dRRQBMzjNVU0FUwxBA3itXUBADV8EWgRQAAAA=="
+  }
+ ]
+}

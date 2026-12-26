@@ -1,0 +1,357 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      1.84,
+      2.64,
+      3.19
+    ]
+  },
+  "stage": "tmp.Zegbyntz6t",
+  "createdAt": "2026-12-26T02:25:24.274Z",
+  "startedAt": "2026-12-26T02:24:10.557Z",
+  "finishedAt": "2026-12-26T02:25:24.274Z",
+  "testCommand": "node --test tests/isolation-candidate.test.cjs tests/isolation-wiring.test.cjs tests/isolation-enforce.test.cjs tests/caronte-home.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/isolation-guard.cjs",
+      "test": false,
+      "sha256": "533f58fad1f2ae9529cc8ba35f8cfb7c8ae53e646bb503b176d78122635ee5cd",
+      "mutation": {
+        "mode": "incremental",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "533f58fad1f2ae9529cc8ba35f8cfb7c8ae53e646bb503b176d78122635ee5cd",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/isolation-enforce.test.cjs tests/isolation-wiring.test.cjs tests/isolation-candidate.test.cjs",
+          "node": "v22.23.5",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/isolation-candidate.test.cjs": {
+              "size": 32689,
+              "sha256": "5a763f4e917eaf98787fc876d5bb9e6bf247439ee276fc46c2647428023e2089"
+            },
+            "tests/isolation-enforce.test.cjs": {
+              "size": 11591,
+              "sha256": "d4d5781ffd49eb3dc8c53546d68762c1f7ca69ca520aa962ede80e704a59e9e8"
+            },
+            "tests/isolation-wiring.test.cjs": {
+              "size": 14863,
+              "sha256": "7478033ff63491dd9f485d308dfc38be49f084910d91cadb42a582f87c995ee5"
+            }
+          },
+          "deps": "78cba291607f88f416551845c24e7666f3d24fb65f7016234135b6c340be9814"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": "/tmp/claude-0/s/270953986217/scratchpad/cfr3/tmp.Zegbyntz6t/C/output/logs/mutator-1.log",
+          "sha256": "aef27939b1c8f704344985fb7cadbc9da126e83140562d03731953980407cddf"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/isolation-enforce.test.cjs tests/isolation-wiring.test.cjs tests/isolation-candidate.test.cjs",
+        "sites": 26,
+        "killed": 24,
+        "survived": 2,
+        "uncovered": 0,
+        "executed": 2,
+        "forms": [
+          {
+            "id": "defn/moduleDigest",
+            "line": 11,
+            "endLine": 19,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inside",
+            "line": 21,
+            "endLine": 24,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/localEnv",
+            "line": 26,
+            "endLine": 31,
+            "sites": 3,
+            "killed": 1,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadIsolation",
+            "line": 34,
+            "endLine": 51,
+            "sites": 16,
+            "killed": 16,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/confinedOrPlain",
+            "line": 54,
+            "endLine": 59,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "283c72c45a98",
+            "outcome": "killed"
+          },
+          {
+            "id": "7466d507733c",
+            "outcome": "killed"
+          },
+          {
+            "id": "edbc8e7a3db5",
+            "outcome": "killed"
+          },
+          {
+            "id": "39e7162a29d0",
+            "outcome": "killed"
+          },
+          {
+            "id": "17bfb792b617",
+            "outcome": "killed"
+          },
+          {
+            "id": "cbb239fceca3",
+            "outcome": "killed"
+          },
+          {
+            "id": "6325251660f5",
+            "outcome": "killed"
+          },
+          {
+            "id": "9a6a76e8d4a7",
+            "outcome": "killed"
+          },
+          {
+            "id": "c20511dd38fc",
+            "outcome": "killed"
+          },
+          {
+            "id": "581300445bbc",
+            "outcome": "killed"
+          },
+          {
+            "id": "a8608d067ab3",
+            "outcome": "killed"
+          },
+          {
+            "id": "2aeac8299f16",
+            "outcome": "killed"
+          },
+          {
+            "id": "6d5fbf4cd25d",
+            "outcome": "killed"
+          },
+          {
+            "id": "501d014f9e0e",
+            "outcome": "killed"
+          },
+          {
+            "id": "29f74c6ddcac",
+            "outcome": "killed"
+          },
+          {
+            "id": "2719ef5a5534",
+            "outcome": "killed"
+          },
+          {
+            "id": "3059503a9858",
+            "outcome": "killed"
+          },
+          {
+            "id": "4b46570c4489",
+            "outcome": "killed"
+          },
+          {
+            "id": "0e253cee5bd3",
+            "outcome": "killed"
+          },
+          {
+            "id": "e19df91a15c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "21f93f587457",
+            "outcome": "killed"
+          },
+          {
+            "id": "235d935aa737",
+            "outcome": "killed"
+          },
+          {
+            "id": "273376efa342",
+            "outcome": "survived"
+          },
+          {
+            "id": "9b7c51fea4d8",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0d0a507eb20",
+            "outcome": "survived"
+          },
+          {
+            "id": "81f703327057",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "reuse": {
+          "kind": "same",
+          "previous": {
+            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+            "source": "533f58fad1f2ae9529cc8ba35f8cfb7c8ae53e646bb503b176d78122635ee5cd",
+            "command": "node tools/ub-quality/bail-runner.cjs tests/isolation-enforce.test.cjs tests/isolation-wiring.test.cjs tests/isolation-candidate.test.cjs",
+            "node": "v22.23.5",
+            "timeoutFactor": 10,
+            "tests": {
+              "tests/isolation-candidate.test.cjs": {
+                "size": 32689,
+                "sha256": "5a763f4e917eaf98787fc876d5bb9e6bf247439ee276fc46c2647428023e2089"
+              },
+              "tests/isolation-enforce.test.cjs": {
+                "size": 11591,
+                "sha256": "d4d5781ffd49eb3dc8c53546d68762c1f7ca69ca520aa962ede80e704a59e9e8"
+              },
+              "tests/isolation-wiring.test.cjs": {
+                "size": 14863,
+                "sha256": "7478033ff63491dd9f485d308dfc38be49f084910d91cadb42a582f87c995ee5"
+              }
+            },
+            "deps": "78cba291607f88f416551845c24e7666f3d24fb65f7016234135b6c340be9814"
+          }
+        },
+        "tests": {
+          "selected": [
+            "tests/isolation-enforce.test.cjs",
+            "tests/isolation-wiring.test.cjs",
+            "tests/isolation-candidate.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "80a0ce15c63a1d60269737a7de9328939cec0e91496940cbae989e8c037fe5e1",
+          "after": "bd3ca39e8fd76bbd7237a106f0942b885fb8cd7497efb927b0cbdd3baf56be52"
+        }
+      }
+    }
+  ],
+  "coverage": {
+    "log": "/tmp/claude-0/s/270953986217/scratchpad/cfr3/tmp.Zegbyntz6t/C/output/logs/lcov.info",
+    "sha256": "4c721abcba5b4ef39757b986a2741782eff112627736caea5c41695562081f38"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": "/tmp/claude-0/s/270953986217/scratchpad/cfr3/tmp.Zegbyntz6t/C/output/logs/crapper.log",
+      "logSha256": "a467267bdc26d70a12b04531998ee4f088c9271ebb0f16d2dea7d69496065ba8"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": "/tmp/claude-0/s/270953986217/scratchpad/cfr3/tmp.Zegbyntz6t/C/output/logs/dryer.log",
+      "logSha256": "2fb46ceb6af828ac77b0f544acd6ffe93eca0dc47aae49b64a76064b158fb10b"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": "/tmp/claude-0/s/270953986217/scratchpad/cfr3/tmp.Zegbyntz6t/C/output/logs/mutator.log",
+      "logSha256": "aef27939b1c8f704344985fb7cadbc9da126e83140562d03731953980407cddf"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": "/tmp/claude-0/s/270953986217/scratchpad/cfr3/tmp.Zegbyntz6t/C/output/logs/dry.edn",
+      "sha256": "6fa50b3b16cc3004544dbb983727dcb5730c9e2fe6754354ece7c783ae18090e"
+    },
+    "corpus": {
+      "count": 163,
+      "sha256": "642f6c23b130b07b423fc6bb5893cc2dfb7610e9ff2a103f6f25af550f7baf33"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/isolation-guard.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 98
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/isolation-guard.cjs",
+      "name": "loadIsolation",
+      "line": 34,
+      "endLine": 51,
+      "crap": 34.125
+    },
+    {
+      "file": ".claude/routing/isolation-guard.cjs",
+      "name": "localEnv",
+      "line": 26,
+      "endLine": 31,
+      "crap": 8.125
+    },
+    {
+      "file": ".claude/routing/isolation-guard.cjs",
+      "name": "moduleDigest",
+      "line": 11,
+      "endLine": 19,
+      "crap": 3.3333
+    },
+    {
+      "file": ".claude/routing/isolation-guard.cjs",
+      "name": "confinedOrPlain",
+      "line": 54,
+      "endLine": 59,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/isolation-guard.cjs",
+      "name": "inside",
+      "line": 21,
+      "endLine": 24,
+      "crap": 3
+    }
+  ],
+  "survivors": [
+    {
+      "id": "273376efa342",
+      "file": ".claude/routing/isolation-guard.cjs",
+      "form": "defn/localEnv",
+      "start": 1160,
+      "end": 1162,
+      "line": 26,
+      "endLine": 31
+    },
+    {
+      "id": "b0d0a507eb20",
+      "file": ".claude/routing/isolation-guard.cjs",
+      "form": "defn/localEnv",
+      "start": 1194,
+      "end": 1196,
+      "line": 26,
+      "endLine": 31
+    }
+  ],
+  "uncovered": []
+}

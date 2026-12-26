@@ -1,0 +1,431 @@
+TAP version 13
+# Subtest: check accetta una ricevuta coerente
+ok 1 - check accetta una ricevuta coerente
+  ---
+  duration_ms: 63.047612
+  type: 'test'
+  ...
+# Subtest: review scrive review.json con commit, file ordinati, intervalli e digest
+ok 2 - review scrive review.json con commit, file ordinati, intervalli e digest
+  ---
+  duration_ms: 38.003637
+  type: 'test'
+  ...
+# Subtest: review con --base usa il commit indicato e rifiuta un riferimento inesistente
+ok 3 - review con --base usa il commit indicato e rifiuta un riferimento inesistente
+  ---
+  duration_ms: 50.719553
+  type: 'test'
+  ...
+# Subtest: check respinge un file modificato dopo la ricevuta
+ok 4 - check respinge un file modificato dopo la ricevuta
+  ---
+  duration_ms: 47.498088
+  type: 'test'
+  ...
+# Subtest: check ignora le sole differenze di fine riga
+ok 5 - check ignora le sole differenze di fine riga
+  ---
+  duration_ms: 44.793703
+  type: 'test'
+  ...
+# Subtest: check respinge un output assente da quality.json
+ok 6 - check respinge un output assente da quality.json
+  ---
+  duration_ms: 44.200616
+  type: 'test'
+  ...
+# Subtest: check respinge un testCommand senza il test richiesto o non valido
+ok 7 - check respinge un testCommand senza il test richiesto o non valido
+  ---
+  duration_ms: 131.177458
+  type: 'test'
+  ...
+# Subtest: check riesegue i test e riporta il fallimento
+ok 8 - check riesegue i test e riporta il fallimento
+  ---
+  duration_ms: 44.763933
+  type: 'test'
+  ...
+# Subtest: check esegue davvero node --test sul file indicato
+ok 9 - check esegue davvero node --test sul file indicato
+  ---
+  duration_ms: 124.097139
+  type: 'test'
+  ...
+# Subtest: check respinge log con sha256 diverso o mancante
+ok 10 - check respinge log con sha256 diverso o mancante
+  ---
+  duration_ms: 60.063236
+  type: 'test'
+  ...
+# Subtest: check respinge un file sorgente assente da lcov e accetta separatori Windows
+ok 11 - check respinge un file sorgente assente da lcov e accetta separatori Windows
+  ---
+  duration_ms: 43.204216
+  type: 'test'
+  ...
+# Subtest: check richiede exit numerico e controlla il log del dryer se presente
+ok 12 - check richiede exit numerico e controlla il log del dryer se presente
+  ---
+  duration_ms: 139.199188
+  type: 'test'
+  ...
+# Subtest: CRAP: soglia 10 esclusa sulle funzioni toccate e voce piu interna
+ok 13 - CRAP: soglia 10 esclusa sulle funzioni toccate e voce piu interna
+  ---
+  duration_ms: 128.336485
+  type: 'test'
+  ...
+# Subtest: CRAP: un file nuovo e tutte le sue voci sono toccate; voce senza riga conta
+ok 14 - CRAP: un file nuovo e tutte le sue voci sono toccate; voce senza riga conta
+  ---
+  duration_ms: 130.318516
+  type: 'test'
+  ...
+# Subtest: CRAP: un intervallo fuori da ogni voce tocca le voci che lo intersecano
+ok 15 - CRAP: un intervallo fuori da ogni voce tocca le voci che lo intersecano
+  ---
+  duration_ms: 44.29562
+  type: 'test'
+  ...
+# Subtest: CRAP: tra voci che contengono l intervallo vale la piu stretta, a parita la prima
+ok 16 - CRAP: tra voci che contengono l intervallo vale la piu stretta, a parita la prima
+  ---
+  duration_ms: 86.554477
+  type: 'test'
+  ...
+# Subtest: CRAP: una voce che coincide con i bordi dell intervallo lo contiene
+ok 17 - CRAP: una voce che coincide con i bordi dell intervallo lo contiene
+  ---
+  duration_ms: 43.83613
+  type: 'test'
+  ...
+# Subtest: CRAP: intervallo fuori da ogni voce, conta solo chi lo interseca (bordo incluso)
+ok 18 - CRAP: intervallo fuori da ogni voce, conta solo chi lo interseca (bordo incluso)
+  ---
+  duration_ms: 48.064534
+  type: 'test'
+  ...
+# Subtest: changedRanges: maxBuffer dei comandi git e pulizia della cartella temporanea
+ok 19 - changedRanges: maxBuffer dei comandi git e pulizia della cartella temporanea
+  ---
+  duration_ms: 27.263333
+  type: 'test'
+  ...
+# Subtest: sopravvissuti: toccati richiedono motivazione, non toccati sono ignorati
+ok 20 - sopravvissuti: toccati richiedono motivazione, non toccati sono ignorati
+  ---
+  duration_ms: 315.940238
+  type: 'test'
+  ...
+# Subtest: non coperti: conta solo count > 0 e il mancante del mutator e sempre un rifiuto
+ok 21 - non coperti: conta solo count > 0 e il mancante del mutator e sempre un rifiuto
+  ---
+  duration_ms: 133.98671
+  type: 'test'
+  ...
+# Subtest: check respinge intervalli diversi e righe non cambiate
+ok 22 - check respinge intervalli diversi e righe non cambiate
+  ---
+  duration_ms: 90.710232
+  type: 'test'
+  ...
+# Subtest: check respinge ricevute mancanti o fase non risolvibile
+ok 23 - check respinge ricevute mancanti o fase non risolvibile
+  ---
+  duration_ms: 113.185844
+  type: 'test'
+  ...
+# Subtest: stageOf normalizza i separatori e codeOutputs filtra .icm e estensioni
+ok 24 - stageOf normalizza i separatori e codeOutputs filtra .icm e estensioni
+  ---
+  duration_ms: 17.14416
+  type: 'test'
+  ...
+# Subtest: changedRanges: cancellazione, aggiunta in coda, solo fine riga, file non tracciato
+ok 25 - changedRanges: cancellazione, aggiunta in coda, solo fine riga, file non tracciato
+  ---
+  duration_ms: 44.586121
+  type: 'test'
+  ...
+# Subtest: main: codici di uscita e messaggi
+ok 26 - main: codici di uscita e messaggi
+  ---
+  duration_ms: 62.255498
+  type: 'test'
+  ...
+# Subtest: main usa la directory corrente quando CLAUDE_PROJECT_DIR manca
+ok 27 - main usa la directory corrente quando CLAUDE_PROJECT_DIR manca
+  ---
+  duration_ms: 29.694891
+  type: 'test'
+  ...
+# Subtest: check con un test che fallisce davvero respinge la ricevuta
+ok 28 - check con un test che fallisce davvero respinge la ricevuta
+  ---
+  duration_ms: 113.131922
+  type: 'test'
+  ...
+# Subtest: --check con cartella vuota elenca i tre tool mancanti
+ok 29 - --check con cartella vuota elenca i tre tool mancanti
+  ---
+  duration_ms: 32.292656
+  type: 'test'
+  ...
+# Subtest: --check con tre cartelle finte non segnala mancanze
+ok 30 - --check con tre cartelle finte non segnala mancanze
+  ---
+  duration_ms: 28.551931
+  type: 'test'
+  ...
+# Subtest: --plan filtra test e documentazione e usa il percorso assoluto del tool
+ok 31 - --plan filtra test e documentazione e usa il percorso assoluto del tool
+  ---
+  duration_ms: 26.010944
+  type: 'test'
+  ...
+# Subtest: --plan scarta i file senza estensione supportata con messaggio
+ok 32 - --plan scarta i file senza estensione supportata con messaggio
+  ---
+  duration_ms: 30.966809
+  type: 'test'
+  ...
+# Subtest: buildPlan e puro e dryer riceve solo le sue estensioni
+ok 33 - buildPlan e puro e dryer riceve solo le sue estensioni
+  ---
+  duration_ms: 0.83313
+  type: 'test'
+  ...
+# Subtest: buildPlan senza file per dryer omette il comando dryer
+ok 34 - buildPlan senza file per dryer omette il comando dryer
+  ---
+  duration_ms: 0.138317
+  type: 'test'
+  ...
+# Subtest: --run esegue i tool con cwd nella radice del progetto
+ok 35 - --run esegue i tool con cwd nella radice del progetto
+  ---
+  duration_ms: 46.566846
+  type: 'test'
+  ...
+# Subtest: --check stampa la nota sul pin di tree-sitter-language-pack
+ok 36 - --check stampa la nota sul pin di tree-sitter-language-pack
+  ---
+  duration_ms: 59.098407
+  type: 'test'
+  ...
+# Subtest: buildPlan senza file utili non produce comandi
+ok 37 - buildPlan senza file utili non produce comandi
+  ---
+  duration_ms: 0.329718
+  type: 'test'
+  ...
+# Subtest: --run con tool mancanti non esegue nulla
+ok 38 - --run con tool mancanti non esegue nulla
+  ---
+  duration_ms: 28.721866
+  type: 'test'
+  ...
+# Subtest: win32: lancia ogni tool con sh e lo script dentro la cartella del tool
+ok 39 - win32: lancia ogni tool con sh e lo script dentro la cartella del tool
+  ---
+  duration_ms: 1.131178
+  type: 'test'
+  ...
+# Subtest: win32 senza shell POSIX: errore esplicito e status 1 senza lanciare nulla
+ok 40 - win32 senza shell POSIX: errore esplicito e status 1 senza lanciare nulla
+  ---
+  duration_ms: 0.344311
+  type: 'test'
+  ...
+# Subtest: spawn con error o status null: messaggio e status 1
+ok 41 - spawn con error o status null: messaggio e status 1
+  ---
+  duration_ms: 1.069142
+  type: 'test'
+  ...
+# Subtest: --run esegue sempre crapper, dryer, mutator e restituisce il peggiore
+ok 42 - --run esegue sempre crapper, dryer, mutator e restituisce il peggiore
+  ---
+  duration_ms: 0.597174
+  type: 'test'
+  ...
+# Subtest: --run senza receipt: stdio del mutator con stderr in pipe, hint EPERM solo per il mutator con EPERM
+ok 43 - --run senza receipt: stdio del mutator con stderr in pipe, hint EPERM solo per il mutator con EPERM
+  ---
+  duration_ms: 0.845048
+  type: 'test'
+  ...
+# Subtest: --run con tool mancanti non lancia alcun processo
+ok 44 - --run con tool mancanti non lancia alcun processo
+  ---
+  duration_ms: 0.362805
+  type: 'test'
+  ...
+# Subtest: --test-command e NODE_OPTIONS vanno solo al mutator
+ok 45 - --test-command e NODE_OPTIONS vanno solo al mutator
+  ---
+  duration_ms: 0.589212
+  type: 'test'
+  ...
+# Subtest: mutator con EPERM: stampa il suggerimento sui symlink
+ok 46 - mutator con EPERM: stampa il suggerimento sui symlink
+  ---
+  duration_ms: 0.492577
+  type: 'test'
+  ...
+# Subtest: --run senza tool stampa i git clone come prima
+ok 47 - --run senza tool stampa i git clone come prima
+  ---
+  duration_ms: 0.458356
+  type: 'test'
+  ...
+# Subtest: parseRunArgs riconosce --receipt
+ok 48 - parseRunArgs riconosce --receipt
+  ---
+  duration_ms: 0.093496
+  type: 'test'
+  ...
+# Subtest: parseCrapEdn legge nome, namespace e crap
+ok 49 - parseCrapEdn legge nome, namespace e crap
+  ---
+  duration_ms: 0.312839
+  type: 'test'
+  ...
+# Subtest: parseMutateEdn legge forme, sopravvissuti e chiavi con virgolette
+ok 50 - parseMutateEdn legge forme, sopravvissuti e chiavi con virgolette
+  ---
+  duration_ms: 0.734749
+  type: 'test'
+  ...
+# Subtest: --receipt scrive quality.json con log, copertura, crap, sopravvissuti e non coperti
+ok 51 - --receipt scrive quality.json con log, copertura, crap, sopravvissuti e non coperti
+  ---
+  duration_ms: 4.091652
+  type: 'test'
+  ...
+# Subtest: --receipt genera lcov con gli argomenti previsti e il NODE_OPTIONS del mutator
+ok 52 - --receipt genera lcov con gli argomenti previsti e il NODE_OPTIONS del mutator
+  ---
+  duration_ms: 1.818729
+  type: 'test'
+  ...
+# Subtest: --receipt registra l exit dei tool senza fallire e conserva la cartella coverage esistente
+ok 53 - --receipt registra l exit dei tool senza fallire e conserva la cartella coverage esistente
+  ---
+  duration_ms: 2.085459
+  type: 'test'
+  ...
+# Subtest: --receipt non eredita NODE_TEST_CONTEXT nella generazione della copertura
+ok 54 - --receipt non eredita NODE_TEST_CONTEXT nella generazione della copertura
+  ---
+  duration_ms: 1.589625
+  type: 'test'
+  ...
+# Subtest: --receipt scarta un crap.edn vecchio se crapper non scrive nulla
+ok 55 - --receipt scarta un crap.edn vecchio se crapper non scrive nulla
+  ---
+  duration_ms: 1.69078
+  type: 'test'
+  ...
+# Subtest: --receipt senza risultati recenti del mutator segna il file come missing
+ok 56 - --receipt senza risultati recenti del mutator segna il file come missing
+  ---
+  duration_ms: 1.498158
+  type: 'test'
+  ...
+# Subtest: --receipt senza lcov o con test falliti esce 1 senza ricevuta e ripulisce
+ok 57 - --receipt senza lcov o con test falliti esce 1 senza ricevuta e ripulisce
+  ---
+  duration_ms: 1.606024
+  type: 'test'
+  ...
+# Subtest: --receipt con spawn in errore o senza codice esce 1 senza ricevuta
+ok 58 - --receipt con spawn in errore o senza codice esce 1 senza ricevuta
+  ---
+  duration_ms: 2.113541
+  type: 'test'
+  ...
+# Subtest: --receipt senza --test-command node --test esce 2
+ok 59 - --receipt senza --test-command node --test esce 2
+  ---
+  duration_ms: 0.973338
+  type: 'test'
+  ...
+# Subtest: --receipt elimina un vecchio lcov prima di generarlo
+ok 60 - --receipt elimina un vecchio lcov prima di generarlo
+  ---
+  duration_ms: 1.261226
+  type: 'test'
+  ...
+# Subtest: buildReceipt usa il namespace derivato dal percorso quando manca l EDN
+ok 61 - buildReceipt usa il namespace derivato dal percorso quando manca l EDN
+  ---
+  duration_ms: 0.581611
+  type: 'test'
+  ...
+# Subtest: parseCrapEdn scarta voci con nome o crap non leggibili
+ok 62 - parseCrapEdn scarta voci con nome o crap non leggibili
+  ---
+  duration_ms: 0.089257
+  type: 'test'
+  ...
+# Subtest: parseMutateEdn accetta chiavi array da 5 elementi e scarta le altre
+ok 63 - parseMutateEdn accetta chiavi array da 5 elementi e scarta le altre
+  ---
+  duration_ms: 0.172432
+  type: 'test'
+  ...
+# Subtest: parseMutateEdn: una form senza contatori li vale 0
+ok 64 - parseMutateEdn: una form senza contatori li vale 0
+  ---
+  duration_ms: 0.084985
+  type: 'test'
+  ...
+# Subtest: buildReceipt include il risultato del mutator a startedAt - 1000 e scarta quello precedente
+ok 65 - buildReceipt include il risultato del mutator a startedAt - 1000 e scarta quello precedente
+  ---
+  duration_ms: 1.079516
+  type: 'test'
+  ...
+# Subtest: --receipt: lcov di 0 byte non vale, di 1 byte si
+ok 66 - --receipt: lcov di 0 byte non vale, di 1 byte si
+  ---
+  duration_ms: 2.326106
+  type: 'test'
+  ...
+# Subtest: --receipt ripulisce coverage creata con altri file e tollera che sparisca
+ok 67 - --receipt ripulisce coverage creata con altri file e tollera che sparisca
+  ---
+  duration_ms: 2.681833
+  type: 'test'
+  ...
+# Subtest: --receipt elimina anche una cartella .metrics/crap con file vecchi
+ok 68 - --receipt elimina anche una cartella .metrics/crap con file vecchi
+  ---
+  duration_ms: 2.413532
+  type: 'test'
+  ...
+# Subtest: CLAUDE.md cita ub-mode
+ok 69 - CLAUDE.md cita ub-mode
+  ---
+  duration_ms: 0.115792
+  type: 'test'
+  ...
+# Subtest: SKILL.md non contiene "main line" fuori dalla nota di adattamento
+ok 70 - SKILL.md non contiene "main line" fuori dalla nota di adattamento
+  ---
+  duration_ms: 0.105652
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2315.053168
+OK .icm/autopilota/02_ricevuta

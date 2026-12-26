@@ -1,0 +1,76 @@
+{
+ "id": "T5",
+ "size": "grande",
+ "bProcedure": "catena",
+ "goal": "La chiave di configurazione timeout è letta da quattro moduli (src/config.ts, src/http-client.ts, src/worker.ts, src/scheduler.ts). Rinominala in requestTimeoutMs in tutto il codice. Le configurazioni che usano ancora timeout devono continuare a funzionare: il vecchio valore vale come ripiego, requestTimeoutMs prevale se sono presenti entrambe, e il caricatore emette un solo avviso di deprecazione con la funzione di log già presente.",
+ "start": {
+  "src/config.ts": "H4sIAAAAAAACA31QTUvEMBS851eMILSFpa54S1n24FHZBS8eloXNZl9q7DZZktRaSv+79EOrKB5yeDOTmfdGlxfrAlqcbZ6TQwflbIkovRmBNPgoY3pUheZCaPH4n5TR+6DVJpBTQhKeRH1vjdI5WgYEXZKtwprDVOWRXMYAR8Fp8j+wXUENhw9Om3zPUZnC2NpkrPsj4bf9H+4z1DEmrfEBD5vt8wYr7KLpW7RANMmj/XyLqowM2hqcrTiNYbETNZ9PW/T98c9mVlObCf++mrIO8RhcUAOrsD2+kgxpQY3v/ZJk0AFaIb4alku1kefqRD4uqPni0funtXAmPsgXLd4IXlpjvdRVEBzXbUFNd0iyQd2x8TkKlTNo546cqNNpwHqN2+VyuZjr6tlp6Nk7dH11H+qU1eIxAgAA",
+  "src/http-client.ts": "H4sIAAAAAAACA12OwQrCMBBE7/mKuWmh1HuqXvwBD/5ADZsQMEnZbEAp+XexVivedpZ5M+PDmFggj5Ew4ZSi9Q4VllPAptuZ+dFJ3vRK0X31XniIeZYHbAvfNLKwj65FGsWnmDUmiA+UimjEEq7EqA0OR5w5BZ9p/waOa7At0bxYGKZB6HTzFGVrrNPLsBbyqdXrggaTApikcJxPwJH8jmr0f+ni+2Lf3BfW/k431nWLQG36GautAmqvqnoCPPjhLz8BAAA=",
+  "src/logger.ts": "H4sIAAAAAAACA4XMQQpCMQyE4X1OMUsL4gFavIGXKDWGQk0kLSo8evcHFcGd6/m/4ffDfKDqYL/lwriYCDs2Al7Z9XDn3rNwRB9eVULE0+o10STijy2mfaAtF7/+/O9h7VjYGp9+y5AImEeaiXaiwm1CnwAAAA==",
+  "src/scheduler.ts": "H4sIAAAAAAACAzWLOwrDMBAFe53idc4PBVLaZeocwpF3hSBamdUKHIzvHjBxNwwzKc9FDfadCSueRThFbGAtGZ2/h114q93gHC17y02CpSKYaJw+SegUOPb/94Zqo9qr9pCW36TnA7A6QMmaytHgisDRW8pUmuGCx+A29wOoHltEkwAAAA==",
+  "src/worker.ts": "H4sIAAAAAAACA1WNMW/DIBSEd37FbQbJojuOWbp16hCpQ9TBJjglEjwLHk2qNP+9qpPU6np3330hzpQZ/DV7XPBMaQoHXDFlimj0k1sCzaXphPDndfs2BEYPGYtBqnH0WaG3eM0UQ/GbTwp7uyJTTY4DJeSaXmjcbK1008HcfS2ONBrIfw9b2+I0BDaLSpm1wDcaDtFT5cbiIgBHqTD8eQ7Z79Ev3K9A32dK84dP8ib4YzGUG6k6AWTPNaeHRefBebk70ihV+3h+V524ih/uzmErMgEAAA=="
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA6VUy27bMBC8+yvmRhlQ7RRtDrXrXIJeeuo9zWFDreVtaFIllzYaw/9eSLJcP4IAbY8kZ2Z3hkvKuglRsYNyUuyxjGEN40PFs3bHzEfSIygljnp63u9Mk0axJ8AdXKDqPvil1EfByWSaop3abnei6RRuI5PyvRP2eklYqTbvbHd0wYrZfw1Pl/htiM8cL6AVU+XE8yU42RVX2Q34UWu4MIINuRAFa/KWvApW5H1A9mgiV7wULxpMiWKMxR12I8AGnxRbil58nWZoI/H1wyMWeHicHwF2WWNxkk6x25fYdbwZijWnRDV3ooPUpMlp9edkP27F+twn/DOTK+yynkTWKJxKfLg+Pyo59rWuStyM56NW5+A2e4JdCW0YyQYfkpWshCaGKltuTdNmI+kv/Z56hA0uRJ7BPLls8D+WK+bmy5mtEg/muv3ZoaZ5PDcrDv0soaGUCI7QT2SO9CLBM8hBI6V2cFrLlH55e2X8+h6hsuaQdYZPN2cOe+b+YMOxIjF7LGDMyVz0PS3OXkJ7s8cGcnTHHjBI5Ojm3Tqy5uhhbIhN6HRfGRTakgylJjVrYaaN+NqMy4F4zWkLlRiAl1H2bw2Rk4pmSZYhDlFSdkoaULHDj/D0TzF+fCvGnh6y2rBmLNBb6z+Es9g6mlmSnrxXz1t8i2EtiT9vglR3xaA+vg7gUKMcRM4zcIRkqWL/QmgoKqMi574bSUq+W736T7zl+/1bvg+thedi+NF6t7dj3OH20NtviNJlktEFAAA="
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA71WTW/bRhC961fMjRTA0pTixoBk+RL0UqAfKHozjGC9HFFTL3eY/aCaGPzvxS4pRqKsNk7angSt3uy+9+ZLVDdsHDyDQ+ugg63hGhLNJa7CSbKe0QFhnSHpQFgQ1qKZoPuzY7xiUb5jvaVqROb5lTXySsbT3NljuDQoHL5ThNpNA3bONd/J+NMkynj9Iz9O8Xs2T2gm0BJFqUjjFGzlDkuvDvjZ1mvpiDXY5mM6h+cZgGRtHeyF0aQru4pW6Or+ATZw/7CeARh03mh4HjEZKK5Ww8EK0hqtFRUeQuewuRuxeePt7oCYQwfdetbNZsH/NCEFLUq5I4ZWKDYYPhAk1wiGGsKKAz3wGiwrBtG2ZDnJQkqpRvZuBcuiKKDLII3PfhY0oQsdbHrR6xEitxVsjlKZHl/7fbxVcRUD+grI8YMXKpXbKjf4waN1v/f4n2wWIs6how0KdeV2GSzm61k3Xx8cmF4DjcHogUWQBJY1A2pnRP2IEKzZkWjp/3Iggym/FVwXrzXmujgxhp+mrsDtZupLyLoSIeui14ygPbcCNOvRmFgO/4YZJyJO3Phb/f+stURsfjgphAzuH06lWtSfBpHU1z+pUAYlbkmTYygJalIK/0uhlxUtiuJL6rrIINForddDl4JwDi0np2JJQT/qwFtx5u7LCoX9qOWZTouoV6B9/YjmaFgNdd2/sTkZvC+m881yEarcGUK7ggV0YQdobNGMD7/3RmXATZibdmQBkUE/3vI8/+XxD5Qub4XyaNMBHO76DSWb8rYfjRl4/aR5r+/meS2a9OdIfx79HQdt8mcSvne963tBBz15hS5NrkQyaadIhLRUvkSbvlku5mem90sj5kSX+E3GB0JYXrSevYvzezNQ75dYGgW+lICbm0v+x5BjDknfEEn/S1ofJwMGXsO+sYOlo6ka9/Cr4Zos3rZM5V066OoGZBduPS/0QU42Pn6pvcPjGdzf3EzaWzGMSxiMKEtuGvrS0v/s/Qmpw7Z/dUXHZs5g8fZ6OWEpoP/j4o34RKwRpDAkhRMgFNWonQCCmkuv6DXF8vw1m+ft5Q0zKpfbKoOoZVkMUv4CX59s++8JAAA="
+ },
+ "reference": {
+  "src/config.ts": "H4sIAAAAAAACA31R22rjMBR891dMoWAHgjelbzbBlLYPZXeTUgr7UApV5OOs6kTK6lKvMf6f/Y/9sSLbubWhDwJpNGfOmTNivVHaosFKLZek0aLQao0w/tYDsTVhGoieZesNocGPr6gB/e24QlrSBeOEB1ZdK1mIJZoA0PTHkbGPYk3K2Z8mSyDdekE6DQDbo0eYJqsFHfOeSqoTGKuFXD4ncLKUqpJp0J5o/0XvE232UBsEXElj8X02/zXDFE/hx/pwjHAY2V8HifA5HSpvbu8fbq+vHu/mvj5cMfDfgr3R1if+/0NOG02cWZbAGfZpxIONFk5yK5TESrG8dxVpViX7BY99isk2n+mQ6Sg53EGhNKJ+vJJqqALzxStxG5dUG683GnU8QBSIzjrzsZB85XIyUUn17h9eP66YltHL4MtwJZXhwnk7501JdfsySjt2G/THq2pWxdsVnE2ncDKnQkjKt9I74YMNdjptn5TTEs2JOL3wRxRZhsOGWYaLyWQy3ifeV3UP/3uJ1qf/Dme1lpIaAwAA",
+  "src/http-client.ts": "H4sIAAAAAAACA12OzQrCMBCE73mKuWmh1HuqXjwLHnwBDZsQMEndbEApeXex/lS87Q7zzYwPQ2KB3AfCiF2K1jtUWE4Bi25lJqGTvOiVotvsPfIp5undYFn4opGFfXQt0iA+xawxQnygVEQjlnAmRm2w2eLAKfhM6xewnYNtiebJwjCdhHYXT1GWxjr9HtZCPrV6XtBgVACTFI7TCTiS31GN/i99+77YN/eJtb/TjXUd07VQluNL22fUpp/42iqg9qqqB7IvNrRIAQAA",
+  "src/logger.ts": "H4sIAAAAAAACA4XMQQpCMQyE4X1OMUsL4gFavIGXKDWGQk0kLSo8evcHFcGd6/m/4ffDfKDqYL/lwriYCDs2Al7Z9XDn3rNwRB9eVULE0+o10STijy2mfaAtF7/+/O9h7VjYGp9+y5AImEeaiXaiwm1CnwAAAA==",
+  "src/scheduler.ts": "H4sIAAAAAAACAzWLOwrDMBAFe53idc4PBVLaZep0uYAtr4QgWjmrFSQY393ExN0wzMQ0ZVHodyLMuGf2MWCBl5zQ2KvbhNXSdMbQZ2t9ZacxM0bqx1dkOjgf2v97QdFe9FFacE0DyXEHzAYQ0iq8NzjD+WCF3pWKPmOiXH/6hFtnFrMCILdhM5wAAAA=",
+  "src/worker.ts": "H4sIAAAAAAACA1XNMU/DMBAF4N2/4m2xpSjsSZOFDakSQyQGxJC4l+JK9gX7DEWl/x2RUCLWu/fe5/zMUSCfM+GCew6TO+KKKbJHUd3Z5VBJKhql6LxlnwYnaKF9qhGyHykatB0eI3uXaPfO7tBtlSkHK44DYg4PPO76TtvpWP96JU481tD/FvquxMfgpF4oU28PfKEQ54mzFB0uCrAckoDOs4t0QLv0foAq0lumJP2a3idTySsFvUp/IxjSOmEaBUSSHMONq+JgST+feNSmvBEvplFX9Q03jmtYOwEAAA=="
+ },
+ "mutants": [
+  {
+   "id": "vecchio-prevale",
+   "file": "src/config.ts",
+   "find": "H4sIAAAAAAACAytKLNcrSi0sTS0uCcnMTc0vLfEtVrC3VyhKLNcrgQiAuIYGBgYAEL8IDCsAAAA=",
+   "replace": "H4sIAAAAAAACAytKLNcrycxNzS8tUbC3VyhKLNcrSi0sTS0uCYGI+haDxA0NDAwAjySkzCsAAAA="
+  },
+  {
+   "id": "avviso-doppio",
+   "file": "src/config.ts",
+   "find": "H4sIAAAAAAACA1NQUFDIyU/XK08sytNwcQ0IcnV2DPH099O0BgBhayMCGgAAAA==",
+   "replace": "H4sIAAAAAAACA1NQUFDIyU/XK08sytNwcQ0IcnV2DPH099O05lLAKQUAQKJgaDUAAAA="
+  },
+  {
+   "id": "nessun-avviso",
+   "file": "src/config.ts",
+   "find": "H4sIAAAAAAACA8tMU9AoSizXK8nMTc0vLVFQtLVVKM1LSU3LzEtN0VSoBgBjW1wXIAAAAA==",
+   "replace": "H4sIAAAAAAACA8tMU9AoSizXK8nMTc0vLVGwtbVV8MxLy8zLLKnUVKgGAL+GeOgfAAAA"
+  },
+  {
+   "id": "avviso-sempre",
+   "file": "src/config.ts",
+   "find": "H4sIAAAAAAACA8tMU9AoSizXK8nMTc0vLVFQtLVVKM1LSU3LzEtN0VSoBgBjW1wXIAAAAA==",
+   "replace": "H4sIAAAAAAACA8tMU9AoSizXK8nMTc0vLVFQtLVVKM1LSU3LzEtNUaipUQBJFqUWlqYWl4RA1PgWo6rSVKgGABpnIQtGAAAA"
+  },
+  {
+   "id": "predefinito-cambiato",
+   "file": "src/config.ts",
+   "find": "H4sIAAAAAAACA7O3VzA0MDDQAQAimNfFCAAAAA==",
+   "replace": "H4sIAAAAAAACA7O3VzAyMDDQAQDy4neCCAAAAA=="
+  },
+  {
+   "id": "client-vecchia-chiave",
+   "file": "src/http-client.ts",
+   "find": "H4sIAAAAAAACA0tOS9crSi0sTS0uCcnMTc0vLfEtBgDFPP8LFAAAAA==",
+   "replace": "H4sIAAAAAAACA9NITktXSCxWKM3LzssvzwMxqxVKMnNT80tLrBTySnOTUosUajX1oEIALyRZ/S8AAAA="
+  },
+  {
+   "id": "worker-vecchia-chiave",
+   "file": "src/worker.ts",
+   "find": "H4sIAAAAAAACAytPzCzRSE5L1ytKLSxNLS4JycxNzS8t8S3WBABerLS+GgAAAA==",
+   "replace": "H4sIAAAAAAACAytPzCzR0EhOS1dILFYozcvOyy/PAzGrFUoyc1PzS0usFPJKc5NSixRqNfWgQpoAeXchfTUAAAA="
+  },
+  {
+   "id": "scheduler-vecchia-chiave",
+   "file": "src/scheduler.ts",
+   "find": "H4sIAAAAAAACA0tOS9crSi0sTS0uCcnMTc0vLfEtVtBSMAIADODrgRgAAAA=",
+   "replace": "H4sIAAAAAAACA9NITktXSCxWKM3LzssvzwMxqxVKMnNT80tLrBTySnOTUosUajX1oEIKWgpGAN7/n4YzAAAA"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "stage": "04_runner",
+  "baseCommit": "0eee68c8feaa5bc40a66a8916fca1c3c882e3690",
+  "reviewedAt": "2026-12-24T15:10:47.141Z",
+  "files": [
+    {
+      "path": "tests/caronte-bench-runner.test.cjs",
+      "sha256": "1a24eff4227b41a8e805946897470d59ee6d6fe0b31af13f98126054471c06cd",
+      "ranges": "new"
+    },
+    {
+      "path": "tools/caronte-bench/bench.cjs",
+      "sha256": "279e175e2c42dd14bb8f8d1bbf25e37d03d96250c2cef96aa2848587e5cb7bd2",
+      "ranges": "new"
+    },
+    {
+      "path": "tools/ptc-bench/live-v3.cjs",
+      "sha256": "f5080cbd778f68e80f8f13cec62b078fbc2e7860d9b68673610914fd7b9fd3f3",
+      "ranges": [
+        [
+          667,
+          667
+        ]
+      ]
+    }
+  ],
+  "diffSha256": "bc4d16bbfb605f57a2e93dce17c2742ee2fe2747a3b523ebf9bddacf7321426a",
+  "equivalent": [
+    {
+      "id": "0ff83e246ab3",
+      "reason": "nel pilota capFor ignora il costo del pilota e nella misura completa pilotIn e sempre presente, quindi il valore 0 non viene mai usato"
+    },
+    {
+      "id": "91cebe2646f7",
+      "reason": "sospendi-e-chiedi compare solo quando la proiezione supera il residuo; le due condizioni coincidono salvo arrotondamenti oltre la sesta cifra decimale"
+    },
+    {
+      "id": "bda3221968d4",
+      "reason": "sumOf e usata solo in cpsOf come rapporto fra due somme, i segni si annullano e con zero successi il valore resta non finito"
+    },
+    {
+      "id": "55d6ad32350b",
+      "reason": "con || il file assente porta readJson a lanciare, il catch assegna null e il risultato e lo stesso; il chiamante passa sempre un percorso non vuoto"
+    }
+  ]
+}

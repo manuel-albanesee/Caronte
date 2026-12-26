@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "runId": "test-settings-leak-001",
+  "objective": "Isolare le fixture di tests/routing.test.cjs: il test «l'aggiornamento ignora i settings locali del clone di Caronte» copia .claude con fs.cpSync senza dereference e, in una copia di lavoro a symlink (mutator), scrive nel vero .claude/settings.local.json. Correzione solo nel file di test, con regressione dimostrata.",
+  "stages": [
+    {
+      "id": "01_fixture",
+      "objective": "cpSync con dereference: true nel test dei settings locali, valutazione di kitFiles, regressione con sorgente a symlink.",
+      "contract": ".icm/test-settings-leak/01_fixture/CONTEXT.md",
+      "inputs": [
+        "CLAUDE.md"
+      ],
+      "outputs": [
+        "tests/routing.test.cjs",
+        ".icm/test-settings-leak/01_fixture/output/test-settings-leak-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "regressione",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),crypto=require('crypto'),{spawnSync}=require('child_process');const fail=s=>{console.error('01_fixture: '+s);process.exit(1)};const T='tests/routing.test.cjs',S='.claude/settings.local.json',H='.icm/test-settings-leak/01_fixture/output/test-settings-leak-001/handoff.md';const src=fs.readFileSync(T,'utf8');const i=src.indexOf('ignora i settings locali del clone di Caronte');if(i<0)fail('test dei settings locali assente');const j=src.indexOf('\\ntest(',i);const block=src.slice(i,j<0?undefined:j);if(!/cpSync\\([^;]*dereference:\\s*true/.test(block))fail('cpSync del test settings senza dereference: true');if(!/symlinkSync\\(/.test(src))fail('nessuna regressione con sorgente a symlink (symlinkSync assente)');const h=fs.existsSync(H)?fs.readFileSync(H,'utf8'):'';if(h.trim().length<300)fail('handoff assente o troppo corto');if(!/kitFiles/.test(h))fail('handoff senza valutazione di kitFiles (cpSync di .claude/agents)');if(!/prima della correzione/i.test(h))fail('handoff senza esito della regressione prima della correzione');const snap=()=>fs.existsSync(S)?crypto.createHash('sha256').update(fs.readFileSync(S)).digest('hex'):'assente';const before=snap();const r=spawnSync(process.execPath,['--test',T],{stdio:'inherit'});if(snap()!==before)fail('i test hanno modificato il vero '+S);if(r.status!==0)fail('node --test '+T+' rosso');console.log('01_fixture ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

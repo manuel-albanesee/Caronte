@@ -1,0 +1,62 @@
+{
+ "id": "T4",
+ "size": "media",
+ "bProcedure": "leggera",
+ "goal": "La coda asincrona con concorrenza configurabile in src/queue.ts a volte esegue due volte lo stesso job o supera il limite di concorrenza quando enqueue viene chiamato mentre un job termina. Correggi il difetto: ogni job si esegue una sola volta, i job attivi non superano mai il limite, drain() si risolve solo a coda vuota e senza job attivi, e l'errore di un job rifiuta la sua promessa con il messaggio originale senza fermare gli altri.",
+ "start": {
+  "src/queue.ts": "H4sIAAAAAAACA5VUwW7bMAy9+yu4SyujaZCzXQfYoYftMGzAbkEPskI1Sl0qk+SkQep/HyRLduKmA3YIIpF8j4+kaHzbaeNAkUMjuUD41WKLcMoAkP7488PvJZNUAMuhWsJPo1+V9ca8OLuUGcDacEXszLzXar0ssy7LRvrvug7kHxlbeiF9oEBl0OpmjwWwPW9aLCA6A8DT9kFbFK4AZpBbTdeCuizDvkDZknBKEwiD3GGokp1AaBKtMUjiCF0BF4YCqH2t0UCXF2dtEZqsgx3SWtFz4QtaPUEFq6dycB64cmhsAV+N4ccHNihaDoENOuDCqT1CBYsy8y1JEkk7JY/f1g36bnpcSAygJLAEqipYwM1NEjJvkJ7dprfnMR6SkrndNUogW+Rzqc0jFxvGDvwFgzB/YHleBkiX+V8GwO2RxKjJtMS2ug71Tkccs3GfLHnmcYQs8iaZdqOkS0ZnjoPSra4HTM/kLZJGZSC4E5sJwD8BRniAR2O0YbdbXYPkqsH17QiUinjTjLn6Ht7fl/FuHTfuB74NwuBiBpPODD05g12MqX8EXkmV6l4tnsrpCJfVxfN7f4cvW13nYNC1hvrwPvTurr+FHHESQVXQ08fH3P+ztEM/IoNv4+hlLI5jFjctUCXIONFdazfsBJJm49rGA3D76QYnVuiGnl8dRHJ3s/B3/SPzr0pCwFDMpIi0H6GIFDLq+fgKJoI6/435CzD90shEBQAA"
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA62TMW/bMBCFd/+Kt1FCHKXuUiCBu2XoUKCdjQxn6ZwwpUj7SNpODf/3gpRkO7HTDO0igI937x7uo3S7dBKwQ2AfsMdCXAtlXcO3SVF3I91VkPcs4fS+U258EF2fFO5QC1Pgn5EjHxyr6sZLfbNKYhW8uhuNkn+hamdRO1s7Eba/CRNoPLs51mStg7Zw0mjLagzyL7ZGUWL6FbsRUpcPWGF6OrDYZbeY3OqXW0ywL+8OxU4allukyPZx9oApZg/H2zR2isJSy0NNHvZ2MDqfahn9U67OEwDhEMUiKUnYH52FfTTBYwrakA74Ia7VnisyppitKrZ5L8WzmxeKVFmO8UacXxJrVZYPeXaHomqYl/erSKbIAceYKVJjqHn61Oqd2j7cpeq0u55TtHk/ZAxh7UwgnJH7V0aGAyRaq+0jpvg0SEumX8P5FNQ5lr756qrj0Td+p/BUtbQt0nk8FPXMOh6WNwOTIu3DmTVnX8/hW9tyoynw4WLA3RldXx9gfwT3LcKz8ytCnOl0oSevYTRC2sJHRJs4NIR1dIHgNUTnkBdYdOn+wuEz9mWVrYuL7BdkjA4Oohc6BoIh+EhYimvZewInJadZivP8GP/TX7sgbbo3cdzWOfzwJG6TSd6LOCnUVmWPUyfL2/CuzZfyyLBHIPzMdfBFn+CczvB8tmGc+9OwP3EvIoZTBQAA"
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA8VXzW7bOBC++ynmJglR1djpXuTIxQLbwx4W+3NNfaCpkc2YIm2ScmwYfp/d5+iLFfxRIltyN0Vb9CIIo2+Gw/m+GVKs3khl4AgGtYETVErWEAlZYm4t0XTEWoQ2ilEDRAPRGtUF2tu6eKqQGPy7wQafoVn2Viv6dmuNmdHRdDRiwqCqCEX4DStUCks4jgA2StZMYw5/+Zf7nWTlbDoCKKXAHOIEihlY43R0Go2qRlDDpIAyBImT/DwgR+NcoQi+x5ONRqXQpl0NChD4dL5kHCvUku/QO40AoI0TPtgwp8Q+FZpGCTi28VKPPLkU/UqG0fVzCv+zmEbze11jyYjB5w/JtLPbjZILjBOXlo+vDTE2tyOoRggmljncprBBsnYvlHCuczieLI//IJWqvLfEimUKoqkXqGYpLInBa6C2pjPolK8ma1dXQWrMwUM75XI5ZS7qg4XMoejwNHWYUDqiD4K2BLkPrbvL/Nk97hvfv4fbBG5gPD3zC2W4uTk324pAAX8Qs8pqso9frOm5Y9L6kSfCTH8vWeB6cNU3b1pz2J918SZXvtOZapxr6qvpNWN7MI7KBgGFaxooGWhcNsxIEFbuzYYzSoSERsCjXESp7WVWo2xMDpPb21s4pb2qeta2UHSbND5aO22UQkEPOdwFUXvwRXZQtNp7gVRMaQMFbLOQbGyxcbSIkg5KI5WiHIDRAPN1tn3ig/vJkpWImw/bhvAu9Xa3ixzGKdAcxiHhDkXZIrMdGPfstGPvLeAzCI2ZEc7jB7e3NCQ/T1J4iGytIxrNk+nIrhu4anmiK0ZqYiTUKIzCQA8YVDUT5GfStB+o/f6MIjKAIFfY8R6cGFQ5/KoUOdy3E83PgdkMCniYW6wdcUCyignC+SHudrkLkG0avYqH5BOa8Aso2qL6GiBdrofFhZfCyhYpjL+MoBcIue4MEbgv4K6Xyf6KGl+l0r4o9ylkWeaKMn9Vq+xdqxD3vGibjoSZUyoxhu2YGzK62aCyM4Zx4KxmBr+jfidfq187QrXVVPQ4ti34OHHPO/d8556/RPOOmjm357r1ymqyid0p5XK80JCzJ6+VSZjwKUwcopIK4pcEQVZ+yeTaGdihtr/eaZBwwvm1bPzBNbnQ45+LR6Qm2xHeoO6KIclwh+oQx1Q2wrhiuDcoigLGybkeSkWYsHpAUWJXGwhMAJXl9xxn49fLwY2TyzmwCXNq8OM2fHR3QbsrtAdRRbg/vv2atuxMLN0MdKA4ycwKxdm8evE2qsHhubN57dwJwVKfSS/OthcnpHg9kE1qiETXzQwUc3dJqJigq0//Af8YNdywWjp2P/3rCZY/p8sHmZOCH66cQD+OzG8hzSZ8nbcOMfxjhEpJ5a524ZZgc0e1I3bg1qg1WS6ZBHT0VahqAkvOgHCj2A9rvYWSaxRnN4H+5dyslHxyvzEf7B7iaCFlDe8mUecobi+H7pdpOFgk11GnTKHOCu300rHPxO7T1wJzeF6nZarLjA9iF0xfIoe/rxVTlmcPuZIMEVQqEvUDO+/0AhAiBXF5aj8D/RX2RVYPAAA="
+ },
+ "reference": {
+  "src/queue.ts": "H4sIAAAAAAACA5VUPW/bMBDd9StuCijEMTxLloEOHdqhaIFuQQaaPkV0lKNLUlYMQ/+9IE1SsuwG6GCYvM/33vGEHwelLUiyqGsuEH512CGcMwCkP+68/r1hNRXAcqg28FOrd2mcMS8mlzID2GkuiU3MRyV3mzIbsmws/11tffHbih29kerJl9JoVHvEAtiRtx0WEJw+wZW9BO1R2AKYRm4U3QsasgwvBOuOhJWKQGjkFj1LdgahSHRaI4kTDAVcGQqg7n2LGoa8mMgiFBkLB6SdpNfCEXp+gQqeX8rk7Lm0qE0BX7TmpzVLiDYpsEULXFh5RKhgVWZOkgiRlJX16duuRaemy/ONAWQNLCZVFazg4SECWbZIr7a52PMQDxHJ0hxaKZCt8mWt9FcuGsZ6/oYemDuwPC99ypC5XwbAzYnEiEl3xPZq6/nORxy6WX1KffdquwxDZNyB8Jaaxj4guBUNMNRa6XyW6AYbPDG8lsTbduxw0eHpqQx3Y7m2P/DDsjyapjrO2CVek7QrqftGtpjUXl89lFvVN1PNL29gr7ZQpTjTyNqyHLhxApZXHB4f4933D0rPEWu0nabQ5H9WM+EKFQj7iZexMKZF2CdfKqZAInDoTMPOUNNiXM5wcKT+taexKgxpKndHFd3Dwv/d/5R8xsQHJDIzEnELPIkYMuK5fSczQIP7kvwFIKdU3CoFAAA="
+ },
+ "mutants": [
+  {
+   "id": "limite-minore-uguale",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACAyvPyMxJVdBITC7JLEtVsFFIzs9LLi0qSs1LrlRQUwMAJncZJR4AAAA=",
+   "replace": "H4sIAAAAAAACAyvPyMxJVdBITC7JLEtVsLFVSM7PSy4tKkrNS65UUFMDACELoHsfAAAA"
+  },
+  {
+   "id": "shift-dopo",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACA0vOzysuUcjKT1KwVShIzUvJzEvXK87ITCvR0FRILFbwyk+yBgBOGDWwIwAAAA==",
+   "replace": "H4sIAAAAAAACA0vOzysuUcjKT1KwVShIzUvJzEuPNohVSCxW8MpPsuZSAIOy/MwUhYCi/NzM4lS9otTi/JyyVA1NvZKM1DwNDU0FWzuYVr3ijMy0Eg1NTWsAa7mFUFgAAAA="
+  },
+  {
+   "id": "drain-senza-attivi",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACA8tMU9BITC7JLEtVsLW1VTBQUFNTKEjNS8nMS9fLSc1LL8mAiGsqVAMAeMrhcysAAAA=",
+   "replace": "H4sIAAAAAAACA8tMU9AoSM1LycxL18tJzUsvyVCwtbVVMNBUqAYARzweIxsAAAA="
+  },
+  {
+   "id": "messaggio-riscritto",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACA8vKT9IrSs1KTS7RSC0qyi/StAYAOo1ZZxIAAAA=",
+   "replace": "H4sIAAAAAAACA8vKT9IrSs1KTS7RyEstV3AtKsov0lDPyk9SSEvMzElNUdfUtAYA3ihSRSQAAAA="
+  },
+  {
+   "id": "stop-dopo-errore",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACA8vKT9IrSs1KTS7RSC0qyi/StAYAOo1ZZxIAAAA=",
+   "replace": "H4sIAAAAAAACA8vKT9IrSs1KTS7RSC0qyi/StOZSAIOC1LyUzLx0vZzUvPSSDAVbBQNrAPDKiHgsAAAA"
+  },
+  {
+   "id": "slot-perso-dopo-errore",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACA8vKT9IrSs1KTS7RSC0qyi/StAYAOo1ZZxIAAAA=",
+   "replace": "H4sIAAAAAAACA8vKT9IrSs1KTS7RSC0qyi/StOZSAIPE5JLMslRtbWsAkQlx2SIAAAA="
+  },
+  {
+   "id": "niente-ripartenza",
+   "file": "src/queue.ts",
+   "find": "H4sIAAAAAAACA0tMLsksS9XVteZSAIPiksSiEr/UihINTWsAvm59oBwAAAA=",
+   "replace": "H4sIAAAAAAACA0tMLsksS9XVtQYAnfh3HwkAAAA="
+  }
+ ]
+}

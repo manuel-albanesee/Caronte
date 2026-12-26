@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const { showLogo, installationProgress } = require('./terminal-ui.cjs');
 const { filePath } = require('./.claude/routing/icm.cjs');
 const { prepareRtk, removeStandaloneRtk } = require('./rtk-setup.cjs');
+const { applyRtkPermissions, removeRtkPermissions, rtkConfigured } = require('./rtk-permissions.cjs');
 const { location: eccLocation, planEcc, setupEccRuntime } = require('./ecc-setup.cjs');
 const { location: headroomLocation, planHeadroom, resolveHeadroomPython, setupHeadroom } = require('./headroom-setup.cjs');
 const { planFsr, setupFsr } = require('./fsr-setup.cjs');
@@ -17,7 +18,10 @@ const sidebarPath = '.claude/skills/caronte-panel/';
 const ptcLocalPrefix = 'tools/ptc-local/';
 // Dati generati dal runner (fixture, report, log) mai distribuiti insieme ai moduli.
 const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
+// Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi; includono i moduli richiesti con require relativo.
+const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md']);
 function kitAsset(rel) {
+  if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
   return rel.startsWith('.claude/') &&
     !['.claude/settings.json', localSettingsFile].includes(rel.toLowerCase()) &&
@@ -60,6 +64,25 @@ function planMcp(root, settings, withFsr, plan) {
   if (merged !== mcp) plan('.mcp.json', Buffer.from(JSON.stringify(merged, null, 2) + '\n'));
 }
 
+const hashGroups = ['hashes', 'v2Hashes', 'v21Hashes', 'v232Hashes', 'v24Hashes', 'outputFilterHashes', 'dashboardHashes',
+  'v25Hashes', 'v26Hashes', 'coordinatorStopHashes', 'preEccFullHashes', 'ptcDefaultHashes', 'ptcV3Hashes', 'sidebarHashes'];
+
+// Hash noti di un file nelle versioni precedenti; sidebarHashes contiene elenchi.
+function knownHashes(previous, rel) {
+  return hashGroups.flatMap(group => previous[group]?.[rel] ?? []);
+}
+
+function presentExtraAssets(root) {
+  return [...extraAssets].filter(rel => fs.existsSync(path.join(root, rel)));
+}
+
+// Con RTK funzionante le regole restano; l'aggiornamento automatico le conserva solo se hook ed env sono coerenti.
+function syncRtkPermissions(settings, { configureRtk, status, automatic }) {
+  const enabled = configureRtk ? Boolean(status.executable && !status.error) : automatic && rtkConfigured(settings);
+  if (enabled) applyRtkPermissions(settings);
+  else if (configureRtk || automatic) removeRtkPermissions(settings);
+}
+
 function install(target, dry = false, configureRtk = null, enableFullEcc = false, {
   snapshot, installedFiles, automatic = false, manageEcc = false, progress, dependencyPaths = {}, headroomPython,
 } = {}) {
@@ -86,10 +109,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   function planAsset(rel) {
     const content = readSource(rel), target = readTarget(rel), { before } = target;
     if (before && !before.equals(content)) {
-      const known = [previous.hashes[rel], previous.v2Hashes[rel], previous.v21Hashes[rel],
-        previous.v232Hashes?.[rel], previous.v24Hashes?.[rel], previous.outputFilterHashes?.[rel],
-        previous.dashboardHashes?.[rel], previous.v25Hashes?.[rel], previous.v26Hashes?.[rel],
-        previous.coordinatorStopHashes?.[rel], previous.preEccFullHashes?.[rel], previous.ptcDefaultHashes?.[rel], previous.ptcV3Hashes?.[rel],...(previous.sidebarHashes?.[rel] ?? [])];
+      const known = knownHashes(previous, rel);
       const installedAsset = installedFiles?.get(rel);
       if (installedAsset) known.push(hash(installedAsset), hash(installedAsset.toString('utf8').replace(/\r\n/g, '\n')));
       const digest = hash(before);
@@ -115,6 +135,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
     for (const rel of snapshot.files.keys()) if (kitAsset(rel)) planAsset(rel);
   } else {
     walk('.claude');
+    presentExtraAssets(source).forEach(planAsset);
     if (fs.existsSync(path.join(source, 'tools/ptc-local'))) walk('tools/ptc-local');
   }
   const block = begin + '\n' + readSource('CLAUDE.md').toString('utf8').trim() + '\n' + end;
@@ -226,6 +247,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   } else if (automatic) {
     removeStandaloneRtk(settings);
   }
+  syncRtkPermissions(settings, { configureRtk, status: summary.rtk, automatic });
   planMcp(root, settings, !!fsr, plan);
   plan(localSettingsFile, Buffer.from(JSON.stringify(settings, null, 2) + '\n'));
   if (snapshot) plan(installationFile, Buffer.from(JSON.stringify({ revision: snapshot.revision }) + '\n'));
@@ -325,7 +347,7 @@ async function cli(args) {
   }
   console.log(JSON.stringify(result, null, 2));
 }
-module.exports = { install, atomicWrite, kitAsset, installationFile, begin, end, cli };
+module.exports = { install, atomicWrite, kitAsset, extraAssets, knownHashes, syncRtkPermissions, installationFile, begin, end, cli };
 if (require.main === module) {
   cli(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
 }

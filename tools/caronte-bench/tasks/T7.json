@@ -1,0 +1,67 @@
+{
+ "id": "T7",
+ "size": "grande",
+ "bProcedure": "catena",
+ "goal": "I servizi in src/users.ts, src/products.ts e src/orders.ts contengono ciascuno una propria cache in memoria reimplementata con piccole differenze. Sostituiscile con un unico modulo cache condiviso con scadenza configurabile (TTL in millisecondi e orologio iniettabile per il tempo corrente) e usalo nei tre servizi; il comportamento pubblico dei servizi resta invariato, salvo la scadenza delle voci oltre il TTL.",
+ "start": {
+  "src/orders.ts": "H4sIAAAAAAACA3VSQW7bMBC86xVzlAyhudNReuk1SNEegx425NpdgOIKJGU3MPT3QpSU2Gl6k8iZ2ZlZ8p9BY4aEzPFAlvEUHUdcKkCcQcpRwnFfAVkzeYMw9i8c99VUVfwp9SfHk1h+GrJoSEXIKzmOBvW7YoPuAd+j9pL4vvAe5iGJTnyDa6GxcAvmhnVScYV0t9shZ/+YDNwYKRMce0+wZH8zJKAX7yWx1eAEddAAClYjgYbBi6VMDXZ3c8ZFZcu4SAc9G2hUr0fRIpduRMZEWVeBoOevBnXx+W9ThzHYuRXYyJT5uq76srbUlg7axUo7C6LDN8r8Zf6czGclN6VlqyFl9NyrwQ+2Gt391uFSMDpcpjlV5DzGUEgApddgceR8vR3zYTcrFpAD6nnEs7hfzSa0HexX0OKk5HHoQGeS9TfW4poNttHQrdjtYpW9PpzaK7Pj4Cjz/1+JuX0jb+YXI3O/tbiV8+bGsefMH7KUsdO8w7/JKwjQKAMAAA==",
+  "src/products.ts": "H4sIAAAAAAACA3WRwW6DMBBE73zFHCFCyZ2E9NBeo1aq+gFbs0mtODayl6ZRxL9XNpAUteUEY+bN7pi/WucF2gr7PSnGi3dNpwTXDAjHrkIQr+1hnQGixfBd6LOM/3G/sv/Uip9b0c6GxDKOGvYV8h/QAvU2Wk468Ga0bmPSarGAiNmFCk3nSQgNG0NQpD4Y2uKkjdGBlbONRm6dBVnlPIHa1mhFQgUWqzjzQLHd6Z39hLbuXMF5Z9xBu4QLM0gXSNwIsO78UCFPo06U++b7zqq4I5RnEp6vn1/HrcthjDLCUOOJhJfxta/+LqxIjSlng0ALnwJqWD5jR+1maK6cjNu8iFt5ls7bZAMoXKzCgWXWdfWr6fH3KenIF9Txzpfi3tqW/SMFHvDx0XvkaZjlB4X8yJeimGIHOQZGGRSm6dazgFRGgxp0Jj1++mS5ZSRQGEDlaLidjmmDOoh9mQF9vJFvT2oVbckCAAA=",
+  "src/users.ts": "H4sIAAAAAAACA22QwU7DMBBE7/mK4ZZUEdzTply4IpAQH7A423aldB3ZGwpC/XdkJ6GthE/22vPGM/w1+GAQNQ47coz3yAE/BSBdg2hBdL8uAKUjX87nouD/hG8cPsXxy2DiNWZM76nj0KC88Cq0W7wGf5TImyTbJoeH1Qpm/XNs0I2BjNBx3xMcuQNDFEfpe4nsvHaCUr2C1PlAoGHoxZFRhdVDgYWi4/GDw4JWf2rgg+/9XnzGxRvIGMn8DFB/emxQ5n8ulEvk3agu5YMLTMZXucufOW49/aFOJLR4IuP7tD03/9RU5Z6c12iI5gOjhfIJzzRspsLqrNqWVQoT2MagWQNQ/FaHPdt1vc1tufPTxeIghnYyup+EGZuW7FCm67u2xagd70S5qxbHg9j6hpSzdmhBJ5L5GK55k0nMJvX8/O9ypk7TaXiuC+Ccuv4FdAOXjpcCAAA="
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA52Uz47aMBDG7zzFd6iUpBuFwKGHICq1Uo9VK1XtZbvSeuPZ1CLY1B5TVYj36Xv0xSrb2QACVqueAM+/b+Y3g1pvjGXswOQYezxas0amjaQmvGSLiUoewjmyfGxPL1PHVrVHjju0lgTTV0f2C9mtamnMW1VTZ9upd2Rdxe486LM10rd8JW6TrJdDP1l5taAJtiFsEvrKs65X8EyaFZzRBq2wqhWs4LXA1vQs4EwvshLC/dYt8gLLt9hNgJ4YvRHSYYl6MQFaox0jNoXlefd5CEIMIds8pVNyTPhkdTc3i+GnJfZWYwclS2ixpgb3US3h1U7J/T32yXVfxg/m/qNr8Kau6zq87IuDsEdlHWMJ8UuoQWbVEeeZn2VHbo5ao+Vzfgl4RT+96POYtRyizs2xnxKzYjEJWoah9wZu5SFJIbA0zAraaEjlWOnOE3rCWijvWtPThdknqcKtSDYIm6e72zsscXt3aORpS0YWp0t1GYdb+RMesUS18e5HNJ1xcStfghX31CD7ppiyFxFJsx33OI5XPJxwEJ1QesRw6vru/SkKSbT5EOcd9Za4jS535zxi1ioKLgfBp2ik2Rh4DdF1ytiwcpoN+u+ZsVJpwt8/CAcSj8RcuYotWadMED872iuxfQZWuswR1fERP3s3eToNNiz6Ziz8GrMa+yIRCIWvnVsUlfAqWbwE3PEw88Rm+FeJZMwsK4oqyikxq2PMYRzzA/shyG+kYIpxZTzzBun70NG8/p/C8/rydsR2w3aYtBwh9T/KgpDh+gUAAA=="
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA8VWy27bOBTd+yvOooCkRlXsFMEgyqi72c2gRZvuuihLMikRinTIK6ep4f/pf/THClIP25GcSYsUXdiwxPs499xzL63qpXWENUh6wgaXztZIjBWyDG+S85nqLTw5xQnMg3kv3T3r9t2uPXeSkXzvpXsn3UpxOTgUxbF3/Ljx0vmC/NjpjbOi4XTAb9meTru+duJgQhvOOrfZZWM4KWvAteXXaYb1DNCSQKhwOp/Pz2eAk9Q4gzWMvS2RZqhegXIwsWKGyxJp7UuYpv4kXTxbWSWQEo4q1D7D5ny2mc24NZ5wcfEvKixi4G3yT43SIuUl3sZMF3dL+TfdLaW9bHG9anG1IbRlwqPCGoG6EvMcHRfxdyyvxDyk7V0ix6jGzUhDWMSQwYn5O8ORKhHLSNdQIodhtSzxsSFpSL54tj46igiKEHTzEZssjzGI9H++DAW2z5ErXhh7G5432RZN37kB0H6jpzH566YH5a+bHKRIB1ghmCWyO8C6+L+ErRXHgGxXR4/hiiwxXaJHEqMNKDxbycEveq03j8c3iDCGztueDq33eQ+9VVsY2zQR0pCzUDrqTukOPIw1+P4NTvHPitWMbJKH4Ve1tA2VOJnP59jk+1AHinhgp52WLW//DwtVL/Poxm6Z6oRZXElKk7+SnffDcI+PuvHdPeBFN4ppKPMFFk+eod1rhZBy+c9Nw3TaVdvP4GJnBhfDDC5i68Kn64fV5GTfjiutEIdKwVtjQzdY+JB64m6MuW+rkbGSdMTTlyTLijD1OZJu6hdTRB/1RP90uJNk7LhdKjlOHqBNoRv530jbsKGmVbuvneVPkzP2z4q4z3Ikwz47zFHn/jBNQV3WCWV+I00PjvbuFNmzKYqe4+VBiu57Z0VcrW3Nk6xEjxEn2sKT9N5CCSgDH3b5VwWhVtJ5FTcht1orIZ+Al8cuv+2tjGq8p06T8WU52O1rZ8+0vW2qCf5PJ7QUEk5P+Z5Zl2+szynjmLPv1OJeJz4k7OpKWRdyGrIQCo1pNSqhzIppJRg0w8py+QdEejNxBzRLwUiGs4BHiRLxZ3fNn53t/Xe4dNJ/nuT/ZoKraP2Lqu5m/Pu3IOlaaa285NaIP7UC6+kNGL6P+9oOuz1mxf0A9wB1gKIMAAA="
+ },
+ "reference": {
+  "src/cache.ts": "H4sIAAAAAAACA4VSS27CMBDd5xRvGasRB3BJNlWX3bJPw4RapRPkTICI+u5V/AmkCOGNZfv9xjN0PnRWYFjItnVDeKubL1pvKlwyYEeSf9Oo0Ys1vFMaG/xi4C21hmn7mgH9ElLgWO8H0tgojWNnPGZLexL6pxQeXZZdvd9Z7Ji8k84kQOeDsdRr8PDzSdbTKCRvB27EdIzGUi2U4ucXiOw/+gLcneA04nmWmO41coWyildwSi/LbzruBcRiDfUowXTCR31Yp1JT3ipXU0pLMlj2zKdfF1G3HiPK5LWKbC87LdMij5iyvKqo5LloSSJwd8oVqqA6ruInqtkas921QbMjHkq7bPEexH23AsIVfns2GHOMFCISClwCtLhpu6/kJbQQTi2MHk7XncNdmV7BTeP0Bw3JClIIAwAA",
+  "src/orders.ts": "H4sIAAAAAAACA3VSy27rIBDd+yumq9iRlexJ3S7a7VWv1C+gME5GwhDBOLlXkf+9YnBapw+vDJwH5ww0HENkuICJqBmftDkgTNDHMMBqszV5veG02lUV/hMoecbYa4PwEi1GuFQAZBUkjuT3uwqAA2unwI/DG8ZdNf1GfcV4IoMvR6bgkwi5oC1GBfWnYgPdA/yNYaCE98J7yCZJn/AG10KIwhXMDesUyAppu14Ds/uTFNgxatZg0TkNEhPIw0DOUUITvCVYb3OYAr+GKRo+nBWEGFzYUxBeKmgfzo8KanH/nr8fvclZ57KXJdSXOXsrydri22ZB6OBZM27y76R+qq6R7kzwieco3XKec2v1ZSk6NTlMRB6jFzqATv+9gT3ysn31pfsZe7U7EGczeSaFKbr5ox7qfHzXdTB6iz15tM3V8kC8u1GS+BY60GdN8zIu9YpJEpN2hn8czqplt2xO7SLVeLSa8ffnom4fy0fKcpk8EnEVzpcbWXQo0s3Cd8pzfweXrmJsXQMAAA==",
+  "src/products.ts": "H4sIAAAAAAACA3VSy26DMBC88xXTU0iEyJ2U9JBeq1aq+gGuWZJVwI7spWmE+PfKhrzU9obtee0s3B6sE/TQjpTQRukdYUDtbItZvtThnIufrZKEviOUjZCrlSa8OVt1WtAngN93Bbw4NttVAghLQ9eL4X/2O7kv1vR6ELbGR63GqopcgfRGdI5yHSgte3qcqOvgtFwsINK8+AJV55QoVNQ0CjE52KDlpmFP2pqKsViGcCPcdO0nubOGsccC1tnGbtlGnh/Rxh6fCqQxwJlynafujA7Jp/7uh0r7aZZs9MyCGEo8K6E8fA7F3zXMYw/aGi/TIOXtgi4FpP2t8DAPwziSzpkoACh/Mhpbkrsui19NTvCz555OKMNOc7EfhwO5jfKURvkraMcSYsU/JDjs6XRBcI00vD+UJTpTUc2Gqvk5247lXiq2VKGEOiqeju5OcLTxo002ES6vk+54O14OWQIMYVU/bh22jeMCAAA=",
+  "src/users.ts": "H4sIAAAAAAACA3VRy07DMBC85yuGU9Mqau8pKQe4IpAQH2DsTbtSYldrh4Ki/Duyk9BUAp+83nl4drk9OwnooYVUoEelT4QBtbgWq+1Ox3ob/GqfZfSVoGwDSa004d2ToM8ANiV8ELbHfQZY1dK1Hv4hvpF8sqaXc2BnfZJpnDIkJfKr3hrVAa/iWvZ0H2mH6LDbbBBC8+xLmE5UUDDUNArpt2CLlpuGPWlnDWOzyzDDbdd+kMwa1l1KOHGNO7JLPD+irbs8lMiT+0y5Bqk7q+Ovp5kt0uT9FKIYDYuohApPKtA2Xofyj/DrlF4768MUoVquY8yd90vJYR0zCIVObGIDyn9bjSOF5fjK2+FN0NnsxCFapR2PxCQbD9fIY/uuqtBZQzVbMuvZ8cRhf6OUUhtUUBfFUylLvdHEJ5Nigv82J9XxdXwcigwY4tR/AHnOinqiAgAA"
+ },
+ "mutants": [
+  {
+   "id": "nessuna-scadenza",
+   "file": "src/cache.ts",
+   "find": "H4sIAAAAAAACA8tMU9DIyy/X0FSws1VIzSspqtRLrSjILEot1lSoBgCFhog9HQAAAA==",
+   "replace": "H4sIAAAAAAACA8tMU9DIyy/X0FSwU/DMS8vMyyyp1FSoBgBwbJbfFwAAAA=="
+  },
+  {
+   "id": "scadenza-lunga",
+   "file": "src/cache.ts",
+   "find": "H4sIAAAAAAACA8tMU9DIyy/X0FSws1VIzSspqtRLrSjILEot1lSoBgCFhog9HQAAAA==",
+   "replace": "H4sIAAAAAAACA8tMU9DIyy/X0FSws1VIzSspqtRLrSjILEotVtBWMDQAA02FagCFFAqmJwAAAA=="
+  },
+  {
+   "id": "ttl-per-mille",
+   "file": "src/products.ts",
+   "find": "H4sIAAAAAAACA0suSk0sSXVOTM5ItQkoyk8pTS6x06hWKCnJ8S3WUcjLL1eo1QQABVgkTCQAAAA=",
+   "replace": "H4sIAAAAAAACA0suSk0sSXVOTM5ItQkoyk8pTS6x06hWKCnJ8S22glAKWgqGBgYGOgp5+eUKtZoAQQI84zIAAAA="
+  },
+  {
+   "id": "orders-date-now",
+   "file": "src/orders.ts",
+   "find": "H4sIAAAAAAACA0suSk0sSXVOTM5ItfEvSkktstOoVigpyfEt1lHIyy9XqNUEAGzu8bsiAAAA",
+   "replace": "H4sIAAAAAAACA0suSk0sSXVOTM5ItfEvSkktstOoVigpyfEt1lHIyy+3UnBJLEnVy8svV6jVBABzRyPXLAAAAA=="
+  },
+  {
+   "id": "users-date-now",
+   "file": "src/users.ts",
+   "find": "H4sIAAAAAAACA0suSk0sSXVOTM5ItQktTi2y06hWKCnJ8S3WUcjLL1eo1QQAH/+VzyEAAAA=",
+   "replace": "H4sIAAAAAAACA0suSk0sSXVOTM5ItQktTi2y06hWKCnJ8S3WUcjLL7dScEksSdXLyy9XqNUEAKN1YD0rAAAA"
+  },
+  {
+   "id": "cache-condivisa",
+   "file": "src/cache.ts",
+   "find": "H4sIAAAAAAACA0vOzysuUUjNKynKTC1WsFXISy1X8E0ssCkuKcrMS9dRcM0rKaq0CbOz09C0BgBIKF/1LAAAAA==",
+   "replace": "H4sIAAAAAAACA0vOzysuUUjNKynKTC1WsFXQ0EjPyU9KzAnJyCxWSCxWSMyr1NSLjy/OSCxKTVGwt7dVyEstV/BNLLApLinKzEvXUXDNKymqtAmzs9PQ1ATpwCpnDQAbs6z3aAAAAA=="
+  },
+  {
+   "id": "invalidazione-rimossa",
+   "file": "src/orders.ts",
+   "find": "H4sIAAAAAAACA0tOTM5I1UtJzUktSdXITNG0BgBAay/IEQAAAA==",
+   "replace": "H4sIAAAAAAACAwMAAAAAAAAAAAA="
+  }
+ ]
+}

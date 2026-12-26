@@ -1,0 +1,56 @@
+{
+ "id": "T1",
+ "size": "media",
+ "bProcedure": "leggera",
+ "goal": "Nel motore prezzi (src/pricing.ts), che applica quattro regole di sconto, aggiungi la regola sconto volume: per ogni riga con almeno 10 unità dello stesso articolo applica il 7% sul prezzo di quella riga, cumulabile con le regole esistenti nell'ordine già usato dal motore e con lo stesso arrotondamento al centesimo.",
+ "start": {
+  "src/pricing.ts": "H4sIAAAAAAACA51UTW/TMBi+51c8nBaXEAoSEiSEHhC3IdAGp6oHz3E3i9TOHEck6vrfke0mcbtMGjs5sf0+H34/eFcrbSCk4XpLGccPXXJ9KSTHPgKaP22Gxmghb/MIaKUwP7VgPINsdzdc281704e/jBp+q3S/mgIPUcTPeb4qaXhnHMuO2+BVhhulKk6lg1FtreQqRK5UTyvTh/fmkJ3A0lngneGybM5MGWVoNQHPYbgAd7kSkjdZALre5LMYpq85rtqKo0CsbHzmYRIw02WDYYLii9/Po2jbSmaEkvgrzN0vCxnP8JEs0MOUbAyadofCa0s1L1vG45gylrgtR0EZw2v3mzqtCZbECtfctFpi74OTwch3au5SrVpZxhZ7gXfLJcFbu+Dg/HlinyprMzs161w6ZqtSbBG/YqZL/X0y0CpvfJQx+XYnqXe0o3Ucj07iPdLUncypnRxigWX66cOZdkJIHh3yQX/DaaMkrWYcWLIIgaQIAJ7U5U59faRDzaMoClw0tCrFBVb4L+FnupE56MTRELuQ0YTvjecnwd9/Mgn7ocgDr6eKd7SLl0mo/pgvr/8NQpbQB3HFMwo/dvDzlR8D8PCAkPBzgfcW/MWGvIkQ0uXg4+PCH7Vf/b78du1VrzcosJ5aITkpqyTITxJa3uTjpBkbn9Z15Q6bofPHWbXenE4OFNgfZmaBkMIIWqE4L90XNtM45LHw1X1v+kdNdSzI8cnd64yj6JhS3Vae1X6EeU4G0bY3o3/eeMhthAYAAA=="
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA62STY7TQBCF9z7F20QdS5ZjG4yQo0GCEyC2MIvGrjgl2l2e7jZSiHwXltxjLobs/JAMEgQN2+qnfl+9etz14gL2COQDRmycdFBWGqqmiVpHfFBo78mFy/fDZOWD4/pCuIfue7P7MBjy5w/TdOVdveod12zbNHi1jqLJYKk82W8ajloxBB0CfyWwQZCgDeHxB4yGl67TaMgYguN2SyrBMsbdG+wjoBbrA8Q15HB34b78uIf/MlRQb1WCwXJ477imCkWW4CHsKhQYE5xE765F5VGTY7yP1xGOCaT0MGiznN3SGTLByzJeR2N8XokNvNQs2OpplXIBP0BayxO8/n/s9xN8R91nchWCGwjjX0hfvL4mPeUJtvDaNIyttlYm6jxbPI+0PJMmqHWgVtyugppt1B+Cz7Pbk8+z7Lfoaxl6sQjSGiYMFodiCjbsvaDRxnxS4hq21zW6crlhv1dPL3EwrpCXGONfhE/KYTQ21JAJj9/nFLmeS1IsICY4QpFlz8Iqysv8Ji4jO22mwbEiJ7Ri7u2/O+Q3O+Tl6Tw/AWhusFxoBAAA"
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA6VUzY7aMBi85ynmUgWkyBuKECSISm3Ve1WpJ8TBm3xlrTp28A8SQnmXHvse+2KVE4KAFSwVN8cZf54Zf9+IqtbGYQ9H1qHBL6MrxEqXlIedeB6JHmGdEYUDt+DWkrlAd3uneF7XcvfDS7JHJGNP1hRPtRGFUGvmbDyPokIr6+BI/VTCWSzCVb99jvhznMAr4b4bUVCOUZom2LhdWKGZR1EgOIhLQYVoca9/8MKV0hAS0w+wXkoOI9Y8ToJAUZH2LsfHNE3RJBgMsfiEfQR0DAxZLx0WJ8QHy57WKsG+Gc4jHMQz2nguB90ZJoUiu0xXzGnHZYJsnF7FnkFCyYMOpbfUy1BaHaTYQiunHxCwB2OsV3HwL0NzW0/PMb3gKHtC2GrpK4IVKHzlJQ8UsPEkA0QX4l3KZ9decxwVVc9kcjjjCc2wJzabjdnkv6gJWC5LAeq+5H0kO18tl9S25ZmTBXe01maXI25Lx6Enb+gKVTrXjyrG0+FdR67ZMM0mbHThg5Bo/xJe/4Ibo51WJXcaXKIg5ciK6rF+6obz68VwZizLTsbzrv4azSYsG119xyCiJgPJYYVa68en+cowJMfI+XIrct5oKonqb29ygFW8HgzCsqUUFp3gYYJlFipm43T1vjeXASEJG8+VaxOiFMGLF0IptmQstZFhBayuKq7ufOCWLhZYXk3cuzw6SZVb7dzedjYAo1kv8R9orgBFhwYAAA=="
+ },
+ "reference": {
+  "src/pricing.ts": "H4sIAAAAAAACA62Vz2/TMBTH7/krvpyWlBC6ISRIyHpA3IZAA05VD17ibhaOnTk2JOryvyPbTZpWQeoQpyb2+/H5vpf3SttaKg0mNFVbUlB8USVVN0xQ7AKg+WlSNFoxcZ8FgBFMf1WsoCmEqe6osoePupu+FkTTe6m61cGxDwJ6muejFJq22mWpqHVepbiTklMiXBhpailW08hcdoTrbmo3F9kBlk4CbTUVZXMiSktN+CHwXAzn4Iw5E7RJJ0HXm2w2hu5qilvDKXKE0vqnPkyMQrfpIDhCfu3PsyAopGg0lDSivLJuYogYDQ/W+jPRD4kzCgUWuFwuI7y2P1kQbI0oNJMCv5l++G6hwhniKJ0o8kkbUyH36hJFS1PQMCRFEbsjB0mKAi/da+LUxlhGVrqi2iiBnXeOh1J4FWFjqgi9q4hP5JtrC5Mel8fVxWWyVGyL8EWh28TbR0Ma6Us1pj3odDeJV1CROgxH8nCHJHE3p3QHNVhgmbx/G6GPoigL+rEbvyQ3FZ3htaEDnAfg8jzqDtc5LpdY4WyiNxF6pL4LFmxP1VDSSEH4/+AaJhR5nuOiIbxkF89BnCf0A3t+n739X/u8GyZvomYEcxNRkTZcxgOkN/OUrzBJ4L/GEXO/RM7n3Dvg6QnTHB9yXNlB/Bf8GWRX2HcnrLc/bj5985TrDXKsD7MUT77T+OjriCediKdyN9m46MatQeqau8tmWBvjqlxvjhcXcuz6mUXCBNOMcOSnK+h5Qzn+tWCBYXqG4Ryr6goyrqt915ThPoN9mLYyHtjsfAd/AArX3pjqBgAA"
+ },
+ "mutants": [
+  {
+   "id": "soglia-11",
+   "file": "src/pricing.ts",
+   "find": "H4sIAAAAAAACA8vJzEvVKyypVLCzVTA0AAAtjoY6DgAAAA==",
+   "replace": "H4sIAAAAAAACA8vJzEvVKyypVLBTMDQAANKwlQwNAAAA"
+  },
+  {
+   "id": "sconto-10",
+   "file": "src/pricing.ts",
+   "find": "H4sIAAAAAAACA8vJzEvVK8kvScxR0FIw0LM0BgCHJPopEQAAAA==",
+   "replace": "H4sIAAAAAAACA8vJzEvVK8kvScxR0FIw0LMEAGxvhywQAAAA"
+  },
+  {
+   "id": "sconto-su-ordine",
+   "file": "src/pricing.ts",
+   "find": "H4sIAAAAAAACAyWMQQrCMBRE957iLRuRT9WVkbR3EC9QbMBCmmiaKCLeXZJuhsfwZm7BL4lXcHm2l+yspiSGJsTRRoXpNvCe0v0a0uDWVtzk7SLz8GiagsWikjzTh86wb+n5IlLVHamMNTFkPx5Ws1ZsaeV0VPzQ1Culzn/WTF5nlAAAAA==",
+   "replace": "H4sIAAAAAAACA02OTQrCMBCF9z3FWyYiQ9WVkdQ7iBcoNmAhyWgyUUS8uyTddPP4eD/D3DhmwYt9Ce5SvDOoCgvFaXJJww4d0Jj8HF2mzMEpVbmGqEBP+WCw2PW6A4Az3rPcryyjV+tpGB+rpfqCqCVbSO0aJC5x2rcKNQsb9HQ8aPy0Xm6b5ZnTH87cZ6e5AAAA"
+  },
+  {
+   "id": "floor",
+   "file": "src/pricing.ts",
+   "find": "H4sIAAAAAAACA/NNLMnQK8ovzUvRyFPQUjA0MNBU0AdRAH7JZ5YZAAAA",
+   "replace": "H4sIAAAAAAACA/NNLMnQS8vJzy/SyFPQUjA0MNBU0AdRAAUKLJUZAAAA"
+  },
+  {
+   "id": "salta-socio",
+   "file": "src/pricing.ts",
+   "find": "H4sIAAAAAAACA0vOzysuUSjLzynNTQ0qzUm1UgCRCrYKGvlFKalFmgq2dlwKCuWZJRkh+SWJORoAgqX6TzAAAAA=",
+   "replace": "H4sIAAAAAAACA0vOzysuUSjLzynNTQ0qzUm1UgCRCrYKGvlFKalFOgrJJRWaCrZ2XAogll5uam5SapGCvQJYVsFKoTyzJCMkvyQxRwMA5Tw/nEoAAAA="
+  },
+  {
+   "id": "soglia-quantita-totale",
+   "file": "src/pricing.ts",
+   "find": "H4sIAAAAAAACA8vJzEvVKyypVLCzVTA0ULAHAC7VEUgQAAAA",
+   "replace": "H4sIAAAAAAACA8svSkkt0svJzEst1itKTSlNTtXQyNNRyNFUsLVTyFPQVsjRKyyp1FEw0FSws1UwNFCwBwCHIBzcMgAAAA=="
+  }
+ ]
+}

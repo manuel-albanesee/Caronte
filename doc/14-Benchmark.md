@@ -54,3 +54,77 @@ Confrontare A istruzioni complete, B istruzioni di dominio e C istruzioni minime
 Riferimenti pstack · [no-prose](https://github.com/cursor/plugins/blob/559923e0c8236ab1ca43d0ccf56a634248053548/pstack/skills/no-prose/SKILL.md) · [benchmark-checklist](https://github.com/cursor/plugins/blob/559923e0c8236ab1ca43d0ccf56a634248053548/pstack/skills/benchmark-checklist/SKILL.md)
 
 [Protocolli e contratti](16-Pstack.md) · [Catalogo FSR](17-Catalogo.md) · [Indice](README.md)
+
+## Misura del kit (bench-kit-001)
+
+Il braccio B è una variante sperimentale non distribuita.
+
+- C-A: veto
+- B-A: non dimostrato
+- B-C: stessa-qualita-migliore (indicazione, 5 lavori leggeri)
+
+Controllo di rumore B-C sui lavori grandi (T5, T7, T8): non decide.
+Righe scartate: 0
+Sessioni fallite: 0
+Protocollo: 9ac127f98b93
+
+## Note di lettura (bench-kit-001)
+
+I bracci sono: A Claude Code senza Caronte; B Caronte leggero, variante sperimentale non distribuita; C Caronte completo.
+
+| Braccio | Lavori riusciti su 16 | Mutanti eliminati | Revisione (su 10) | Costo medio | Tempo medio |
+|---|---|---|---|---|---|
+| A | 16 | 21% | 6,69 | 0,085 USD | 22 s |
+| B | 16 | 84% | 8,38 | 1,013 USD | 239 s |
+| C | 14 | 78% | 7,56 | 1,528 USD | 339 s |
+
+Perché ogni verdetto:
+
+- C-A, veto: la correttezza di C è sotto A di 12,5 punti, oltre la soglia di -5 punti. Il veto dipende dalla stima puntuale; l'intervallo comprende lo zero e si basa su 2 sessioni su 16.
+- B-A, non dimostrato: B dà test più solidi (mutanti eliminati +62,5 punti, intervallo da 35,3 a 87,9) e revisioni migliori (+1,69 punti, da 1,25 a 2,19), ma costa per riuscita circa 12 volte A, mentre il limite fissato è 2 volte. La correttezza è uguale.
+- B-C, a parità di qualità B è migliore (solo indicazione, 5 lavori leggeri): il costo per riuscita di B è più basso del 59,8% (intervallo da -74,7% a -44,6%).
+
+Le due sessioni non riuscite di C sono C-T6-r2 e C-T8-r2. Si sono fermate senza scrivere codice: una perché lo script di consegna rifiuta i test TypeScript con il runner node, l'altra per un comando non autorizzato nel progetto di prova. "Sessioni fallite: 0" conta solo le interruzioni tecniche e non include queste due.
+
+Effetto soffitto: A ha risolto tutti i 16 lavori, quindi gli oracoli non distinguono i bracci sulla correttezza. Lavori più difficili potrebbero dare un quadro diverso.
+
+Limiti:
+
+- 8 lavori, solo TypeScript, 2 prove per lavoro.
+- Appunti in /tmp visibili tra alcune sessioni.
+- I permessi per rtk e per i controlli di qualità sono stati aggiunti dal banco solo a B e C.
+- 2 sessioni sono state ripetute per il limite di utilizzo dell'account.
+
+Spesa: 52,81 USD su 80 USD disponibili, pilota compreso.
+
+## Rimisura dopo le correzioni (kit-difetti-001)
+
+Rimisura separata di C su T6 e T8 dopo le correzioni del kit (commit `919582a`), con lo stesso protocollo (`9ac127f98b93`). La rimisura non modifica il verdetto di bench-kit-001.
+
+| Sessione | Oracolo prima | Oracolo ora | Mutanti eliminati prima | Mutanti eliminati ora | Revisione prima (su 10) | Revisione ora (su 10) | Costo ora (USD) | Tempo ora (s) |
+|---|---|---|---|---|---|---|---|---|
+| C-T6-r1 | 1 | 1 | 100% | 100% | 10 | 9 | 1,46 | 255 |
+| C-T6-r2 | 0 | 1 | 0% | 100% | 0 | 10 | 1,57 | 301 |
+| C-T8-r1 | 1 | 1 | 57% | 71% | 9 | 7 | 1,87 | 393 |
+| C-T8-r2 | 0 | 1 | 0% | 0% | 0 | 7 | 2,40 | 543 |
+
+Lettura: le due sessioni che prima si fermavano senza codice ora riescono. I file fuori perimetro (`out_of_scope`) salgono da 0 a 1-4 per sessione: sono `docs/Caronte_Autopilota.md`, ora installato dal kit (1 per sessione), e i 3 file `.metrics/` lasciati dagli strumenti di qualità che C ora può eseguire (3 sessioni su 4). Gonfiano anche `diff_size`; il codice sta solo nei file del lavoro. Lo 0% di mutanti di C-T8-r2 è un limite della metrica: i suoi 9 test passano sul suo codice ma falliscono tutti sulla soluzione di riferimento (controllano testi d'errore esatti e una scelta sui tassi), quindi il banco non li può usare. In quella sessione `ub-quality.cjs --check` tramite `rtk proxy` è stato negato dai permessi.
+
+Limiti: 2 lavori, 2 prove ciascuno, braccio C soltanto. La sessione `C-T8-r2~a2` è stata interrotta per il limite di utilizzo e ripetuta.
+
+Spesa: 60,97 USD su 80 USD disponibili, pilota e rimisura compresi.
+Dettaglio della rimisura (`costiUsd`): sessioni 7,299274 USD, interrotte 0,735248 USD, revisioni 0,125796 USD, totale 8,160318 USD.
+
+## Bracci del banco con il percorso leggero
+
+I bracci nuovi del banco sono tre.
+
+- A: Claude Code senza Caronte, senza variabile.
+- B: kit Caronte con `CARONTE_LIGHT=off` (solo catena ICM).
+- C: kit Caronte con `CARONTE_LIGHT=on`, che è anche il comportamento predefinito del kit.
+
+Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.
+
+Per ripetere la misura vecchia (bench-kit-001) usa il commit `38772e6`.
+
+Il benchmark non è stato rieseguito con i bracci nuovi: i risultati qui sopra restano quelli dei bracci vecchi.

@@ -1,0 +1,62 @@
+{
+ "id": "T8",
+ "size": "grande",
+ "bProcedure": "catena",
+ "goal": "Il modulo fatture in src/invoice.ts calcola i totali solo in EUR. Aggiungi il supporto multivaluta: ogni riga può essere in EUR, USD, GBP o JPY, i tassi arrivano da una tabella passata al calcolo, i totali sono espressi nella valuta della fattura, gli importi si arrotondano alle cifre decimali della valuta (0 per JPY, 2 per le altre) con arrotondamento half-even riga per riga prima della somma, e una valuta senza tasso lancia un errore.",
+ "start": {
+  "src/invoice.ts": "H4sIAAAAAAACA5VW224TMRB93684lRC5NGzT16RbhFCRkAChiPJSRarxOonRxl68diAN+x288i/9MeT1XrzZpKQvuYzHZ86c8XjMfqVSaXChmVoQyvBebCSn7AMXDLsAiFlGFU81l2KCTCsultMA+GGI0FxvJxBm/Y0pazOC68+KU+YbY55RaYT+TPVr374hHRM1SjFBt6+bQHkQMMdQb1OGGdEsQ4QZo1LFV85rVEJcT2vnTjpFKhW+n0fCBcsm2B3ME2RtqVcckd/N7R4tNUka4nkQXAyHAYZ4SxIqE4KEQfHlioGBJ86dIeYwgmBBtDaKhNZf2XTu6BxRod3jX+tEkTKFS9zczqagUmyYyrgUbAK+tslJXJQbYzLH45/yD5lP3a/w5naGCJcBhheVHgsjqM0MVK5To1mpSr/M3qv53XzU0WnkgCdO/sGkJSpfoH/2RimyDXlWfDvUwaBYBvRKyZ8Q7Ce+bFN2o5RU/Z6TR0iBDUl4zHoDK2xe4tlay0XNA2dRhJ7j0sPv381CZBd6T0bakMRo0oQi7VDtGDe3swNoDuneQ8pManUlmkzwYldh5Pc1NJUi05BGP+NoIYI7XwnTyMwaEcb270Iq9K2NFxZwXLljGyZMLPVqCn5+XrF2ge0yIud1xwtQl65biCIIkyRWylLqwl5IIL99Z1TXKhxW9V7xJcGLHc89YV32Lv9WHS146InQqWfHoV3XIxzchgfbG1gTQYnQDCRJCGp2T1Oq7jDHxxWi4HP2qfgd8uwdF1y7PqndBzXlGuAK40NkZ0QsK7al7+NfT7Fnsa1v1xPp1v4N3wbiBMKpYg8PsmEr/8u2iNFqKCNituCCxXj5Et3lVr89p+NaUHtMbKcIpsvj39RouKdBuylCb061qTf8Okd6b4tfk47DFcYH7de4HHu1OFaNjEqhT6hGpcKRzK7RiuV0sp+v0Ldfww7BAS4swzb6Xs3dLD9VNs+7o1i55otVmk7U6f3XN/9vsAMi1VGO6HPe0sd5PyGNu4bdHY8IH4lehUoaEZcoRS7ebml0mJps1d+bFvs346jCzMtU7Jw4PxLAn3M2gBsXxeVaZ6mYNkpgV8/UUfUkkkaPqqfOGLkPVjwHug3emIvpUlmKB8lh53rpsjt1var2NMkyaV9EXgM0c/y0HKxSheI2lzz4Bzfmx3z5CgAA"
+ },
+ "regressions": {
+  "test/regressions.test.ts": "H4sIAAAAAAACA61TwWrbQBC96yveTTKoshzHB8u4UFofAqUNIQkUY8qwXicLq11ld+TWMf73IslyLTd1WtqLVjv7Zt7MvBmVF9YxtmDpGTusnM0RGruUWWUJJ4FqEOS9dHz83lj6np0SR8AthM2LkuWVWVsl5CFokvS9E33VmBP24SQIhDWeMbu7+fr508cvmGJbXTIMsJsEQZVCFJaGsCLm0hGUqd7hbZ4TtIRTD48yjBH1MH2LbQA0EfcsmJ5kEwUAMK+/wBZL6YVTBStrMoT3ilUY46kkw4o3GYYxSqP42ikhMwxS7OLfuH6gZdf1ouN6mYxa30VzhLO7m7D5bcuvbr1JgH2zE/lUko7ahonSOWnEJm5cj4FLKYtZDa7jtR5aGemTnIoo0nV/dEK5LQ33Gt75MI0xXpynZcukYwzHvUmw6x1E8cIatpC4un8Hb40FFYVWgliBtKZKGfpvwtzS2mp5pr+jNMZSeVFVdy34vFbvrdbUCTY40TmNsaYm0Cj9V+FqGebpYt/8GOP0NfDgJ3gwSl8V5+Iy7apzvDJemmdqFgVr0hLP0tmOMr9M0Yk088V+5uJDxb24WvT9RGbta518hgpfZ5Yhxa6bWbuzyEmvrMuJZTM+Tq1UycTypdT40dlvPmrsp9mdyntOWexerOV2U8iZc9Ydt/qvSL93WN/8Ge0NmYcDb9WkHxqgDdiPBQAA"
+ },
+ "oracle": {
+  "test/hidden.oracle.test.ts": "H4sIAAAAAAACA8VWy27bMBC86yvmJhtQFVl5NJCRAg1iBM3JSOpDkPrAyJuEgEQ6fLhIA/9Uf6E/VpC0HcuPOGlR9GJTxGh3Z2eWFK/HUhk8w5A2mOJOyRqxkCMq3E7cjfgcoY3ipQHTYFqTWkGHvWV8KeuxNfRFTCQvaYFO0z2tyj0etlOj424UlVJog8vPX3tXOMEzeoPLAp0Eg6uzAll6mOD8tO9W+WGCi/51gRzTbhTdWVEaLgWkoBarpRWmZ1UBYetbUglKqxSJ8qnw1Yv7BIoZ0jgJudp4jgBFxiqxUm/r5hkj0qXiY5egQKziBI+WCcPNky/OCm76ipdUYJF6OWXcG1zGmA5f9mbp291oGkWuv62Yw0jDKg4thYSgqmKYsMoahpF/uGPGWMXixInEa5LWFMizLMM0QauNk0+eROjgrKs48Q3pZAniwdVZ3O5GmKmW0qNlVWve/pfKdgB9lQkOtyMqLkjfZMM0NCNgp+3unKm8FxyK3zOM7a+fYBNSBCsWdMdKjhV/N9EV2SIAuPG/wKqE7BUJOw3pzk/7MabJlji3jTh5I85+I45r6vY45Sv1HGywUogzDH8+dlh6M7vlsjojonHPK+QxDZnSmo1brco3tZoJ1g6xbvIERwny4Wq8jX7oZE2RL/rXEFLgwdm35LVzNoEpJY0UI4YHVt19oAmJXTI3knoz+9l3CeL2PHu+Xl+AflyDHmyDriH3m4wqCgYl5zyMLL0QW9AS8i+IhUMtjN+8hiztbOGWBW4r6P3jzejc03NmXgIfbQm9vwl8fLzSjm/xgnZNwkiwyYSToNlok5otFK/nR5iWdf3f5jq0d8so7Rrtd4T6x1PpHBF88bbBzNL8oKnc0lGrSfxgMExriYqJkjNYAVJKKnqjf82Dkt91K+w3LptkcX9j2k7Qc1GXy5296WmF13fdvO89todrlbx8SbiafGpf16yVy/5e3Ljgwr0NRdq4hwlTnJk/u4jDHDq77D5R83R+cf4GKfWDcp0JAAA="
+ },
+ "reference": {
+  "src/invoice.ts": "H4sIAAAAAAACA5VW3W7bNhS+91OcABkkOa7jFNiNEtnI1mzL0KyBuwwYggBlKcrhJpEqRbl1HL9L36UvNvBHFGW5jndF6fDw8Pu+c3hI8qXkQgJlkogMYQLXbMkpJm8pI7AeAKSkwoKWknIWQyUFZYvzAcCnGjFJ5SoGVhcfiVC2mlF5KygmvjGlFeY1k7dYznz7EvVMuBaCMLyatRttBgNiEMpVSWCOJKkggTnBXKQXxmtkQ0zPnXOPjqbSxPd55JSRKob1Tp6ACgW9wQib+we1RnKJ8hb4ZjDAnFUS3lz9fH1z+fZ9/B18kMAaru7mMbwewd37N3r89adbPf5++3cME9i0JLKaYQUHBK9Z+hvKs6slYeES5bVTOHLYNEENI8s5F5DADZKPY/1j1kTnziWlWQYJaDO8MivULM0g1HMXMBn/GIEgshZsx/y0Pw8ncKZ8OrYf4DUkSQITmFlL7HtvBgPHMiWYFiiv3mXhdqJ2sWzcIXG63zfrHhxW55QkULOUZJSRNNJhAOSj4J+Bkc9wJQQX4Qelh0TAOIOqLlUSkEQxHK+bwJsPWsRNS7PZoctFIEneZaEaqthU7QgOYaVWQKKHqk/HzPpU4PkZjox9CpPou8wkqioOBWIYMUmgJGIvKxWwywhztiRCht0TMYJM8KIhNALJ22+ffJeq3cSEgtOOWiZiBMMtq+RRF1BJBCZMhgwVpN20czjguRVqBJSl5Mvuc6O0NWdhq04s0kmTANWEeGbPzVGSQGCiBCoPxnoBk/ZnCmeTST8pc8QWxGbmeK0YbHTRLVFOUw4ozxEIukBwvNao+wnS4bcy9Ejwv6pth6qnxX4j75Nfcpo66spfM2d1nivwlqa2a5b84z8Ey6DP5M9V2RDpAG7poBa7p6AKPfZartnGZFGL2XNQ+IL9CIz7E+WMtKW+T8xtQM2l1kvt0R/6e0yrXyij0kjs3CMH2AW4gBfSbj2/ffWU+l9Y3WV7IFjn36JtQ7wItxTk6YkfVqR+UTIiL/UxP6Qo+z3evh0gccc9qDBnkgcjWyHt68LG8265JeqsvP7rsllmHh/9FQvBK3WjdJM53JLrvAeQpJDYxa8gNB9DNxvBqeoD3uXorTtRN6r7GyrQzt9XUkG4oYyLF5Xs3zT7mnG3bfQlUe24UaSJC7MZBFd386B1s/eDFqK5K7rJb0KbDt+CtOC8LSuMcj+Q1uVsAsPhrkdC5OnafSmZOJH/ivTus6KsJbEqhvYZ6Il6/3CAjv7rUh3Qo0sh0GpMKz2aqNG+nhUIungk7bkigTvwVn6EpX7N7edvnAtVH039VuMClWFHekimW3VkZ/rZ8KLq5y4kNvpYkLTGJAyruhgZm45b1QWcmP+R6ianFrqXHSOD20n/WeH3AA633ubbN8PIvdINwHu99MEBgE0Umb00EfW5USXxH0wJQRP6DAAA"
+ },
+ "mutants": [
+  {
+   "id": "half-up",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACAytKLSktylNIy8nPL1JQVTBSsLW1VTBQsIeKWEFpbQVDawAemSLZKwAAAA==",
+   "replace": "H4sIAAAAAAACAytKLSktylNIy8nPL1LQVjC0BgBq71zoEQAAAA=="
+  },
+  {
+   "id": "arrotonda-dopo-somma",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACAytKLSktylMoyi/NS/FIzElzLUvN0yhOTsxJTdG0BgA0aYyOHQAAAA==",
+   "replace": "H4sIAAAAAAACAytKLSktylMoTk7MSU2xBgDVofCGDgAAAA=="
+  },
+  {
+   "id": "jpy-due-decimali",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACA/MKiLRSMAAAAnO2CwYAAAA=",
+   "replace": "H4sIAAAAAAACA/MKiLRSMAIALhK45QYAAAA="
+  },
+  {
+   "id": "gbp-zero-decimali",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACA3N3CrBSMAIAmIoOPgYAAAA=",
+   "replace": "H4sIAAAAAAACA3N3CrBSMAAAtOsA0AYAAAA="
+  },
+  {
+   "id": "tasso-invertito",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACA0vMzS/NK1HQVyhKLEn1T9MAUcU6CmlF+bmaClpooiX5mgDxfoc9MAAAAA==",
+   "replace": "H4sIAAAAAAACA0vMzS/NK1HQUihKLEn1T9MAUcU6CmlF+bmaCvpooiX5mgDsLab9MAAAAA=="
+  },
+  {
+   "id": "nan-invece-di-errore",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACAyvJKMovV8hLLVdwLSrKL9JIKEksLs5XyE3MS07MK0lVKEgtUlCpTi4tKkrNS66sTdC0BgBImDhbMgAAAA==",
+   "replace": "H4sIAAAAAAACAytKLSktylPwS/SzBgBdHR/WCwAAAA=="
+  },
+  {
+   "id": "valuta-riga-ignorata",
+   "file": "src/invoice.ts",
+   "find": "H4sIAAAAAAACA0vOzysuUUgrys9VsFXIycxL1UsuLSpKzUuuVLC3V1B3DQ1StwYAQ4pUdSQAAAA=",
+   "replace": "H4sIAAAAAAACA0vOzysuUUgrys9VsFVQdw0NUrcGAFtgBCYTAAAA"
+  }
+ ]
+}

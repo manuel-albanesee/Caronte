@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "runId": "qualita-veloce-001",
+  "objective": "Rendere mutator e crapper piu' veloci senza eliminare controlli: parallelismo (D1), righe delle funzioni toccate (D2), riuso solo con impronta coincidente (D3, I3, I4), test per file con bail runner (D4, I1), ricevuta v2 controllata dal check (D5, D6), prova di esecuzione al posto di tested-at (D7), confronto sequenziale/parallelo/incrementale (D8), dryer obbligatorio nelle ricevute v2 con prova di lettura e coppie toccate motivate (DR1-DR12), correzione dei test che falliscono su Windows prima del merge su main (W1-W6, fase 03b), poi rivalidazione di percorso-leggero 01-03; distribuzione di tools/ub-quality/bail-runner.cjs tra gli asset extra di install.cjs (F1, fase 05). Parte dopo la chiusura di percorso-leggero 03 e precede la sua 04. Disegno in input/disegno-consolidato.md (base 44e6f30). Crapper sotto 10, dryer e mutator obbligatori su ogni file di codice consegnato.",
+  "stages": [
+    {
+      "id": "01_ricevuta-v2",
+      "objective": "quality-receipt.cjs: check accetta ricevute v1 invariate e v2 con le regole D6, verifica il riuso dichiarato (same / test-prefix, I4) ed esporta la funzione d'impronta condivisa (I3); test in tests/quality-receipt.test.cjs. Impronta con sha256 del sorgente (incremental solo a sorgente identico), funzione toccata dentro lines anche in incremental (I9), campi timeouts e tests validati (I11, I12). Dryer v2: canarini e node --check per ogni soggetto, coppie toccate ricalcolate e motivate con review --equivalent, id dryPairId esportato col parser di dry.edn, riga Dryer: nell'handoff, estensioni non JS/TS respinte (DR3, DR5-DR10); la ricevuta della fase resta v1.",
+      "contract": ".icm/qualita-veloce/01_ricevuta-v2/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md"
+      ],
+      "outputs": [
+        ".claude/routing/quality-receipt.cjs",
+        "tests/quality-receipt.test.cjs",
+        ".icm/qualita-veloce/01_ricevuta-v2/output/quality.json",
+        ".icm/qualita-veloce/01_ricevuta-v2/output/review.json",
+        ".icm/qualita-veloce/01_ricevuta-v2/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/01_ricevuta-v2",
+          "--tests",
+          "tests/quality-receipt.test.cjs",
+          "tests/ub-quality.test.cjs",
+          "tests/ub-quality-metrics.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "02_wrapper-veloce",
+      "objective": "ub-quality.cjs: --workers/UB_MUTATOR_WORKERS (D1), --lines dalle funzioni toccate (D2), impronta e riuso con cache fuori da Git (D3, I3, I4, I6), un'invocazione per file con i soli test che lo raggiungono tramite il nuovo bail-runner.cjs (D4, I1), --use-existing-coverage (I2), prova di esecuzione al posto di tested-at (D7, A5), ricevuta v2 (D5, A1), opzioni --full e --all-tests, modalita' --compare (A4). Lines espanse in numeri singoli (oltre 8000 caratteri: full), incremental solo a sorgente identico e dopo lines con le stesse righe (I9), --all-tests col comando canonico (I10), timeout via UB_BAIL_LOG (I11), test selezionati/esclusi in ricevuta (I12), --compare con timeouts e selezione (I13). Dryer reale anche sui file JS su copie .ts in mkdtemp con canarino e corpus da git ls-files, oggetto dry nella ricevuta v2 (DR1, DR2, DR4, DR7, DR10); attese di percorso POSIX in tests/ub-quality.test.cjs:517-524 (W3).",
+      "contract": ".icm/qualita-veloce/02_wrapper-veloce/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        ".claude/routing/quality-receipt.cjs"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/ub-quality-metrics.test.cjs",
+        ".icm/qualita-veloce/02_wrapper-veloce/output/quality.json",
+        ".icm/qualita-veloce/02_wrapper-veloce/output/review.json",
+        ".icm/qualita-veloce/02_wrapper-veloce/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_ricevuta-v2"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/02_wrapper-veloce",
+          "--tests",
+          "tests/quality-receipt.test.cjs",
+          "tests/ub-quality.test.cjs",
+          "tests/ub-quality-metrics.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_confronto",
+      "objective": "Corse D8 sugli stessi file (<60 siti ciascuno, macchina scarica): A sequenziale completa, B nuovo metodo completo, C ripetizione incrementale di B; prima delle corse si prepara con quality-receipt.cjs review (clone temporaneo con commit di prova) un review.json con intervalli numerici, identico nelle cartelle --receipt di A, B e C, come nel percorso reale di una fase ICM; ricevute copiate in output e confrontate da ub-quality.cjs --compare (stessi id ed esiti tra A e B, C con impronta di B e soli sopravvissuti rieseguiti), tempi e carico nell'handoff. File scelto prima delle corse senza cicli infinitamente mutabili e con >=1 test escluso e >=2 inclusi (I13); B e C senza timeout; il primo tentativo senza review.json si dichiara nell'handoff; un confronto fallito con la precondizione soddisfatta riapre la fase 02 (A7).",
+      "contract": ".icm/qualita-veloce/03_confronto/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        "tools/ub-quality/ub-quality.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/isolation-guard.cjs"
+      ],
+      "outputs": [
+        ".icm/qualita-veloce/03_confronto/output/A.json",
+        ".icm/qualita-veloce/03_confronto/output/B.json",
+        ".icm/qualita-veloce/03_confronto/output/C.json",
+        ".icm/qualita-veloce/03_confronto/output/review-preparata.json",
+        ".icm/qualita-veloce/03_confronto/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_wrapper-veloce"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "tools/ub-quality/ub-quality.cjs",
+          "--compare",
+          ".icm/qualita-veloce/03_confronto/output/A.json",
+          ".icm/qualita-veloce/03_confronto/output/B.json",
+          ".icm/qualita-veloce/03_confronto/output/C.json"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "03b_test-windows",
+      "objective": "Correggere i test che falliscono sulla CI Windows della PR 19 prima del merge su main, nei soli file di W1 e W2: GIT_CONFIG_GLOBAL 'NUL' su win32 in tests/light-path.test.cjs (W1); findExclude di repository-setup.cjs confronta anche la root canonicalizzata, con regressione su root raggiunta da link (W2); ciclo di correzione guidato dai log della CI letti dopo la pubblicazione congiunta con percorso-leggero 04_banco (W5). W4 (rebuildProject di bench.cjs con core.autocrlf=false) e' requisito obbligatorio di percorso-leggero 04_banco, che possiede bench.cjs e il suo test, rossi dalla fase 03 di quella catena. Nessun test saltato o condizionato a win32; crapper, mutator e dryer con ricevuta v2; CI Windows verde come condizione di merge, non di check (W6).",
+      "contract": ".icm/qualita-veloce/03b_test-windows/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        "tools/ub-quality/ub-quality.cjs",
+        ".claude/routing/quality-receipt.cjs"
+      ],
+      "outputs": [
+        "tests/light-path.test.cjs",
+        "repository-setup.cjs",
+        "tests/repository-setup.test.cjs",
+        ".icm/qualita-veloce/03b_test-windows/output/quality.json",
+        ".icm/qualita-veloce/03b_test-windows/output/review.json",
+        ".icm/qualita-veloce/03b_test-windows/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_confronto"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/03b_test-windows",
+          "--tests",
+          "tests/light-path.test.cjs",
+          "tests/repository-setup.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "04_rivalidazione",
+      "objective": "Rivalidare percorso-leggero dopo la modifica di quality-receipt.cjs, ub-quality.cjs, dei loro test e di tests/light-path.test.cjs (03b): rigenerare in v2 con il wrapper nuovo review e ricevuta di percorso-leggero 01 (base 7620f49), 02 (base registrata dall'orchestratore, oggi f6b9129) e 03 (base del suo review.json, oggi f23a33a), ciascuna con review sulla base, run, review --equivalent sulla stessa base (motivi gia' presenti conservati a id invariato) e riga Dryer: verificata nell'handoff (DR11, DR12), poi icm.cjs check di percorso-leggero 01, 02 e 03 in ordine; il gate di 04_banco deve tornare aperto. Non parte senza confronto superato (A7) e senza 03b chiusa.",
+      "contract": ".icm/qualita-veloce/04_rivalidazione/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-leggero/run.json",
+        ".icm/percorso-leggero/01_quality-plan-mode/CONTEXT.md",
+        ".icm/percorso-leggero/02_light-path-core/CONTEXT.md",
+        ".icm/percorso-leggero/03_policy-integration/CONTEXT.md"
+      ],
+      "outputs": [
+        ".icm/qualita-veloce/04_rivalidazione/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_confronto",
+        "03b_test-windows"
+      ],
+      "profile": "catena-icm",
+      "class": "catena",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/icm.cjs",
+          "gate",
+          ".icm/percorso-leggero/run.json",
+          "04_banco"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "05_distribuzione-kit",
+      "objective": "Correggere F1: install.cjs distribuisce tools/ub-quality/ub-quality.cjs ma non tools/ub-quality/bail-runner.cjs, che il wrapper richiede (ub-quality.cjs:13), quindi nel progetto installato ub-quality non parte. Aggiungere bail-runner.cjs a extraAssets (install.cjs:22) e in tests/kit-extra-assets.test.cjs aggiornare A10/A10b/A11 e aggiungere A13, una regressione generale che segue in modo transitivo i require relativi degli asset extra e li vuole tutti distribuiti; rosso prima della correzione, percorsi POSIX, nessuna shell, nessun test condizionato a win32. Ricevuta v2 con crapper, dryer e mutator su install.cjs.",
+      "contract": ".icm/qualita-veloce/05_distribuzione-kit/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        "tools/ub-quality/ub-quality.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "auto-update.cjs",
+        "tests/ptc-local-install.test.cjs"
+      ],
+      "outputs": [
+        "install.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        ".icm/qualita-veloce/05_distribuzione-kit/output/quality.json",
+        ".icm/qualita-veloce/05_distribuzione-kit/output/review.json",
+        ".icm/qualita-veloce/05_distribuzione-kit/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_wrapper-veloce"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/05_distribuzione-kit",
+          "--tests",
+          "tests/kit-extra-assets.test.cjs",
+          "tests/ptc-local-install.test.cjs"
+        ],
+        "timeoutMs": 300000
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+OK .icm/bench-kit/02_lavori
+TAP version 13
+# Subtest: TASKS elenca gli otto lavori come nel protocollo
+ok 1 - TASKS elenca gli otto lavori come nel protocollo
+  ---
+  duration_ms: 1.592661
+  type: 'test'
+  ...
+# Subtest: TASKS riporta soltanto i quattro campi pubblici
+ok 2 - TASKS riporta soltanto i quattro campi pubblici
+  ---
+  duration_ms: 3.145554
+  type: 'test'
+  ...
+# Subtest: decode inverte la codifica gzip base64
+ok 3 - decode inverte la codifica gzip base64
+  ---
+  duration_ms: 0.357307
+  type: 'test'
+  ...
+# Subtest: applyPatch sostituisce una sola occorrenza
+ok 4 - applyPatch sostituisce una sola occorrenza
+  ---
+  duration_ms: 0.10326
+  type: 'test'
+  ...
+# Subtest: applyPatch rifiuta zero o più occorrenze
+ok 5 - applyPatch rifiuta zero o più occorrenze
+  ---
+  duration_ms: 0.425358
+  type: 'test'
+  ...
+# Subtest: cleanEnv toglie solo le variabili di Node che alterano i test
+ok 6 - cleanEnv toglie solo le variabili di Node che alterano i test
+  ---
+  duration_ms: 0.130052
+  type: 'test'
+  ...
+# Subtest: buildNodeArgs sceglie i flag in base al supporto TypeScript
+ok 7 - buildNodeArgs sceglie i flag in base al supporto TypeScript
+  ---
+  duration_ms: 0.129451
+  type: 'test'
+  ...
+# Subtest: freezeDigest è una sha256 stabile
+ok 8 - freezeDigest è una sha256 stabile
+  ---
+  duration_ms: 6.555923
+  type: 'test'
+  ...
+# Subtest: freezeDigest ignora CRLF e ordine delle chiavi
+ok 9 - freezeDigest ignora CRLF e ordine delle chiavi
+  ---
+  duration_ms: 9.306719
+  type: 'test'
+  ...
+# Subtest: freezeDigest cambia con ogni campo di ogni lavoro
+ok 10 - freezeDigest cambia con ogni campo di ogni lavoro
+  ---
+  duration_ms: 32.008414
+  type: 'test'
+  ...
+# Subtest: writeWorkspace scrive avvio, regressioni e package.json
+ok 11 - writeWorkspace scrive avvio, regressioni e package.json
+  ---
+  duration_ms: 1.904394
+  type: 'test'
+  ...
+# Subtest: writeWorkspace funziona su una cartella già esistente
+ok 12 - writeWorkspace funziona su una cartella già esistente
+  ---
+  duration_ms: 1.394236
+  type: 'test'
+  ...
+# Subtest: oracleFiles restituisce percorso e contenuto
+ok 13 - oracleFiles restituisce percorso e contenuto
+  ---
+  duration_ms: 1.291856
+  type: 'test'
+  ...
+# Subtest: verifyTask lancia in ordine caricamento, oracolo, regressioni, riferimento e mutanti
+ok 14 - verifyTask lancia in ordine caricamento, oracolo, regressioni, riferimento e mutanti
+  ---
+  duration_ms: 5.879404
+  type: 'test'
+  ...
+# Subtest: verifyTask passa a spawn comando e opzioni esatti
+ok 15 - verifyTask passa a spawn comando e opzioni esatti
+  ---
+  duration_ms: 4.171984
+  type: 'test'
+  ...
+# Subtest: verifyTask: spawn con status 0 su tutto dà esito atteso
+ok 16 - verifyTask: spawn con status 0 su tutto dà esito atteso
+  ---
+  duration_ms: 4.438477
+  type: 'test'
+  ...
+# Subtest: verifyTask: uno status diverso da zero vale rosso
+ok 17 - verifyTask: uno status diverso da zero vale rosso
+  ---
+  duration_ms: 2.856985
+  type: 'test'
+  ...
+# Subtest: verifyTask prepara le cartelle con i file giusti
+ok 18 - verifyTask prepara le cartelle con i file giusti
+  ---
+  duration_ms: 2.748056
+  type: 'test'
+  ...
+# Subtest: verifyTask carica solo i file .ts dell'avvio
+ok 19 - verifyTask carica solo i file .ts dell'avvio
+  ---
+  duration_ms: 3.149274
+  type: 'test'
+  ...
+# Subtest: verifyTask esegue ogni mutante nella sua cartella
+ok 20 - verifyTask esegue ogni mutante nella sua cartella
+  ---
+  duration_ms: 4.327197
+  type: 'test'
+  ...
+# Subtest: verifyTask segnala un mutante non applicabile
+ok 21 - verifyTask segnala un mutante non applicabile
+  ---
+  duration_ms: 2.914871
+  type: 'test'
+  ...
+# Subtest: ogni lavoro reale ha schema, mutanti e oracolo completi
+ok 22 - ogni lavoro reale ha schema, mutanti e oracolo completi
+  ---
+  duration_ms: 0.716316
+  type: 'test'
+  ...
+# Subtest: lo spazio di lavoro reale non contiene oracolo, riferimento o indizi
+ok 23 - lo spazio di lavoro reale non contiene oracolo, riferimento o indizi
+  ---
+  duration_ms: 2.870948
+  type: 'test'
+  ...
+# Subtest: le righe di verifica dell'oracolo non compaiono altrove
+ok 24 - le righe di verifica dell'oracolo non compaiono altrove
+  ---
+  duration_ms: 6.850716
+  type: 'test'
+  ...
+# Subtest: verifyTask reale su T6: quattro condizioni vere e mutanti rossi
+ok 25 - verifyTask reale su T6: quattro condizioni vere e mutanti rossi
+  ---
+  duration_ms: 1164.833211
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1370.713537
+02_lavori: 8 lavori verificati

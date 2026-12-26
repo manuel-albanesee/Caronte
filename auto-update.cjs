@@ -3,7 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { filePath } = require('./.claude/routing/icm.cjs');
-const { install, atomicWrite, kitAsset, installationFile, begin, end } = require('./install.cjs');
+const { install, atomicWrite, kitAsset, extraAssets, installationFile, begin, end } = require('./install.cjs');
 
 // Last revision before the installer started recording the installed commit.
 const legacyRevision = 'ffba232a2e00c3c04428f3776d85ed808da3ce80';
@@ -32,7 +32,7 @@ function checkoutRevision() {
 
 function snapshotAt(revision) {
   const names = ['CLAUDE.md', 'previous-files.json'];
-  const tree = git(['ls-tree', '-rz', revision, '--', '.claude', 'tools/ptc-local', ...names]).stdout.toString('utf8');
+  const tree = git(['ls-tree', '-rz', revision, '--', '.claude', 'tools/ptc-local', ...extraAssets, ...names]).stdout.toString('utf8');
   const entries = [];
   for (const row of tree.split('\0').filter(Boolean)) {
     const [mode, type, object] = row.slice(0, row.indexOf('\t')).split(' ');
@@ -199,4 +199,4 @@ if (require.main === module && process.argv[2] === '--caronte-session-start') {
   }
 }
 
-module.exports = { checkoutRevision, configureAutoUpdate, hasInstallation, installedRevision, installFromCheckout, updateMessage, updateProject };
+module.exports = { snapshotAt, checkoutRevision, configureAutoUpdate, hasInstallation, installedRevision, installFromCheckout, updateMessage, updateProject };
