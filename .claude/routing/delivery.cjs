@@ -5,6 +5,8 @@ const { randomUUID } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { deliveryEvent } = require('./telemetry.cjs');
 const { filePath } = require('./icm.cjs');
+const state = require('./state.cjs');
+const { digestOf } = require('./formal/config.cjs');
 
 const runner = 'node .claude/routing/delivery.cjs';
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -249,13 +251,7 @@ function load(repo, id) {
 function loadPlan(root, id) {
   return { ...load(locate(root), id), id };
 }
-function active(repo) {
-  try { return read(path.join(repo.state, 'active.json')); }
-  catch (error) {
-    if (error.code === 'ENOENT') return null;
-    throw error;
-  }
-}
+const active = repo => state.readGrant(repo.state);
 function assignmentFor(repo, event) {
   const grant = active(repo);
   if (!grant || grant.session !== event.session_id) return null;
@@ -270,18 +266,26 @@ function isManagedWorker(root, event) {
   if (isKitProfile(event.agent_type)) return true;
   return matchesAssignment(assignmentFor(locate(root), event), event);
 }
+function requireUnreviewed(repo, id) {
+  if (fs.existsSync(path.join(repo.state, id, 'review.json'))) throw Error('Piano già revisionato. Prepara un nuovo REVIEW_ID.');
+}
+// Identità della richiesta: la stessa chiamata ripetuta è un nuovo tentativo, una chiamata diversa chiede un secondo permesso.
+function requestOf(id, event) {
+  const { subagent_type: profile, prompt = '' } = event.tool_input;
+  const requestDigest = digestOf({ id, session: event.session_id, profile, prompt: String(prompt) });
+  return { id, session: event.session_id, requestId: event.tool_use_id || requestDigest, requestDigest };
+}
 function authorize(root, id, event) {
   const repo = locate(root), spec = load(repo, id);
   if (event.agent_id || !event.session_id) throw Error('Solo la sessione orchestratore può aprire una delega scrivibile.');
   if (event.tool_input?.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
   if (spec.profile !== event.tool_input?.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
-  if (fs.existsSync(path.join(repo.state, id, 'review.json'))) throw Error('Piano già revisionato. Prepara un nuovo REVIEW_ID.');
-  const grant = active(repo);
-  if (spec.isolation) verifyCandidate(root, spec, !grant?.agent);
-  if (grant?.id === id && grant.session === event.session_id && !grant.agent) return;
-  if (grant) throw Error('Chiudi la delega scrivibile precedente con review ' + grant.id + '.');
-  if (spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
-  fs.writeFileSync(path.join(repo.state, 'active.json'), JSON.stringify({ id, session: event.session_id }), { flag: 'wx', mode: 0o600 });
+  requireUnreviewed(repo, id);
+  if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
+  state.authorize(repo.state, requestOf(id, event), grant => {
+    requireUnreviewed(repo, id);
+    if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
+  });
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
 // Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).
@@ -537,10 +541,6 @@ function checkDirectEdit(event, { repo, spec }) {
   const absolute = path.resolve(event.cwd || repo.root, target);
   if (!spec.files.some(file => relativeFile(repo.root, file, true) === absolute)) throw Error('File fuori dal perimetro scrivibile: ' + target);
 }
-// Unico punto che lega la delega aperta al primo worker che la usa.
-function bindWorker({ repo, grant }, event) {
-  if (!grant.agent) save(path.join(repo.state, 'active.json'), { ...grant, agent: event.agent_id });
-}
 function enforceWorker(root, event) {
   if (!event.agent_id || routeSpecialProfile(root, event)) return;
   const strict = isolationStrict(root);
@@ -552,7 +552,8 @@ function enforceWorker(root, event) {
   if (assignment.shell) checkShell(root, event, assignment);
   else if (assignment.spec.isolation) checkIsolatedEdit(root, event, assignment);
   else checkDirectEdit(event, assignment);
-  bindWorker(assignment, event);
+  // Ultimo passo e unico punto che lega la delega: fallisce se nel frattempo è cambiata o un altro worker l'ha presa.
+  state.bind(assignment.repo.state, assignment.grant, event.agent_id);
 }
 // Cancellazione di un file del piano nella copia candidata (il worker non ha altri strumenti per cancellare).
 function remove(root, id, rel) {
@@ -720,8 +721,7 @@ function discard(root, id) {
   const repo = locate(root), spec = load(repo, id);
   if (!spec.isolation) throw Error('Il piano non è isolato.');
   fs.rmSync(spec.isolation.candidateDir, { recursive: true, force: true });
-  const grant = active(repo);
-  if (grant?.id === id) fs.unlinkSync(path.join(repo.state, 'active.json'));
+  state.release(repo.state, id);
   return { discarded: true, candidateDir: spec.isolation.candidateDir };
 }
 // Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
@@ -781,13 +781,6 @@ function check(root, id) {
     id, inputTree: before, outcome: !unchanged ? 'stale' : ok ? 'pass' : 'fail',
     durationMs: Date.now() - started, checks: results.length });
   return { ok, unchanged, results, receipt };
-}
-// Chiude la delega aperta sul piano, se è questa, e la restituisce.
-function releaseGrant(repo, id) {
-  const grant = active(repo);
-  if (grant?.id !== id) return null;
-  fs.unlinkSync(path.join(repo.state, 'active.json'));
-  return grant;
 }
 function testEvidenceFrom(report) {
   return (report.results || []).map(result => ({
@@ -853,8 +846,7 @@ function review(root, id) {
   const dir = path.join(repo.state, id);
   const iso = spec.isolation ? reviewIsolated(repo, spec, isolationModule(root), dir) : null;
   if (iso?.rejected) {
-    save(path.join(dir, 'review.json'), iso.rejected);
-    releaseGrant(repo, id);
+    state.release(repo.state, id, () => save(path.join(dir, 'review.json'), iso.rejected));
     return iso.rejected;
   }
   const { current, patch, changed, checks, simulated, testEvidence, freshness, extra } = iso ? isolatedOutcome(iso) : reviewDirect(repo, spec, dir);
@@ -865,9 +857,8 @@ function review(root, id) {
     ...(fs.existsSync(receipt) ? { receipt } : {}), noTestsReason: spec.noTestsReason,
   };
   attachCriteria(result, spec, dir, checks);
-  // Prima la revisione su disco, poi il rilascio: un arresto a metà non lascia una delega chiusa senza esito.
-  save(path.join(dir, 'review.json'), result);
-  const grant = releaseGrant(repo, id);
+  // Prima la revisione su disco, poi il rilascio, sotto lo stesso lock: un arresto a metà non lascia una delega chiusa senza esito.
+  const grant = state.release(repo.state, id, () => save(path.join(dir, 'review.json'), result));
   if (grant && changed.length) deliveryEvent(repo.root, { type: 'review', session: grant.session, id, inputTree: current, outcome: checks });
   return result;
 }
