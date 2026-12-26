@@ -5,6 +5,79 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 ## Obiettivo
 `ub-quality.cjs --run` diventa più veloce a parità di controlli: crapper, dryer e mutator restano tutti eseguiti. Con `--receipt` scrive una ricevuta v2 che il check della fase 01 accetta, dryer compreso: il dryer analizza davvero anche i file JS (oggi li salta con «dryer: non supporta») e la ricevuta prova la lettura di ogni file soggetto.
 
+## Riapertura A7: conteggio di `executed`
+La fase era chiusa con ricevuta valida (BASE_02 della prima chiusura: 23a2263). Si riapre per A7 dopo il secondo tentativo della fase 03, fallito con la precondizione soddisfatta. In questa riapertura cambia solo il conteggio di `mutation.executed`; tutte le altre scelte e i criteri 1-15 restano come sono e restano verdi.
+
+Evidenza:
+- Secondo tentativo della fase 03, con lo stesso `review.json` (`ranges: [[36,36]]`) in `$R/A`, `$R/B` e `$R/C`, sul file `.claude/routing/isolation-guard.cjs`:
+  - A: 280 s, 1 worker, `full`;
+  - B: 150 s, 3 worker, `full`, timeouts 0;
+  - C: 96 s, `incremental`, `reuse.kind: same`, timeouts 0.
+
+  A, B e C hanno dato 24 `killed`, 2 `survived` e 0 `uncovered`. `--compare` è uscito con 1 con un solo motivo: «C .claude/routing/isolation-guard.cjs: executed 26 diverso dai sopravvissuti di B (2)».
+- Causa: `mutationOf` conta le righe `KILLED|SURVIVED file:line` del log. Il mutator stampa però un esito per ogni sito coperto, compresi quelli riportati dallo storico (`_carry_forward` e `_statuses` di `engine.py`). Il conteggio dal log quindi non distingue i mutanti eseguiti da quelli riportati.
+- Diagnosi con `UB_BAIL_LOG`:
+  - since-last-run: 4 avvii in 77 s;
+  - mutate-all: 28 avvii in 125 s.
+
+  In entrambi i casi il log ha 26 righe di esito. Il mutator fa 2 esecuzioni fisse in più, baseline (`_remember_baseline`) e sonda (`_probe_worker`), solo se ha selezionato almeno un sito; senza siti selezionati non fa nessuna esecuzione. Ogni mutante eseguito è una sola esecuzione, senza ripetizioni, e un timeout conta come `killed`.
+- Il wrapper invoca il mutator una volta per sorgente e svuota il registro prima di ogni invocazione. Il registro della corsa finale arriva a `mutationOf` come `x.run.bail`; quello della sonda (`probeForms`) è separato e non conta.
+- Con il comando canonico (`--all-tests`, oppure il sorgente `bail-runner.cjs`) il bail-runner non c'è, quindi il registro resta vuoto e `timeoutsOf` restituisce `null`.
+- La ricevuta v2 (`countReasons` di `quality-receipt.cjs`) richiede `executed` intero >= 0. Un valore `null` fa fallire il check. `checkBC` di `--compare` confronta `executed` con i sopravvissuti di B, quindi un `null` fa fallire anche il confronto.
+
+Scostamento motivato da A1 del disegno. A1 prevede che `executed` si conti dalle righe `LABEL file:line desc` del log, e il disegno non si modifica perché è un input della fase 01. Questo contratto sostituisce quella regola con le seguenti, per l'evidenza qui sopra:
+- con il bail-runner, `executed` si misura dal registro `UB_BAIL_LOG`;
+- con il comando canonico, `executed` si ricava dal log solo nei piani `--mutate-all` (`full` o `lines`), dove ogni esito entro le righe è prodotto da questa invocazione.
+
+A4 non cambia: `executed` di C resta uguale ai sopravvissuti di B. La fase 01 non si riapre, perché la ricevuta v2 non cambia schema.
+
+Decisione (R1-R5, da applicare senza cambiarla). Tutto sta in `tools/ub-quality/ub-quality.cjs`. Le funzioni nuove sono pure, piccole ed esportate:
+- R1. `startsOf(bailText)` conta le righe il cui primo token, dopo `trim` e separazione su spazi, è `start`. Le righe `end`, `enospc`, vuote o malformate non contano. `timeoutsOf` non cambia.
+- R2. `outcomeLinesOf(text, lines)` restituisce `{ covered, survived }` e usa la regex `/^(KILLED|SURVIVED) +\S+:(\d+) /gm`, la stessa forma di oggi più il gruppo del numero di riga:
+  - una riga conta solo se il suo numero di riga è in `lines`; con `lines` `null` o assente contano tutte;
+  - `covered` conta le righe `KILLED` e `SURVIVED`, `survived` solo le righe `SURVIVED`.
+- R3. `executedOf({ bail, text, plan, canonical })`, con `o = outcomeLinesOf(text, plan.lines)`:
+  - Comando canonico: con `plan.mode === 'incremental'` restituisce `null` (difesa: per R4 non deve succedere), altrimenti restituisce `o.covered`.
+  - Bail-runner:
+    - `s = startsOf(bail)` ed `e = s === 0 ? 0 : s - 2`;
+    - `low = plan.mode === 'incremental' ? o.survived : o.covered`;
+    - restituisce `e` se valgono insieme `s !== 1`, `e >= low` ed `e <= o.covered`, altrimenti `null`.
+
+  Motivo dei limiti:
+  - in `full` e `lines` (`--mutate-all`) ogni sito coperto entro le righe viene eseguito, quindi `e` deve essere uguale a `covered`;
+  - in `incremental` il mutator salta solo i siti `killed` con forma invariata, quindi ogni sito finale `survived` è stato eseguito in questa invocazione (`e >= survived`) e nessun sito oltre i coperti (`e <= covered`).
+
+  Con `s === 1` c'è una baseline senza sonda, cioè un registro incoerente.
+- R4. `canonicalPlan(plan, canonical)`: con il comando canonico un piano `incremental` diventa `{ mode: 'lines', lines: plan.lines, reuse: null }` se `plan.lines` è un array, altrimenti `FULL`. Ogni altro piano, e ogni piano con il bail-runner, resta invariato.
+  - Si applica in `mutateFile` al piano `first`, prima di `invokeRetry`: `canonical` è `sel.command === k.o.testCommand`, la stessa condizione già usata per `timeouts`.
+  - Motivo: con il comando canonico il registro è vuoto, quindi un incrementale non sarebbe misurabile.
+  - Costo, accettato: `--all-tests` e la mutazione di `bail-runner.cjs` stesso perdono il riuso incrementale. La corsa A di `--compare` è già `--full`, quindi non cambia.
+- R5. `mutationOf` scrive `executed: executedOf({ bail: x.run.bail, text: x.run.text, plan: x.plan, canonical: x.sel.command === k.o.testCommand })`. Il piano è quello finale restituito da `invokeRetry`, quindi `FULL` dopo un ripasso.
+  - Se il valore è `null`, il wrapper scrive con `k.ctx.out` una riga `ub-quality: executed non misurabile per <rel>: avvii <s>, coperti <covered>, sopravvissuti <survived>, mode <mode>`. Nella riga, `<s>` è `startsOf(bail)` anche con il comando canonico.
+  - L'exit del wrapper non cambia. Il `null` resta in ricevuta e fa fallire `quality-receipt.cjs check` (`countReasons`) e `--compare`: la discordanza emerge e non si corregge in silenzio.
+  - Per tenere `mutationOf` sotto CRAP 10, il calcolo e la riga d'uscita stanno in una funzione a parte; `mutationOf` resta un costruttore di oggetto senza rami nuovi.
+
+Casi attesi di `executedOf` (sono anche i test del criterio 16):
+
+| caso | comando | mode | avvii S | righe di esito (covered / survived) | `executed` |
+|---|---|---|---|---|---|
+| c1 | bail | full | 28 | 26 / 2 | 26 |
+| c2, fase 03 | bail | incremental | 4 | 26 / 2 | 2 (oggi 26) |
+| c3 | bail | full | 0 | 0 / 0 | 0 |
+| c4, registro mancante | bail | full | 0 | 26 / 2 | `null` |
+| c5 | bail | full | 1 | 0 / 0 | `null` |
+| c6, avvii insufficienti | bail | full | 4 | 26 / 2 | `null` |
+| c7 | bail | incremental | 2 | 26 / 2 | `null` (0 < 2) |
+| c8 | bail | incremental | 30 | 26 / 2 | `null` (28 > 26) |
+| c9, limite basso | bail | incremental | 4 e 3 | 26 / 2 | 2 e `null` |
+| c10, limite alto | bail | incremental | 28 e 29 | 26 / 2 | 26 e `null` |
+| c11, filtro righe | bail | lines `[10,11]` | 4 | righe 10, 11, 30: 2 / 0 | 2 |
+| c12, filtro righe | canonico | lines `[10,11]` | 0 | righe 10, 11, 30: 2 / 0 | 2 |
+| c13 | canonico | full | 0 | 26 / 2 | 26 |
+| c14, difesa | canonico | incremental | 0 | 26 / 2 | `null` |
+| c15 | bail | full | 2 | 0 / 0 | 0 |
+| c16, rumore | bail | full | 4 | 2 valide più `KILLED src/a.cjs:3` senza descrizione e una riga di rumore | 2 |
+
 ## Scelte confermate
 - D1: il default dei worker è max(1, `os.cpus().length` - 1). `--workers N` ha la precedenza su `UB_MUTATOR_WORKERS`, che ha la precedenza sul default. Un valore non valido dà exit 2 con messaggio. Al mutator arriva `--max-workers N`.
 - D2: le righe da mutare sono l'unione degli intervalli [line, endLine] delle forme toccate dagli intervalli di `output/review.json` della cartella `--receipt`. Le forme si ricavano da una scansione (`--scan`) o dallo snapshot. Il mutator riceve `--mutate-all --lines <...>`, con `mode: lines`. `cli.py` accetta solo numeri singoli separati da virgola (verificato): il wrapper espande gli intervalli in `n,n+1,...` senza spazi.
@@ -41,7 +114,7 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
   - senza git non ci sono cache né riuso.
 
   La root resta pulita e il comportamento di M1-M12 non cambia. Il file `UB_BAIL_LOG` sta nella stessa cache o nella cartella del run R (T1a, fuori dalla cartella M di T1b), mai nella root. Il wrapper lo crea vuoto prima di ogni invocazione.
-- D5, A1: ricevuta `version: 2` con `host`, e con `files[i].mutation` per ogni sorgente analizzato dal mutator, nella forma definita dal contratto 01. `testCommand` resta il comando canonico, mentre `command` è quello effettivo per file.
+- D5, A1: ricevuta `version: 2` con `host`, e con `files[i].mutation` per ogni sorgente analizzato dal mutator, nella forma definita dal contratto 01. `testCommand` resta il comando canonico, mentre `command` è quello effettivo per file. `executed` segue R1-R5 della sezione «Riapertura A7», non il conteggio delle righe del log di A1.
 - A4: `--compare A.json B.json C.json` ha exit 0 solo se valgono tutte le condizioni seguenti, altrimenti exit 1 con l'elenco dei motivi:
   - Insiemi di file:
     - i tre insiemi di file coincidono;
@@ -143,6 +216,12 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 - `tests/ub-quality.test.cjs` (modifica: test del wrapper, dell'ordine dei test O1, del bail runner, del dryer e correzione W3)
 - `tests/ub-quality-metrics.test.cjs` (modifica: test sulla cache nel git common dir, sull'assenza di riuso senza git e sulla root pulita dopo il riuso)
 
+Nella riapertura A7 il worker modifica solo:
+- `tools/ub-quality/ub-quality.cjs`, con R1-R5 e l'export di `startsOf`, `outcomeLinesOf`, `executedOf` e `canonicalPlan`;
+- `tests/ub-quality.test.cjs`, con i test del criterio 16.
+
+`tools/ub-quality/bail-runner.cjs` e `tests/ub-quality-metrics.test.cjs` restano invariati: il primo non ha riferimenti a `executed`, il registro o le righe `KILLED`, e il formato di `UB_BAIL_LOG` non cambia. Restano comunque output della fase e soggetti della procedura di qualità.
+
 ## Criteri di accettazione
 1. D1: il default, la precedenza opzione > variabile > default, gli errori d'uso e il valore di `--max-workers` nell'invocazione sono coperti da test.
 2. D2: un test verifica le righe passate con una funzione toccata parzialmente, espanse in numeri singoli separati da virgola. Un file nuovo produce `full`; un `--lines` espanso oltre 8000 caratteri produce `full`.
@@ -188,6 +267,28 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
     - mutator finto che scrive ENOSPC nel suo log, oppure `No space left on device` in `UB_BAIL_LOG`: exit 1, nessuna ricevuta e messaggio con il percorso del log.
 15. CRAP: ogni funzione di `tools/ub-quality/ub-quality.cjs` e di `tools/ub-quality/bail-runner.cjs` toccata in questa fase (nuova o modificata, compresa `orderTests`) ha CRAP < 10 nell'esito del crapper della ricevuta. Il valore si ottiene scomponendo in funzioni più piccole e aggiungendo test, senza cambiare comportamento: i criteri 1-14 restano verdi e non si alzano soglie né si escludono funzioni. Al giro ufficiale precedente (59 minuti, 365 mutanti uccisi su 370) superavano il limite `checkModes` 27.8, `planMode` 13, `checkTimeoutsAndHost` 12.7, `checkAB` 11.4, `cmdRun` 11, `mutateFile` 11 e `checkBC` 10.4.
 
+Criteri della riapertura A7. Ogni test nuovo si scrive prima e si vede rosso sul codice della prima chiusura; l'handoff riporta il nome del test e il motivo del fallimento iniziale.
+
+16. R1-R3, test unitari sulle funzioni esportate:
+    - `startsOf`: sul testo `start 1-1\nend 1-1\nstart 1-2\nenospc 1-2 x\n\nstart\n  start 9-9  \n` restituisce 4 (`start 1-1`, `start 1-2`, `start` senza id, `start 9-9` con spazi); restituisce 0 su stringa vuota, su `undefined` e su un testo di sole righe `end`.
+    - `outcomeLinesOf`: separa `covered` e `survived`; con `lines` `[10,11]` scarta la riga 30; con `lines` `null` le conta tutte; non conta `KILLED src/a.cjs:3` senza descrizione né le righe di rumore.
+    - `executedOf`: un test per ogni caso c1-c16 della tabella, con l'atteso esatto, `null` compreso. I casi c9 e c10 asseriscono entrambi i lati del limite.
+16b. R4, `canonicalPlan` e integrazione:
+    - test unitari: canonico più `incremental` con righe dà `lines` con le stesse righe e `reuse: null`; canonico più `incremental` senza righe dà `full`; canonico più `lines` o `full` resta invariato; bail-runner più `incremental` resta invariato.
+    - test d'integrazione, con lo schema del test della sonda (seconda `receiptRun` nella stessa gitRoot con `REVIEW_LINES`): la seconda corsa con `--all-tests` passa al mutator `--mutate-all` e non `--since-last-run`, con `mode` `lines` oppure `full` e senza `reuse` in ricevuta. Lo stesso schema senza `--all-tests` resta `incremental` con `--since-last-run`, così il test prova che la deviazione vale solo per il canonico.
+16c. R5, integrazione con `receiptRun` e mutator finto che scrive `opts.env.UB_BAIL_LOG`:
+    - corsa incrementale (schema della sonda), mutator finto che stampa 26 righe di esito, 2 `SURVIVED` e 24 `KILLED`, su righe dentro il piano, e scrive 4 righe `start` con le loro `end`: `executed` = 2 e nessuna riga `executed non misurabile`;
+    - comando bail, stdout con righe `KILLED` valide e registro vuoto: `executed` = `null`, compare la riga `ub-quality: executed non misurabile per src/a.cjs` con avvii 0, l'exit del wrapper resta quello del caso senza anomalia e `quality-receipt.cjs check` sulla ricevuta prodotta fallisce con il motivo di `countReasons` su `executed`;
+    - `--compare` su una terna in cui C ha `executed: null`: exit 1 con il motivo `C <file>: executed null diverso dai sopravvissuti di B (<n>)`. Il messaggio di `checkBC` non cambia; il test ne usa il testo attuale.
+16d. Test esistenti basati sul log, da aggiornare in questo modo e solo così:
+    - `'--receipt: l oggetto mutation riporta forme, conteggi, esiti ed executed dal log (D7)'` (oggi intorno alla riga 1211). Il mutator finto stampa 2 righe valide ma non scrive il registro, e il comando è il bail-runner: con R3 darebbe `null`. Il test diventa «... ed executed dal registro (D7)» e il mutator finto scrive in `opts.env.UB_BAIL_LOG` 4 righe `start` con le loro `end` (2 fisse più 2 mutanti). L'atteso resta `executed` = 2 e tutte le altre asserzioni restano. Se il piano della fixture non comprende le righe 10 e 20, si sistema la fixture (piano `full`), non l'atteso.
+    - `'invokeMutator: il log bail del giro arriva ai timeouts della ricevuta'` (oggi intorno alla riga 1998) scrive `start 1-1` e basta, quindi con R3 `executed` diventa `null`. L'asserzione `timeouts` = 1 e `status` 0 resta. Il test aggiunge `assert.equal(m.executed, null)`, perché un registro con un solo avvio è incoerente (c5).
+    - Prima di consegnare, il worker cerca in `tests/ub-quality.test.cjs` ogni mutator finto che stampa righe `KILLED` o `SURVIVED`, oppure che scrive `UB_BAIL_LOG`. Riporta nell'handoff l'elenco con l'esito di ciascuno. Un test che asserisce un check verde con righe di esito e senza registro va corretto scrivendo il registro, non togliendo l'asserzione. Alla lettura del contratto risultano soltanto i due test sopra; i test di `cmpFile` e di `compareReceipts` costruiscono ricevute a mano e non cambiano.
+16e. Qualità della riapertura:
+    - `startsOf`, `outcomeLinesOf`, `executedOf`, `canonicalPlan`, la funzione della riga d'uscita di R5, `mutationOf` e `mutateFile` hanno CRAP < 10 nella ricevuta. `mutateFile` era a 11: la riga di R4 non deve alzarlo, e se serve si estrae il calcolo di `first`.
+    - Nel codice toccato da R1-R5 non sopravvive nessun mutante. Questo vale in particolare per gli operatori di confronto di R3 (`!==`, `>=`, `<=`, `=== 0`, la costante 2) e per il test `incremental` di R3 e R4: li uccidono i casi c5, c9, c10, c14 e c15.
+    - I criteri 1-15 restano verdi.
+
 ## Casi negativi obbligatori
 - `--workers 0`, `--workers abc` e `UB_MUTATOR_WORKERS=-1`;
 - impronta diversa con richiesta di riuso;
@@ -219,6 +320,14 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 - cartella E già cancellata dal figlio prima del `finally` del bail-runner: exit 0, nessuna eccezione;
 - cartella temporanea del dryer già rimossa: stesso status del caso normale, nessun `ENOENT` in uscita;
 - `checkTimeoutsAndHost` con `timeouts` `undefined`: il motivo riporta `undefined`, non `null`.
+- Riapertura A7:
+  - registro vuoto con il bail-runner e righe di esito nel log: `executed` `null`, riga `executed non misurabile`, check della ricevuta respinto;
+  - registro con un solo avvio: `executed` `null`;
+  - avvii insufficienti (`full` con S - 2 < coperti): `null`, mai i coperti;
+  - avvii eccessivi (S - 2 > coperti): `null`;
+  - incrementale con S - 2 < sopravvissuti: `null`;
+  - comando canonico con piano incrementale: R4 lo trasforma prima dell'invocazione e `executedOf` restituisce comunque `null` se lo riceve;
+  - nessun ramo corregge, arrotonda o limita `executed` a un valore plausibile.
 
 ## Regole dei test
 Le fixture vanno in `fs.mkdtempSync` e si copiano con `cpSync` e `dereference: true`. Per il mutator si usa un finto binario nella fixture, come nei test attuali; il mutator reale non va eseguito nei test. Anche il dryer è un binario finto nella fixture che scrive un `dry.edn` noto (compresa la fixture «errore di sintassi, nessuna coppia»); il dryer reale non va eseguito nei test. I test devono passare con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"` e root contenente symlink. Niente letture di file reali tramite il runner PTC e nessuna dipendenza nuova.
@@ -229,17 +338,22 @@ Regole per T1 e T2:
 - Ogni test pulisce le proprie fixture in un `finally` o in `t.after`. Un test che crea R o E controlla poi che non esistano più.
 - Le tre stringhe di T2 non compaiono nei nomi dei test, nei percorsi né nei messaggi delle asserzioni. Le fixture le compongono a runtime (per esempio `'ENO' + 'SPC'`). I messaggi del wrapper si catturano con la funzione di uscita iniettata. L'uscita dei processi figli dei test si cattura e non si eredita né si stampa. Motivo: il mutator reale esegue questi test e il suo log passa dal controllo T2. Una stringa stampata dai test farebbe fallire la corsa di qualità della fase.
 
+Regole per la riapertura A7:
+- I mutator finti scrivono il registro solo in `opts.env.UB_BAIL_LOG`, che il wrapper passa per ogni invocazione. Usano l'hook `onMutator` di `receiptRun` o di `mqGit`, mai un percorso fisso.
+- Le righe `start` e `end` del registro si scrivono in coppia. Mancano le `end` solo nei test che vogliono un timeout.
+- Nessun test esegue il mutator reale né il bail-runner per misurare gli avvii: la regola «2 avvii fissi» viene dalla diagnosi, e i test la fissano sui finti.
+
 Il worker esegue solo `node --test tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs`. Il `--test-command` della procedura di qualità comprende anche `tests/quality-receipt.test.cjs`, perché il verify di fase lo richiede, ma quel file resta fuori dal perimetro del worker. Il worker non lo esegue e non lo modifica.
 
 ## Procedura di qualità (orchestratore)
 1. `node tools/ub-quality/ub-quality.cjs --check`
-2. `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02>`, dove BASE_02 è il commit registrato all'inizio della fase, dopo il commit della fase 01.
+2. `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02>`, dove BASE_02 è il commit registrato all'inizio della fase, dopo il commit della fase 01. Per la riapertura A7, BASE_02 è il commit che registra questi contratti aggiornati, prima di qualsiasi modifica del worker (non più 23a2263). L'orchestratore lo scrive nell'handoff. Gli intervalli della review coprono così solo le modifiche R1-R5 e i test del criterio 16. I mutanti uccisi al giro precedente restano nello storico e riusabili dove la forma non cambia.
 3. Esegui:
    ```
    NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/qualita-veloce/02_wrapper-veloce --test-command "node --test tests/quality-receipt.test.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs" tools/ub-quality/ub-quality.cjs tools/ub-quality/bail-runner.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs
    ```
    Il comando usa il wrapper nuovo, quindi la ricevuta è v2 con dryer. `bail-runner.cjs`, essendo un file nuovo, deve risultare in `full` ed è soggetto per intero del dryer. Il `--test-command` nomina i tre test del verify di fase, nello stesso ordine. `quality-receipt.cjs check` respinge una ricevuta il cui `testCommand` non contiene ogni test passato con `--tests` («test non presente nel testCommand»). `tests/quality-receipt.test.cjs` entra solo nel comando dei test: non è un file del piano e non viene mutato. Il wrapper applica T1 e T2. Si può tenere anche la procedura provvisoria dell'orchestratore con `TMPDIR` dedicata, perché R nasce dentro quella cartella.
-4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 in una funzione toccata (criterio 15) il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff.
+4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 in una funzione toccata (criteri 15 e 16e) il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff. Se la ricevuta della riapertura ha un `executed` `null` o la riga `executed non misurabile`, l'orchestratore non ripete la corsa: riporta la riga e il registro del file e la fase torna al worker o a decisione-opus come evidenza nuova. La discordanza non si corregge a mano.
 5. Per ogni coppia di `dry.pairs`: `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02> --equivalent <id>:<motivo>` (stessa base del punto 2, un `--equivalent` per id). Una duplicazione non motivabile torna al worker.
 6. Handoff con la riga `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <primi 12 di dry.edn.sha256>` e gli id citati, poi `node .claude/routing/icm.cjs check .icm/qualita-veloce/run.json 02_wrapper-veloce`.
 
@@ -256,12 +370,20 @@ Sezioni:
 - Dryer: la riga di DR9 e gli id delle coppie con il motivo
 - Mutanti
 - Limiti e voci da verificare
+- Riapertura A7:
+  - BASE_02 nuova;
+  - evidenza del secondo tentativo della fase 03, con i numeri della sezione «Riapertura A7» e la causa;
+  - scostamento da A1;
+  - test rossi prima, con il nome e il motivo del fallimento;
+  - esito della ricerca del criterio 16d;
+  - `executed` per file della ricevuta nuova, confrontato con avvii e righe di esito.
 
 ## Da verificare (segnalare, non decidere)
 - Se il mutator, con `--use-existing-coverage`, non rigenera la copertura. Si verifica nel log mutator della ricevuta (atteso: nessun comando di copertura avviato).
 - Se `cli.py` accetta `--lines` insieme alla modalità since-last-run (I9). Se non lo accetta, I9 ricade su `lines`, mai su un incrementale senza righe.
 - Se `fs.appendFileSync` di una riga corta resta atomica sotto Windows con più processi; l'id univoco permette di scartare righe malformate contandole come timeout.
-- Il conteggio di `executed` dalle righe `LABEL file:line desc` del log.
+- Il conteggio di `executed` dalle righe `LABEL file:line desc` del log: risolto nella riapertura A7. Il log riporta anche gli esiti dallo storico, quindi vale R1-R5. Resta da verificare che le versioni future del mutator mantengano le 2 esecuzioni fisse (baseline e sonda) per invocazione con almeno un sito selezionato. Se cambiano, R3 dà `null` e il confronto fallisce: è il comportamento voluto, e non si adatta la costante senza nuova diagnosi.
+- Se più worker del mutator che scrivono nello stesso `UB_BAIL_LOG` producono righe malformate. Una riga `start` spezzata riduce S e porta a `null`, non a un valore sbagliato accettato.
 - I `.jsx` del corpus non hanno `node --check` (rischio residuo DR); il costo del dryer sul repository intero è di circa 11 s.
 - Se il mutator passa al comando dei test `TMPDIR`, `TMP`, `TEMP` e `UB_BAIL_TMP` (I11 dà già per scontato il passaggio di `UB_BAIL_LOG`), e dove crea le sue copie di lavoro. Se non li passa, T1c non si attiva e restano T1a e T1b.
 - Se il log per file del mutator contiene l'uscita dei test. Se non la contiene, la ricerca di ENOSPC copre soprattutto gli errori del mutator e del bail-runner (limite T2). Un possibile rafforzamento è un bail-runner che legge l'uscita dei figli: va segnalato, non deciso.
@@ -269,4 +391,10 @@ Sezioni:
 - Se `fs.rmSync` con `maxRetries: 3` basta sotto Windows con antivirus attivo. Un avanzo produce solo l'avviso di T1a.
 
 ## Criterio di arresto
-La fase è chiusa quando il check di fase passa con ricevuta v2 e i criteri 1-15 (con 3b e 5b) sono coperti e l'handoff porta la riga `Dryer:`. Ci si ferma lì; le corse D8 appartengono alla fase 03.
+La fase è chiusa quando valgono tutte queste condizioni:
+- il check di fase passa con ricevuta v2;
+- i criteri 1-15 (con 3b e 5b) e 16-16e sono coperti;
+- ogni `executed` della ricevuta è un intero;
+- l'handoff porta la riga `Dryer:` e la sezione della riapertura A7.
+
+Ci si ferma lì. Le corse D8 e la nuova serie A, B, C appartengono alla fase 03, che si ripete solo dopo questa chiusura.

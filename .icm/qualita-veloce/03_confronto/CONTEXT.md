@@ -19,7 +19,35 @@ Il primo tentativo ha seguito la versione precedente di questo contratto. Questa
   - le tre corse devono avere la stessa precondizione, cioè lo stesso `review.json`;
   - la C del primo tentativo ha riscritto stato e snapshot, quindi una C da sola non verrebbe «subito dopo B».
 - Le ricevute del primo tentativo, conservate fuori dal repository, restano evidenza e non diventano output della fase. Se l'orchestratore ne fornisce il percorso nel brief, l'handoff confronta id ed esiti dei mutanti delle nuove A e B con quelli del primo tentativo. Una divergenza significa BLOCCATO, segnalata come possibile non determinismo, senza ulteriori corse. Se le ricevute non sono disponibili, l'handoff lo dichiara.
-- Per tutto il resto la regola resta: nessuna corsa si ripete per ottenere un esito diverso. Questo secondo tentativo è l'unico ammesso.
+- Per tutto il resto la regola resta: nessuna corsa si ripete per ottenere un esito diverso. Dopo il primo tentativo era ammesso solo questo secondo. Un terzo tentativo è ammesso solo con le condizioni della sezione seguente.
+
+## Terzo tentativo (dopo la riapertura A7 della fase 02)
+- Secondo tentativo, eseguito con questo contratto.
+  - Preparazione e file: la stessa preparazione e lo stesso file. `review.json` era identico nelle tre cartelle `$R`, con `ranges: [[36,36]]`.
+  - Risultati:
+    - A: 280 s, 1 worker, `mode: full`;
+    - B: 150 s, 3 worker, `mode: full`, timeout 0;
+    - C: 96 s, `mode: incremental`, riuso `same`, timeout 0.
+  - A, B e C hanno dato 24 `killed`, 2 `survived` e 0 `uncovered`.
+  - `--compare` è uscito con 1 e un solo motivo: «C .claude/routing/isolation-guard.cjs: executed 26 diverso dai sopravvissuti di B (2)».
+- La precondizione era soddisfatta, quindi vale A7: la fase 02 si è riaperta.
+  - La causa è nel wrapper. `mutationOf` contava le righe di esito del log, che comprendono anche gli esiti riportati dallo storico.
+  - Il registro del bail runner (`UB_BAIL_LOG`) contava invece 4 avvii in C, cioè 2 siti eseguiti più 2 avvii fissi, e 28 avvii in una corsa completa. Le righe di esito erano 26 in entrambi i casi.
+  - La correzione è la decisione R1-R5 del contratto 02 (sezione «Riapertura A7»). `executed` si misura dal registro, non dalle righe del log. Se la misura manca vale `null`, e il confronto fallisce.
+- Il terzo tentativo è ammesso solo dopo che la fase 02 si è richiusa: check di fase valido con ricevuta v2 e criteri 16-16e coperti. Prima di quel momento non si lancia nessuna corsa.
+- Il terzo tentativo usa lo stesso file `.claude/routing/isolation-guard.cjs`, lo stesso comando canonico, gli stessi test selezionati ed esclusi e lo stesso script di preparazione della sezione «Scelte confermate». Si eseguono di nuovo:
+  - la preparazione, con cartelle `P` e `R` nuove;
+  - le tre corse A, B e C, in quest'ordine.
+
+  Le cartelle `$R` dei tentativi precedenti non si riusano. Si rifanno anche A e B, per gli stessi motivi del secondo tentativo: la stessa precondizione per tutte e tre le corse, e C subito dopo B. Il wrapper corretto deve inoltre produrre le tre ricevute.
+- La preparazione riscrive `output/review-preparata.json` con lo stesso script. Il file nuovo deve avere gli stessi intervalli `[[36,36]]`; se differiscono, BLOCCATO prima delle corse. `output/A.json`, `output/B.json` e `output/C.json` si sostituiscono con le ricevute del terzo tentativo.
+- Esito atteso, non garantito, che non si corregge a mano:
+  - `executed` di C è uguale ai sopravvissuti di B, cioè 2 se B ripete 24/2;
+  - `executed` di A e B è uguale ai siti coperti.
+
+  Se una ricevuta ha `executed` `null`, oppure il wrapper stampa `executed non misurabile`, il confronto è fallito. La fase si ferma con BLOCCATO e riporta la riga e il registro, senza altre corse.
+- Le ricevute dei due tentativi precedenti, se l'orchestratore ne fornisce i percorsi, servono al confronto di id ed esiti dei mutanti, con la stessa regola del secondo tentativo: una divergenza significa BLOCCATO.
+- Il terzo tentativo è l'ultimo ammesso senza una nuova correzione. Se `--compare` esce di nuovo con 1, la regola A7 riapre la fase 02 con i nuovi motivi come evidenza. Una quarta serie richiede una nuova correzione, registrata in un contratto aggiornato. Nessuna corsa si ripete per ottenere un esito diverso.
 
 ## Scelte confermate
 - I13, scelta del file. Il file è `.claude/routing/isolation-guard.cjs`, scelto nel primo tentativo prima delle corse e mantenuto. Le regole restano verificate e motivate nell'handoff:
@@ -99,14 +127,23 @@ Il primo tentativo ha seguito la versione precedente di questo contratto. Questa
 
    Riporta inoltre il file con il numero di siti, i test selezionati ed esclusi, il motivo della scelta e gli intervalli di `review-preparata.json`.
 4. `output/review-preparata.json` coincide byte per byte con `$R/A/output/review.json`, `$R/B/output/review.json` e `$R/C/output/review.json` (verificato con `cmp` e riportato nell'handoff), e i suoi intervalli sono numerici.
-5. L'handoff dichiara il primo tentativo con i suoi numeri (sezione «Correzione del contratto»), il motivo della correzione e l'esito del confronto con le ricevute del primo tentativo, oppure la loro indisponibilità.
+5. L'handoff dichiara entrambi i tentativi falliti, con i numeri e le cause:
+   - il primo (265/155/160 s): motivi «atteso mode incremental» ed «executed 26 diverso dai sopravvissuti di B (2)», causa la mancanza di `review.json`;
+   - il secondo (280/150/96 s, C `incremental` `same`, 24/2/0): motivo unico «executed 26 diverso dai sopravvissuti di B (2)», causa il conteggio dal log che comprende gli esiti dallo storico, corretto da R1-R5 nella fase 02.
+
+   L'handoff riporta anche:
+   - il motivo di ogni correzione;
+   - il commit di chiusura della fase 02 dopo la riapertura;
+   - l'esito del confronto con le ricevute dei tentativi precedenti, oppure la loro indisponibilità.
+5b. Le tre ricevute del terzo tentativo hanno `executed` intero per ogni file. L'handoff riporta, per A, B e C, `executed` e il numero di siti coperti; per C riporta anche i sopravvissuti di B.
 6. Nessun file del repository fuori da `output/` di questa fase risulta modificato (`git status --porcelain`).
 
 ## Casi negativi obbligatori
 Le ricevute e `review.json` non si modificano a mano. Il confronto è fallito in questi casi:
 - un mutante risulta `killed` in A e `survived` in B;
 - B o C hanno timeout;
-- C non è `incremental` pur avendo il `review.json` preparato.
+- C non è `incremental` pur avendo il `review.json` preparato;
+- una ricevuta ha `executed` `null`, oppure `executed` di C differisce dai sopravvissuti di B.
 
 In questi casi non si ripete la corsa per ottenere un esito diverso e non si cambia file. Se la preparazione non produce intervalli numerici, la fase si ferma con BLOCCATO prima delle corse.
 
@@ -127,7 +164,7 @@ Restano fuori:
 Sezioni:
 - Aggiunto
 - Modificato
-- Corretto (primo tentativo e motivo della correzione)
+- Corretto (primo e secondo tentativo, con numeri, cause e correzioni: precondizione `review.json`; R1-R5 della fase 02)
 - Motivi
 - Comandi ed esiti (preparazione compresa, con `P` e `R`)
 - Mutanti (sopravvissuti di B e loro riesecuzione in C; confronto con il primo tentativo)
@@ -139,4 +176,4 @@ Sezioni:
 - Gli intervalli preparati influenzano anche le coppie del dryer considerate toccate. `--compare` non le confronta, quindi l'handoff si limita a segnalarle se cambiano.
 
 ## Criterio di arresto
-La fase è chiusa quando `--compare` esce con 0 e l'handoff è scritto. Se la preparazione fallisce o `--compare` esce con 1, BLOCCATO con i motivi, senza altri tentativi.
+La fase è chiusa quando `--compare` esce con 0 sulle ricevute del terzo tentativo e l'handoff è scritto. Il terzo tentativo parte solo dopo la nuova chiusura della fase 02. Se la preparazione fallisce o `--compare` esce con 1, BLOCCATO con i motivi, senza altri tentativi. Una nuova serie richiede una nuova correzione e un contratto aggiornato.
