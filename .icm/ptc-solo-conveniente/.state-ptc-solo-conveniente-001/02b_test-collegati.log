@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: T01: piano v1 da file e da stdin danno stessi byte e hash
+ok 1 - T01: piano v1 da file e da stdin danno stessi byte e hash
+  ---
+  duration_ms: 188.383011
+  type: 'test'
+  ...
+# Subtest: T02: id duplicato, riferimento futuro e files.matches senza step files falliscono prima dell I/O
+ok 2 - T02: id duplicato, riferimento futuro e files.matches senza step files falliscono prima dell I/O
+  ---
+  duration_ms: 1.512611
+  type: 'test'
+  ...
+# Subtest: T03: nessuna sostituzione implicita di ${p}, il file letterale resta leggibile
+ok 3 - T03: nessuna sostituzione implicita di ${p}, il file letterale resta leggibile
+  ---
+  duration_ms: 2.273894
+  type: 'test'
+  ...
+# Subtest: T04: ricetta ignota, campi extra, recipe con steps sono rifiutati
+ok 4 - T04: ricetta ignota, campi extra, recipe con steps sono rifiutati
+  ---
+  duration_ms: 1.957937
+  type: 'test'
+  ...
+# Subtest: T05: limit accettato solo per 1 e 100
+ok 5 - T05: limit accettato solo per 1 e 100
+  ---
+  duration_ms: 6.034533
+  type: 'test'
+  ...
+# Subtest: T06: zero, uno, due volte nella stessa riga contano 0, 1, 1
+ok 6 - T06: zero, uno, due volte nella stessa riga contano 0, 1, 1
+  ---
+  duration_ms: 2.874703
+  type: 'test'
+  ...
+# Subtest: T07: stesso conteggio, creati in ordine inverso, ordine per percorso con K=2
+ok 7 - T07: stesso conteggio, creati in ordine inverso, ordine per percorso con K=2
+  ---
+  duration_ms: 2.494073
+  type: 'test'
+  ...
+# Subtest: T08: 999 e 1000 match esatti, oltre il tetto del piano v1 errore dichiarato
+ok 8 - T08: 999 e 1000 match esatti, oltre il tetto del piano v1 errore dichiarato
+  ---
+  duration_ms: 10.618456
+  type: 'test'
+  ...
+# Subtest: T09: ultimo file oltre il taglio con piu match vince
+ok 9 - T09: ultimo file oltre il taglio con piu match vince
+  ---
+  duration_ms: 6.031408
+  type: 'test'
+  ...
+# Subtest: T10: 262144 byte contati, 262145 incompleto, NUL incompleto, file vuoto ignorato
+ok 10 - T10: 262144 byte contati, 262145 incompleto, NUL incompleto, file vuoto ignorato
+  ---
+  duration_ms: 23.37855
+  type: 'test'
+  ...
+# Subtest: T11: riga oltre 500 caratteri, la ricetta conta e il piano v1 dichiara incompleto
+ok 11 - T11: riga oltre 500 caratteri, la ricetta conta e il piano v1 dichiara incompleto
+  ---
+  duration_ms: 1.459709
+  type: 'test'
+  ...
+# Subtest: T12: 49 file e 1 glob entrano in maxCalls=50, 50 file danno E_LIMIT_CALLS
+ok 12 - T12: 49 file e 1 glob entrano in maxCalls=50, 50 file danno E_LIMIT_CALLS
+  ---
+  duration_ms: 14.254314
+  type: 'test'
+  ...
+# Subtest: T13: 50 passi accettati, 51 rifiutati prima dell I/O, limiti oltre il massimo rifiutati
+ok 13 - T13: 50 passi accettati, 51 rifiutati prima dell I/O, limiti oltre il massimo rifiutati
+  ---
+  duration_ms: 4.984381
+  type: 'test'
+  ...
+# Subtest: T14: output multibyte al limite esatto passa, un byte in meno E_OUTPUT_TOO_LARGE
+ok 14 - T14: output multibyte al limite esatto passa, un byte in meno E_OUTPUT_TOO_LARGE
+  ---
+  duration_ms: 2.010536
+  type: 'test'
+  ...
+# Subtest: T15: regex bloccata scade con E_DEADLINE e una richiesta breve successiva funziona
+ok 15 - T15: regex bloccata scade con E_DEADLINE e una richiesta breve successiva funziona
+  ---
+  duration_ms: 398.849277
+  type: 'test'
+  ...
+# Subtest: T16: percorso esterno, ../ e link simbolico verso un sentinella non restituiscono contenuto
+ok 16 - T16: percorso esterno, ../ e link simbolico verso un sentinella non restituiscono contenuto
+  ---
+  duration_ms: 2.720864
+  type: 'test'
+  ...
+# Subtest: T17: istruzioni dentro un file sono dato, nessuna operazione aggiuntiva
+ok 17 - T17: istruzioni dentro un file sono dato, nessuna operazione aggiuntiva
+  ---
+  duration_ms: 1.10649
+  type: 'test'
+  ...
+# Subtest: T18: --expect corretto, errato e ripetizione dopo cache hit
+ok 18 - T18: --expect corretto, errato e ripetizione dopo cache hit
+  ---
+  duration_ms: 3.870122
+  type: 'test'
+  ...
+# Subtest: T19: installazione idempotente senza duplicati, server estranei preservati, opt-out
+ok 19 - T19: installazione idempotente senza duplicati, server estranei preservati, opt-out
+  ---
+  duration_ms: 56.139595
+  type: 'test'
+  ...
+# Subtest: T20: ptc_run del coordinatore sempre negato (ptc_scope); ptc_validate mai negato; confine 24/25 provato con il CLI via Bash
+ok 20 - T20: ptc_run del coordinatore sempre negato (ptc_scope); ptc_validate mai negato; confine 24/25 provato con il CLI via Bash
+  ---
+  duration_ms: 87.52469
+  type: 'test'
+  ...
+# Subtest: T21: validateOnly risponde valid senza leggere il progetto ne creare logDir
+ok 21 - T21: validateOnly risponde valid senza leggere il progetto ne creare logDir
+  ---
+  duration_ms: 0.419055
+  type: 'test'
+  ...
+# Subtest: T22: logDir non scrivibile non cambia stdout, exit e hash
+ok 22 - T22: logDir non scrivibile non cambia stdout, exit e hash
+  ---
+  duration_ms: 4.275169
+  type: 'test'
+  ...
+# Subtest: T23: senza FSR scelta nativa fsr_missing; query locale trova la ricetta senza FSR
+ok 23 - T23: senza FSR scelta nativa fsr_missing; query locale trova la ricetta senza FSR
+  ---
+  duration_ms: 2.962075
+  type: 'test'
+  ...
+# Subtest: T24: modifica a parita di size e mtime e rilevata come stale (impronta)
+ok 24 - T24: modifica a parita di size e mtime e rilevata come stale (impronta)
+  ---
+  duration_ms: 4.362632
+  type: 'test'
+  ...
+# Subtest: T25: handle: binding, rilascio, TTL, quota e permessi revocati
+ok 25 - T25: handle: binding, rilascio, TTL, quota e permessi revocati
+  ---
+  duration_ms: 1.239759
+  type: 'test'
+  ...
+# Subtest: T26: 8 richieste ripetute con la stessa cache: stdout identici e una sola voce
+ok 26 - T26: 8 richieste ripetute con la stessa cache: stdout identici e una sola voce
+  ---
+  duration_ms: 5.585528
+  type: 'test'
+  ...
+# Subtest: T27: review con caso noto fallito lascia registro e indice invariati; rollback
+ok 27 - T27: review con caso noto fallito lascia registro e indice invariati; rollback
+  ---
+  duration_ms: 0.509632
+  type: 'test'
+  ...
+# Subtest: T28: voce con revisione del runner diversa ignorata
+ok 28 - T28: voce con revisione del runner diversa ignorata
+  ---
+  duration_ms: 3.63063
+  type: 'test'
+  ...
+# Subtest: T29: maxPerFile=1 su due righe valide: incompleto, nessun totale esatto
+ok 29 - T29: maxPerFile=1 su due righe valide: incompleto, nessun totale esatto
+  ---
+  duration_ms: 1.467997
+  type: 'test'
+  ...
+# Subtest: T30: file creato o rimosso nel glob invalida la voce e non serve dati vecchi
+ok 30 - T30: file creato o rimosso nel glob invalida la voce e non serve dati vecchi
+  ---
+  duration_ms: 4.046128
+  type: 'test'
+  ...
+# Subtest: matrice completa: i titoli dei test sono esattamente T01..T30, senza duplicati ne mancanze
+ok 31 - matrice completa: i titoli dei test sono esattamente T01..T30, senza duplicati ne mancanze
+  ---
+  duration_ms: 0.491249
+  type: 'test'
+  ...
+# Subtest: default: voce ptc in .mcp.json e solo le regole di lettura
+ok 32 - default: voce ptc in .mcp.json e solo le regole di lettura
+  ---
+  duration_ms: 47.211297
+  type: 'test'
+  ...
+# Subtest: preserva altri server e regole, ripara la voce ptc
+ok 33 - preserva altri server e regole, ripara la voce ptc
+  ---
+  duration_ms: 29.51063
+  type: 'test'
+  ...
+# Subtest: .mcp.json non oggetto: errore
+ok 34 - .mcp.json non oggetto: errore
+  ---
+  duration_ms: 8.383821
+  type: 'test'
+  ...
+# Subtest: opt-out CARONTE_PTC_MCP=off: nessun file creato, voci di Caronte rimosse, quelle utente restano
+ok 35 - opt-out CARONTE_PTC_MCP=off: nessun file creato, voci di Caronte rimosse, quelle utente restano
+  ---
+  duration_ms: 42.692838
+  type: 'test'
+  ...
+# Subtest: opt-out: una voce ptc personalizzata non viene toccata
+ok 36 - opt-out: una voce ptc personalizzata non viene toccata
+  ---
+  duration_ms: 20.171996
+  type: 'test'
+  ...
+# Subtest: --dry-run non scrive
+ok 37 - --dry-run non scrive
+  ---
+  duration_ms: 5.126197
+  type: 'test'
+  ...
+# Subtest: fsr e ptc insieme: un solo .mcp.json con entrambe le voci
+ok 38 - fsr e ptc insieme: un solo .mcp.json con entrambe le voci
+  ---
+  duration_ms: 0.633869
+  type: 'test'
+  ...
+# Subtest: removeMcp: existing senza mcpServers resta invariato
+ok 39 - removeMcp: existing senza mcpServers resta invariato
+  ---
+  duration_ms: 0.119739
+  type: 'test'
+  ...
+# Subtest: removeSettings: settings senza permissions restano senza permissions
+ok 40 - removeSettings: settings senza permissions restano senza permissions
+  ---
+  duration_ms: 0.257888
+  type: 'test'
+  ...
+# Subtest: export esatti di fsr-mcp e ptc-mcp
+ok 41 - export esatti di fsr-mcp e ptc-mcp
+  ---
+  duration_ms: 0.301219
+  type: 'test'
+  ...
+# Subtest: mcp-register: la fabbrica espone il nucleo condiviso
+ok 42 - mcp-register: la fabbrica espone il nucleo condiviso
+  ---
+  duration_ms: 0.17739
+  type: 'test'
+  ...
+# Subtest: versione rilasciata di ptc-locale/SKILL.md nota; personalizzata in conflitto
+ok 43 - versione rilasciata di ptc-locale/SKILL.md nota; personalizzata in conflitto
+  ---
+  duration_ms: 28.27867
+  type: 'test'
+  ...
+# Subtest: previous-files.json: ptcDefaultHashes con sedici esadecimali sha256
+ok 44 - previous-files.json: ptcDefaultHashes con sedici esadecimali sha256
+  ---
+  duration_ms: 0.61906
+  type: 'test'
+  ...
+# Subtest: profili agent: 7 di sola lettura senza Bash con le regole ptc nella riga tools, gli altri 8 no
+ok 45 - profili agent: 7 di sola lettura senza Bash con le regole ptc nella riga tools, gli altri 8 no
+  ---
+  duration_ms: 0.604778
+  type: 'test'
+  ...
+# Subtest: profilo rilasciato in ptcDefaultHashes aggiornato senza conflitto; altro contenuto in conflitto
+ok 46 - profilo rilasciato in ptcDefaultHashes aggiornato senza conflitto; altro contenuto in conflitto
+  ---
+  duration_ms: 28.833165
+  type: 'test'
+  ...
+# fatal: path 'tools/ptc-local/cache.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/compile-recipe.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/coverage.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/grep-reduce.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/handles.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/js-deps.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/learn.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/recipe-index.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/recipes.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/router.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/structured-recipes.cjs' exists on disk, but not in 'c6d3983'
+# fatal: path 'tools/ptc-local/text-recipes.cjs' exists on disk, but not in 'c6d3983'
+# Subtest: kitAsset esclude fixture, report, log e jsonl di tools/ptc-local
+ok 47 - kitAsset esclude fixture, report, log e jsonl di tools/ptc-local
+  ---
+  duration_ms: 1.258116
+  type: 'test'
+  ...
+# Subtest: ptcV3Hashes elenca i file del kit cambiati tra c6d3983 e 9b69fd9
+ok 48 - ptcV3Hashes elenca i file del kit cambiati tra c6d3983 e 9b69fd9
+  ---
+  duration_ms: 1292.091617
+  type: 'test'
+  ...
+# Subtest: T19 (a) prima installazione: moduli identici al kit, nessun file escluso
+ok 49 - T19 (a) prima installazione: moduli identici al kit, nessun file escluso
+  ---
+  duration_ms: 28.788368
+  type: 'test'
+  ...
+# Subtest: T19 (b) secondo aggiornamento idempotente, nessun duplicato
+ok 50 - T19 (b) secondo aggiornamento idempotente, nessun duplicato
+  ---
+  duration_ms: 33.59347
+  type: 'test'
+  ...
+# Subtest: T19 (c) voce ptc obsoleta aggiornata, server esterni intatti
+ok 51 - T19 (c) voce ptc obsoleta aggiornata, server esterni intatti
+  ---
+  duration_ms: 21.808351
+  type: 'test'
+  ...
+# Subtest: T19 (d) opt-out off rimuove ptc e permessi, senza off torna una sola volta
+ok 52 - T19 (d) opt-out off rimuove ptc e permessi, senza off torna una sola volta
+  ---
+  duration_ms: 41.989189
+  type: 'test'
+  ...
+# Subtest: T19 (e) hash noto aggiorna senza conflitto, contenuto personalizzato blocca
+ok 53 - T19 (e) hash noto aggiorna senza conflitto, contenuto personalizzato blocca
+  ---
+  duration_ms: 217.741145
+  type: 'test'
+  ...
+# Subtest: T20 calls.jsonl: un record per esecuzione, nessun file con telemetria off
+ok 54 - T20 calls.jsonl: un record per esecuzione, nessun file con telemetria off
+  ---
+  duration_ms: 7.611487
+  type: 'test'
+  ...
+# Subtest: T20 coordinatore: ptc_run sempre negato (testo D1), ptc_validate mai negato, confine maxReads sul CLI via Bash
+ok 55 - T20 coordinatore: ptc_run sempre negato (testo D1), ptc_validate mai negato, confine maxReads sul CLI via Bash
+  ---
+  duration_ms: 38.816215
+  type: 'test'
+  ...
+# Subtest: T20 worker: ptc ammesso solo agli agent di sola lettura senza Bash, strict nega, nome ignoto negato
+ok 56 - T20 worker: ptc ammesso solo agli agent di sola lettura senza Bash, strict nega, nome ignoto negato
+  ---
+  duration_ms: 498.041004
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2275.130252

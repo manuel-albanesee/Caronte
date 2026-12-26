@@ -151,13 +151,20 @@ test('previous-files.json: ptcDefaultHashes con sedici esadecimali sha256', () =
   for (const name of agentNames) assert.match(previous.ptcDefaultHashes[agentPath(name)], /^[0-9a-f]{64}$/);
 });
 
-test('profili agent: 12 con le regole ptc nella riga tools, gli altri no', () => {
-  for (const name of agentNames) {
+test('profili agent: 7 di sola lettura senza Bash con le regole ptc nella riga tools, gli altri 8 no', () => {
+  const withPtc = ['Explore', 'ricerca-haiku', 'decisione-opus', 'ecc-code-reviewer', 'ecc-csharp-reviewer',
+    'ecc-java-reviewer', 'ecc-typescript-reviewer'];
+  const without = ['implementazione-haiku', 'implementazione-sonnet', 'ecc-tdd-guide', 'ecc-build-error-resolver',
+    'ecc-java-build-resolver', 'catena-icm', 'architetto-icm', 'ricerca-web-haiku'];
+  assert.equal(withPtc.length, 7);
+  assert.equal(without.length, 8);
+  for (const name of withPtc) {
+    assert.ok(agentNames.includes(name), name);
     const line = toolsLine(name);
     assert.ok(line, name);
     for (const rule of rules) assert.ok(line.includes(rule), name + ' ' + rule);
   }
-  for (const name of ['catena-icm', 'architetto-icm', 'ricerca-web-haiku']) {
+  for (const name of without) {
     const line = toolsLine(name);
     for (const rule of rules) assert.ok(!(line ?? '').includes(rule), name + ' ' + rule);
   }
