@@ -644,6 +644,94 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R6a: due chiamate CLI PTC con lo stesso istante sono contate entrambe",
             "difetto": "R6a"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: report registra a quota zero, avvisa e non nega mai"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: annullamento solo con prova di mancato uso"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: consumo oltre quota registrato per intero e ammissioni sospese"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: transcript incompleto addebita almeno la quota"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: il registro contiene solo hash e numeri"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: la compattazione conserva totali, invarianti e messaggi contati"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: due worktree dello stesso repository condividono il registro"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: limite abbassato vale subito, limite alzato no"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: registri vecchi rimossi, quello corrente no"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: quote e messaggi di diniego"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no"
+          },
+          {
+            "file": "tests/budget-model.test.cjs",
+            "test": "F07 T17: ogni stato raggiungibile del modello rispetta gli invarianti"
+          },
+          {
+            "file": "tests/budget-model.test.cjs",
+            "test": "F07 T17: ogni mutante del modello viola un invariante"
+          },
+          {
+            "file": "tests/budget-model.test.cjs",
+            "test": "F07 T17: budget.cjs e il modello danno lo stesso esito e gli stessi totali su ogni stato esplorato"
           }
         ],
         "T18": [],

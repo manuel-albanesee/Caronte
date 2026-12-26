@@ -9,10 +9,11 @@ const config = require('../.claude/routing/formal/config.cjs');
 const contracts = require('../.claude/routing/formal/contracts.cjs');
 
 const { parseStrictJson, validateConfig, resolvePolicy, canonicalize, digestOf, policyDigest, loadPolicy, FIELDS } = config;
-const DEFAULT_DIGEST = 'a79d2d8d9e28a8f16a0e453101f5fb1802484c6917cb82a0dfb4ce4cb4341e15';
+const DEFAULT_DIGEST = 'cd73c468b9b0f609feda8c6f3e7ecc9286cffde8cac88e46ca781b7ea1ee23e6';
 const DEFAULTS = {
   schemaVersion: 1, mode: 'observe', requireIsolation: false, planner: 'required', solverTimeoutMs: 1500,
-  maxTasks: 32, maxReplans: 2, lockWaitMs: 1000, drainTimeoutMs: 30000, budgetMode: 'report', auditRetentionDays: 14,
+  maxTasks: 32, maxReplans: 2, lockWaitMs: 1000, drainTimeoutMs: 30000, budgetMode: 'report',
+  budgetLimitTokens: 2000000, budgetSlots: 16, auditRetentionDays: 14,
 };
 const ok = value => ({ ok: true, value });
 const hostDiag = (code, field) => ({ code, field, source: 'host' });
@@ -125,7 +126,7 @@ test('parseStrictJson: ingressi non validi non lanciano', () => {
 // Tabella dei limiti: campo, min, max.
 const INTEGERS = [
   ['solverTimeoutMs', 100, 60000], ['maxTasks', 1, 256], ['maxReplans', 0, 10], ['lockWaitMs', 0, 30000],
-  ['drainTimeoutMs', 1000, 600000], ['auditRetentionDays', 1, 90],
+  ['drainTimeoutMs', 1000, 600000], ['auditRetentionDays', 1, 90], ['budgetLimitTokens', 10000, 50000000], ['budgetSlots', 1, 256],
 ];
 test('validateConfig: bordi di ogni intero (min-1, min, max, max+1)', () => {
   for (const [name, min, max] of INTEGERS) {
@@ -143,7 +144,7 @@ test('validateConfig: tipi errati e forma dell\'oggetto', () => {
   const types = [
     ['mode', 1], ['mode', null], ['mode', ['observe']], ['requireIsolation', 'true'], ['requireIsolation', 1],
     ['planner', true], ['maxTasks', '5'], ['maxTasks', 1.5], ['maxTasks', null], ['maxTasks', Infinity],
-    ['maxTasks', 2 ** 53], ['budgetMode', false], ['auditRetentionDays', '14'],
+    ['maxTasks', 2 ** 53], ['budgetMode', false], ['auditRetentionDays', '14'], ['budgetLimitTokens', '100000'], ['budgetSlots', 1.5],
   ];
   for (const [name, value] of types) {
     assert.deepEqual(validateConfig({ schemaVersion: 1, [name]: value }), { config: {}, diagnostics: [{ code: 'FV_CONFIG_TYPE', field: name }] }, `${name}=${String(value)}`);
@@ -199,6 +200,8 @@ const MERGE = [
   ['budgetMode', 'report', 'reserve', 'reserve'], ['budgetMode', 'reserve', 'report', 'reserve', 'reserve'],
   ['budgetMode', 'reserve', 'reserve', 'reserve'],
   ['maxTasks', 10, 5, 5], ['maxTasks', 10, 11, 10, 10], ['maxTasks', 10, 10, 10],
+  ['budgetLimitTokens', 100000, 50000, 50000], ['budgetLimitTokens', 100000, 200000, 100000, 100000], ['budgetLimitTokens', 100000, 100000, 100000],
+  ['budgetSlots', 16, 8, 8], ['budgetSlots', 16, 32, 16, 16], ['budgetSlots', 16, 16, 16],
   ['auditRetentionDays', 30, 29, 29], ['auditRetentionDays', 30, 31, 30, 30],
   ['lockWaitMs', 0, 1, 0, 0], ['maxReplans', 5, 0, 0],
 ];

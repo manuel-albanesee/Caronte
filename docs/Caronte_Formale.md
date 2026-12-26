@@ -20,6 +20,8 @@ I controlli formali verificano le consegne con TLA+ e Z3. Oggi lavorano solo in 
 | lockWaitMs | 0..30000 | 1000 |
 | drainTimeoutMs | 1000..600000 | 30000 |
 | budgetMode | report, reserve | report |
+| budgetLimitTokens | 10000..50000000 | 2000000 |
+| budgetSlots | 1..256 | 16 |
 | auditRetentionDays | 1..90 | 14 |
 
 ## Comando doctor
