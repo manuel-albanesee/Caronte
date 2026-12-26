@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "runId": "procedure-fisse-001",
+  "objective": "Aggiungere la skill procedure (SKILL.md e tre riferimenti bug-fix, feature, refactoring) e il test tests/procedure-skill.test.cjs copiando i testi decisi da decisione-opus in input/, far rimandare /implementa alla procedura con la frase decisa, aggiungere la sezione «Procedure fisse» in testa al CHANGELOG e lo sha256 della versione base di implementa in previous-files.json. Parte dopo la chiusura del run stop-correzioni, che porta in CONSEGNA.md la sezione «Stop dopo due correzioni fallite».",
+  "stages": [
+    {
+      "id": "01_procedure",
+      "objective": "Copiare byte per byte i quattro file della skill e il test da input/, applicare le tre modifiche di input/modifiche.md a implementa/SKILL.md, CHANGELOG.md e previous-files.json, e far passare i test procedure-skill, skill-suggest, routing, kit-extra-assets e claude-md-corto.",
+      "contract": ".icm/procedure-fisse/01_procedure/CONTEXT.md",
+      "inputs": [
+        ".icm/procedure-fisse/input/SKILL.md",
+        ".icm/procedure-fisse/input/references/bug-fix.md",
+        ".icm/procedure-fisse/input/references/feature.md",
+        ".icm/procedure-fisse/input/references/refactoring.md",
+        ".icm/procedure-fisse/input/procedure-skill.test.cjs",
+        ".icm/procedure-fisse/input/modifiche.md",
+        ".icm/procedure-fisse/input/base-implementa.md",
+        ".claude/routing/CONSEGNA.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".claude/routing/skill-suggest.cjs",
+        "tests/helpers/fsr-index.cjs",
+        "tests/skill-suggest.test.cjs",
+        "tests/routing.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        "tests/claude-md-corto.test.cjs"
+      ],
+      "outputs": [
+        ".claude/skills/procedure/SKILL.md",
+        ".claude/skills/procedure/references/bug-fix.md",
+        ".claude/skills/procedure/references/feature.md",
+        ".claude/skills/procedure/references/refactoring.md",
+        "tests/procedure-skill.test.cjs",
+        ".claude/skills/implementa/SKILL.md",
+        "CHANGELOG.md",
+        "previous-files.json",
+        ".icm/procedure-fisse/01_procedure/output/procedure-fisse-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');const e=[];const I='.icm/procedure-fisse/input/',S='.claude/skills/procedure/',IM='.claude/skills/implementa/SKILL.md',P='previous-files.json',T='tests/procedure-skill.test.cjs';const nl=s=>s.replace(/\\r\\n/g,'\\n');const rd=f=>nl(fs.readFileSync(f,'utf8'));const cnt=(t,s)=>t.split(s).length-1;const R=['SKILL.md','references/bug-fix.md','references/feature.md','references/refactoring.md'];for(const[a,b]of[...R.map(r=>[I+r,S+r]),[I+'procedure-skill.test.cjs',T]]){if(!fs.existsSync(b))e.push(b+' assente');else if(rd(b)!==rd(a))e.push(b+' diverso da '+a)}if(fs.existsSync(S)){const ls=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?ls(path.join(d,x.name)):[path.relative(S,path.join(d,x.name)).split(path.sep).join('/')]);const extra=ls(S).filter(f=>!R.includes(f));if(extra.length)e.push(S+' contiene file non previsti: '+extra.join(', '))}const bl=[...rd(I+'modifiche.md').matchAll(/```text\\n([\\s\\S]*?)```/g)].map(m=>m[1]);if(bl.length!==2)e.push('modifiche.md: attesi 2 blocchi text, trovati '+bl.length);else{const F=bl[0].replace(/\\n$/,''),CH=bl[1],A='Soltanto l\\u2019orchestratore può eseguire la suite intera e può farlo dopo questa verifica.',b=rd(I+'base-implementa.md');if(cnt(b,A+'\\n')!==1)e.push('base-implementa.md: ancora della frase non unica');else{const x=b.replace(A+'\\n',()=>A+' '+F+'\\n'),t=rd(IM);if(t!==x){const c=cnt(t,F);e.push(IM+' diverso da input/base-implementa.md + frase decisa: frase presente '+c+' volte'+(c===1&&!t.includes(A+' '+F+'\\n')?' ma non in coda al secondo paragrafo':'')+(c===1&&t.includes(A+' '+F+'\\n')?'; cambia anche altro testo':''))}}const ch=rd('CHANGELOG.md'),c=cnt(ch,'## Procedure fisse\\n');if(!ch.startsWith('# Changelog\\n\\n'+CH+'## '))e.push('CHANGELOG.md: la prima sezione dopo # Changelog non è il blocco deciso di modifiche.md seguito da una riga vuota e dalla sezione successiva');if(c!==1)e.push('CHANGELOG.md: sezione Procedure fisse presente '+c+' volte')}let pf=null;const pt=fs.readFileSync(P,'utf8');try{pf=JSON.parse(pt)}catch(x){e.push(P+' non valido: '+x.message)}if(pf){const v=crypto.createHash('sha256').update(fs.readFileSync(I+'base-implementa.md')).digest('hex'),l=(pf.sidebarHashes||{})[IM],w=['76a69e42764e79d80e6a863439517c1e219836957480b78aa153f46a714fade2',v];if(JSON.stringify(l)!==JSON.stringify(w))e.push(P+': sidebarHashes[\\\"'+IM+'\\\"] è '+JSON.stringify(l)+', atteso '+JSON.stringify(w)+' (in coda lo sha256 di input/base-implementa.md)');if(nl(pt)!==JSON.stringify(pf,null,2)+'\\n')e.push(P+': formattazione diversa da JSON con indentazione 2 e a capo finale')}const K=['tests/skill-suggest.test.cjs','tests/routing.test.cjs','tests/kit-extra-assets.test.cjs','tests/claude-md-corto.test.cjs','tests/helpers/fsr-index.cjs','.claude/routing/skill-suggest.cjs'];const gd=cp.spawnSync('git',['diff','--name-only','HEAD','--',...K],{encoding:'utf8'});if(gd.status!==0)e.push('git diff HEAD fallito');else if(gd.stdout.trim())e.push('file di riferimento modificati: '+gd.stdout.trim().split('\\n').join(', '));const hf='.icm/procedure-fisse/01_procedure/output/procedure-fisse-001/handoff.md';if(!fs.existsSync(hf)||!rd(hf).trim())e.push('handoff mancante o vuoto: '+hf);{const ts=['procedure-skill','skill-suggest','routing','kit-extra-assets','claude-md-corto'].map(n=>'tests/'+n+'.test.cjs').filter(f=>fs.existsSync(f)||(e.push(f+' assente'),false));const r=cp.spawnSync(process.execPath,['--test',...ts],{encoding:'utf8',timeout:540000,maxBuffer:1<<28});if(r.status!==0){const n=((r.stdout||'')+(r.stderr||'')).split('\\n').filter(l=>/^\\s*(not ok|\\u2716)/.test(l)).slice(0,12);e.push('test falliti (status '+r.status+(r.error?', '+r.error.code:'')+')'+(n.length?':\\n'+n.join('\\n'):''))}}if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('ok 01_procedure');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
