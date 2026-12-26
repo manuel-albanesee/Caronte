@@ -1,5 +1,12 @@
 # Changelog
 
+## Procedure fisse
+
+- Nuova skill `procedure` con tre procedure (bug, nuova funzione, refactoring): ogni passo ha input, uscita e verifica, e ogni procedura dice quando non usarla e quando fermarsi. FSR la suggerisce per richieste in italiano e in inglese.
+- `/implementa` rimanda alla procedura pertinente.
+- Limiti: FSR suggerisce la skill se la richiesta contiene almeno 3 o 4 parole della sua descrizione; richieste molto corte, come «fix the login bug», restano sotto la soglia, che non è cambiata. La ricerca è provata solo con un indice di prova.
+- Il test rosso prima della correzione è dichiarato nell'handoff, non ancora verificato da una ricevuta.
+
 ## Stop dopo due correzioni fallite
 
 - Dopo due correzioni fallite di fila sullo stesso test, Caronte nega la terza delega di scrittura finché una prova di soli test non conferma o smentisce la premessa (`PREMESSA` in INPUT).
