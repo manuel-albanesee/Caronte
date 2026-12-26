@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "runId": "claude-md-corto-001",
+  "objective": "Applicare alla lettera il CLAUDE.md corto deciso da decisione-opus (10978 byte invece di 17567), spostare il dettaglio in CONSEGNA.md e nella skill sviluppo-icm (aggiunte A-D) e aggiungere il test di tracciabilità tests/claude-md-corto.test.cjs, su base Git 6ed33f2.",
+  "stages": [
+    {
+      "id": "01_testi",
+      "objective": "Sostituire CLAUDE.md con input/claude-nuovo.md, applicare le aggiunte A, B, C e D di input/aggiunte.md e scrivere il test descritto in input/test-spec.md.",
+      "contract": ".icm/claude-md-corto/01_testi/CONTEXT.md",
+      "inputs": [
+        ".icm/claude-md-corto/input/claude-nuovo.md",
+        ".icm/claude-md-corto/input/aggiunte.md",
+        ".icm/claude-md-corto/input/test-spec.md",
+        ".claude/routing/ICM.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".claude/skills/ptc-locale/SKILL.md",
+        "tests/protocol-opus-rule.test.cjs",
+        "tests/regole-sviluppo.test.cjs",
+        "tests/ptc-local-skill.test.cjs",
+        "tests/ptc-run-policy.test.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/routing.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        "tests/autopilot-install.test.cjs"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        ".claude/routing/CONSEGNA.md",
+        ".claude/skills/sviluppo-icm/SKILL.md",
+        "previous-files.json",
+        "tests/claude-md-corto.test.cjs",
+        ".icm/claude-md-corto/01_testi/output/claude-md-corto-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const e=[];const B='6ed33f2',I='.icm/claude-md-corto/input/';const nl=s=>s.replace(/\\r\\n/g,'\\n');const rd=f=>nl(fs.readFileSync(f,'utf8'));const cnt=(t,s)=>t.split(s).length-1;const base=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{maxBuffer:1<<26});if(r.status!==0){e.push('git show '+B+':'+f+' fallito');return null}return r.stdout};const C='CLAUDE.md',K='.claude/routing/CONSEGNA.md',S='.claude/skills/sviluppo-icm/SKILL.md',P='previous-files.json',T='tests/claude-md-corto.test.cjs';const bc=base(C),bk=base(K),bs=base(S),bp=base(P);if(rd(C)!==rd(I+'claude-nuovo.md'))e.push('CLAUDE.md diverso da input/claude-nuovo.md');const bl=[...rd(I+'aggiunte.md').matchAll(/```text\\n([\\s\\S]*?)```/g)].map(m=>m[1]);if(bl.length!==3)e.push('aggiunte.md: attesi 3 blocchi text, trovati '+bl.length);else{const A=bl[0],Bp=bl[1].replace(/\\n$/,''),Cc=bl[2].replace(/\\n$/,'');if(bk){const b=nl(bk.toString('utf8')),H='## Percorso leggero e debito di qualità\\n',Q='I percorsi sensibili sono esclusi.\\n';if(cnt(b,H)!==1||cnt(b,Q)!==1)e.push('CONSEGNA.md alla base: ancore di A o B non uniche');else{const x=b.replace(H,()=>A+H).replace(Q,()=>Q+'\\n'+Bp+'\\n'),t=rd(K);if(t!==x){const a=cnt(t,'## Metadati del brief e routing'),p=cnt(t,Bp);e.push('CONSEGNA.md diverso da base '+B+' + A + B: sezione A presente '+a+' volte'+(a===1&&!t.includes(A+H)?' ma non identica o non subito prima di Percorso leggero':'')+', paragrafo B presente '+p+' volte'+(p===1&&!t.includes(Q+'\\n'+Bp+'\\n\\n')?' ma non subito dopo il primo paragrafo':'')+(a===1&&p===1?'; cambia anche altro testo':''))}}}if(bs){const b=nl(bs.toString('utf8')),R='Verifica la ripresa a freddo leggendo solo catalogo, contratto, manifest e stato.';if(cnt(b,R+'\\n')!==1)e.push('sviluppo-icm/SKILL.md alla base: ancora di C non unica');else{const x=b.replace(R+'\\n',()=>R+' '+Cc+'\\n'),t=rd(S);if(t!==x){const c=cnt(t,Cc);e.push('sviluppo-icm/SKILL.md diverso da base '+B+' + C: frase C presente '+c+' volte'+(c===1&&!t.includes(R+' '+Cc+'\\n')?' ma non in coda al punto 6':'')+(c===1&&t.includes(R+' '+Cc+'\\n')?'; cambia anche altro testo':''))}}}}let pf=null;try{pf=JSON.parse(rd(P))}catch(x){e.push('previous-files.json non valido: '+x.message)}if(pf&&bp&&bk&&bs){const q=JSON.parse(bp.toString('utf8')),h=b=>crypto.createHash('sha256').update(b).digest('hex');for(const[f,b]of[[K,bk],[S,bs]]){const l=q.sidebarHashes[f],v=h(b);if(l[l.length-1]!==v)l.push(v)}if(JSON.stringify(q)!==JSON.stringify(pf))e.push('previous-files.json diverso dalla base '+B+' con in coda a sidebarHashes di CONSEGNA.md e sviluppo-icm/SKILL.md lo sha256 della versione '+B)}const gd=cp.spawnSync('git',['diff','--name-only',B,'--','tests'],{encoding:'utf8'});if(gd.status!==0)e.push('git diff '+B+' -- tests fallito');else if(gd.stdout.trim())e.push('test esistenti modificati: '+gd.stdout.trim().split('\\n').join(', '));const hf='.icm/claude-md-corto/01_testi/output/claude-md-corto-001/handoff.md';if(!fs.existsSync(hf)||!rd(hf).trim())e.push('handoff mancante o vuoto: '+hf);const ex=['protocol-opus-rule','regole-sviluppo','ptc-local-skill','ptc-run-policy','ub-quality','routing','kit-extra-assets','autopilot-install'].map(n=>'tests/'+n+'.test.cjs');if(!fs.existsSync(T))e.push(T+' assente');else{const F=[C,K,'.claude/routing/ICM.md',S,'.claude/skills/ub-mode/SKILL.md','.claude/skills/ptc-locale/SKILL.md',T];const run=o=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'cmc-'));try{for(const f of F){const p=path.join(d,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,o[f]||fs.readFileSync(f))}return cp.spawnSync(process.execPath,['--test',path.join(d,T)],{cwd:d,encoding:'utf8',timeout:60000,maxBuffer:1<<26}).status}finally{fs.rmSync(d,{recursive:true,force:true})}};if(run({})!==0)e.push(T+': non passa in una copia che contiene solo i file citati nel contratto');else for(const[f,b]of[[C,bc],[K,bk],[S,bs]])if(b&&run({[f]:b})===0)e.push(T+': passa anche con '+f+' della base '+B+' (test non significativo)')}{const r=cp.spawnSync(process.execPath,[\"--test\",...(fs.existsSync(T)?[T]:[]),...ex],{encoding:'utf8',timeout:540000,maxBuffer:1<<28});if(r.status!==0){const n=((r.stdout||'')+(r.stderr||'')).split('\\n').filter(l=>/^\\s*(not ok|\\u2716)/.test(l)).slice(0,12);e.push('test falliti (status '+r.status+(r.error?', '+r.error.code:'')+')'+(n.length?':\\n'+n.join('\\n'):''))}}if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('ok 01_testi');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
