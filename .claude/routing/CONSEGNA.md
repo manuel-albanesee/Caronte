@@ -58,6 +58,29 @@ Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa 
 
 `review` chiude il piano attivo anche se il worker si è fermato prima di completare. Per proseguire con un’altra modifica, crea un nuovo piano. I diff e i log vengono conservati nei metadati Git sotto `claude-routing-work`. I controlli riguardano gli hook nativi registrati e i runner scelti. Un MCP o un hook esterno con un proprio esecutore segue la configurazione di quel componente.
 
+## Percorso leggero e debito di qualità
+
+Per un lavoro piccolo il brief può portare, in INPUT, la riga `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` al posto di ICM_RUN e ICM_STAGE (mai insieme). Serve un piano con REVIEW_ID: senza piano il gate risponde «LAVORO_LEGGERO richiede un piano di consegna: indica REVIEW_ID dopo `delivery.cjs plan`, oppure usa ICM_RUN/ICM_STAGE.» Il piano ha almeno un test mirato. Le soglie su file e file di codice si leggono da `policy.json` (`lightPath`). I percorsi sensibili sono esclusi.
+
+Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.
+
+Il piano deve poter produrre la ricevuta di qualità. Se non può, il gate nega con «crapper e mutator non si possono eseguire» e indica i motivi: test con runner diverso da node, codice fuori da `qualityExt`, tool mancanti in `UB_TOOLS_DIR`. Si passa a una catena ICM. crapper e mutator sono sempre obbligatori sul codice consegnato.
+
+L'esito del dryer si riporta sempre nel resoconto (handoff) di fase con la riga `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <12 hex>`, e ogni duplicazione nel codice modificato va motivata: il controllo della ricevuta rifiuta le coppie toccate senza motivo.
+
+### Debito e rimedio
+
+Se dopo il lavoro un file di codice differisce dalla baseline della radice, nasce un debito di qualità, anche senza review. Finché è aperto, ogni nuova delega di scrittura è negata finché non chiudi con `close` o deleghi con `RIMEDIO: <id>`.
+
+1. Quando la ricevuta di test del piano è `pass` e fresca, chiudi con `node .claude/routing/light-path.cjs close <id>`. Non accetta `--tests`: usa tutti i test del piano e richiede la ricevuta di qualità per piano valida.
+2. Per generarla: `node .claude/routing/quality-receipt.cjs review --plan <id>` e poi `node .claude/routing/quality-receipt.cjs check --plan <id>`. `check --plan` ricava i test dal piano. `--tests` è facoltativo e ammette solo un sottoinsieme: un test estraneo dà «tests fuori piano: <file>», e un sottoinsieme non basta a `close`.
+3. In modalità piano `review` misura solo i file di codice che differiscono dalla base. Se nessuno differisce risponde «niente da misurare».
+4. Rimedio leggero, con `RIMEDIO: <X>` e LAVORO_LEGGERO: il piano Y include i file di codice del debito (l'unione della catena) e i test del membro aperto, con pochi file di codice nuovi. Il gate crea il riferimento Git `refs/caronte/light/<radice>`. Genera la qualità con `review --plan <Y> --base light:<radice>` e poi `check --plan <Y>`; infine `light-path.cjs close <Y>`. Se la ricevuta di qualità ha un'altra base, `close` rifiuta con «QUALITÀ: rigenera con review --plan <Y> --base light:<radice> e poi check --plan <Y>.»
+5. Rimedio via ICM, con `RIMEDIO: <X>`, ICM_RUN e ICM_STAGE: è sempre ammesso. La fase dichiara tra gli output i file di codice del debito; il debito passa alla fase e sono ammesse solo deleghe di quel run o `RIMEDIO: <X>`. Il verify della fase contiene `quality-receipt.cjs check` e la base si scrive `review <dir-fase> --base light:<id>`. Subito dopo il check della fase lancia `node .claude/routing/light-path.cjs settle <id>`: scrive la chiusura definitiva solo se la ricevuta della fase è valida.
+6. Il debito decade (void) se nessun file di codice differisce più dalla baseline, con motivo `deleted` solo se tutti i file di codice sono eliminati.
+
+Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via ICM restano disponibili.
+
 ## Consegna isolata (opt-in)
 
 Con la modalità isolata attiva (`caronte isolate enable`, mai attiva di default) la consegna cambia così; senza isolamento resta tutto quanto sopra, identico.

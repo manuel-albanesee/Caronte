@@ -114,3 +114,17 @@ Limiti: 2 lavori, 2 prove ciascuno, braccio C soltanto. La sessione `C-T8-r2~a2`
 
 Spesa: 60,97 USD su 80 USD disponibili, pilota e rimisura compresi.
 Dettaglio della rimisura (`costiUsd`): sessioni 7,299274 USD, interrotte 0,735248 USD, revisioni 0,125796 USD, totale 8,160318 USD.
+
+## Bracci del banco con il percorso leggero
+
+I bracci nuovi del banco sono tre.
+
+- A: Claude Code senza Caronte, senza variabile.
+- B: kit Caronte con `CARONTE_LIGHT=off` (solo catena ICM).
+- C: kit Caronte con `CARONTE_LIGHT=on`, che è anche il comportamento predefinito del kit.
+
+Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.
+
+Per ripetere la misura vecchia (bench-kit-001) usa il commit `38772e6`.
+
+Il benchmark non è stato rieseguito con i bracci nuovi: i risultati qui sopra restano quelli dei bracci vecchi.
