@@ -816,6 +816,7 @@ function check(root, id) {
     durationMs: Date.now() - started, checks: results.length });
   return { ok, unchanged, results, receipt };
 }
+// Prove dei test nella forma usata dalla revisione: runner, file, selettore, esito e log.
 function testEvidenceFrom(report) {
   return (report.results || []).map(result => ({
     runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),

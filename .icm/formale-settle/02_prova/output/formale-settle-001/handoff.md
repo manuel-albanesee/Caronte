@@ -18,4 +18,10 @@ Completata. `settle` chiude un debito di rimedio ICM solo con una vera prova di 
 - Fixture dei test: qualityOut crea anche policy.json, perché settle lo lega alla prova; tolta la costante ROW inutilizzata.
 - CONSEGNA.md aggiornato con il punto sul debito.
 
-Dryer: DA_COMPILARE
+- Test del settle in un file proprio (`tests/light-path-settle.test.cjs`) con gli aiuti comuni in `tests/helpers/light-lab.cjs`: i test mirati durano meno e il mutator può finire.
+- Mutator: nessun mutante sopravvissuto o non coperto nelle funzioni modificate; crapper sotto 10.
+
+## Duplicazioni
+- `ca9f549bea1b`: `tests/helpers/light-lab.cjs` 32-35 e `tests/ptc-bench-real-cases.test.cjs` 14-17. Motivata: è un aiuto di quattro righe che crea la cartella e scrive un file di prova. Le due suite sono indipendenti; un modulo comune le legherebbe per così poco.
+
+Dryer: 1 coppie toccate, 1 motivate, 111 non toccate, log 37ab41459676
