@@ -8,10 +8,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { SUPPORTED, TEST_PATTERN, sha256Text, stageOf } = require('../../.claude/routing/quality-receipt.cjs');
+const { SUPPORTED, TEST_PATTERN, sha256Text, stageOf, fingerprint, parseDryEdn, dryPairId } = require('../../.claude/routing/quality-receipt.cjs');
+
+const { cleanStale } = require('./bail-runner.cjs');
 
 const TOOLS = ['crapper', 'dryer', 'mutator'];
-const DRYER_EXT = new Set(['.clj', '.cljc', '.cljs', '.cljd', '.bb', '.java', '.go', '.ts', '.tsx', '.mts', '.cts', '.rs', '.py', '.swift']);
+const DRYER_EXT = new Set(['.clj', '.cljc', '.cljs', '.cljd', '.bb', '.java', '.go', '.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.rs', '.py', '.swift']);
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 const PIN_NOTE = 'Nota: se compare ImportError su `download`, nel .venv del tool eseguire: pip install "tree-sitter-language-pack<2"';
 
@@ -91,12 +93,17 @@ function parseRunArgs(args) {
   const files = [];
   let testCommand;
   let receipt;
+  let workers;
+  const flags = {};
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--test-command') testCommand = args[++i];
     else if (args[i] === '--receipt') receipt = args[++i];
+    else if (args[i] === '--workers') workers = args[++i];
+    else if (args[i] === '--all-tests') flags.allTests = true;
+    else if (args[i] === '--full') flags.full = true;
     else files.push(args[i]);
   }
-  return { files, testCommand, receipt };
+  return { files, testCommand, receipt, ...(workers === undefined ? {} : { workers }), ...flags };
 }
 
 function shellCandidates(env) {
@@ -112,9 +119,12 @@ function findShell(env, exists) {
   return shellCandidates(env).find((p) => exists(p)) || null;
 }
 
-function buildInvocation(c, { platform, shell, testCommand, env }) {
+function buildInvocation(c, { platform, shell, testCommand: ctxCommand, env, workers }) {
   const isMutator = c.tool === 'mutator';
-  const args = isMutator && testCommand ? ['--test-command', testCommand, ...c.args] : c.args;
+  const testCommand = c.testCommand || ctxCommand;
+  const lead = isMutator && testCommand ? ['--test-command', testCommand] : [];
+  const cap = isMutator && workers ? ['--max-workers', String(workers)] : [];
+  const args = [...lead, ...cap, ...c.args];
   const childEnv = isMutator ? { ...env, NODE_OPTIONS: NODE_OPTIONS_MUTATOR } : env;
   if (platform === 'win32') return { cmd: shell, args: [path.join(c.bin, c.tool), ...args], env: childEnv };
   return { cmd: path.join(c.bin, c.tool), args, env: childEnv };
@@ -145,7 +155,7 @@ function saveLog(tool, res, ctx) {
 
 function relay(c, res, ctx) {
   if (textOf(res.stderr)) process.stderr.write(res.stderr);
-  if (ctx.logDir) saveLog(c.tool, res, ctx);
+  if (ctx.logDir) saveLog(c.logName || c.tool, res, ctx);
 }
 
 function runTool(c, ctx) {
@@ -153,6 +163,7 @@ function runTool(c, ctx) {
   ctx.out(`> ${formatCommand(c)}`);
   const res = ctx.spawn(inv.cmd, inv.args, { cwd: c.cwd, stdio: stdioFor(c, ctx), env: inv.env, encoding: 'utf8', ...(ctx.logDir ? { maxBuffer: 1 << 28 } : {}) });
   relay(c, res, ctx);
+  ctx.lastRes = res;
   const reason = failureReason(c.tool, res);
   if (reason) ctx.out(reason);
   if (c.tool === 'mutator' && isEperm(res)) ctx.out(EPERM_HINT);
@@ -230,10 +241,8 @@ function listEdn(dir) {
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => n.endsWith('.edn')).map((n) => path.join(dir, n)) : [];
 }
 
-function loadMutateDocs(root, startedAt) {
-  return listEdn(path.join(root, '.metrics', 'mutate'))
-    .map((f) => parseMutateEdn(fs.readFileSync(f, 'utf8')))
-    .filter((d) => Date.parse(d.testedAt) >= startedAt - 1000);
+function loadMutateDocs(root) {
+  return listEdn(path.join(root, '.metrics', 'mutate')).map((f) => parseMutateEdn(fs.readFileSync(f, 'utf8')));
 }
 
 function loadCrap(root) {
@@ -283,10 +292,10 @@ function toolEntry(root, base, tool, exit) {
   return { exit, log, logSha256: rawSha(fs.readFileSync(path.resolve(root, log))) };
 }
 
-function fileEntries(root, files) {
+function fileEntries(root, files, mutations = {}) {
   return files
     .filter((f) => fs.existsSync(path.join(root, f)))
-    .map((f) => ({ path: f, test: TEST_PATTERN.test(f), sha256: sha256Text(fs.readFileSync(path.join(root, f))) }));
+    .map((f) => ({ path: f, test: TEST_PATTERN.test(f), sha256: sha256Text(fs.readFileSync(path.join(root, f))), ...(mutations[f] ? { mutation: mutations[f] } : {}) }));
 }
 
 // Fase in un manifest; altrimenti, con cartella assoluta (piano di delivery), l'id e' la cartella del piano.
@@ -299,23 +308,25 @@ function stageIdOf(root, dir) {
   }
 }
 
-function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now() }) {
+function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null }) {
   const base = `${toPosix(dir)}/output`;
   const rels = files.map(toPosix);
-  const docs = loadMutateDocs(root, startedAt);
+  const docs = loadMutateDocs(root).filter((d) => mutations[d.source]);
   const crapAll = loadCrap(root);
   const per = rels.filter(isRelevant).map((rel) => receiptForFile(rel, docs, crapAll));
   const lcovLog = `${base}/logs/lcov.info`;
   return {
-    version: 1,
+    version: 2,
+    host: { cpus: os.cpus().length, loadavg: os.loadavg() },
     stage: stageIdOf(root, dir),
     createdAt: new Date(finishedAt).toISOString(),
     startedAt: new Date(startedAt).toISOString(),
     finishedAt: new Date(finishedAt).toISOString(),
     testCommand,
-    files: fileEntries(root, rels),
+    files: fileEntries(root, rels, mutations),
     coverage: { log: lcovLog, sha256: rawSha(fs.readFileSync(path.resolve(root, lcovLog))) },
     tools: Object.fromEntries(Object.entries(results).map(([tool, exit]) => [tool, toolEntry(root, base, tool, exit)])),
+    ...(dry ? { dry } : {}),
     crap: per.flatMap((p) => p.crap),
     survivors: per.flatMap((p) => p.survivors),
     uncovered: per.flatMap((p) => p.uncovered),
@@ -364,6 +375,289 @@ function writeAtomic(file, text) {
   fs.renameSync(tmp, file);
 }
 
+// ---- mutator per file: selezione test, modalita', cache (B) ----
+
+const UB_TIMEOUT_FACTOR = 10;
+const LINES_MAX = 8000;
+const BAIL_RUNNER_REL = 'tools/ub-quality/bail-runner.cjs';
+const BAIL_COMMAND = 'node tools/ub-quality/bail-runner.cjs';
+const CACHE_PARTS = ['mutate', 'ub-fp'];
+const JS_SOURCE = /\.(?:js|cjs|mjs)$/;
+const REQUIRE_RE = /\brequire\(\s*(['"])([^'"]+)\1\s*\)|\bfrom\s+(['"])([^'"]+)\3|\bimport\s+(['"])([^'"]+)\5/g;
+// Un test e' escluso solo se provato estraneo: processi figli o require dinamici lo mantengono.
+const OPAQUE_RE = /child_process|worker_threads|\brequire\s*\(\s*[^'"\s]|\bimport\s*\(/;
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const readBuf = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
+
+function resolveRequire(from, spec) {
+  const base = path.resolve(path.dirname(from), spec);
+  const names = [base, ...['.js', '.cjs', '.mjs', '.json'].map((x) => base + x), ...['.js', '.cjs', '.mjs'].map((x) => path.join(base, `index${x}`))];
+  return names.find((f) => fs.existsSync(f) && fs.statSync(f).isFile()) || null;
+}
+
+function requiresOf(text) {
+  return [...text.matchAll(REQUIRE_RE)].map((m) => m[2] || m[4] || m[6]).filter((s) => s.startsWith('.') || path.isAbsolute(s));
+}
+
+// true se il test puo' raggiungere il sorgente o non si puo' provare il contrario.
+function mayReach(test, target) {
+  const seen = new Set();
+  const todo = [test];
+  while (todo.length) {
+    const file = todo.pop();
+    if (file === target) return true;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    if (!JS_SOURCE.test(file)) continue;
+    const buf = readBuf(file);
+    if (buf === null || OPAQUE_RE.test(buf.toString('utf8'))) return true;
+    const next = requiresOf(buf.toString('utf8')).map((s) => resolveRequire(file, s));
+    if (next.includes(null)) return true;
+    todo.push(...next);
+  }
+  return false;
+}
+
+function selectTests(root, source, tests) {
+  const target = path.resolve(root, source);
+  const picked = tests.filter((t) => mayReach(path.resolve(root, t), target));
+  const selected = picked.length ? picked : tests;
+  return { selected, excluded: tests.filter((t) => !selected.includes(t)) };
+}
+
+const stemOf = (p) => path.posix.basename(toPosix(p).toLowerCase()).replace(/\.[^.]*$/, '').replace(/[._-](test|spec)$/, '').replace(/^test_/, '');
+
+function sizeOfTest(root, t) {
+  try { return fs.statSync(path.resolve(root, t)).size; } catch { return 0; }
+}
+
+function orderTests(root, rel, tests) {
+  const stem = stemOf(rel);
+  const keyOf = (t) => ({ t, rank: stem !== '' && stemOf(t) === stem ? 0 : 1, size: sizeOfTest(root, t) });
+  return tests.map(keyOf).sort((a, b) => a.rank - b.rank || a.size - b.size).map((x) => x.t);
+}
+
+const touches = (f, ranges) => ranges.some(([s, e]) => s <= f.endLine && e >= f.line);
+
+function deriveLines(forms, ranges) {
+  if (!Array.isArray(ranges) || forms.length === 0 || forms.some((f) => f.line == null || f.endLine == null)) return null;
+  const set = new Set();
+  forms
+    .filter((f) => touches(f, ranges))
+    .forEach((f) => { for (let l = f.line; l <= f.endLine; l++) set.add(l); });
+  return set.size ? [...set].sort((a, b) => a - b) : null;
+}
+
+function testsArePrefix(root, saved, cur) {
+  return Object.entries(saved || {}).every(([p, s]) => {
+    const buf = cur && cur[p] ? readBuf(path.resolve(root, p)) : null;
+    return buf !== null && buf.length >= s.size && rawSha(buf.subarray(0, s.size)) === s.sha256;
+  });
+}
+
+function reuseOf(root, prev, fp) {
+  if (sameJson(prev, fp)) return { kind: 'same', previous: prev };
+  const { tests: pt, ...pr } = prev;
+  const { tests: ct, ...cr } = fp;
+  return sameJson(pr, cr) && testsArePrefix(root, pt, ct) ? { kind: 'test-prefix', previous: prev } : null;
+}
+
+const linesCsv = (lines) => lines.join(',');
+const coveredBy = (saved, lines) => saved === null || (lines || []).every((l) => saved.includes(l));
+const FULL = { mode: 'full', lines: null, reuse: null };
+
+const staleSource = (prev, fp, reuse) => prev && prev.source === fp.source && !reuse;
+
+function linesPlan(lines) {
+  return lines && linesCsv(lines).length <= LINES_MAX ? { mode: 'lines', lines, reuse: null } : FULL;
+}
+
+function planFrom({ root, ranges, fp, saved, forms }) {
+  const prev = saved && saved.fingerprint;
+  const lines = deriveLines(forms, ranges);
+  const reuse = prev ? reuseOf(root, prev, fp) : null;
+  if (reuse && coveredBy(saved.lines, lines)) return { mode: 'incremental', lines: saved.lines, reuse };
+  return staleSource(prev, fp, reuse) ? FULL : linesPlan(lines);
+}
+
+function planMode({ root, full, ranges, fp, saved, forms }) {
+  if (full || !Array.isArray(ranges) || fp === null) return FULL;
+  return planFrom({ root, ranges, fp, saved, forms });
+}
+
+function mutatorArgs(p, rel) {
+  const lines = p.lines ? ['--lines', linesCsv(p.lines)] : [];
+  const base = p.mode === 'incremental' ? ['--since-last-run'] : ['--mutate-all'];
+  return ['--use-existing-coverage', ...base, ...lines, rel];
+}
+
+function timeoutsOf(bailText, canonical) {
+  if (canonical) return null;
+  const lines = String(bailText).split('\n').map((l) => l.trim().split(/\s+/));
+  const ended = new Set(lines.filter((p) => p[0] === 'end').map((p) => p[1]));
+  return lines.filter((p) => p[0] === 'start' && !ended.has(p[1])).length;
+}
+
+function cacheOf(root, spawn) {
+  if (fs.existsSync(path.join(root, CARONTE_DIR))) return { shared: true };
+  const res = spawn('git', ['rev-parse', '--git-common-dir'], { cwd: root, encoding: 'utf8' });
+  const out = res && res.status === 0 ? textOf(res.stdout).trim() : '';
+  return out ? { dir: path.join(path.resolve(root, out), 'caronte-ub-quality') } : null;
+}
+
+function syncParts(from, to) {
+  CACHE_PARTS.filter((p) => fs.existsSync(path.join(from, p))).forEach((p) => fs.cpSync(path.join(from, p), path.join(to, p), { recursive: true, dereference: true }));
+}
+
+const stateFile = (root, rel) => path.join(root, METRICS, 'ub-fp', `${namespaceOf(rel)}.json`);
+
+function readState(root, rel) {
+  try { return JSON.parse(fs.readFileSync(stateFile(root, rel), 'utf8')); } catch { return null; }
+}
+
+function writeState(root, rel, state) {
+  fs.mkdirSync(path.dirname(stateFile(root, rel)), { recursive: true });
+  fs.writeFileSync(stateFile(root, rel), JSON.stringify(state));
+}
+
+function snapshotSha(root, rel) {
+  const own = listEdn(path.join(root, METRICS, 'mutate')).sort()
+    .map((f) => fs.readFileSync(f, 'utf8')).filter((t) => parseMutateEdn(t).source === rel);
+  return rawSha(own.join('\0'));
+}
+
+function loadReview(root, receipt) {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.resolve(root, receipt, 'output', 'review.json'), 'utf8'));
+    return Array.isArray(doc.files) ? doc.files : null;
+  } catch { return null; }
+}
+
+function rangesOf(review, rel) {
+  const entry = review && review.find((f) => toPosix(f.path) === rel);
+  const r = entry && entry.ranges;
+  const pairs = Array.isArray(r) && r.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isInteger));
+  return r === 'new' || pairs ? r : null;
+}
+
+function invokeMutator(c, rel, n, p, sel, k) {
+  const { ctx, root } = k;
+  const cmd = { ...c, args: mutatorArgs(p, rel), testCommand: sel.command, logName: `mutator-${n}` };
+  const before = snapshotSha(root, rel);
+  runGuarded(cmd, ctx);
+  const exit = ctx.aborted ? null : (ctx.results.mutator ?? null);
+  const text = readText(fs, path.join(ctx.logDir, `mutator-${n}.log`));
+  return { exit, before, after: snapshotSha(root, rel), bail: ctx.lastBail || '', text };
+}
+
+function docsOf(root, rel) {
+  return loadMutateDocs(root).filter((d) => d.source === rel);
+}
+
+const sum = (forms, key) => forms.reduce((t, f) => t + f[key], 0);
+
+function mutationOf(k, rel, n, x) {
+  const docs = docsOf(k.root, rel);
+  const forms = docs.flatMap((d) => d.forms).map(({ id, line, endLine, sites, killed, survived, uncovered }) => ({ id, line, endLine, sites, killed, survived, uncovered }));
+  const logPath = `${k.base}/logs/mutator-${n}.log`;
+  return {
+    mode: x.plan.mode,
+    lines: x.plan.lines,
+    fingerprint: x.fp,
+    workers: k.ctx.workers,
+    exit: x.run.exit,
+    log: { path: logPath, sha256: rawSha(fs.readFileSync(path.resolve(k.root, logPath))) },
+    command: x.sel.command,
+    sites: sum(forms, 'sites'),
+    killed: sum(forms, 'killed'),
+    survived: sum(forms, 'survived'),
+    uncovered: sum(forms, 'uncovered'),
+    executed: (x.run.text.match(/^(KILLED|SURVIVED) +\S+:\d+ /gm) || []).length,
+    forms,
+    outcomes: docs.flatMap((d) => d.outcomes.map((o) => ({ id: shortSha(o.key), outcome: o.result }))),
+    timeoutFactor: UB_TIMEOUT_FACTOR,
+    ...(x.plan.reuse ? { reuse: x.plan.reuse } : {}),
+    tests: { selected: x.sel.selected, excluded: x.sel.excluded },
+    timeouts: timeoutsOf(x.run.bail, x.sel.command === k.o.testCommand),
+    snapshot: { before: x.run.before, after: x.run.after },
+  };
+}
+
+function testsFor(k, rel) {
+  if (k.ctx.allTests) return { selected: k.tests, excluded: [], command: k.o.testCommand };
+  const sel = selectTests(k.root, rel, k.tests);
+  if (toPosix(rel) === BAIL_RUNNER_REL) return { ...sel, selected: k.tests, excluded: [], command: k.o.testCommand };
+  const selected = orderTests(k.root, rel, sel.selected);
+  return { ...sel, selected, command: `${BAIL_COMMAND} ${selected.join(' ')}` };
+}
+
+function touchedUncovered(k, rel, plan) {
+  const ranges = rangesOf(k.review, rel);
+  const forms = docsOf(k.root, rel).flatMap((d) => d.forms);
+  return plan.mode === 'lines' && Array.isArray(ranges) && forms
+    .filter((f) => f.line == null || touches(f, ranges))
+    .some((f) => f.line == null || !deriveLines([f], [[f.line, f.endLine]]).every((l) => plan.lines.includes(l)));
+}
+
+// Sonda: una run --lines 1 riscrive nello snapshot tutte le forme con line/endLine attuali.
+function needsProbe({ ctx, review, rel, forms, saved, fp }) {
+  if (ctx.full || !Array.isArray(rangesOf(review, rel)) || fp === null) return false;
+  return forms.length === 0 || !saved || !saved.fingerprint || saved.fingerprint.source !== fp.source;
+}
+
+const isDone = (exit) => exit === 0 || exit === 3;
+
+function probeForms(c, rel, n, sel, k) {
+  const cmd = { ...c, args: mutatorArgs({ mode: 'full', lines: [1] }, rel), testCommand: sel.command, logName: `mutator-${n}-sonda` };
+  runGuarded(cmd, k.ctx);
+  const exit = k.ctx.aborted ? null : (k.ctx.results.mutator ?? null);
+  return isDone(exit) ? docsOf(k.root, rel).flatMap((d) => d.forms) : null;
+}
+
+function invokeRetry(c, rel, n, plan, { sel, k }) {
+  const run = invokeMutator(c, rel, n, plan, sel, k);
+  if (k.ctx.aborted || !touchedUncovered(k, rel, plan)) return { plan, run };
+  return { plan: FULL, run: invokeMutator(c, rel, n, FULL, sel, k) };
+}
+
+function mutateFile(c, rel, n, k) {
+  const sel = testsFor(k, rel);
+  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
+  const saved = readState(k.root, rel);
+  let forms = docsOf(k.root, rel).flatMap((d) => d.forms);
+  if (needsProbe({ ctx: k.ctx, review: k.review, rel, forms, saved, fp })) {
+    forms = probeForms(c, rel, n, sel, k);
+    if (k.ctx.aborted) return { exit: null };
+  }
+  const first = forms === null ? FULL : planMode({ root: k.root, full: k.ctx.full, ranges: rangesOf(k.review, rel), fp, saved, forms });
+  const { plan, run } = invokeRetry(c, rel, n, first, { sel, k });
+  if (fp && isDone(run.exit)) writeState(k.root, rel, { fingerprint: fp, lines: plan.lines });
+  return run.exit === null ? { exit: null } : mutationOf(k, rel, n, { plan, run, fp, sel });
+}
+
+function runMutators(c, ctx, o, tests) {
+  const base = `${toPosix(o.receipt)}/output`;
+  const k = { ctx, o, root: o.root, base, tests: tests.map(toPosix), review: loadReview(o.root, o.receipt), cache: cacheOf(o.root, ctx.spawn) };
+  const metrics = path.join(o.root, METRICS);
+  if (k.cache && k.cache.dir) syncParts(k.cache.dir, metrics);
+  const exits = [];
+  try {
+    c.args.forEach((arg, i) => {
+      if (ctx.aborted) return;
+      const rel = toPosix(arg);
+      const m = mutateFile(c, rel, i + 1, k);
+      if (m.exit !== null) ctx.mutations[rel] = m;
+      exits.push(m.exit);
+    });
+  } finally {
+    if (k.cache && k.cache.dir) { fs.mkdirSync(k.cache.dir, { recursive: true }); syncParts(metrics, k.cache.dir); }
+  }
+  if (ctx.aborted) return;
+  const logs = c.args.map((_, i) => readText(fs, path.join(ctx.logDir, `mutator-${i + 1}.log`)));
+  fs.writeFileSync(path.join(ctx.logDir, 'mutator.log'), logs.join(''));
+  ctx.results.mutator = exits.includes(null) ? null : Math.max(...exits);
+}
+
 function collectReceipt(plan, ctx, o, tests) {
   const startedAt = Date.now();
   if (!generateLcov(o.root, tests, ctx)) {
@@ -371,10 +665,15 @@ function collectReceipt(plan, ctx, o, tests) {
     return 1;
   }
   removeStaleCrap(o.root);
-  plan.commands.forEach((c) => runTool(c, ctx));
-  if (Object.values(ctx.results).includes(null)) return 1;
+  plan.commands.forEach((c) => {
+    if (ctx.aborted) return;
+    if (c.tool === 'mutator') runMutators(c, ctx, o, tests);
+    else if (c.tool === 'dryer') runDryer(c, ctx, o);
+    else runGuarded(c, ctx);
+  });
+  if (ctx.aborted || Object.values(ctx.results).includes(null)) return 1;
   fs.copyFileSync(path.join(o.root, 'coverage', 'lcov.info'), path.join(ctx.logDir, 'lcov.info'));
-  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt });
+  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry });
   writeAtomic(path.resolve(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
   ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
   return 0;
@@ -388,8 +687,213 @@ function runReceipt(plan, ctx, o) {
   }
   const logDir = path.resolve(o.root, o.receipt, 'output', 'logs');
   fs.mkdirSync(logDir, { recursive: true });
-  const rctx = { ...ctx, logDir, results: {} };
-  return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests));
+  const rctx = { ...ctx, logDir, results: {}, mutations: {} };
+  try {
+    return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests));
+  } finally {
+    Object.assign(ctx, { minBytes: rctx.minBytes, minInodes: rctx.minInodes, aborted: rctx.aborted });
+  }
+}
+
+// ---- dryer su copie (DR1-DR10) ----
+
+const DRY = { threshold: 0.8, minLines: 4, minNodes: 20 };
+const CANARY_FILE = '__caronte_canary__.ts';
+const CANARY_SRC = [
+  'function __caronteDryCanary__(items, limit) {',
+  '  const out = [];',
+  '  for (const item of items) {',
+  '    if (item.value > limit) {',
+  '      out.push({ key: item.key, value: item.value * 2 });',
+  '    }',
+  '  }',
+  '  return out;',
+  '}',
+  '',
+].join('\n');
+const COPY_SUFFIX = { '.js': '.ts', '.cjs': '.ts', '.mjs': '.ts', '.jsx': '.tsx' };
+const FAMILY = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
+const NODE_CHECKED = new Set(['.js', '.cjs', '.mjs']);
+const CORPUS_SKIP = /(^|\/)(\.icm|coverage|target|\.metrics|node_modules)\//;
+
+const normEol = (text) => String(text).replace(/\r\n/g, '\n');
+const lineCount = (text) => normEol(text).replace(/\n$/, '').split('\n').length;
+const copyName = (rel) => rel + (COPY_SUFFIX[path.extname(rel)] || '');
+const inFamily = (rel) => FAMILY.has(path.extname(rel));
+const isCanaryFile = (file) => path.posix.basename(toPosix(file)) === CANARY_FILE;
+
+function dryHits(ranges, start, end) {
+  return ranges === 'new' || ranges.some(([s, e]) => s <= end && e >= start);
+}
+
+function drySubjects(o) {
+  const seen = new Set();
+  const reviewed = (loadReview(o.root, o.receipt) || []).map((f) => f && f.path).filter((x) => typeof x === 'string');
+  return [...o.files, ...reviewed].map(toPosix).filter((rel) => {
+    const ok = !seen.has(rel) && SUPPORTED.has(path.extname(rel)) && !rel.startsWith('.icm/') && fs.existsSync(path.join(o.root, rel));
+    seen.add(rel);
+    return ok;
+  });
+}
+
+function hasNestedGit(root, rel) {
+  const parts = rel.split('/').slice(0, -1);
+  return parts.some((_, i) => fs.existsSync(path.join(root, ...parts.slice(0, i + 1), '.git')));
+}
+
+function realOf(root, rel) {
+  try { return fs.realpathSync(path.join(root, rel)); } catch { return null; }
+}
+
+function gitList(root, spawn) {
+  const r = spawn('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (!r || r.status !== 0 || typeof r.stdout !== 'string') return null;
+  return r.stdout.split('\0').filter(Boolean).map(toPosix);
+}
+
+// Corpus (DR4): soggetti JS/TS, poi i file tracciati o non ignorati della famiglia; un link non raddoppia le coppie.
+function corpusFiles(root, spawn, subjects) {
+  const listed = gitList(root, spawn);
+  if (listed === null) return null;
+  const wanted = listed.filter((rel) => inFamily(rel) && !CORPUS_SKIP.test(rel) && !hasNestedGit(root, rel));
+  const seen = new Set();
+  return [...subjects.filter(inFamily), ...wanted].filter((rel) => {
+    const real = realOf(root, rel);
+    if (real === null || seen.has(real)) return false;
+    seen.add(real);
+    return true;
+  });
+}
+
+function writeCopy(tmp, root, rel, isSubject) {
+  const dest = path.join(tmp, ...copyName(rel).split('/'));
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  const text = fs.readFileSync(path.join(root, rel), 'utf8');
+  const body = isSubject ? `${text.endsWith('\n') ? text : `${text}\n`}${CANARY_SRC}` : text;
+  fs.writeFileSync(dest, body);
+}
+
+function makeCopies(tmp, root, corpus, subjects) {
+  const subj = new Set(subjects);
+  corpus.forEach((rel) => writeCopy(tmp, root, rel, subj.has(rel)));
+  fs.writeFileSync(path.join(tmp, CANARY_FILE), CANARY_SRC);
+  return [...corpus.map(copyName), CANARY_FILE];
+}
+
+function relInTmp(dirs, file) {
+  const f = toPosix(file);
+  const base = dirs.map(toPosix).find((d) => f.startsWith(`${d}/`));
+  return base ? f.slice(base.length + 1) : f;
+}
+
+function readDryEdn(tmp) {
+  try {
+    const text = fs.readFileSync(path.join(tmp, '.metrics', 'dry.edn'), 'utf8');
+    return { text, cands: parseDryEdn(text) };
+  } catch (e) { return { error: e.message }; }
+}
+
+function relativeCands(cands, tmp) {
+  const dirs = [tmp, fs.realpathSync(tmp)];
+  const fix = (s) => ({ ...s, file: relInTmp(dirs, s.file) });
+  return cands.map((c) => ({ ...c, left: fix(c.left), right: fix(c.right) }));
+}
+
+function linesOfSubjects(root, subjects) {
+  return new Map(subjects.map((rel) => [rel, lineCount(fs.readFileSync(path.join(root, rel), 'utf8'))]));
+}
+
+const isCanarySide = (lines, s) => isCanaryFile(s.file) || (lines.has(s.file) && s.start > lines.get(s.file));
+
+// Un soggetto e' letto solo se compare una coppia canarino-del-soggetto / file canarino (DR2).
+function canaryRead(cands, lines) {
+  const read = new Set();
+  cands.filter((c) => c.score >= DRY.threshold).forEach((c) => {
+    const [a, b] = isCanaryFile(c.left.file) ? [c.right, c.left] : [c.left, c.right];
+    if (isCanaryFile(b.file) && lines.has(a.file) && a.start > lines.get(a.file)) read.add(a.file);
+  });
+  return read;
+}
+
+function nodeCheck(root, rel, env) {
+  if (!NODE_CHECKED.has(path.extname(rel))) return null;
+  const r = spawnSync(process.execPath, ['--check', path.join(root, rel)], { encoding: 'utf8', env });
+  return typeof r.status === 'number' ? r.status : 1;
+}
+
+function analyzedOf(root, subjects, read, env) {
+  return subjects.map((rel) => {
+    const ext = path.extname(rel);
+    return { file: rel, ext, canary: inFamily(rel) && read.has(rel), nodeCheck: nodeCheck(root, rel, env) };
+  });
+}
+
+function sideOf(root, s) {
+  const lines = normEol(fs.readFileSync(path.join(root, s.file), 'utf8')).split('\n').slice(s.start - 1, s.end);
+  return { file: s.file, start: s.start, end: s.end, sha256: rawSha(lines.join('\n')) };
+}
+
+function dryPairs(root, cands, lines, review) {
+  const kept = cands.filter((c) => !isCanarySide(lines, c.left) && !isCanarySide(lines, c.right));
+  const touched = (s) => lines.has(s.file) && dryHits(rangesOf(review, s.file) || 'new', s.start, s.end);
+  const hit = kept.filter((c) => touched(c.left) || touched(c.right));
+  const pairs = hit.map((c) => {
+    const left = sideOf(root, c.left);
+    const right = sideOf(root, c.right);
+    return { id: dryPairId(left, right), score: c.score, touched: true, left, right };
+  });
+  return { pairs, untouched: kept.length - hit.length };
+}
+
+function corpusDigest(root, corpus) {
+  const rows = corpus.map((rel) => `${rel}\t${rawSha(fs.readFileSync(path.join(root, rel)))}`).sort();
+  return { count: corpus.length, sha256: rawSha(rows.join('\n')) };
+}
+
+function dryRecord(o, ctx, parsed, corpus, subjects) {
+  const lines = linesOfSubjects(o.root, subjects.filter(inFamily));
+  const cands = relativeCands(parsed.cands, parsed.tmp);
+  const { pairs, untouched } = dryPairs(o.root, cands, lines, loadReview(o.root, o.receipt));
+  const ednRel = `${toPosix(o.receipt)}/output/logs/dry.edn`;
+  return {
+    ...DRY,
+    edn: { path: ednRel, sha256: rawSha(parsed.text) },
+    corpus: corpusDigest(o.root, corpus),
+    analyzed: analyzedOf(o.root, subjects, canaryRead(cands, lines), ctx.env),
+    pairs,
+    untouched,
+  };
+}
+
+function dryArgs(tmp, names) {
+  return ['--root', tmp, '--threshold', String(DRY.threshold), '--min-lines', String(DRY.minLines), '--min-nodes', String(DRY.minNodes), '--format', 'edn', ...names];
+}
+
+function runDryer(c, ctx, o) {
+  const subjects = drySubjects(o);
+  const base = ctx.scratch || os.tmpdir();
+  const tmp = fs.mkdtempSync(path.join(base, 'dry-'));
+  try {
+    const corpus = corpusFiles(o.root, ctx.spawn, subjects);
+    if (corpus === null) {
+      ctx.out('dryer: git ls-files fallito, corpus non determinabile');
+      ctx.results.dryer = null;
+      return;
+    }
+    const names = makeCopies(tmp, o.root, corpus, subjects);
+    const code = runTool({ ...c, cwd: tmp, args: dryArgs(tmp, names) }, ctx);
+    if (code !== 0) return;
+    const parsed = readDryEdn(tmp);
+    if (parsed.error) {
+      ctx.out(`dryer: dry.edn non leggibile (${parsed.error})`);
+      ctx.results.dryer = null;
+      return;
+    }
+    fs.writeFileSync(path.join(ctx.logDir, 'dry.edn'), parsed.text);
+    ctx.dry = dryRecord(o, ctx, { ...parsed, tmp }, corpus, subjects);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 // ---- .metrics: non resta nella root del progetto ----
@@ -492,30 +996,276 @@ function preflight(toolsDir, env, deps, out) {
   return shell;
 }
 
-function cmdRun(files, toolsDir, out, { testCommand, receipt, env = process.env, deps = defaultDeps() } = {}) {
+const MIN_BYTES = 1073741824;
+const MIN_INODES = 200000;
+const NO_SPACE = [/ENOSPC/i, /No space left on device/i, /There is not enough space on the disk/i];
+
+function resolveWorkers({ flag, env, cpus }) {
+  const raw = flag !== undefined ? flag : env.UB_MUTATOR_WORKERS;
+  if (raw === undefined) return { workers: Math.max(1, cpus - 1) };
+  if (!/^[1-9][0-9]*$/.test(String(raw))) return { error: `ub-quality: numero di worker non valido: ${raw}` };
+  return { workers: Number(raw) };
+}
+
+function measure(statfs, p) {
+  const s = statfs(p);
+  return { path: p, bytes: Number(s.bavail) * Number(s.bsize), inodes: Number(s.files) > 0 ? Number(s.ffree) : null };
+}
+
+function spaceProblem(m) {
+  if (m.bytes < MIN_BYTES) return `ub-quality: spazio insufficiente su ${m.path}: ${m.bytes} byte liberi (minimo ${MIN_BYTES})`;
+  if (m.inodes !== null && m.inodes < MIN_INODES) return `ub-quality: inode insufficienti su ${m.path}: ${m.inodes} liberi (minimo ${MIN_INODES})`;
+  return null;
+}
+
+function checkSpace(ctx) {
+  const ms = [];
+  for (const p of ctx.measurePaths) {
+    try { ms.push(measure(ctx.statfs, p)); } catch (e) { return { problem: `ub-quality: misura dello spazio non riuscita su ${p}: ${e.message}` }; }
+    const problem = spaceProblem(ms[ms.length - 1]);
+    if (problem) return { problem };
+  }
+  return { ms };
+}
+
+function noteMin(ctx, ms) {
+  ms.forEach((m) => {
+    ctx.minBytes = ctx.minBytes === undefined ? m.bytes : Math.min(ctx.minBytes, m.bytes);
+    if (m.inodes !== null) ctx.minInodes = ctx.minInodes === undefined ? m.inodes : Math.min(ctx.minInodes, m.inodes);
+  });
+}
+
+function readText(f, p) {
+  try { return fs.readFileSync(p, 'utf8'); } catch { return ''; }
+}
+
+function logProblem(ctx, sources) {
+  const hit = sources.find(({ text }) => NO_SPACE.some((re) => re.test(text)));
+  return hit ? `ub-quality: ENOSPC nel log ${hit.path}` : null;
+}
+
+function abortRun(ctx, message) {
+  ctx.out(message);
+  ctx.aborted = true;
+  if (ctx.receiptFile) fs.rmSync(ctx.receiptFile, { force: true });
+  return 1;
+}
+
+function mutatorSources(ctx, bailLog, logName) {
+  const own = ctx.logDir ? path.join(ctx.logDir, `${logName || 'mutator'}.log`) : 'mutator';
+  const res = ctx.lastRes || {};
+  return [
+    { path: own, text: `${textOf(res.stdout)}${textOf(res.stderr)}` },
+    { path: bailLog, text: readText(fs, bailLog) },
+  ];
+}
+
+function runGuarded(c, ctx) {
+  if (c.tool !== 'mutator') return runTool(c, ctx);
+  const before = checkSpace(ctx);
+  if (before.problem) return abortRun(ctx, before.problem);
+  const m = fs.mkdtempSync(path.join(ctx.scratch, 'm-'));
+  const bailLog = path.join(ctx.scratch, 'bail.log');
+  fs.writeFileSync(bailLog, '');
+  const env = { ...ctx.env, TMPDIR: m, TMP: m, TEMP: m, UB_BAIL_TMP: m, UB_BAIL_LOG: bailLog };
+  const inner = { ...ctx, env };
+  let code;
+  let after;
+  try {
+    code = runTool(c, inner);
+    after = checkSpace(ctx);
+  } finally {
+    fs.rmSync(m, { recursive: true, force: true, maxRetries: 3 });
+  }
+  ctx.lastBail = readText(fs, bailLog);
+  const problem = after.problem || logProblem(ctx, mutatorSources(inner, bailLog, c.logName));
+  if (problem) return abortRun(ctx, problem);
+  noteMin(ctx, [...before.ms, ...after.ms]);
+  return code;
+}
+
+function isInside(inner, outer) {
+  const rel = path.relative(outer, inner);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function withScratch(root, o, fn) {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-ubq-'));
+  try {
+    fs.writeFileSync(path.join(scratch, '.owner'), String(process.pid));
+    cleanStale(path.dirname(scratch), fs, process.pid, 'caronte-ubq-');
+    if (isInside(fs.realpathSync(scratch), fs.realpathSync(root))) {
+      o.out(`ub-quality: cartella temporanea dentro la root: ${scratch}`);
+      if (o.receiptFile) fs.rmSync(o.receiptFile, { force: true });
+      return 2;
+    }
+    return fn(scratch);
+  } finally {
+    try { fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 3 }); } catch (e) { o.out(`avviso: cartella temporanea non rimossa: ${scratch} (${e.code})`); }
+  }
+}
+
+const cpusOf = (deps) => (deps.cpus === undefined ? os.cpus().length : deps.cpus);
+const receiptFileOf = (root, receipt) => (receipt ? path.resolve(root, receipt, 'output', 'quality.json') : null);
+
+function minFreeLine(ctx) {
+  if (ctx.aborted || ctx.minBytes === undefined) return null;
+  return `ub-quality: minimo libero ${ctx.minBytes} byte, ${ctx.minInodes === undefined ? 'n/d' : ctx.minInodes} inode`;
+}
+
+function cmdRun(files, toolsDir, out, { testCommand, receipt, workers: flag, allTests, full, env = process.env, deps = defaultDeps() } = {}) {
   const shell = preflight(toolsDir, env, deps, out);
   if (shell === false) return 1;
   const root = deps.root || PROJECT_ROOT;
+  const w = resolveWorkers({ flag, env, cpus: cpusOf(deps) });
+  if (w.error) { out(w.error); return 2; }
   const plan = buildPlan({ files, toolsDir, root });
   describePlan(plan).forEach(out);
-  const ctx = { out, spawn: deps.spawn, platform: deps.platform, shell, testCommand, env };
-  const run = () => (receipt
-    ? runReceipt(plan, ctx, { receipt, files, testCommand, root })
-    : plan.commands.reduce((worst, c) => Math.max(worst, runTool(c, ctx)), 0));
-  return withMetricsDir(root, run, out, deps.fs);
+  const receiptFile = receiptFileOf(root, receipt);
+  return withScratch(root, { out, receiptFile }, (scratch) => {
+    const childEnv = { ...env, TMPDIR: scratch, TMP: scratch, TEMP: scratch };
+    const ctx = { out, spawn: deps.spawn, platform: deps.platform, shell, testCommand, env: childEnv, workers: w.workers, statfs: deps.statfs || fs.statfsSync, measurePaths: [scratch, root], scratch, receiptFile, toolsDir, allTests, full };
+    const run = () => (receipt
+      ? runReceipt(plan, ctx, { receipt, files, testCommand, root })
+      : plan.commands.reduce((worst, c) => Math.max(worst, runGuarded(c, ctx)), 0));
+    const code = withMetricsDir(root, run, out, deps.fs);
+    const free = minFreeLine(ctx);
+    if (free) out(free);
+    return code;
+  });
+}
+
+// ---- --compare A B C (A4) ----
+
+const outcomeMap = (m) => new Map((m.outcomes || []).map((o) => [o.id, o.outcome]));
+const survivorsOfMutation = (m) => (m.outcomes || []).filter((o) => o.outcome === 'survived').length;
+
+function fileMap(q) {
+  return new Map((q.files || []).map((f) => [f.path, f]));
+}
+
+function sameSet(a, b) {
+  return a.size === b.size && [...a.keys()].every((k) => b.has(k));
+}
+
+function checkSetAndHash(A, B, C, why) {
+  for (const [name, X] of [['B', B], ['C', C]]) {
+    if (!sameSet(fileMap(A), fileMap(X))) why.push(`insiemi di file diversi tra A e ${name}`);
+  }
+  for (const [p, f] of fileMap(A)) {
+    for (const [name, X] of [['B', B], ['C', C]]) {
+      const g = fileMap(X).get(p);
+      if (g && g.sha256 !== f.sha256) why.push(`sha256 diverso per ${p} tra A e ${name}`);
+    }
+    if (!(f.mutation && f.mutation.sites < 60)) why.push(`${p}: siti non inferiori a 60 o assenti`);
+  }
+}
+
+function checkModeA(A, f, why) {
+  const m = f.mutation || {};
+  if (m.workers !== 1 || m.mode !== 'full' || m.command !== A.testCommand) why.push(`A ${f.path}: attesi workers 1, mode full, comando canonico`);
+}
+
+function checkModeB(f, why) {
+  const m = f.mutation || {};
+  if (!(m.workers >= 2) || m.mode !== 'full') why.push(`B ${f.path}: attesi workers >= 2 e mode full`);
+  const t = m.tests || { selected: [], excluded: [] };
+  if (t.excluded.length < 1 || t.selected.length < 2) why.push(`B ${f.path}: servono almeno 1 test escluso e 2 selezionati`);
+}
+
+function checkModes(A, B, C, why) {
+  for (const f of A.files || []) checkModeA(A, f, why);
+  for (const f of B.files || []) checkModeB(f, why);
+}
+
+function diffOutcome(p, id, o, other) {
+  return o === 'killed' && other === 'survived' ? `${p}: mutante ${id} ucciso in A e sopravvissuto in B` : `${p}: esito diverso per ${id}`;
+}
+
+function checkPairAB(p, f, g, why) {
+  const ma = outcomeMap(f.mutation || {});
+  const mb = outcomeMap(g.mutation || {});
+  if (!sameSet(ma, mb)) why.push(`${p}: id degli esiti diversi tra A e B`);
+  for (const [id, o] of ma) {
+    if (mb.has(id) && o !== mb.get(id)) why.push(diffOutcome(p, id, o, mb.get(id)));
+  }
+}
+
+function checkAB(A, B, why) {
+  const b = fileMap(B);
+  for (const [p, f] of fileMap(A)) {
+    if (b.has(p)) checkPairAB(p, f, b.get(p), why);
+  }
+}
+
+function checkPairBC(p, m, gm, why) {
+  if (JSON.stringify(m.fingerprint) !== JSON.stringify(gm.fingerprint)) why.push(`C ${p}: fingerprint diverso da B`);
+  const mo = outcomeMap(m);
+  const go = outcomeMap(gm);
+  if (!sameSet(mo, go) || [...mo].some(([id, o]) => go.get(id) !== o)) why.push(`C ${p}: esiti diversi da B`);
+  if (m.executed !== survivorsOfMutation(gm)) why.push(`C ${p}: executed ${m.executed} diverso dai sopravvissuti di B (${survivorsOfMutation(gm)})`);
+}
+
+function checkBC(B, C, why) {
+  const b = fileMap(B);
+  for (const [p, f] of fileMap(C)) {
+    const m = f.mutation || {};
+    if (m.mode !== 'incremental') why.push(`C ${p}: atteso mode incremental`);
+    if (b.has(p)) checkPairBC(p, m, b.get(p).mutation || {}, why);
+  }
+}
+
+function checkTimeouts(name, q, why) {
+  if (name === 'A') return;
+  for (const f of q.files || []) {
+    const t = (f.mutation || {}).timeouts;
+    if (t !== 0) why.push(`${name} ${f.path}: timeouts ${t}, atteso 0`);
+  }
+}
+
+function checkHost(name, q, why) {
+  if (!q.host || q.startedAt === undefined || q.finishedAt === undefined) why.push(`${name}: mancano host, startedAt o finishedAt`);
+}
+
+function checkTimeoutsAndHost(Q, why) {
+  for (const [name, q] of Object.entries(Q)) {
+    checkTimeouts(name, q, why);
+    checkHost(name, q, why);
+  }
+}
+
+function compareReceipts(A, B, C) {
+  const why = [];
+  checkSetAndHash(A, B, C, why);
+  checkModes(A, B, C, why);
+  checkAB(A, B, why);
+  checkBC(B, C, why);
+  checkTimeoutsAndHost({ A, B, C }, why);
+  return why;
+}
+
+function cmdCompare(paths, out, read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'))) {
+  if (paths.length !== 3) { out('Uso: ub-quality.cjs --compare A.json B.json C.json'); return 2; }
+  let docs;
+  try { docs = paths.map(read); } catch (e) { out(`ub-quality: ricevuta illeggibile: ${e.message}`); return 2; }
+  const why = compareReceipts(...docs);
+  why.forEach((w) => out(`ub-quality: confronto fallito: ${w}`));
+  if (!why.length) out('ub-quality: confronto riuscito');
+  return why.length ? 1 : 0;
 }
 
 function main(argv, env = process.env, out = (s) => console.log(s), deps = defaultDeps()) {
   const [mode, ...rest] = argv;
   const toolsDir = defaultToolsDir(env);
-  const { files, testCommand, receipt } = parseRunArgs(rest);
+  const { files, testCommand, receipt, workers, allTests, full } = parseRunArgs(rest);
   const modes = {
     '--check': () => cmdCheck(toolsDir, out),
     '--plan': () => cmdPlan(files, toolsDir, out),
-    '--run': () => cmdRun(files, toolsDir, out, { testCommand, receipt, env, deps }),
+    '--compare': () => cmdCompare(rest, out),
+    '--run': () => cmdRun(files, toolsDir, out, { testCommand, receipt, workers, allTests, full, env, deps }),
   };
   if (!modes[mode]) {
-    out('Uso: ub-quality.cjs --check | --plan <file...> | --run [--test-command "<cmd>"] [--receipt <dir-fase>] <file...>');
+    out('Uso: ub-quality.cjs --check | --plan <file...> | --run [--test-command "<cmd>"] [--receipt <dir-fase>] [--workers N] [--all-tests] [--full] <file...> | --compare A.json B.json C.json');
     return 2;
   }
   return modes[mode]();
@@ -523,4 +1273,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt };
+module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, planMode, deriveLines, timeoutsOf, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, resolveRequire, measure, noteMin, gitList, abortRun, syncParts, nodeCheck };

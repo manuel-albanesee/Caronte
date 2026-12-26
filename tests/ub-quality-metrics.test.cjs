@@ -14,7 +14,9 @@ const MARK = '# Dati locali di Caronte: non versionare.\n*\n';
 const posix = { skip: process.platform === 'win32' ? 'tool finti POSIX e git reale' : false };
 const EDN = '{:entries []}';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ub-metrics-'));
+const MADE = [];
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ub-metrics-')); MADE.push(d); return d; };
+test.after(() => { for (const d of MADE) fs.rmSync(d, { recursive: true, force: true }); });
 
 function put(root, rel, text) {
   fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -54,6 +56,16 @@ function scenario({ root = tmp(), caronte = false, pre, onTool, deps = {}, recei
   if (pre) pre(root);
   const lines = [];
   const spawn = (cmd, args) => {
+    if (path.basename(cmd) === 'dryer') {
+      // C: dry.edn valido con la coppia canarino-copia per ogni copia ricevuta
+      const dir = args[args.indexOf('--root') + 1];
+      const cands = args.slice(args.indexOf('--format') + 2).filter((n) => n !== '__caronte_canary__.ts').map((n) => {
+        const at = fs.readFileSync(path.join(dir, n), 'utf8').split('\n').findIndex((l) => l.includes('function __caronteDryCanary__')) + 1;
+        return `{:score 1.0 :language "ts" :left-nodes 30 :right-nodes 30 :left {:file "${n}" :start-line ${at} :end-line ${at + 8}} :right {:file "__caronte_canary__.ts" :start-line 1 :end-line 9}}`;
+      });
+      put(dir, '.metrics/dry.edn', `{:candidates [${cands.join(' ')}]}\n`);
+      return { status: 0, stdout: '' };
+    }
     if (cmd === process.execPath) {
       put(root, 'coverage/lcov.info', `SF:${root}/a.cjs\nend_of_record\n`);
       return { status: 0 };
