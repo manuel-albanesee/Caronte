@@ -23,6 +23,6 @@ sha verificati), check exit 0. Crapper, mutator e check ICM non eseguiti (compit
 - glibc ignota (null) non blocca la scelta dell'asset.
 
 ## Qualità (orchestratore)
-Dryer: 3 coppie toccate, 3 motivate, 101 non toccate, log 5971f4d50f0a
+Dryer: 3 coppie toccate, 3 motivate, 101 non toccate, log 623c599d7cd5
 - Coppie cd7286c19728, 02698404253e, b63a08a2183e: helper tmp locale di tre righe, uguale in altri file di test del kit; estrarlo toccherebbe test fuori dal perimetro.
 - Crapper sotto 10, mutator senza sopravvissuti.

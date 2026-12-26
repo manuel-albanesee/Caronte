@@ -24,6 +24,7 @@ Regole sempre valide del coordinatore. Dettaglio su richiesta: consegna, metadat
 - Per una delega che modifica file Git leggi prima `.claude/routing/CONSEGNA.md`. L'orchestratore prepara baseline e piano con file esatti e soli test pertinenti, poi passa CAPABILITY: write con i percorsi modificabili, REVIEW_ID, comando mirato e criteri di accettazione. Il worker esegue soltanto i test mirati del piano; solo l'orchestratore può eseguire tutta la suite, dopo la revisione.
 - Dopo ogni consegna scrivibile l'orchestratore registra l'handoff per criterio se il piano li dichiara, genera e legge il diff Git dei file interessati, test modificati compresi, e controlla la ricevuta dei test e il suo stato rispetto ai file correnti. Il report testuale del worker serve solo per orientarsi: non usarlo mai per accettare il lavoro.
 - Il percorso leggero è il predefinito; soglie, interruttore, debito di qualità, `RIMEDIO: <id>`, `close`, `settle` e ricevuta per piano sono in CONSEGNA.md. Le soglie misurano l'estensione del piano, non la difficoltà: per un lavoro difficile ma piccolo chi delega sceglie la catena ICM, sempre ammessa.
+- Dopo due correzioni fallite sullo stesso test, un'altra correzione richiede una prova di soli test e `PREMESSA` in INPUT (CONSEGNA.md, «Stop dopo due correzioni fallite»).
 
 ## Catena ICM
 

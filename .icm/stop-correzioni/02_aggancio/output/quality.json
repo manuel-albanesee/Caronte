@@ -1,0 +1,1417 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      2.31,
+      0.89,
+      0.4
+    ]
+  },
+  "stage": "02_aggancio",
+  "createdAt": "2026-12-26T16:49:03.936Z",
+  "startedAt": "2026-12-26T16:48:06.883Z",
+  "finishedAt": "2026-12-26T16:49:03.936Z",
+  "testCommand": "node --test tests/attempts-hook.test.cjs",
+  "files": [
+    {
+      "path": ".claude/hooks/validate-agent-brief.cjs",
+      "test": false,
+      "sha256": "0e062f1227685b58e0add08527cd6d157082f9722c2842d35f3f377b5fcfc9d8",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "0e062f1227685b58e0add08527cd6d157082f9722c2842d35f3f377b5fcfc9d8",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/attempts-hook.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/attempts-hook.test.cjs": {
+              "size": 11966,
+              "sha256": "409ff9520e9d07134841ba136fb54124e8a85fcf339531678ccbf2cb55415bb2"
+            }
+          },
+          "deps": "465d92d3d644293f0884370c4f26479507552b757c6e02c0c94d198b33672db1"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/stop-correzioni/02_aggancio/output/logs/mutator-1.log",
+          "sha256": "606d69f5c0bb4fc4f6a97cd52ac36c7731e24be8ffcbf14ac57c7a779e4af7f4"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/attempts-hook.test.cjs",
+        "sites": 154,
+        "killed": 54,
+        "survived": 36,
+        "uncovered": 64,
+        "executed": 90,
+        "forms": [
+          {
+            "id": "defn/parseBrief",
+            "line": 9,
+            "endLine": 39,
+            "sites": 25,
+            "killed": 7,
+            "survived": 5,
+            "uncovered": 13
+          },
+          {
+            "id": "defn/closesFence",
+            "line": 42,
+            "endLine": 42,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/metadataLine",
+            "line": 43,
+            "endLine": 43,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inputMetadata",
+            "line": 44,
+            "endLine": 56,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrHits",
+            "line": 59,
+            "endLine": 67,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/suggestTools",
+            "line": 69,
+            "endLine": 71,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/checkFsr",
+            "line": 74,
+            "endLine": 101,
+            "sites": 18,
+            "killed": 7,
+            "survived": 7,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/checkArchitectRun",
+            "line": 103,
+            "endLine": 110,
+            "sites": 17,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 17
+          },
+          {
+            "id": "defn/checkArchitectCapability",
+            "line": 112,
+            "endLine": 115,
+            "sites": 10,
+            "killed": 3,
+            "survived": 7,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stageContext",
+            "line": 116,
+            "endLine": 131,
+            "sites": 9,
+            "killed": 6,
+            "survived": 2,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/loadPlanOrNull",
+            "line": 133,
+            "endLine": 135,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkWriteRequest",
+            "line": 136,
+            "endLine": 140,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeContext",
+            "line": 141,
+            "endLine": 148,
+            "sites": 6,
+            "killed": 5,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkWebIsolation",
+            "line": 150,
+            "endLine": 155,
+            "sites": 2,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/isKitBrief",
+            "line": 156,
+            "endLine": 156,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isNativeCaller",
+            "line": 159,
+            "endLine": 159,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/skipsBrief",
+            "line": 161,
+            "endLine": 168,
+            "sites": 6,
+            "killed": 2,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkInputFiles",
+            "line": 169,
+            "endLine": 174,
+            "sites": 5,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/registerArchitect",
+            "line": 176,
+            "endLine": 179,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validate",
+            "line": 180,
+            "endLine": 200,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/NOTICE_HEAD",
+            "line": 201,
+            "endLine": 201,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/noticeText",
+            "line": 208,
+            "endLine": 211,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/needsIsolationNotice",
+            "line": 212,
+            "endLine": 217,
+            "sites": 12,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 12
+          },
+          {
+            "id": "defn/isolationNotice",
+            "line": 218,
+            "endLine": 223,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/denyReason",
+            "line": 224,
+            "endLine": 228,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/denyOutput",
+            "line": 229,
+            "endLine": 231,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/blockTelemetry",
+            "line": 232,
+            "endLine": 234,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hookOutput",
+            "line": 235,
+            "endLine": 247,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/main",
+            "line": 248,
+            "endLine": 251,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "3493ceed510b",
+            "outcome": "killed"
+          },
+          {
+            "id": "fd8c4bbe2c27",
+            "outcome": "survived"
+          },
+          {
+            "id": "6e7265efe811",
+            "outcome": "survived"
+          },
+          {
+            "id": "3fb4a690fecc",
+            "outcome": "survived"
+          },
+          {
+            "id": "2eb79c58487e",
+            "outcome": "survived"
+          },
+          {
+            "id": "bf73d871f5d5",
+            "outcome": "survived"
+          },
+          {
+            "id": "ac12cda5ae49",
+            "outcome": "killed"
+          },
+          {
+            "id": "48150a6992aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "2ff2268a0890",
+            "outcome": "survived"
+          },
+          {
+            "id": "22c1a94c6043",
+            "outcome": "survived"
+          },
+          {
+            "id": "c103f9a7a01c",
+            "outcome": "killed"
+          },
+          {
+            "id": "cd37ce0c3dec",
+            "outcome": "killed"
+          },
+          {
+            "id": "dfb878eb5a6e",
+            "outcome": "killed"
+          },
+          {
+            "id": "1a1ec0ab65f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "c2e59d8e5751",
+            "outcome": "survived"
+          },
+          {
+            "id": "2d3788420539",
+            "outcome": "survived"
+          },
+          {
+            "id": "850aa7b5608d",
+            "outcome": "survived"
+          },
+          {
+            "id": "27d3e1774bb8",
+            "outcome": "survived"
+          },
+          {
+            "id": "bf66ab30ee86",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b81aa514979",
+            "outcome": "killed"
+          },
+          {
+            "id": "024894c3cb74",
+            "outcome": "survived"
+          },
+          {
+            "id": "c4cb921ae88d",
+            "outcome": "killed"
+          },
+          {
+            "id": "3c55c91988b6",
+            "outcome": "survived"
+          },
+          {
+            "id": "dd72a1292010",
+            "outcome": "survived"
+          },
+          {
+            "id": "ce1cfe4c4aa8",
+            "outcome": "killed"
+          },
+          {
+            "id": "3fb65f0634aa",
+            "outcome": "survived"
+          },
+          {
+            "id": "67a836f4590b",
+            "outcome": "survived"
+          },
+          {
+            "id": "c05c0490b008",
+            "outcome": "survived"
+          },
+          {
+            "id": "26d07dab5439",
+            "outcome": "killed"
+          },
+          {
+            "id": "5197866c9085",
+            "outcome": "killed"
+          },
+          {
+            "id": "d86b2b3646ba",
+            "outcome": "survived"
+          },
+          {
+            "id": "2a67c8d93dc0",
+            "outcome": "killed"
+          },
+          {
+            "id": "97034b72e11c",
+            "outcome": "killed"
+          },
+          {
+            "id": "455ed1426ca1",
+            "outcome": "survived"
+          },
+          {
+            "id": "9710c9c9fc6a",
+            "outcome": "killed"
+          },
+          {
+            "id": "1beba60f7d4a",
+            "outcome": "survived"
+          },
+          {
+            "id": "147434aa48b2",
+            "outcome": "killed"
+          },
+          {
+            "id": "c73ed8ad4ce9",
+            "outcome": "killed"
+          },
+          {
+            "id": "75ab8b0eee6d",
+            "outcome": "killed"
+          },
+          {
+            "id": "49f671a76c25",
+            "outcome": "killed"
+          },
+          {
+            "id": "95faa45c881d",
+            "outcome": "killed"
+          },
+          {
+            "id": "38245def72ae",
+            "outcome": "killed"
+          },
+          {
+            "id": "c7b6867f1693",
+            "outcome": "killed"
+          },
+          {
+            "id": "83ab8eb0aa9a",
+            "outcome": "killed"
+          },
+          {
+            "id": "0474dcea6e79",
+            "outcome": "killed"
+          },
+          {
+            "id": "e43443f4f08e",
+            "outcome": "survived"
+          },
+          {
+            "id": "caaeefff78af",
+            "outcome": "killed"
+          },
+          {
+            "id": "68bf3bfae2fa",
+            "outcome": "survived"
+          },
+          {
+            "id": "8b0570671923",
+            "outcome": "killed"
+          },
+          {
+            "id": "818b92e9f280",
+            "outcome": "survived"
+          },
+          {
+            "id": "a9d3558ae5f3",
+            "outcome": "killed"
+          },
+          {
+            "id": "3a67e4255365",
+            "outcome": "killed"
+          },
+          {
+            "id": "d79e6a215b0e",
+            "outcome": "killed"
+          },
+          {
+            "id": "f4bc4c9325fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "36e117493ec7",
+            "outcome": "killed"
+          },
+          {
+            "id": "c18ad0db7b44",
+            "outcome": "killed"
+          },
+          {
+            "id": "e014b0959f3d",
+            "outcome": "killed"
+          },
+          {
+            "id": "5a3df91ba8a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "fd606c2f7bc2",
+            "outcome": "survived"
+          },
+          {
+            "id": "45f370fb195f",
+            "outcome": "survived"
+          },
+          {
+            "id": "c192385ccd6f",
+            "outcome": "survived"
+          },
+          {
+            "id": "8425671f1de4",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae979ef101b3",
+            "outcome": "survived"
+          },
+          {
+            "id": "2943427d5d57",
+            "outcome": "survived"
+          },
+          {
+            "id": "b5495e093d38",
+            "outcome": "killed"
+          },
+          {
+            "id": "482e0ce0e452",
+            "outcome": "survived"
+          },
+          {
+            "id": "5fbe6f04056e",
+            "outcome": "survived"
+          },
+          {
+            "id": "d689c45ae8e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "7f2be9f29f2d",
+            "outcome": "survived"
+          },
+          {
+            "id": "2ded0e6df6fe",
+            "outcome": "survived"
+          },
+          {
+            "id": "56473c7d83a4",
+            "outcome": "survived"
+          },
+          {
+            "id": "d3f08e152a13",
+            "outcome": "killed"
+          },
+          {
+            "id": "61717ff6b7c4",
+            "outcome": "killed"
+          },
+          {
+            "id": "78c51b800fad",
+            "outcome": "killed"
+          },
+          {
+            "id": "a62d4247527f",
+            "outcome": "killed"
+          },
+          {
+            "id": "cd70accb3259",
+            "outcome": "survived"
+          },
+          {
+            "id": "6c8fb4a6cbd4",
+            "outcome": "killed"
+          },
+          {
+            "id": "93996dfcf9b0",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a11eb41bb4c",
+            "outcome": "survived"
+          },
+          {
+            "id": "4fb8ffffc632",
+            "outcome": "killed"
+          },
+          {
+            "id": "67bf990af568",
+            "outcome": "killed"
+          },
+          {
+            "id": "ab5fe3119190",
+            "outcome": "killed"
+          },
+          {
+            "id": "f344d5b443a7",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1fa965fd08d",
+            "outcome": "killed"
+          },
+          {
+            "id": "2dc6db44f561",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ef731a42b8d",
+            "outcome": "killed"
+          },
+          {
+            "id": "40b47892353d",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b894b10a7bc",
+            "outcome": "survived"
+          },
+          {
+            "id": "8d31899628c8",
+            "outcome": "killed"
+          },
+          {
+            "id": "25e097b686f6",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/attempts-hook.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "6a986c14fdf02d94e8a3b833973f89dd95d7f3bb249b16c53826c47e44853d2d",
+          "after": "656d1ae995f0aa55cf2696af60077f7ca6a8928061de5517289f56e610a63285"
+        }
+      }
+    },
+    {
+      "path": "tests/attempts-hook.test.cjs",
+      "test": true,
+      "sha256": "409ff9520e9d07134841ba136fb54124e8a85fcf339531678ccbf2cb55415bb2"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/stop-correzioni/02_aggancio/output/logs/lcov.info",
+    "sha256": "5ebcd5282314c894bdc9468bf0f511b9524133ec235adacd46708c2d541e0480"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/stop-correzioni/02_aggancio/output/logs/crapper.log",
+      "logSha256": "1759a9b6726dbeb3de01b353d2aaac5520dfb7be346c574ebc5b85fcbeb992bd"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/stop-correzioni/02_aggancio/output/logs/dryer.log",
+      "logSha256": "85fe7ed7483fd70c2ee93e50e704e4c44d4ca6785253bdf498a4a693abcea445"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/stop-correzioni/02_aggancio/output/logs/mutator.log",
+      "logSha256": "606d69f5c0bb4fc4f6a97cd52ac36c7731e24be8ffcbf14ac57c7a779e4af7f4"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/stop-correzioni/02_aggancio/output/logs/dry.edn",
+      "sha256": "04e10408d7e54e1dcbe1fee3d7dca962732056a8f9fc9237f297d45e88fa6279"
+    },
+    "corpus": {
+      "count": 168,
+      "sha256": "f25d4cbf2906eb53bfd58751fa88019bfb788675a0b2308e1afbb8739bca3bd7"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/hooks/validate-agent-brief.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/attempts-hook.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "d7b75022243a",
+        "score": 0.80303030303,
+        "touched": true,
+        "left": {
+          "file": "tests/attempts-hook.test.cjs",
+          "start": 40,
+          "end": 44,
+          "sha256": "a1fcd249b74ddd390474c29abe3364ea746f983d057392db0f94a0e46ec82b0e"
+        },
+        "right": {
+          "file": "tests/policy.test.cjs",
+          "start": 502,
+          "end": 506,
+          "sha256": "c917b07955e5567b6bd25b56964d930d8d386ca50c3ae16d8f94c9d41ebe3a94"
+        }
+      },
+      {
+        "id": "4aaf22d4237a",
+        "score": 0.80303030303,
+        "touched": true,
+        "left": {
+          "file": "tests/attempts-hook.test.cjs",
+          "start": 40,
+          "end": 44,
+          "sha256": "a1fcd249b74ddd390474c29abe3364ea746f983d057392db0f94a0e46ec82b0e"
+        },
+        "right": {
+          "file": "tests/rtk-allow.test.cjs",
+          "start": 19,
+          "end": 23,
+          "sha256": "53a198e493e652cb7bde81180d01d5d6a41240275eee622a83a1da68301312fe"
+        }
+      }
+    ],
+    "untouched": 100
+  },
+  "crap": [
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "checkFsr",
+      "line": 74,
+      "endLine": 101,
+      "crap": 151.6571
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "checkArchitectRun",
+      "line": 103,
+      "endLine": 110,
+      "crap": 72
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "needsIsolationNotice",
+      "line": 212,
+      "endLine": 217,
+      "crap": 72
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "hookOutput",
+      "line": 235,
+      "endLine": 247,
+      "crap": 56
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "parseBrief",
+      "line": 9,
+      "endLine": 39,
+      "crap": 43.0532
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "isolationNotice",
+      "line": 218,
+      "endLine": 223,
+      "crap": 42
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "skipsBrief",
+      "line": 161,
+      "endLine": 168,
+      "crap": 35.3564
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "checkArchitectCapability",
+      "line": 112,
+      "endLine": 115,
+      "crap": 21.1875
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "denyReason",
+      "line": 224,
+      "endLine": 228,
+      "crap": 20
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "checkWriteRequest",
+      "line": 136,
+      "endLine": 140,
+      "crap": 15.5469
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "stageContext",
+      "line": 116,
+      "endLine": 131,
+      "crap": 13.2715
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "checkInputFiles",
+      "line": 169,
+      "endLine": 174,
+      "crap": 12.4074
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "noticeText",
+      "line": 208,
+      "endLine": 211,
+      "crap": 12
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "validate",
+      "line": 180,
+      "endLine": 200,
+      "crap": 8.0291
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "inputMetadata",
+      "line": 44,
+      "endLine": 56,
+      "crap": 7
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "blockTelemetry",
+      "line": 232,
+      "endLine": 234,
+      "crap": 6
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "checkWebIsolation",
+      "line": 150,
+      "endLine": 155,
+      "crap": 6
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "main",
+      "line": 248,
+      "endLine": 251,
+      "crap": 6
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "suggestTools",
+      "line": 69,
+      "endLine": 71,
+      "crap": 6
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "fsrHits",
+      "line": 59,
+      "endLine": 67,
+      "crap": 5.6667
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "writeContext",
+      "line": 141,
+      "endLine": 148,
+      "crap": 5.1157
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "registerArchitect",
+      "line": 176,
+      "endLine": 179,
+      "crap": 4.125
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "closesFence",
+      "line": 42,
+      "endLine": 42,
+      "crap": 3
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "isNativeCaller",
+      "line": 159,
+      "endLine": 159,
+      "crap": 3
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "loadPlanOrNull",
+      "line": 133,
+      "endLine": 135,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "denyOutput",
+      "line": 229,
+      "endLine": 231,
+      "crap": 2
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "isKitBrief",
+      "line": 156,
+      "endLine": 156,
+      "crap": 2
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "NOTICE_HEAD",
+      "line": 201,
+      "endLine": 201,
+      "crap": 1
+    },
+    {
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "name": "metadataLine",
+      "line": 43,
+      "endLine": 43,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "fd8c4bbe2c27",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 6823,
+      "end": 6826,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "6e7265efe811",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 6833,
+      "end": 6835,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "3fb4a690fecc",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 6846,
+      "end": 6849,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "2eb79c58487e",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 6892,
+      "end": 6893,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "bf73d871f5d5",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 6959,
+      "end": 6960,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "2ff2268a0890",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 7050,
+      "end": 7051,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "22c1a94c6043",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectCapability",
+      "start": 7070,
+      "end": 7071,
+      "line": 112,
+      "endLine": 115
+    },
+    {
+      "id": "c2e59d8e5751",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5383,
+      "end": 5385,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "2d3788420539",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5411,
+      "end": 5414,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "850aa7b5608d",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5424,
+      "end": 5426,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "27d3e1774bb8",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5427,
+      "end": 5428,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "024894c3cb74",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5584,
+      "end": 5585,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "3c55c91988b6",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5635,
+      "end": 5636,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "dd72a1292010",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "start": 5969,
+      "end": 5972,
+      "line": 74,
+      "endLine": 101
+    },
+    {
+      "id": "3fb65f0634aa",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkInputFiles",
+      "start": 10638,
+      "end": 10639,
+      "line": 169,
+      "endLine": 174
+    },
+    {
+      "id": "67a836f4590b",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkInputFiles",
+      "start": 10660,
+      "end": 10662,
+      "line": 169,
+      "endLine": 174
+    },
+    {
+      "id": "c05c0490b008",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkInputFiles",
+      "start": 10688,
+      "end": 10691,
+      "line": 169,
+      "endLine": 174
+    },
+    {
+      "id": "d86b2b3646ba",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkWriteRequest",
+      "start": 8412,
+      "end": 8414,
+      "line": 136,
+      "endLine": 140
+    },
+    {
+      "id": "455ed1426ca1",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkWriteRequest",
+      "start": 8450,
+      "end": 8453,
+      "line": 136,
+      "endLine": 140
+    },
+    {
+      "id": "1beba60f7d4a",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/closesFence",
+      "start": 2408,
+      "end": 2409,
+      "line": 42,
+      "endLine": 42
+    },
+    {
+      "id": "e43443f4f08e",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/isKitBrief",
+      "start": 9526,
+      "end": 9529,
+      "line": 156,
+      "endLine": 156
+    },
+    {
+      "id": "68bf3bfae2fa",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/isNativeCaller",
+      "start": 9869,
+      "end": 9871,
+      "line": 159,
+      "endLine": 159
+    },
+    {
+      "id": "818b92e9f280",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/isNativeCaller",
+      "start": 9904,
+      "end": 9906,
+      "line": 159,
+      "endLine": 159
+    },
+    {
+      "id": "fd606c2f7bc2",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/parseBrief",
+      "start": 1970,
+      "end": 1972,
+      "line": 9,
+      "endLine": 39
+    },
+    {
+      "id": "45f370fb195f",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/parseBrief",
+      "start": 1991,
+      "end": 1993,
+      "line": 9,
+      "endLine": 39
+    },
+    {
+      "id": "c192385ccd6f",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/parseBrief",
+      "start": 1995,
+      "end": 1996,
+      "line": 9,
+      "endLine": 39
+    },
+    {
+      "id": "ae979ef101b3",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/parseBrief",
+      "start": 2099,
+      "end": 2100,
+      "line": 9,
+      "endLine": 39
+    },
+    {
+      "id": "2943427d5d57",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/parseBrief",
+      "start": 2105,
+      "end": 2106,
+      "line": 9,
+      "endLine": 39
+    },
+    {
+      "id": "482e0ce0e452",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/registerArchitect",
+      "start": 11007,
+      "end": 11010,
+      "line": 176,
+      "endLine": 179
+    },
+    {
+      "id": "5fbe6f04056e",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/skipsBrief",
+      "start": 10118,
+      "end": 10120,
+      "line": 161,
+      "endLine": 168
+    },
+    {
+      "id": "7f2be9f29f2d",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/skipsBrief",
+      "start": 10246,
+      "end": 10247,
+      "line": 161,
+      "endLine": 168
+    },
+    {
+      "id": "2ded0e6df6fe",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/skipsBrief",
+      "start": 10353,
+      "end": 10355,
+      "line": 161,
+      "endLine": 168
+    },
+    {
+      "id": "56473c7d83a4",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/skipsBrief",
+      "start": 10383,
+      "end": 10388,
+      "line": 161,
+      "endLine": 168
+    },
+    {
+      "id": "cd70accb3259",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/stageContext",
+      "start": 7623,
+      "end": 7625,
+      "line": 116,
+      "endLine": 131
+    },
+    {
+      "id": "6a11eb41bb4c",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/stageContext",
+      "start": 7711,
+      "end": 7713,
+      "line": 116,
+      "endLine": 131
+    },
+    {
+      "id": "7b894b10a7bc",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/writeContext",
+      "start": 8841,
+      "end": 8843,
+      "line": 141,
+      "endLine": 148
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "bc5be33ae4d3",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/parseBrief",
+      "line": 9,
+      "endLine": 39,
+      "count": 13
+    },
+    {
+      "id": "a3a40862b967",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/suggestTools",
+      "line": 69,
+      "endLine": 71,
+      "count": 1
+    },
+    {
+      "id": "60f5cb6703dc",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkFsr",
+      "line": 74,
+      "endLine": 101,
+      "count": 4
+    },
+    {
+      "id": "82e6aab9027c",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkArchitectRun",
+      "line": 103,
+      "endLine": 110,
+      "count": 17
+    },
+    {
+      "id": "7f9aa56440b5",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/stageContext",
+      "line": 116,
+      "endLine": 131,
+      "count": 1
+    },
+    {
+      "id": "597c2638dd2c",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkWebIsolation",
+      "line": 150,
+      "endLine": 155,
+      "count": 1
+    },
+    {
+      "id": "ae63a56a0162",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/checkInputFiles",
+      "line": 169,
+      "endLine": 174,
+      "count": 1
+    },
+    {
+      "id": "9bd953afa8fd",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/noticeText",
+      "line": 208,
+      "endLine": 211,
+      "count": 3
+    },
+    {
+      "id": "1b6ef606f471",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/needsIsolationNotice",
+      "line": 212,
+      "endLine": 217,
+      "count": 12
+    },
+    {
+      "id": "08201e58908a",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/isolationNotice",
+      "line": 218,
+      "endLine": 223,
+      "count": 6
+    },
+    {
+      "id": "1a7ae5bda4c3",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/denyReason",
+      "line": 224,
+      "endLine": 228,
+      "count": 1
+    },
+    {
+      "id": "756e6d5ae2ed",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/hookOutput",
+      "line": 235,
+      "endLine": 247,
+      "count": 3
+    },
+    {
+      "id": "c5c2ba044ea3",
+      "file": ".claude/hooks/validate-agent-brief.cjs",
+      "form": "defn/main",
+      "line": 248,
+      "endLine": 251,
+      "count": 1
+    }
+  ]
+}
