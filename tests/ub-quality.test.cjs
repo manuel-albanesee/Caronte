@@ -693,6 +693,20 @@ test('bail-runner: pulizia delle cartelle br-* orfane solo con .owner valido e p
   fs.rmSync(d, { recursive: true, force: true });
 });
 
+test('bail-runner: cleanStale tollera la cartella orfana cancellata da un altro runner prima della rimozione', () => {
+  const d = bailTmp();
+  const dead = path.join(d, 'br-dead'); fs.mkdirSync(dead); fs.writeFileSync(path.join(dead, '.owner'), '999999');
+  let calls = 0;
+  const racing = { ...fs, rmSync: (p, o) => { calls++; fs.rmSync(p, { recursive: true, force: true }); return fs.rmSync(p, o); } };
+  const realKill = process.kill;
+  process.kill = () => { const e = new Error('x'); e.code = 'ESRCH'; throw e; };
+  try {
+    assert.doesNotThrow(() => bail.cleanStale(d, racing));
+    assert.equal(fs.existsSync(dead), false);
+    assert.equal(calls, 1);
+  } finally { process.kill = realKill; fs.rmSync(d, { recursive: true, force: true }); }
+});
+
 test('bail-runner: pidAlive distingue ESRCH, EPERM e vivo', () => {
   const k = (code) => () => { const e = new Error('x'); e.code = code; throw e; };
   assert.equal(bail.pidAlive(1, k('ESRCH')), false);
@@ -723,6 +737,72 @@ test('bail-runner: da riga di comando esce 2 senza file e 0 con un test verde', 
   assert.equal(spawnSync(process.execPath, [br], { encoding: 'utf8' }).status, 2);
   assert.equal(spawnSync(process.execPath, [br, f], { encoding: 'utf8' }).status, 0);
   fs.rmSync(d, { recursive: true, force: true });
+});
+
+const hasKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const logKinds = (log) => fs.readFileSync(log, 'utf8').trim().split('\n');
+
+test('bail-runner (r1): con UB_BAIL_TMP i figli non ricevono UB_BAIL_LOG e ricevono TMPDIR, TMP, TEMP', () => {
+  const d = bailTmp(); const log = path.join(d, 'r1.log'); const f = path.join(d, 'a.js');
+  try {
+    fs.writeFileSync(f, 'x'); fs.writeFileSync(log, '');
+    let o;
+    const env = { UB_BAIL_LOG: log, UB_BAIL_TMP: d, PATH: 'p' };
+    assert.equal(bail.run([f], env, { spawn: (c, a, opts) => { o = opts; return { status: 0 }; } }), 0);
+    assert.equal(hasKey(o.env, 'UB_BAIL_LOG'), false);
+    assert.ok(o.env.TMPDIR);
+    assert.equal(o.env.TMP, o.env.TMPDIR);
+    assert.equal(o.env.TEMP, o.env.TMPDIR);
+    assert.equal(o.env.UB_BAIL_TMP, d);
+    assert.equal(o.env.PATH, 'p');
+    const lines = logKinds(log);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /^start \S+$/);
+    assert.equal(lines[1], `end ${lines[0].slice(6)}`);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('bail-runner (r2): senza UB_BAIL_TMP i figli non ricevono UB_BAIL_LOG ne TMPDIR e env resta intatto', () => {
+  const d = bailTmp(); const log = path.join(d, 'r2.log'); const f = path.join(d, 'a.js');
+  try {
+    fs.writeFileSync(f, 'x'); fs.writeFileSync(log, '');
+    let o;
+    const env = { UB_BAIL_LOG: log, PATH: 'p' };
+    const before = { ...env };
+    assert.equal(bail.run([f], env, { spawn: (c, a, opts) => { o = opts; return { status: 0 }; } }), 0);
+    assert.equal(hasKey(o.env, 'UB_BAIL_LOG'), false);
+    assert.equal(o.env.TMPDIR, undefined);
+    assert.equal(o.env.TMP, undefined);
+    assert.equal(o.env.TEMP, undefined);
+    assert.equal(o.env.PATH, 'p');
+    assert.deepStrictEqual(env, before);
+    const lines = logKinds(log);
+    assert.equal(lines.filter((l) => l.startsWith('start ')).length, 1);
+    assert.equal(lines.filter((l) => l.startsWith('end ')).length, 1);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('bail-runner (r3): un bail-runner annidato non scrive nel registro della corsa esterna', () => {
+  const d = bailTmp(); const log = path.join(d, 'r3.log');
+  try {
+    const br = path.join(root, 'tools', 'ub-quality', 'bail-runner.cjs');
+    const ok = path.join(d, 'ok.test.cjs'); const nest = path.join(d, 'nest.test.cjs');
+    fs.writeFileSync(ok, "require('node:test')('ok', () => {});");
+    fs.writeFileSync(nest, [
+      "const test = require('node:test');",
+      "const assert = require('node:assert');",
+      "const { spawnSync } = require('node:child_process');",
+      `test('nest', () => { assert.equal(spawnSync(process.execPath, [${JSON.stringify(br)}, ${JSON.stringify(ok)}], { encoding: 'utf8' }).status, 0); });`,
+    ].join('\n'));
+    fs.writeFileSync(log, '');
+    const { UB_BAIL_LOG: _l, UB_BAIL_TMP: _t, NODE_TEST_CONTEXT: _c, ...base } = process.env;
+    const r = spawnSync(process.execPath, [br, nest], { encoding: 'utf8', env: { ...base, UB_BAIL_LOG: log } });
+    assert.equal(r.status, 0);
+    const lines = logKinds(log);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /^start \S+$/);
+    assert.equal(lines[1], `end ${lines[0].slice(6)}`);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
 // ---- blocco A: D1 worker, T1 cartelle temporanee, T2 spazio ----

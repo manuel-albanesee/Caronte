@@ -40,7 +40,8 @@ function makeEnvDir(env, f) {
 }
 
 function runAll(files, env, deps, dir) {
-  const childEnv = dir ? { ...env, TMPDIR: dir, TMP: dir, TEMP: dir } : env;
+  const { UB_BAIL_LOG: _log, ...rest } = env;
+  const childEnv = dir ? { ...rest, TMPDIR: dir, TMP: dir, TEMP: dir } : rest;
   for (const file of files) {
     const r = deps.spawn(process.execPath, ['--test', file], { stdio: 'inherit', env: childEnv });
     if (r.status !== 0) return r.status === null ? 1 : r.status;
