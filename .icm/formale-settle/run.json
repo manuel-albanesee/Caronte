@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "runId": "formale-settle-001",
+  "objective": "PR 4: settle di light-path.cjs chiude un debito solo con marker ben formati (R3b, T24) e con una vera prova di qualità (R3a, T23, T24, T26); CONSEGNA.md aggiornato.",
+  "stages": [
+    {
+      "id": "01_marker",
+      "objective": "readMarker, MARKER_SHAPE e markerState in light-path.cjs: un marker malformato non chiude il debito (R3b, T24 sui marker), con settled v1 storico e v2 validato.",
+      "contract": ".icm/formale-settle/01_marker/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-settle/input/decisione.md",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/icm.cjs",
+        ".claude/routing/policy.json",
+        "tests/helpers/formal-lab.cjs",
+        "formal/lib/coverage.cjs",
+        "formal/tla/cases.json",
+        "formal/z3/expected.json"
+      ],
+      "outputs": [
+        ".claude/routing/light-path.cjs",
+        "tests/light-path.test.cjs",
+        "tests/formal-baseline-routing.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-settle/01_marker/output/quality.json",
+        ".icm/formale-settle/01_marker/output/review.json",
+        ".icm/formale-settle/01_marker/output/formale-settle-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const J=f=>JSON.parse(fs.readFileSync(f,'utf8'));const die=m=>{console.error('VERIFY: '+m);process.exit(1)};const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_TEST_CONTEXT'&&k!=='NODE_OPTIONS'));const handoff=h=>{if(!fs.existsSync(h)||!fs.readFileSync(h,'utf8').trim())die('handoff assente o vuoto: '+h)};const P=J('formal/properties.json');const vp=require('./formal/lib/coverage.cjs').validateProperties(P,J('formal/tla/cases.json').cases,J('formal/z3/expected.json'),J('tests/fixtures/formal/findings.json').findings);const tap=(ts,min,ms)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...ts],{env,encoding:'utf8',timeout:ms,maxBuffer:256<<20});const n=k=>Number(((r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'))||[])[1]);if(r.status!==0||n('fail')!==0||n('cancelled')!==0||n('skipped')!==0||n('todo')!==0||!(n('pass')>=min))die('node --test '+ts.join(' ')+': exit '+r.status+', pass '+n('pass')+' (min '+min+'), fail '+n('fail')+', cancelled '+n('cancelled')+', skipped '+n('skipped')+', todo '+n('todo'))};const titles=list=>{for(const e of list){if(!e||!fs.existsSync(e.file)||!fs.readFileSync(e.file,'utf8').includes(e.test))die('titolo citato assente dal file: '+JSON.stringify(e))}};const empty=(c,ks,w)=>{for(const k of ks)if(!Array.isArray(c[k])||c[k].length)die(w+'.'+k+' deve restare vuoto')};const T=['tests/light-path.test.cjs','tests/formal-baseline-routing.test.cjs'];handoff('.icm/formale-settle/01_marker/output/formale-settle-001/handoff.md');if(vp.length)die('validateProperties: '+vp.join(' | '));const fd=J('tests/fixtures/formal/findings.json').findings;const st=id=>(fd.find(f=>f.id===id)||{}).stato;const c=P.properties.F11.casi;titles(Object.values(c).flat());const L=fs.readFileSync('.claude/routing/light-path.cjs','utf8');const sb=J('previous-files.json').sidebarHashes||{};const prev=(rel,h)=>{if(!JSON.stringify(sb[rel]||null).includes(h))die('sidebarHashes di previous-files.json senza hash precedente di '+rel)};const has=(txt,ss,w)=>{for(const s of ss)if(!txt.includes(s))die(w+': testo assente: '+s)};prev('.claude/routing/light-path.cjs','27589a77f038d6ddf81966062432d9249e7a2eb5560c7b8958080c2bed270c96');if(st('R3b')!=='corretto')die('findings: R3b deve essere corretto');if(!Array.isArray(c.T24)||!c.T24.length)die('F11.casi.T24 vuoto');has(L,['marker malformato (','; il debito non è considerato chiuso.'],'light-path.cjs');tap(T,92,280000);const q=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-settle/01_marker','--tests',...T],{env,encoding:'utf8',timeout:290000,maxBuffer:64<<20});if(q.status!==0)die('quality-receipt check: exit '+q.status+' '+((q.stdout||'')+(q.stderr||'')).trim().slice(-3000));console.log('VERIFY ok: 01_marker');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_prova",
+      "objective": "settle con _deps.check, buildProof e proofCurrent: la chiusura richiede ricevuta ICM valida e prova di qualità reale sulla fase (R3a, T23, T24, T26); CONSEGNA.md aggiornato.",
+      "contract": ".icm/formale-settle/02_prova/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-settle/input/decisione.md",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/icm.cjs",
+        ".claude/routing/policy.json",
+        "tests/helpers/formal-lab.cjs",
+        "formal/lib/coverage.cjs",
+        "formal/tla/cases.json",
+        "formal/z3/expected.json",
+        ".icm/formale-settle/01_marker/output/formale-settle-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/routing/light-path.cjs",
+        "tests/light-path.test.cjs",
+        "tests/formal-baseline-routing.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "formal/properties.json",
+        "previous-files.json",
+        ".claude/routing/CONSEGNA.md",
+        ".icm/formale-settle/02_prova/output/quality.json",
+        ".icm/formale-settle/02_prova/output/review.json",
+        ".icm/formale-settle/02_prova/output/formale-settle-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_marker"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const J=f=>JSON.parse(fs.readFileSync(f,'utf8'));const die=m=>{console.error('VERIFY: '+m);process.exit(1)};const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_TEST_CONTEXT'&&k!=='NODE_OPTIONS'));const handoff=h=>{if(!fs.existsSync(h)||!fs.readFileSync(h,'utf8').trim())die('handoff assente o vuoto: '+h)};const P=J('formal/properties.json');const vp=require('./formal/lib/coverage.cjs').validateProperties(P,J('formal/tla/cases.json').cases,J('formal/z3/expected.json'),J('tests/fixtures/formal/findings.json').findings);const tap=(ts,min,ms)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...ts],{env,encoding:'utf8',timeout:ms,maxBuffer:256<<20});const n=k=>Number(((r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'))||[])[1]);if(r.status!==0||n('fail')!==0||n('cancelled')!==0||n('skipped')!==0||n('todo')!==0||!(n('pass')>=min))die('node --test '+ts.join(' ')+': exit '+r.status+', pass '+n('pass')+' (min '+min+'), fail '+n('fail')+', cancelled '+n('cancelled')+', skipped '+n('skipped')+', todo '+n('todo'))};const titles=list=>{for(const e of list){if(!e||!fs.existsSync(e.file)||!fs.readFileSync(e.file,'utf8').includes(e.test))die('titolo citato assente dal file: '+JSON.stringify(e))}};const empty=(c,ks,w)=>{for(const k of ks)if(!Array.isArray(c[k])||c[k].length)die(w+'.'+k+' deve restare vuoto')};const T=['tests/light-path.test.cjs','tests/formal-baseline-routing.test.cjs'];handoff('.icm/formale-settle/02_prova/output/formale-settle-001/handoff.md');if(vp.length)die('validateProperties: '+vp.join(' | '));const fd=J('tests/fixtures/formal/findings.json').findings;const st=id=>(fd.find(f=>f.id===id)||{}).stato;const c=P.properties.F11.casi;titles(Object.values(c).flat());const L=fs.readFileSync('.claude/routing/light-path.cjs','utf8');const sb=J('previous-files.json').sidebarHashes||{};const prev=(rel,h)=>{if(!JSON.stringify(sb[rel]||null).includes(h))die('sidebarHashes di previous-files.json senza hash precedente di '+rel)};const has=(txt,ss,w)=>{for(const s of ss)if(!txt.includes(s))die(w+': testo assente: '+s)};prev('.claude/routing/light-path.cjs','27589a77f038d6ddf81966062432d9249e7a2eb5560c7b8958080c2bed270c96');for(const id of ['R3a','R3b'])if(st(id)!=='corretto')die('findings: '+id+' deve essere corretto');for(const k of ['T23','T24','T26'])if(!Array.isArray(c[k])||!c[k].length)die('F11.casi.'+k+' vuoto');empty(c,['T22','T25','T32'],'F11');prev('.claude/routing/CONSEGNA.md','c7d4896a70e8e6d11d016e5809558e0ea92bcea8bcfbb60248d0fbf34316f3fe');has(L,['marker malformato (','; il debito resta aperto.','_deps'],'light-path.cjs');has(fs.readFileSync('.claude/routing/CONSEGNA.md','utf8'),['settle riesegue il controllo di qualità sulla directory di fase','Il testo del comando non vale come prova.','Un marker malformato non chiude il debito.'],'CONSEGNA.md');tap(T,94,280000);const q=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-settle/02_prova','--tests',...T],{env,encoding:'utf8',timeout:290000,maxBuffer:64<<20});if(q.status!==0)die('quality-receipt check: exit '+q.status+' '+((q.stdout||'')+(q.stderr||'')).trim().slice(-3000));console.log('VERIFY ok: 02_prova');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

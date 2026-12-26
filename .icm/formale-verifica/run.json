@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "runId": "formale-verifica-001",
+  "objective": "PR 3: test T12 (F04) e T01 (F09) che verificano le PR 24 e 26 contro la base a5e3d1c, con formal/properties.json aggiornato; nessun codice di produzione.",
+  "stages": [
+    {
+      "id": "01_test",
+      "objective": "Scrivere i test F04 T12 e F09 T01, il generatore e la fixture generata della matrice dei brief, e citare i test in formal/properties.json.",
+      "contract": ".icm/formale-verifica/01_test/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-verifica/input/decisione.md",
+        "formal/lib/coverage.cjs",
+        "formal/tla/cases.json",
+        "formal/z3/expected.json",
+        "tests/fixtures/formal/findings.json",
+        "tools/ptc-local/ptc-local.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        ".claude/hooks/enforce-worker.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        ".claude/hooks/coordinator-budget.cjs",
+        ".claude/routing/policy.json",
+        "tests/ptc-mcp-server.test.cjs",
+        "tests/ptc-mcp-policy.test.cjs"
+      ],
+      "outputs": [
+        "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+        "tests/formal-f09-t01-brief-matrix.test.cjs",
+        "tests/fixtures/formal/f09-t01-generate.cjs",
+        "tests/fixtures/formal/f09-t01-decisions.json",
+        "formal/properties.json",
+        ".icm/formale-verifica/01_test/output/formale-verifica-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const J=f=>JSON.parse(fs.readFileSync(f,'utf8'));const die=m=>{console.error('VERIFY: '+m);process.exit(1)};const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_TEST_CONTEXT'&&k!=='NODE_OPTIONS'));const handoff=h=>{if(!fs.existsSync(h)||!fs.readFileSync(h,'utf8').trim())die('handoff assente o vuoto: '+h)};const P=J('formal/properties.json');const vp=require('./formal/lib/coverage.cjs').validateProperties(P,J('formal/tla/cases.json').cases,J('formal/z3/expected.json'),J('tests/fixtures/formal/findings.json').findings);const tap=(ts,min,ms)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...ts],{env,encoding:'utf8',timeout:ms,maxBuffer:256<<20});const n=k=>Number(((r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'))||[])[1]);if(r.status!==0||n('fail')!==0||n('cancelled')!==0||n('skipped')!==0||n('todo')!==0||!(n('pass')>=min))die('node --test '+ts.join(' ')+': exit '+r.status+', pass '+n('pass')+' (min '+min+'), fail '+n('fail')+', cancelled '+n('cancelled')+', skipped '+n('skipped')+', todo '+n('todo'))};const titles=list=>{for(const e of list){if(!e||!fs.existsSync(e.file)||!fs.readFileSync(e.file,'utf8').includes(e.test))die('titolo citato assente dal file: '+JSON.stringify(e))}};const empty=(c,ks,w)=>{for(const k of ks)if(!Array.isArray(c[k])||c[k].length)die(w+'.'+k+' deve restare vuoto')};handoff('.icm/formale-verifica/01_test/output/formale-verifica-001/handoff.md');if(vp.length)die('validateProperties: '+vp.join(' | '));const F4='tests/formal-f04-t12-ptc-entrypoints.test.cjs',F9='tests/formal-f09-t01-brief-matrix.test.cjs';const T12=['F04 T12: piano in ambito, CLI e MCP ptc_run danno lo stesso stdout; ptc_validate non legge i dati','F04 T12: piano fuori ambito, il CLI lo esegue, MCP run e validate danno E_SCOPE','F04 T12: in strict il diniego del worker è identico per ogni piano, per run e validate, in processo e via hook'];const T01=['F09 T01: nessun diniego della base diventa permesso','F09 T01: ogni permesso della base revocato ora è elencato con motivo','F09 T01: ogni voce di REVOCATI è osservata davvero','F09 T01: la fixture non è vuota e corrisponde alle righe','F09 T01: il comparatore segnala un diniego diventato permesso sintetico'];const norm=a=>(Array.isArray(a)?a:[null]).map(e=>e&&[e.file,e.test,e.difetto,Object.keys(e).length].join('|')).sort().join('\\n');const exp=(f,ts)=>ts.map(t=>[f,t,undefined,2].join('|')).sort().join('\\n');const c4=P.properties.F04.casi,c9=P.properties.F09.casi;if(norm(c4.T12)!==exp(F4,T12))die('F04.casi.T12 deve citare esattamente i tre test T12, solo {file,test}');if(norm(c9.T01)!==exp(F9,T01))die('F09.casi.T01 deve citare esattamente i cinque test T01, solo {file,test}');const base=JSON.parse(cp.execFileSync('git',['show','4929374:formal/properties.json'],{encoding:'utf8'}));if(JSON.stringify(c4.T30)!==JSON.stringify(base.properties.F04.casi.T30))die('F04.casi.T30 modificato');empty(c4,['T10','T11','T22'],'F04');empty(c9,['T19','T21','T22'],'F09');titles([...c4.T12,...c9.T01]);const fx=J('tests/fixtures/formal/f09-t01-decisions.json');if(fx.base!=='a5e3d1c'||!Array.isArray(fx.righe)||!fx.righe.length)die('fixture f09-t01-decisions.json: base diversa da a5e3d1c o righe vuote');if(!fs.existsSync('tests/fixtures/formal/f09-t01-generate.cjs'))die('generatore f09-t01-generate.cjs assente');tap([F4,F9],8,100000);console.log('VERIFY ok: 01_test');"
+        ],
+        "timeoutMs": 150000
+      }
+    }
+  ]
+}

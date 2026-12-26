@@ -1,0 +1,269 @@
+{
+ "base": "a5e3d1c",
+ "righe": [
+  {
+   "id": "E:ricerca-haiku:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ricerca-haiku:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:Explore:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:Explore:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:decisione-opus:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:decisione-opus:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:implementazione-sonnet:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:implementazione-sonnet:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:implementazione-haiku:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:implementazione-haiku:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ecc-tdd-guide:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ecc-tdd-guide:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ecc-build-error-resolver:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ecc-build-error-resolver:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ecc-java-build-resolver:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ecc-java-build-resolver:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ricerca-web-haiku:ptc_run",
+   "ingresso": "E",
+   "decisione": "deny",
+   "motivo": "Il profilo ricerca-web-haiku è di sola lettura: strumento non consentito (mcp__ptc__ptc_run)."
+  },
+  {
+   "id": "E:ricerca-web-haiku:ptc_validate",
+   "ingresso": "E",
+   "decisione": "deny",
+   "motivo": "Il profilo ricerca-web-haiku è di sola lettura: strumento non consentito (mcp__ptc__ptc_validate)."
+  },
+  {
+   "id": "E:general-purpose:ptc_run",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:general-purpose:ptc_validate",
+   "ingresso": "E",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "E:ricerca-haiku:ptc_run:strict",
+   "ingresso": "E",
+   "decisione": "deny",
+   "motivo": "Modalità isolata: il runner PTC legge la root reale, non la copia del worker; strumento negato (mcp__ptc__ptc_run)."
+  },
+  {
+   "id": "E:ricerca-haiku:ptc_validate:strict",
+   "ingresso": "E",
+   "decisione": "deny",
+   "motivo": "Modalità isolata: il runner PTC legge la root reale, non la copia del worker; strumento negato (mcp__ptc__ptc_validate)."
+  },
+  {
+   "id": "E:ricerca-haiku:mcp__ptc__altro",
+   "ingresso": "E",
+   "decisione": "deny",
+   "motivo": "Strumento ptc non riconosciuto negato al worker (mcp__ptc__altro)."
+  },
+  {
+   "id": "B:ptc_run:reads0",
+   "ingresso": "B",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "B:ptc_validate",
+   "ingresso": "B",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "B:Read",
+   "ingresso": "B",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "B:Read:budget-esaurito",
+   "ingresso": "B",
+   "decisione": "deny",
+   "motivo": "Il coordinatore ha superato 25 letture dirette dall'ultima delega in questo turno (policy balanced). Affida l'esplorazione a ricerca-haiku o a un altro agent Haiku con un brief (ROUTING: ricerca) e lavora sui riferimenti restituiti; le lett"
+  },
+  {
+   "id": "V:ricerca-haiku:valido-fsr-skip",
+   "ingresso": "V",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "V:ricerca-haiku:senza-verifica",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "Mancano campi obbligatori."
+  },
+  {
+   "id": "V:ricerca-haiku:sezioni-fuori-ordine",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "Campi duplicati o fuori ordine."
+  },
+  {
+   "id": "V:ecc-full:general-purpose:senza-review-id",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "Inizia con OBIETTIVO:."
+  },
+  {
+   "id": "V:ecc-full:Explore",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "Inizia con OBIETTIVO:."
+  },
+  {
+   "id": "V:ecc-full:general-purpose:chiamante-nativo",
+   "ingresso": "V",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "V:ecc-full:Explore:chiamante-nativo",
+   "ingresso": "V",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "V:ricerca-web-haiku:lettura",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "ricerca-web-haiku richiede la modalità isolata attiva (caronte isolate enable)."
+  },
+  {
+   "id": "V:ricerca-web-haiku:write",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "ricerca-web-haiku richiede la modalità isolata attiva (caronte isolate enable)."
+  },
+  {
+   "id": "V:architetto-icm:icm-run-inesistente",
+   "ingresso": "V",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "V:architetto-icm:classe-sbagliata",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "routing_policy: architetto-icm: modello claude-opus-5-5 (agent) oltre il tetto haiku della classe ricerca; effort high oltre il tetto low della classe ricerca. Passa nella chiamata model: haiku ed effort: low, oppure aggiungi in VINCOLI ESC"
+  },
+  {
+   "id": "V:scrittura:senza-icm-run-ne-lavoro-leggero",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "icm_gate: Ogni delega di scrittura richiede un run ICM (ICM_RUN e ICM_STAGE) oppure, per un lavoro entro le soglie, LAVORO_LEGGERO: <motivo>."
+  },
+  {
+   "id": "V:scrittura:icm-skip",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "icm_gate: ICM_SKIP non è più ammesso: la metodologia ICM è obbligatoria. Collega la delega a una fase con ICM_RUN e ICM_STAGE in INPUT."
+  },
+  {
+   "id": "V:catena-icm",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "File necessario assente: .icm/inesistente/run.json"
+  },
+  {
+   "id": "V:ecc-tools-assente-senza-fsr-skip",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "Indica in INPUT ECC_TOOLS: [\"nome\"] con gli strumenti FSR pertinenti, oppure ECC_TOOLS: [] (nessun risultato per la query)."
+  },
+  {
+   "id": "V:ecc-tools-vuoto-con-fsr-skip",
+   "ingresso": "V",
+   "decisione": "allow",
+   "motivo": ""
+  },
+  {
+   "id": "V:metadati-in-blocco-di-codice",
+   "ingresso": "V",
+   "decisione": "deny",
+   "motivo": "Aggiungi in INPUT ECC_QUERY: <3-6 parole chiave in inglese> per la ricerca FSR (le descrizioni degli strumenti sono in inglese) ed ECC_TOOLS: [\"nome\"] con gli strumenti trovati."
+  }
+ ]
+}
