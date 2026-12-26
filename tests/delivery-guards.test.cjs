@@ -71,10 +71,10 @@ test('F02 T05: una copia isolata cambiata prima della delega viene rifiutata', t
 test('F02 T05: con un worker già legato la copia può essere cambiata e una nuova delega ha il motivo giusto', t => {
   const { root, p } = isolated(t);
   delivery.authorize(root, p.id, eventOf());
-  const grant = JSON.parse(fs.readFileSync(activeFile(root), 'utf8'));
-  fs.writeFileSync(activeFile(root), JSON.stringify({ ...grant, agent: 'w1' }));
+  delivery.enforceWorker(root, { cwd: root, session_id: 'sess', agent_id: 'w1', agent_type: PROFILE, tool_use_id: 'tu-9', tool_name: 'Write',
+    tool_input: { file_path: path.join(p.candidateDir, 'a.txt') } });
   fs.writeFileSync(path.join(p.candidateDir, 'a.txt'), 'lavoro del worker\n');
-  assert.throws(() => delivery.authorize(root, p.id, eventOf({ tool_use_id: 'tu-2' })), error => !/modificata prima della delega/.test(error.message));
+  assert.throws(() => delivery.authorize(root, p.id, eventOf({ tool_use_id: 'tu-2' })), /Chiudi la delega scrivibile precedente/);
 });
 
 test('F02 T05: discard toglie la copia isolata e chiude la delega', t => {
@@ -83,6 +83,7 @@ test('F02 T05: discard toglie la copia isolata e chiude la delega', t => {
   assert.deepEqual(delivery.discard(root, p.id), { discarded: true, candidateDir: p.candidateDir });
   assert.equal(fs.existsSync(p.candidateDir), false);
   assert.equal(fs.existsSync(activeFile(root)), false);
+  assert.equal(delivery.discard(root, p.id).discarded, true);
 });
 
 test('F02 T05: review isolata riporta le modifiche e chiude la delega', t => {
