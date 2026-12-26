@@ -684,3 +684,93 @@ test('CLI: processo in un repository Git temporaneo', () => {
   assert.equal(out.stdout, '');
   assert.equal(out.stderr, USAGE + '\n');
 });
+
+// ---- Mutanti residui: nomi dei temporanei, recupero lock, ordine di ritiro, release legacy ----
+test('temporanei: lock e scritture atomiche nascono accanto alla destinazione', () => {
+  const seen = [];
+  const spy = name => function (target, ...rest) {
+    if (typeof target === 'string' && target.endsWith('.tmp')) seen.push(target);
+    return fs[name].original.call(fs, target, ...rest);
+  };
+  const track = (name, fn) => {
+    const original = fs[name];
+    const wrapper = spy(name);
+    wrapper.original = original;
+    fs[name] = wrapper;
+    try { return fn(); } finally { fs[name] = original; }
+  };
+  const dir = fresh(), lock = lockOf(dir);
+  track('writeFileSync', () => state.withLock(lock, none));
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].startsWith(lock + '.'), true, seen[0]);
+  seen.length = 0;
+  const dir2 = fresh();
+  track('openSync', () => track('writeFileSync', () => state.authorize(dir2, req(), none)));
+  const prefixes = [path.join(dir2, 'grant-registry.json') + '.', path.join(dir2, 'active.json') + '.', lockOf(dir2) + '.'];
+  assert.ok(seen.length >= 3, String(seen.length));
+  for (const t of seen) assert.equal(prefixes.some(p => t.startsWith(p)), true, t);
+  for (const p of prefixes.slice(0, 2)) assert.equal(seen.some(t => t.startsWith(p)), true, p);
+});
+
+test('withLock: lock di un processo morto recuperato subito con timeout 0', () => {
+  const dir = fresh();
+  put(dir, 'active.lock', { pid: DEAD, host: HOST, startId: null, token: 'morto', acquiredAt: '2000-01-01T00:00:00.000Z' });
+  assert.equal(state.withLock(lockOf(dir), () => 'ok', { timeoutMs: 0 }), 'ok');
+  assert.equal(has(dir, 'active.lock'), false);
+  assert.equal(has(dir, 'active.lock.break'), false);
+});
+
+test('withLock: pid 1 con startId diverso è un pid riusato e il lock è recuperato', { skip: !LINUX || startOf(1) === null }, () => {
+  const dir = fresh();
+  put(dir, 'active.lock', { pid: 1, host: HOST, startId: 'diverso-' + startOf(1), token: 'riusato', acquiredAt: '2000-01-01T00:00:00.000Z' });
+  assert.equal(state.withLock(lockOf(dir), () => 'ok', { timeoutMs: 0 }), 'ok');
+});
+
+function sparse(entries) {
+  // Ordine sparso: la chiave dell'agente non dipende dalla generazione.
+  const retired = {};
+  for (const [agent, generation] of entries) retired[agent] = generation;
+  return retired;
+}
+
+test('release oltre RETIRED_LIMIT: esce la generazione più bassa in ordine numerico', () => {
+  const dir = fresh();
+  const entries = [['w-100', '100'], ['w-fill-0', '101']];
+  for (let i = 1; i < state.RETIRED_LIMIT - 4; i++) entries.push(['w-fill-' + i, String(101 + i)]);
+  entries.push(['w-9', '9'], ['w-x', '700'], ['w-10', '10']);
+  assert.equal(entries.length, state.RETIRED_LIMIT);
+  put(dir, 'grant-registry.json', registry({ lastGeneration: '1000', retired: sparse(entries) }));
+  put(dir, 'active.json', bound({ generation: '1000', agent: 'ag' }));
+  assert.equal(state.release(dir, A).id, A);
+  const retired = state.readRegistry(dir).retired;
+  assert.equal(Object.keys(retired).length, state.RETIRED_LIMIT);
+  assert.equal(Object.hasOwn(retired, 'w-9'), false);
+  for (const keep of ['w-10', 'w-100', 'w-x', 'ag']) assert.equal(Object.hasOwn(retired, keep), true, keep);
+  assert.equal(retired.ag, '1000');
+});
+
+test('release oltre RETIRED_LIMIT: legacy esce per primo anche se inserito in mezzo', () => {
+  const dir = fresh();
+  const entries = [['w-1', '1']];
+  for (let i = 0; i < state.RETIRED_LIMIT - 3; i++) entries.push(['w-fill-' + i, String(2 + i)]);
+  entries.splice(5, 0, ['w-legacy', 'legacy']);
+  entries.push(['w-last', '900']);
+  assert.equal(entries.length, state.RETIRED_LIMIT);
+  put(dir, 'grant-registry.json', registry({ lastGeneration: '1000', retired: sparse(entries) }));
+  put(dir, 'active.json', bound({ generation: '1000', agent: 'ag' }));
+  state.release(dir, A);
+  const retired = state.readRegistry(dir).retired;
+  assert.equal(Object.keys(retired).length, state.RETIRED_LIMIT);
+  assert.equal(Object.hasOwn(retired, 'w-legacy'), false);
+  for (const keep of ['w-1', 'w-last', 'ag']) assert.equal(Object.hasOwn(retired, keep), true, keep);
+});
+
+test('release di una delega della forma vecchia: requestId legacy nel journal', () => {
+  const dir = fresh();
+  put(dir, 'active.json', { id: A, session: 's1', agent: 'ag' });
+  assert.equal(state.release(dir, A).generation, 'legacy');
+  const records = journal(dir).filter(r => r.kind === 'release');
+  assert.equal(records.length, 2);
+  for (const r of records) assert.equal(r.requestId, 'legacy');
+  assert.equal(state.readRegistry(dir).retired.ag, 'legacy');
+});
