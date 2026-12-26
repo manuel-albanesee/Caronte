@@ -24,4 +24,4 @@ Completata. `settle` chiude un debito di rimedio ICM solo con una vera prova di 
 ## Duplicazioni
 - `ca9f549bea1b`: `tests/helpers/light-lab.cjs` 32-35 e `tests/ptc-bench-real-cases.test.cjs` 14-17. Motivata: è un aiuto di quattro righe che crea la cartella e scrive un file di prova. Le due suite sono indipendenti; un modulo comune le legherebbe per così poco.
 
-Dryer: 1 coppie toccate, 1 motivate, 111 non toccate, log 5afa10292e76
+Dryer: 1 coppie toccate, 1 motivate, 111 non toccate, log 37ab41459676

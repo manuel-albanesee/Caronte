@@ -3,15 +3,15 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      4.52,
-      6.23,
-      6.24
+      1.53,
+      2.05,
+      3.93
     ]
   },
   "stage": "02_prova",
-  "createdAt": "2026-12-26T22:41:02.522Z",
-  "startedAt": "2026-12-26T22:00:52.698Z",
-  "finishedAt": "2026-12-26T22:41:02.522Z",
+  "createdAt": "2026-12-26T22:50:40.753Z",
+  "startedAt": "2026-12-26T22:49:28.510Z",
+  "finishedAt": "2026-12-26T22:50:40.753Z",
   "testCommand": "node --test tests/light-path-settle.test.cjs tests/formal-baseline-routing.test.cjs",
   "files": [
     {
@@ -19,7 +19,7 @@
       "test": false,
       "sha256": "6e6d38e7f09ce2d7fcccf23ce81e8d1e5442e806d475ac1899494b06ce87d6a5",
       "mutation": {
-        "mode": "lines",
+        "mode": "incremental",
         "lines": [
           28,
           29,
@@ -170,14 +170,14 @@
         "exit": 0,
         "log": {
           "path": ".icm/formale-settle/02_prova/output/logs/mutator-1.log",
-          "sha256": "1e071ccac74236a211ed3ae38b22af59cc6d7fd9f902319256b94778783d0b01"
+          "sha256": "10f7feebe9018efb75aa0b6c16d48731f9fa41ea7b5a642c50d6ceb226772e77"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/formal-baseline-routing.test.cjs tests/light-path-settle.test.cjs",
         "sites": 346,
         "killed": 99,
         "survived": 0,
         "uncovered": 58,
-        "executed": 99,
+        "executed": 0,
         "forms": [
           {
             "id": "defn/deny",
@@ -1344,6 +1344,27 @@
           }
         ],
         "timeoutFactor": 10,
+        "reuse": {
+          "kind": "same",
+          "previous": {
+            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+            "source": "6e6d38e7f09ce2d7fcccf23ce81e8d1e5442e806d475ac1899494b06ce87d6a5",
+            "command": "node tools/ub-quality/bail-runner.cjs tests/formal-baseline-routing.test.cjs tests/light-path-settle.test.cjs",
+            "node": "v22.24.0",
+            "timeoutFactor": 10,
+            "tests": {
+              "tests/formal-baseline-routing.test.cjs": {
+                "size": 9282,
+                "sha256": "f2ba5947d9a39f34c62b61fbde649e1321d528881d43346fe3beadb126924254"
+              },
+              "tests/light-path-settle.test.cjs": {
+                "size": 25868,
+                "sha256": "20e0353bc6982b9f628a62e74506dc2e64d6c2a696ee04fa936405f9ca9f6b44"
+              }
+            },
+            "deps": "3c2c89a18e6c4f35643dcd5a84ce5502a219ca2d4c1fcb09b441d347e9ff4b1a"
+          }
+        },
         "tests": {
           "selected": [
             "tests/formal-baseline-routing.test.cjs",
@@ -1353,8 +1374,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "38e916cb86bae8dd3fcb76a01defcf9cbb5f9e3d8fc547cd75acc114c6886ec7",
-          "after": "55231f6de45079284351119e9aa6b637430fffc4821666ce0be1d59553dab250"
+          "before": "3bd3ab8508d2601a18576ce7570c3c1593b8190148066a7263df63b3d345a790",
+          "after": "cb9f275682fb7abe96dec7ab9f00ce4f8724439a8bd878aec30ed92aff0c8e1f"
         }
       }
     },
@@ -1372,16 +1393,11 @@
       "path": "tests/light-path-settle.test.cjs",
       "test": true,
       "sha256": "20e0353bc6982b9f628a62e74506dc2e64d6c2a696ee04fa936405f9ca9f6b44"
-    },
-    {
-      "path": "tests/formal-baseline-routing.test.cjs",
-      "test": true,
-      "sha256": "f2ba5947d9a39f34c62b61fbde649e1321d528881d43346fe3beadb126924254"
     }
   ],
   "coverage": {
     "log": ".icm/formale-settle/02_prova/output/logs/lcov.info",
-    "sha256": "d35bb9e90fcc59c87dcbfbba6ae6501516562c03cabf43177a0372a5070ce756"
+    "sha256": "ebae10d0995a16f14a1bc0a44b970fcfde751aa33e2687caa227c42b76f2d8e1"
   },
   "tools": {
     "crapper": {
@@ -1392,12 +1408,12 @@
     "dryer": {
       "exit": 0,
       "log": ".icm/formale-settle/02_prova/output/logs/dryer.log",
-      "logSha256": "b847b466f96c61a85941701512bfa3c24bce3e9912658defb62aecc195ec5f99"
+      "logSha256": "06756c4c315aa2406739b9db9c58937bbb5e1edbe7ab5f17155460e6c7b939bb"
     },
     "mutator": {
       "exit": 0,
       "log": ".icm/formale-settle/02_prova/output/logs/mutator.log",
-      "logSha256": "1e071ccac74236a211ed3ae38b22af59cc6d7fd9f902319256b94778783d0b01"
+      "logSha256": "10f7feebe9018efb75aa0b6c16d48731f9fa41ea7b5a642c50d6ceb226772e77"
     }
   },
   "dry": {
@@ -1406,7 +1422,7 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/formale-settle/02_prova/output/logs/dry.edn",
-      "sha256": "5afa10292e767f803aebf4e05f520f968c6b63566fcd9b365145b9a92ff93055"
+      "sha256": "37ab41459676d412f81a985ebfa10404321a6c70381d9f56995f111d0f3afa0d"
     },
     "corpus": {
       "count": 202,
@@ -1433,12 +1449,6 @@
       },
       {
         "file": "tests/light-path-settle.test.cjs",
-        "ext": ".cjs",
-        "canary": true,
-        "nodeCheck": 0
-      },
-      {
-        "file": "tests/formal-baseline-routing.test.cjs",
         "ext": ".cjs",
         "canary": true,
         "nodeCheck": 0
