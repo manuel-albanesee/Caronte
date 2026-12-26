@@ -309,6 +309,10 @@
             "file": "tests/formal-baseline-routing.test.cjs",
             "test": "R3a: settle rifiuta un verify che contiene solo il testo del controllo",
             "difetto": "R3a"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T23: verify che stampa quality-receipt.cjs check ed esce 0, con qr.check reale: settle rifiuta"
           }
         ],
         "T24": [
@@ -316,10 +320,51 @@
             "file": "tests/formal-baseline-routing.test.cjs",
             "test": "R3b: un settled.json non JSON non fa sparire il debito",
             "difetto": "R3b"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: marker malformati non chiudono il debito e status li segnala (quality-ok, void, superseded)"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: marker malformati: settled v1 e v2, ogni campo, versione, scope e transferred"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: un settled v1 ben formato resta una chiusura storica"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: dopo il settle policy.json, quality.json o review.json cambiati non riaprono il debito, status lo segnala"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: base diversa o assente rifiutata prima del controllo"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: file del debito fuori dagli output o da quality.json, test del piano passati al check"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: fase assente dal manifest rifiutata"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T24: senza policy.json la prova è incompleta e settle rifiuta"
           }
         ],
         "T25": [],
-        "T26": [],
+        "T26": [
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T26: rimedio leggero chiuso con close e ricevuta reale"
+          },
+          {
+            "file": "tests/light-path.test.cjs",
+            "test": "F11 T26: rimedio ICM chiuso con settle e prova v2 completa (qualità reale)"
+          }
+        ],
         "T32": []
       }
     }
