@@ -453,66 +453,106 @@ function enforceArchitect(root, event) {
   if (['Bash', 'PowerShell'].includes(name)) { enforceArchitectShell(root, event); return; }
   throw Error('Il profilo ' + ARCHITECT_PROFILE + ' può leggere, scrivere la catena in .icm ed eseguire icm.cjs status|gate: strumento non consentito (' + name + ').');
 }
-function enforceWorker(root, event) {
-  if (!event.agent_id) return;
-  if (event.agent_type === CHAIN_PROFILE) { enforceChain(root, event); return; }
-  if (event.agent_type === ARCHITECT_PROFILE) { enforceArchitect(root, event); return; }
-  if (WEB_TOOLS.has(event.tool_name)) { enforceWeb(root, event); return; }
-  if (event.agent_type !== WEB_PROFILE && enforcePtcMcp(root, event)) return;
-  if (event.agent_type === WEB_PROFILE && !WEB_PROFILE_TOOLS.has(event.tool_name) && !/^mcp__fsr__/.test(String(event.tool_name))) {
+// Profili e strumenti con regole proprie. true: la richiesta è già decisa e non serve una delega scrivibile.
+function routeSpecialProfile(root, event) {
+  if (event.agent_type === CHAIN_PROFILE) { enforceChain(root, event); return true; }
+  if (event.agent_type === ARCHITECT_PROFILE) { enforceArchitect(root, event); return true; }
+  if (WEB_TOOLS.has(event.tool_name)) { enforceWeb(root, event); return true; }
+  if (event.agent_type !== WEB_PROFILE) return enforcePtcMcp(root, event);
+  if (!WEB_PROFILE_TOOLS.has(event.tool_name) && !/^mcp__fsr__/.test(String(event.tool_name))) {
     throw Error('Il profilo ' + WEB_PROFILE + ' è di sola lettura: strumento non consentito (' + event.tool_name + ').');
   }
-  const strict = isolationStrict(root);
-  if (!strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) return;
-  if (strict && !LEGACY_WORKER_TOOLS.has(event.tool_name)) { enforceStrictTool(event, root); return; }
-  const repo = locate(root);
-  const assignment = assignmentFor(repo, event);
-  if (!strict && eccFull() && !isKitProfile(event.agent_type) && !matchesAssignment(assignment, event)) return;
-  const shell = ['Bash', 'PowerShell'].includes(event.tool_name);
-  const edit = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(event.tool_name);
-  if (!shell && !edit) throw Error('Usa gli strumenti del profilo; per shell e test usa il piano mirato dell’orchestratore.');
+  return false;
+}
+// skip: nessun limite; strict: regole della modalità isolata; grant: serve una delega scrivibile.
+function toolClass(event, strict) {
+  if (LEGACY_WORKER_TOOLS.has(event.tool_name)) return 'grant';
+  return strict ? 'strict' : 'skip';
+}
+const SHELL_TOOLS = ['Bash', 'PowerShell'];
+const EDIT_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
+function requireOwnAssignment(assignment, event, strict) {
   if (!assignment) throw Error('Nessun piano scrivibile attivo per questo worker.');
   const { grant, spec } = assignment;
   if (spec.profile !== event.agent_type || (grant.agent && grant.agent !== event.agent_id)) throw Error('Il piano è assegnato a un altro worker.');
   if (spec.isolation && !strict) throw Error('Isolamento disattivato a metà consegna: il piano è isolato, ricrealo.');
   if (strict && !spec.isolation) throw Error('Modalità isolata attiva ma il piano non è isolato: ricrea il piano.');
-  const removePrefix = runner + ' remove ' + grant.id + ' ';
-  if (shell && spec.isolation && String(event.tool_input?.command).startsWith(removePrefix)) {
-    const rel = String(event.tool_input.command).slice(removePrefix.length);
-    if (!spec.files.includes(rel)) throw Error('Cancellazione fuori dal perimetro del piano: ' + rel);
-    if (!/^[\w@+=:,./-]+$/.test(rel)) throw Error('Nome file con caratteri non ammessi nel comando remove: ' + rel);
-    if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il comando dalla root del piano.');
-    if (event.tool_input?.run_in_background) throw Error('Il comando deve terminare prima della consegna.');
-  } else if (shell) {
-    if (!spec.tests.length || event.tool_input?.command !== runner + ' check ' + grant.id) {
-      throw Error('Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.');
-    }
-    if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il test dalla root del piano.');
-    if (event.tool_input?.run_in_background) throw Error('Il test mirato deve terminare prima della consegna.');
-  } else if (spec.isolation) {
-    // Isolamento: si scrive solo nella copia candidata, sui file del piano; mai nell'albero reale.
-    const target = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
-    if (typeof target !== 'string') throw Error('Percorso di modifica mancante.');
-    const candidate = spec.isolation.candidateDir;
-    const absolute = path.resolve(event.cwd || repo.root, target);
-    const real = realResolve(absolute);
-    if (!within(real, candidate)) throw Error('Modalità isolata: si scrive solo nella copia candidata (' + candidate + '): ' + target);
-    const rel = path.relative(candidate, real).split(path.sep).join('/');
-    if (!rel || !spec.files.includes(rel)) throw Error('File fuori dal perimetro scrivibile: ' + rel);
-    if (SECRET_PATH.test(rel) || isolationModule(root).isProtectedPath(rel)) throw Error('Modalità isolata: percorso protetto o segreto: ' + rel);
-    try {
-      if (fs.lstatSync(absolute).isSymbolicLink()) throw Error('Modalità isolata: symlink non ammesso: ' + rel);
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-    }
-    verifyCandidate(root, spec, !grant.agent);
-  } else {
-    const target = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
-    if (typeof target !== 'string') throw Error('Percorso di modifica mancante.');
-    const absolute = path.resolve(event.cwd || repo.root, target);
-    if (!spec.files.some(file => relativeFile(repo.root, file, true) === absolute)) throw Error('File fuori dal perimetro scrivibile: ' + target);
+}
+// Delega del worker, oppure null per un agent estraneo al kit in modalità ECC completo.
+function resolveAssignment(root, event, strict) {
+  const repo = locate(root);
+  const assignment = assignmentFor(repo, event);
+  if (!strict && eccFull() && !isKitProfile(event.agent_type) && !matchesAssignment(assignment, event)) return null;
+  const shell = SHELL_TOOLS.includes(event.tool_name);
+  if (!shell && !EDIT_TOOLS.includes(event.tool_name)) throw Error('Usa gli strumenti del profilo; per shell e test usa il piano mirato dell’orchestratore.');
+  requireOwnAssignment(assignment, event, strict);
+  return { repo, shell, ...assignment };
+}
+function checkRemoveCommand(root, event, { repo, spec }, removePrefix) {
+  const rel = String(event.tool_input.command).slice(removePrefix.length);
+  if (!spec.files.includes(rel)) throw Error('Cancellazione fuori dal perimetro del piano: ' + rel);
+  if (!/^[\w@+=:,./-]+$/.test(rel)) throw Error('Nome file con caratteri non ammessi nel comando remove: ' + rel);
+  if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il comando dalla root del piano.');
+  if (event.tool_input?.run_in_background) throw Error('Il comando deve terminare prima della consegna.');
+}
+function checkTestCommand(root, event, { repo, grant, spec }) {
+  if (!spec.tests.length || event.tool_input?.command !== runner + ' check ' + grant.id) {
+    throw Error('Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.');
   }
+  if (fs.realpathSync.native(event.cwd || root) !== repo.root) throw Error('Esegui il test dalla root del piano.');
+  if (event.tool_input?.run_in_background) throw Error('Il test mirato deve terminare prima della consegna.');
+}
+function checkShell(root, event, assignment) {
+  const removePrefix = runner + ' remove ' + assignment.grant.id + ' ';
+  if (assignment.spec.isolation && String(event.tool_input?.command).startsWith(removePrefix)) checkRemoveCommand(root, event, assignment, removePrefix);
+  else checkTestCommand(root, event, assignment);
+}
+function editTarget(event) {
+  const target = event.tool_input?.file_path ?? event.tool_input?.notebook_path;
+  if (typeof target !== 'string') throw Error('Percorso di modifica mancante.');
+  return target;
+}
+function rejectSymlink(absolute, rel) {
+  try {
+    if (fs.lstatSync(absolute).isSymbolicLink()) throw Error('Modalità isolata: symlink non ammesso: ' + rel);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+// Isolamento: si scrive solo nella copia candidata, sui file del piano; mai nell'albero reale.
+function checkIsolatedEdit(root, event, { repo, grant, spec }) {
+  const target = editTarget(event);
+  const candidate = spec.isolation.candidateDir;
+  const absolute = path.resolve(event.cwd || repo.root, target);
+  const real = realResolve(absolute);
+  if (!within(real, candidate)) throw Error('Modalità isolata: si scrive solo nella copia candidata (' + candidate + '): ' + target);
+  const rel = path.relative(candidate, real).split(path.sep).join('/');
+  if (!rel || !spec.files.includes(rel)) throw Error('File fuori dal perimetro scrivibile: ' + rel);
+  if (SECRET_PATH.test(rel) || isolationModule(root).isProtectedPath(rel)) throw Error('Modalità isolata: percorso protetto o segreto: ' + rel);
+  rejectSymlink(absolute, rel);
+  verifyCandidate(root, spec, !grant.agent);
+}
+function checkDirectEdit(event, { repo, spec }) {
+  const target = editTarget(event);
+  const absolute = path.resolve(event.cwd || repo.root, target);
+  if (!spec.files.some(file => relativeFile(repo.root, file, true) === absolute)) throw Error('File fuori dal perimetro scrivibile: ' + target);
+}
+// Unico punto che lega la delega aperta al primo worker che la usa.
+function bindWorker({ repo, grant }, event) {
   if (!grant.agent) save(path.join(repo.state, 'active.json'), { ...grant, agent: event.agent_id });
+}
+function enforceWorker(root, event) {
+  if (!event.agent_id || routeSpecialProfile(root, event)) return;
+  const strict = isolationStrict(root);
+  const kind = toolClass(event, strict);
+  if (kind === 'strict') enforceStrictTool(event, root);
+  if (kind !== 'grant') return;
+  const assignment = resolveAssignment(root, event, strict);
+  if (!assignment) return;
+  if (assignment.shell) checkShell(root, event, assignment);
+  else if (assignment.spec.isolation) checkIsolatedEdit(root, event, assignment);
+  else checkDirectEdit(event, assignment);
+  bindWorker(assignment, event);
 }
 // Cancellazione di un file del piano nella copia candidata (il worker non ha altri strumenti per cancellare).
 function remove(root, id, rel) {
@@ -742,76 +782,93 @@ function check(root, id) {
     durationMs: Date.now() - started, checks: results.length });
   return { ok, unchanged, results, receipt };
 }
+// Chiude la delega aperta sul piano, se è questa, e la restituisce.
+function releaseGrant(repo, id) {
+  const grant = active(repo);
+  if (grant?.id !== id) return null;
+  fs.unlinkSync(path.join(repo.state, 'active.json'));
+  return grant;
+}
+function testEvidenceFrom(report) {
+  return (report.results || []).map(result => ({
+    runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
+    outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
+    exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null,
+    error: result.error || null,
+    log: result.log,
+  }));
+}
+function directChecks(repo, spec, receipt) {
+  if (!spec.tests.length) return { checks: 'not-applicable', freshness: 'unverified', testEvidence: [] };
+  if (!fs.existsSync(receipt)) return { checks: 'not-run', freshness: 'unverified', testEvidence: [] };
+  const report = read(receipt);
+  const testEvidence = testEvidenceFrom(report);
+  if (report.tree !== tree(repo.root, spec.inputs)) return { checks: 'stale', freshness: 'obsolete', testEvidence };
+  return { checks: report.ok ? 'pass' : 'fail', freshness: 'current', testEvidence };
+}
+function reviewDirect(repo, spec, dir) {
+  const current = tree(repo.root, spec.files);
+  const patch = path.join(dir, 'review.diff');
+  fs.writeFileSync(patch, git(repo.root, ['diff', '--no-ext-diff', '--no-textconv', '--binary', spec.baseline, current]), { mode: 0o600 });
+  const outcome = directChecks(repo, spec, path.join(dir, 'test.json'));
+  const changed = git(repo.root, ['diff', '--name-only', '-z', spec.baseline, current]).split('\0').filter(Boolean);
+  return { current, patch, changed, simulated: false, extra: {}, ...outcome };
+}
+function isolatedOutcome(iso) {
+  return { ...iso, current: iso.candidateDigest, simulated: iso.simulated === true,
+    extra: { isolated: true, candidateDigest: iso.candidateDigest, patchDigest: iso.patchDigest } };
+}
+const NEXT_CHECK = {
+  pass: 'orchestratore: revisione del diff; poi suite completa se pertinente',
+  stale: 'ripetere i test mirati dopo le modifiche successive',
+  fail: 'risolvere il fallimento e ripetere i test mirati',
+};
+function nextCheckFor(checks, spec) {
+  if (NEXT_CHECK[checks]) return NEXT_CHECK[checks];
+  return spec.tests.length ? 'eseguire i test mirati dichiarati nel piano' : 'nessun test applicativo: ' + (spec.noTestsReason || 'motivo non disponibile');
+}
+function readHandoff(dir) {
+  try { return read(path.join(dir, 'worker-handoff.json')); } catch { return null; }
+}
+function reportedCriteria(report) {
+  return new Map((Array.isArray(report?.criteria) ? report.criteria : [])
+    .filter(item => item && typeof item.id === 'string').map(item => [item.id, item]));
+}
+function attachCriteria(result, spec, dir, checks) {
+  if (!Array.isArray(spec.criteria) || !spec.criteria.length) return;
+  const report = readHandoff(dir);
+  const reported = reportedCriteria(report);
+  result.criteria = spec.criteria.map(item => reported.get(item.id) || {
+    ...item, outcome: 'non verificato', evidence: null, openConstraint: 'handoff del worker non registrato',
+  });
+  const met = result.criteria.every(item => item.outcome === 'soddisfatto' && item.evidence && !item.openConstraint);
+  result.acceptance = met ? 'worker-reported-met-pending-coordinator-review' : 'blocked';
+  if (!met && ['pass', 'not-applicable'].includes(checks)) {
+    result.nextCheck = 'chiarire o verificare i criteri di accettazione aperti prima di accettare il lavoro';
+  }
+  result.workerHandoff = report ? path.join(dir, 'worker-handoff.json') : null;
+}
 function review(root, id) {
   const repo = locate(root), spec = load(repo, id);
   const dir = path.join(repo.state, id);
   const iso = spec.isolation ? reviewIsolated(repo, spec, isolationModule(root), dir) : null;
   if (iso?.rejected) {
     save(path.join(dir, 'review.json'), iso.rejected);
-    const open = active(repo);
-    if (open?.id === id) fs.unlinkSync(path.join(repo.state, 'active.json'));
+    releaseGrant(repo, id);
     return iso.rejected;
   }
-  let current, patch, checks, freshness, testEvidence, changed, receipt;
-  if (iso) {
-    ({ patch, changed, checks, freshness, testEvidence } = iso);
-    current = iso.candidateDigest;
-    receipt = path.join(dir, 'test.json');
-  } else {
-    current = tree(repo.root, spec.files);
-    patch = path.join(dir, 'review.diff');
-    fs.writeFileSync(patch, git(repo.root, ['diff', '--no-ext-diff', '--no-textconv', '--binary', spec.baseline, current]), { mode: 0o600 });
-    checks = 'not-run'; freshness = 'unverified'; testEvidence = [];
-    receipt = path.join(dir, 'test.json');
-    if (!spec.tests.length) checks = 'not-applicable';
-    else if (fs.existsSync(receipt)) {
-      const report = read(receipt);
-      freshness = report.tree === tree(repo.root, spec.inputs) ? 'current' : 'obsolete';
-      checks = freshness === 'obsolete' ? 'stale' : report.ok ? 'pass' : 'fail';
-      testEvidence = (report.results || []).map(result => ({
-        runner: result.runner, file: result.file, selector: result.selector || null, ...(result.simulated ? { simulated: true } : {}),
-        outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
-        exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null,
-        error: result.error || null,
-        log: result.log,
-      }));
-    }
-    changed = git(repo.root, ['diff', '--name-only', '-z', spec.baseline, current]).split('\0').filter(Boolean);
-  }
+  const { current, patch, changed, checks, simulated, testEvidence, freshness, extra } = iso ? isolatedOutcome(iso) : reviewDirect(repo, spec, dir);
+  const receipt = path.join(dir, 'test.json');
   const result = {
-    patch, changed, diff: changed.length ? 'present' : 'empty', checks,
-    simulated: iso ? iso.simulated === true : false,
-    testEvidence,
-    suite: 'not-run',
-    freshness,
-    nextCheck: checks === 'pass' ? 'orchestratore: revisione del diff; poi suite completa se pertinente'
-      : checks === 'stale' ? 'ripetere i test mirati dopo le modifiche successive'
-        : checks === 'fail' ? 'risolvere il fallimento e ripetere i test mirati'
-          : spec.tests.length ? 'eseguire i test mirati dichiarati nel piano' : 'nessun test applicativo: ' + (spec.noTestsReason || 'motivo non disponibile'),
-    ...(iso ? { isolated: true, candidateDigest: iso.candidateDigest, patchDigest: iso.patchDigest } : {}),
+    patch, changed, diff: changed.length ? 'present' : 'empty', checks, simulated, testEvidence, suite: 'not-run', freshness,
+    nextCheck: nextCheckFor(checks, spec), ...extra,
     ...(fs.existsSync(receipt) ? { receipt } : {}), noTestsReason: spec.noTestsReason,
   };
-  if (Array.isArray(spec.criteria) && spec.criteria.length) {
-    let report = null;
-    try { report = read(path.join(dir, 'worker-handoff.json')); } catch {}
-    const reported = new Map((Array.isArray(report?.criteria) ? report.criteria : [])
-      .filter(item => item && typeof item.id === 'string').map(item => [item.id, item]));
-    result.criteria = spec.criteria.map(item => reported.get(item.id) || {
-      ...item, outcome: 'non verificato', evidence: null, openConstraint: 'handoff del worker non registrato',
-    });
-    result.acceptance = result.criteria.every(item => item.outcome === 'soddisfatto' && item.evidence && !item.openConstraint)
-      ? 'worker-reported-met-pending-coordinator-review' : 'blocked';
-    if (result.acceptance === 'blocked' && ['pass', 'not-applicable'].includes(checks)) {
-      result.nextCheck = 'chiarire o verificare i criteri di accettazione aperti prima di accettare il lavoro';
-    }
-    result.workerHandoff = report ? path.join(dir, 'worker-handoff.json') : null;
-  }
+  attachCriteria(result, spec, dir, checks);
+  // Prima la revisione su disco, poi il rilascio: un arresto a metà non lascia una delega chiusa senza esito.
   save(path.join(dir, 'review.json'), result);
-  const grant = active(repo);
-  if (grant?.id === id) {
-    fs.unlinkSync(path.join(repo.state, 'active.json'));
-    if (changed.length) deliveryEvent(repo.root, { type: 'review', session: grant.session, id, inputTree: current, outcome: checks });
-  }
+  const grant = releaseGrant(repo, id);
+  if (grant && changed.length) deliveryEvent(repo.root, { type: 'review', session: grant.session, id, inputTree: current, outcome: checks });
   return result;
 }
 if (require.main === module) {
