@@ -39,7 +39,7 @@ Il planner controlla che il piano di lavoro si possa eseguire: dipendenze, scade
 - Z3 è sempre eseguito dal gate ICM. Se Z3 manca o è alterato, nessun piano può essere dimostrato.
 - In enforce un piano non dimostrato blocca il gate. In observe il gate lascia passare, avvisa e registra l'esito in `.state-<runId>/plan-result.json`. Con mode off il planner non chiede nulla.
 - Codici di esito: l'esito dice se il piano è ammesso o quale guasto lo respinge (piano non valido, scadenza impossibile, Z3 mancante o alterato, tempo scaduto, risposta non riconosciuta). Ogni guasto del processo ha il suo codice e nessun guasto ammette il piano.
-- Limite: `maxReplans` (0..10, predefinito 2) è il numero massimo di nuovi piani dopo un rifiuto. I campi fissi non si cambiano nel nuovo piano: restano quelli del piano originale.
+- Limite: vale per un piano dichiarato. Dopo il primo controllo ogni modifica conta, anche se il piano precedente era ammesso: al massimo `maxReplans` (0..10, predefinito 2). Restano sempre fissi l'insieme dei task, le dipendenze, i profili ammessi, le scadenze, `maxCost` e `horizon`: cambiarli dà FV_PLAN_FROZEN.
 - Comando: `caronte formal plan <plan.dag.json|run.json> [--json]`. Uscite: 0 piano ammesso; 1 piano respinto o strumenti mancanti; 2 uso errato.
 
 ## Budget della sessione
