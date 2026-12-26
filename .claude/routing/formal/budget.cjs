@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseStrictJson, canonicalize } = require('./config.cjs');
+const { parseStrictJson, canonicalize, loadPolicy } = require('./config.cjs');
 const state = require('../state.cjs');
 
 const SCHEMA = 1;
@@ -92,11 +92,45 @@ function cancel(ledger, { id, proven }) {
   if (!proven || !record || !isOpen(record)) return unchanged(ledger, 'denied');
   return { ledger: withRecord(ledger, id, { ...record, phase: 'cancelled' }, { reserved: ledger.reserved - record.quota }), outcome: 'cancelled' };
 }
-// Lega la prenotazione al worker partito in background: il suo consumo arriverà alla fine.
+// Consumo senza prenotazione: si addebita per intero con quota zero. Solo messaggi non ancora contati.
+function charge(ledger, { agent = null, evidence, samples, at }) {
+  const fresh = samples.filter(sample => !Object.hasOwn(ledger.samples, hash('messaggio', sample.key)));
+  if (!fresh.length) return unchanged(ledger, 'idempotent');
+  const id = hash('libero', ...fresh.map(sample => sample.key));
+  const record = { kind: 'libero', digest: id, quota: 0, phase: 'held', used: null, evidence: null, duplicates: 0, agent: agent && hash('agente', agent), at };
+  return settle(withRecord(ledger, id, record), { id, evidence, samples: fresh });
+}
+// Il consumo di un worker già addebitato senza prenotazione passa alla sua prenotazione, appena si conosce il legame.
+function adopt(ledger, id, freeId) {
+  const free = ledger.records[freeId], record = ledger.records[id];
+  const { [freeId]: moved, ...records } = ledger.records;
+  const used = free.evidence === 'stimato' ? Math.max(free.used, record.quota) : free.used;
+  const suspended = ledger.suspended?.id === freeId ? null : ledger.suspended;
+  return {
+    ledger: {
+      ...ledger, consumed: ledger.consumed - free.used + used, reserved: ledger.reserved - record.quota,
+      suspended: suspended ?? (used > record.quota ? { id, used, quota: record.quota } : null),
+      samples: Object.fromEntries(Object.entries(ledger.samples).map(([key, owner]) => [key, owner === freeId ? id : owner])),
+      records: { ...records, [id]: { ...record, phase: 'settled', used, evidence: free.evidence, duplicates: free.duplicates, agent: free.agent } },
+    },
+    outcome: used > record.quota ? 'overrun' : 'settled',
+  };
+}
+// Lega la prenotazione al suo worker: il consumo può essere già arrivato oppure arriverà alla fine.
 function attach(ledger, { id, agent }) {
-  const record = ledger.records[id];
+  const record = ledger.records[id], key = hash('agente', agent);
   if (!record || !isOpen(record) || record.agent) return unchanged(ledger, 'idempotent');
-  return { ledger: withRecord(ledger, id, { ...record, agent: hash('agente', agent) }), outcome: 'attached' };
+  const free = Object.entries(ledger.records).find(([, r]) => r.kind === 'libero' && r.agent === key);
+  if (free) return adopt(ledger, id, free[0]);
+  return { ledger: withRecord(ledger, id, { ...record, agent: key }), outcome: 'attached' };
+}
+// Fine di un worker: il consumo va alla sua prenotazione se è nota, altrimenti si addebita senza prenotazione.
+function finish(ledger, { agent, id = null, evidence, samples, at }) {
+  const key = hash('agente', agent);
+  const owned = id && ledger.records[id] ? id : Object.keys(ledger.records).find(name => ledger.records[name].agent === key && isOpen(ledger.records[name]));
+  const target = owned && isOpen(ledger.records[owned]) ? owned : null;
+  if (!samples.length) return target ? markUnknown(ledger, { id: target }) : unchanged(ledger, 'idempotent');
+  return target ? settle(ledger, { id: target, evidence, samples }) : charge(ledger, { agent, evidence, samples, at });
 }
 // Prenotazioni rimaste senza delega dopo il tempo di grazia: diventano incerte, mai libere.
 function reconcile(ledger, { openIds, before }) {
@@ -200,7 +234,53 @@ function admit(root, { session, requestId, requestDigest, kind }, config) {
   return { ...result, warning };
 }
 
+const configOf = root => loadPolicy({ root }).effective;
+// Un errore con un motivo noto prova che l'azione non è partita; ogni altro esito resta incerto e trattiene la quota.
+const refused = error => !error.code || (String(error.code).startsWith('FV_') && error.code !== 'FV_UNCERTAIN');
+// Il registro non deve cambiare l'esito di un'azione già decisa: un suo errore qui lascia la quota trattenuta.
+function quietly(action) {
+  try { return action(); } catch { return null; }
+}
+// Prenota, poi esegue l'azione fuori dal lock del registro. Un'azione rifiutata annulla solo la prenotazione appena creata.
+function guarded(root, request, action, config = configOf(root)) {
+  if (config.mode === 'off') return { value: action(), warning: null };
+  const booking = admit(root, request, config);
+  try { return { value: action(), warning: booking.warning }; } catch (error) {
+    const created = booking.outcome === 'accepted' || booking.outcome === 'would-deny';
+    if (created) {
+      quietly(() => update(root, request.session, config, (ledger, run) => {
+        const id = idOf(run, request.requestId);
+        return refused(error) ? cancel(ledger, { id, proven: true }) : markUnknown(ledger, { id });
+      }));
+    }
+    throw error;
+  }
+}
+// Registra un consumo o un legame osservato dagli hook. change(ledger, idOf) usa le transizioni pure.
+function observe(root, session, change, config = configOf(root)) {
+  if (config.mode === 'off') return null;
+  return update(root, session, config, (ledger, run) => change(ledger, requestId => idOf(run, requestId)));
+}
+// Registri di tutte le sessioni recenti, dal più nuovo. Uno illeggibile è segnalato, mai nascosto.
+function readAll(root) {
+  const dir = ledgerDir(root);
+  if (!fs.existsSync(dir)) return [];
+  const names = fs.readdirSync(dir).filter(name => name.endsWith('.json'));
+  const rows = names.map(name => {
+    const file = path.join(dir, name), run = name.slice(0, -5), at = fs.statSync(file).mtimeMs;
+    try { return { run, at, ...summarize(load(file, run)) }; } catch (error) { return { run, at, error: error.message }; }
+  });
+  return rows.sort((a, b) => b.at - a.at);
+}
+const CAP = 'Nessun tetto reale del provider: il limite vale per le prenotazioni, non per ogni chiamata al modello.';
+function render(rows) {
+  if (!rows.length) return 'Budget: nessuna sessione registrata.\n' + CAP;
+  return [...rows.map(row => 'Sessione ' + row.run + ': ' + (row.error ?? 'limite ' + row.limit + ', consumo ' + row.consumed + ', impegni ' + row.reserved
+    + ', residuo ' + row.residual + ', scostamento ' + row.deviation + (row.suspended ? ', ammissioni sospese' : '')
+    + '; prenotazioni aperte ' + row.records.aperte + ', incerte ' + row.records.incerte)), CAP].join('\n');
+}
+
 module.exports = {
-  BudgetError, KEEP_CLOSED, runKey, idOf, hash, quotaFor, emptyLedger, audit, reserve, settle, markUnknown, cancel, attach, reconcile,
+  charge, finish, configOf, guarded, observe, readAll, render, BudgetError, KEEP_CLOSED, runKey, idOf, hash, quotaFor, emptyLedger, audit, reserve, settle, markUnknown, cancel, attach, reconcile,
   compact, summarize, ledgerDir, update, read, admit,
 };

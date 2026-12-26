@@ -6,6 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { deliveryEvent } = require('./telemetry.cjs');
 const { filePath } = require('./icm.cjs');
 const state = require('./state.cjs');
+const budget = require('./formal/budget.cjs');
 const { superviseSync, stopSync } = require('./supervise.cjs');
 const { digestOf, loadPolicy } = require('./formal/config.cjs');
 
@@ -284,12 +285,14 @@ function authorize(root, id, event, admission = () => ({})) {
   if (spec.profile !== event.tool_input?.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
-  state.authorize(repo.state, requestOf(id, event), grant => {
+  const request = requestOf(id, event);
+  // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
+  return budget.guarded(repo.root, { ...request, kind: 'delega' }, () => state.authorize(repo.state, request, grant => {
     const { effects } = admission();
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
     return effects;
-  });
+  })).warning;
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
 // Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).

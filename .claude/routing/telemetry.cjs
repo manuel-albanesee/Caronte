@@ -170,6 +170,26 @@ function tail(file) {
   } finally { fs.closeSync(fd); }
 }
 
+// Messaggi del modello con il loro consumo: chiave per non contarli due volte e token, senza testo.
+function usageSamples(file, session) {
+  const reading = tail(file);
+  if (!reading) return { samples: [], truncated: false };
+  const found = new Map();
+  for (const line of reading.lines) {
+    let record;
+    try { record = JSON.parse(line); } catch { continue; }
+    const sample = record?.sessionId === session ? sampleOf(record, session) : null;
+    if (sample) found.set(sample.key, sample);
+  }
+  return { samples: [...found.values()], truncated: reading.truncated };
+}
+const tokens = value => (Number.isSafeInteger(value) && value >= 0 ? value : 0);
+function sampleOf(record, session) {
+  const { id, usage } = (record?.type === 'assistant' && record.message) || {};
+  if (typeof id !== 'string' || !usage) return null;
+  return { key: session + '\0' + id, tokens: tokens(usage.input_tokens) + tokens(usage.output_tokens) + tokens(usage.cache_creation_input_tokens) };
+}
+
 function collectUsage(root, event) {
   capture(root, (hash, since) => {
     const isChild = event.hook_event_name === 'SubagentStop';
@@ -355,4 +375,4 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 
-module.exports = { initialize, setMode, readStatus, toolEvent, deliveryEvent, collectUsage, summarize, directory };
+module.exports = { initialize, setMode, readStatus, toolEvent, deliveryEvent, collectUsage, usageSamples, sampleOf, summarize, directory };
