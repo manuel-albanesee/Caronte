@@ -1,0 +1,123 @@
+Fonte: GitHub Actions, workflow tests, run 51918598501, push su main, commit 8a6ec4d952d3a84cf56e801bff232df5b7db8e89, 2026-12-26, esito success
+
+JOB 160520261756 ubuntu-latest Node 22
+Image: ubuntu-26.04
+node: v22.24.0
+# tests 2085
+# pass 2079
+# fail 0
+# cancelled 0
+# skipped 6
+# todo 0
+SALTATI:
+ok 416 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
+ok 579 - sandlock reale: confinamento di filesystem, rete e figli # SKIP sandlock non utilizzabile su questo host: ENOENT
+ok 583 - sandlock reale: --net-allow apre solo la porta indicata # SKIP sandlock non utilizzabile su questo host: ENOENT
+ok 586 - C4 hostTool taskkill ignora SystemRoot dell'ambiente (win32) # SKIP solo win32
+ok 793 - sonda MXC: matrice A-D e varianti Node # SKIP solo Windows (MXC ProcessContainer)
+ok 1843 - la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) # SKIP Solo Windows.
+
+JOB 160520262007 ubuntu-latest Node 24
+Image: ubuntu-26.04
+node: v24.24.0
+ℹ tests 2085
+ℹ pass 2079
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+SALTATI:
+﹣ confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # sandlock non utilizzabile su questo host
+﹣ sandlock reale: confinamento di filesystem, rete e figli # sandlock non utilizzabile su questo host: ENOENT
+﹣ sandlock reale: --net-allow apre solo la porta indicata # sandlock non utilizzabile su questo host: ENOENT
+﹣ C4 hostTool taskkill ignora SystemRoot dell'ambiente (win32) # solo win32
+﹣ sonda MXC: matrice A-D e varianti Node # solo Windows (MXC ProcessContainer)
+﹣ la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) # Solo Windows.
+
+JOB 160520261970 windows-latest Node 22
+Image: windows-2025-vs2026
+node: v22.24.0
+# tests 2085
+# pass 2052
+# fail 0
+# cancelled 0
+# skipped 33
+# todo 0
+SALTATI:
+ok 316 - fine turno: pathKey distingue le maiuscole fuori da Windows # SKIP
+ok 392 - enable sandlock rifiuta un binario scrivibile da altri (POSIX) # SKIP POSIX only
+ok 398 - V11 freezeCandidate: bit eseguibile nella patch # SKIP bit eseguibile non rappresentabile su Windows
+ok 416 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
+ok 425 - V16 solo cambio di modo registrato # SKIP modo non rappresentabile su Windows
+ok 426 - V16 cambio di modo fuori perimetro rifiutato # SKIP modo non rappresentabile su Windows
+ok 507 - (d) la copia e 0o500 e la cartella 0o700 (solo POSIX) # SKIP mode POSIX
+ok 510 - (a) sostituzione dopo la verifica: gira il contenuto verificato # SKIP esegue un finto binario shell: solo POSIX
+ok 511 - (b) sostituzione prima della verifica: BLOCCATO, nessuna esecuzione # SKIP esegue un finto binario shell: solo POSIX
+ok 512 - (c) cartella privata rimossa dopo esito FALLITO, spec non valida e timeout # SKIP esegue un finto binario shell: solo POSIX
+ok 579 - sandlock reale: confinamento di filesystem, rete e figli # SKIP sandlock non utilizzabile su questo host: piattaforma win32
+ok 583 - sandlock reale: --net-allow apre solo la porta indicata # SKIP sandlock non utilizzabile su questo host: piattaforma win32
+ok 690 - 169: il manifest di backup su POSIX non e leggibile da altri # SKIP permessi POSIX non applicabili su Windows
+ok 712 - 206: su POSIX le cartelle che differiscono solo per maiuscole sono distinte (modulo non nel repo) # SKIP file system case-insensitive
+ok 720 - freezeCandidate: cambio del solo bit eseguibile (L108, L125) [POSIX] # SKIP bit di modo non supportati su Windows
+ok 754 - acquireRepoLock: pid 1 e un processo vivo [POSIX] (L648) # SKIP pid 1 non significativo su Windows
+ok 762 - probe sandlock: esito ok non attestato con versione # SKIP esegue un finto binario shell: solo POSIX
+ok 763 - probe sandlock: errore di spawn su "check" riporta il codice # SKIP esegue un finto binario shell: solo POSIX
+ok 764 - cwd: motivi di rifiuto con testo esatto # SKIP esegue un finto binario shell: solo POSIX
+ok 765 - cwd: home e ~/.claude rifiutati, ~/.claudeX e maiuscole diverse no # SKIP esegue un finto binario shell: solo POSIX
+ok 766 - argv: directory del comando aggiunta solo per comandi assoluti fuori /usr # SKIP esegue un finto binario shell: solo POSIX
+ok 767 - argv: cwd scrivibile, limiti e comando dopo "--" # SKIP esegue un finto binario shell: solo POSIX
+ok 768 - argv: valori di default dei limiti # SKIP esegue un finto binario shell: solo POSIX
+ok 769 - memoryMb: 16385, 0, negativo, frazione e stringa rifiutati # SKIP esegue un finto binario shell: solo POSIX
+ok 770 - argv: env, envAllow e tmpDir # SKIP esegue un finto binario shell: solo POSIX
+ok 771 - sandlock: PATH host, stdin chiuso, stdout/stderr esatti, esito attestato # SKIP esegue un finto binario shell: solo POSIX
+ok 772 - sandlock: confinement failed senza stdout -> BLOCCATO, con stdout -> FALLITO # SKIP esegue un finto binario shell: solo POSIX
+ok 773 - sandlock: timeout host e annullamento # SKIP esegue un finto binario shell: solo POSIX
+ok 793 - sonda MXC: matrice A-D e varianti Node # SKIP Windows ProcessContainer non disponibile: PSEC non abilitato
+ok 1899 - M9 git resta pulito anche a meta esecuzione (caronte=false) # SKIP tool finti POSIX e git reale
+ok 1900 - M9 git resta pulito anche a meta esecuzione (caronte=true) # SKIP tool finti POSIX e git reale
+ok 1907 - --run esegue i tool con cwd nella radice del progetto # SKIP tool finti POSIX (\#!/bin/sh)
+ok 2050 - syncParts: una parte che e un link simbolico e copiata come cartella vera # SKIP
+
+JOB 160520262075 windows-latest Node 24
+Image: windows-2025-vs2026
+node: v24.24.0
+ℹ tests 2085
+ℹ pass 2052
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 33
+ℹ todo 0
+SALTATI:
+﹣ fine turno: pathKey distingue le maiuscole fuori da Windows # SKIP
+﹣ enable sandlock rifiuta un binario scrivibile da altri (POSIX) # POSIX only
+﹣ V11 freezeCandidate: bit eseguibile nella patch # bit eseguibile non rappresentabile su Windows
+﹣ confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # sandlock non utilizzabile su questo host
+﹣ V16 solo cambio di modo registrato # modo non rappresentabile su Windows
+﹣ V16 cambio di modo fuori perimetro rifiutato # modo non rappresentabile su Windows
+﹣ (d) la copia e 0o500 e la cartella 0o700 (solo POSIX) # mode POSIX
+﹣ (a) sostituzione dopo la verifica: gira il contenuto verificato # esegue un finto binario shell: solo POSIX
+﹣ (b) sostituzione prima della verifica: BLOCCATO, nessuna esecuzione # esegue un finto binario shell: solo POSIX
+﹣ (c) cartella privata rimossa dopo esito FALLITO, spec non valida e timeout # esegue un finto binario shell: solo POSIX
+﹣ sandlock reale: confinamento di filesystem, rete e figli # sandlock non utilizzabile su questo host: piattaforma win32
+﹣ sandlock reale: --net-allow apre solo la porta indicata # sandlock non utilizzabile su questo host: piattaforma win32
+﹣ 169: il manifest di backup su POSIX non e leggibile da altri # permessi POSIX non applicabili su Windows
+﹣ 206: su POSIX le cartelle che differiscono solo per maiuscole sono distinte (modulo non nel repo) # file system case-insensitive
+﹣ freezeCandidate: cambio del solo bit eseguibile (L108, L125) [POSIX] # bit di modo non supportati su Windows
+﹣ acquireRepoLock: pid 1 e un processo vivo [POSIX] (L648) # pid 1 non significativo su Windows
+﹣ probe sandlock: esito ok non attestato con versione # esegue un finto binario shell: solo POSIX
+﹣ probe sandlock: errore di spawn su "check" riporta il codice # esegue un finto binario shell: solo POSIX
+﹣ cwd: motivi di rifiuto con testo esatto # esegue un finto binario shell: solo POSIX
+﹣ cwd: home e ~/.claude rifiutati, ~/.claudeX e maiuscole diverse no # esegue un finto binario shell: solo POSIX
+﹣ argv: directory del comando aggiunta solo per comandi assoluti fuori /usr # esegue un finto binario shell: solo POSIX
+﹣ argv: cwd scrivibile, limiti e comando dopo "--" # esegue un finto binario shell: solo POSIX
+﹣ argv: valori di default dei limiti # esegue un finto binario shell: solo POSIX
+﹣ memoryMb: 16385, 0, negativo, frazione e stringa rifiutati # esegue un finto binario shell: solo POSIX
+﹣ argv: env, envAllow e tmpDir # esegue un finto binario shell: solo POSIX
+﹣ sandlock: PATH host, stdin chiuso, stdout/stderr esatti, esito attestato # esegue un finto binario shell: solo POSIX
+﹣ sandlock: confinement failed senza stdout -> BLOCCATO, con stdout -> FALLITO # esegue un finto binario shell: solo POSIX
+﹣ sandlock: timeout host e annullamento # esegue un finto binario shell: solo POSIX
+﹣ sonda MXC: matrice A-D e varianti Node # Windows ProcessContainer non disponibile: PSEC non abilitato
+﹣ M9 git resta pulito anche a meta esecuzione (caronte=false) # tool finti POSIX e git reale
+﹣ M9 git resta pulito anche a meta esecuzione (caronte=true) # tool finti POSIX e git reale
+﹣ --run esegue i tool con cwd nella radice del progetto # tool finti POSIX (#!/bin/sh)
+﹣ syncParts: una parte che e un link simbolico e copiata come cartella vera # SKIP
