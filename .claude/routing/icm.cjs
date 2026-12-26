@@ -24,23 +24,38 @@ function filePath(root, name, required = false) {
 }
 const validRules = rules => Array.isArray(rules) && rules.length > 0 && new Set(rules).size === rules.length &&
   rules.every(key => typeof key === 'string' && RULE_KEY.test(key));
+const text = (value, pattern) => typeof value === 'string' && pattern.test(value);
+const validTimeout = value => value === undefined || (Number.isInteger(value) && value >= 1 && value <= 600000);
+const validVerify = verify => text(verify?.command, /\S/) && Array.isArray(verify.args) && verify.args.every(arg => typeof arg === 'string');
+// Controlli di una fase, nell'ordine in cui vengono segnalati. seen contiene gli ID delle fasi precedenti.
+const STAGE_CHECKS = [
+  [(s, seen) => text(s.id, /^[a-zA-Z0-9_-]+$/) && !seen.has(s.id), () => 'ID fase non valido o duplicato.'],
+  [(s, seen) => Array.isArray(s.dependsOn) && s.dependsOn.every(d => seen.has(d)), s => 'Dipendenze mancanti, cicliche o fuori ordine: ' + s.id],
+  [s => Array.isArray(s.inputs) && Array.isArray(s.outputs) && s.outputs.length > 0, () => 'Input/output di fase non validi.'],
+];
+// profile, class e rules sono facoltativi: profilo del worker, classe di routing (policy.json) e regole che valgono per la fase
+// (senza rules valgono tutte). Fanno parte dell'inputStamp.
+const DETAIL_CHECKS = [
+  [s => validVerify(s.verify), s => 'Verifica senza comando e args validi: ' + s.id],
+  [s => validTimeout(s.verify.timeoutMs), () => 'timeoutMs deve essere tra 1 e 600000.'],
+  [s => s.profile === undefined || text(s.profile, /^[\w:.-]+$/), s => 'profile di fase non valido: ' + s.id],
+  [s => s.class === undefined || text(s.class, /^[\w-]+$/), s => 'class di fase non valida: ' + s.id],
+  [s => s.rules === undefined || validRules(s.rules), s => 'rules di fase non valide: ' + s.id],
+];
+function requireAll(checks, s, seen) {
+  const failed = checks.find(([passes]) => !passes(s, seen));
+  if (failed) throw Error(failed[1](s));
+}
+const validManifest = data => data.version === 1 && text(data.runId, /^[a-zA-Z0-9_-]+$/) && Array.isArray(data.stages) && data.stages.length > 0;
 function loadRun(root, name) {
   root = fs.realpathSync(root);
   const manifest = filePath(root, name, true), data = readJSON(manifest);
-  if (data.version !== 1 || !/^[a-zA-Z0-9_-]+$/.test(data.runId || '') || !Array.isArray(data.stages) || !data.stages.length) throw Error('Manifest ICM non valido.');
+  if (!validManifest(data)) throw Error('Manifest ICM non valido.');
   const seen = new Set();
   for (const s of data.stages) {
-    if (!/^[a-zA-Z0-9_-]+$/.test(s.id || '') || seen.has(s.id)) throw Error('ID fase non valido o duplicato.');
-    if (!Array.isArray(s.dependsOn) || s.dependsOn.some(d => !seen.has(d))) throw Error('Dipendenze mancanti, cicliche o fuori ordine: ' + s.id);
-    if (!Array.isArray(s.inputs) || !Array.isArray(s.outputs) || !s.outputs.length) throw Error('Input/output di fase non validi.');
+    requireAll(STAGE_CHECKS, s, seen);
     for (const p of [s.contract, ...s.inputs, ...s.outputs]) filePath(root, p);
-    if (!s.verify || typeof s.verify.command !== 'string' || !s.verify.command.trim() || !Array.isArray(s.verify.args) || s.verify.args.some(a => typeof a !== 'string')) throw Error('Verifica senza comando e args validi: ' + s.id);
-    if (s.verify.timeoutMs !== undefined && (!Number.isInteger(s.verify.timeoutMs) || s.verify.timeoutMs < 1 || s.verify.timeoutMs > 600000)) throw Error('timeoutMs deve essere tra 1 e 600000.');
-    // Facoltativi: profilo del worker assegnato alla fase e classe di routing (vedi policy.json); fanno parte dell'inputStamp.
-    if (s.profile !== undefined && (typeof s.profile !== 'string' || !/^[\w:.-]+$/.test(s.profile))) throw Error('profile di fase non valido: ' + s.id);
-    if (s.class !== undefined && (typeof s.class !== 'string' || !/^[\w-]+$/.test(s.class))) throw Error('class di fase non valida: ' + s.id);
-    // Facoltativo: regole di policy.json (chiavi a punti) che valgono per la fase; senza, valgono tutte.
-    if (s.rules !== undefined && !validRules(s.rules)) throw Error('rules di fase non valide: ' + s.id);
+    requireAll(DETAIL_CHECKS, s, seen);
     seen.add(s.id);
   }
   const dirName = path.relative(root, path.join(path.dirname(manifest), '.state-' + data.runId));
@@ -176,6 +191,21 @@ function save(run, id, record) {
 }
 // Opt-in (CARONTE_ISOLATION=1): il verificatore passa dal runner confinato. Senza modulo valido si blocca, senza fallback.
 function verifySpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
+// Esegue il verify della fase con l'output nel log. Il runner confinato restituisce il testo invece di scriverlo da sé.
+function runVerify(run, s, log) {
+  const logFd = fs.openSync(log, 'w');
+  try {
+    const result = verifySpawn(run.root)(s.verify.command, s.verify.args, { cwd: run.root, shell: false,
+      timeout: s.verify.timeoutMs ?? 120000, stdio: ['ignore', logFd, logFd], windowsHide: true });
+    if (result.stdout) fs.writeSync(logFd, result.stdout);
+    if (result.stderr) fs.writeSync(logFd, result.stderr);
+    return result;
+  } finally { fs.closeSync(logFd); }
+}
+function requireSuccess({ error, status }) {
+  if (error) throw Error(error.message);
+  if (status !== 0) throw Error('comando terminato con exit ' + status);
+}
 function check(run, id) {
   const s = stage(run, id);
   fs.mkdirSync(run.stateDir, { recursive: true });
@@ -184,13 +214,8 @@ function check(run, id) {
     save(run, id, { status: 'fail', reason: 'verifica in corso o interrotta', at: new Date().toISOString() });
     gate(run, id);
     const before = inputSnapshot(run, s), log = path.join(run.stateDir, id + '.log');
-    const logFd = fs.openSync(log, 'w'); let result;
-    try {
-      result = verifySpawn(run.root)(s.verify.command, s.verify.args, { cwd: run.root, shell: false,
-        timeout: s.verify.timeoutMs || 120000, stdio: ['ignore', logFd, logFd], windowsHide: true });
-      if (typeof result.stdout === 'string') fs.writeSync(logFd, result.stdout + (result.stderr || ''));
-    } finally { fs.closeSync(logFd); }
-    if (result.error || result.status !== 0) throw Error(result.error?.message || 'comando terminato con exit ' + result.status);
+    const result = runVerify(run, s, log);
+    requireSuccess(result);
     gate(run, id);
     if (before.stamp !== inputSnapshot(run, s).stamp) throw Error('Input modificati durante la verifica; ripetere.');
     const outputs = digestFiles(run, s.outputs);
