@@ -19,6 +19,7 @@ const positive = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? null : `v
 const SETTERS = {
   '--property': (o, v) => { o.filter = v.split(',').filter(Boolean); },
   '--json': (o, v) => { o.json = v; },
+  '--suite': (o, v) => { o.suite = v; },
   '--timeout-tlc': (o, v) => positive(v) || void (o.tlc = Number(v)),
   '--timeout-z3': (o, v) => positive(v) || void (o.z3 = Number(v)),
 };
@@ -34,7 +35,7 @@ function applyArg(o, argv, i) {
 }
 
 function parseArgs(argv) {
-  const o = { strict: false, filter: null, json: null, tlc: 120, z3: 60 };
+  const o = { strict: false, filter: null, json: null, suite: null, tlc: 120, z3: 60 };
   for (let i = 0; i < argv.length;) {
     const r = applyArg(o, argv, i);
     if (r.error) return { error: r.error };
@@ -101,12 +102,12 @@ const entry = (id, r, verdict) => ({
   ...(verdict.ok ? {} : { coda: r.out.slice(-TAIL) }),
 });
 
-async function runTlc(d, c) {
+async function runTlc(d, c, tlaDir) {
   const metadir = fs.mkdtempSync(path.join(os.tmpdir(), 'tlc-'));
   try {
     // tmpdir per caso: JVM in parallelo non estraggono i moduli standard nella stessa directory
     const args = [`-Djava.io.tmpdir=${metadir}`, ...tlcArgs(d.tools.jar, c, metadir)];
-    const r = await exec(d.spawn, d.tools.java, args, { cwd: path.join(d.cwd, 'formal', 'tla'), timeoutMs: d.opts.tlc * 1000 });
+    const r = await exec(d.spawn, d.tools.java, args, { cwd: path.join(d.cwd, tlaDir), timeoutMs: d.opts.tlc * 1000 });
     return entry(c.id, r, judgeTlc(c, r));
   } finally {
     fs.rmSync(metadir, { recursive: true, force: true, maxRetries: 5 });
@@ -135,15 +136,52 @@ async function runTests(d, files) {
 
 // ---- dati e giudizio ----
 
-function loadData(root) {
-  const read = (...p) => JSON.parse(fs.readFileSync(path.join(root, ...p), 'utf8'));
-  const props = read('formal', 'properties.json');
+const DEFAULT_SUITE = {
+  properties: 'formal/properties.json', findings: null, cases: 'formal/tla/cases.json',
+  expected: 'formal/z3/expected.json', queries: null, tlaDir: 'formal/tla',
+};
+const SUITE_KEYS = ['properties', 'findings', 'cases', 'queries', 'expected', 'tlaDir'];
+
+// Percorso relativo alla radice e senza `..`
+function safeRel(rel, what) {
+  const bad = typeof rel !== 'string' || !rel || path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..');
+  if (bad) throw new Error(`percorso non valido (${what}): ${rel}`);
+  return rel;
+}
+
+function readJson(root, rel) {
+  let text;
+  try {
+    text = fs.readFileSync(path.join(root, rel), 'utf8');
+  } catch {
+    throw new Error(`file assente: ${rel}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`JSON non valido: ${rel}`);
+  }
+}
+
+function readSuite(root, file) {
+  const s = readJson(root, safeRel(file, 'suite'));
+  if (s === null || typeof s !== 'object') throw new Error(`JSON non valido: ${file}`);
+  for (const k of SUITE_KEYS) if (s[k] === undefined) throw new Error(`chiave mancante in ${file}: ${k}`);
+  SUITE_KEYS.forEach((k) => safeRel(s[k], `${file}: ${k}`));
+  return s;
+}
+
+function loadData(root, suite) {
+  const s = suite ? readSuite(root, suite) : DEFAULT_SUITE;
+  const props = readJson(root, s.properties);
+  const queriesFile = suite ? path.join(root, s.queries) : path.join(__dirname, 'z3', 'queries.cjs');
   return {
     props,
-    findings: read(props.registry).findings,
-    cases: read('formal', 'tla', 'cases.json').cases,
-    expected: read('formal', 'z3', 'expected.json'),
-    queries: require('./z3/queries.cjs').queries(),
+    findings: readJson(root, s.findings || props.registry).findings,
+    cases: readJson(root, s.cases).cases,
+    expected: readJson(root, s.expected),
+    queries: require(queriesFile).queries(),
+    tlaDir: s.tlaDir,
   };
 }
 
@@ -189,7 +227,7 @@ async function collect(d, data, chosen) {
   const byId = new Map(data.cases.map((c) => [c.id, c]));
   const queries = data.queries.filter((q) => chosen.z3.includes(q.property));
   const tasks = [
-    ...chosen.cases.map((c) => () => runTlc(d, byId.get(c))),
+    ...chosen.cases.map((c) => () => runTlc(d, byId.get(c), data.tlaDir || 'formal/tla')),
     ...queries.map((q) => () => runQuery(d, q)),
   ];
   const res = await runPool(tasks, defaultLimit(d.os));
@@ -231,7 +269,7 @@ async function execute(d, data, chosen) {
 // Dati e piano validi oppure un exit 2 con il motivo
 function prepare(d) {
   try {
-    const data = d.load(d.cwd);
+    const data = d.load(d.cwd, d.opts.suite);
     const errors = validateProperties(data.props, data.cases, data.queries, data.findings);
     if (errors.length) return { fail: errors.join('\n') };
     return { data, chosen: plan(data.props, d.opts.filter) };
@@ -267,6 +305,6 @@ async function main(argv, deps = {}) {
   return execute(d, prep.data, prep.chosen);
 }
 
-module.exports = { main, plan };
+module.exports = { main, plan, loadData };
 
 if (require.main === module) main(process.argv.slice(2)).then((c) => { process.exitCode = c; });

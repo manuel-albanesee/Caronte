@@ -1,0 +1,1156 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      0.85,
+      0.65,
+      0.32
+    ]
+  },
+  "stage": "01_modelli",
+  "createdAt": "2026-12-26T23:45:28.865Z",
+  "startedAt": "2026-12-26T23:44:44.460Z",
+  "finishedAt": "2026-12-26T23:45:28.865Z",
+  "testCommand": "node --test tests/formal-ts-quality.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/rules.cjs",
+      "test": false,
+      "sha256": "d060f2d4d72181bc8fdeac943099a8937ac0635d6f85888babfb905a6c4ff664",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "d060f2d4d72181bc8fdeac943099a8937ac0635d6f85888babfb905a6c4ff664",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-ts-quality.test.cjs": {
+              "size": 10783,
+              "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+            }
+          },
+          "deps": "92bf84725747ca12e1ecc56c5a1f208022afff0a7da5c29a316e523e7a2016c6"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/qualita-typescript/01_modelli/output/logs/mutator-1.log",
+          "sha256": "6a3109a1535857d0a5e8d186ceff1881f9cd99bf9aec91420144dd69e0825496"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+        "sites": 2,
+        "killed": 2,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 2,
+        "forms": [
+          {
+            "id": "defn/freeze",
+            "line": 4,
+            "endLine": 4,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "d1e5ba3e2645",
+            "outcome": "killed"
+          },
+          {
+            "id": "a833ed8edd5a",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-ts-quality.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "76b6a42ea1268280a026da2cb4a565cd08a97e0f7d33b4d00a35980aa1ba103c",
+          "after": "d60ac46047f9db5ddf45b795bb517a194a506928491028e4dc397ea4b155ceed"
+        }
+      }
+    },
+    {
+      "path": "formal/gate.cjs",
+      "test": false,
+      "sha256": "c0c0d3f5defe0120691d041c2e8b2c5ae39601a8866da9f629cb1295e259a48c",
+      "mutation": {
+        "mode": "incremental",
+        "lines": [
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          146,
+          147,
+          148,
+          149,
+          150,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          270,
+          271,
+          272,
+          273,
+          274,
+          275,
+          276,
+          277,
+          278,
+          279
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "c0c0d3f5defe0120691d041c2e8b2c5ae39601a8866da9f629cb1295e259a48c",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-ts-quality.test.cjs": {
+              "size": 10783,
+              "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+            }
+          },
+          "deps": "0feb9d791262268d21ba0d9412ec5fda5f039649e75297b3eab46d6b94c386ad"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/qualita-typescript/01_modelli/output/logs/mutator-2.log",
+          "sha256": "7c4b10327c615be136e206f57d2bc211caad9d78ff5cb4fcac39a8a6d02d90bf"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+        "sites": 66,
+        "killed": 17,
+        "survived": 1,
+        "uncovered": 3,
+        "executed": 1,
+        "forms": [
+          {
+            "id": "defn/sha256",
+            "line": 14,
+            "endLine": 14,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/positive",
+            "line": 18,
+            "endLine": 18,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyArg",
+            "line": 28,
+            "endLine": 35,
+            "sites": 11,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseArgs",
+            "line": 37,
+            "endLine": 45,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/casesOf",
+            "line": 49,
+            "endLine": 49,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/plan",
+            "line": 52,
+            "endLine": 58,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/watch",
+            "line": 63,
+            "endLine": 70,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/exec",
+            "line": 72,
+            "endLine": 96,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/entry",
+            "line": 100,
+            "endLine": 103,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTlc",
+            "line": 105,
+            "endLine": 115,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runQuery",
+            "line": 117,
+            "endLine": 120,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTests",
+            "line": 123,
+            "endLine": 135,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/safeRel",
+            "line": 146,
+            "endLine": 150,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJson",
+            "line": 152,
+            "endLine": 164,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readSuite",
+            "line": 166,
+            "endLine": 172,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadData",
+            "line": 174,
+            "endLine": 186,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/modelKind",
+            "line": 188,
+            "endLine": 188,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fixed",
+            "line": 189,
+            "endLine": 189,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sections",
+            "line": 192,
+            "endLine": 204,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeAll",
+            "line": 206,
+            "endLine": 214,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/alteredQuery",
+            "line": 219,
+            "endLine": 222,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/citedFiles",
+            "line": 224,
+            "endLine": 224,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/collect",
+            "line": 226,
+            "endLine": 238,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/report",
+            "line": 240,
+            "endLine": 245,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lineOf",
+            "line": 247,
+            "endLine": 247,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failures",
+            "line": 250,
+            "endLine": 254,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/execute",
+            "line": 257,
+            "endLine": 267,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prepare",
+            "line": 270,
+            "endLine": 279,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/makeDeps",
+            "line": 281,
+            "endLine": 290,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 292,
+            "endLine": 306,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "386170e159da",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ff2d1d52910",
+            "outcome": "killed"
+          },
+          {
+            "id": "1621e3795d24",
+            "outcome": "killed"
+          },
+          {
+            "id": "2eb88abbbce3",
+            "outcome": "killed"
+          },
+          {
+            "id": "581eb0a4c662",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f6222c90deb",
+            "outcome": "killed"
+          },
+          {
+            "id": "afd719460ad9",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec85a60e8b32",
+            "outcome": "killed"
+          },
+          {
+            "id": "8f2342aecadb",
+            "outcome": "killed"
+          },
+          {
+            "id": "b3a377682c68",
+            "outcome": "killed"
+          },
+          {
+            "id": "676b275a71c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "da26d8a30a51",
+            "outcome": "killed"
+          },
+          {
+            "id": "d759894c902f",
+            "outcome": "survived"
+          },
+          {
+            "id": "f1a89d30f8cc",
+            "outcome": "killed"
+          },
+          {
+            "id": "8041719540d8",
+            "outcome": "killed"
+          },
+          {
+            "id": "0ee629d071b1",
+            "outcome": "killed"
+          },
+          {
+            "id": "947a0b78646b",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe01f03e9b52",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "reuse": {
+          "kind": "same",
+          "previous": {
+            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+            "source": "c0c0d3f5defe0120691d041c2e8b2c5ae39601a8866da9f629cb1295e259a48c",
+            "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+            "node": "v22.24.0",
+            "timeoutFactor": 10,
+            "tests": {
+              "tests/formal-ts-quality.test.cjs": {
+                "size": 10783,
+                "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+              }
+            },
+            "deps": "0feb9d791262268d21ba0d9412ec5fda5f039649e75297b3eab46d6b94c386ad"
+          }
+        },
+        "tests": {
+          "selected": [
+            "tests/formal-ts-quality.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "67204ef2c82f0fa018f614437719bdc42bf70b90e7de45cb90b06bd231fba621",
+          "after": "6346da9c5d41a547c8327f2a19650a0dc84fa813c0a02c240f897be0fdd231fa"
+        }
+      }
+    },
+    {
+      "path": "formal/ts-quality/queries.cjs",
+      "test": false,
+      "sha256": "44c8923425bf9052a4de744fd35f49eac844aeb533de2dd54b94278c0edaad24",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "44c8923425bf9052a4de744fd35f49eac844aeb533de2dd54b94278c0edaad24",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-ts-quality.test.cjs": {
+              "size": 10783,
+              "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+            }
+          },
+          "deps": "8ba962783fd0da91142a59c0da16ea539468f57760d9cb7245985ada9ab00c9d"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/qualita-typescript/01_modelli/output/logs/mutator-3.log",
+          "sha256": "40e052325c78d322c34593fceea6e4f1a029d946eb1cc44691acb8f479aff43b"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
+        "sites": 9,
+        "killed": 9,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 9,
+        "forms": [
+          {
+            "id": "defn/kindIn",
+            "line": 16,
+            "endLine": 16,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/extIn",
+            "line": 17,
+            "endLine": 17,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/code",
+            "line": 18,
+            "endLine": 18,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runnerLoads",
+            "line": 21,
+            "endLine": 32,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/idx",
+            "line": 35,
+            "endLine": 38,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/candidate",
+            "line": 41,
+            "endLine": 49,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/keptModel",
+            "line": 52,
+            "endLine": 61,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/decls",
+            "line": 63,
+            "endLine": 65,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ranges",
+            "line": 67,
+            "endLine": 70,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/build",
+            "line": 72,
+            "endLine": 80,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/queries",
+            "line": 94,
+            "endLine": 100,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "44f1ebc2d7c6",
+            "outcome": "killed"
+          },
+          {
+            "id": "510384981b22",
+            "outcome": "killed"
+          },
+          {
+            "id": "c9b6e97ce44c",
+            "outcome": "killed"
+          },
+          {
+            "id": "a7119ebc1ce2",
+            "outcome": "killed"
+          },
+          {
+            "id": "195f41356f5c",
+            "outcome": "killed"
+          },
+          {
+            "id": "e448f0eaee34",
+            "outcome": "killed"
+          },
+          {
+            "id": "a36bb6533302",
+            "outcome": "killed"
+          },
+          {
+            "id": "634ebbdb87cd",
+            "outcome": "killed"
+          },
+          {
+            "id": "aa0012782892",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-ts-quality.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "96916834af6738b29beb04c60f6c17de7af7ada5019accce662864122084cd87",
+          "after": "8dadcbe27af970cca9b5bd9a859d2178316d2fa06d26f95e079fb05fbca789a4"
+        }
+      }
+    },
+    {
+      "path": "tests/formal-ts-quality.test.cjs",
+      "test": true,
+      "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/qualita-typescript/01_modelli/output/logs/lcov.info",
+    "sha256": "6860498cdaad1b6decf8dbdd7587dc2f625f4e6fd3446b3eeb21e94de704aca8"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/qualita-typescript/01_modelli/output/logs/crapper.log",
+      "logSha256": "90351cab19e1ed0e7d0c5afa5dbd7f38bee2a5e0d8e3de24158b214ce40348ac"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/qualita-typescript/01_modelli/output/logs/dryer.log",
+      "logSha256": "7165ec8572d38f17b2469679cbce7f9f1097acf64e71d5dee851f71171078321"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/qualita-typescript/01_modelli/output/logs/mutator.log",
+      "logSha256": "ab9a71b7b59715678a4cfa65949e49ce58acc68e7ed797f71891725a7cf97c81"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/qualita-typescript/01_modelli/output/logs/dry.edn",
+      "sha256": "f7b439df1fffef5d6a455597834cfa5bf01e1eb28d5d2a9ef7df40370b1de851"
+    },
+    "corpus": {
+      "count": 205,
+      "sha256": "8f552e8d9c7c69e74ae16aa61a8a7f6be9be76908b4f25b2501171992c4a346b"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/rules.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal/gate.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal/ts-quality/queries.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-ts-quality.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 112
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/rules.cjs",
+      "name": "freeze",
+      "line": 4,
+      "endLine": 4,
+      "crap": 4
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "runTests",
+      "line": 123,
+      "endLine": 135,
+      "crap": 6
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "applyArg",
+      "line": 28,
+      "endLine": 35,
+      "crap": 5.2743
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "main",
+      "line": 292,
+      "endLine": 306,
+      "crap": 5.2743
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "readSuite",
+      "line": 166,
+      "endLine": 172,
+      "crap": 5
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "safeRel",
+      "line": 146,
+      "endLine": 150,
+      "crap": 5
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "positive",
+      "line": 18,
+      "endLine": 18,
+      "crap": 4.125
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "plan",
+      "line": 52,
+      "endLine": 58,
+      "crap": 4.0741
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "execute",
+      "line": 257,
+      "endLine": 267,
+      "crap": 4.0466
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "loadData",
+      "line": 174,
+      "endLine": 186,
+      "crap": 4
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "exec",
+      "line": 72,
+      "endLine": 96,
+      "crap": 3.2099
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "prepare",
+      "line": 270,
+      "endLine": 279,
+      "crap": 3.1406
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "collect",
+      "line": 226,
+      "endLine": 238,
+      "crap": 3.0068
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "parseArgs",
+      "line": 37,
+      "endLine": 45,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "readJson",
+      "line": 152,
+      "endLine": 164,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "sections",
+      "line": 192,
+      "endLine": 204,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "entry",
+      "line": 100,
+      "endLine": 103,
+      "crap": 2.5
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "lineOf",
+      "line": 247,
+      "endLine": 247,
+      "crap": 2.5
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "watch",
+      "line": 63,
+      "endLine": 70,
+      "crap": 2
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "alteredQuery",
+      "line": 219,
+      "endLine": 222,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "casesOf",
+      "line": 49,
+      "endLine": 49,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "citedFiles",
+      "line": 224,
+      "endLine": 224,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "failures",
+      "line": 250,
+      "endLine": 254,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "fixed",
+      "line": 189,
+      "endLine": 189,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "judgeAll",
+      "line": 206,
+      "endLine": 214,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "makeDeps",
+      "line": 281,
+      "endLine": 290,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "modelKind",
+      "line": 188,
+      "endLine": 188,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "report",
+      "line": 240,
+      "endLine": 245,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "runQuery",
+      "line": 117,
+      "endLine": 120,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "runTlc",
+      "line": 105,
+      "endLine": 115,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "sha256",
+      "line": 14,
+      "endLine": 14,
+      "crap": 1
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "keptModel",
+      "line": 52,
+      "endLine": 61,
+      "crap": 7
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "build",
+      "line": 72,
+      "endLine": 80,
+      "crap": 5
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "idx",
+      "line": 35,
+      "endLine": 38,
+      "crap": 2.5
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "candidate",
+      "line": 41,
+      "endLine": 49,
+      "crap": 2
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "runnerLoads",
+      "line": 21,
+      "endLine": 32,
+      "crap": 2
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "code",
+      "line": 18,
+      "endLine": 18,
+      "crap": 1
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "decls",
+      "line": 63,
+      "endLine": 65,
+      "crap": 1
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "extIn",
+      "line": 17,
+      "endLine": 17,
+      "crap": 1
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "kindIn",
+      "line": 16,
+      "endLine": 16,
+      "crap": 1
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "queries",
+      "line": 94,
+      "endLine": 100,
+      "crap": 1
+    },
+    {
+      "file": "formal/ts-quality/queries.cjs",
+      "name": "ranges",
+      "line": 67,
+      "endLine": 70,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "d759894c902f",
+      "file": "formal/gate.cjs",
+      "form": "defn/runTlc",
+      "start": 4392,
+      "end": 4396,
+      "line": 105,
+      "endLine": 115
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "80780bc5d3fd",
+      "file": "formal/gate.cjs",
+      "form": "defn/runTests",
+      "line": 123,
+      "endLine": 135,
+      "count": 2
+    },
+    {
+      "id": "7dce8d3242c1",
+      "file": "formal/gate.cjs",
+      "form": "defn/main",
+      "line": 292,
+      "endLine": 306,
+      "count": 1
+    }
+  ]
+}
