@@ -15,6 +15,8 @@ after(close);
 const fs = require('node:fs');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
+// Su Windows Git non apre os.devNull (\\.\nul): serve NUL.
+const NULL_DEVICE = process.platform === 'win32' ? 'NUL' : os.devNull;
 const SESS = 's1';
 const PROF = 'implementazione-haiku';
 const RUNNER = 'node .claude/routing/delivery.cjs';
@@ -25,12 +27,12 @@ function withEnv(fn) {
   try {
     const root = path.join(tmp, 'progetto');
     fs.mkdirSync(path.join(root, 'sub'), { recursive: true });
-    const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+    const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: NULL_DEVICE, GIT_CONFIG_NOSYSTEM: '1' };
     const init = spawnSync('git', ['init', '-q'], { cwd: root, env: gitEnv, encoding: 'utf8' });
     assert.equal(init.status, 0, init.stderr);
     for (const [name, text] of Object.entries({ 'a.txt': 'a\n', 'b.txt': 'b\n', 'a b.txt': 'ab\n', 't.test.cjs': '// test\n' })) fs.writeFileSync(path.join(root, name), text);
     for (const k of Object.keys(process.env)) if (k.startsWith('CARONTE_') || k.startsWith('CLAUDE_')) delete process.env[k];
-    Object.assign(process.env, { CLAUDE_CONFIG_DIR: path.join(tmp, 'config'), CLAUDE_PROJECT_DIR: root, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' });
+    Object.assign(process.env, { CLAUDE_CONFIG_DIR: path.join(tmp, 'config'), CLAUDE_PROJECT_DIR: root, GIT_CONFIG_GLOBAL: NULL_DEVICE, GIT_CONFIG_NOSYSTEM: '1' });
     const delivery = require(path.join(kit, '.claude', 'routing', 'delivery.cjs'));
     const setStrict = on => {
       for (const k of ['CARONTE_ISOLATION', 'CARONTE_ISOLATION_BACKEND', 'CARONTE_ISOLATION_MODULE', 'CARONTE_ISOLATION_MODULE_SHA256']) delete process.env[k];
