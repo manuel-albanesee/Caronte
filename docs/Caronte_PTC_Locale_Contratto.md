@@ -307,9 +307,9 @@ Risultato della lettura: oggi NON esiste un punto di aggancio per dichiarare le 
 Interfaccia proposta (requisito della fase 02):
 
 1. Il runner scrive, a fine esecuzione, anche un record di conteggio in `<git-dir>/claude-routing-work/ptc-local/calls.jsonl`: `{ "at": <epoch ms>, "calls": <n>, "planHash": "..." }`. Il tempo è un dato di log e non entra negli hash.
-2. `coordinatorPre` in `policy.cjs` (non il file del hook) legge, a ogni `Read`, `Grep` e `Bash` del thread principale, i record con `at` successivo al marcatore `ptcSeenAt` del file di sessione, somma `calls` a `state.reads` e aggiorna `ptcSeenAt`. Il marcatore evita doppi conteggi. Se il file manca o è illeggibile, fail open (come gli altri errori interni del hook).
+2. `coordinatorPre` in `policy.cjs` (non il file del hook) legge, a ogni `Read`, `Grep` e `Bash` del thread principale, le righe complete aggiunte a `calls.jsonl` dopo la posizione `ptcSeenOffset` (byte già letti) del file di sessione, addebita 1 lettura a `state.reads` per riga valida e avanza `ptcSeenOffset`. La posizione evita doppi conteggi anche con lo stesso istante `at` (il tempo non decide); una riga senza a capo finale aspetta di essere completa; senza posizione si parte dalla fine del file; un log più corto della posizione è stato rifatto e si rilegge da capo. Se il file manca o è illeggibile, fail open (come gli altri errori interni del hook).
 3. Il costo sul budget è 1 lettura per invocazione del runner, qualunque sia `calls`, comprese le invocazioni che falliscono dopo la validazione. `calls` resta nel log come telemetria. La scelta riconosce che l'invocazione è una sola chiamata del coordinatore; l'implementazione è della fase 02.
-4. In fase 02: aggiungere i campi a `readState` (`ptcSeenAt`), estendere il matcher del hook a `Bash` (oggi non è tra i comandi contati) e aggiungere un test che dimostri che un piano con 30 chiamate supera `maxReads`.
+4. In fase 02: aggiungere i campi a `readState` (`ptcSeenOffset`), estendere il matcher del hook a `Bash` (oggi non è tra i comandi contati) e aggiungere un test che dimostri che un piano con 30 chiamate supera `maxReads`.
 5. Telemetria: il runner non scrive nella cartella `caronte-telemetry`; il consolidamento in `summarize` è facoltativo e rinviato.
 
 ## 11. Uso e routing

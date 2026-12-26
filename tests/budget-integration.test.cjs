@@ -1,0 +1,205 @@
+'use strict';
+const test = require('node:test'); const assert = require('node:assert/strict');
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { ROOT, delivery, repo, put, mkPlan } = require('./helpers/light-lab.cjs');
+const mod = name => require(path.join(ROOT, '.claude', 'routing', name));
+const state = mod('state.cjs'), B = mod('formal/budget.cjs'), { settleUsage } = mod('budget-usage.cjs');
+const FILES = ['src/a.js', 'docs/x.md'];
+const EV = (n = 1) => ({ session_id: 's1', tool_use_id: 'u' + n, tool_input: { subagent_type: 'implementazione-sonnet', prompt: 'p' } });
+const work = r => state.stateDir(r.root);
+const file = r => path.join(B.ledgerDir(r.root), B.runKey('s1') + '.json');
+const ledger = r => { const l = JSON.parse(fs.readFileSync(file(r), 'utf8')); assert.deepEqual(B.audit(l), []); return l; };
+const record = (r, n = 1) => ledger(r).records[B.idOf(B.runKey('s1'), 'u' + n)];
+const temp = () => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'budget-int-')));
+function withPolicy(over, action) { const saved = process.env.CARONTE_FORMAL_POLICY, f = path.join(temp(), 'policy.json'); fs.writeFileSync(f, JSON.stringify({ schemaVersion: 1, ...over })); process.env.CARONTE_FORMAL_POLICY = f; try { return action(); } finally { if (saved === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = saved; } }
+const RESERVE = { budgetMode: 'reserve', budgetLimitTokens: 10000, budgetSlots: 1 }; // quota di una delega: 10000
+const line = (id, tokens) => JSON.stringify({ type: 'assistant', sessionId: 's1', uuid: 'x' + id, message: { id: 'msg_' + id, role: 'assistant', content: [], usage: { input_tokens: tokens, output_tokens: 0, cache_creation_input_tokens: 0 } } });
+const transcript = (...lines) => { const f = path.join(temp(), 't.jsonl'); fs.writeFileSync(f, lines.join('\n') + '\n'); return f; };
+const stop = (r, agent, t) => settleUsage(r.root, { hook_event_name: 'SubagentStop', session_id: 's1', agent_id: agent, agent_transcript_path: t });
+const result = (r, n, agent) => settleUsage(r.root, { hook_event_name: 'PostToolUse', tool_name: 'Agent', session_id: 's1', tool_use_id: 'u' + n, tool_response: { agentId: agent } });
+const end = (r, t) => settleUsage(r.root, { hook_event_name: 'SessionEnd', session_id: 's1', transcript_path: t });
+const open = (r, n = 1) => { const plan = mkPlan(r, { files: FILES }); const warning = delivery.authorize(r.root, plan.id, EV(n)); return { plan, warning }; };
+const bind = (r, agent) => state.bind(work(r), state.readGrant(work(r)), agent);
+const close = (r, plan) => state.release(work(r), plan.id);
+
+test('F07 T17: due deleghe oltre il limite: in reserve la seconda è negata e nessuna delega nasce', () => {
+  withPolicy(RESERVE, () => {
+    const r = repo();
+    const a = open(r, 1);
+    close(r, a.plan);
+    assert.throws(() => open(r, 2), { code: 'BUDGET_DENIED' });
+    assert.equal(state.readGrant(work(r)), null);
+    assert.equal(ledger(r).reserved, 10000);
+  });
+});
+
+test('F07 T17: in report la delega nasce e l\'avviso è restituito', () => {
+  withPolicy({ ...RESERVE, budgetMode: 'report' }, () => {
+    const r = repo();
+    const a = open(r, 1);
+    close(r, a.plan);
+    const b = open(r, 2);
+    assert.match(String(b.warning), /^Budget \(report\)/);
+    assert.ok(state.readGrant(work(r)));
+    assert.equal(record(r, 2).quota, 0);
+  });
+});
+
+test('F07 T29: delega rifiutata per baseline superata annulla la prenotazione', () => {
+  const r = repo();
+  const plan = mkPlan(r, { files: FILES });
+  put(r.root, 'docs/x.md', 'altro\n');
+  assert.throws(() => delivery.authorize(r.root, plan.id, EV(1)), /Baseline superata/);
+  assert.equal(record(r, 1).phase, 'cancelled');
+  assert.equal(ledger(r).reserved, 0);
+});
+
+test('F07 T29: delega con stato incerto lascia la quota trattenuta', () => {
+  const r = repo();
+  const plan = mkPlan(r, { files: FILES });
+  fs.mkdirSync(work(r), { recursive: true });
+  fs.writeFileSync(path.join(work(r), 'active.json'), 'x');
+  assert.throws(() => delivery.authorize(r.root, plan.id, EV(1)), { code: 'FV_UNCERTAIN' });
+  assert.equal(record(r, 1).phase, 'unknown');
+  assert.equal(ledger(r).reserved, 125000);
+});
+
+test('F07 T29: la stessa delega ripetuta usa la stessa prenotazione', () => {
+  const r = repo();
+  const plan = mkPlan(r, { files: FILES });
+  delivery.authorize(r.root, plan.id, EV(1));
+  delivery.authorize(r.root, plan.id, EV(1));
+  assert.equal(Object.keys(ledger(r).records).length, 1);
+  assert.equal(ledger(r).reserved, 125000);
+});
+
+test('F07 T29: fine del worker con delega presa: consumo misurato sulla prenotazione', () => {
+  const r = repo();
+  open(r, 1);
+  bind(r, 'agente-1');
+  stop(r, 'agente-1', transcript(line(1, 160), line(1, 160), line(2, 40)));
+  const rec = record(r, 1);
+  assert.equal(rec.phase, 'settled');
+  assert.equal(rec.used, 200);
+  assert.equal(rec.evidence, 'misurato');
+  assert.equal(ledger(r).reserved, 0);
+  const consumed = ledger(r).consumed;
+  stop(r, 'agente-1', transcript(line(1, 160), line(1, 160), line(2, 40)));
+  assert.equal(ledger(r).consumed, consumed);
+  stop(r, 'agente-1', transcript(line(1, 160), line(3, 30)));
+  const libero = Object.values(ledger(r).records).filter(x => x.kind === 'libero');
+  assert.equal(libero.length, 1);
+  assert.equal(libero[0].used, 30);
+  assert.equal(ledger(r).consumed, consumed + 30);
+});
+
+test('F07 T29: worker che non ha preso la delega: il risultato dell\'Agent sposta il consumo sulla prenotazione', () => {
+  const r = repo();
+  open(r, 1);
+  stop(r, 'agente-1', transcript(line(1, 100)));
+  const before = ledger(r).consumed;
+  assert.ok(Object.values(ledger(r).records).some(x => x.kind === 'libero'));
+  result(r, 1, 'agente-1');
+  const rec = record(r, 1);
+  assert.equal(rec.phase, 'settled');
+  assert.equal(rec.used, 100);
+  assert.ok(!Object.values(ledger(r).records).some(x => x.kind === 'libero'));
+  assert.equal(ledger(r).consumed, before);
+  // ordine inverso
+  const r2 = repo();
+  open(r2, 1);
+  result(r2, 1, 'agente-1');
+  stop(r2, 'agente-1', transcript(line(1, 100)));
+  const rec2 = record(r2, 1);
+  assert.equal(rec2.phase, 'settled');
+  assert.equal(rec2.used, 100);
+  assert.ok(!Object.values(ledger(r2).records).some(x => x.kind === 'libero'));
+  assert.equal(ledger(r2).consumed, before);
+});
+
+test('F07 T29: transcript incompleto stimato, transcript assente incerto', () => {
+  const r = repo();
+  open(r, 1);
+  bind(r, 'agente-1');
+  stop(r, 'agente-1', transcript('x'.repeat(8 * 1024 * 1024 + 16), line(1, 160)));
+  const rec = record(r, 1);
+  assert.equal(rec.evidence, 'stimato');
+  assert.equal(rec.used, 125000);
+  const r2 = repo();
+  open(r2, 1);
+  bind(r2, 'agente-1');
+  stop(r2, 'agente-1', undefined);
+  assert.equal(record(r2, 1).phase, 'unknown');
+});
+
+test('F07 T29: worker di sola lettura e coordinatore a fine sessione contati una volta', () => {
+  const r = repo();
+  stop(r, 'lettore', transcript(line(1, 100)));
+  const t = transcript(line(2, 50));
+  end(r, t);
+  end(r, t);
+  const l = ledger(r);
+  assert.equal(l.consumed, 150);
+  assert.equal(l.reserved, 0);
+});
+
+test('F07 T29: prenotazione orfana diventa incerta a fine sessione', () => {
+  const r = repo();
+  const a = open(r, 1);
+  close(r, a.plan);
+  const rewrite = rr => { const l = JSON.parse(fs.readFileSync(file(rr), 'utf8')); l.records[B.idOf(B.runKey('s1'), 'u1')].at = 0; fs.writeFileSync(file(rr), JSON.stringify(l)); };
+  rewrite(r);
+  end(r, transcript(line(9, 1)));
+  assert.equal(record(r, 1).phase, 'unknown');
+  assert.equal(ledger(r).reserved, 125000);
+  const r2 = repo();
+  open(r2, 1);
+  rewrite(r2);
+  end(r2, transcript(line(9, 1)));
+  assert.equal(record(r2, 1).phase, 'held');
+});
+
+test('F07 T29: registro budget e stato della delega mai bloccati insieme', () => {
+  const r = repo();
+  const orig = fs.linkSync;
+  const seen = new Set(); const bad = [];
+  const activeLock = path.join(work(r), 'active.lock'), budgetLock = file(r) + '.lock';
+  fs.linkSync = (a, b) => {
+    const dest = String(b);
+    if (dest.endsWith('.lock')) {
+      if (dest === activeLock) { seen.add('active'); if (fs.existsSync(budgetLock)) bad.push('active con budget'); }
+      else if (dest === budgetLock) { seen.add('budget'); if (fs.existsSync(activeLock)) bad.push('budget con active'); }
+    }
+    return orig.call(fs, a, b);
+  };
+  try {
+    const a = open(r, 1);
+    bind(r, 'agente-1');
+    stop(r, 'agente-1', transcript(line(1, 10)));
+    close(r, a.plan);
+  } finally { fs.linkSync = orig; }
+  assert.deepEqual(bad, []);
+  assert.ok(seen.has('active') && seen.has('budget'));
+});
+
+test('F07 T29: caronte formal budget mostra limite, consumo, impegni, scostamento e assenza di tetto del provider', () => {
+  const r = repo();
+  const a = open(r, 1);
+  close(r, a.plan);
+  fs.cpSync(path.join(ROOT, ".claude", "routing"), path.join(r.root, ".claude", "routing"), { recursive: true }); // il laboratorio non include il kit formale e i moduli collegati
+  const cli = require(path.join(ROOT, 'formal-cli.cjs'));
+  const righe = [];
+  const io = { root: r.root, out: x => righe.push(x), err: x => righe.push(x) };
+  const code0 = cli.main(["budget"], io); assert.equal(code0, 0, righe.join("\n"));
+  const text = righe.join('\n');
+  for (const s of ['limite 2000000', 'consumo', 'impegni', 'scostamento', 'Nessun tetto reale del provider']) assert.ok(text.includes(s), s);
+  const j = [];
+  assert.equal(cli.main(['budget', '--json'], { root: r.root, out: x => j.push(x), err: x => j.push(x) }), 0);
+  assert.ok(Array.isArray(JSON.parse(j.join('\n'))));
+  fs.writeFileSync(file(r), 'x');
+  assert.equal(cli.main(['budget'], { root: r.root, out: () => {}, err: () => {} }), 1);
+  const p = spawnSync(process.execPath, [ROOT + '/.claude/hooks/record-telemetry.cjs'], { input: JSON.stringify({ hook_event_name: 'SessionEnd', session_id: 's1', cwd: r.root }), env: { ...process.env, CLAUDE_PROJECT_DIR: r.root } });
+  assert.equal(p.status, 0);
+  assert.equal(fs.readFileSync(file(r), 'utf8'), 'x');
+});

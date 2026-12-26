@@ -732,11 +732,72 @@
           {
             "file": "tests/budget-model.test.cjs",
             "test": "F07 T17: budget.cjs e il modello danno lo stesso esito e gli stessi totali su ogni stato esplorato"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: consumo senza prenotazione addebitato per intero, una volta sola"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: fine di un worker senza messaggi trattiene la quota"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T17: due deleghe oltre il limite: in reserve la seconda è negata e nessuna delega nasce"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T17: in report la delega nasce e l'avviso è restituito"
           }
         ],
         "T18": [],
         "T22": [],
-        "T29": []
+        "T29": [
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: delega rifiutata per baseline superata annulla la prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: delega con stato incerto lascia la quota trattenuta"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: la stessa delega ripetuta usa la stessa prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: fine del worker con delega presa: consumo misurato sulla prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: worker che non ha preso la delega: il risultato dell'Agent sposta il consumo sulla prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: transcript incompleto stimato, transcript assente incerto"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: worker di sola lettura e coordinatore a fine sessione contati una volta"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: prenotazione orfana diventa incerta a fine sessione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: registro budget e stato della delega mai bloccati insieme"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: caronte formal budget mostra limite, consumo, impegni, scostamento e assenza di tetto del provider"
+          }
+        ]
       }
     },
     "F08": {
@@ -970,6 +1031,22 @@
           {
             "file": "tests/autopilot-v2.test.cjs",
             "test": "F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: uno stop durante la continuazione annulla la prenotazione"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: righe ripetute dello stesso messaggio contate una volta"
           }
         ],
         "T32": [

@@ -508,3 +508,99 @@ test('F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worke
   assert.deepEqual(again.ledger, result.ledger);
   assert.equal(B.summarize(result.ledger).records.incerte, 1);
 });
+
+test('F07 T17: consumo senza prenotazione addebitato per intero, una volta sola', () => {
+  const m1 = { key: 'm1', tokens: 1000 };
+  const m2 = { key: 'm2', tokens: 500 };
+  const m3 = { key: 'm3', tokens: 300 };
+  const first = B.charge(L0(2000), { evidence: 'misurato', samples: [m1, m2], at: 1 });
+  assert.equal(first.outcome, 'settled');
+  assert.equal(first.ledger.consumed, 1500);
+  assert.equal(first.ledger.reserved, 0);
+  assert.equal(first.ledger.suspended, null);
+  assert.deepEqual(B.audit(first.ledger), []);
+  const repeated = B.charge(first.ledger, { evidence: 'misurato', samples: [m1, m2], at: 2 });
+  assert.equal(repeated.outcome, 'idempotent');
+  assert.equal(repeated.ledger, first.ledger);
+  const more = B.charge(first.ledger, { evidence: 'misurato', samples: [m1, m2, m3], at: 3 });
+  assert.equal(more.outcome, 'settled');
+  assert.equal(more.ledger.consumed, 1800);
+  assert.equal(more.ledger.suspended, null);
+  assert.deepEqual(B.audit(more.ledger), []);
+  assert.equal(B.charge(more.ledger, { evidence: 'misurato', samples: [m1, m2, m3], at: 4 }).outcome, 'idempotent');
+  // Sospensione solo se consumo più impegni supera il limite.
+  const over = B.charge(more.ledger, { evidence: 'misurato', samples: [{ key: 'm4', tokens: 300 }], at: 5 });
+  assert.equal(over.outcome, 'overrun');
+  assert.equal(over.ledger.consumed, 2100);
+  assert.ok(over.ledger.suspended);
+  assert.deepEqual(B.audit(over.ledger), []);
+});
+
+test('F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano', () => {
+  const agent = 'worker-1';
+  // Sotto quota: il consumo libero passa alla prenotazione, che risulta chiusa.
+  const free = B.charge(take(L0(), 'w', 1000), { agent, evidence: 'misurato', samples: [{ key: 'm1', tokens: 300 }], at: 2 });
+  assert.equal(free.outcome, 'settled');
+  assert.equal(free.ledger.consumed, 300);
+  assert.equal(free.ledger.reserved, 1000);
+  const linked = B.attach(free.ledger, { id: 'w', agent });
+  assert.equal(linked.outcome, 'settled');
+  assert.equal(linked.ledger.consumed, 300);
+  assert.equal(linked.ledger.reserved, 0);
+  assert.equal(linked.ledger.records.w.phase, 'settled');
+  assert.equal(linked.ledger.records.w.used, 300);
+  assert.deepEqual(Object.keys(linked.ledger.records), ['w']);
+  assert.equal(linked.ledger.samples[B.hash('messaggio', 'm1')], 'w');
+  assert.deepEqual(B.audit(linked.ledger), []);
+  assert.equal(B.attach(linked.ledger, { id: 'w', agent }).outcome, 'idempotent');
+  // Sopra quota: overrun e ammissioni sospese.
+  const overFree = B.charge(take(L0(), 'w', 1000), { agent, evidence: 'misurato', samples: [{ key: 'm2', tokens: 1500 }], at: 3 });
+  const overLinked = B.attach(overFree.ledger, { id: 'w', agent });
+  assert.equal(overLinked.outcome, 'overrun');
+  assert.equal(overLinked.ledger.consumed, 1500);
+  assert.equal(overLinked.ledger.reserved, 0);
+  assert.deepEqual(overLinked.ledger.suspended, { id: 'w', used: 1500, quota: 1000 });
+  assert.deepEqual(B.audit(overLinked.ledger), []);
+  // Evidenza stimata: si addebita almeno la quota.
+  const estFree = B.charge(take(L0(), 'w', 1000), { agent, evidence: 'stimato', samples: [{ key: 'm3', tokens: 300 }], at: 4 });
+  const est = B.attach(estFree.ledger, { id: 'w', agent });
+  assert.equal(est.outcome, 'settled');
+  assert.equal(est.ledger.records.w.used, 1000);
+  assert.equal(est.ledger.consumed, 1000);
+  assert.equal(est.ledger.reserved, 0);
+  assert.deepEqual(B.audit(est.ledger), []);
+  // Attach prima e finish dopo: l'attach ripetuto non ha effetto.
+  const early = B.attach(take(L0(), 'w', 1000), { id: 'w', agent });
+  assert.equal(early.outcome, 'attached');
+  assert.equal(B.attach(early.ledger, { id: 'w', agent }).ledger, early.ledger);
+  const late = B.finish(early.ledger, { agent, id: 'w', evidence: 'misurato', samples: [{ key: 'm4', tokens: 400 }], at: 5 });
+  assert.equal(late.outcome, 'settled');
+  assert.equal(late.ledger.consumed, 400);
+  assert.equal(late.ledger.reserved, 0);
+  assert.equal(late.ledger.records.w.phase, 'settled');
+  assert.deepEqual(B.audit(late.ledger), []);
+});
+
+test('F07 T17: fine di un worker senza messaggi trattiene la quota', () => {
+  const agent = 'worker-2';
+  // Con id: la prenotazione resta trattenuta e diventa incerta.
+  const withId = B.finish(take(L0(), 'w', 1000), { agent, id: 'w', evidence: 'misurato', samples: [], at: 6 });
+  assert.equal(withId.outcome, 'unknown');
+  assert.equal(withId.ledger.records.w.phase, 'unknown');
+  assert.equal(withId.ledger.reserved, 1000);
+  assert.equal(withId.ledger.consumed, 0);
+  assert.deepEqual(B.audit(withId.ledger), []);
+  // Con agente legato: la quota resta trattenuta anche senza id.
+  const linked = B.attach(take(L0(), 'w', 1000), { id: 'w', agent }).ledger;
+  const byAgent = B.finish(linked, { agent, evidence: 'misurato', samples: [], at: 7 });
+  assert.equal(byAgent.outcome, 'unknown');
+  assert.equal(byAgent.ledger.records.w.phase, 'unknown');
+  assert.equal(byAgent.ledger.reserved, 1000);
+  assert.deepEqual(B.audit(byAgent.ledger), []);
+  // Senza prenotazione: nulla da trattenere, il registro non cambia.
+  const empty = L0();
+  const none = B.finish(empty, { agent, evidence: 'misurato', samples: [], at: 8 });
+  assert.equal(none.outcome, 'idempotent');
+  assert.equal(none.ledger, empty);
+  assert.deepEqual(B.audit(none.ledger), []);
+});

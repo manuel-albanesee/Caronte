@@ -12,7 +12,7 @@ const audit = require('../.claude/routing/formal/audit.cjs');
 const { FIELDS, policyDigest } = require('../.claude/routing/formal/config.cjs');
 const { main } = require('../formal-cli.cjs');
 
-const USAGE = 'Uso: caronte formal doctor [--json]';
+const USAGE = 'Uso: caronte formal doctor|budget [--json]';
 const INSTALL = 'node tools/formal-tools/formal-tools.cjs install';
 
 function temporary(t, prefix) {
@@ -263,6 +263,7 @@ test('F02 CLI: caronte.cjs formal doctor --json come processo figlio', t => {
   const bad = spawnSync(process.execPath, [path.join(real, 'caronte.cjs'), 'formal', 'x'], { cwd: root, env, encoding: 'utf8' });
   assert.equal(bad.status, 2);
   assert.equal(bad.stderr.trim(), USAGE);
+  assert.equal(bad.stdout, '');
 });
 
 // ---- audit ----

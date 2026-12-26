@@ -428,3 +428,107 @@ test('F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile
   assert.equal(A.onPrompt(root, { session_id: 's1', prompt: 'ciao' }, T0).message, `Autopilota in pausa: prompt dell'utente. ${hint(root)}`);
   assert.equal(stateOf(root).status, 'paused');
 });
+
+// ---------- T29: budget delle continuazioni ----------
+
+const B = require('../.claude/routing/formal/budget.cjs');
+const ledgerOf = (root) => JSON.parse(fs.readFileSync(path.join(B.ledgerDir(root), B.runKey('s1') + '.json'), 'utf8'));
+const counted = (id, input, output) => ({ type: 'assistant', uuid: id, sessionId: 's1', message: { id, role: 'assistant', content: [], usage: { input_tokens: input, output_tokens: output } } });
+
+function withPolicy(t, policy, fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-autopilot2-pol-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'policy.json');
+  fs.writeFileSync(file, JSON.stringify(policy));
+  const prev = process.env.CARONTE_FORMAL_POLICY;
+  process.env.CARONTE_FORMAL_POLICY = file;
+  try { return fn(); } finally {
+    if (prev === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = prev;
+  }
+}
+
+test('F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo', (t) => {
+  const root = repo(t);
+  seed2(root);
+  const first = stopOf(t, root, [asst('u1')], T0 + 1000);
+  assert.equal(first.decision, 'block');
+  const request = A.readState(root, 's1').lastBlock.request;
+  const id = B.idOf(B.runKey('s1'), request);
+  const held = ledgerOf(root).records[id];
+  assert.equal(held.kind, 'continuazione');
+  assert.equal(held.phase, 'held');
+  assert.equal(held.quota, 62500);
+  assert.deepEqual(B.audit(ledgerOf(root)), []);
+
+  const second = stopOf(t, root, [asst('u1'), counted('m1', 100, 60)], T0 + 2000);
+  assert.equal(second.decision, 'block');
+  const records = ledgerOf(root).records;
+  assert.equal(records[id].phase, 'settled');
+  assert.equal(records[id].used, 160);
+  const next = A.readState(root, 's1').lastBlock.request;
+  assert.notEqual(next, request);
+  assert.equal(records[B.idOf(B.runKey('s1'), next)].phase, 'held');
+  assert.deepEqual(B.audit(ledgerOf(root)), []);
+});
+
+test('F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta', (t) => {
+  withPolicy(t, { schemaVersion: 1, budgetMode: 'reserve', budgetLimitTokens: 10000, budgetSlots: 1 }, () => {
+    const root = repo(t);
+    seed2(root);
+    const transcript = [];
+    // lastNext azzerato tra gli Stop: il controllo di stallo non deve precedere il budget
+    const unstall = () => A.writeState(root, 's1', { ...stateOf(root), lastNext: null });
+    for (let i = 1; i <= 2; i += 1) {
+      transcript.push(asst(`u${i}`));
+      const out = stopOf(t, root, transcript, T0 + i * 1000);
+      unstall();
+      assert.equal(out.decision, 'block', `continuazione ${i}`);
+    }
+    assert.equal(ledgerOf(root).reserved, 10000);
+    assert.equal(Object.keys(ledgerOf(root).records).length, 2);
+
+    transcript.push(asst('u3'));
+    const third = stopOf(t, root, transcript, T0 + 3000);
+    assert.equal(third.decision, undefined);
+    assert.equal(stateOf(root).status, 'paused');
+    assert.equal(stateOf(root).reason, 'limite budget');
+    assert.equal(Object.keys(ledgerOf(root).records).length, 2);
+
+    transcript.push(asst('u4'));
+    stopOf(t, root, transcript, T0 + 4000);
+    assert.equal(Object.keys(ledgerOf(root).records).length, 2);
+    assert.equal(ledgerOf(root).reserved, 10000);
+  });
+});
+
+test('F10 T29: uno stop durante la continuazione annulla la prenotazione', (t) => {
+  const root = repo(t);
+  seed2(root);
+  const dir = B.ledgerDir(root);
+  const orig = fs.linkSync;
+  let fired = 0;
+  fs.linkSync = function patched(from, to, ...rest) {
+    const value = orig.call(this, from, to, ...rest);
+    if (!fired && String(to).startsWith(dir) && String(to).endsWith('.lock')) {
+      fired += 1;
+      A.main(['stop', 's1'], { ...process.env, CLAUDE_PROJECT_DIR: root }, () => {}, () => {});
+    }
+    return value;
+  };
+  let out;
+  try { out = stopOf(t, root, [asst('u1')], T0 + 1000); } finally { fs.linkSync = orig; }
+  assert.equal(fired, 1);
+  assert.equal(out, null);
+  assert.equal(stateOf(root).status, 'off');
+  const ledger = ledgerOf(root);
+  const recs = Object.values(ledger.records);
+  assert.equal(recs.length, 1);
+  assert.equal(recs[0].phase, 'cancelled');
+  assert.equal(ledger.reserved, 0);
+});
+
+test('F10 T29: righe ripetute dello stesso messaggio contate una volta', () => {
+  const rec = (id, input, output) => ({ type: 'assistant', message: { ...(id ? { id } : {}), usage: { input_tokens: input, output_tokens: output } } });
+  assert.equal(A.tokenUsage([rec('m1', 10, 5), rec('m1', 10, 40)]), 50);
+  assert.equal(A.tokenUsage([rec('m1', 10, 5), rec('m1', 10, 40), rec(null, 7, 3), rec(null, 1, 1)]), 62);
+});

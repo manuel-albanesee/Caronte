@@ -45,6 +45,7 @@ Un prompt qualsiasi dell'utente mentre lo stato è `on` o `waiting` lo porta in 
 
 - Continuazioni: al massimo 2 × numero di fasi + 2.
 - Token: al massimo 3.000.000 contati dal solo transcript del coordinatore. I sotto-agent non entrano nel conteggio.
+- Budget: ogni continuazione prenota una quota (predefinita 62500 token, `budgetLimitTokens / (budgetSlots × 2)`) prima di essere emessa e la salda allo Stop successivo con il consumo misurato; se la quota non è disponibile in modalità `reserve` va in `paused` con motivo `limite budget`. Uno `stop` durante la continuazione annulla la prenotazione.
 - Stallo: se due Stop di seguito non fanno avanzare la fase, va in `paused`.
 - Controllo fallito: al secondo fallimento della stessa fase va in `paused`.
 - Scadenza: l'approvazione vale 24 ore.
