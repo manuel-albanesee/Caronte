@@ -322,7 +322,7 @@ node tools/ptc-local/ptc-local.cjs --validate <piano.json|->  solo validazione, 
 node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->  esegue e confronta outputHash
 ```
 
-Chi lo invoca (v1): solo il coordinatore, tramite Bash, dopo GateGuard e passando da RTK; i worker non lo invocano. I profili in sola lettura (ricerca-haiku, Explore, decisione-opus, i reviewer) non hanno Bash e restano fuori; un tool MCP per loro è rinviato (sezione 14).
+Chi lo invoca (v1): solo il coordinatore, tramite Bash, dopo GateGuard e passando da RTK; i worker non lo invocano. I profili in sola lettura (ricerca-haiku, Explore, decisione-opus, i reviewer) non hanno Bash e restano fuori; un tool MCP per loro è rinviato (sezione 14). Stato attuale: l'MCP è usato dai profili di sola lettura senza Bash (ricerca-haiku, Explore, decisione-opus, reviewer ECC), solo con le ricette `icm_summary`, `file_stats` e `multi_grep`; il resto dà `E_SCOPE`. Il coordinatore non lo usa.
 
 Quando usarlo: quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile coperta dal runner (titoli di molti doc, conteggi per file, intestazioni da più file) dove i valori intermedi non servono al modello; nessuna soglia numerica, perché il benchmark A/B non ha mostrato risparmio di token. `ptc_run` valida il piano internamente: `ptc_validate` non va chiamato prima. Quando no: lookup singolo (una `Read` o un `Grep` mirati bastano e sono più semplici), compiti in cui il modello deve vedere il contenuto, e qualsiasi scrittura.
 
@@ -429,7 +429,7 @@ Criterio di arresto: se la mediana dei tre compiti non raggiunge la soglia, o se
 
 ### 13.1 Ricetta `grep_rank` (PTC v3, fase 04)
 
-Il campo `plan` di `ptc_run` e `ptc_validate` e una stringa JSON con due involucri esclusivi: la ricetta piatta `{"recipe":"grep_rank","pattern":"...","glob":"...","limit":10}` oppure il piano v1 `{version:1,steps,output}`.
+Il campo `plan` di `ptc_run` e `ptc_validate` e una stringa JSON con due involucri esclusivi: la ricetta piatta `{"recipe":"grep_rank","pattern":"...","glob":"...","limit":10}` oppure il piano v1 `{version:1,steps,output}`. I due involucri valgono per `runPlan` e il CLI; via MCP sono ammesse solo le ricette `icm_summary`, `file_stats` e `multi_grep`, altrimenti `E_SCOPE` (controllo prima dell'esecuzione; un testo che non è JSON resta `E_SCHEMA`).
 
 - Validazione (`E_SCHEMA`, exit 2, prima di qualsiasi I/O): ricetta ignota, chiavi extra, `recipe` insieme a `steps`, `pattern` o `glob` mancanti, vuoti o oltre 200 caratteri, `limit` non intero tra 1 e 100 (0, 101, "10", 1.5, null). `limit` predefinito 10.
 - Esecuzione: la ricetta e compilata nel piano v1 equivalente (riferimento: grep, group by path, sort per conteggio decrescente e percorso crescente, take limit) ed eseguita con un percorso ottimizzato che conta le righe corrispondenti per file durante la scansione. Una riga conta 1 anche con il termine ripetuto; il top-K e calcolato sull'insieme completo.
@@ -437,7 +437,7 @@ Il campo `plan` di `ptc_run` e `ptc_validate` e una stringa JSON con due involuc
 - Completezza: le cause `file_too_large`, `binary` e `max_walk` danno `E_INCOMPLETE` (exit 7) con il messaggio `grep_rank: dati incompleti (causa=n,...)`; `text_truncated` e ignorata perche il conteggio non dipende dal testo oltre il limite di riga.
 - Differenza voluta rispetto al piano v1: oltre 1000 corrispondenze il piano v1 da `E_INCOMPLETE`, la ricetta restituisce il conteggio esatto.
 - Telemetria: `recipeId: "grep_rank"` e `revision: 1` per le ricette; `recipeId: "plan"` e revisione 3 per i piani v1.
-- Schema MCP: le descrizioni di `ptc_run` e `ptc_validate` sono ridotte (le due forme, un esempio, rimando a `ptc_validate`); i byte di `tools/list` scendono sotto i 1448 precedenti.
+- Schema MCP: le descrizioni di `ptc_run` e `ptc_validate` sono ridotte (le due forme, un esempio, rimando a `ptc_validate`); i byte di `tools/list` scendono sotto i 1448 precedenti. Dal run `ptc-solo-conveniente` `tools/list` pesa 1398 byte.
 
 ### 13.2 Ricette di testo (PTC v3, fase 05)
 
@@ -534,7 +534,7 @@ Invalidazione: alla creazione si registra lo sha256 di ogni file letto; a ogni g
 
 Operazioni, passate nel parametro `plan` di `ptc_run` come testo JSON `{"handle":id,"op":"get"|"slice"|"release","offset"?,"limit"?}`: `get` restituisce il testo salvato; `slice` opera solo sull'array `data` e restituisce `{data,offset,limit,total}` con `offset` intero >= 0 e `limit` intero 1-1000; `release` elimina lo handle. Le operazioni non producono telemetria.
 
-Salvataggio: `store:true` e ammesso solo nelle ricette, solo nell'involucro (escluso da args e dal piano espanso, quindi `planHash` e `outputHash` non cambiano) e solo con risultato completo; l'uscita diventa `{handle,bytes,outputHash,ttlMs}`. Risultato incompleto: `E_INCOMPLETE` (`store rifiutato: risultato incompleto`); un errore resta l'errore originale. Dalla CLI, o senza sessione, `store:true` e rifiutato con `E_SCHEMA` (`store:true richiede una sessione persistente (server MCP con handle attivi)`) prima di ogni lettura. `store:false` o altri valori: `store non valido: solo true`.
+Salvataggio: via MCP `store:true` vale solo sulle ricette ammesse (`icm_summary`, `file_stats`, `multi_grep`). `store:true` e ammesso solo nelle ricette, solo nell'involucro (escluso da args e dal piano espanso, quindi `planHash` e `outputHash` non cambiano) e solo con risultato completo; l'uscita diventa `{handle,bytes,outputHash,ttlMs}`. Risultato incompleto: `E_INCOMPLETE` (`store rifiutato: risultato incompleto`); un errore resta l'errore originale. Dalla CLI, o senza sessione, `store:true` e rifiutato con `E_SCHEMA` (`store:true richiede una sessione persistente (server MCP con handle attivi)`) prima di ogni lettura. `store:false` o altri valori: `store non valido: solo true`.
 
 Interruttore: la variabile `CARONTE_PTC_HANDLES` (`on`, `1`, `true`; spenta per default) e letta solo nel ramo di avvio di `ptc-mcp-server.cjs`; e l'unica eccezione documentata al divieto di nuove variabili di ambiente. Con l'interruttore spento `store:true` da l'errore sopra e ogni handle da `E_HANDLE`. Lo store e svuotato alla chiusura dell'input.
 
@@ -572,7 +572,7 @@ Installazione e aggiornamento distribuiscono i moduli di `tools/ptc-local/` ma n
 | Scrittura di file | decisione dell'utente e un piano con perimetro modificabile; oggi ogni scrittura passa dalla delega ICM |
 | Rete | un isolamento di rete verificabile (Node 22 non ha `--allow-net`) e un caso d'uso concreto |
 | Git (log, diff, blame) | tool dedicato senza shell, con argomenti chiusi e perimetro definito |
-| Tool MCP e profili senza Bash | un server MCP locale in sola lettura che riusi il runner, con allowlist in `.claude/settings`; rinviato dall'utente |
+| Tool MCP e profili senza Bash | un server MCP locale in sola lettura che riusi il runner, con allowlist in `.claude/settings`; rinviato dall'utente (poi realizzato, limitato alle tre ricette: vedi sezione 11) |
 | `fsrSearch` | un'API di ricerca in-process nell'indice FSR, senza processi figli (oggi `fsr-index.cjs` avvia Python) |
 | Riproduzione della Messages API e del container | non pertinente: l'utente ha escluso API e costi |
 | Esecuzione parallela reale | misura che dimostri un beneficio e determinismo mantenuto |

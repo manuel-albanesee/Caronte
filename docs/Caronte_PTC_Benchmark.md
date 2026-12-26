@@ -175,4 +175,6 @@ breakEven: nessuno
 
 La regola attuale è più mirata di questa conclusione (PTC solo per icm_summary, file_stats e multi_grep in agent senza Bash): vedi la sezione "Conferma dopo la rimozione".
 
+Nota: dal run `ptc-solo-conveniente` la regola è imposta dal codice. Le suite del banco che usano altre ricette o piani liberi non sono più ripetibili via MCP con il kit attuale (serve una revisione precedente, ad esempio a5e3d1c). La variante C di live-v3 resta misurabile per le tre ricette, perché il banco toglie il blocco dal solo progetto temporaneo.
+
 Prossimi passi suggeriti: correggere esempi e grammatica della skill `ptc-locale` (3 errori su 5 chiamate nella sonda), rivedere la soglia delle 5 letture, ripetere con compiti di aggregazione piu pesanti.
