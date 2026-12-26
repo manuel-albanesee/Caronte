@@ -3,23 +3,23 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      6.87,
-      8.52,
-      7.93
+      1.53,
+      2.05,
+      3.93
     ]
   },
   "stage": "02_prova",
-  "createdAt": "2026-12-26T20:10:08.010Z",
-  "startedAt": "2026-12-26T19:31:03.616Z",
-  "finishedAt": "2026-12-26T20:10:08.010Z",
+  "createdAt": "2026-12-26T22:50:40.753Z",
+  "startedAt": "2026-12-26T22:49:28.510Z",
+  "finishedAt": "2026-12-26T22:50:40.753Z",
   "testCommand": "node --test tests/light-path-settle.test.cjs tests/formal-baseline-routing.test.cjs",
   "files": [
     {
       "path": ".claude/routing/light-path.cjs",
       "test": false,
-      "sha256": "c08df848f388414a16434b826f837d3954726e4c0bf05fac1737500f26301c4a",
+      "sha256": "6e6d38e7f09ce2d7fcccf23ce81e8d1e5442e806d475ac1899494b06ce87d6a5",
       "mutation": {
-        "mode": "lines",
+        "mode": "incremental",
         "lines": [
           28,
           29,
@@ -150,7 +150,7 @@
         ],
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-          "source": "c08df848f388414a16434b826f837d3954726e4c0bf05fac1737500f26301c4a",
+          "source": "6e6d38e7f09ce2d7fcccf23ce81e8d1e5442e806d475ac1899494b06ce87d6a5",
           "command": "node tools/ub-quality/bail-runner.cjs tests/formal-baseline-routing.test.cjs tests/light-path-settle.test.cjs",
           "node": "v22.24.0",
           "timeoutFactor": 10,
@@ -160,24 +160,24 @@
               "sha256": "f2ba5947d9a39f34c62b61fbde649e1321d528881d43346fe3beadb126924254"
             },
             "tests/light-path-settle.test.cjs": {
-              "size": 20306,
-              "sha256": "c5cc63dd71f31bfa8ff359b8409f2592de707bfd917286cd6cea82bd4967766a"
+              "size": 25868,
+              "sha256": "20e0353bc6982b9f628a62e74506dc2e64d6c2a696ee04fa936405f9ca9f6b44"
             }
           },
-          "deps": "4f6eceb919a8069b290a8fd50e405f0ae575b809f256a6a2dd25df32d3a1d00c"
+          "deps": "3c2c89a18e6c4f35643dcd5a84ce5502a219ca2d4c1fcb09b441d347e9ff4b1a"
         },
         "workers": 3,
-        "exit": 3,
+        "exit": 0,
         "log": {
           "path": ".icm/formale-settle/02_prova/output/logs/mutator-1.log",
-          "sha256": "20a2ac39519b6d128de41c860d0802831f24ad31768145f5987d7d8f2819f656"
+          "sha256": "10f7feebe9018efb75aa0b6c16d48731f9fa41ea7b5a642c50d6ceb226772e77"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/formal-baseline-routing.test.cjs tests/light-path-settle.test.cjs",
-        "sites": 348,
-        "killed": 90,
-        "survived": 9,
-        "uncovered": 63,
-        "executed": 99,
+        "sites": 346,
+        "killed": 99,
+        "survived": 0,
+        "uncovered": 58,
+        "executed": 0,
         "forms": [
           {
             "id": "defn/deny",
@@ -381,9 +381,9 @@
             "id": "defn/readMarker",
             "line": 128,
             "endLine": 134,
-            "sites": 5,
+            "sites": 3,
             "killed": 3,
-            "survived": 2,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -427,8 +427,8 @@
             "line": 146,
             "endLine": 146,
             "sites": 2,
-            "killed": 1,
-            "survived": 1,
+            "killed": 2,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -562,9 +562,9 @@
             "line": 213,
             "endLine": 218,
             "sites": 2,
-            "killed": 0,
+            "killed": 2,
             "survived": 0,
-            "uncovered": 2
+            "uncovered": 0
           },
           {
             "id": "defn/settleError",
@@ -643,8 +643,8 @@
             "line": 282,
             "endLine": 291,
             "sites": 9,
-            "killed": 8,
-            "survived": 1,
+            "killed": 9,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -834,15 +834,15 @@
             "sites": 15,
             "killed": 0,
             "survived": 0,
-            "uncovered": 15
+            "uncovered": 12
           },
           {
             "id": "defn/remedyOpen",
             "line": 418,
             "endLine": 421,
             "sites": 6,
-            "killed": 1,
-            "survived": 5,
+            "killed": 6,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -947,15 +947,15 @@
         ],
         "outcomes": [
           {
-            "id": "c392d82e17dc",
+            "id": "b576a0c9d190",
             "outcome": "killed"
           },
           {
-            "id": "3509421e0406",
+            "id": "b593f868162c",
             "outcome": "killed"
           },
           {
-            "id": "552d3027133d",
+            "id": "890099bf9307",
             "outcome": "killed"
           },
           {
@@ -991,231 +991,223 @@
             "outcome": "killed"
           },
           {
-            "id": "6ae060ae4441",
+            "id": "43462a4ee329",
             "outcome": "killed"
           },
           {
-            "id": "a5222e2d6ef2",
+            "id": "c1550bab91c1",
             "outcome": "killed"
           },
           {
-            "id": "01ae475b3801",
+            "id": "508897e7d3f6",
             "outcome": "killed"
           },
           {
-            "id": "0f16a392e58a",
+            "id": "81d564808d76",
             "outcome": "killed"
           },
           {
-            "id": "8db596eec9d0",
+            "id": "9ca874e0c5ff",
             "outcome": "killed"
           },
           {
-            "id": "c6c3678ab6a7",
+            "id": "d01a6fdb7481",
             "outcome": "killed"
           },
           {
-            "id": "828325d07472",
-            "outcome": "survived"
-          },
-          {
-            "id": "5811ac5788ba",
+            "id": "01024e82cd55",
             "outcome": "killed"
           },
           {
-            "id": "373d03b7e49e",
+            "id": "2b81e170edf2",
             "outcome": "killed"
           },
           {
-            "id": "7449b8ae2269",
+            "id": "92bedb27a830",
             "outcome": "killed"
           },
           {
-            "id": "3a188141c4ac",
+            "id": "82dbafbb0411",
             "outcome": "killed"
           },
           {
-            "id": "436c9b032eef",
+            "id": "f5574100febd",
             "outcome": "killed"
           },
           {
-            "id": "406866125efd",
+            "id": "a6172a4f559c",
             "outcome": "killed"
           },
           {
-            "id": "dd8a07a3263a",
+            "id": "52999206cf3b",
             "outcome": "killed"
           },
           {
-            "id": "c653a343eec3",
+            "id": "d96f466c0ba6",
             "outcome": "killed"
           },
           {
-            "id": "a595252cb9c9",
-            "outcome": "survived"
-          },
-          {
-            "id": "18ba826b6d75",
+            "id": "7f4927e958e5",
             "outcome": "killed"
           },
           {
-            "id": "1d94b088801d",
-            "outcome": "survived"
-          },
-          {
-            "id": "f9df8542e735",
+            "id": "40f68edd9c54",
             "outcome": "killed"
           },
           {
-            "id": "b0d4956da595",
+            "id": "fe80ef0f5ad4",
             "outcome": "killed"
           },
           {
-            "id": "e7ea7ee97dd4",
-            "outcome": "survived"
-          },
-          {
-            "id": "d4d20df538c5",
-            "outcome": "survived"
-          },
-          {
-            "id": "75cb620b857d",
-            "outcome": "survived"
-          },
-          {
-            "id": "745be1965e90",
-            "outcome": "survived"
-          },
-          {
-            "id": "67ddd67a843e",
-            "outcome": "survived"
-          },
-          {
-            "id": "46229be543b1",
+            "id": "2840849ec224",
             "outcome": "killed"
           },
           {
-            "id": "c266e50bd3b4",
+            "id": "ec26d28c241d",
             "outcome": "killed"
           },
           {
-            "id": "f41fcd93e4ee",
+            "id": "d9f97604053e",
             "outcome": "killed"
           },
           {
-            "id": "21851cf30efe",
+            "id": "83397df27c01",
             "outcome": "killed"
           },
           {
-            "id": "1f82ca50305e",
+            "id": "7dbbd46d6926",
             "outcome": "killed"
           },
           {
-            "id": "67edd368a8cf",
+            "id": "65d3a43dbb32",
             "outcome": "killed"
           },
           {
-            "id": "fc0485683b92",
+            "id": "46612efdc045",
             "outcome": "killed"
           },
           {
-            "id": "6243306f57d6",
+            "id": "858faf352b94",
             "outcome": "killed"
           },
           {
-            "id": "74188e98c7b5",
+            "id": "3820544ffdb2",
             "outcome": "killed"
           },
           {
-            "id": "4a7ebd27da0d",
+            "id": "aeb27b137590",
             "outcome": "killed"
           },
           {
-            "id": "2a27b4f8646b",
+            "id": "64e4a5f5f8f0",
             "outcome": "killed"
           },
           {
-            "id": "87b96604a14e",
+            "id": "9b2d151fb684",
             "outcome": "killed"
           },
           {
-            "id": "1fd0b3b89bc8",
+            "id": "a8cb27aaff5c",
             "outcome": "killed"
           },
           {
-            "id": "f7d934696ac5",
+            "id": "dea54ced2100",
             "outcome": "killed"
           },
           {
-            "id": "60b71073a60f",
+            "id": "26a4218816c8",
             "outcome": "killed"
           },
           {
-            "id": "fb83c3604e08",
+            "id": "5f85811f94cd",
             "outcome": "killed"
           },
           {
-            "id": "326b8606d430",
+            "id": "d01577bf6097",
             "outcome": "killed"
           },
           {
-            "id": "de979df3c107",
+            "id": "0264932d8284",
             "outcome": "killed"
           },
           {
-            "id": "ea08aff14da8",
+            "id": "25292e8cbb05",
             "outcome": "killed"
           },
           {
-            "id": "44485b86542c",
+            "id": "7d8eb0e43c2c",
             "outcome": "killed"
           },
           {
-            "id": "fe9a0d9578a4",
+            "id": "99da7dc3f71d",
             "outcome": "killed"
           },
           {
-            "id": "17b230dcfb09",
+            "id": "e6528487e028",
             "outcome": "killed"
           },
           {
-            "id": "6158b98f8fb0",
+            "id": "e6f84bc29523",
             "outcome": "killed"
           },
           {
-            "id": "81d3c8c7deb6",
+            "id": "e0cfcbb64a77",
             "outcome": "killed"
           },
           {
-            "id": "6560afd01ec4",
+            "id": "57926d7251b9",
             "outcome": "killed"
           },
           {
-            "id": "a955e7d65d40",
+            "id": "d72eb3bb2498",
             "outcome": "killed"
           },
           {
-            "id": "3df73f2334d7",
+            "id": "2bea1c589770",
             "outcome": "killed"
           },
           {
-            "id": "6d1e8906059a",
+            "id": "3a4ff6f77c56",
             "outcome": "killed"
           },
           {
-            "id": "aa61210c48f4",
+            "id": "0d0070a54e3a",
             "outcome": "killed"
           },
           {
-            "id": "496f06b486e0",
+            "id": "942332879670",
             "outcome": "killed"
           },
           {
-            "id": "075a5db9674e",
+            "id": "ef5f0fd354bd",
             "outcome": "killed"
           },
           {
-            "id": "5edcc2152cbe",
+            "id": "601863d8ebfa",
+            "outcome": "killed"
+          },
+          {
+            "id": "0f4866759f60",
+            "outcome": "killed"
+          },
+          {
+            "id": "bbf8092400e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "ad19be16adf4",
+            "outcome": "killed"
+          },
+          {
+            "id": "eb3473033b38",
+            "outcome": "killed"
+          },
+          {
+            "id": "047276d54d8a",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1a2eda7af68",
             "outcome": "killed"
           },
           {
@@ -1259,47 +1251,47 @@
             "outcome": "killed"
           },
           {
-            "id": "0d92c4d77687",
+            "id": "8e594c2efb95",
             "outcome": "killed"
           },
           {
-            "id": "15ab6b5d3570",
+            "id": "b50e4eebdf98",
             "outcome": "killed"
           },
           {
-            "id": "c13e53a8b0d4",
+            "id": "af2808355afb",
             "outcome": "killed"
           },
           {
-            "id": "7cf66299e48f",
+            "id": "8276944b5986",
             "outcome": "killed"
           },
           {
-            "id": "c5832ef00d46",
+            "id": "18ccb1213f45",
             "outcome": "killed"
           },
           {
-            "id": "040121c223b4",
+            "id": "6f9f47eb5d71",
             "outcome": "killed"
           },
           {
-            "id": "f719bdb0daa0",
+            "id": "f8387e5917d3",
             "outcome": "killed"
           },
           {
-            "id": "f71f7efcc5d0",
+            "id": "07dddb2e26d5",
             "outcome": "killed"
           },
           {
-            "id": "70ac74fd558e",
+            "id": "6e1d6c038c59",
             "outcome": "killed"
           },
           {
-            "id": "c3338e9136ab",
+            "id": "af2a9a677956",
             "outcome": "killed"
           },
           {
-            "id": "37f12e664348",
+            "id": "e29f68aa7f26",
             "outcome": "killed"
           },
           {
@@ -1331,11 +1323,19 @@
             "outcome": "killed"
           },
           {
-            "id": "be580d52b82b",
-            "outcome": "survived"
+            "id": "2b537a4b7334",
+            "outcome": "killed"
           },
           {
-            "id": "c007cff07209",
+            "id": "ad2052422cc9",
+            "outcome": "killed"
+          },
+          {
+            "id": "49db5e78b3a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "85edcb262537",
             "outcome": "killed"
           },
           {
@@ -1344,6 +1344,27 @@
           }
         ],
         "timeoutFactor": 10,
+        "reuse": {
+          "kind": "same",
+          "previous": {
+            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+            "source": "6e6d38e7f09ce2d7fcccf23ce81e8d1e5442e806d475ac1899494b06ce87d6a5",
+            "command": "node tools/ub-quality/bail-runner.cjs tests/formal-baseline-routing.test.cjs tests/light-path-settle.test.cjs",
+            "node": "v22.24.0",
+            "timeoutFactor": 10,
+            "tests": {
+              "tests/formal-baseline-routing.test.cjs": {
+                "size": 9282,
+                "sha256": "f2ba5947d9a39f34c62b61fbde649e1321d528881d43346fe3beadb126924254"
+              },
+              "tests/light-path-settle.test.cjs": {
+                "size": 25868,
+                "sha256": "20e0353bc6982b9f628a62e74506dc2e64d6c2a696ee04fa936405f9ca9f6b44"
+              }
+            },
+            "deps": "3c2c89a18e6c4f35643dcd5a84ce5502a219ca2d4c1fcb09b441d347e9ff4b1a"
+          }
+        },
         "tests": {
           "selected": [
             "tests/formal-baseline-routing.test.cjs",
@@ -1353,8 +1374,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "32cf10001403846f51a4813ef3a1245703997f08793f4ddfed0e55caae6dcacf",
-          "after": "4d0d98123b307f270f3974197b3c9445e908a7fda5ab86dbf45b15c398793537"
+          "before": "3bd3ab8508d2601a18576ce7570c3c1593b8190148066a7263df63b3d345a790",
+          "after": "cb9f275682fb7abe96dec7ab9f00ce4f8724439a8bd878aec30ed92aff0c8e1f"
         }
       }
     },
@@ -1366,38 +1387,33 @@
     {
       "path": "tests/light-path.test.cjs",
       "test": true,
-      "sha256": "49d4c6a26361ec39a3ee474151bb6e85a50fe880a834e40ce8156767077c69af"
+      "sha256": "4fbb02cd21f8d0ac53f2f0d2a342d1835d88d4078bd4f98445270decb53ff249"
     },
     {
       "path": "tests/light-path-settle.test.cjs",
       "test": true,
-      "sha256": "c5cc63dd71f31bfa8ff359b8409f2592de707bfd917286cd6cea82bd4967766a"
-    },
-    {
-      "path": "tests/formal-baseline-routing.test.cjs",
-      "test": true,
-      "sha256": "f2ba5947d9a39f34c62b61fbde649e1321d528881d43346fe3beadb126924254"
+      "sha256": "20e0353bc6982b9f628a62e74506dc2e64d6c2a696ee04fa936405f9ca9f6b44"
     }
   ],
   "coverage": {
     "log": ".icm/formale-settle/02_prova/output/logs/lcov.info",
-    "sha256": "828d12aa601025d56dab7aa8b1c6c6e49320ece781ddd39df6c5fa3fd29a4dd5"
+    "sha256": "ebae10d0995a16f14a1bc0a44b970fcfde751aa33e2687caa227c42b76f2d8e1"
   },
   "tools": {
     "crapper": {
       "exit": 0,
       "log": ".icm/formale-settle/02_prova/output/logs/crapper.log",
-      "logSha256": "ac22d8e1f0b0cb1f957a877c2658e23ef3c943fd4080427e6073fb5273943875"
+      "logSha256": "2f652d758f9c4a1d2087d1f83473112255438319d4c9e63940f048e6ee582c17"
     },
     "dryer": {
       "exit": 0,
       "log": ".icm/formale-settle/02_prova/output/logs/dryer.log",
-      "logSha256": "5f5f405fcb7c6ae0bbed4eec15918ebba87bc2787994b030df2788488710e7ce"
+      "logSha256": "06756c4c315aa2406739b9db9c58937bbb5e1edbe7ab5f17155460e6c7b939bb"
     },
     "mutator": {
-      "exit": 3,
+      "exit": 0,
       "log": ".icm/formale-settle/02_prova/output/logs/mutator.log",
-      "logSha256": "20a2ac39519b6d128de41c860d0802831f24ad31768145f5987d7d8f2819f656"
+      "logSha256": "10f7feebe9018efb75aa0b6c16d48731f9fa41ea7b5a642c50d6ceb226772e77"
     }
   },
   "dry": {
@@ -1406,11 +1422,11 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/formale-settle/02_prova/output/logs/dry.edn",
-      "sha256": "3b8ab85b32cafca0dc33c7094c33ae10547daddf602120b6036ad0ceb0439ef2"
+      "sha256": "37ab41459676d412f81a985ebfa10404321a6c70381d9f56995f111d0f3afa0d"
     },
     "corpus": {
       "count": 202,
-      "sha256": "3442236896a94df37da86c6708a24229f96c5d0b771ac01efea44856adc37588"
+      "sha256": "5e8ebdab404772b42e8fcd2bfb82b5f37f6777f619cc6b728ab7104e18bfe247"
     },
     "analyzed": [
       {
@@ -1433,12 +1449,6 @@
       },
       {
         "file": "tests/light-path-settle.test.cjs",
-        "ext": ".cjs",
-        "canary": true,
-        "nodeCheck": 0
-      },
-      {
-        "file": "tests/formal-baseline-routing.test.cjs",
         "ext": ".cjs",
         "canary": true,
         "nodeCheck": 0
@@ -1468,13 +1478,6 @@
   "crap": [
     {
       "file": ".claude/routing/light-path.cjs",
-      "name": "lightGate",
-      "line": 449,
-      "endLine": 463,
-      "crap": 63.2637
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
       "name": "remedyBaseReason",
       "line": 314,
       "endLine": 321,
@@ -1486,13 +1489,6 @@
       "line": 74,
       "endLine": 82,
       "crap": 12.4074
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
-      "name": "requireThresholds",
-      "line": 413,
-      "endLine": 417,
-      "crap": 12
     },
     {
       "file": ".claude/routing/light-path.cjs",
@@ -1510,10 +1506,10 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
-      "name": "remedyOpen",
-      "line": 418,
-      "endLine": 421,
-      "crap": 8.7407
+      "name": "lightGate",
+      "line": 449,
+      "endLine": 463,
+      "crap": 9.797
     },
     {
       "file": ".claude/routing/light-path.cjs",
@@ -1527,7 +1523,7 @@
       "name": "computeVerdict",
       "line": 181,
       "endLine": 193,
-      "crap": 8.037
+      "crap": 8
     },
     {
       "file": ".claude/routing/light-path.cjs",
@@ -1535,13 +1531,6 @@
       "line": 112,
       "endLine": 120,
       "crap": 8
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
-      "name": "ownerVerdict",
-      "line": 165,
-      "endLine": 172,
-      "crap": 7.8984
     },
     {
       "file": ".claude/routing/light-path.cjs",
@@ -1566,9 +1555,9 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
-      "name": "voidDebt",
-      "line": 213,
-      "endLine": 218,
+      "name": "ownerVerdict",
+      "line": 165,
+      "endLine": 172,
       "crap": 6
     },
     {
@@ -1622,31 +1611,10 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
-      "name": "requireRemedy",
-      "line": 435,
-      "endLine": 443,
-      "crap": 4.5926
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
-      "name": "chain",
-      "line": 147,
-      "endLine": 151,
-      "crap": 4.25
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
       "name": "qualityReady",
       "line": 344,
       "endLine": 355,
       "crap": 4.25
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
-      "name": "allCode",
-      "line": 154,
-      "endLine": 157,
-      "crap": 4.125
     },
     {
       "file": ".claude/routing/light-path.cjs",
@@ -1657,9 +1625,9 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
-      "name": "isCodeFile",
-      "line": 72,
-      "endLine": 72,
+      "name": "requireThresholds",
+      "line": 413,
+      "endLine": 417,
       "crap": 4.125
     },
     {
@@ -1671,16 +1639,37 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
+      "name": "chain",
+      "line": 147,
+      "endLine": 151,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
       "name": "proofCurrent",
       "line": 282,
       "endLine": 291,
-      "crap": 4.0312
+      "crap": 4
     },
     {
       "file": ".claude/routing/light-path.cjs",
       "name": "readMarker",
       "line": 128,
       "endLine": 134,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
+      "name": "remedyOpen",
+      "line": 418,
+      "endLine": 421,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
+      "name": "requireRemedy",
+      "line": 435,
+      "endLine": 443,
       "crap": 4
     },
     {
@@ -1727,6 +1716,13 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
+      "name": "allCode",
+      "line": 154,
+      "endLine": 157,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
       "name": "debtOf",
       "line": 194,
       "endLine": 205,
@@ -1737,6 +1733,13 @@
       "name": "diffFiles",
       "line": 158,
       "endLine": 160,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
+      "name": "isCodeFile",
+      "line": 72,
+      "endLine": 72,
       "crap": 3
     },
     {
@@ -1783,13 +1786,6 @@
     },
     {
       "file": ".claude/routing/light-path.cjs",
-      "name": "isOpenVerdict",
-      "line": 173,
-      "endLine": 173,
-      "crap": 2.5
-    },
-    {
-      "file": ".claude/routing/light-path.cjs",
       "name": "requireQuality",
       "line": 444,
       "endLine": 448,
@@ -1828,6 +1824,13 @@
       "name": "fileSha",
       "line": 223,
       "endLine": 223,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
+      "name": "isOpenVerdict",
+      "line": 173,
+      "endLine": 173,
       "crap": 2
     },
     {
@@ -1898,6 +1901,13 @@
       "name": "verdictOf",
       "line": 174,
       "endLine": 180,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/light-path.cjs",
+      "name": "voidDebt",
+      "line": 213,
+      "endLine": 218,
       "crap": 2
     },
     {
@@ -2062,98 +2072,8 @@
       "crap": 1
     }
   ],
-  "survivors": [
-    {
-      "id": "828325d07472",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/proofCurrent",
-      "start": 14011,
-      "end": 14016,
-      "line": 282,
-      "endLine": 291
-    },
-    {
-      "id": "a595252cb9c9",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/readMarker",
-      "start": 6264,
-      "end": 6269,
-      "line": 128,
-      "endLine": 134
-    },
-    {
-      "id": "1d94b088801d",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/readMarker",
-      "start": 6516,
-      "end": 6520,
-      "line": 128,
-      "endLine": 134
-    },
-    {
-      "id": "e7ea7ee97dd4",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/remedyOpen",
-      "start": 21783,
-      "end": 21786,
-      "line": 418,
-      "endLine": 421
-    },
-    {
-      "id": "d4d20df538c5",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/remedyOpen",
-      "start": 21789,
-      "end": 21791,
-      "line": 418,
-      "endLine": 421
-    },
-    {
-      "id": "75cb620b857d",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/remedyOpen",
-      "start": 21792,
-      "end": 21793,
-      "line": 418,
-      "endLine": 421
-    },
-    {
-      "id": "745be1965e90",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/remedyOpen",
-      "start": 21812,
-      "end": 21814,
-      "line": 418,
-      "endLine": 421
-    },
-    {
-      "id": "67ddd67a843e",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/remedyOpen",
-      "start": 21815,
-      "end": 21816,
-      "line": 418,
-      "endLine": 421
-    },
-    {
-      "id": "be580d52b82b",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/transferOwner",
-      "start": 7201,
-      "end": 7203,
-      "line": 146,
-      "endLine": 146
-    }
-  ],
+  "survivors": [],
   "uncovered": [
-    {
-      "id": "d7a9e7a8a2b0",
-      "file": ".claude/routing/light-path.cjs",
-      "form": "defn/voidDebt",
-      "line": 213,
-      "endLine": 218,
-      "count": 2
-    },
     {
       "id": "1b372ea7b0e3",
       "file": ".claude/routing/light-path.cjs",
@@ -2184,7 +2104,7 @@
       "form": "defn/requireThresholds",
       "line": 413,
       "endLine": 417,
-      "count": 15
+      "count": 12
     },
     {
       "id": "b2f68382ef48",
