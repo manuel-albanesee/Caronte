@@ -105,26 +105,41 @@ async function update(args) {
   if (Object.values(results).some(status => status.error)) process.exitCode = 1;
 }
 
-async function main() {
-  if (!command || command === '--help' || command === '-h' ||
-      (command === 'install-project' && flags.some(flag => flag === '--help' || flag === '-h'))) {
-    console.log(usage);
-    return;
-  }
+const helpFlags = ['--help', '-h'];
+function wantsHelp() {
+  return !command || helpFlags.includes(command) ||
+    (command === 'install-project' && flags.some(flag => helpFlags.includes(flag)));
+}
+
+function assertClone() {
   const path = require('node:path');
   if (__dirname.split(path.sep).some(part => part.toLowerCase() === 'node_modules') &&
       !require('./auto-update.cjs').checkoutRevision()) {
     throw Error('Caronte risolve una copia npm separata. Esegui npm link dal clone Git che aggiorni con git pull.');
   }
-  if (command === 'start') {
-    await start(flags);
-  } else if (command === 'update') {
-    await update(flags);
-  } else if (command === 'isolate') {
-    process.exitCode = require('./isolate-cli.cjs').main(flags);
-  } else if (command === 'formal') {
-    process.exitCode = require('./formal-cli.cjs').main(flags);
-  } else if (command !== 'install-project'|| flags.some(flag => !flag.startsWith('--'))) {
+}
+
+function validInstall() {
+  return command === 'install-project' && flags.every(flag => flag.startsWith('--'));
+}
+
+// Chiavi proprie: nomi ereditati come 'constructor' o '__proto__' non sono comandi.
+const commands = new Map([
+  ['start', () => start(flags)],
+  ['update', () => update(flags)],
+  ['isolate', () => { process.exitCode = require('./isolate-cli.cjs').main(flags); }],
+  ['formal', () => { process.exitCode = require('./formal-cli.cjs').main(flags); }],
+]);
+
+async function main() {
+  if (wantsHelp()) {
+    console.log(usage);
+    return;
+  }
+  assertClone();
+  if (commands.has(command)) {
+    await commands.get(command)();
+  } else if (!validInstall()) {
     console.error(usage);
     process.exitCode = 1;
   } else {

@@ -366,3 +366,83 @@ test('F02 audit: readSalt crea 64 esadecimali e li riusa', t => {
   assert.equal(audit.readSalt(home), salt);
   assert.notEqual(audit.readSalt(temporary(t, 'formal-home-')), salt);
 });
+
+// ---- caronte.cjs: smistamento dei comandi (solo processi figli, mai un install-project vero) ----
+const CLI_USAGE_START = 'Usage: caronte install-project';
+function cli(t, args, file = path.join(real, 'caronte.cjs')) {
+  const cwd = temporary(t, 'caronte-cli-'), home = temporary(t, 'caronte-cli-home-');
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  return spawnSync(process.execPath, [file, ...args], { cwd, env, encoding: 'utf8' });
+}
+
+test('caronte.cjs main: aiuto su stdout con uscita 0 e stderr vuoto', t => {
+  for (const args of [[], ['--help'], ['-h'], ['install-project', '--help'], ['install-project', '-h'], ['install-project', '--dry-run', '--help']]) {
+    const child = cli(t, args);
+    const label = JSON.stringify(args);
+    assert.equal(child.status, 0, label);
+    assert.ok(child.stdout.startsWith(CLI_USAGE_START), label);
+    assert.equal(child.stderr, '', label);
+  }
+});
+
+test('caronte.cjs main: comando o flag non validi stampano l\'uso su stderr con uscita 1', t => {
+  for (const args of [['boh'], ['boh', '--help'], ['constructor'], ['__proto__'], ['toString'], ['install-project', 'x'], ['install-project', '--dry-run', 'x']]) {
+    const child = cli(t, args);
+    const label = JSON.stringify(args);
+    assert.equal(child.status, 1, label);
+    assert.ok(child.stderr.startsWith(CLI_USAGE_START), label);
+    assert.equal(child.stdout, '', label);
+  }
+});
+
+// Copia minima del kit: tutti i moduli .cjs della radice e il routing richiesto con require relativo.
+function copyKit(target) {
+  fs.mkdirSync(target, { recursive: true });
+  for (const name of fs.readdirSync(real)) if (name.endsWith('.cjs')) fs.copyFileSync(path.join(real, name), path.join(target, name));
+  fs.cpSync(path.join(real, '.claude', 'routing'), path.join(target, '.claude', 'routing'), { recursive: true });
+}
+
+test('caronte.cjs main: una copia npm fuori da un clone Git è rifiutata, altrove no', t => {
+  const base = temporary(t, 'caronte-npm-');
+  const npmCopy = path.join(base, 'node_modules', 'caronte');
+  const other = path.join(base, 'altro', 'caronte');
+  copyKit(npmCopy);
+  copyKit(other);
+  const message = 'Caronte risolve una copia npm separata. Esegui npm link dal clone Git che aggiorni con git pull.';
+  const rejected = cli(t, ['formal', 'doctor'], path.join(npmCopy, 'caronte.cjs'));
+  assert.equal(rejected.status, 1, rejected.stderr);
+  assert.equal(rejected.stderr.trim(), message);
+  const accepted = cli(t, ['formal', 'doctor'], path.join(other, 'caronte.cjs'));
+  assert.ok(!accepted.stderr.includes(message), accepted.stderr);
+});
+
+// ---- kitAsset: ogni ramo ----
+test('kitAsset: tabella dei rami di inclusione ed esclusione', () => {
+  const { kitAsset, extraAssets } = require('../install.cjs');
+  const ecc = require('../ecc-setup.cjs').location;
+  const headroom = require('../headroom-setup.cjs').location;
+  const [extra] = extraAssets;
+  const table = [
+    ['.claude/formal.local.json', false],
+    ['.claude/FORMAL.local.json', false],
+    ['.claude/settings.json', false],
+    ['.claude/settings.local.json', false],
+    [ecc, false],
+    [ecc + '/x', false],
+    [ecc + 'x', true],
+    [headroom, false],
+    [headroom + '/x', false],
+    // headroom vive fuori da .claude/: il ramo del prefisso .claude/ lo esclude comunque.
+    [headroom + 'x', false],
+    ['.claude/skills/caronte-panel/.claude-plugin/types/a.d.ts', false],
+    ['.claude/skills/caronte-panel/tsconfig.json', false],
+    ['.claude/routing/formal/config.cjs', true],
+    ['tools/ptc-local/ptc-local.cjs', true],
+    ['tools/ptc-local/reports/a.json', false],
+    ['tools/ptc-local/a.jsonl', false],
+    ['tools/ptc-local/a.log', false],
+    [extra, true],
+    ['README.md', false],
+  ];
+  for (const [rel, expected] of table) assert.equal(kitAsset(rel), expected, rel);
+});
