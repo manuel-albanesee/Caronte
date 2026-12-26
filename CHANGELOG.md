@@ -1,5 +1,12 @@
 # Changelog
 
+## Ricerca dei componenti da riusare
+
+- `tools/ptc-local/reuse-search.cjs` riceve un obiettivo in italiano o in inglese e restituisce al massimo 5 funzioni JavaScript esistenti (.js, .cjs, .mjs), con file e riga, firma, export, file che le usano e test (`importa` o `nomina`); `--json` per l'uscita strutturata. Nessun modello, nessuna dipendenza, nessuno stato: indice in memoria a ogni esecuzione.
+- Punteggio lessicale pesato per rarità su nome, commento, parametri e percorso, con un glossario tecnico italiano-inglese esplicito; le funzioni esportate pesano di più. Sotto la soglia non suggerisce nulla (uscita 1).
+- Limiti: solo dichiarazioni di primo livello e metodi di `module.exports` (niente metodi di classe né funzioni annidate); parole fuori dal glossario non collegano le due lingue; file ignorati da Git, node_modules, .icm, target, symlink e file oltre 256 KB esclusi; 5000 file al massimo. Un risultato sostenuto da una sola parola si mostra solo se più della metà delle parole della richiesta esiste nel progetto: una richiesta pertinente con parole rare accanto a un solo nome noto può restare senza risultati, e una richiesta estranea fatta di parole comuni del progetto può ancora riceverne. Pertinenza misurata su 12 richieste reali di Caronte (soglia 10/12, 3/4 su quelle tenute da parte) e 4 richieste senza risultati.
+- La procedura feature lo indica al passo P1. Il riuso resta un suggerimento: nessun controllo lo impone.
+
 ## Procedure fisse
 
 - Nuova skill `procedure` con tre procedure (bug, nuova funzione, refactoring): ogni passo ha input, uscita e verifica, e ogni procedura dice quando non usarla e quando fermarsi. FSR la suggerisce per richieste in italiano e in inglese.

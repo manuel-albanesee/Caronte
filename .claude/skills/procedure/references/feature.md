@@ -12,7 +12,7 @@ Esito: criteri di accettazione coperti. Worker: implementazione-sonnet o ecc-tdd
 
 ### P1 Criteri
 
-- Input: richiesta, fatti della conversazione e codice esistente letto in modo mirato.
+- Input: richiesta, fatti della conversazione e codice esistente letto in modo mirato; prima di prevedere funzioni nuove in JavaScript, `node tools/ptc-local/reuse-search.cjs "<obiettivo>"` elenca fino a 5 funzioni esistenti con file, uso e test (suggerimento, non vincolo; uscita 1 = nessun candidato).
 - Uscita: da uno a cinque criteri osservabili nel piano di consegna, ciascuno con il suo test mirato.
 - Verifica: ogni criterio nomina un test e un esito controllabile; nessun criterio generico come «funziona».
 
