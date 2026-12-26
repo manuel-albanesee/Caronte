@@ -16,8 +16,9 @@ Misurare una sola volta la ricerca su richieste che la taratura non ha visto e f
 
 ## Chi scrive cosa
 
-- Il worker scrive solo `tests/decision-search-holdout.test.cjs` e l'handoff `.icm/registro-decisioni/04_da_parte/output/registro-decisioni-001/handoff.md`, con la riga `Da parte: <a> su 4 trovate, <b> su 2 con uscita 1` (a e b dal comando reale), l'elenco delle richieste fallite con il testo della richiesta e il risultato ottenuto (o «nessuna»), Keep a Log e riga Dryer.
-- L'orchestratore scrive `output/quality.json`, `output/review.json` e la ricevuta. Nessun file di codice sorgente cambia: il mutator non ha bersagli e la sua assenza va motivata nella ricevuta; il crapper resta sui test.
+- Il worker scrive solo `tests/decision-search-holdout.test.cjs` e l'handoff `.icm/registro-decisioni/04_da_parte/output/registro-decisioni-001/handoff.md`, con la riga `Da parte: <a> su 4 trovate, <b> su 2 con uscita 1` (a e b dal comando reale), l'elenco delle richieste fallite con il testo della richiesta e il risultato ottenuto (o «nessuna»), Keep a Log e la riga `Dryer: non eseguito` seguita dal motivo (la fase produce solo un file di test, senza codice sorgente).
+- Questa fase non ha ricevuta di qualità propria (niente `quality.json` né `review.json`): ub-quality scarta un solo file di test (crapper, mutator e dryer senza bersagli) e aggiungere il modulo, che non è output della fase, darebbe una ricevuta incoerente.
+- Il modulo è già misurato dalla ricevuta della 03 (202 mutanti, 201 uccisi, 1 equivalente), che il verify ricontrolla e che fallisce se il modulo cambia.
 - Le richieste fallite entrano nel CHANGELOG nella fase 05, non qui.
 
 ## File esatti
@@ -31,7 +32,7 @@ Misurare una sola volta la ricerca su richieste che la taratura non ha visto e f
 1. Il verify riesegue le 6 richieste, calcola a e b e pretende che coincidano con la riga `Da parte:` dell'handoff; ogni richiesta fallita deve comparire alla lettera nell'handoff.
 2. `tests/decision-search-holdout.test.cjs` contiene richieste, id attesi e `t.diagnostic`, e passa insieme ai test della 03.
 3. La ricevuta di qualità della 03 resta valida: prova che il modulo è invariato.
-4. Ricevuta di qualità della 04 valida con `--tests tests/decision-search-holdout.test.cjs`.
+4. Nessuna via per saltare le asserzioni: se tutte le richieste riescono (a=4 e b=2) il test non contiene `skip`, `todo` né `FALLITE`; sono ammessi solo con a<4 o b<2, per registrare gli esiti falliti.
 
 ## Casi limite
 
