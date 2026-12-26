@@ -1,6 +1,6 @@
 # Dossier di accettazione: isolamento opt-in dei subagenti
 
-Stato: dossier aggiornato dopo la revisione avversariale del 2026-12-16. Ogni riga dice cosa e stato eseguito davvero. Dove manca una prova c'e scritto "non attestato".
+Stato: dossier aggiornato al 2026-12-26 con l'esito della CI su main (run 51918598501); la revisione avversariale precedente e del 2026-12-16. Ogni riga dice cosa e stato eseguito davvero. Dove manca una prova c'e scritto "non attestato".
 
 ## Decisione di prodotto
 
@@ -36,7 +36,7 @@ Modello d'uso (aggiornato, cronologia conservata): il worker Claude resta sull'h
 | V14 | Apply concorrenti e interruzione | ESEGUITO su repo git temporaneo | tests/isolated-delivery.test.cjs "V14 ..." |
 | V15 | Telemetria disattivata, diagnostica con dati fittizi, retention | NON ATTESTATO per l'isolamento: `tests/telemetry.test.cjs` copre la telemetria generale, ma non e stato mappato a V15 riga per riga. Diagnostica: solo `caronte isolate status` | tests/telemetry.test.cjs (non verificato come copertura di V15) |
 | V16 | Windows Sandbox in modalita assistita | ESEGUITO (assistito, manuale) il 2026-12-14 su Windows 11 Pro build 22631: profilo `.wsb` generato da `caronte isolate sandbox-profile`, VM aperta a mano dall'utente e `verifica.ps1` eseguito dall'utente nella VM (Caronte non avvia la VM). Esito letto da `esito.json` come dato non attendibile: utente WDAGUtilityAccount; rete_aperta=false (TCP a 1.1.1.1:80 non riuscita in 4 s); input_scrivibile=false (ReadOnly); output_scrivibile=true; sul Desktop del guest solo caronte-input e caronte-output; unico disco C:\; appunti_scrivibili=true (appunti interni al guest: non dimostra ne esclude il passaggio verso l'host, non testato dal lato host). Limiti: avvio e script manuali, nessuna attestazione automatica, nessun canale di restituzione verificato da Caronte, ProtectedClient non verificato, una sola build/host | tests/isolation-sandbox.test.cjs; docs/Caronte_Guida_Windows_Sandbox.md |
-| V17 | Regressione Node 22/24, Windows/Linux; installazione idempotente e rollback del profilo opt-in | ESEGUITO (WSL) in tre esecuzioni distinte, conteggi non confrontabili tra loro perche la suite e cresciuta: (a) 2026-12-15, Linux, Node 22.24.0, senza `sandlock` nel PATH: 305 test, 301 pass, 0 fail, 4 skip (2 integrazioni Sandlock non eseguite, 2 previsti); (b) 2026-12-15, Linux, vero Sandlock 0.9.2 presente, Node 24: 305 test, 303 pass, 0 fail, 2 skip; (c) successiva alla fase 32, Linux, Node 24, Sandlock presente: 322 test, 315 pass, 0 fail, 7 skip (gli skip non riguardano Sandlock). Node 22 con Sandlock reale: ESEGUITO il 2026-12-18 in WSL2 (Node v22.24.0, Sandlock 0.9.2, kernel 6.18.58.1, Landlock ABI v7), vedi sezione Backend (Sandlock); un solo host, suite completa non rieseguita dopo la correzione. Rollback: ESEGUITO su questo host (tests/isolation-rollback.test.cjs, Node 22.23.5, Windows). Matrice CI: configurata, NON eseguita da questa fase (vedi sotto). Idempotenza di `enable`: tests/isolate-cli.test.cjs | tests/isolation-rollback.test.cjs, tests/isolate-cli.test.cjs |
+| V17 | Regressione Node 22/24, Windows/Linux; installazione idempotente e rollback del profilo opt-in | ESEGUITO (WSL) in tre esecuzioni distinte, conteggi non confrontabili tra loro perche la suite e cresciuta: (a) 2026-12-15, Linux, Node 22.24.0, senza `sandlock` nel PATH: 305 test, 301 pass, 0 fail, 4 skip (2 integrazioni Sandlock non eseguite, 2 previsti); (b) 2026-12-15, Linux, vero Sandlock 0.9.2 presente, Node 24: 305 test, 303 pass, 0 fail, 2 skip; (c) successiva alla fase 32, Linux, Node 24, Sandlock presente: 322 test, 315 pass, 0 fail, 7 skip (gli skip non riguardano Sandlock). Node 22 con Sandlock reale: ESEGUITO il 2026-12-18 in WSL2 (Node v22.24.0, Sandlock 0.9.2, kernel 6.18.58.1, Landlock ABI v7), vedi sezione Backend (Sandlock); un solo host, suite completa non rieseguita dopo la correzione. Rollback: ESEGUITO su questo host (tests/isolation-rollback.test.cjs, Node 22.23.5, Windows). Matrice CI: ESEGUITA su main il 2026-12-26 (run 51918598501, ubuntu-latest e windows-latest con Node 22.24.0 e 24.24.0): 2085 test per job, 0 falliti (vedi sezione Matrice CI). Idempotenza di `enable`: tests/isolate-cli.test.cjs | tests/isolation-rollback.test.cjs, tests/isolate-cli.test.cjs |
 | V18 | Pilota completo su progetto fidato per piattaforma | NON ATTESTATO: nessun pilota eseguito | nessuno |
 
 ## Backend e capacita attestati
@@ -46,7 +46,7 @@ Modello d'uso (aggiornato, cronologia conservata): il worker Claude resta sull'h
 
 - Sandlock con Node 22 (evidenza del 2026-12-18, WSL2 Ubuntu 24.04, kernel 6.18.58.1, Landlock ABI v7, Sandlock 0.9.2 da crates.io `sandlock-cli` con `cargo install`, Node v22.24.0 nella home senza sudo): `sandlock check` Status OK. Suite di isolamento su commit 3408cf9: 223 test, 219 pass, 3 fail, 1 skip; i 3 fail erano test di esecuzione confinata che non fissavano il binario nei settings, corretti in fase 10 con l'helper pinSandlock. Dopo la correzione, tests/isolation-wiring.test.cjs + tests/isolated-delivery.test.cjs: 75 pass, 0 fail, 0 skip. Limiti: un solo host (WSL2); la suite completa in WSL non e stata rieseguita dopo la correzione; nessuna CI con Sandlock reale; il TOCTOU tra ricalcolo sha ed exec e stato CHIUSO per chi non e lo stesso utente nel run `qualita` (vedi sezione Qualita del codice).
 - MXC ProcessContainer: provato su un host Windows build 26200 (fase 04). Node parte solo con `UiPolicy.Disable=false`. Con Node reggono le negazioni di file esterno, variabile del genitore e rete.
-- MXC, varianti UI granulari (fase 05) e PowerShell: NON eseguite. L'host corrente e build 22631 senza PSEC, e la sonda si salta con il motivo.
+- MXC, varianti UI granulari (fase 05) e PowerShell: NON eseguite. L'host corrente e build 22631 senza PSEC, e la sonda si salta con il motivo. Anche nella CI del 2026-12-26 la sonda MXC e saltata (su windows-latest: PSEC non abilitato). La prova di MXC su Windows con PSEC non e stata eseguita: il rinvio e tracciato nella issue 18.
 - Sandlock: eseguito e attestato SOLO su questo host/kernel (WSL2, kernel 6.18, Sandlock 0.9.2, 2026-12-15); suite completa su Linux con vero Sandlock: 305 test, 303 pass, 0 fail, 2 skip; flusso CLI reale `isolate enable --backend sandlock` -> `isolate run` -> `isolate disable` verificato. MXC resta `run-non-attestato`.
 - Windows Sandbox (V16): eseguito solo in modo assistito e manuale su una build (22631), vedi tabella; nessuna attestazione automatica, ProtectedClient e appunti verso l'host non verificati.
 - Canale Claude reale: V09 eseguito con `claude -p` (enforcing hook, vedi tabella); V10 eseguito con `claude -p` solo per il flusso con backend simulato (delega, copia candidata, check, review, apply; vedi tabella); il confinamento reale NON è attestato (backend `fake`, un file, un worker, nessuna attestazione Sandlock su Windows).
@@ -54,7 +54,16 @@ Modello d'uso (aggiornato, cronologia conservata): il worker Claude resta sull'h
 
 ## Matrice CI
 
-`.github/workflows/tests.yml` esegue `node --test tests/*.test.cjs` su ubuntu-latest e windows-latest con Node 22 e 24 (4 combinazioni, `fail-fast: false`). Questa fase non ha potuto eseguirla: l'esito CI resta da leggere sul repository. Localmente il test mirato e stato eseguito solo su Windows con Node 22.23.5. Il nuovo test non dipende da percorsi Windows, ma non e stato provato su Linux.
+`.github/workflows/tests.yml` esegue `node --test tests/*.test.cjs` su ubuntu-latest e windows-latest con Node 22 e 24 (4 combinazioni, `fail-fast: false`). Esito letto il 2026-12-26: run 51918598501, push su main, commit 8a6ec4d, esito success.
+
+| Sistema | Node | Test | Superati | Falliti | Saltati |
+|---|---|---|---|---|---|
+| ubuntu-latest | 22.24.0 | 2085 | 2079 | 0 | 6 |
+| ubuntu-latest | 24.24.0 | 2085 | 2079 | 0 | 6 |
+| windows-latest | 22.24.0 | 2085 | 2052 | 0 | 33 |
+| windows-latest | 24.24.0 | 2085 | 2052 | 0 | 33 |
+
+I test saltati non contano come superati. Saltati rilevanti: su ubuntu i test con Sandlock reale (sandlock non presente sul runner, ENOENT) e la sonda MXC (solo Windows); su windows i test solo POSIX, i test con Sandlock reale (piattaforma win32) e la sonda MXC (PSEC non abilitato). La CI quindi non attesta il confinamento reale. Il workflow `.github/workflows/mxc-windows-psec.yml` (runner self-hosted con PSEC, avvio manuale) non ha esecuzioni. Nota storica: prima di questa CI il test mirato del rollback era stato eseguito solo su Windows con Node 22.23.5.
 
 ## Migrazione
 
@@ -71,7 +80,7 @@ Si usa `caronte isolate status`: stato attivo/non attivo, backend, modulo, avvis
 
 ## Decisioni
 
-- Supporto Node 22: non decisa. La CI lo include, ma non e stata letta alcuna evidenza per questa fase.
+- Supporto Node 22: non decisa. La CI del 2026-12-26 (run 51918598501) ha superato la suite con Node 22.24.0 su ubuntu e windows, 0 falliti; il confinamento reale con Node 22 e attestato solo in WSL2 (Sandlock, 2026-12-18).
 - Integrazione Headroom con l'isolamento: non decisa, non provata.
 - Isolamento di default: deciso dall'utente, no.
 
@@ -90,7 +99,7 @@ Principi di progetto, non prove che il prodotto li soddisfi.
 
 ## Non eseguito
 
-Probe MXC UI granulare, pilota V18, `update`, CI ospitata (`.github/workflows/tests.yml` esiste, nessun esito letto, nessun push eseguito). La suite completa su Linux e Node 24 e Sandlock sono eseguiti localmente in WSL2 e NON in una CI ospitata. Windows Sandbox: eseguito solo assistito/manuale (V16), nessuna esecuzione automatica.
+Probe MXC UI granulare, pilota V18, `update`. La CI ospitata non rientra piu qui: e stata eseguita su main il 2026-12-26 (run 51918598501, 0 falliti), ma senza confinamento reale. I test con Sandlock reale sono eseguiti solo localmente in WSL2 e NON in una CI ospitata. Windows Sandbox: eseguito solo assistito/manuale (V16), nessuna esecuzione automatica.
 
 ## Fughe note e accettate
 
@@ -125,14 +134,14 @@ Run ICM `qualita` del 2026-12-18. Evidenze di dettaglio e sopravvissuti motivati
 | isolation.cjs | 272/315 (258/315 al secondo giro) | 292/315 (92,7%) |
 
   Sopravvissuti residui, motivati negli handoff delle fasi 09-12 come: equivalenti non dimostrati, win32-only, race del lock e processi concorrenti, opzioni di gitRaw (richiederebbero un git finto), env/visibleRoots del backend fake non osservabili.
-- Test: suite completa su Windows dopo il refactoring: 598 test, 577 pass, 0 fail, 21 skip. La suite finale con i nuovi test e la CI GitHub (ubuntu/windows x Node 22/24) non sono riportate qui: le riporta l'orchestratore.
-- Restano NON ATTESTATI o rinviati: pilota V18 (prompt in C:\git\TEST\PROMPT_PILOTA_V18.md, richiede un modulo di isolamento installato fuori dal progetto), wsb.exe e PSEC (rinviati su richiesta), prompt interattivo del consenso `ask`.
+- Test: suite completa su Windows dopo il refactoring: 598 test, 577 pass, 0 fail, 21 skip. Per la CI GitHub (ubuntu/windows x Node 22/24) vedi la sezione Matrice CI.
+- Restano NON ATTESTATI o rinviati: pilota V18 (prompt in C:\git\TEST\PROMPT_PILOTA_V18.md, richiede un modulo di isolamento installato fuori dal progetto), wsb.exe e PSEC (rinviati su richiesta, issue 18), prompt interattivo del consenso `ask`.
 
 ## Requisiti Sandlock
 
 - Kernel Linux >= 6.12 (Landlock ABI v6+) oppure kernel WSL Microsoft 6.18; `sandlock check` deve dire Status OK.
 - Limiti noti: /etc/hostname e /etc/hosts sono virtualizzati da Sandlock (valori fittizi); memoria di default 4096M (con 1024M `node --test` falliva); /etc/ssl in lettura; rete sempre negata salvo --net-allow; un solo host testato.
-- Non attestati: MXC fase 05 (PSEC assente), V18, CI ospitata. Node 22 con Sandlock reale: evidenza del 2026-12-18 in WSL2 (un solo host, suite completa non rieseguita dopo la correzione).
+- Non attestati: MXC fase 05 (PSEC assente), V18, confinamento reale in CI (la CI ospitata gira senza Sandlock reale e senza PSEC). Node 22 con Sandlock reale: evidenza del 2026-12-18 in WSL2 (un solo host, suite completa non rieseguita dopo la correzione).
 
 ## Ancora da fare
 
@@ -142,10 +151,10 @@ Run ICM `qualita` del 2026-12-18. Evidenze di dettaglio e sopravvissuti motivati
 - Telemetria isolata (V15).
 - Comando `update`/`diagnose`.
 - Backend `wsb` automatico (richiede `wsb.exe`, assente su build 22631).
-- MXC/PSEC (rinviato su richiesta dell'utente).
+- MXC/PSEC (rinviato su richiesta dell'utente, issue 18; il workflow `.github/workflows/mxc-windows-psec.yml` non e mai stato eseguito).
 - Test Bash con piano scrivibile attivo in isolamento.
 - ANTHROPIC_BASE_URL (non provato).
-- Esito CI ospitata (ubuntu/windows x Node 22/24) e suite finale: riportati dall'orchestratore, non qui. (La suite di isolamento su Linux reale con Node 22 e stata eseguita nel run `qualita`: 213 test passati, vedi sezione Qualita del codice.)
+- (Esito CI ospitata letto il 2026-12-26: vedi sezione Matrice CI. La suite di isolamento su Linux reale con Node 22 e stata eseguita nel run `qualita`: 213 test passati, vedi sezione Qualita del codice.)
 - Prompt interattivo del consenso `ask`: NON provato.
 - Refactoring di install.cjs e .claude/routing/delivery.cjs (CC alta, fuori scopo del run `qualita`).
 

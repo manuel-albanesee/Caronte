@@ -1,5 +1,28 @@
 # Verifica Caronte 2.4.0
 
+## Stato attuale (26 dicembre 2026)
+
+Questa sezione riporta lo stato al 26 dicembre 2026. Le sezioni successive sono le prove storiche della versione 2.4.0, iniziate il 18 novembre 2026, e restano come erano.
+
+### CI su main
+
+Run GitHub Actions 51918598501 del workflow `tests`, push su main, commit 8a6ec4d, 26 dicembre 2026, esito success. Comando eseguito: `node --test tests/*.test.cjs`.
+
+| Sistema | Node | Test | Superati | Falliti | Saltati |
+|---|---|---|---|---|---|
+| ubuntu-latest | 22.24.0 | 2085 | 2079 | 0 | 6 |
+| ubuntu-latest | 24.24.0 | 2085 | 2079 | 0 | 6 |
+| windows-latest | 22.24.0 | 2085 | 2052 | 0 | 33 |
+| windows-latest | 24.24.0 | 2085 | 2052 | 0 | 33 |
+
+I test saltati non contano come superati. Su ubuntu sono saltati i test che richiedono Sandlock reale (non presente sul runner) e quelli solo Windows. Su windows sono saltati i test solo POSIX, quelli che richiedono Sandlock reale e la sonda MXC. La CI quindi non attesta il confinamento reale: né Sandlock reale né MXC sono stati eseguiti nella CI.
+
+### MXC su Windows
+
+La prova di MXC su Windows con PSEC non è stata eseguita. Richiede una macchina Windows con PSEC abilitato; il rinvio è tracciato nella issue 18. Nella CI la sonda MXC (`tests/mxc-probe.test.cjs`) è saltata con il motivo: su ubuntu "solo Windows (MXC ProcessContainer)", su windows "Windows ProcessContainer non disponibile: PSEC non abilitato". Il workflow `.github/workflows/mxc-windows-psec.yml`, pensato per un runner con PSEC, non ha esecuzioni. La fase 04 su un host Windows build 26200 è una prova storica e parziale; la fase 05 (varianti UI granulari) non è stata eseguita. Dettagli in `docs/Caronte_Esito_Test_MXC.md` e `docs/Caronte_Evidenze_P1_MXC.md`.
+
+## Prove storiche della versione 2.4.0
+
 18 novembre 2026. Ambiente di esecuzione Linux, Node v24.22.3. Lo ZIP contiene la suite e il relativo risultato TAP, eseguibili senza dipendenze npm.
 
 ## Piano di supervisione e ripresa
@@ -86,7 +109,7 @@ restano da svolgere.
 
 ## Conteggi dei test nel tempo
 
-I numeri citati sopra (70, 67 e 63 test) fotografano esecuzioni diverse in date diverse: la suite è cresciuta e ciascuna sezione riporta il conteggio di quel momento, non il totale attuale. Ultima esecuzione completa (`node --test tests/*.test.cjs`, Windows, Node 25.8.0): 141 test, 137 superati, 0 falliti, 4 saltati (alcuni per eseguibili non firmati bloccati da Windows). La CI della PR #7 ha superato gli stessi test su ubuntu e windows con Node 22 e 24. Questo conteggio cambia a ogni nuovo test: per il valore corrente esegui il comando.
+I numeri citati sopra (70, 67 e 63 test) fotografano esecuzioni diverse in date diverse: la suite è cresciuta e ciascuna sezione riporta il conteggio di quel momento. Esecuzione completa locale precedente (`node --test tests/*.test.cjs`, Windows, Node 25.8.0): 141 test, 137 superati, 0 falliti, 4 saltati (alcuni per eseguibili non firmati bloccati da Windows). La CI della PR #7 aveva superato gli stessi test su ubuntu e windows con Node 22 e 24. Per i conteggi attuali vedi la sezione "Stato attuale (26 dicembre 2026)" in cima. Il conteggio cambia a ogni nuovo test: per il valore corrente esegui il comando.
 
 ## Profili ECC inclusi
 

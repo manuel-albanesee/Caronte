@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "runId": "stato-verifica-001",
+  "objective": "Aggiornare VERIFICA.md e docs/Caronte_Dossier_Accettazione_Isolamento.md con lo stato reale di CI (run 51918598501 su main, 26 dicembre 2026) e MXC (prova con PSEC non eseguita, issue 18), conservando i dati storici.",
+  "stages": [
+    {
+      "id": "01_documenti",
+      "contract": ".icm/stato-verifica/01_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/stato-verifica/input/ci-main-51918598501.txt",
+        ".icm/stato-verifica/input/modifiche.md",
+        ".icm/stato-verifica/input/verifica-stato.cjs"
+      ],
+      "outputs": [
+        "VERIFICA.md",
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".icm/stato-verifica/01_documenti/output/stato-verifica-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {"command": "node", "args": [".icm/stato-verifica/input/verifica-stato.cjs"], "timeoutMs": 60000}
+    }
+  ]
+}
