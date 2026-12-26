@@ -304,11 +304,15 @@ test('V13 apply: modifiche estranee e staging preesistente conservati, replay no
   assert.equal(journal.patchDigest, p.frozen.patchDigest);
   assert.equal(journal.receiptDigest, p.receipt.receiptDigest);
   assert.ok(journal.before && journal.after);
-  // replay: no-op anche se il file nel frattempo cambia
+  // replay con tree registrato: NOOP storico; dopo una modifica successiva: stato-divergente
+  const noop = d.applyCandidate(p.args);
+  assert.equal(noop.status, 'NOOP');
+  assert.equal(noop.historical, true);
+  assert.equal(noop.satisfiesIcm, false);
   write(p.repo, 'a.txt', 'cambiato dopo\n');
   const again = d.applyCandidate(p.args);
-  assert.equal(again.status, 'NOOP');
-  assert.equal(again.replay, true);
+  assert.equal(again.status, 'BLOCCATO');
+  assert.equal(again.category, 'stato-divergente');
   assert.equal(read(p.repo, 'a.txt'), 'cambiato dopo\n');
 });
 

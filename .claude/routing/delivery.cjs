@@ -681,9 +681,9 @@ function checkIsolated(repo, spec, grant, mod, started) {
   const { file: receiptFile } = mod.writeTestReceipt(hostDir, {
     runId: spec.id, attemptId, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest,
     tests: results.map((r, i) => ({ id: testId(spec.tests[i]), status: r.exitCode === 0 && !r.error ? 'passed' : 'failed', ran: r.ran })),
-    ok, simulated,
+    ok, simulated, policyDigest: loadPolicy({ root: repo.root }).digest,
   });
-  save(receipt, { isolated: true, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest, receiptFile, ok,
+  save(receipt, { isolated: true, attemptId, producerId: grant.agent || null, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest, receiptFile, ok,
     ...(simulated ? { simulated: true } : {}), results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
     id: spec.id, inputTree: frozen.candidateDigest, outcome: ok ? 'pass' : 'fail', durationMs: Date.now() - started, checks: results.length });
@@ -705,7 +705,7 @@ function reviewIsolated(repo, spec, mod, dir) {
   fs.writeFileSync(patch, frozen.patch, { mode: 0o600 });
   save(path.join(dir, 'frozen.json'), { baseCommit: spec.isolation.baseCommit, candidateDigest: frozen.candidateDigest,
     patchDigest: frozen.patchDigest, files: frozen.files });
-  let checks = 'not-run', freshness = 'unverified', testEvidence = [], receiptPath, simulated = false;
+  let checks = 'not-run', freshness = 'unverified', testEvidence = [], receiptPath, simulated = false, binding = null;
   const record = path.join(dir, 'test.json');
   if (fs.existsSync(record)) {
     const report = read(record);
@@ -715,6 +715,7 @@ function reviewIsolated(repo, spec, mod, dir) {
     const key = mod.loadHostKey(hostDir);
     const verdict = receipt ? mod.validateReceipt(receipt, { expectedCandidateDigest: frozen.candidateDigest,
       expectedPatchDigest: frozen.patchDigest, key, allowSimulated: true }) : { valid: false };
+    binding = receipt ? reviewBinding(mod, spec, receipt) : null;
     freshness = report.candidateDigest === frozen.candidateDigest && report.patchDigest === frozen.patchDigest ? 'current' : 'obsolete';
     simulated = !!(receipt && receipt.simulated === true);
     checks = freshness === 'obsolete' ? 'stale' : verdict.valid ? 'pass' : 'fail';
@@ -723,8 +724,37 @@ function reviewIsolated(repo, spec, mod, dir) {
       outcome: result.exitCode === 0 && !result.error ? 'pass' : 'fail',
       exitCode: Number.isInteger(result.exitCode) ? result.exitCode : null, error: result.error || null, log: result.log }));
   }
-  return { patch, changed: frozen.files.map(file => file.path), checks, simulated, freshness, testEvidence, receiptPath,
+  return { patch, changed: frozen.files.map(file => file.path), checks, simulated, freshness, testEvidence, receiptPath, binding,
     candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest };
+}
+// Valori attesi dall'orchestratore: vengono da piano, registro del check e policy correnti, mai da ricevuta o report.
+function expectedEvidence(repo, spec, record) {
+  const { digest, effective } = loadPolicy({ root: repo.root });
+  return { runId: spec.id, attemptId: record.attemptId, policyDigest: digest, testIds: spec.tests.map(testId),
+    producerId: record.producerId ?? undefined, mode: effective.mode };
+}
+// Campi che il revisore riporta nel report: legano l'approvazione a queste prove e a nessun'altra.
+function reviewBinding(mod, spec, receipt) {
+  return { runId: receipt.runId, attemptId: receipt.attemptId, receiptDigest: receipt.receiptDigest, policyDigest: receipt.policyDigest,
+    criteriaDigest: mod.criteriaDigestOf(spec.criteria.map(item => item.id)) };
+}
+// Il report firmato deve provenire dal revisore, mai da un percorso scrivibile dal worker.
+function reviewerReport(repo, reportFile) {
+  if (within(realResolve(path.resolve(reportFile)), realResolve(candidateRoot(repo)))) throw Error('Il report non può stare nelle copie candidate: salvalo fuori dalla radice dei candidati.');
+  return read(reportFile);
+}
+function frozenDelivery(dir, spec) {
+  if (!fs.existsSync(path.join(dir, 'frozen.json'))) throw Error('Esegui prima review: manca il congelamento (frozen.json).');
+  const frozen = read(path.join(dir, 'frozen.json'));
+  if (!Array.isArray(frozen.files) || !frozen.files.every(file => spec.files.includes(file && file.path))) throw Error('Il congelamento tocca file fuori dal piano: rifai review.');
+  return frozen;
+}
+function isolatedReceipt(record, spec) {
+  if (!record.receiptFile) return null;
+  const receipt = read(record.receiptFile);
+  const got = (receipt.tests || []).map(t => t && t.id).sort().join('\n');
+  if (receipt.runId !== spec.id || spec.tests.map(testId).sort().join('\n') !== got) throw Error('La ricevuta dei test non corrisponde a questo piano: ripeti il check.');
+  return receipt;
 }
 // Applica al repository reale la patch congelata e verificata (solo coordinatore, con --confirm). Mai chiamabile dal worker:
 // l'hook gli consente soltanto check e remove.
@@ -735,24 +765,18 @@ function applyIsolated(root, id, reportFile, confirm, allowSimulated = false) {
   if (!mod) throw Error('Isolamento disattivato: apply richiede la modalità isolata attiva.');
   const dir = path.join(repo.state, id);
   const hostDir = hostStateDir(repo);
-  if (!fs.existsSync(path.join(dir, 'frozen.json'))) throw Error('Esegui prima review: manca il congelamento (frozen.json).');
-  const frozen = read(path.join(dir, 'frozen.json'));
+  const frozen = frozenDelivery(dir, spec);
   const record = read(path.join(dir, 'test.json'));
-  const receipt = record.receiptFile ? read(record.receiptFile) : null;
-  // Il report firmato qui deve provenire dal revisore, mai da un percorso scrivibile dal worker.
-  const reportReal = realResolve(path.resolve(reportFile));
-  if (within(reportReal, realResolve(candidateRoot(repo)))) throw Error('Il report non può stare nelle copie candidate: salvalo fuori dalla radice dei candidati.');
-  if (!Array.isArray(frozen.files) || !frozen.files.every(file => spec.files.includes(file && file.path))) throw Error('Il congelamento tocca file fuori dal piano: rifai review.');
-  if (receipt) {
-    const want = spec.tests.map(testId).sort().join('\n'), got = (receipt.tests || []).map(t => t && t.id).sort().join('\n');
-    if (receipt.runId !== spec.id || want !== got) throw Error('La ricevuta dei test non corrisponde a questo piano: ripeti il check.');
-  }
-  const report = mod.signReport(hostDir, read(reportFile));
+  const reported = reviewerReport(repo, reportFile);
+  const receipt = isolatedReceipt(record, spec);
+  const expected = expectedEvidence(repo, spec, record);
+  const report = mod.signReport(hostDir, reported, { producerId: expected.producerId });
   const result = mod.applyCandidate({
     repoRoot: repo.root, patchFile: path.join(dir, 'candidate.patch'), patchDigest: frozen.patchDigest,
     expectedCandidateDigest: frozen.candidateDigest, criteriaIds: spec.criteria.map(item => item.id), stateDir: hostDir,
     baseCommit: frozen.baseCommit, scopeFiles: frozen.files, receipt, report, confirm: confirm === true,
     journalDir: path.join(dir, 'journal'), allowedWrite: spec.files, allowProtected: [], allowSimulated: allowSimulated === true,
+    expected, readPolicy: () => loadPolicy({ root: repo.root }),
   });
   save(path.join(dir, 'apply.json'), result);
   if (['APPLIED', 'NOOP', 'RECOVERED'].includes(result.status)) fs.rmSync(spec.isolation.candidateDir, { recursive: true, force: true });
@@ -816,7 +840,7 @@ function reviewDirect(repo, spec, dir) {
 }
 function isolatedOutcome(iso) {
   return { ...iso, current: iso.candidateDigest, simulated: iso.simulated === true,
-    extra: { isolated: true, candidateDigest: iso.candidateDigest, patchDigest: iso.patchDigest } };
+    extra: { isolated: true, candidateDigest: iso.candidateDigest, patchDigest: iso.patchDigest, binding: iso.binding } };
 }
 const NEXT_CHECK = {
   pass: 'orchestratore: revisione del diff; poi suite completa se pertinente',

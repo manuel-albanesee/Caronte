@@ -299,7 +299,7 @@ function goodReceipt(tests) {
 
 test('validateReceipt: firma, chiave e test con motivi esatti (L491, L535, L538)', () => {
   const g = goodReceipt([{ id: 't', status: 'passed', ran: 1 }]);
-  assert.deepEqual(d.validateReceipt(g.receipt, { ...g.opts, key: g.key }), { valid: true, reasons: [] });
+  assert.deepEqual(d.validateReceipt(g.receipt, { ...g.opts, key: g.key }), { valid: true, reasons: [], warnings: [] });
   const sig = 'firma ricevuta non valida o chiave host mancante';
   assert.ok(d.validateReceipt(g.receipt, { ...g.opts, key: Buffer.alloc(31) }).reasons.includes(sig));
   assert.ok(d.validateReceipt(g.receipt, { ...g.opts, key: 'stringa' }).reasons.includes(sig));
@@ -597,7 +597,7 @@ test('validateReceipt: firma non stringa con testo esadecimale e rifiutata (L491
   const fake = { toString: () => g.receipt.signature };
   assert.ok(d.validateReceipt({ ...g.receipt, signature: fake }, { ...g.opts, key: g.key }).reasons.includes(sig));
   assert.ok(d.validateReceipt({ ...g.receipt, signature: 'g'.repeat(64) }, { ...g.opts, key: g.key }).reasons.includes(sig));
-  assert.deepEqual(d.validateReceipt(g.receipt, { ...g.opts, key: g.key }), { valid: true, reasons: [] });
+  assert.deepEqual(d.validateReceipt(g.receipt, { ...g.opts, key: g.key }), { valid: true, reasons: [], warnings: [] });
 });
 
 test('acquireRepoLock: soglia esatta di 10 minuti (L668)', () => {
