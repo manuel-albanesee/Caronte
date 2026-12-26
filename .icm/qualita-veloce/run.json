@@ -1,7 +1,7 @@
 {
   "version": 1,
   "runId": "qualita-veloce-001",
-  "objective": "Rendere mutator e crapper piu' veloci senza eliminare controlli: parallelismo (D1), righe delle funzioni toccate (D2), riuso solo con impronta coincidente (D3, I3, I4), test per file con bail runner (D4, I1), ricevuta v2 controllata dal check (D5, D6), prova di esecuzione al posto di tested-at (D7), confronto sequenziale/parallelo/incrementale (D8), dryer obbligatorio nelle ricevute v2 con prova di lettura e coppie toccate motivate (DR1-DR12), correzione dei test che falliscono su Windows prima del merge su main (W1-W6, fase 03b), poi rivalidazione di percorso-leggero 01-03. Parte dopo la chiusura di percorso-leggero 03 e precede la sua 04. Disegno in input/disegno-consolidato.md (base 44e6f30). Crapper sotto 10, dryer e mutator obbligatori su ogni file di codice consegnato.",
+  "objective": "Rendere mutator e crapper piu' veloci senza eliminare controlli: parallelismo (D1), righe delle funzioni toccate (D2), riuso solo con impronta coincidente (D3, I3, I4), test per file con bail runner (D4, I1), ricevuta v2 controllata dal check (D5, D6), prova di esecuzione al posto di tested-at (D7), confronto sequenziale/parallelo/incrementale (D8), dryer obbligatorio nelle ricevute v2 con prova di lettura e coppie toccate motivate (DR1-DR12), correzione dei test che falliscono su Windows prima del merge su main (W1-W6, fase 03b), poi rivalidazione di percorso-leggero 01-03; distribuzione di tools/ub-quality/bail-runner.cjs tra gli asset extra di install.cjs (F1, fase 05). Parte dopo la chiusura di percorso-leggero 03 e precede la sua 04. Disegno in input/disegno-consolidato.md (base 44e6f30). Crapper sotto 10, dryer e mutator obbligatori su ogni file di codice consegnato.",
   "stages": [
     {
       "id": "01_ricevuta-v2",
@@ -168,6 +168,43 @@
           "04_banco"
         ],
         "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "05_distribuzione-kit",
+      "objective": "Correggere F1: install.cjs distribuisce tools/ub-quality/ub-quality.cjs ma non tools/ub-quality/bail-runner.cjs, che il wrapper richiede (ub-quality.cjs:13), quindi nel progetto installato ub-quality non parte. Aggiungere bail-runner.cjs a extraAssets (install.cjs:22) e in tests/kit-extra-assets.test.cjs aggiornare A10/A10b/A11 e aggiungere A13, una regressione generale che segue in modo transitivo i require relativi degli asset extra e li vuole tutti distribuiti; rosso prima della correzione, percorsi POSIX, nessuna shell, nessun test condizionato a win32. Ricevuta v2 con crapper, dryer e mutator su install.cjs.",
+      "contract": ".icm/qualita-veloce/05_distribuzione-kit/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-veloce/input/disegno-consolidato.md",
+        "tools/ub-quality/ub-quality.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "auto-update.cjs",
+        "tests/ptc-local-install.test.cjs"
+      ],
+      "outputs": [
+        "install.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        ".icm/qualita-veloce/05_distribuzione-kit/output/quality.json",
+        ".icm/qualita-veloce/05_distribuzione-kit/output/review.json",
+        ".icm/qualita-veloce/05_distribuzione-kit/output/qualita-veloce-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_wrapper-veloce"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/qualita-veloce/05_distribuzione-kit",
+          "--tests",
+          "tests/kit-extra-assets.test.cjs",
+          "tests/ptc-local-install.test.cjs"
+        ],
+        "timeoutMs": 300000
       }
     }
   ]
