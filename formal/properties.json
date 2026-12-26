@@ -117,7 +117,10 @@
             "test": "F02 T06: revisione manomessa"
           }
         ],
-        "T20": [],
+        "T20": [
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"},
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"}
+        ],
         "T22": [],
         "T25": [],
         "T32": []
@@ -269,8 +272,19 @@
       },
       "z3": false,
       "casi": {
-        "T07": [],
-        "T20": [],
+        "T07": [
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: Begin registra prima del permesso e la conclusione toglie una volta"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: conclusione duplicata o fallimento tardivo non scrivono"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: PermissionDenied chiude l'operazione"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: due operazioni parallele concluse fuori ordine"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: costo di una registrazione"}
+        ],
+        "T20": [
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"},
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"}
+        ],
         "T22": [],
         "T32": []
       }
