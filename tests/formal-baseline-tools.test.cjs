@@ -157,12 +157,13 @@ function autopilot(t) {
   const event = { session_id: session, transcript_path: transcriptPath, cwd: root };
   const prompt = 'autopilota approva ' + manifest + ' ' + ap.fingerprint(root, manifest).short;
   const human = { type: 'user', origin: { kind: 'human' }, message: { content: prompt } };
-  const assistant = { type: 'assistant', message: { usage: { input_tokens: 10, output_tokens: 5 }, content: [] } };
+  let uuidSeq = 0;
+  const assistant = () => ({ type: 'assistant', uuid: 'a' + (++uuidSeq), message: { usage: { input_tokens: 10, output_tokens: 5 }, content: [] } });
   const transcript = (...rows) => fs.writeFileSync(transcriptPath, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   const read = () => ap.readState(root, session);
   const stop = (now) => ap.onStop(root, event, now);
   const activate = () => {
-    transcript(human, assistant);
+    transcript(human, assistant());
     ap.onPrompt(root, { ...event, prompt }, NOW);
     const out = stop(NOW + 1);
     assert.equal(out?.decision, 'block', 'impianto: attivazione con continuazione');
@@ -181,7 +182,7 @@ test('R7a: cambiare policy.json cambia l\'impronta e ferma la continuazione', as
     put(f.root, '.claude/routing/policy.json', '{"mode":"strict"}');
     const after = f.ap.fingerprint(f.root, f.manifest).fingerprint;
     check('R7a', after !== before, 'impronta invariata dopo la modifica di policy.json');
-    f.transcript(f.human, f.assistant, f.assistant);
+    f.transcript(f.human, f.assistant(), f.assistant());
     check('R7a', f.stop(NOW + 2)?.decision !== 'block', 'continuazione prosegue con policy cambiata');
   });
 });
@@ -190,7 +191,7 @@ test('R7b: un stop da CLI durante onStop non va perso', async (t) => {
   await knownDefect('R7b', async () => {
     const f = autopilot(t);
     f.activate();
-    f.transcript(f.human, f.assistant, f.assistant);
+    f.transcript(f.human, f.assistant(), f.assistant());
     const transcript = path.resolve(f.transcriptPath);
     const stopFromCli = () => f.ap.main(['stop', f.session], cleanEnv({ CLAUDE_PROJECT_DIR: f.root }), () => {});
     interleaveRead((file) => path.resolve(file) === transcript, stopFromCli, () => f.stop(NOW + 2));

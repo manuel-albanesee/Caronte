@@ -825,6 +825,34 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R7c: un file non tracciato rende l'impronta non pulita",
             "difetto": "R7c"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: approvazione registrata con policy, worktree, revisione e senza evento"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: configurazione formale locale cambiata ferma l'autopilota"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: stato copiato in un altro worktree non autorizza"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: stato di una versione futura non continua"
           }
         ],
         "T28": [
@@ -832,10 +860,52 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R7b: un stop da CLI durante onStop non va perso",
             "difetto": "R7b"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: due Stop dello stesso evento danno una sola continuazione"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: prompt umano durante lo Stop vince sulla continuazione"
           }
         ],
-        "T29": [],
-        "T32": []
+        "T29": [
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione"
+          }
+        ],
+        "T32": [
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: commitIf con revisione o stopEpoch vecchi non scrive"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: errore interno mette in pausa e non continua"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile"
+          }
+        ]
       }
     },
     "F11": {
