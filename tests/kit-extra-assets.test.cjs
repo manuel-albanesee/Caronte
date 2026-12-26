@@ -117,3 +117,10 @@ test('A13 require relativi degli asset extra risolti in file distribuiti', t => 
   fs.writeFileSync(path.join(kit, 'tools/ub-quality/non-distribuito.cjs'), '');
   assert.deepEqual(undistributedRequires(kit), ['tools/ub-quality/ub-quality.cjs richiede tools/ub-quality/non-distribuito.cjs, non distribuito']);
 });
+
+test('D1 strumenti formali fuori dalla distribuzione del kit', () => {
+  const { kitAsset } = require('../install.cjs');
+  for (const rel of ['formal/gate.cjs', 'formal/properties.json', 'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs']) {
+    assert.equal(kitAsset(rel), false, rel);
+  }
+});
