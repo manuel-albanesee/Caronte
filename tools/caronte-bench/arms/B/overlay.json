@@ -2,27 +2,6 @@
   "arm": "B",
   "distributed": false,
   "experimental": true,
-  "scope": "icm-chain-light-work",
-  "files": [
-    {
-      "path": ".claude/routing/policy.cjs",
-      "reason": "Per i lavori leggeri la delega di scrittura può usare il marcatore LAVORO_LEGGERO al posto di ICM_RUN e ICM_STAGE.",
-      "edits": [
-        {
-          "find": "  if (write && (!meta.ICM_RUN || !meta.ICM_STAGE)) {",
-          "replace": "  const lavoroLeggero = typeof meta.LAVORO_LEGGERO === 'string' && meta.LAVORO_LEGGERO.trim() !== '';\n  if (write && !lavoroLeggero && (!meta.ICM_RUN || !meta.ICM_STAGE)) {"
-        }
-      ]
-    },
-    {
-      "path": ".claude/hooks/validate-agent-brief.cjs",
-      "reason": "Il validatore del brief deve riconoscere LAVORO_LEGGERO come metadato di INPUT, altrimenti la riga verrebbe ignorata.",
-      "edits": [
-        {
-          "find": "'ICM_SKIP', 'FSR_SKIP']) {",
-          "replace": "'ICM_SKIP', 'FSR_SKIP', 'LAVORO_LEGGERO']) {"
-        }
-      ]
-    }
-  ]
+  "scope": "light-path-off",
+  "files": []
 }

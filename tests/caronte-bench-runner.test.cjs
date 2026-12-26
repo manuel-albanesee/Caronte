@@ -10,6 +10,7 @@ const PRIVATE_TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-proc-'));
 process.env.TMPDIR = process.env.TMP = process.env.TEMP = PRIVATE_TMP;
 delete process.env.CARONTE_ECC_FULL;
 delete process.env.CARONTE_DELEGATION;
+delete process.env.CARONTE_LIGHT;
 delete process.env.CLAUDE_CODE_SUBAGENT_MODEL;
 process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-cfg-'));
 const { makeIndex } = require('./helpers/fsr-index.cjs');
@@ -30,50 +31,140 @@ test.after(() => {
 // Con .claude symlink (copia del mutator) git non entra nel link: si elenca dal percorso reale.
 const tracked = () => execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: fs.realpathSync(path.join(REPO, '.claude')), encoding: 'utf8' })
   .split('\0').filter(Boolean).map((f) => path.join('.claude', f));
+// Il kit non porta settings.json condivisi: lo creano i test che ne hanno bisogno.
+const kitFiles = () => tracked().filter((x) => x.split(path.sep).join('/') !== '.claude/settings.json');
 function copyKit() {
   const proj = tmp('bench-kit-');
-  for (const f of tracked()) {
+  for (const f of kitFiles()) {
     fs.mkdirSync(path.dirname(path.join(proj, f)), { recursive: true });
     fs.copyFileSync(path.join(REPO, f), path.join(proj, f));
   }
   return proj;
 }
 
+const HEAD = { arm: 'B', distributed: false, experimental: true, scope: 'light-path-off' };
+// Fixture sintetica del motore overlay: file e testi propri nella copia del kit.
+const synFile = (proj, i) => {
+  const rel = `.claude/hooks/syn${i}.cjs`;
+  fs.mkdirSync(path.join(proj, '.claude', 'hooks'), { recursive: true });
+  fs.writeFileSync(path.join(proj, rel), `alfa ${i}\n`);
+  return { path: rel, reason: 'x'.repeat(30), edits: [{ find: 'alfa', replace: 'beta' }] };
+};
+
 test('overlay B: forma dichiarata', () => {
   assert.equal(OV.arm, 'B');
   assert.equal(OV.distributed, false);
   assert.equal(OV.experimental, true);
-  assert.equal(OV.scope, 'icm-chain-light-work');
-  assert.equal(OV.files.length, 2);
+  assert.equal(OV.scope, 'light-path-off');
+  assert.deepEqual(OV.files, []);
 });
 
-test('applyOverlay cambia solo la copia e il checkRouting differisce solo per LAVORO_LEGGERO', () => {
+test('copyKit senza settings.json condiviso: applyOverlay con files vuoti non cambia nulla', () => {
   const proj = copyKit();
-  const orig = fs.readFileSync(path.join(REPO, '.claude', 'routing', 'policy.cjs'), 'utf8');
-  assert.deepEqual(B.applyOverlay(proj, OV), OV.files.map((f) => f.path).sort());
-  assert.equal(fs.readFileSync(path.join(REPO, '.claude', 'routing', 'policy.cjs'), 'utf8'), orig);
-  const kp = require(path.join(REPO, '.claude', 'routing', 'policy.cjs'));
+  assert.ok(!fs.existsSync(path.join(proj, '.claude', 'settings.json')));
+  assert.ok(fs.existsSync(path.join(proj, '.claude', 'routing', 'light-path.cjs')));
+  const snap = () => kitFiles().map((f) => fs.readFileSync(path.join(proj, f), 'utf8')).join('\0');
+  const before = snap();
+  assert.deepEqual(B.applyOverlay(proj, OV), []);
+  assert.equal(snap(), before);
+  assert.deepEqual(kitFiles().map((f) => fs.readFileSync(path.join(REPO, f), 'utf8')).join('\0'), before);
+});
+
+// Percorso leggero vero nella copia del kit: Git, piano di consegna con 1 sorgente .cjs e 1 test node, tool di qualita finti.
+function lightCopy() {
+  const proj = copyKit();
+  const gitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
+  const git = (...a) => execFileSync('git', ['-c', 'commit.gpgsign=false', ...a], { cwd: proj, encoding: 'utf8', env: gitEnv });
+  fs.mkdirSync(path.join(proj, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(proj, 'tests'), { recursive: true });
+  fs.writeFileSync(path.join(proj, 'src', 'a.cjs'), 'base\n');
+  fs.writeFileSync(path.join(proj, 'tests', 'a.test.cjs'), 'base\n');
+  git('init', '-q');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'base');
+  const tools = tmp('bench-ubtools-');
+  for (const t of ['crapper', 'dryer', 'mutator']) fs.writeFileSync(path.join(tools, t), '');
+  const delivery = require(path.join(proj, '.claude', 'routing', 'delivery.cjs'));
+  const saved = {};
+  for (const k of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM']) saved[k] = process.env[k];
+  Object.assign(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' });
+  try {
+    const made = delivery.plan(proj, { profile: 'implementazione-sonnet', files: ['src/a.cjs'],
+      tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'copre il modulo' }], criteria: [{ id: 'c1', description: 'funziona' }] });
+    return { proj, tools, plan: delivery.loadPlan(proj, made.id) };
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+}
+
+test('percorso leggero del kit: ok senza variabile, icm_gate con CARONTE_LIGHT=off, matrice identica con ICM', () => {
+  const { proj, tools, plan } = lightCopy();
   const bp = require(path.join(proj, '.claude', 'routing', 'policy.cjs'));
-  const kpol = kp.load(REPO, {});
   const bpol = bp.load(proj, {});
-  const out = (m, pol, root, agent, constraints, meta) => {
+  const out = (env, agent, constraints, meta) => {
     try {
-      m.checkRouting(pol, root, { tool_name: 'Agent', tool_input: { subagent_type: agent, description: 'x', prompt: 'x' } },
-        { constraints, meta, stage: null, run: null, plan: null, activeRuns: [], fsrAgents: [] }, {});
+      bp.checkRouting(bpol, proj, { tool_name: 'Agent', tool_input: { subagent_type: agent, description: 'x', prompt: 'x' } },
+        { constraints, meta, stage: null, run: null, plan, activeRuns: [], fsrAgents: [], objective: 'Correggi il bug in src/a.cjs' }, { UB_TOOLS_DIR: tools, ...env });
       return 'ok';
     } catch (e) { return `throw:${e.reason || 'error'}`; }
   };
   const W = { CAPABILITY: 'write', ROUTING: 'sviluppo' };
-  const SMALL = { LAVORO_LEGGERO: 'modifica di una riga con test noto' };
+  const SMALL = { LAVORO_LEGGERO: 'correzione puntuale di un bug nel modulo' };
   const ICM = { ICM_RUN: '.icm/x/run.json', ICM_STAGE: '01' };
-  assert.equal(out(kp, kpol, REPO, 'implementazione-sonnet', W, SMALL), 'throw:icm_gate');
-  assert.equal(out(bp, bpol, proj, 'implementazione-sonnet', W, {}), 'throw:icm_gate');
-  assert.equal(out(bp, bpol, proj, 'implementazione-sonnet', W, { LAVORO_LEGGERO: '' }), 'throw:icm_gate');
-  assert.equal(out(bp, bpol, proj, 'implementazione-sonnet', W, { ICM_SKIP: 'x', ...SMALL }), 'throw:icm_gate');
+  assert.equal(out({}, 'implementazione-sonnet', W, SMALL), 'ok');
+  assert.equal(out({ CARONTE_LIGHT: 'off' }, 'implementazione-sonnet', W, SMALL), 'throw:icm_gate');
+  assert.equal(out({}, 'implementazione-sonnet', W, {}), 'throw:icm_gate');
+  assert.equal(out({}, 'implementazione-sonnet', W, { LAVORO_LEGGERO: '' }), 'throw:icm_gate');
+  assert.equal(out({}, 'implementazione-sonnet', W, { ICM_SKIP: 'x', ...SMALL }), 'throw:icm_gate');
   for (const [agent, c] of [['implementazione-sonnet', W], ['general-purpose', W], ['decisione-opus', { CAPABILITY: 'write', ROUTING: 'meccanica' }],
     ['implementazione-sonnet', { CAPABILITY: 'write' }], ['ricerca-haiku', { ROUTING: 'ricerca' }]]) {
-    assert.equal(out(bp, bpol, proj, agent, c, SMALL), out(kp, kpol, REPO, agent, c, ICM), `${agent} ${JSON.stringify(c)}`);
+    assert.equal(out({ CARONTE_LIGHT: 'off' }, agent, c, ICM), out({}, agent, c, ICM), `${agent} ${JSON.stringify(c)}`);
   }
+});
+
+test('kitEnv: CARONTE_LIGHT off per B, on per C, assente per A, una sola chiave', () => {
+  const light = (arm, v, key = 'CARONTE_LIGHT') => {
+    const base = ctxFor();
+    return B.sessionEnvFor(arm, { ...base, baseEnv: { ...base.baseEnv, ...(v === undefined ? {} : { [key]: v }) } });
+  };
+  for (const v of [undefined, 'on', 'off', 'x']) {
+    assert.equal(light('B', v).CARONTE_LIGHT, 'off', `B ${v}`);
+    assert.equal(light('C', v).CARONTE_LIGHT, 'on', `C ${v}`);
+    assert.equal('CARONTE_LIGHT' in light('A', v), false, `A ${v}`);
+  }
+  const lk = (e) => Object.keys(e).filter((k) => /^CARONTE_LIGHT$/i.test(k));
+  assert.deepEqual(lk(light('C', 'off', 'Caronte_Light')), ['CARONTE_LIGHT']);
+  assert.equal(light('C', 'off', 'Caronte_Light').CARONTE_LIGHT, 'on');
+  assert.deepEqual(lk(light('B', 'on', 'caronte_light')), ['CARONTE_LIGHT']);
+  assert.equal(light('B', 'on', 'caronte_light').CARONTE_LIGHT, 'off');
+});
+
+test('kitSettingsOk: solo permissions ed env con la sola CARONTE_LIGHT; preflight rifiuta settings condivisi estranei', () => {
+  const ok = B.kitSettingsOk;
+  assert.equal(ok({ permissions: {} }), true);
+  assert.equal(ok({}), true);
+  assert.equal(ok({ permissions: {}, env: { CARONTE_LIGHT: 'off' } }), true);
+  assert.equal(ok({ env: { CARONTE_LIGHT: 'on' } }), true);
+  assert.equal(ok({ permissions: {}, hooks: {} }), false);
+  assert.equal(ok({ permissions: {}, env: {} }), false);
+  assert.equal(ok({ permissions: {}, env: { CARONTE_LIGHT: 'off', FSR_HOME: 'x' } }), false);
+  assert.equal(ok({ permissions: {}, env: { FSR_HOME: 'x' } }), false);
+  assert.equal(ok({ env: null }), false);
+  assert.equal(ok(null), false);
+  const withShared = (settings) => {
+    const c = preCtx().c;
+    const inner = c.install;
+    c.install = (project, arm, ctx) => {
+      inner(project, arm, ctx);
+      if (settings && arm !== 'A') fs.writeFileSync(path.join(project, '.claude', 'settings.json'), JSON.stringify(settings));
+    };
+    return B.preflight(P, c);
+  };
+  assert.equal(withShared(null).checks.configIsolation, true);
+  assert.equal(withShared({ permissions: { deny: [] }, env: { CARONTE_LIGHT: 'off' } }).checks.configIsolation, true);
+  const bad = withShared({ permissions: {}, hooks: {} });
+  assert.equal(bad.checks.configIsolation, false);
+  assert.deepEqual(Object.entries(bad.checks).filter(([, v]) => !v).map(([k]) => k), ['configIsolation']);
 });
 
 test('piano: 49 righe, 1 warmup, rep 1 e 2; pilota 7 righe', () => {
@@ -164,7 +255,7 @@ test('prompt, trattamento e argomenti', () => {
 const fakeInstall = (calls) => (project, arm) => {
   calls.push(arm);
   fs.mkdirSync(path.join(project, '.claude'), { recursive: true });
-  for (const f of tracked()) {
+  for (const f of kitFiles()) {
     fs.mkdirSync(path.dirname(path.join(project, f)), { recursive: true });
     fs.copyFileSync(path.join(REPO, f), path.join(project, f));
   }
@@ -190,8 +281,12 @@ test('setupArm: A senza kit, B con overlay solo per lavori leggeri, deny nelle s
   assert.deepEqual(B.readJson(path.join(b.project, '.claude', 'settings.local.json')).permissions.deny, B.denyRules(P, b));
   assert.ok(!fs.existsSync(path.join(b.project, '.claude', 'settings.json')) || !(B.readJson(path.join(b.project, '.claude', 'settings.json')).permissions || {}).deny?.includes(B.denyRules(P, b)[0]));
   const pol = fs.readFileSync(path.join(b.project, '.claude', 'routing', 'policy.cjs'), 'utf8');
-  assert.match(pol, /lavoroLeggero/);
-  assert.match(fs.readFileSync(path.join(b.project, 'CLAUDE.md'), 'utf8'), /Variante sperimentale non distribuita/);
+  assert.doesNotMatch(pol, /lavoroLeggero/);
+  assert.equal(pol, fs.readFileSync(path.join(REPO, '.claude', 'routing', 'policy.cjs'), 'utf8'));
+  const md = fs.readFileSync(path.join(b.project, 'CLAUDE.md'), 'utf8');
+  assert.match(md, /Variante sperimentale non distribuita/);
+  assert.match(md, /percorso leggero spento/);
+  assert.equal(B.sessionEnvFor('B', b).CARONTE_LIGHT, 'off');
   const c = ctxFor({ install: fakeInstall(calls) });
   B.setupArm('B', chain, P, c);
   assert.doesNotMatch(fs.readFileSync(path.join(c.project, '.claude', 'routing', 'policy.cjs'), 'utf8'), /lavoroLeggero/);
@@ -213,23 +308,30 @@ test('initBaseline: template vuoto, gpgsign spento, errore di git lanciato', () 
 
 test('applyOverlay valida e non scrive nulla se qualcosa non va', () => {
   const proj = copyKit();
-  const snap = () => tracked().map((f) => fs.readFileSync(path.join(proj, f), 'utf8')).join('\0');
+  const f0 = synFile(proj, 0);
+  const f1 = synFile(proj, 1);
+  const snap = () => [...tracked().map((f) => path.join(proj, f)), path.join(proj, f0.path), path.join(proj, f1.path)]
+    .filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\0');
   const before = snap();
-  const f0 = OV.files[0];
-  const bad = (patch) => ({ ...OV, ...patch });
+  const bad = (patch) => ({ ...HEAD, files: [], ...patch });
   const reason = 'x'.repeat(30);
   const cases = {
-    arm: bad({ arm: 'C' }), distributed: bad({ distributed: true }), experimental: bad({ experimental: false }), scope: bad({ scope: 'altro' }),
-    vuoto: bad({ files: [] }), troppi: bad({ files: Array(5).fill(f0) }), percorso: bad({ files: [{ ...f0, path: '.claude/agents/x.md' }] }),
+    arm: bad({ arm: 'C', files: [f0] }), distributed: bad({ distributed: true, files: [f0] }), experimental: bad({ experimental: false, files: [f0] }),
+    scope: bad({ scope: 'altro', files: [f0] }), 'scope vecchio': bad({ scope: 'icm-chain-light-work', files: [f0] }),
+    troppi: bad({ files: Array(5).fill(f0) }), percorso: bad({ files: [{ ...f0, path: '.claude/agents/x.md' }] }),
     fuori: bad({ files: [{ ...f0, path: '.claude/hooks/../../x.cjs' }] }), motivo: bad({ files: [{ ...f0, reason: 'corto' }] }),
     duplicati: bad({ files: [f0, f0] }),
-    'find assente': bad({ files: [f0, { ...OV.files[1], reason, edits: [{ find: 'NON-ESISTE-MAI', replace: 'y' }] }] }),
+    'find assente': bad({ files: [f0, { ...f1, reason, edits: [{ find: 'NON-ESISTE-MAI', replace: 'y' }] }] }),
   };
   for (const [name, ov] of Object.entries(cases)) {
     assert.throws(() => B.applyOverlay(proj, ov), /overlay|find|occorrenz|Error/i, name);
     assert.equal(snap(), before, name);
   }
-  assert.deepEqual(B.applyOverlay(proj, OV), OV.files.map((f) => f.path).sort());
+  assert.deepEqual(B.applyOverlay(proj, bad({})), []);
+  assert.equal(snap(), before);
+  assert.deepEqual(B.applyOverlay(proj, bad({ files: [f1, f0] })), [f0.path, f1.path]);
+  assert.equal(fs.readFileSync(path.join(proj, f0.path), 'utf8'), 'beta 0\n');
+  assert.equal(fs.readFileSync(path.join(proj, f1.path), 'utf8'), 'beta 1\n');
 });
 
 test('defaultInstall lancia install.cjs con --ecc-full e fallisce se lo stato non e 0', () => {
@@ -873,7 +975,11 @@ test('CLI: home fuori dal repo e percorsi assoluti anche con --state relativo', 
   assert.equal(c.stateFile, e.stateFile);
   assert.equal(c.homeKit, path.join(B.homeRootFor(e.stateDir), 'k'));
   assert.equal(c.homeA, path.join(B.homeRootFor(e.stateDir), 'a'));
-  assert.ok(path.isAbsolute(c.homeKit) && !c.homeKit.includes('caronte') && !c.homeKit.startsWith(REPO));
+  // Conta solo la parte scelta dal banco: la TMPDIR di chi lancia i test puo contenere «caronte».
+  const relHome = path.relative(PRIVATE_TMP, c.homeKit);
+  assert.ok(path.isAbsolute(c.homeKit) && !c.homeKit.startsWith(REPO));
+  assert.ok(relHome !== '' && !relHome.startsWith('..') && !path.isAbsolute(relHome), relHome);
+  assert.ok(!/caronte/i.test(relHome), relHome);
   assert.ok(fs.existsSync(c.homeKit) && fs.existsSync(c.homeA));
   assert.equal(B.homeRootFor(e.stateDir), B.homeRootFor(e.stateDir));
 });
@@ -1380,21 +1486,22 @@ test('piano: ordine esatto con seme fisso, riga di warmup con braccio e task ini
 
 test('overlay: confini di validazione e messaggio per ogni controllo', () => {
   const proj = copyKit();
-  const f0 = OV.files[0];
+  const f0 = synFile(proj, 0);
   const reason = 'x'.repeat(30);
   const nameOf = (ov) => { try { B.applyOverlay(proj, ov); return 'ok'; } catch (e) { return e.message; } };
-  const withEdits = (edits) => ({ ...OV, files: [{ ...f0, edits }] });
+  const withEdits = (edits) => ({ ...HEAD, files: [{ ...f0, edits }] });
   const e0 = f0.edits[0];
-  assert.equal(nameOf({ ...OV, files: [{ ...f0, reason }] }), 'ok');
-  assert.equal(nameOf({ ...OV, files: [{ ...f0, reason: ` ${'x'.repeat(29)} ` }] }), 'overlay non valido: file');
-  assert.equal(nameOf({ ...OV, files: [{ ...f0, reason: 'x'.repeat(29) }] }), 'overlay non valido: file');
+  assert.equal(nameOf({ ...HEAD, files: [{ ...f0, reason }] }), 'ok');
+  assert.equal(nameOf({ ...HEAD, files: [{ ...f0, reason: ` ${'x'.repeat(29)} ` }] }), 'overlay non valido: file');
+  assert.equal(nameOf({ ...HEAD, files: [{ ...f0, reason: 'x'.repeat(29) }] }), 'overlay non valido: file');
   for (const edits of [[null], [{ replace: 'y' }], [{ find: 5, replace: 'y' }], [{ find: '', replace: 'y' }], [{ find: 'a' }], [{ find: 'a', replace: 5 }], [e0, null]]) {
     assert.equal(nameOf(withEdits(edits)), 'overlay non valido: file', JSON.stringify(edits));
   }
-  assert.equal(nameOf({ ...OV, files: [f0, { ...f0 }] }), 'overlay non valido: duplicati');
-  assert.equal(nameOf({ ...OV, files: [f0, JSON.parse(JSON.stringify(f0))] }), 'overlay non valido: duplicati');
-  assert.equal(nameOf({ ...OV, files: [] }), 'overlay non valido: numero-file');
-  assert.equal(nameOf({ ...OV, files: Array(5).fill(f0).map((f, i) => ({ ...f, path: `.claude/hooks/h${i}.cjs` })) }), 'overlay non valido: numero-file');
+  assert.equal(nameOf({ ...HEAD, files: [f0, { ...f0 }] }), 'overlay non valido: duplicati');
+  assert.equal(nameOf({ ...HEAD, files: [f0, JSON.parse(JSON.stringify(f0))] }), 'overlay non valido: duplicati');
+  assert.equal(nameOf({ ...HEAD, files: [] }), 'ok');
+  assert.equal(nameOf({ ...HEAD, scope: 'icm-chain-light-work', files: [] }), 'overlay non valido: intestazione');
+  assert.equal(nameOf({ ...HEAD, files: Array(5).fill(f0).map((f, i) => ({ ...f, path: `.claude/hooks/h${i}.cjs` })) }), 'overlay non valido: numero-file');
 });
 
 test('ambiente: senza PATH di base la voce nasce con il cargo del kit, la chiave Path resta com e', () => {
@@ -1458,12 +1565,13 @@ test('preflight: usa il primo task del protocollo e la HOME del braccio A', () =
 // --- Casi mirati sui mutanti (fase 04) ---
 test('mutanti overlay: edits vuoti rifiutati, esattamente 4 file accettati, 5 no', () => {
   const proj = tmp('bench-ov-');
-  const head = { arm: 'B', distributed: false, experimental: true, scope: 'icm-chain-light-work' };
+  const head = HEAD;
   const mk = (n) => ({ path: `.claude/hooks/f${n}.cjs`, reason: 'x'.repeat(30), edits: [{ find: 'a', replace: 'b' }] });
   fs.mkdirSync(path.join(proj, '.claude', 'hooks'), { recursive: true });
   for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(proj, '.claude', 'hooks', `f${i}.cjs`), 'a');
   assert.throws(() => B.applyOverlay(proj, { ...head, files: [{ ...mk(0), edits: [] }] }), /overlay non valido: file$/);
   assert.throws(() => B.applyOverlay(proj, { ...head, files: [0, 1, 2, 3, 4].map(mk) }), /overlay non valido: numero-file$/);
+  assert.deepEqual(B.applyOverlay(proj, { ...head, files: [] }), []);
   assert.deepEqual(B.applyOverlay(proj, { ...head, files: [0, 1, 2, 3].map(mk) }), [0, 1, 2, 3].map((i) => `.claude/hooks/f${i}.cjs`));
 });
 
@@ -1752,6 +1860,21 @@ test('--remeasure: normalizza i costi, ricostruisce dal diff, conserva gli oraco
   B.applyRunOptions(ctx, { remeasure: 'si' }, { measure });
   assert.equal(seen.length, 1);
   assert.equal(JSON.stringify(ctx.state), snap);
+});
+
+test('--remeasure: la ricostruzione ignora core.autocrlf dell\'ambiente Git', () => {
+  const keys = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0'];
+  const saved = keys.map((k) => process.env[k]);
+  Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.autocrlf', GIT_CONFIG_VALUE_0: 'true' });
+  try {
+    const ctx = remeasureCtx();
+    let src = null;
+    B.applyRunOptions(ctx, { remeasure: 'si' }, { measure: (dir) => { src = fs.readFileSync(path.join(dir, 'src', 'extra.ts'), 'utf8'); return {}; } });
+    assert.equal(src, 'export const x = 1;\n');
+    assert.equal(src.includes('\r\n'), false);
+  } finally {
+    keys.forEach((k, i) => { if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i]; });
+  }
 });
 
 test('--remeasure: diff non applicabile, errore chiaro e stato invariato', () => {

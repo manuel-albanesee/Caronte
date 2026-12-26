@@ -1,0 +1,4862 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      3.15,
+      1.32,
+      1.39
+    ]
+  },
+  "stage": "04_banco",
+  "createdAt": "2026-12-26T04:21:34.318Z",
+  "startedAt": "2026-12-26T04:20:02.232Z",
+  "finishedAt": "2026-12-26T04:21:34.318Z",
+  "testCommand": "node --test tests/caronte-bench-runner.test.cjs",
+  "files": [
+    {
+      "path": "tools/caronte-bench/bench.cjs",
+      "test": false,
+      "sha256": "1e07fe342ff45faa7782154687948a884a44ebf3735b1be9ba95c774f01de773",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          33,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          369,
+          370,
+          371,
+          372,
+          373,
+          374,
+          375,
+          376,
+          377,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          477,
+          478,
+          479,
+          480,
+          481,
+          482
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "1e07fe342ff45faa7782154687948a884a44ebf3735b1be9ba95c774f01de773",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/caronte-bench-runner.test.cjs",
+          "node": "v22.23.5",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/caronte-bench-runner.test.cjs": {
+              "size": 149396,
+              "sha256": "9dbe48632466fb7ba3f5cf8223206d667e71c309def4d9bbb0b1010657ed622d"
+            }
+          },
+          "deps": "a54fc969906cb0ad86d5bdaa8b7423989d6d443ef4f61319507daa6b59bc4e30"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/percorso-leggero/04_banco/output/logs/mutator-1.log",
+          "sha256": "6e91d5fb4c7fb5ebf82e01ff205d2abbba894751cee48b1b9a22a99910ac6b07"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/caronte-bench-runner.test.cjs",
+        "sites": 802,
+        "killed": 43,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 43,
+        "forms": [
+          {
+            "id": "defn/sha256",
+            "line": 19,
+            "endLine": 19,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fileSha",
+            "line": 20,
+            "endLine": 20,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadProtocol",
+            "line": 21,
+            "endLine": 21,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/slash",
+            "line": 22,
+            "endLine": 22,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/holds",
+            "line": 23,
+            "endLine": 23,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/holdsDir",
+            "line": 24,
+            "endLine": 24,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/within",
+            "line": 25,
+            "endLine": 29,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/overlayHeadOk",
+            "line": 33,
+            "endLine": 33,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/overlayEditOk",
+            "line": 34,
+            "endLine": 34,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/overlayReasonOk",
+            "line": 35,
+            "endLine": 35,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/overlayFileOk",
+            "line": 36,
+            "endLine": 37,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/overlayProblems",
+            "line": 38,
+            "endLine": 47,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyOverlay",
+            "line": 49,
+            "endLine": 60,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planRow",
+            "line": 63,
+            "endLine": 63,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isSingle",
+            "line": 64,
+            "endLine": 64,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/shuffle",
+            "line": 66,
+            "endLine": 73,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planSessions",
+            "line": 75,
+            "endLine": 86,
+            "sites": 14,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/maxResumesFor",
+            "line": 88,
+            "endLine": 88,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyCuts",
+            "line": 89,
+            "endLine": 89,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewReps",
+            "line": 90,
+            "endLine": 90,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isPathKey",
+            "line": 93,
+            "endLine": 93,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasKitTool",
+            "line": 94,
+            "endLine": 94,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stripPath",
+            "line": 96,
+            "endLine": 100,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/envDropped",
+            "line": 105,
+            "endLine": 105,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/filteredEnv",
+            "line": 106,
+            "endLine": 114,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withCargo",
+            "line": 115,
+            "endLine": 118,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrHome",
+            "line": 120,
+            "endLine": 120,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lightFor",
+            "line": 123,
+            "endLine": 123,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitEnv",
+            "line": 124,
+            "endLine": 131,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sessionEnvFor",
+            "line": 132,
+            "endLine": 139,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/taskOf",
+            "line": 141,
+            "endLine": 141,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/promptFor",
+            "line": 142,
+            "endLine": 142,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resumePromptFor",
+            "line": 143,
+            "endLine": 143,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/armTreatment",
+            "line": 144,
+            "endLine": 144,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/claudeTail",
+            "line": 146,
+            "endLine": 150,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mcpFor",
+            "line": 151,
+            "endLine": 151,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/claudeArgsFor",
+            "line": 152,
+            "endLine": 152,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resumeArgsFor",
+            "line": 153,
+            "endLine": 153,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/expandPath",
+            "line": 156,
+            "endLine": 156,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/denyRules",
+            "line": 157,
+            "endLine": 163,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJson",
+            "line": 165,
+            "endLine": 165,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeJson",
+            "line": 166,
+            "endLine": 166,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/bashPrefix",
+            "line": 169,
+            "endLine": 169,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rtkAllow",
+            "line": 170,
+            "endLine": 173,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/qualityAllow",
+            "line": 175,
+            "endLine": 179,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeSettings",
+            "line": 181,
+            "endLine": 188,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyArmB",
+            "line": 190,
+            "endLine": 197,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/setupArm",
+            "line": 199,
+            "endLine": 210,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultInstall",
+            "line": 212,
+            "endLine": 218,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/trustProject",
+            "line": 221,
+            "endLine": 228,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrPython",
+            "line": 230,
+            "endLine": 230,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildFsrIndex",
+            "line": 231,
+            "endLine": 238,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gitIn",
+            "line": 240,
+            "endLine": 243,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/initRepo",
+            "line": 244,
+            "endLine": 248,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/commitBaseline",
+            "line": 249,
+            "endLine": 253,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/initBaseline",
+            "line": 254,
+            "endLine": 254,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseLine",
+            "line": 257,
+            "endLine": 257,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lastOf",
+            "line": 258,
+            "endLine": 258,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sessionIdOf",
+            "line": 259,
+            "endLine": 259,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/maxCost",
+            "line": 260,
+            "endLine": 263,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isLimitEvent",
+            "line": 264,
+            "endLine": 265,
+            "sites": 14,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseStream",
+            "line": 266,
+            "endLine": 271,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitNames",
+            "line": 275,
+            "endLine": 281,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nameOf",
+            "line": 284,
+            "endLine": 284,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/observed",
+            "line": 285,
+            "endLine": 293,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/initCheck",
+            "line": 296,
+            "endLine": 302,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toolInputs",
+            "line": 304,
+            "endLine": 307,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/touchesOracle",
+            "line": 308,
+            "endLine": 308,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/listNames",
+            "line": 312,
+            "endLine": 312,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isExec",
+            "line": 313,
+            "endLine": 313,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/armAVanillaOk",
+            "line": 315,
+            "endLine": 327,
+            "sites": 13,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/trialSetup",
+            "line": 329,
+            "endLine": 337,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/anyExists",
+            "line": 338,
+            "endLine": 338,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/eccInstalled",
+            "line": 339,
+            "endLine": 343,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrInstalled",
+            "line": 344,
+            "endLine": 345,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/localSettings",
+            "line": 346,
+            "endLine": 349,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rtkRulesOk",
+            "line": 350,
+            "endLine": 350,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrEnvOk",
+            "line": 351,
+            "endLine": 351,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rtkInstalled",
+            "line": 352,
+            "endLine": 352,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/authOk",
+            "line": 354,
+            "endLine": 358,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/eccLoaded",
+            "line": 360,
+            "endLine": 360,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pluginLoaded",
+            "line": 361,
+            "endLine": 365,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/envClean",
+            "line": 366,
+            "endLine": 367,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitSettingsOk",
+            "line": 369,
+            "endLine": 370,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sharedSettingsOk",
+            "line": 371,
+            "endLine": 374,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/configIsolationOk",
+            "line": 375,
+            "endLine": 377,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitPathHiddenOk",
+            "line": 378,
+            "endLine": 381,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/oracleHiddenOk",
+            "line": 382,
+            "endLine": 385,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ubToolsOk",
+            "line": 386,
+            "endLine": 386,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/armHome",
+            "line": 387,
+            "endLine": 387,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rtkReady",
+            "line": 388,
+            "endLine": 388,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrReady",
+            "line": 389,
+            "endLine": 389,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/preflightChecks",
+            "line": 390,
+            "endLine": 409,
+            "sites": 14,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/preflight",
+            "line": 411,
+            "endLine": 417,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/round6",
+            "line": 425,
+            "endLine": 425,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/budgetAllows",
+            "line": 426,
+            "endLine": 426,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/guardSpend",
+            "line": 427,
+            "endLine": 429,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sessionReserve",
+            "line": 430,
+            "endLine": 430,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/callCostOf",
+            "line": 431,
+            "endLine": 431,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/callCost",
+            "line": 432,
+            "endLine": 432,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capFor",
+            "line": 433,
+            "endLine": 433,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/emptyState",
+            "line": 436,
+            "endLine": 436,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sumCost",
+            "line": 437,
+            "endLine": 437,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/calibrationUsd",
+            "line": 438,
+            "endLine": 438,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spendOf",
+            "line": 439,
+            "endLine": 439,
+            "sites": 11,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/saveState",
+            "line": 440,
+            "endLine": 440,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sameHeader",
+            "line": 441,
+            "endLine": 441,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadState",
+            "line": 442,
+            "endLine": 452,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/recoverRow",
+            "line": 453,
+            "endLine": 453,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/recoverPending",
+            "line": 454,
+            "endLine": 454,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/annulId",
+            "line": 456,
+            "endLine": 456,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/annulRows",
+            "line": 457,
+            "endLine": 464,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defectDone",
+            "line": 465,
+            "endLine": 465,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/externalUsdOf",
+            "line": 466,
+            "endLine": 466,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/incremental",
+            "line": 467,
+            "endLine": 470,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rebuildProject",
+            "line": 471,
+            "endLine": 482,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/remeasureRow",
+            "line": 483,
+            "endLine": 488,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/remeasureState",
+            "line": 489,
+            "endLine": 498,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyRunOptions",
+            "line": 499,
+            "endLine": 507,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/recoverReview",
+            "line": 508,
+            "endLine": 508,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pendingRow",
+            "line": 509,
+            "endLine": 509,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/putRow",
+            "line": 510,
+            "endLine": 513,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isTest",
+            "line": 520,
+            "endLine": 520,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mkTmp",
+            "line": 521,
+            "endLine": 521,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rmTmp",
+            "line": 522,
+            "endLine": 522,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/decodeMap",
+            "line": 523,
+            "endLine": 523,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/taskData",
+            "line": 524,
+            "endLine": 530,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/putFiles",
+            "line": 531,
+            "endLine": 538,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/skipped",
+            "line": 539,
+            "endLine": 539,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/snapshot",
+            "line": 540,
+            "endLine": 549,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/changedPaths",
+            "line": 550,
+            "endLine": 550,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withoutTests",
+            "line": 551,
+            "endLine": 551,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runNodeTests",
+            "line": 553,
+            "endLine": 556,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failCount",
+            "line": 557,
+            "endLine": 561,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stageIn",
+            "line": 562,
+            "endLine": 562,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/oracleScore",
+            "line": 564,
+            "endLine": 572,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednField",
+            "line": 574,
+            "endLine": 574,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednNumber",
+            "line": 575,
+            "endLine": 578,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseCrapEdn",
+            "line": 579,
+            "endLine": 581,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/countSurvived",
+            "line": 582,
+            "endLine": 582,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutatorOk",
+            "line": 584,
+            "endLine": 584,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lcovReady",
+            "line": 585,
+            "endLine": 587,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultUb",
+            "line": 588,
+            "endLine": 603,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/greenNames",
+            "line": 605,
+            "endLine": 605,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/greenTests",
+            "line": 606,
+            "endLine": 610,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/killedBy",
+            "line": 611,
+            "endLine": 615,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutantsKilled",
+            "line": 616,
+            "endLine": 620,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/qualityOf",
+            "line": 623,
+            "endLine": 638,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/measureSession",
+            "line": 640,
+            "endLine": 660,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gitOut",
+            "line": 665,
+            "endLine": 669,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gitDiff",
+            "line": 670,
+            "endLine": 673,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prepareSession",
+            "line": 675,
+            "endLine": 688,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stdoutOf",
+            "line": 690,
+            "endLine": 690,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spawnOptions",
+            "line": 691,
+            "endLine": 691,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/saveTranscript",
+            "line": 692,
+            "endLine": 696,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/launch",
+            "line": 697,
+            "endLine": 702,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeFirst",
+            "line": 705,
+            "endLine": 714,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resumeDelta",
+            "line": 718,
+            "endLine": 718,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resumeSession",
+            "line": 719,
+            "endLine": 736,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/closeRow",
+            "line": 738,
+            "endLine": 738,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/firstRow",
+            "line": 740,
+            "endLine": 740,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canResumeFor",
+            "line": 742,
+            "endLine": 742,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scoreMetrics",
+            "line": 743,
+            "endLine": 747,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scoreSession",
+            "line": 748,
+            "endLine": 754,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/playSession",
+            "line": 756,
+            "endLine": 766,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runOne",
+            "line": 768,
+            "endLine": 777,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mean",
+            "line": 781,
+            "endLine": 781,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/projectionOf",
+            "line": 782,
+            "endLine": 791,
+            "sites": 11,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pilotAverage",
+            "line": 792,
+            "endLine": 796,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nextCuts",
+            "line": 797,
+            "endLine": 802,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dropResume",
+            "line": 803,
+            "endLine": 803,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyCutsToState",
+            "line": 804,
+            "endLine": 814,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/updateCuts",
+            "line": 815,
+            "endLine": 823,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewerArgs",
+            "line": 827,
+            "endLine": 827,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseJsonOr",
+            "line": 828,
+            "endLine": 830,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isLimited",
+            "line": 831,
+            "endLine": 831,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewOutcome",
+            "line": 832,
+            "endLine": 836,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spawnReviewer",
+            "line": 837,
+            "endLine": 846,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/callReviewer",
+            "line": 847,
+            "endLine": 862,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/settle",
+            "line": 863,
+            "endLine": 867,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/calibrationReviewer",
+            "line": 868,
+            "endLine": 880,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultCalibrate",
+            "line": 882,
+            "endLine": 891,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runCalibration",
+            "line": 892,
+            "endLine": 898,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewPartsOf",
+            "line": 902,
+            "endLine": 902,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasReview",
+            "line": 903,
+            "endLine": 903,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewTodo",
+            "line": 904,
+            "endLine": 909,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewAttempt",
+            "line": 910,
+            "endLine": 914,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewRow",
+            "line": 915,
+            "endLine": 931,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cutReviews",
+            "line": 932,
+            "endLine": 942,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultReviewAll",
+            "line": 943,
+            "endLine": 948,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/publicRow",
+            "line": 951,
+            "endLine": 951,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/orderedRows",
+            "line": 952,
+            "endLine": 952,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/idsWith",
+            "line": 953,
+            "endLine": 953,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pilotProjection",
+            "line": 954,
+            "endLine": 961,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildPilot",
+            "line": 962,
+            "endLine": 971,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildResults",
+            "line": 972,
+            "endLine": 977,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultFinish",
+            "line": 978,
+            "endLine": 981,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/bad",
+            "line": 986,
+            "endLine": 986,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isNum",
+            "line": 987,
+            "endLine": 987,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/list",
+            "line": 988,
+            "endLine": 988,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/realRows",
+            "line": 989,
+            "endLine": 989,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sameList",
+            "line": 990,
+            "endLine": 990,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/frozenIssues",
+            "line": 991,
+            "endLine": 997,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rowIssues",
+            "line": 998,
+            "endLine": 1002,
+            "sites": 14,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/preflightIssues",
+            "line": 1003,
+            "endLine": 1007,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/calibrationIssues",
+            "line": 1008,
+            "endLine": 1017,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/coverageIssues",
+            "line": 1018,
+            "endLine": 1026,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pilotCostIssues",
+            "line": 1027,
+            "endLine": 1033,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cutsPrefixIssues",
+            "line": 1034,
+            "endLine": 1034,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/projectionIssues",
+            "line": 1035,
+            "endLine": 1038,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/decisionIssues",
+            "line": 1039,
+            "endLine": 1047,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkPilot",
+            "line": 1048,
+            "endLine": 1060,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/repsFor",
+            "line": 1061,
+            "endLine": 1061,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/repsIssues",
+            "line": 1062,
+            "endLine": 1066,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resumesIssues",
+            "line": 1067,
+            "endLine": 1067,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/idsIssues",
+            "line": 1068,
+            "endLine": 1068,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewIssues",
+            "line": 1069,
+            "endLine": 1073,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resultsCostIssues",
+            "line": 1074,
+            "endLine": 1081,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkResults",
+            "line": 1082,
+            "endLine": 1096,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkCommand",
+            "line": 1097,
+            "endLine": 1107,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/keptRows",
+            "line": 1113,
+            "endLine": 1113,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/okOnly",
+            "line": 1114,
+            "endLine": 1114,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/successesOf",
+            "line": 1115,
+            "endLine": 1115,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/costOf",
+            "line": 1116,
+            "endLine": 1116,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sumOf",
+            "line": 1117,
+            "endLine": 1117,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cpsOf",
+            "line": 1118,
+            "endLine": 1118,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/metricOf",
+            "line": 1119,
+            "endLine": 1119,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diffOf",
+            "line": 1120,
+            "endLine": 1120,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sampleRows",
+            "line": 1121,
+            "endLine": 1121,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/statFns",
+            "line": 1122,
+            "endLine": 1128,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/summarize",
+            "line": 1129,
+            "endLine": 1129,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pairRecords",
+            "line": 1130,
+            "endLine": 1132,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportCtx",
+            "line": 1133,
+            "endLine": 1136,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildVerdict",
+            "line": 1137,
+            "endLine": 1149,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fmt",
+            "line": 1150,
+            "endLine": 1150,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fmtCi",
+            "line": 1151,
+            "endLine": 1151,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/statCells",
+            "line": 1153,
+            "endLine": 1153,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mdTable",
+            "line": 1154,
+            "endLine": 1154,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/armMean",
+            "line": 1163,
+            "endLine": 1163,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/metricRows",
+            "line": 1164,
+            "endLine": 1164,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/listOrNone",
+            "line": 1165,
+            "endLine": 1165,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spendLines",
+            "line": 1166,
+            "endLine": 1166,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/violationLines",
+            "line": 1167,
+            "endLine": 1170,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildReport",
+            "line": 1171,
+            "endLine": 1195,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildDocSection",
+            "line": 1196,
+            "endLine": 1209,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toLf",
+            "line": 1210,
+            "endLine": 1210,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyDocSection",
+            "line": 1211,
+            "endLine": 1221,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportFiles",
+            "line": 1222,
+            "endLine": 1237,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportCommand",
+            "line": 1238,
+            "endLine": 1248,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseOpts",
+            "line": 1253,
+            "endLine": 1261,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capsValid",
+            "line": 1262,
+            "endLine": 1262,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readBudget",
+            "line": 1263,
+            "endLine": 1267,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validDate",
+            "line": 1268,
+            "endLine": 1268,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nonEmptyText",
+            "line": 1269,
+            "endLine": 1269,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capDocValid",
+            "line": 1270,
+            "endLine": 1271,
+            "sites": 12,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readPilotCap",
+            "line": 1272,
+            "endLine": 1276,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readPilotIn",
+            "line": 1277,
+            "endLine": 1280,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/exitCodeOf",
+            "line": 1281,
+            "endLine": 1287,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/remainingRows",
+            "line": 1288,
+            "endLine": 1288,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stopsLoop",
+            "line": 1289,
+            "endLine": 1289,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stop",
+            "line": 1291,
+            "endLine": 1291,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failedChecks",
+            "line": 1292,
+            "endLine": 1292,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spentLine",
+            "line": 1293,
+            "endLine": 1293,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loop",
+            "line": 1295,
+            "endLine": 1307,
+            "sites": 11,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/finishRun",
+            "line": 1309,
+            "endLine": 1321,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/homeRootFor",
+            "line": 1323,
+            "endLine": 1326,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runInputs",
+            "line": 1328,
+            "endLine": 1336,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runState",
+            "line": 1338,
+            "endLine": 1343,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runHomes",
+            "line": 1345,
+            "endLine": 1352,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ctxPaths",
+            "line": 1354,
+            "endLine": 1358,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/claudeProblem",
+            "line": 1360,
+            "endLine": 1360,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pilotProblem",
+            "line": 1361,
+            "endLine": 1361,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pilotInFor",
+            "line": 1362,
+            "endLine": 1362,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capUsdOf",
+            "line": 1363,
+            "endLine": 1363,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capProblem",
+            "line": 1364,
+            "endLine": 1368,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildCtx",
+            "line": 1369,
+            "endLine": 1377,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prepareRun",
+            "line": 1379,
+            "endLine": 1391,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ensurePreflight",
+            "line": 1393,
+            "endLine": 1400,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/execute",
+            "line": 1402,
+            "endLine": 1417,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withDefaults",
+            "line": 1419,
+            "endLine": 1422,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runOffline",
+            "line": 1424,
+            "endLine": 1426,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 1428,
+            "endLine": 1436,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "f3c876ea07de",
+            "outcome": "killed"
+          },
+          {
+            "id": "49cf0127e83a",
+            "outcome": "killed"
+          },
+          {
+            "id": "eb75e89035c6",
+            "outcome": "killed"
+          },
+          {
+            "id": "b2d0d5dfe5c8",
+            "outcome": "killed"
+          },
+          {
+            "id": "2f2251af64fc",
+            "outcome": "killed"
+          },
+          {
+            "id": "26c75619ea79",
+            "outcome": "killed"
+          },
+          {
+            "id": "e9f372a7abf5",
+            "outcome": "killed"
+          },
+          {
+            "id": "f71d684189c6",
+            "outcome": "killed"
+          },
+          {
+            "id": "13f63cbdfa8c",
+            "outcome": "killed"
+          },
+          {
+            "id": "54d9bc4cfc9b",
+            "outcome": "killed"
+          },
+          {
+            "id": "d49a78c2fdef",
+            "outcome": "killed"
+          },
+          {
+            "id": "f40a82e92fb8",
+            "outcome": "killed"
+          },
+          {
+            "id": "3c87b68cc658",
+            "outcome": "killed"
+          },
+          {
+            "id": "87f6ea63d4db",
+            "outcome": "killed"
+          },
+          {
+            "id": "2a1434cd7fda",
+            "outcome": "killed"
+          },
+          {
+            "id": "fd5d0291d186",
+            "outcome": "killed"
+          },
+          {
+            "id": "48551353736b",
+            "outcome": "killed"
+          },
+          {
+            "id": "00c097510127",
+            "outcome": "killed"
+          },
+          {
+            "id": "64be24772586",
+            "outcome": "killed"
+          },
+          {
+            "id": "6fa908db875a",
+            "outcome": "killed"
+          },
+          {
+            "id": "cced0de2b8b0",
+            "outcome": "killed"
+          },
+          {
+            "id": "f3766217c4f7",
+            "outcome": "killed"
+          },
+          {
+            "id": "c521cba570a5",
+            "outcome": "killed"
+          },
+          {
+            "id": "528f7a5ae97c",
+            "outcome": "killed"
+          },
+          {
+            "id": "c1dd392e29f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "dc89ddaaaebd",
+            "outcome": "killed"
+          },
+          {
+            "id": "4d85f9859150",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c4ed35fea3b",
+            "outcome": "killed"
+          },
+          {
+            "id": "59430d2ac2f6",
+            "outcome": "killed"
+          },
+          {
+            "id": "6b0c95405cad",
+            "outcome": "killed"
+          },
+          {
+            "id": "931a53e30c46",
+            "outcome": "killed"
+          },
+          {
+            "id": "8fd86d0f0055",
+            "outcome": "killed"
+          },
+          {
+            "id": "1fcb7fec4cb2",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1e457b2be21",
+            "outcome": "killed"
+          },
+          {
+            "id": "8e7eb146b007",
+            "outcome": "killed"
+          },
+          {
+            "id": "5e75e5869cf6",
+            "outcome": "killed"
+          },
+          {
+            "id": "13f309706b2f",
+            "outcome": "killed"
+          },
+          {
+            "id": "37f7b52e7647",
+            "outcome": "killed"
+          },
+          {
+            "id": "a19f6697e270",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb4a03500480",
+            "outcome": "killed"
+          },
+          {
+            "id": "fec126a20a72",
+            "outcome": "killed"
+          },
+          {
+            "id": "fdd73d8a7c40",
+            "outcome": "killed"
+          },
+          {
+            "id": "f28e9bd6be5a",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/caronte-bench-runner.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "82631180fa905778395006bd722bd2b448ce8fbd3a4140c3686648710249d528",
+          "after": "7be4f824d4d7d6583351c0edd86a8bdb50cf18bd4eb40d6c989ecd430847d43a"
+        }
+      }
+    },
+    {
+      "path": "tests/caronte-bench-runner.test.cjs",
+      "test": true,
+      "sha256": "9dbe48632466fb7ba3f5cf8223206d667e71c309def4d9bbb0b1010657ed622d"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/percorso-leggero/04_banco/output/logs/lcov.info",
+    "sha256": "76f30e27668249936f66b4996b42499a7d804d7b453b7d4e854dc66668653d94"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/percorso-leggero/04_banco/output/logs/crapper.log",
+      "logSha256": "212683d5b89faee266eed29da9ff55ac59d75da2b095b4fc270053f2fcfb1d7c"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/percorso-leggero/04_banco/output/logs/dryer.log",
+      "logSha256": "e897f9061b00ad841ee364a7a764ba077dd037135a9f02db639a3e4677a3fb58"
+    },
+    "mutator": {
+      "exit": 0,
+      "log": ".icm/percorso-leggero/04_banco/output/logs/mutator.log",
+      "logSha256": "6e91d5fb4c7fb5ebf82e01ff205d2abbba894751cee48b1b9a22a99910ac6b07"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/percorso-leggero/04_banco/output/logs/dry.edn",
+      "sha256": "8f3a5741a86a1b1eaf5a39ba9bbb06bc4ea1b3d45fcbc7d719038d990fb46915"
+    },
+    "corpus": {
+      "count": 163,
+      "sha256": "e403e29d7eb237e6ce8dfda057aab6d730fc37f85a3eaad6aae93eea944a9953"
+    },
+    "analyzed": [
+      {
+        "file": "tools/caronte-bench/bench.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/caronte-bench-runner.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 98
+  },
+  "crap": [
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "preflightChecks",
+      "line": 390,
+      "endLine": 409,
+      "crap": 8.064
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "capDocValid",
+      "line": 1270,
+      "endLine": 1271,
+      "crap": 8
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "defaultUb",
+      "line": 588,
+      "endLine": 603,
+      "crap": 8
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "loop",
+      "line": 1295,
+      "endLine": 1307,
+      "crap": 8
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "resumeSession",
+      "line": 719,
+      "endLine": 736,
+      "crap": 7.6022
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "overlayFileOk",
+      "line": 36,
+      "endLine": 37,
+      "crap": 7.2269
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "ensurePreflight",
+      "line": 1393,
+      "endLine": 1400,
+      "crap": 7.049
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "main",
+      "line": 1428,
+      "endLine": 1436,
+      "crap": 7.0368
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "armAVanillaOk",
+      "line": 315,
+      "endLine": 327,
+      "crap": 7
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "execute",
+      "line": 1402,
+      "endLine": 1417,
+      "crap": 7
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "initCheck",
+      "line": 296,
+      "endLine": 302,
+      "crap": 7
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isLimitEvent",
+      "line": 264,
+      "endLine": 265,
+      "crap": 7
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "planSessions",
+      "line": 75,
+      "endLine": 86,
+      "crap": 7
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "prepareRun",
+      "line": 1379,
+      "endLine": 1391,
+      "crap": 7
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "defaultInstall",
+      "line": 212,
+      "endLine": 218,
+      "crap": 6.8396
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "observed",
+      "line": 285,
+      "endLine": 293,
+      "crap": 6.288
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "finishRun",
+      "line": 1309,
+      "endLine": 1321,
+      "crap": 6.0703
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "scoreSession",
+      "line": 748,
+      "endLine": 754,
+      "crap": 6.0494
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "applyDocSection",
+      "line": 1211,
+      "endLine": 1221,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "applyRunOptions",
+      "line": 499,
+      "endLine": 507,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "defaultReviewAll",
+      "line": 943,
+      "endLine": 948,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "filteredEnv",
+      "line": 106,
+      "endLine": 114,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "kitEnv",
+      "line": 124,
+      "endLine": 131,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "kitSettingsOk",
+      "line": 369,
+      "endLine": 370,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "projectionOf",
+      "line": 782,
+      "endLine": 791,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "readBudget",
+      "line": 1263,
+      "endLine": 1267,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewRow",
+      "line": 915,
+      "endLine": 931,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rowIssues",
+      "line": 998,
+      "endLine": 1002,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "snapshot",
+      "line": 540,
+      "endLine": 549,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "stripPath",
+      "line": 96,
+      "endLine": 100,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "writeSettings",
+      "line": 181,
+      "endLine": 188,
+      "crap": 6
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reportFiles",
+      "line": 1222,
+      "endLine": 1237,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "checkCommand",
+      "line": 1097,
+      "endLine": 1107,
+      "crap": 5.3906
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "applyCutsToState",
+      "line": 804,
+      "endLine": 814,
+      "crap": 5.2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "spawnReviewer",
+      "line": 837,
+      "endLine": 846,
+      "crap": 5.2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "judgeFirst",
+      "line": 705,
+      "endLine": 714,
+      "crap": 5.0343
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runInputs",
+      "line": 1328,
+      "endLine": 1336,
+      "crap": 5.024
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "scoreMetrics",
+      "line": 743,
+      "endLine": 747,
+      "crap": 5.024
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "applyArmB",
+      "line": 190,
+      "endLine": 197,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "capsValid",
+      "line": 1262,
+      "endLine": 1262,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "configIsolationOk",
+      "line": 375,
+      "endLine": 377,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "exitCodeOf",
+      "line": 1281,
+      "endLine": 1287,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "failCount",
+      "line": 557,
+      "endLine": 561,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "gitIn",
+      "line": 240,
+      "endLine": 243,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "oracleHiddenOk",
+      "line": 382,
+      "endLine": 385,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "parseOpts",
+      "line": 1253,
+      "endLine": 1261,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pilotAverage",
+      "line": 792,
+      "endLine": 796,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "readPilotCap",
+      "line": 1272,
+      "endLine": 1276,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "readPilotIn",
+      "line": 1277,
+      "endLine": 1280,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "stopsLoop",
+      "line": 1289,
+      "endLine": 1289,
+      "crap": 5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "eccInstalled",
+      "line": 339,
+      "endLine": 343,
+      "crap": 4.25
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "nameOf",
+      "line": 284,
+      "endLine": 284,
+      "crap": 4.25
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "playSession",
+      "line": 756,
+      "endLine": 766,
+      "crap": 4.128
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "prepareSession",
+      "line": 675,
+      "endLine": 688,
+      "crap": 4.128
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "stdoutOf",
+      "line": 690,
+      "endLine": 690,
+      "crap": 4.125
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "decisionIssues",
+      "line": 1039,
+      "endLine": 1047,
+      "crap": 4.0741
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "measureSession",
+      "line": 640,
+      "endLine": 660,
+      "crap": 4.0741
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "toolInputs",
+      "line": 304,
+      "endLine": 307,
+      "crap": 4.0312
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "applyOverlay",
+      "line": 49,
+      "endLine": 60,
+      "crap": 4.0219
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "armTreatment",
+      "line": 144,
+      "endLine": 144,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "authOk",
+      "line": 354,
+      "endLine": 358,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildFsrIndex",
+      "line": 231,
+      "endLine": 238,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildPilot",
+      "line": 962,
+      "endLine": 971,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "callCost",
+      "line": 432,
+      "endLine": 432,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "capProblem",
+      "line": 1364,
+      "endLine": 1368,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "envClean",
+      "line": 366,
+      "endLine": 367,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "externalUsdOf",
+      "line": 466,
+      "endLine": 466,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "overlayEditOk",
+      "line": 34,
+      "endLine": 34,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "overlayHeadOk",
+      "line": 33,
+      "endLine": 33,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pairRecords",
+      "line": 1130,
+      "endLine": 1132,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rebuildProject",
+      "line": 471,
+      "endLine": 482,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "remeasureState",
+      "line": 489,
+      "endLine": 498,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reportCommand",
+      "line": 1238,
+      "endLine": 1248,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewOutcome",
+      "line": 832,
+      "endLine": 836,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewTodo",
+      "line": 904,
+      "endLine": 909,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runCalibration",
+      "line": 892,
+      "endLine": 898,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sessionEnvFor",
+      "line": 132,
+      "endLine": 139,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sessionIdOf",
+      "line": 259,
+      "endLine": 259,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "setupArm",
+      "line": 199,
+      "endLine": 210,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "trustProject",
+      "line": 221,
+      "endLine": 228,
+      "crap": 4
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "preflightIssues",
+      "line": 1003,
+      "endLine": 1007,
+      "crap": 3.576
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "defaultCalibrate",
+      "line": 882,
+      "endLine": 891,
+      "crap": 3.3333
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "remeasureRow",
+      "line": 483,
+      "endLine": 488,
+      "crap": 3.3333
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "resultsCostIssues",
+      "line": 1074,
+      "endLine": 1081,
+      "crap": 3.3333
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "calibrationUsd",
+      "line": 438,
+      "endLine": 438,
+      "crap": 3.1406
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "defaultFinish",
+      "line": 978,
+      "endLine": 981,
+      "crap": 3.1406
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "overlayProblems",
+      "line": 38,
+      "endLine": 47,
+      "crap": 3.072
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "annulRows",
+      "line": 457,
+      "endLine": 464,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildCtx",
+      "line": 1369,
+      "endLine": 1377,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "calibrationReviewer",
+      "line": 868,
+      "endLine": 880,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "canResumeFor",
+      "line": 742,
+      "endLine": 742,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "capUsdOf",
+      "line": 1363,
+      "endLine": 1363,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "claudeProblem",
+      "line": 1360,
+      "endLine": 1360,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "cutReviews",
+      "line": 932,
+      "endLine": 942,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "dropResume",
+      "line": 803,
+      "endLine": 803,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "ednNumber",
+      "line": 575,
+      "endLine": 578,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "envDropped",
+      "line": 105,
+      "endLine": 105,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "failedChecks",
+      "line": 1292,
+      "endLine": 1292,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrEnvOk",
+      "line": 351,
+      "endLine": 351,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "gitOut",
+      "line": 665,
+      "endLine": 669,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isLimited",
+      "line": 831,
+      "endLine": 831,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "kitNames",
+      "line": 275,
+      "endLine": 281,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "kitPathHiddenOk",
+      "line": 378,
+      "endLine": 381,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "listOrNone",
+      "line": 1165,
+      "endLine": 1165,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "loadState",
+      "line": 442,
+      "endLine": 452,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "maxCost",
+      "line": 260,
+      "endLine": 263,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "mutatorOk",
+      "line": 584,
+      "endLine": 584,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "nextCuts",
+      "line": 797,
+      "endLine": 802,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "oracleScore",
+      "line": 564,
+      "endLine": 572,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "parseStream",
+      "line": 266,
+      "endLine": 271,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pilotInFor",
+      "line": 1362,
+      "endLine": 1362,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pilotProblem",
+      "line": 1361,
+      "endLine": 1361,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pluginLoaded",
+      "line": 361,
+      "endLine": 365,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "qualityOf",
+      "line": 623,
+      "endLine": 638,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "recoverReview",
+      "line": 508,
+      "endLine": 508,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "repsFor",
+      "line": 1061,
+      "endLine": 1061,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "resumesIssues",
+      "line": 1067,
+      "endLine": 1067,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewIssues",
+      "line": 1069,
+      "endLine": 1073,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rtkRulesOk",
+      "line": 350,
+      "endLine": 350,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sameHeader",
+      "line": 441,
+      "endLine": 441,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "skipped",
+      "line": 539,
+      "endLine": 539,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "spendOf",
+      "line": 439,
+      "endLine": 439,
+      "crap": 3
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "calibrationIssues",
+      "line": 1008,
+      "endLine": 1017,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "costOf",
+      "line": 1116,
+      "endLine": 1116,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "ednField",
+      "line": 574,
+      "endLine": 574,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fmtCi",
+      "line": 1151,
+      "endLine": 1151,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "frozenIssues",
+      "line": 991,
+      "endLine": 997,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrPython",
+      "line": 230,
+      "endLine": 230,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "launch",
+      "line": 697,
+      "endLine": 702,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "listNames",
+      "line": 312,
+      "endLine": 312,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pilotCostIssues",
+      "line": 1027,
+      "endLine": 1033,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "projectionIssues",
+      "line": 1035,
+      "endLine": 1038,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runState",
+      "line": 1338,
+      "endLine": 1343,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "taskOf",
+      "line": 141,
+      "endLine": 141,
+      "crap": 2.1481
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "violationLines",
+      "line": 1167,
+      "endLine": 1170,
+      "crap": 2.1481
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "applyCuts",
+      "line": 89,
+      "endLine": 89,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "armHome",
+      "line": 387,
+      "endLine": 387,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "armMean",
+      "line": 1163,
+      "endLine": 1163,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "bad",
+      "line": 986,
+      "endLine": 986,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "bashPrefix",
+      "line": 169,
+      "endLine": 169,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildDocSection",
+      "line": 1196,
+      "endLine": 1209,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildReport",
+      "line": 1171,
+      "endLine": 1195,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "callReviewer",
+      "line": 847,
+      "endLine": 862,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "capFor",
+      "line": 433,
+      "endLine": 433,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "claudeArgsFor",
+      "line": 152,
+      "endLine": 152,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "coverageIssues",
+      "line": 1018,
+      "endLine": 1026,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "ctxPaths",
+      "line": 1354,
+      "endLine": 1358,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "cutsPrefixIssues",
+      "line": 1034,
+      "endLine": 1034,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "defectDone",
+      "line": 465,
+      "endLine": 465,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "denyRules",
+      "line": 157,
+      "endLine": 163,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "diffOf",
+      "line": 1120,
+      "endLine": 1120,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "eccLoaded",
+      "line": 360,
+      "endLine": 360,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fmt",
+      "line": 1150,
+      "endLine": 1150,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrInstalled",
+      "line": 344,
+      "endLine": 345,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrReady",
+      "line": 389,
+      "endLine": 389,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "guardSpend",
+      "line": 427,
+      "endLine": 429,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "idsWith",
+      "line": 953,
+      "endLine": 953,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "initBaseline",
+      "line": 254,
+      "endLine": 254,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isExec",
+      "line": 313,
+      "endLine": 313,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isNum",
+      "line": 987,
+      "endLine": 987,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isSingle",
+      "line": 64,
+      "endLine": 64,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "lastOf",
+      "line": 258,
+      "endLine": 258,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "lcovReady",
+      "line": 585,
+      "endLine": 587,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "lightFor",
+      "line": 123,
+      "endLine": 123,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "list",
+      "line": 988,
+      "endLine": 988,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "localSettings",
+      "line": 346,
+      "endLine": 349,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "maxResumesFor",
+      "line": 88,
+      "endLine": 88,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "mcpFor",
+      "line": 151,
+      "endLine": 151,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "mean",
+      "line": 781,
+      "endLine": 781,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "metricRows",
+      "line": 1164,
+      "endLine": 1164,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "mutantsKilled",
+      "line": 616,
+      "endLine": 620,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "nonEmptyText",
+      "line": 1269,
+      "endLine": 1269,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "overlayReasonOk",
+      "line": 35,
+      "endLine": 35,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "parseJsonOr",
+      "line": 828,
+      "endLine": 830,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "parseLine",
+      "line": 257,
+      "endLine": 257,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "planRow",
+      "line": 63,
+      "endLine": 63,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "preflight",
+      "line": 411,
+      "endLine": 417,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "putFiles",
+      "line": 531,
+      "endLine": 538,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "qualityAllow",
+      "line": 175,
+      "endLine": 179,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "recoverRow",
+      "line": 453,
+      "endLine": 453,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reportCtx",
+      "line": 1133,
+      "endLine": 1136,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "repsIssues",
+      "line": 1062,
+      "endLine": 1066,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "resumeDelta",
+      "line": 718,
+      "endLine": 718,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewReps",
+      "line": 90,
+      "endLine": 90,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rtkInstalled",
+      "line": 352,
+      "endLine": 352,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rtkReady",
+      "line": 388,
+      "endLine": 388,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runNodeTests",
+      "line": 553,
+      "endLine": 556,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runOffline",
+      "line": 1424,
+      "endLine": 1426,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "saveTranscript",
+      "line": 692,
+      "endLine": 696,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sharedSettingsOk",
+      "line": 371,
+      "endLine": 374,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "shuffle",
+      "line": 66,
+      "endLine": 73,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "spawnOptions",
+      "line": 691,
+      "endLine": 691,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "successesOf",
+      "line": 1115,
+      "endLine": 1115,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "touchesOracle",
+      "line": 308,
+      "endLine": 308,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "trialSetup",
+      "line": 329,
+      "endLine": 337,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "ubToolsOk",
+      "line": 386,
+      "endLine": 386,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "validDate",
+      "line": 1268,
+      "endLine": 1268,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "withCargo",
+      "line": 115,
+      "endLine": 118,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "within",
+      "line": 25,
+      "endLine": 29,
+      "crap": 2
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "annulId",
+      "line": 456,
+      "endLine": 456,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "anyExists",
+      "line": 338,
+      "endLine": 338,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "budgetAllows",
+      "line": 426,
+      "endLine": 426,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildResults",
+      "line": 972,
+      "endLine": 977,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "buildVerdict",
+      "line": 1137,
+      "endLine": 1149,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "callCostOf",
+      "line": 431,
+      "endLine": 431,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "changedPaths",
+      "line": 550,
+      "endLine": 550,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "checkPilot",
+      "line": 1048,
+      "endLine": 1060,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "checkResults",
+      "line": 1082,
+      "endLine": 1096,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "claudeTail",
+      "line": 146,
+      "endLine": 150,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "closeRow",
+      "line": 738,
+      "endLine": 738,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "commitBaseline",
+      "line": 249,
+      "endLine": 253,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "countSurvived",
+      "line": 582,
+      "endLine": 582,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "cpsOf",
+      "line": 1118,
+      "endLine": 1118,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "decodeMap",
+      "line": 523,
+      "endLine": 523,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "emptyState",
+      "line": 436,
+      "endLine": 436,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "expandPath",
+      "line": 156,
+      "endLine": 156,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fileSha",
+      "line": 20,
+      "endLine": 20,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "firstRow",
+      "line": 740,
+      "endLine": 740,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "fsrHome",
+      "line": 120,
+      "endLine": 120,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "gitDiff",
+      "line": 670,
+      "endLine": 673,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "greenNames",
+      "line": 605,
+      "endLine": 605,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "greenTests",
+      "line": 606,
+      "endLine": 610,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "hasKitTool",
+      "line": 94,
+      "endLine": 94,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "hasReview",
+      "line": 903,
+      "endLine": 903,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "holds",
+      "line": 23,
+      "endLine": 23,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "holdsDir",
+      "line": 24,
+      "endLine": 24,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "homeRootFor",
+      "line": 1323,
+      "endLine": 1326,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "idsIssues",
+      "line": 1068,
+      "endLine": 1068,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "incremental",
+      "line": 467,
+      "endLine": 470,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "initRepo",
+      "line": 244,
+      "endLine": 248,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isPathKey",
+      "line": 93,
+      "endLine": 93,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "isTest",
+      "line": 520,
+      "endLine": 520,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "keptRows",
+      "line": 1113,
+      "endLine": 1113,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "killedBy",
+      "line": 611,
+      "endLine": 615,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "loadProtocol",
+      "line": 21,
+      "endLine": 21,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "mdTable",
+      "line": 1154,
+      "endLine": 1154,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "metricOf",
+      "line": 1119,
+      "endLine": 1119,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "mkTmp",
+      "line": 521,
+      "endLine": 521,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "okOnly",
+      "line": 1114,
+      "endLine": 1114,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "orderedRows",
+      "line": 952,
+      "endLine": 952,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "parseCrapEdn",
+      "line": 579,
+      "endLine": 581,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pendingRow",
+      "line": 509,
+      "endLine": 509,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "pilotProjection",
+      "line": 954,
+      "endLine": 961,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "promptFor",
+      "line": 142,
+      "endLine": 142,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "publicRow",
+      "line": 951,
+      "endLine": 951,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "putRow",
+      "line": 510,
+      "endLine": 513,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "readJson",
+      "line": 165,
+      "endLine": 165,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "realRows",
+      "line": 989,
+      "endLine": 989,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "recoverPending",
+      "line": 454,
+      "endLine": 454,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "remainingRows",
+      "line": 1288,
+      "endLine": 1288,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "resumeArgsFor",
+      "line": 153,
+      "endLine": 153,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "resumePromptFor",
+      "line": 143,
+      "endLine": 143,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewAttempt",
+      "line": 910,
+      "endLine": 914,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewPartsOf",
+      "line": 902,
+      "endLine": 902,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "reviewerArgs",
+      "line": 827,
+      "endLine": 827,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rmTmp",
+      "line": 522,
+      "endLine": 522,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "round6",
+      "line": 425,
+      "endLine": 425,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "rtkAllow",
+      "line": 170,
+      "endLine": 173,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runHomes",
+      "line": 1345,
+      "endLine": 1352,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "runOne",
+      "line": 768,
+      "endLine": 777,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sameList",
+      "line": 990,
+      "endLine": 990,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sampleRows",
+      "line": 1121,
+      "endLine": 1121,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "saveState",
+      "line": 440,
+      "endLine": 440,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sessionReserve",
+      "line": 430,
+      "endLine": 430,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "settle",
+      "line": 863,
+      "endLine": 867,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sha256",
+      "line": 19,
+      "endLine": 19,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "slash",
+      "line": 22,
+      "endLine": 22,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "spendLines",
+      "line": 1166,
+      "endLine": 1166,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "spentLine",
+      "line": 1293,
+      "endLine": 1293,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "stageIn",
+      "line": 562,
+      "endLine": 562,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "statCells",
+      "line": 1153,
+      "endLine": 1153,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "statFns",
+      "line": 1122,
+      "endLine": 1128,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "stop",
+      "line": 1291,
+      "endLine": 1291,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sumCost",
+      "line": 437,
+      "endLine": 437,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "sumOf",
+      "line": 1117,
+      "endLine": 1117,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "summarize",
+      "line": 1129,
+      "endLine": 1129,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "taskData",
+      "line": 524,
+      "endLine": 530,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "toLf",
+      "line": 1210,
+      "endLine": 1210,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "updateCuts",
+      "line": 815,
+      "endLine": 823,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "withDefaults",
+      "line": 1419,
+      "endLine": 1422,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "withoutTests",
+      "line": 551,
+      "endLine": 551,
+      "crap": 1
+    },
+    {
+      "file": "tools/caronte-bench/bench.cjs",
+      "name": "writeJson",
+      "line": 166,
+      "endLine": 166,
+      "crap": 1
+    }
+  ],
+  "survivors": [],
+  "uncovered": []
+}

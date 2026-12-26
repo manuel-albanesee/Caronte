@@ -30,7 +30,7 @@ const within = (entry, dir) => {
 
 // Overlay del braccio B: valida tutto, calcola i testi, poi scrive; restituisce i percorsi toccati.
 const OVERLAY_PATH = /^\.claude\/(hooks|routing)\/[A-Za-z0-9._-]+\.cjs$/;
-const overlayHeadOk = (ov) => ov.arm === 'B' && ov.distributed === false && ov.experimental === true && ov.scope === 'icm-chain-light-work';
+const overlayHeadOk = (ov) => ov.arm === 'B' && ov.distributed === false && ov.experimental === true && ov.scope === 'light-path-off';
 const overlayEditOk = (e) => Boolean(e) && typeof e.find === 'string' && e.find !== '' && typeof e.replace === 'string';
 const overlayReasonOk = (f) => typeof f.reason === 'string' && f.reason.trim().length >= 30;
 const overlayFileOk = (f) => Boolean(f) && OVERLAY_PATH.test(f.path || '') && overlayReasonOk(f)
@@ -39,7 +39,7 @@ function overlayProblems(ov) {
   const files = Array.isArray(ov.files) ? ov.files : [];
   const checks = [
     ['intestazione', overlayHeadOk(ov)],
-    ['numero-file', files.length >= 1 && files.length <= 4],
+    ['numero-file', files.length <= 4],
     ['file', files.every(overlayFileOk)],
     ['duplicati', new Set(files.map((f) => f && f.path)).size === files.length],
   ];
@@ -118,7 +118,12 @@ function withCargo(out, home) {
 }
 // Posizione FSR usata dall'installatore e dagli hook: dentro il progetto.
 const fsrHome = (project) => path.join(path.resolve(project), '.caronte', '.fsr');
-function kitEnv(out, base, ctx) {
+// Il percorso leggero e sempre esplicito: spento per B, acceso per gli altri bracci con kit.
+const LIGHT_KEY = /^CARONTE_LIGHT$/i;
+const lightFor = (arm) => (arm === 'B' ? 'off' : 'on');
+function kitEnv(out, base, ctx, arm) {
+  for (const k of Object.keys(out)) if (LIGHT_KEY.test(k)) delete out[k];
+  out.CARONTE_LIGHT = lightFor(arm);
   const ub = ctx.ubToolsDir || base.UB_TOOLS_DIR;
   if (ub) out.UB_TOOLS_DIR = ub;
   if (ctx.home) withCargo(out, ctx.home);
@@ -129,7 +134,7 @@ function sessionEnvFor(arm, ctx) {
   const out = filteredEnv(base, ctx, arm === 'A');
   out.CLAUDE_CONFIG_DIR = ctx.config;
   if (ctx.home) { out.HOME = ctx.home; out.USERPROFILE = ctx.home; }
-  if (arm !== 'A') kitEnv(out, base, ctx);
+  if (arm !== 'A') kitEnv(out, base, ctx, arm);
   return out;
 }
 
@@ -360,8 +365,15 @@ function pluginLoaded(c, trial, spawn, env) {
 }
 const envClean = (e, home) => Object.keys(e).every((k) => !/^(CLAUDE|CLAUDECODE)/i.test(k) || k === 'CLAUDE_CONFIG_DIR')
   && Object.entries(e).every(([k, v]) => isPathKey(k) || !holds(v, home));
+// Settings condivisi del kit: solo permissions ed eventualmente env con la sola CARONTE_LIGHT.
+const kitSettingsOk = (s) => Boolean(s) && Object.keys(s).every((k) => k === 'permissions' || k === 'env')
+  && (s.env === undefined || (Boolean(s.env) && Object.keys(s.env).join() === 'CARONTE_LIGHT'));
+function sharedSettingsOk(project) {
+  const file = path.join(project, '.claude', 'settings.json');
+  return !fs.existsSync(file) || kitSettingsOk(readJson(file));
+}
 function configIsolationOk(envs, c, trial, home) {
-  return envs.every((e) => e !== undefined && envClean(e, home)) && envs[0].CLAUDE_CONFIG_DIR === c.config && envs[1].CLAUDE_CONFIG_DIR === trial.config;
+  return sharedSettingsOk(trial.project) && envs.every((e) => e !== undefined && envClean(e, home)) && envs[0].CLAUDE_CONFIG_DIR === c.config && envs[1].CLAUDE_CONFIG_DIR === trial.config;
 }
 function kitPathHiddenOk(envs, P, c) {
   return envs.every((e) => Object.values(e).every((v) => !holds(v, c.repo)))
@@ -463,7 +475,8 @@ function rebuildProject(row, tmp, deps) {
   initRepo(dir, run);
   const patch = path.join(tmp, `${row.id.replace(/[^\w.-]/g, '_')}.diff`);
   fs.writeFileSync(patch, row.diff);
-  const r = run('git', ['apply', '--whitespace=nowarn', patch], { cwd: dir, encoding: 'utf8' });
+  const noAutocrlf = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.autocrlf', GIT_CONFIG_VALUE_0: 'false' };
+  const r = run('git', ['apply', '--whitespace=nowarn', patch], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...noAutocrlf } });
   if (!r || r.status !== 0) throw new Error(`diff non applicabile per ${row.id}: stato invariato`);
   return dir;
 }
@@ -1426,7 +1439,7 @@ module.exports = {
   REPO, ARMS, sha256, fileSha, loadProtocol, applyOverlay, planSessions, applyCuts, maxResumesFor, reviewReps, isSingle,
   stripPath, sessionEnvFor, claudeArgsFor, resumeArgsFor, promptFor, resumePromptFor, armTreatment, denyRules, setupArm,
   defaultInstall, trustProject, buildFsrIndex, prepareSession, initBaseline, parseStream, kitNames, initCheck, touchesOracle, preflight, taskOf, readJson, writeJson, atomicWrite,
-  slash, holds, holdsDir, within,
+  slash, holds, holdsDir, within, kitSettingsOk,
   RESERVE_USD, REVIEW_CALL_USD, BudgetStop, StateError, budgetAllows, guardSpend, sessionReserve, callCost, capFor, emptyState, spendOf, annulRows, LimitStop,
   saveState, loadState, recoverPending, pendingRow, putRow, initRepo, commitBaseline,
   resumeDelta, applyRunOptions, SetupError, taskData, putFiles, snapshot, changedPaths, failCount, runNodeTests, oracleScore, parseCrapEdn, countSurvived, defaultUb, measureSession,
