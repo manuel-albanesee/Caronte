@@ -11,8 +11,9 @@ remove via readGrant; messaggi esatti di decisione.md; registri aggiornati.
 - Orchestratore (riservato .claude/**): `.claude/routing/delivery.cjs`; poi `output/review.json`
   (`quality-receipt.cjs review .icm/formale-stato/02_delivery --base <commit di base>`) e `output/quality.json`:
   `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/grant-concurrency.test.cjs tests/delivery-equivalence.test.cjs tests/formal-baseline-routing.test.cjs" --receipt .icm/formale-stato/02_delivery .claude/routing/delivery.cjs`.
-- implementazione-sonnet: `tests/grant-concurrency.test.cjs`, `tests/delivery-equivalence.test.cjs` e
-  `tests/fixtures/delivery-golden.json` (solo formato di active.json), `tests/formal-baseline-routing.test.cjs`,
+- implementazione-sonnet: `tests/grant-concurrency.test.cjs`, `tests/fixtures/delivery-golden-generate.cjs` e
+  `tests/delivery-node-ts.test.cjs` (solo formato di active.json; `tests/delivery-equivalence.test.cjs` e
+  `tests/fixtures/delivery-golden.json` non cambiano), `tests/formal-baseline-routing.test.cjs`,
   `tests/fixtures/formal/findings.json` (R1, R2a, R2b corretto), `formal/properties.json` (F01.T03, F01.T04,
   F02.T05, F02.T06), `previous-files.json` (hash precedente di delivery.cjs), handoff
   `output/formale-stato-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
