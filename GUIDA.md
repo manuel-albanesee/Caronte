@@ -1,6 +1,6 @@
 # Caronte — guida del kit 2.4.0
 
-Aggiornato il 18 novembre 2026. Brief preparati dal coordinatore, ricerca e sviluppo delegati per scopo, ripresa ICM verificabile. Il kit conserva Headroom e gli hook esistenti. Ricerca e benchmark esterni sono in [RICERCA.md](RICERCA.md).
+Aggiornato il 26 dicembre 2026. Brief preparati dal coordinatore, ricerca e sviluppo delegati per scopo, ripresa ICM verificabile. Il kit conserva Headroom e gli hook esistenti. Ricerca e benchmark esterni sono in [RICERCA.md](RICERCA.md).
 
 ## Installazione
 
@@ -346,7 +346,7 @@ Comandi espliciti:
 /implementa correggi il calcolo nei file indicati e verifica il test concordato
 ```
 
-Questi comandi girano nel coordinatore, che vede la conversazione e prepara il brief; poi usano Agent. Non richiedono all'utente i sei campi. /implementa preferisce Sonnet e seleziona Haiku solo per il caso meccanico definito. I task minimi possono restare nel thread principale senza comandi dedicati.
+Questi comandi girano nel coordinatore, che vede la conversazione e prepara il brief; poi usano Agent. Non richiedono all'utente i sei campi. /implementa preferisce Sonnet e seleziona Haiku solo per il caso meccanico definito. Anche i task minimi passano da una delega: il coordinatore non modifica file del progetto (in `.claude/routing/policy.json` `maxEditLines` e `maxEditFiles` valgono 0 sia in `balanced` sia in `strict`).
 
 ## Contratto di delega
 
@@ -354,6 +354,10 @@ Questi comandi girano nel coordinatore, che vede la conversazione e prepara il b
 OBIETTIVO: lavoro circoscritto.
 INPUT: percorsi e sezioni pertinenti.
 INPUT_FILES: ["src/cart.js", "tests/cart.test.cjs"]
+ICM_RUN: .icm/carrello/run.json
+ICM_STAGE: 02_codice
+ECC_QUERY: fix cart total discount
+ECC_TOOLS: ["ecc-tdd-guide"]
 FATTI: decisioni, evidenze con fonte, informazioni solo in chat; ipotesi distinte.
 VINCOLI: modifica solo src/cart.js; preserva API e lavoro preesistente.
 CAPABILITY: write
@@ -363,7 +367,9 @@ USCITA: diff sul disco, esito e riferimenti essenziali.
 VERIFICA: node --test tests/cart.test.cjs; fermati al pass o al blocco motivato.
 ```
 
-Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN e ICM_STAGE devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
+
+Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
 
 `INPUT_FILES` viene controllato sul filesystem. Non elencare output ancora da creare. I riferimenti testuali generici non sono interpretati come percorsi. Le liste supportano file relativi al progetto, anche con spazi e Unicode; i riferimenti esterni richiedono una copia o un riferimento locale appropriato prima della delega.
 
@@ -371,12 +377,12 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 
 ## Policy di delega e routing dei modelli
 
-`.claude/routing/policy.json` traduce in controlli la scelta del modello. Routing, ICM, RTK e FastSkillRetrieval sono obbligatori: la modalità si imposta nel campo `mode` o con `CARONTE_DELEGATION` (`balanced` di default, `strict` vieta anche le modifiche dirette del coordinatore), il valore `off` è ignorato e senza il file ogni delega viene respinta.
+`.claude/routing/policy.json` traduce in controlli la scelta del modello. Routing, ICM, RTK e FastSkillRetrieval sono obbligatori: la modalità si imposta nel campo `mode` o con `CARONTE_DELEGATION` (`balanced` di default, `strict` con meno letture per turno e soglie più basse per il percorso leggero; in entrambe il coordinatore non modifica file del progetto), il valore `off` è ignorato e senza il file ogni delega viene respinta.
 
 | Obbligo | Controllo |
 |---|---|
 | Specialista | `general-purpose`, `claude` (elenco `genericAgents` della policy) e una chiamata senza `subagent_type` sono negati se per la classe esiste uno specialista installato (nomi in `preferred` o `specialists`, entro il tetto di modello) oppure un agent trovato da FSR |
-| ICM | Ogni delega di scrittura dichiara `ICM_RUN` e `ICM_STAGE`; `ICM_SKIP` non è ammesso |
+| ICM | Ogni delega di scrittura dichiara `ICM_RUN` e `ICM_STAGE` oppure, entro le soglie del percorso leggero, `LAVORO_LEGGERO`; non insieme. `ICM_SKIP` non è ammesso |
 | FastSkillRetrieval | Ogni brief porta in INPUT `ECC_QUERY` (parole chiave inglesi) ed `ECC_TOOLS` con gli strumenti dell'indice FSR; se FSR trova strumenti pertinenti almeno uno va incluso, salvo `FSR_SKIP: <motivo>` di almeno 20 caratteri. Senza indice le deleghe sono respinte |
 | RTK | L'hook su Bash e PowerShell riscrive i comandi con RTK anche quando GateGuard è spento o non configurato; `RTK_DISABLED` o un binario irraggiungibile negano il comando. Per l'output esatto usa `rtk proxy <comando>` |
 
@@ -386,14 +392,31 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 | Modello ed effort | validatore, campi `model`/`effort` della chiamata Agent | Modello effettivo: `model` della chiamata, poi frontmatter dell'agent (progetto, `~/.claude/agents`, plugin in `installed_plugins.json`), poi `CLAUDE_CODE_SUBAGENT_MODEL`, poi `inheritedModel`. Superare il tetto della classe o il frontmatter richiede `ESCALATION:` con il tentativo precedente e la nuova evidenza, oppure una ricevuta check ICM fallita della fase |
 | Limiti di scrittura | validatore e piano `REVIEW_ID` | `writeLimits`: un worker Haiku accetta al massimo 2 file e richiede un test mirato |
 | Agenti installati | validatore, `node .claude/routing/policy.cjs` | Tutti richiamabili. Il comando elenca ogni agent con modello, origine e classi ammesse. Explore del kit gira su Haiku; general-purpose e Plan ereditano `CLAUDE_CODE_SUBAGENT_MODEL` (sonnet nelle impostazioni di esempio) |
-| Fasi ICM | validatore | `profile` e `class` della fase vincolano la delega, il piano resta negli `outputs` della fase, ogni scrittura richiede `ICM_RUN` e `ICM_STAGE` |
+| Fasi ICM | validatore | `profile` e `class` della fase vincolano la delega, il piano resta negli `outputs` della fase, ogni scrittura richiede `ICM_RUN` e `ICM_STAGE` oppure, entro le soglie del percorso leggero, `LAVORO_LEGGERO` |
 | Soglie del coordinatore | hook `coordinator-budget.cjs` | Per turno: nessuna modifica diretta in entrambe le modalità (si delega sempre, anche i compiti semplici); 25 letture in `balanced`, 10 in `strict`. Le letture si azzerano dopo ogni delega; in `balanced` una procedura ECC nativa digitata dall'utente meno di 30 minuti prima le sospende (una Skill chiamata dal modello non la apre). Le scritture esentano solo i file di controllo (`.icm/`, `.git/`, `.claude/routing/`, `.claude/hooks/`, `.claude/settings*`); le letture esentano anche `.claude/` e i Markdown |
 | Controllo di fine turno | hook `coordinator-stop.cjs` (UserPromptSubmit, PostToolUse Agent/Task, Stop) | Salva a ogni prompt e dopo ogni delega un albero Git del worktree. Allo Stop confronta lo stato attuale: se il coordinatore ha cambiato file non esenti oltre le soglie (anche con `sed -i`, `node` o redirezioni di shell), riapre il turno una volta con l'elenco dei file. Le modifiche dei worker non contano perché la baseline si aggiorna dopo la delega. Non vede i file fuori dal repository; un errore interno non blocca |
 | Suggerimento | hook `suggest-skills.cjs` | A ogni prompt propone classe e profilo, segnala il lavoro ampio da organizzare in un run ICM e la prossima fase di ogni run aperto, anche senza indice FastSkillRetrieval |
 
-I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (implementazione-sonnet o ecc-tdd-guide) e lavorano sempre dentro una fase della catena ICM. Haiku resta per i casi meccanici già previsti, Opus per architettura e decisioni. Dopo ogni consegna che modifica codice l'orchestratore esegue sempre crapper e mutator sui file di codice del piano (`NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`, test command con i soli test mirati); un mutator non eseguito lascia aperto il controllo di qualità.
+I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (implementazione-sonnet o ecc-tdd-guide) e lavorano dentro una fase della catena ICM, salvo un lavoro leggero entro le soglie del percorso leggero. Haiku resta per i casi meccanici già previsti, Opus per architettura e decisioni. Dopo ogni consegna che modifica codice l'orchestratore esegue sempre crapper e mutator sui file di codice del piano (`NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`, test command con i soli test mirati); un mutator non eseguito lascia aperto il controllo di qualità.
 
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.
+
+## Percorso leggero
+
+Nei progetti installati è attivo per default. Si spegne con `CARONTE_LIGHT=off` o con `lightPath.enabled=false`; nel repository sorgente di Caronte lo spegne `.claude/settings.json`, che non viene distribuito. La catena ICM resta sempre ammessa.
+
+Per un lavoro piccolo, al posto di ICM_RUN e ICM_STAGE scrivi in INPUT `LAVORO_LEGGERO: <motivo>`. Il motivo deve avere almeno 20 caratteri. Serve anche un piano `delivery.cjs plan` con REVIEW_ID, almeno un test mirato e i criteri di accettazione. Le soglie (numero di file e di file di codice per `balanced` e `strict`) e i percorsi sensibili sono in `.claude/routing/policy.json`, chiave `lightPath`. Oltre le soglie, su un percorso sensibile o con un OBIETTIVO ampio, il gate chiede una catena ICM.
+
+Un piano che contiene codice richiede crapper, dryer e mutator in `UB_TOOLS_DIR` (default `~/.caronte/ub-tools`), test node e codice `.js`, `.cjs` o `.mjs`; altrimenti è negato. Un piano di sola documentazione passa anche senza questi tool.
+
+Debito di qualità: un lavoro leggero che lascia un file di codice diverso dalla baseline apre un debito. Finché resta aperto, la delega di scrittura successiva è negata. Lo stato si vede con `node .claude/routing/light-path.cjs status`. Per chiuderlo:
+
+1. `node .claude/routing/quality-receipt.cjs review --plan <id>`;
+2. `node tools/ub-quality/ub-quality.cjs --run --receipt <git-dir>/claude-routing-work/<id>/quality --test-command "node --test <test>" <file>`, dove `<git-dir>` è l'output di `git rev-parse --absolute-git-dir`: il comando scrive `quality.json`, che il check legge;
+3. `node .claude/routing/quality-receipt.cjs check --plan <id>`;
+4. `node .claude/routing/light-path.cjs close <id>`.
+
+In alternativa apri un rimedio con `RIMEDIO: <id>` in INPUT. Dopo il check di una fase ICM di rimedio lancia `node .claude/routing/light-path.cjs settle <id>`. La procedura completa è in [.claude/routing/CONSEGNA.md](.claude/routing/CONSEGNA.md).
 
 ## Copertura reale
 
@@ -428,9 +451,39 @@ Cambiare contratto non svuota la cronologia. Mantieni il contesto caldo quando u
 
 Per controllare i link nascosti usa esplicitamente `python .claude/skills/icm-architect/scripts/links.py .icm`. Lo script originale ICM non è stato alterato.
 
+## Autopilota ICM
+
+L'autopilota fa avanzare da solo le fasi di un run ICM già approvato.
+
+1. Il coordinatore esegue `node .claude/routing/autopilot.cjs fingerprint <manifest>` e mostra in chat l'impronta e la riga di approvazione.
+2. Per avviarlo incolli `autopilota approva <manifest> <impronta8>` come unico contenuto del prompt. Solo tu puoi approvare: il coordinatore non lo fa al tuo posto.
+3. `autopilota stato` mostra lo stato e `autopilota stop` lo ferma.
+
+Un prompt qualsiasi che scrivi mentre l'autopilota è attivo o in attesa (stato `on` o `waiting`) lo mette in pausa.
+
+Si ferma da solo quando:
+
+- serve una tua scelta;
+- un controllo fallisce per la seconda volta;
+- non ci sono progressi;
+- il manifest cambia;
+- raggiunge un limite: 24 ore, oppure 3.000.000 di token del solo coordinatore.
+
+Nessuna fase di codice si chiude senza una ricevuta di qualità valida. È stato provato con eventi simulati, non ancora in una sessione Claude reale. La guida completa è [docs/Caronte_Autopilota.md](docs/Caronte_Autopilota.md).
+
 ## PTC locale
 
-Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale. Serve quando un singolo Read o Grep non basta e serve un'aggregazione locale ripetibile, e il modello non ha bisogno dei valori intermedi; per un lookup singolo si usano gli strumenti nativi. Nessuna soglia numerica: il benchmark A/B non ha mostrato risparmio di token. `ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). Il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` costa 1 lettura al coordinatore, i subagent non isolati lo possono usare, in isolamento strict è negato. In alternativa si usa il runner via Bash con RTK. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
+Il runner `tools/ptc-local/ptc-local.cjs` esegue un piano JSON di sole letture e aggregazioni sul repository e restituisce solo il risultato finale.
+
+Usalo solo da un agent di sola lettura senza Bash, e solo per tre operazioni:
+
+- `icm_summary`: stato di un run ICM;
+- `file_stats`: byte e righe di più file;
+- `multi_grep`: conteggio di più stringhe o regex su più file.
+
+Solo in quel caso la misura mostra un risparmio, dovuto in gran parte alle risposte corrette in più. Con Bash libero non c'è risparmio misurato. Per un lookup singolo e per leggere e capire il codice si usano gli strumenti nativi (Read, Grep, Glob). Nessuna soglia numerica. I dettagli sono in `docs/Caronte_PTC_Benchmark.md`.
+
+`ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). Il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` costa 1 lettura al coordinatore, i subagent non isolati lo possono usare, in isolamento strict è negato. In alternativa si usa il runner via Bash con RTK. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
 
 ```
 node tools/ptc-local/ptc-local.cjs <piano.json|->
@@ -438,7 +491,7 @@ node tools/ptc-local/ptc-local.cjs --validate <piano.json|->
 node tools/ptc-local/ptc-local.cjs --expect <hash> <piano.json|->
 ```
 
-`--validate` controlla il piano senza eseguire chiamate; `--expect <hash>` riesegue il piano e fallisce con E_EXPECT se l'hash dell'output differisce, così verifica il determinismo. Un'invocazione costa 1 lettura di budget per invocazione, qualunque sia il numero di chiamate interne. La grammatica v2 aggiunge il passo `values` (array letterale, 0 chiamate) e l'operazione `concat` (unisce liste e scalari), per esempio per lo stato di più run con `values` + `each` + `icmStatus`. Per misurare i token fatturati di un compito usa `tools/ptc-local/token-usage.cjs <transcript.jsonl>`; nella misura v2 la riduzione mediana è 63,8% sui byte e 82,9% sui token fatturati, e lo stato di più run costa 1 lettura invece di 24. Una cartella `tools/ptc-local/` già presente e diversa nel progetto è un conflitto, non una migrazione. Ricette, interruttori (`CARONTE_PTC_MCP`, `CARONTE_PTC_TELEMETRY`, `CARONTE_PTC_HANDLES`, `CARONTE_PTC_CACHE`) e recupero sono in `docs/Caronte_PTC_Ricette.md`. Fixture, report e file `.jsonl`/`.log` generati sotto `tools/ptc-local/` non vengono distribuiti.
+`--validate` controlla il piano senza eseguire chiamate; `--expect <hash>` riesegue il piano e fallisce con E_EXPECT se l'hash dell'output differisce, così verifica il determinismo. Un'invocazione costa 1 lettura di budget per invocazione, qualunque sia il numero di chiamate interne. La grammatica v2 aggiunge il passo `values` (array letterale, 0 chiamate) e l'operazione `concat` (unisce liste e scalari), per esempio per lo stato di più run con `values` + `each` + `icmStatus`. Per misurare i token fatturati di un compito usa `tools/ptc-local/token-usage.cjs <transcript.jsonl>`; nella misura v2 (3 compiti, una sola esecuzione, senza il costo di scrittura del piano) la riduzione mediana è 63,8% sui byte e 82,9% sui token fatturati, e lo stato di più run costa 1 lettura invece di 24. Il benchmark successivo in sessioni reali non ha trovato un punto di pareggio e non giustifica la PTC di default: da qui la regola limitata alle tre operazioni. Una cartella `tools/ptc-local/` già presente e diversa nel progetto è un conflitto, non una migrazione. Ricette, interruttori (`CARONTE_PTC_MCP`, `CARONTE_PTC_TELEMETRY`, `CARONTE_PTC_HANDLES`, `CARONTE_PTC_CACHE`) e recupero sono in `docs/Caronte_PTC_Ricette.md`. Fixture, report e file `.jsonl`/`.log` generati sotto `tools/ptc-local/` non vengono distribuiti.
 
 ## Verifiche e limiti della consegna
 

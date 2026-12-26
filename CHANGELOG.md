@@ -13,3 +13,41 @@
 - Ricette del runner (vedi `docs/Caronte_PTC_Ricette.md`), router, handle di sessione, cache, apprendimento controllato, benchmark offline.
 - Installer: i file generati di `tools/ptc-local` (fixture, report, log, jsonl) non vengono copiati; `previous-files.json` ha il gruppo `ptcV3Hashes` (origine c6d3983) per aggiornare senza conflitti.
 - Compatibilita: i piani v1 restano invariati; nuovo codice di uscita `E_INCOMPLETE` (7). Opt-out: `CARONTE_PTC_MCP=off`.
+
+## Percorso leggero e debito di qualità
+
+- Per un lavoro piccolo ora basta `LAVORO_LEGGERO: <motivo>` in INPUT, insieme a un piano con REVIEW_ID, test mirati e criteri, al posto di una fase ICM. Le soglie e i percorsi sensibili sono in `.claude/routing/policy.json` (`lightPath`).
+- È predefinito nei progetti installati e spento nel repository del kit (`CARONTE_LIGHT=off`).
+- Un file di codice modificato apre un debito di qualità che blocca la scrittura successiva. Si chiude con `light-path.cjs close <id>` oppure con `RIMEDIO: <id>`; per un rimedio ICM si usa `settle <id>`. Vedi `.claude/routing/CONSEGNA.md`.
+
+## Autopilota ICM
+
+- Avanza da solo un run approvato dall'utente con `autopilota approva <manifest> <impronta8>`. Comandi `autopilota stato` e `autopilota stop`.
+- Si ferma se serve una scelta, al secondo controllo fallito, se non ci sono progressi, se il manifest cambia o ai limiti (24 ore, 3.000.000 di token del coordinatore).
+- Provato con eventi simulati. Guida: `docs/Caronte_Autopilota.md`.
+
+## Ricevuta di qualità
+
+- `quality-receipt.cjs` passa alla versione 2, con il dryer obbligatorio. Le ricevute v1 restano accettate.
+
+## ub-quality
+
+- Il mutator prova le funzioni che contengono le righe cambiate secondo `review.json`; se il diff manca o non individua le funzioni, prova tutto il file.
+- Esclude i test che sicuramente non usano il file: la selezione è per file, non per riga.
+- Se codice e test sono identici, o se si sono solo aggiunti test in fondo, riprova solo i mutanti sopravvissuti. `--full` disattiva riuso e limite alle funzioni modificate.
+- Processi paralleli: i processori meno uno, regolabili con `--workers`.
+- Nuove opzioni: `--workers` (oppure `UB_MUTATOR_WORKERS`), `--full`, `--all-tests`, `--compare`.
+- Il kit distribuisce anche `tools/ub-quality/bail-runner.cjs`.
+
+## Installazione
+
+- `repository-setup.cjs`: `findExclude` ora funziona anche quando la root è raggiunta da un link o da un percorso breve di Windows.
+
+## PTC dopo la v3
+
+- `ptc_run` si usa solo da agent di sola lettura senza Bash e solo per `icm_summary`, `file_stats` e `multi_grep`. Il server `ptc` resta registrato di default (opt-out `CARONTE_PTC_MCP=off`).
+- La descrizione di `ptc_run` contiene 14 ricette. I glob accettano le graffe. `file_headers` è uscito dal preambolo.
+
+## Benchmark del kit
+
+- Nuovo banco `tools/caronte-bench`, con gli esiti in `doc/14-Benchmark.md`.
