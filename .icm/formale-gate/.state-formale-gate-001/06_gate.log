@@ -1,0 +1,204 @@
+TAP version 13
+# Subtest: tutto ok con --strict: exit 0 e proprietà verificate
+ok 1 - tutto ok con --strict: exit 0 e proprietà verificate
+  ---
+  duration_ms: 12.299125
+  type: 'test'
+  ...
+# Subtest: mutante non scoperto: exit 1
+ok 2 - mutante non scoperto: exit 1
+  ---
+  duration_ms: 3.358987
+  type: 'test'
+  ...
+# Subtest: timeout TLC: kill diretto e exit 1
+ok 3 - timeout TLC: kill diretto e exit 1
+  ---
+  duration_ms: 53.626237
+  type: 'test'
+  ...
+# Subtest: Z3 unknown: exit 1
+ok 4 - Z3 unknown: exit 1
+  ---
+  duration_ms: 2.645836
+  type: 'test'
+  ...
+# Subtest: caso fallito: coda nel JSON e riga di diagnosi su stdout
+ok 5 - caso fallito: coda nel JSON e riga di diagnosi su stdout
+  ---
+  duration_ms: 2.376962
+  type: 'test'
+  ...
+# Subtest: TLC: -Djava.io.tmpdir uguale alla metadir, prima degli altri argomenti
+ok 6 - TLC: -Djava.io.tmpdir uguale alla metadir, prima degli altri argomenti
+  ---
+  duration_ms: 2.075209
+  type: 'test'
+  ...
+# Subtest: EPIPE su stdin: nessun crash e il gate prosegue
+ok 7 - EPIPE su stdin: nessun crash e il gate prosegue
+  ---
+  duration_ms: 1.913369
+  type: 'test'
+  ...
+# Subtest: timeout Z3: kill e exit 1
+ok 8 - timeout Z3: kill e exit 1
+  ---
+  duration_ms: 22.48339
+  type: 'test'
+  ...
+# Subtest: errore e chiusura sullo stesso processo: vale il primo evento, una sola volta
+ok 9 - errore e chiusura sullo stesso processo: vale il primo evento, una sola volta
+  ---
+  duration_ms: 3.153372
+  type: 'test'
+  ...
+# Subtest: metadir e directory dei test rimosse anche se contengono file o sono già sparite
+ok 10 - metadir e directory dei test rimosse anche se contengono file o sono già sparite
+  ---
+  duration_ms: 6.69401
+  type: 'test'
+  ...
+# Subtest: uscita predefinita: ogni riga termina con a capo su stdout
+ok 11 - uscita predefinita: ogni riga termina con a capo su stdout
+  ---
+  duration_ms: 2.305814
+  type: 'test'
+  ...
+# Subtest: sha della query alterato: exit 1 senza eseguire nulla
+ok 12 - sha della query alterato: exit 1 senza eseguire nulla
+  ---
+  duration_ms: 0.327723
+  type: 'test'
+  ...
+# Subtest: strumenti mancanti: exit 1 col messaggio
+ok 13 - strumenti mancanti: exit 1 col messaggio
+  ---
+  duration_ms: 0.191367
+  type: 'test'
+  ...
+# Subtest: Java assente: exit 1 col messaggio
+ok 14 - Java assente: exit 1 col messaggio
+  ---
+  duration_ms: 0.160097
+  type: 'test'
+  ...
+# Subtest: avvio fallito del processo: il caso non è ok
+ok 15 - avvio fallito del processo: il caso non è ok
+  ---
+  duration_ms: 2.911746
+  type: 'test'
+  ...
+# Subtest: spawn che lancia eccezione: il caso non è ok
+ok 16 - spawn che lancia eccezione: il caso non è ok
+  ---
+  duration_ms: 1.328608
+  type: 'test'
+  ...
+# Subtest: test saltato: non fatale senza --strict, fatale con --strict
+ok 17 - test saltato: non fatale senza --strict, fatale con --strict
+  ---
+  duration_ms: 2.847644
+  type: 'test'
+  ...
+# Subtest: difetto aperto: non fatale senza --strict, fatale con --strict
+ok 18 - difetto aperto: non fatale senza --strict, fatale con --strict
+  ---
+  duration_ms: 3.764057
+  type: 'test'
+  ...
+# Subtest: test citato assente o fallito: exit 1
+ok 19 - test citato assente o fallito: exit 1
+  ---
+  duration_ms: 2.593477
+  type: 'test'
+  ...
+# Subtest: riga del reporter non valida: errore fatale nel JSON
+ok 20 - riga del reporter non valida: errore fatale nel JSON
+  ---
+  duration_ms: 1.942105
+  type: 'test'
+  ...
+# Subtest: F99: exit 2 con proprietà ignota
+ok 21 - F99: exit 2 con proprietà ignota
+  ---
+  duration_ms: 0.265126
+  type: 'test'
+  ...
+# Subtest: --property A2 esegue solo i suoi casi, niente Z3 e niente test
+ok 22 - --property A2 esegue solo i suoi casi, niente Z3 e niente test
+  ---
+  duration_ms: 1.244157
+  type: 'test'
+  ...
+# Subtest: un caso condiviso gira una sola volta
+ok 23 - un caso condiviso gira una sola volta
+  ---
+  duration_ms: 1.541192
+  type: 'test'
+  ...
+# Subtest: TLC: cwd formal/tla, nessuna shell, metadir rimossa; Z3 con testo su stdin
+ok 24 - TLC: cwd formal/tla, nessuna shell, metadir rimossa; Z3 con testo su stdin
+  ---
+  duration_ms: 1.763976
+  type: 'test'
+  ...
+# Subtest: formato JSON del report
+ok 25 - formato JSON del report
+  ---
+  duration_ms: 2.248121
+  type: 'test'
+  ...
+# Subtest: argomenti errati: exit 2
+ok 26 - argomenti errati: exit 2
+  ---
+  duration_ms: 0.409398
+  type: 'test'
+  ...
+# Subtest: properties.json malformato: exit 2
+ok 27 - properties.json malformato: exit 2
+  ---
+  duration_ms: 0.366228
+  type: 'test'
+  ...
+# Subtest: --property accetta più id e ignora i vuoti
+ok 28 - --property accetta più id e ignora i vuoti
+  ---
+  duration_ms: 4.160989
+  type: 'test'
+  ...
+# Subtest: plan: id ignoto, filtro nullo e proprietà z3
+ok 29 - plan: id ignoto, filtro nullo e proprietà z3
+  ---
+  duration_ms: 0.578344
+  type: 'test'
+  ...
+# Subtest: test citati: reporter proprio, NODE_TEST_CONTEXT tolto, file temporaneo rimosso
+ok 30 - test citati: reporter proprio, NODE_TEST_CONTEXT tolto, file temporaneo rimosso
+  ---
+  duration_ms: 2.698262
+  type: 'test'
+  ...
+# Subtest: senza file di risultati i test citati risultano assenti
+ok 31 - senza file di risultati i test citati risultano assenti
+  ---
+  duration_ms: 2.332033
+  type: 'test'
+  ...
+# Subtest: CLI: F99, argomento ignoto e strumenti mancanti con CARONTE_FORMAL_TOOLS inesistente
+ok 32 - CLI: F99, argomento ignoto e strumenti mancanti con CARONTE_FORMAL_TOOLS inesistente
+  ---
+  duration_ms: 165.467119
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 367.854982
+OK .icm/formale-gate/06_gate
+verify 06_gate: ok

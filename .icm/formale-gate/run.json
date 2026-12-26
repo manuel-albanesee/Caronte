@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "runId": "formale-gate-001",
+  "objective": "P02, PR 2: modelli TLA+ e query Z3 nel repository, strumenti con impronta (tla2tools 1.7.4, Z3 4.13.3), gate formale node formal/gate.cjs e job CI formal; base Git 3ff33e0.",
+  "stages": [
+    {
+      "id": "01_modelli",
+      "objective": "Copia identica dei modelli TLA+ (2 .tla, 27 .cfg) in formal/tla, cases.json dalla tabella di run.py, formal/.gitattributes eol=lf, formal/README.md e test di coerenza dei casi.",
+      "contract": ".icm/formale-gate/01_modelli/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-gate/input/decisione.md",
+        ".icm/formale-gate/input/fatti.md",
+        ".icm/formale-gate/input/run.py",
+        ".icm/formale-gate/input/casi-attesi.json",
+        ".icm/formale-gate/input/modelli.sha256"
+      ],
+      "outputs": [
+        "formal/tla/AB_BLIND.cfg",
+        "formal/tla/AB_FOREIGN.cfg",
+        "formal/tla/AB_NONE.cfg",
+        "formal/tla/AB_PARTIAL.cfg",
+        "formal/tla/AB_PROBE_NeverSuspendedPartial.cfg",
+        "formal/tla/AB_PROBE_NeverSuspendedTarget.cfg",
+        "formal/tla/AB_ROLLBACK.cfg",
+        "formal/tla/AB_STALE.cfg",
+        "formal/tla/ApplyBoundary.tla",
+        "formal/tla/EVIDENCE.cfg",
+        "formal/tla/EXPANDED.cfg",
+        "formal/tla/EXPANDED_LIVE.cfg",
+        "formal/tla/FREEZE.cfg",
+        "formal/tla/LIVE.cfg",
+        "formal/tla/Lifecycle.tla",
+        "formal/tla/NONE.cfg",
+        "formal/tla/POLICY.cfg",
+        "formal/tla/PROBE_NeverApplied.cfg",
+        "formal/tla/PROBE_NeverRecovered.cfg",
+        "formal/tla/PROBE_NeverSecondGen.cfg",
+        "formal/tla/PROBE_NeverSuspendedWithPending.cfg",
+        "formal/tla/RECOVERY.cfg",
+        "formal/tla/RECOVERY_ONCE.cfg",
+        "formal/tla/REPLAY.cfg",
+        "formal/tla/REVOKE.cfg",
+        "formal/tla/SCOPE.cfg",
+        "formal/tla/SESSION.cfg",
+        "formal/tla/SPLIT.cfg",
+        "formal/tla/UNFAIR.cfg",
+        "formal/tla/cases.json",
+        "formal/.gitattributes",
+        "formal/README.md",
+        "tests/formal-models.test.cjs",
+        ".icm/formale-gate/01_modelli/output/formale-gate-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-haiku",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os'),cr=require('crypto'),assert=require('assert');const S='01_modelli';const fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};const H='.icm/formale-gate/'+S+'/output/formale-gate-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const clean=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS'&&k!=='NODE_TEST_CONTEXT'));const tap=(files,min)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env:clean(),encoding:'utf8',timeout:300000,maxBuffer:1<<26});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati');if(n('skipped')>0||n('todo')>0)fail('test saltati o todo in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'))};const qr=t=>{const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-gate/'+S,'--tests',t],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c12)')};const eq=(a,b,m)=>{try{assert.deepStrictEqual(a,b)}catch(e){fail(m+': '+String(e.message).slice(0,600))}};const json=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){fail(f+' non leggibile: '+e.message)}};const req=f=>{try{return require(path.resolve(f))}catch(e){fail(f+' non caricabile: '+e.message)}};const T='formal/tla';const sums=fs.readFileSync('.icm/formale-gate/input/modelli.sha256','utf8').trim().split(/\\r?\\n/).map(l=>l.split(/\\s+/));const have=fs.readdirSync(T).filter(n=>/\\.(tla|cfg)$/.test(n)).sort();eq(have,sums.map(s=>s[1]).sort(),'D2: formal/tla deve contenere esattamente i 2 .tla e i 27 .cfg');for(const [h,n] of sums){const g=cr.createHash('sha256').update(fs.readFileSync(path.join(T,n))).digest('hex');if(g!==h)fail('D2: '+n+' non e una copia identica (sha '+g+')')}const byId=c=>[...c].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);const exp=json('.icm/formale-gate/input/casi-attesi.json'),got=json(T+'/cases.json');if(!Array.isArray(got.cases))fail('cases.json senza cases');eq({...got,cases:byId(got.cases)},{...exp,cases:byId(exp.cases)},'D2: cases.json diverso dalla tabella di run.py');if(!/^\\* text eol=lf\\r?$/m.test(fs.existsSync('formal/.gitattributes')?fs.readFileSync('formal/.gitattributes','utf8'):''))fail('formal/.gitattributes senza la riga * text eol=lf');const a=cp.spawnSync('git',['check-attr','eol','--','formal/tla/NONE.cfg','formal/tla/Lifecycle.tla'],{encoding:'utf8'});if(a.status!==0||(a.stdout.match(/: eol: lf/g)||[]).length!==2)fail('git check-attr non vede eol=lf su formal/tla: '+(a.stdout||a.stderr));const md=fs.existsSync('formal/README.md')?fs.readFileSync('formal/README.md','utf8'):'';for(const w of ['protocollo','assente','formal-tools.cjs','gate.cjs'])if(!md.includes(w))fail('formal/README.md deve citare '+w);tap(['tests/formal-models.test.cjs'],6);console.log('verify '+S+': ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_query",
+      "objective": "Porting in JavaScript del generatore SMT-LIB (smt.cjs, queries.cjs): 184 query con testo identico byte per byte, oracolo expected.json, nessun .smt2.",
+      "contract": ".icm/formale-gate/02_query/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-gate/input/decisione.md",
+        ".icm/formale-gate/input/fatti.md",
+        ".icm/formale-gate/input/verify_smt.py",
+        ".icm/formale-gate/input/smt-results.json"
+      ],
+      "outputs": [
+        "formal/z3/smt.cjs",
+        "formal/z3/queries.cjs",
+        "formal/z3/expected.json",
+        "tests/formal-z3-queries.test.cjs",
+        ".icm/formale-gate/02_query/output/quality.json",
+        ".icm/formale-gate/02_query/output/review.json",
+        ".icm/formale-gate/02_query/output/formale-gate-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os'),cr=require('crypto'),assert=require('assert');const S='02_query';const fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};const H='.icm/formale-gate/'+S+'/output/formale-gate-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const clean=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS'&&k!=='NODE_TEST_CONTEXT'));const tap=(files,min)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env:clean(),encoding:'utf8',timeout:300000,maxBuffer:1<<26});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati');if(n('skipped')>0||n('todo')>0)fail('test saltati o todo in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'))};const qr=t=>{const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-gate/'+S,'--tests',t],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c12)')};const eq=(a,b,m)=>{try{assert.deepStrictEqual(a,b)}catch(e){fail(m+': '+String(e.message).slice(0,600))}};const json=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){fail(f+' non leggibile: '+e.message)}};const req=f=>{try{return require(path.resolve(f))}catch(e){fail(f+' non caricabile: '+e.message)}};const E=json('.icm/formale-gate/input/smt-results.json');eq(json('formal/z3/expected.json'),E,'D3: formal/z3/expected.json deve coincidere con input/smt-results.json');if(!/require\\(\\s*['\"]\\.\\/smt(\\.cjs)?['\"]\\s*\\)/.test(fs.readFileSync('formal/z3/queries.cjs','utf8')))fail('queries.cjs deve usare ./smt.cjs');const q=req('formal/z3/queries.cjs');if(typeof q.queries!=='function')fail('queries.cjs non esporta queries()');const L=q.queries();if(!Array.isArray(L)||L.length!==184)fail('servono 184 query, trovate '+(L&&L.length));const bad=[];L.forEach((x,i)=>{const e=E[i];if(!x||typeof x.text!=='string'||x.id!==e.id||x.property!==e.property||x.kind!==e.kind||x.expected!==e.expected)bad.push('#'+i+' metadati o ordine ('+(x&&x.id)+')');else if(cr.createHash('sha256').update(x.text,'utf8').digest('hex')!==e.sha256)bad.push(x.id)});if(bad.length)fail('D3: '+bad.length+' query diverse da smt-results (BLOCCATO se persistono): '+bad.slice(0,30).join(', '));const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);const s2=walk('formal').filter(f=>/\\.smt2$/i.test(f));if(s2.length)fail('D3: nessun .smt2 nel repository: '+s2.join(' '));tap(['tests/formal-z3-queries.test.cjs'],6);qr('tests/formal-z3-queries.test.cjs');console.log('verify '+S+': ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_strumenti",
+      "objective": "tools/formal-tools: estrattore zip puro e installatore con impronta di tla2tools 1.7.4 e Z3 4.13.3 (install|check|path), formal/ e tools/formal-tools/ non distribuiti.",
+      "contract": ".icm/formale-gate/03_strumenti/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-gate/input/decisione.md",
+        ".icm/formale-gate/input/fatti.md",
+        "install.cjs",
+        "tools/ub-quality/ub-quality.cjs"
+      ],
+      "outputs": [
+        "tools/formal-tools/formal-tools.cjs",
+        "tools/formal-tools/zip.cjs",
+        "tests/formal-tools.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        ".icm/formale-gate/03_strumenti/output/quality.json",
+        ".icm/formale-gate/03_strumenti/output/review.json",
+        ".icm/formale-gate/03_strumenti/output/formale-gate-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os'),cr=require('crypto'),assert=require('assert');const S='03_strumenti';const fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};const H='.icm/formale-gate/'+S+'/output/formale-gate-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const clean=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS'&&k!=='NODE_TEST_CONTEXT'));const tap=(files,min)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env:clean(),encoding:'utf8',timeout:300000,maxBuffer:1<<26});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati');if(n('skipped')>0||n('todo')>0)fail('test saltati o todo in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'))};const qr=t=>{const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-gate/'+S,'--tests',t],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c12)')};const eq=(a,b,m)=>{try{assert.deepStrictEqual(a,b)}catch(e){fail(m+': '+String(e.message).slice(0,600))}};const json=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){fail(f+' non leggibile: '+e.message)}};const req=f=>{try{return require(path.resolve(f))}catch(e){fail(f+' non caricabile: '+e.message)}};const F=req('tools/formal-tools/formal-tools.cjs'),Z=req('tools/formal-tools/zip.cjs');for(const n of ['toolsRoot','assetFor','parseJavaVersion','javaCommand','install','check','resolve'])if(typeof F[n]!=='function')fail('formal-tools.cjs non esporta '+n);for(const n of ['readEntries','extract'])if(typeof Z[n]!=='function')fail('zip.cjs non esporta '+n);eq([F.TLA&&F.TLA.version,F.TLA&&F.TLA.url,F.TLA&&F.TLA.sha256],['1.7.4','https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar','936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88'],'TLA diverso da fatti.md');const A={'linux-x64':['x64-glibc-2.35','32c7377026733c9d7b33c21cd77a68f50ba682367207b031a6bfd80140a8722f'],'linux-arm64':['arm64-glibc-2.34','5bc5fd2c501445970de3b13d5699ff601ff51d3e496cb15ce67d7ee2a4a93b03'],'darwin-x64':['x64-osx-13.7','8d4103854c0b7a59a27ae206d5d0f0fca48b65dbbe4fd1c13eed396d75da092f'],'darwin-arm64':['arm64-osx-13.7','2b2c6e23ff5488722bc93002e04c6d6f60d621af9d345f2e05a8691b40280e53'],'win32-x64':['x64-win','014e313f5aa414c48f36620a32eced705002fdc8c840ed8a1b51f186f0da0348'],'win32-arm64':['arm64-win','4dafcf0100131426ab5a20a012ce9aa9267df091862b4986153fd2a905c83dde']};if(!F.Z3||F.Z3.version!=='4.13.3'||!F.Z3.assets)fail('Z3.version 4.13.3 e Z3.assets richiesti');eq(Object.keys(F.Z3.assets).sort(),Object.keys(A).sort(),'piattaforme Z3');for(const [k,[f,h]] of Object.entries(A)){const a=F.Z3.assets[k];eq([a.file,a.sha256],['z3-4.13.3-'+f+'.zip',h],'asset '+k)}const thr=(fn,m)=>{try{fn()}catch(e){if(String(e.message)!==m)fail('messaggio atteso '+m+', ottenuto '+e.message);return}fail('nessun errore, atteso '+m)};thr(()=>F.assetFor('freebsd','x64'),'piattaforma non coperta: freebsd-x64');thr(()=>F.assetFor('linux','x64','2.31'),'glibc 2.31 troppo vecchia: serve >= 2.35');if(F.assetFor('linux','x64','2.39').file!=='z3-4.13.3-x64-glibc-2.35.zip')fail('assetFor linux x64 glibc 2.39');eq([F.parseJavaVersion('openjdk version \"1.8.0_382\"'),F.parseJavaVersion('Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8\\nopenjdk version \"21.0.5\" 2024-10-15'),F.parseJavaVersion('niente')],[8,21,null],'parseJavaVersion');eq([F.toolsRoot({CARONTE_FORMAL_TOOLS:'/x/t'},'/h'),F.toolsRoot({},'/h')],['/x/t',path.join('/h','.caronte','formal-tools')],'toolsRoot');const k=req('install.cjs').kitAsset;for(const p of ['formal/gate.cjs','formal/properties.json','tools/formal-tools/formal-tools.cjs','tools/formal-tools/zip.cjs'])if(k(p)!==false)fail('D1: kitAsset('+p+') deve essere false');const c=cp.spawnSync(process.execPath,['tools/formal-tools/formal-tools.cjs','ignoto'],{encoding:'utf8',env:clean(),timeout:30000});if(c.status!==2)fail('CLI con comando ignoto deve uscire con 2, esce con '+c.status);tap(['tests/formal-tools.test.cjs','tests/kit-extra-assets.test.cjs'],20);qr('tests/formal-tools.test.cjs');console.log('verify '+S+': ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "04_giudizi",
+      "objective": "Giudizi puri degli esiti TLC e Z3 (judge.cjs) e pool a concorrenza limitata (pool.cjs).",
+      "contract": ".icm/formale-gate/04_giudizi/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-gate/input/decisione.md",
+        ".icm/formale-gate/input/fatti.md",
+        ".icm/formale-gate/input/run.py",
+        ".icm/formale-gate/input/casi-attesi.json"
+      ],
+      "outputs": [
+        "formal/lib/judge.cjs",
+        "formal/lib/pool.cjs",
+        "tests/formal-judge.test.cjs",
+        ".icm/formale-gate/04_giudizi/output/quality.json",
+        ".icm/formale-gate/04_giudizi/output/review.json",
+        ".icm/formale-gate/04_giudizi/output/formale-gate-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os'),cr=require('crypto'),assert=require('assert');const S='04_giudizi';const fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};const H='.icm/formale-gate/'+S+'/output/formale-gate-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const clean=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS'&&k!=='NODE_TEST_CONTEXT'));const tap=(files,min)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env:clean(),encoding:'utf8',timeout:300000,maxBuffer:1<<26});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati');if(n('skipped')>0||n('todo')>0)fail('test saltati o todo in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'))};const qr=t=>{const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-gate/'+S,'--tests',t],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c12)')};const eq=(a,b,m)=>{try{assert.deepStrictEqual(a,b)}catch(e){fail(m+': '+String(e.message).slice(0,600))}};const json=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){fail(f+' non leggibile: '+e.message)}};const req=f=>{try{return require(path.resolve(f))}catch(e){fail(f+' non caricabile: '+e.message)}};const J=req('formal/lib/judge.cjs'),P=req('formal/lib/pool.cjs');eq(J.tlcArgs('/j/tla2tools.jar',{id:'NONE',module:'Lifecycle.tla'},'/m'),['-XX:+UseParallelGC','-cp','/j/tla2tools.jar','tlc2.TLC','-workers','1','-config','NONE.cfg','-metadir','/m','Lifecycle.tla'],'tlcArgs');eq(J.z3Args(60),['-smt2','-in','-T:60'],'z3Args');const st='1,234 states generated, 56 distinct states found, 0 states left on queue.';eq(J.parseStats('a\\r\\n9 states generated, 9 distinct states found, 9 states left on queue.\\r\\n'+st+'\\r\\n'),{generated:1234,distinct:56,remaining:0},'parseStats ultima corrispondenza');eq(J.parseStats('niente'),null,'parseStats senza statistiche');const G={id:'NONE',exit:0,marker:'No error has been found'},M={id:'SPLIT',exit:12,marker:'Invariant UniqueOwner is violated'},ok0='TLC2 Version 2.19\\nNo error has been found\\n'+st+'\\n';const R=(c,r)=>{const x=J.judgeTlc(c,r);return [x.ok,x.reason]};eq([R(G,{code:0,out:ok0}),R(G,{code:0,out:ok0,timedOut:true}),R(G,{error:new Error('spawn java ENOENT')}),R(G,{code:0,out:''}),R(G,{code:12,out:ok0}),R(G,{code:0,out:st}),R(G,{code:0,out:'No error has been found\\n5 states generated, 5 distinct states found, 3 states left on queue.'}),R(G,{code:0,out:'No error has been found'}),R(M,{code:12,out:'Error: Invariant UniqueOwner is violated.'}),R({id:'UNFAIR',exit:13,marker:'Temporal properties were violated'},{code:13,out:'Temporal properties were violated.'})],[[true,null],[false,'timeout'],[false,'avvio fallito: spawn java ENOENT'],[false,'output vuoto'],[false,'exit 12 atteso 0'],[false,'marcatore assente'],[false,'coda non vuota: 3'],[false,'statistiche assenti'],[true,null],[true,null]],'judgeTlc');const Zo=(e,r)=>J.judgeZ3({expected:e},r).ok;eq([Zo('unsat',{code:0,out:'\\r\\nunsat\\r\\n'}),Zo('unsat',{code:1,out:'unsat\\n'}),Zo('sat',{code:0,out:'sat\\n(model)\\n'}),Zo('unsat',{code:0,out:'sat\\n'}),Zo('sat',{code:0,out:'unknown\\n'}),Zo('sat',{code:0,out:'timeout\\n'}),Zo('sat',{code:0,out:''}),Zo('sat',{code:0,out:'sat',timedOut:true}),Zo('sat',{error:new Error('x')})],[true,true,true,false,false,false,false,false,false],'judgeZ3');eq(J.parseVerdict('\\r\\n  sat  \\r\\n(model)'),'sat','parseVerdict');eq([P.defaultLimit({availableParallelism:()=>8,cpus:()=>new Array(8)}),P.defaultLimit({availableParallelism:()=>1,cpus:()=>[1]}),P.defaultLimit({cpus:()=>new Array(4)})],[7,1,3],'defaultLimit');(async()=>{let cur=0,max=0;const t=[40,5,25,1,10].map((ms,i)=>()=>new Promise(r=>{cur++;max=Math.max(max,cur);setTimeout(()=>{cur--;r(i)},ms)}));eq(await P.runPool(t,2),[0,1,2,3,4],'runPool ordine');if(max!==2)fail('runPool: concorrenza massima '+max+', attesa 2');tap(['tests/formal-judge.test.cjs'],12);qr('tests/formal-judge.test.cjs');console.log('verify '+S+': ok')})().catch(e=>fail(e.stack||e.message));"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "05_copertura",
+      "objective": "properties.json F01-F11 con copertura iniziale dei 12 difetti, reporter node:test proprio e giudizio puro di copertura e stato delle proprieta.",
+      "contract": ".icm/formale-gate/05_copertura/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-gate/input/decisione.md",
+        ".icm/formale-gate/input/fatti.md",
+        "formal/tla/cases.json",
+        "formal/z3/expected.json",
+        "tests/fixtures/formal/findings.json",
+        "tests/formal-baseline-routing.test.cjs",
+        "tests/formal-baseline-tools.test.cjs",
+        "tests/helpers/formal-lab.cjs"
+      ],
+      "outputs": [
+        "formal/lib/coverage.cjs",
+        "formal/test-reporter.cjs",
+        "formal/properties.json",
+        "tests/formal-coverage.test.cjs",
+        ".icm/formale-gate/05_copertura/output/quality.json",
+        ".icm/formale-gate/05_copertura/output/review.json",
+        ".icm/formale-gate/05_copertura/output/formale-gate-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_modelli",
+        "02_query"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os'),cr=require('crypto'),assert=require('assert');const S='05_copertura';const fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};const H='.icm/formale-gate/'+S+'/output/formale-gate-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const clean=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS'&&k!=='NODE_TEST_CONTEXT'));const tap=(files,min)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env:clean(),encoding:'utf8',timeout:300000,maxBuffer:1<<26});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati');if(n('skipped')>0||n('todo')>0)fail('test saltati o todo in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'))};const qr=t=>{const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-gate/'+S,'--tests',t],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c12)')};const eq=(a,b,m)=>{try{assert.deepStrictEqual(a,b)}catch(e){fail(m+': '+String(e.message).slice(0,600))}};const json=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){fail(f+' non leggibile: '+e.message)}};const req=f=>{try{return require(path.resolve(f))}catch(e){fail(f+' non caricabile: '+e.message)}};const C=req('formal/lib/coverage.cjs'),Rp=req('formal/test-reporter.cjs');for(const n of ['validateProperties','indexResults','judgeCode','propertyStatus'])if(typeof C[n]!=='function')fail('coverage.cjs non esporta '+n);if(typeof Rp!=='function'||typeof Rp.toRecord!=='function')fail('test-reporter.cjs: generatore e toRecord richiesti');const P=json('formal/properties.json'),cases=json('formal/tla/cases.json').cases,queries=json('formal/z3/expected.json'),fnd=json('tests/fixtures/formal/findings.json').findings;eq(C.validateProperties(P,cases,queries,fnd),[],'D11: properties.json reale non valido');if(P.version!==1||P.registry!=='tests/fixtures/formal/findings.json')fail('version 1 e registry richiesti');const TB={F01:['NONE EXPANDED','SPLIT','PROBE_NeverSecondGen',false,'T03 T04 T18 T22'],F02:['NONE EXPANDED','REPLAY SESSION REVOKE POLICY','',false,'T02 T05 T06 T20 T22 T25 T32'],F03:['NONE EXPANDED','SCOPE','',true,'T08 T09 T22'],F04:['','','',true,'T10 T11 T12 T22 T30'],F05:['','','',true,'T13 T22'],F06:['NONE EXPANDED AB_NONE','FREEZE EVIDENCE RECOVERY RECOVERY_ONCE AB_BLIND AB_PARTIAL AB_ROLLBACK AB_STALE AB_FOREIGN','PROBE_NeverApplied PROBE_NeverRecovered AB_PROBE_NeverSuspendedPartial AB_PROBE_NeverSuspendedTarget',true,'T14 T15 T16 T22 T31'],F07:['','','',true,'T17 T18 T22 T29'],F08:['LIVE EXPANDED_LIVE','UNFAIR FREEZE','PROBE_NeverSuspendedWithPending',false,'T07 T20 T22 T32'],F09:['','','',true,'T01 T19 T21 T22'],F10:['','','',true,'T22 T27 T28 T29 T32'],F11:['','','',true,'T22 T23 T24 T25 T26 T32']};const w=s=>s.split(' ').filter(Boolean).sort();eq(Object.keys(P.properties).sort(),Object.keys(TB),'chiavi F01-F11');const DIF={'F01/T03':'R1','F02/T05':'R2a R2b','F02/T02':'R6b','F11/T23':'R3a','F11/T24':'R3b','F04/T30':'R4','F05/T13':'R5','F07/T17':'R6a','F10/T27':'R7a R7c','F10/T28':'R7b'};const cited=[];for(const [id,[r,m,g,z,t]] of Object.entries(TB)){const p=P.properties[id];if(!p||typeof p.titolo!=='string'||!p.titolo.trim())fail(id+': titolo mancante');eq([w(p.tlc.regge.join(' ')),w(p.tlc.mutanti.join(' ')),w(p.tlc.raggiungibilita.join(' ')),p.z3,Object.keys(p.casi).sort()],[w(r),w(m),w(g),z,w(t)],id+' diverso dalla tabella della decisione');for(const [c,l] of Object.entries(p.casi)){eq(l.map(x=>x.difetto).sort(),w(DIF[id+'/'+c]||''),'copertura iniziale '+id+'/'+c);for(const x of l){if(!String(x.test).startsWith(x.difetto+': '))fail('D7: '+x.test+' non inizia con '+x.difetto);cited.push(x)}}}eq(cited.map(x=>x.difetto).sort(),fnd.map(f=>f.id).sort(),'ogni difetto del registro citato una volta');const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fg05-')),dst=path.join(tmp,'r.jsonl');const B=['tests/formal-baseline-routing.test.cjs','tests/formal-baseline-tools.test.cjs'];const r=cp.spawnSync(process.execPath,['--test','--test-reporter=./formal/test-reporter.cjs','--test-reporter-destination='+dst,...B],{env:clean(),encoding:'utf8',timeout:300000});if(r.status!==0)fail('reporter: node --test esce con '+r.status+' '+(r.stderr||'').slice(0,400));const lines=fs.readFileSync(dst,'utf8').split(/\\r?\\n/).filter(Boolean);fs.rmSync(tmp,{recursive:true,force:true});const recs=lines.map(l=>{try{return JSON.parse(l)}catch(e){fail('reporter: riga non JSON '+l)}});for(const x of recs)if(!B.includes(x.file)||typeof x.name!=='string'||!['pass','fail','skip','todo'].includes(x.status))fail('reporter: record non conforme '+JSON.stringify(x));const ix=C.indexResults(lines);eq(ix.errors,[],'indexResults sulle righe reali');for(const x of cited){const h=recs.find(y=>y.file===x.file&&y.name===x.test);if(!h||h.status!=='pass')fail('test citato assente o non superato: '+x.file+' :: '+x.test)}tap(['tests/formal-coverage.test.cjs'],10);qr('tests/formal-coverage.test.cjs');console.log('verify '+S+': ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "06_gate",
+      "objective": "Gate formale node formal/gate.cjs (TLC e Z3 obbligatori, copertura del codice, --property, --json, --strict) e job CI formal su ubuntu e windows.",
+      "contract": ".icm/formale-gate/06_gate/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-gate/input/decisione.md",
+        ".icm/formale-gate/input/fatti.md",
+        "formal/tla/cases.json",
+        "formal/z3/expected.json",
+        "formal/z3/queries.cjs",
+        "formal/z3/smt.cjs",
+        "formal/properties.json",
+        "formal/lib/coverage.cjs",
+        "formal/lib/judge.cjs",
+        "formal/lib/pool.cjs",
+        "formal/test-reporter.cjs",
+        "tools/formal-tools/formal-tools.cjs",
+        "tools/formal-tools/zip.cjs",
+        "tests/fixtures/formal/findings.json"
+      ],
+      "outputs": [
+        "formal/gate.cjs",
+        "tests/formal-gate.test.cjs",
+        ".github/workflows/tests.yml",
+        ".icm/formale-gate/06_gate/output/quality.json",
+        ".icm/formale-gate/06_gate/output/review.json",
+        ".icm/formale-gate/06_gate/output/formale-gate-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_strumenti",
+        "04_giudizi",
+        "05_copertura"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os'),cr=require('crypto'),assert=require('assert');const S='06_gate';const fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};const H='.icm/formale-gate/'+S+'/output/formale-gate-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const clean=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS'&&k!=='NODE_TEST_CONTEXT'));const tap=(files,min)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env:clean(),encoding:'utf8',timeout:300000,maxBuffer:1<<26});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati');if(n('skipped')>0||n('todo')>0)fail('test saltati o todo in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'))};const qr=t=>{const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/formale-gate/'+S,'--tests',t],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c12)')};const eq=(a,b,m)=>{try{assert.deepStrictEqual(a,b)}catch(e){fail(m+': '+String(e.message).slice(0,600))}};const json=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){fail(f+' non leggibile: '+e.message)}};const req=f=>{try{return require(path.resolve(f))}catch(e){fail(f+' non caricabile: '+e.message)}};const G=req('formal/gate.cjs');if(typeof G.main!=='function'||typeof G.plan!=='function')fail('gate.cjs deve esportare main e plan');const P=json('formal/properties.json');const pl=f=>G.plan(P,f);eq([...pl(['F01']).cases].sort(),['EXPANDED','NONE','PROBE_NeverSecondGen','SPLIT'],'plan F01');const p68=pl(['F06','F08']).cases;if(p68.filter(c=>c==='FREEZE').length!==1)fail('D12: FREEZE deve comparire una volta sola');eq([pl(null).cases.length,new Set(pl(null).cases).size],[27,27],'plan completo: 27 casi unici');eq([...pl(null).z3].sort(),['F03','F04','F05','F06','F07','F09','F10','F11'],'plan: proprieta con z3');eq(pl(['F02']).ids,['F02'],'plan ids');const run=a=>cp.spawnSync(process.execPath,['formal/gate.cjs',...a],{encoding:'utf8',env:{...clean(),CARONTE_FORMAL_TOOLS:path.join(os.tmpdir(),'fg06-nessuno')},timeout:60000});const r1=run(['--property','F99']);if(r1.status!==2||!(r1.stdout+r1.stderr).includes('proprietà ignota: F99'))fail('--property F99: atteso exit 2 e proprietà ignota: F99, ottenuto '+r1.status+' '+(r1.stdout+r1.stderr).slice(0,300));const r2=run(['--sconosciuto']);if(r2.status!==2)fail('argomento ignoto: atteso exit 2, ottenuto '+r2.status);const r3=run([]);if(r3.status!==1||!/strumento mancante|Java/.test(r3.stdout+r3.stderr))fail('strumenti assenti: atteso exit 1 con messaggio di strumento mancante, ottenuto '+r3.status);const blk=(t,j)=>{const L=t.split(/\\r?\\n/),i=L.findIndex(l=>l===' '.repeat(2)+j+':');if(i<0)return null;let e=i+1;while(e<L.length&&!/^ {2}\\S/.test(L[e]))e++;return L.slice(i,e).join('\\n').trimEnd()};const Y=fs.readFileSync('.github/workflows/tests.yml','utf8');const b=cp.spawnSync('git',['show','3ff33e0:.github/workflows/tests.yml'],{encoding:'utf8'});if(b.status!==0)fail('git show 3ff33e0 fallito: '+b.stderr);if(blk(Y,'test')===null||blk(Y,'test')!==blk(b.stdout,'test'))fail('il job test di tests.yml deve restare identico a 3ff33e0');const f=blk(Y,'formal');if(!f)fail('job formal assente');for(const s of ['ubuntu-latest','windows-latest','fail-fast: false','timeout-minutes: 30','fetch-depth: 0','actions/setup-java@v4','temurin','git config','actions/cache@v4','~/.caronte/formal-tools',\"formal-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/formal-tools/formal-tools.cjs') }}\",'node tools/formal-tools/formal-tools.cjs install','node tools/formal-tools/formal-tools.cjs check','node formal/gate.cjs --json formal-report.json','actions/upload-artifact@v4','if: always()','formal-report-${{ matrix.os }}'])if(!f.includes(s))fail('job formal: manca '+s);if(!/node-version:\\s*['\"]?24\\b/.test(f)||!/java-version:\\s*['\"]?21\\b/.test(f))fail('job formal: node 24 e java 21 richiesti');tap(['tests/formal-gate.test.cjs'],15);qr('tests/formal-gate.test.cjs');console.log('verify '+S+': ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
