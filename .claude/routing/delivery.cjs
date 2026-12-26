@@ -275,11 +275,15 @@ function requestOf(id, event) {
   const requestDigest = digestOf({ id, session: event.session_id, profile, prompt: String(prompt) });
   return { id, session: event.session_id, requestId: event.tool_use_id || requestDigest, requestDigest };
 }
+// Chi può aprire una delega scrivibile: solo la sessione principale, nello stesso worktree e con il profilo del piano.
+function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_input: input = {} }) {
+  if (agent || !session) throw Error('Solo la sessione orchestratore può aprire una delega scrivibile.');
+  if (input.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
+  if (spec.profile !== input.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
+}
 function authorize(root, id, event) {
   const repo = locate(root), spec = load(repo, id);
-  if (event.agent_id || !event.session_id) throw Error('Solo la sessione orchestratore può aprire una delega scrivibile.');
-  if (event.tool_input?.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
-  if (spec.profile !== event.tool_input?.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
+  requireOrchestrator(spec, event);
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   state.authorize(repo.state, requestOf(id, event), grant => {
