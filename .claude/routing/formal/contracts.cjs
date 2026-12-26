@@ -12,7 +12,7 @@ function decide(snapshot, request) {
   if (!policy || !Array.isArray(policy.diagnostics)) return outcome('indeterminate', 'R-POL-00', 'FV_POLICY_UNKNOWN');
   const problem = blocking(policy.diagnostics);
   if (problem) return outcome('deny', 'R-POL-01', problem.code);
-  if (!text(request?.session) || !text(request?.agent)) return outcome('deny', 'R-ID-01', 'FV_IDENTITY');
+  if (!text(request?.session) || !text(request.agent)) return outcome('deny', 'R-ID-01', 'FV_IDENTITY');
   return allow;
 }
 function compose(historical, formal, mode) {
@@ -44,10 +44,10 @@ const mapOf = valid => value => plain(value) && Object.values(value).every(valid
 // Campi facoltativi: operazioni ammesse e non ancora concluse (per tool_use_id) e processi di test avviati (per esecuzione).
 const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord) };
 // agent è presente se la delega è legata, assente se è aperta; in chiusura valgono entrambi i casi.
-function agentProblem(value) {
+function agentFits(value) {
   const present = Object.hasOwn(value, 'agent');
-  if (present && !text(value.agent)) return true;
-  return value.phase === 'DRAINING' ? false : present !== (value.phase === 'BOUND');
+  if (present && !text(value.agent)) return false;
+  return value.phase === 'DRAINING' || present === (value.phase === 'BOUND');
 }
 // Delega v2: campi esatti.
 function validateGrant(value) {
@@ -56,7 +56,7 @@ function validateGrant(value) {
   if (wrong) return { ok: false, field: wrong[0] };
   const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
-  if (agentProblem(value)) return { ok: false, field: 'agent' };
+  if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };
 }
 module.exports = { decide, compose, validateGrant };

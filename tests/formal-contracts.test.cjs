@@ -163,3 +163,13 @@ test('validateGrant: agent presente in OPEN, assente o vuoto in BOUND', () => {
   for (const value of ['', '  ', '\n', 5, null, undefined, ['a']]) bad({ ...bound(), agent: value }, 'agent');
   assert.equal(validateGrant({ ...bound(), agent: ' a ' }).ok, true);
 });
+
+test('compose: una modalità sconosciuta si comporta come enforce', () => {
+  for (const historical of ['allow', 'deny', 'indeterminate']) {
+    for (const formal of ['allow', 'deny', 'indeterminate']) {
+      for (const mode of ['boh', '', undefined]) {
+        assert.deepEqual(compose(historical, formal, mode), compose(historical, formal, 'enforce'), `${historical}/${formal}/${String(mode)}`);
+      }
+    }
+  }
+});
