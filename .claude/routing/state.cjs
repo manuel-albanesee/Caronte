@@ -272,10 +272,6 @@ function finishAdmission(dir, stillMine, admission) {
   else for (const effect of [...admission.effects].reverse()) undoEffect(dir, effect, stillMine);
   closeAdmission(dir);
 }
-function suspendRegistry(dir, stillMine, stamp) {
-  const { registry } = files(dir), current = readRegistry(dir);
-  if (!current.suspended) writeAtomic(registry, canonicalize({ ...current, suspended: { generation: current.lastGeneration, stamp } }), stillMine);
-}
 function recoverAdmission(dir, stillMine) {
   const admission = readAdmission(dir);
   if (admission === undefined) return suspendRegistry(dir, stillMine, 'ammissione');
