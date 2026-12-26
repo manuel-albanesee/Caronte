@@ -130,6 +130,8 @@ reviewCase('id-non-valido', { tipo: 'review', special: 'bad-id' });
 reviewCase('piano-inesistente', { tipo: 'review', special: 'missing-plan' });
 
 // ---- Valutazione ----
+// Su Windows Git non apre os.devNull (\\.\nul): serve NUL.
+const NULL_DEVICE = process.platform === 'win32' ? 'NUL' : os.devNull;
 const contexts = new Map();
 
 function runGit(root, args, env = process.env) {
@@ -153,11 +155,11 @@ function context(kitDir) {
   const saved = { ...process.env };
   const root = path.join(tmp, 'progetto');
   fs.mkdirSync(path.join(root, 'sub'), { recursive: true });
-  const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: NULL_DEVICE, GIT_CONFIG_NOSYSTEM: '1' };
   runGit(root, ['init', '-q'], gitEnv);
   for (const [name, text] of Object.entries({ 'a.txt': 'a\n', 'b.txt': 'b\n', 'c.txt': 'c\n', 't.test.cjs': '// test\n' })) fs.writeFileSync(path.join(root, name), text);
   for (const k of Object.keys(process.env)) if (k.startsWith('CARONTE_') || k.startsWith('CLAUDE_')) delete process.env[k];
-  Object.assign(process.env, { CLAUDE_CONFIG_DIR: path.join(tmp, 'config'), CLAUDE_PROJECT_DIR: root, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' });
+  Object.assign(process.env, { CLAUDE_CONFIG_DIR: path.join(tmp, 'config'), CLAUDE_PROJECT_DIR: root, GIT_CONFIG_GLOBAL: NULL_DEVICE, GIT_CONFIG_NOSYSTEM: '1' });
   const delivery = require(path.join(key, '.claude', 'routing', 'delivery.cjs'));
   const base = process.env;
   const ctx = { key, tmp, root, saved, delivery, base, ids: new Map(), plans: {} };
