@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "stage": "02_ricerca",
+  "baseCommit": "d17fa1d741ef1211d137c422476597649b64d2ac",
+  "baseRef": "HEAD",
+  "reviewedAt": "2026-12-26T17:52:38.969Z",
+  "files": [
+    {
+      "path": "tests/reuse-search.test.cjs",
+      "sha256": "6a0647ae673d81e8f0f72354bf050861223bbe6005a1fca5971f986a1801697b",
+      "ranges": "new"
+    },
+    {
+      "path": "tools/ptc-local/reuse-search.cjs",
+      "sha256": "8d638cb012212f919baac93542be6fe7111d6d5d7087be042ef381a44474a3e6",
+      "ranges": "new"
+    }
+  ],
+  "diffSha256": "c2e63d10d67289f42fbe1ea2048e4216dfca4cfa767ef54f5a864fdf6e6c3427",
+  "equivalent": [
+    {
+      "id": "02a12d69f910",
+      "reason": "windowsHide nasconde solo una finestra su Windows"
+    },
+    {
+      "id": "0dbd6b2eccb9",
+      "reason": "i nomi in una cartella sono unici, quindi < e <= coincidono"
+    },
+    {
+      "id": "a7cfb8648db6",
+      "reason": "sort distingue solo valori negativi e non negativi, 0 e 1 danno lo stesso ordine"
+    },
+    {
+      "id": "cc1dabd0ebff",
+      "reason": "un punteggio esattamente uguale alla soglia non e' raggiungibile in pratica"
+    },
+    {
+      "id": "afd7eea3b8c5",
+      "reason": "aggiunge solo un passo che ripete il precedente"
+    },
+    {
+      "id": "d4792467ebe3",
+      "reason": "aggiunge solo un passo che ripete il precedente"
+    },
+    {
+      "id": "0abe3b2b9155",
+      "reason": "inside non e' esportata da ptc-local.cjs, fuori perimetro: duplicazione prevista dalla decisione"
+    },
+    {
+      "id": "9f79571a74fd",
+      "reason": "controllo di contenimento di icm.cjs non esportato e fuori perimetro"
+    },
+    {
+      "id": "bbaa68cc4951",
+      "reason": "helper della verifica formale in sviluppo altrove, il test resta autonomo"
+    }
+  ]
+}
