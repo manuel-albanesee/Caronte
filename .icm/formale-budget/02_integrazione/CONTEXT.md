@@ -13,29 +13,30 @@ coordinator-budget) al registro.
 
 ## Chi scrive cosa
 - implementazione-sonnet: `formal-cli.cjs`, `tests/budget-integration.test.cjs`, `tests/formal-baseline-tools.test.cjs`,
-  `tests/budget.test.cjs`, `tests/autopilot.test.cjs`, `tests/ptc-local-budget.test.cjs`, `tests/formal-doctor.test.cjs`,
+  `tests/budget.test.cjs`, `tests/autopilot.test.cjs`, `tests/autopilot-v2.test.cjs`, `tests/ptc-local-budget.test.cjs`,
+  `tests/formal-doctor.test.cjs`,
   `tests/fixtures/formal/findings.json`, `docs/Caronte_Formale.md`, `docs/Caronte_Autopilota.md`,
   `docs/Caronte_PTC_Locale_Contratto.md`, `formal/properties.json` (F07.T17, T29; F10.T29), `previous-files.json`,
   handoff `output/formale-budget-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
 - Orchestratore (riservato .claude/**): `.claude/routing/delivery.cjs`, `.claude/routing/telemetry.cjs`,
   `.claude/routing/autopilot.cjs`, `.claude/routing/policy.cjs`, `.claude/hooks/record-telemetry.cjs`,
-  `.claude/hooks/coordinator-budget.cjs`, `.claude/routing/formal/doctor.cjs`, `.claude/routing/budget-usage.cjs`,
+  `.claude/hooks/coordinator-budget.cjs`, `.claude/routing/budget-usage.cjs`,
   `.claude/routing/formal/budget.cjs`, `.claude/routing/state.cjs`, `.claude/hooks/validate-agent-brief.cjs`; poi
   `output/review.json` (`node .claude/routing/quality-receipt.cjs review .icm/formale-budget/02_integrazione --base <commit di base>`)
-  e `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/budget-integration.test.cjs tests/budget.test.cjs tests/formal-baseline-tools.test.cjs tests/autopilot.test.cjs tests/autopilot-v2.test.cjs tests/ptc-local-budget.test.cjs tests/formal-doctor.test.cjs" --receipt .icm/formale-budget/02_integrazione .claude/routing/delivery.cjs .claude/routing/telemetry.cjs .claude/routing/autopilot.cjs .claude/routing/policy.cjs .claude/hooks/record-telemetry.cjs .claude/hooks/coordinator-budget.cjs .claude/routing/formal/doctor.cjs .claude/routing/budget-usage.cjs .claude/routing/formal/budget.cjs .claude/routing/state.cjs .claude/hooks/validate-agent-brief.cjs formal-cli.cjs`.
+  e `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/budget-integration.test.cjs tests/budget.test.cjs tests/formal-baseline-tools.test.cjs tests/autopilot.test.cjs tests/autopilot-v2.test.cjs tests/ptc-local-budget.test.cjs tests/formal-doctor.test.cjs" --receipt .icm/formale-budget/02_integrazione .claude/routing/delivery.cjs .claude/routing/telemetry.cjs .claude/routing/autopilot.cjs .claude/routing/policy.cjs .claude/hooks/record-telemetry.cjs .claude/hooks/coordinator-budget.cjs .claude/routing/budget-usage.cjs .claude/routing/formal/budget.cjs .claude/routing/state.cjs .claude/hooks/validate-agent-brief.cjs formal-cli.cjs`.
 
 ## File esatti
 Solo gli outputs del manifest. Input in sola lettura. `.claude/routing/formal/budget.cjs`, `.claude/routing/state.cjs` e
 `tests/budget.test.cjs` sono anche output di `01_registro`: qui si toccano solo per il collegamento, senza cambiare l'API
 descritta nell'handoff di 01; modificarli invalida la ricevuta di 01, che va riverificata prima del check di questa fase.
-`tests/policy.test.cjs` non si modifica. Documentazione e fixture esenti da mutator.
+`tests/policy.test.cjs` e `.claude/routing/formal/doctor.cjs` non si modificano (doctor.cjs non è fra gli outputs). Documentazione e fixture esenti da mutator.
 
 ## Test mirati
 `node --test tests/budget-integration.test.cjs tests/budget.test.cjs tests/formal-baseline-tools.test.cjs tests/autopilot.test.cjs tests/autopilot-v2.test.cjs tests/ptc-local-budget.test.cjs tests/formal-doctor.test.cjs`
 
 ## Criteri
 Quelli di decisione.md: ordine prenotazione-delega senza lock annidati, annullamento e trattenuta, quattro prove di
-consumo, R6a, R6b, comando budget e doctor; `tests/autopilot-v2.test.cjs` invariato e verde; CRAP < 10, mutanti e coppie
+consumo, R6a, R6b, comando budget e doctor; `tests/autopilot-v2.test.cjs` (modificato, fra gli outputs) verde; CRAP < 10, mutanti e coppie
 dryer motivati. Verify: `node .claude/routing/quality-receipt.cjs check .icm/formale-budget/02_integrazione --tests <i sette test mirati>`.
 
 ## Arresto
