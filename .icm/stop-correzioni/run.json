@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "runId": "stop-correzioni-001",
+  "objective": "Stop alla terza correzione dopo due correzioni fallite consecutive sullo stesso test (runner + file), sbloccato da una prova di soli test citata in PREMESSA. Modulo .claude/routing/attempts.cjs (API e messaggi esatti di decisione.md), aggancio di tre righe in validate-agent-brief.cjs, testi esatti in CONSEGNA.md, CLAUDE.md e CHANGELOG.md, hash della base in previous-files.json; policy, delivery, icm, light-path, quality-receipt e autopilot invariati. Base Git 553e31a, decisione in input/decisione.md.",
+  "stages": [
+    {
+      "id": "01_modulo",
+      "objective": "Scrivere con TDD .claude/routing/attempts.cjs (costanti WINDOW, MIN_REASON, ID e funzioni testKey, codeFiles, realFailure, stateDir, readReviewed, chains, blocking, parsePremise, probeError, guard con i messaggi esatti di decisione.md) e tests/attempts.test.cjs con i casi 1-18; nessun altro file del repository; crapper e mutator sul modulo con il test mirato.",
+      "contract": ".icm/stop-correzioni/01_modulo/CONTEXT.md",
+      "inputs": [
+        ".icm/stop-correzioni/input/decisione.md",
+        ".claude/routing/delivery.cjs",
+        "tests/routing.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/attempts.cjs",
+        "tests/attempts.test.cjs",
+        ".icm/stop-correzioni/01_modulo/output/quality.json",
+        ".icm/stop-correzioni/01_modulo/output/review.json",
+        ".icm/stop-correzioni/01_modulo/output/stop-correzioni-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process'),assert=require('assert');const B='553e31a',NL=String.fromCharCode(10),CR=String.fromCharCode(13);const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const F=['.claude/routing/delivery.cjs','.claude/routing/icm.cjs','.claude/routing/light-path.cjs','.claude/routing/quality-receipt.cjs','.claude/routing/autopilot.cjs','.claude/routing/policy.cjs','.claude/hooks/validate-agent-brief.cjs','.claude/settings.json','install.cjs'];if(cp.spawnSync('git',['diff','--quiet',B,'--',...F]).status!==0)fail('file vietati diversi da '+B+': '+F.join(', '));const tch=cp.execFileSync('git',['diff','--name-only',B,'--','tests']).toString().split(NL).filter(Boolean).filter(f=>f!=='tests/attempts.test.cjs');if(tch.length)fail('test esistenti modificati: '+tch.join(', '));const a=require(path.resolve('.claude/routing/attempts.cjs'));for(const n of ['testKey','codeFiles','realFailure','stateDir','readReviewed','chains','blocking','parsePremise','probeError','guard'])if(typeof a[n]!=='function')fail('attempts.cjs non esporta '+n);if(a.WINDOW!==40||a.MIN_REASON!==20||!(a.ID instanceof RegExp)||!a.ID.test('0123abcd-0000-4000-8000-0123456789ab')||a.ID.test('active'))fail('costanti WINDOW, MIN_REASON o ID non conformi');const Z=String.fromCharCode(0);if(a.testKey('node','T/X.test.cjs','win32')!=='node'+Z+'t/x.test.cjs'||a.testKey('node','T/X.test.cjs','linux')!=='node'+Z+'T/X.test.cjs')fail('testKey non conforme');try{assert.deepStrictEqual([...a.codeFiles({files:['src/x.cjs','tests/x.test.cjs'],tests:[{runner:'node',file:'tests/x.test.cjs'}]})],['src/x.cjs'])}catch(e){fail('codeFiles non conforme')}if(!a.realFailure({outcome:'fail',exitCode:1,error:null})||a.realFailure({outcome:'fail',exitCode:null,error:null})||a.realFailure({outcome:'fail',exitCode:1,error:'ETIMEDOUT'})||a.realFailure({outcome:'fail',exitCode:1,error:null,simulated:true}))fail('realFailure non conforme');const dec=fs.readFileSync('.icm/stop-correzioni/input/decisione.md','utf8').split(CR+NL).join(NL);const msg=k=>{const l=dec.split(NL).filter(x=>x.startsWith('- '+k+': `'));if(l.length!==1)fail('messaggio '+k+' non trovato in decisione.md');return l[0].slice(k.length+5,-1)};const sub=(t,o)=>Object.keys(o).reduce((s,k)=>s.split('${'+k+'}').join(o[k]),t);const dir=fs.mkdtempSync(path.join(os.tmpdir(),'icm-sc-'));const I=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'],CUR='44444444-4444-4444-8444-444444444444';const T={runner:'node',file:'tests/x.test.cjs',selector:null};const put=(id,at,plan,rev)=>{const d=path.join(dir,id);fs.mkdirSync(d);fs.writeFileSync(path.join(d,'plan.json'),JSON.stringify(plan));const r=path.join(d,'review.json');fs.writeFileSync(r,JSON.stringify(rev));fs.utimesSync(r,at,at)};const codePlan={files:['src/x.cjs','tests/x.test.cjs'],tests:[T]};const failRev={changed:['src/x.cjs'],diff:'present',checks:'fail',testEvidence:[{...T,outcome:'fail',exitCode:1,error:null}]};put(I[0],1000,{id:I[0],...codePlan},failRev);put(I[1],2000,{id:I[1],...codePlan},failRev);const cur={id:CUR,...codePlan},deps={dir,platform:'linux'};const thr=(p,exp,why)=>{let m=null;try{a.guard(process.cwd(),cur,p,deps)}catch(e){m=e.message}if(m!==exp)fail(why+': atteso '+JSON.stringify(exp)+', ottenuto '+JSON.stringify(m))};thr(undefined,sub(msg('Blocco'),{file:'tests/x.test.cjs',runner:'node',count:'2',\"ids.join(', ')\":I[0]+', '+I[1]}),'blocco dopo due correzioni fallite');thr('confermata '+I[2]+' motivo troppo corto',msg('Sintassi'),'PREMESSA con motivo di 19 caratteri');put(I[2],3000,{id:I[2],files:['tests/x.test.cjs'],tests:[T]},{changed:['tests/x.test.cjs'],diff:'present',checks:'pass',testEvidence:[{...T,outcome:'pass',exitCode:0,error:null}]});thr('incerta '+I[2]+' nuova ipotesi sul fallimento del test',sub(msg('Incerta'),{probe:I[2]}),'PREMESSA incerta');thr('confermata '+I[2]+' nuova ipotesi sul fallimento del test',null,'PREMESSA con prova valida');if(a.guard(process.cwd(),null,undefined,deps)!==undefined)fail('guard con plan null non restituisce undefined');fs.rmSync(dir,{recursive:true,force:true});if(cp.spawnSync(process.execPath,['--test','tests/attempts.test.cjs'],{stdio:'inherit'}).status!==0)fail('test mirati falliti (tests/attempts.test.cjs)');if(cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/stop-correzioni/01_modulo','--tests','tests/attempts.test.cjs'],{stdio:'inherit'}).status!==0)fail('ricevuta di qualita non valida');console.log('verify 01 ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_aggancio",
+      "objective": "Agganciare attempts.cjs all'hook con le sole tre righe di decisione.md, provarne il comportamento in tests/attempts-hook.test.cjs, inserire i testi esatti in CONSEGNA.md, CLAUDE.md e CHANGELOG.md, accodare in previous-files.json gli sha256 alla base 553e31a dell'hook e di CONSEGNA.md; attempts.cjs invariato rispetto alla ricevuta di 01_modulo; crapper e mutator sull'hook.",
+      "contract": ".icm/stop-correzioni/02_aggancio/CONTEXT.md",
+      "inputs": [
+        ".icm/stop-correzioni/input/decisione.md",
+        ".claude/routing/attempts.cjs",
+        "tests/attempts.test.cjs",
+        "tests/routing.test.cjs",
+        ".icm/stop-correzioni/01_modulo/output/stop-correzioni-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/hooks/validate-agent-brief.cjs",
+        "tests/attempts-hook.test.cjs",
+        ".claude/routing/CONSEGNA.md",
+        "CLAUDE.md",
+        "CHANGELOG.md",
+        "previous-files.json",
+        ".icm/stop-correzioni/02_aggancio/output/quality.json",
+        ".icm/stop-correzioni/02_aggancio/output/review.json",
+        ".icm/stop-correzioni/02_aggancio/output/stop-correzioni-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_modulo"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),cr=require('crypto'),assert=require('assert');const B='553e31a',NL=String.fromCharCode(10),CR=String.fromCharCode(13);const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const base=f=>git(['show',B+':'+f]).toString().split(CR+NL).join(NL);const rd=f=>fs.readFileSync(f,'utf8').split(CR+NL).join(NL);const cnt=(s,x)=>s.split(x).length-1;const sha=b=>cr.createHash('sha256').update(b).digest('hex');const F=['.claude/routing/delivery.cjs','.claude/routing/icm.cjs','.claude/routing/light-path.cjs','.claude/routing/quality-receipt.cjs','.claude/routing/autopilot.cjs','.claude/routing/policy.cjs','.claude/settings.json','install.cjs'];if(cp.spawnSync('git',['diff','--quiet',B,'--',...F]).status!==0)fail('file vietati diversi da '+B+': '+F.join(', '));const tch=git(['diff','--name-only',B,'--','tests']).toString().split(NL).filter(Boolean).filter(f=>!['tests/attempts.test.cjs','tests/attempts-hook.test.cjs'].includes(f));if(tch.length)fail('test esistenti modificati: '+tch.join(', '));const A='.claude/routing/attempts.cjs',ST='.icm/stop-correzioni/.state-stop-correzioni-001/01_modulo.json';let st=null;try{st=JSON.parse(fs.readFileSync(ST,'utf8'))}catch(e){fail('ricevuta di 01_modulo assente')}if(!st.outputs||st.outputs[A]!==sha(fs.readFileSync(A)))fail('attempts.cjs cambiato dopo la ricevuta di 01_modulo');const HK='.claude/hooks/validate-agent-brief.cjs',h=rd(HK),L=h.split(NL);const IMP=\"const attempts = require('../routing/attempts.cjs');\",GRD='  if (write) attempts.guard(root, plan, meta.PREMESSA);',AUT='  if (write) authorize(root, constraints.REVIEW_ID, event);',K1=\"'RIMEDIO', 'PREMESSA']\";const ii=L.indexOf(IMP);if(ii<0||cnt(h,IMP)!==1)fail('import di attempts.cjs assente, doppio o non conforme');if(!((L[ii-1]||'').includes(\"require('../routing/\")||(L[ii+1]||'').includes(\"require('../routing/\")))fail('import di attempts.cjs non accanto agli altri ../routing/');if(cnt(h,K1)!==1)fail('PREMESSA non in coda alle chiavi predefinite di inputMetadata');if(cnt(h,GRD)!==1||cnt(h,GRD+NL+AUT)!==1)fail('guardia non subito prima di authorize');const back=L.filter((l,i)=>i!==ii).join(NL).split(GRD+NL).join('').split(K1).join(\"'RIMEDIO']\");if(back!==base(HK))fail('hook diverso dalla base '+B+' oltre le tre righe');const dec=rd('.icm/stop-correzioni/input/decisione.md');const TX=[...dec.matchAll(/```text\\n([\\s\\S]*?)```/g)].map(m=>m[1]);const blk=p=>{const r=TX.filter(t=>t.startsWith(p));if(r.length!==1)fail('blocco di testo '+p+' non trovato in decisione.md');return r[0]};const ins=(f,anchor,rep)=>{const b=base(f);if(cnt(b,anchor)!==1)fail(f+': ancora assente o doppia nella base');const exp=b.split(anchor).join(rep);if(rd(f)!==exp)fail(f+' diverso dalla base '+B+' con il testo esatto di decisione.md')};const AC='## Consegna isolata (opt-in)';ins('.claude/routing/CONSEGNA.md',NL+AC+NL,NL+blk('### Stop dopo due correzioni fallite')+AC+NL);ins('CLAUDE.md',NL+NL+'## Catena ICM'+NL,NL+blk('- Dopo due correzioni fallite')+NL+'## Catena ICM'+NL);const CH='# Changelog'+NL+NL;if(!base('CHANGELOG.md').startsWith(CH))fail('CHANGELOG.md della base senza intestazione attesa');if(rd('CHANGELOG.md')!==CH+blk('## Stop dopo due correzioni fallite')+base('CHANGELOG.md').slice(CH.length))fail('CHANGELOG.md: prima sezione diversa dal testo esatto di decisione.md');const H=[HK,'.claude/routing/CONSEGNA.md'];const cur=JSON.parse(fs.readFileSync('previous-files.json','utf8')),pb=JSON.parse(git(['show',B+':previous-files.json']).toString());const sh=cur.sidebarHashes||{},bs=pb.sidebarHashes||{};for(const f of H){const x=sha(git(['show',B+':'+f]));const a=sh[f],b=bs[f];if(!Array.isArray(a)||a[a.length-1]!==x)fail('sidebarHashes['+f+'] non termina con '+x);if(!(Array.isArray(b)&&b[b.length-1]===x))a.pop();if(!a.length&&!b)delete sh[f]}try{assert.deepStrictEqual(cur,pb)}catch(e){fail('previous-files.json diverso dalla base oltre gli hash attesi')}const T=['attempts','attempts-hook','routing','policy','isolation-notice','claude-md-corto','regole-sviluppo'].map(n=>'tests/'+n+'.test.cjs');if(cp.spawnSync(process.execPath,['--test',...T],{stdio:'inherit'}).status!==0)fail('test mirati falliti ('+T.join(', ')+')');if(cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/stop-correzioni/02_aggancio','--tests','tests/attempts-hook.test.cjs'],{stdio:'inherit'}).status!==0)fail('ricevuta di qualita non valida');console.log('verify 02 ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
