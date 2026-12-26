@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "runId": "ricerca-riuso-001",
+  "objective": "Ricerca dei componenti JavaScript da riusare: tools/ptc-local/js-symbols.cjs (dichiarazioni) e tools/ptc-local/reuse-search.cjs (CLI suggerimento, fino a 5 funzioni esistenti con file, uso e test), test S1-S10, R1-R17 e pertinenza Q1-Q4 sul repository reale, poi riga Input di P1 in feature.md, CHANGELOG e hash precedente in previous-files.json. File «Non toccati» del punto 1 invariati. Base Git c785fa4, decisione in input/decisione.md.",
+  "stages": [
+    {
+      "id": "01_simboli",
+      "objective": "F1: creare tools/ptc-local/js-symbols.cjs (declarationsOf, exportedNames, commentAbove, paramsText, closeOf) e tests/js-symbols.test.cjs con S1-S10, TDD, CRAP<10, mutator light, Dryer motivato e ricevuta di qualita.",
+      "contract": ".icm/ricerca-riuso/01_simboli/CONTEXT.md",
+      "inputs": [
+        ".icm/ricerca-riuso/input/decisione.md",
+        "tools/ptc-local/js-deps.cjs"
+      ],
+      "outputs": [
+        "tools/ptc-local/js-symbols.cjs",
+        "tests/js-symbols.test.cjs",
+        ".icm/ricerca-riuso/01_simboli/output/quality.json",
+        ".icm/ricerca-riuso/01_simboli/output/review.json",
+        ".icm/ricerca-riuso/01_simboli/output/ricerca-riuso-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),cr=require('crypto');\nconst NL=String.fromCharCode(10),CR=String.fromCharCode(13);\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst rd=f=>fs.readFileSync(f,'utf8').replace(/^\\uFEFF/,'').split(CR+NL).join(NL);\nconst need=f=>{if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:240000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst cli=(a,o)=>cp.spawnSync(process.execPath,['tools/ptc-local/reuse-search.cjs',...a],Object.assign({encoding:'utf8',timeout:60000,env:ENV},o||{}));\nconst receipt=(d,t)=>node(['.claude/routing/quality-receipt.cjs','check',d,'--tests',...t],'ricevuta di qualita non valida per '+d);\nconst dryer=h=>{if(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}/m.test(rd(h)))fail('riga Dryer assente o malformata in '+h)};\nconst S='01_simboli',D='.icm/ricerca-riuso/01_simboli/output',M='tools/ptc-local/js-symbols.cjs',T='tests/js-symbols.test.cjs',H=D+'/ricerca-riuso-001/handoff.md';\nfor(const f of [M,T,D+'/quality.json',D+'/review.json',H])need(f);\ndryer(H);\nconst J=require(path.resolve(M));\nfor(const k of ['declarationsOf','exportedNames','commentAbove','paramsText','closeOf'])if(typeof J[k]!=='function')fail('export mancante in '+M+': '+k);\nconst src=['function a(x) {','  function nested() {}','  return x;','}','const b = () => 1;','class K {}','const s = \"function finta() {}\";','module.exports = { a };',''].join(NL);\nlet ds;try{ds=J.declarationsOf(src)}catch(e){fail('declarationsOf lancia: '+e.message)}\nif(!Array.isArray(ds))fail('declarationsOf non restituisce un array');\nconst by=(l,n)=>l.find(d=>d.name===n);\nfor(const [n,k,l,e] of [['a','function',1,true],['b','arrow',5,false],['K','class',6,false]]){const d=by(ds,n);if(!d)fail('dichiarazione mancante: '+n);if(d.kind!==k||d.line!==l||!!d.exported!==e)fail('dichiarazione '+n+' attesa kind='+k+' line='+l+' exported='+e+', trovata '+JSON.stringify(d))}\nif(by(ds,'a').endLine!==4)fail('endLine di a: atteso 4, trovato '+by(ds,'a').endLine);\nif(by(ds,'nested')||by(ds,'finta'))fail('funzione annidata o dentro una stringa elencata');\nconst d2=J.declarationsOf('\\uFEFF// c'+CR+NL+'function z() {}'+CR+NL);\nif(!by(d2,'z')||by(d2,'z').line!==2)fail('BOM e CRLF: z attesa alla riga 2');\nif(J.commentAbove(['// uno','// due','function f() {}'],3)!=='uno due')fail('commentAbove: atteso «uno due»');\nnode(['--test',T],'node --test '+T+' fallito');\nreceipt('.icm/ricerca-riuso/01_simboli',[T]);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_ricerca",
+      "objective": "F2: creare tools/ptc-local/reuse-search.cjs (indice, punteggio, formati, CLI dei punti 2-5) e tests/reuse-search.test.cjs con R1-R17, TDD, CRAP<10, mutator light, Dryer motivato (inside() dichiarata) e ricevuta di qualita.",
+      "contract": ".icm/ricerca-riuso/02_ricerca/CONTEXT.md",
+      "inputs": [
+        ".icm/ricerca-riuso/input/decisione.md",
+        "tools/ptc-local/js-symbols.cjs",
+        "tests/js-symbols.test.cjs",
+        "tools/ptc-local/js-deps.cjs",
+        "tools/ptc-local/ptc-local.cjs",
+        ".icm/ricerca-riuso/01_simboli/output/ricerca-riuso-001/handoff.md"
+      ],
+      "outputs": [
+        "tools/ptc-local/reuse-search.cjs",
+        "tests/reuse-search.test.cjs",
+        ".icm/ricerca-riuso/02_ricerca/output/quality.json",
+        ".icm/ricerca-riuso/02_ricerca/output/review.json",
+        ".icm/ricerca-riuso/02_ricerca/output/ricerca-riuso-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_simboli"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),cr=require('crypto');\nconst NL=String.fromCharCode(10),CR=String.fromCharCode(13);\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst rd=f=>fs.readFileSync(f,'utf8').replace(/^\\uFEFF/,'').split(CR+NL).join(NL);\nconst need=f=>{if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:240000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst cli=(a,o)=>cp.spawnSync(process.execPath,['tools/ptc-local/reuse-search.cjs',...a],Object.assign({encoding:'utf8',timeout:60000,env:ENV},o||{}));\nconst receipt=(d,t)=>node(['.claude/routing/quality-receipt.cjs','check',d,'--tests',...t],'ricevuta di qualita non valida per '+d);\nconst dryer=h=>{if(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}/m.test(rd(h)))fail('riga Dryer assente o malformata in '+h)};\nconst S='02_ricerca',D='.icm/ricerca-riuso/02_ricerca/output',M='tools/ptc-local/reuse-search.cjs',T='tests/reuse-search.test.cjs',H=D+'/ricerca-riuso-001/handoff.md';\nfor(const f of [M,T,'tools/ptc-local/js-symbols.cjs',D+'/quality.json',D+'/review.json',H])need(f);\ndryer(H);\nconst R=require(path.resolve(M));\nfor(const k of ['parseArgs','splitIdent','stem','wordsOf','queryConcepts','keepFile','listFiles','readSource','buildIndex','usageOf','docFreq','scoreEntry','threshold','rank','formatText','formatJson','search','main'])if(typeof R[k]!=='function')fail('export mancante in '+M+': '+k);\nfor(const k of ['GLOSSARY','LIMITS'])if(!R[k]||typeof R[k]!=='object')fail('export mancante o non oggetto: '+k);\nconst ex=(r,c,m,x)=>{if(r.status!==c)fail(m+': uscita attesa '+c+', trovata '+r.status+' '+(r.stderr||''));if(x&&!String(r.stderr).includes('reuse-search: '+x))fail(m+': messaggio atteso «reuse-search: '+x+'», stderr '+r.stderr)};\nex(cli(['--help']),0,'--help');\nex(cli([]),2,'obiettivo assente','obiettivo mancante');\nex(cli(['--limit','0','leggi','file']),2,'--limit 0','--limit deve essere un intero da 1 a 5');\nex(cli(['--zzz','leggi']),2,'opzione sconosciuta','opzione sconosciuta: --zzz');\nconst tmp=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'rr-v02-')));\ntry{\nex(cli(['--root',path.join(tmp,'manca'),'leggi','file']),3,'radice inesistente','radice non leggibile');\n}finally{fs.rmSync(tmp,{recursive:true,force:true})}\nnode(['--test',T,'tests/js-symbols.test.cjs'],'node --test fallito');\nreceipt('.icm/ricerca-riuso/02_ricerca',[T]);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_misura",
+      "objective": "F3: scrivere tests/reuse-search-relevance.test.cjs (Q1-Q4) sul repository reale e ritarare solo le costanti del punto 4 con le richieste di taratura, fino alle soglie del punto 6; tabella T1-T12/N1-N4 nell'handoff e ricevuta di qualita su reuse-search.cjs.",
+      "contract": ".icm/ricerca-riuso/03_misura/CONTEXT.md",
+      "inputs": [
+        ".icm/ricerca-riuso/input/decisione.md",
+        "tools/ptc-local/js-symbols.cjs",
+        "tests/js-symbols.test.cjs",
+        "tests/reuse-search.test.cjs",
+        ".icm/ricerca-riuso/02_ricerca/output/ricerca-riuso-001/handoff.md"
+      ],
+      "outputs": [
+        "tests/reuse-search-relevance.test.cjs",
+        "tools/ptc-local/reuse-search.cjs",
+        ".icm/ricerca-riuso/03_misura/output/quality.json",
+        ".icm/ricerca-riuso/03_misura/output/review.json",
+        ".icm/ricerca-riuso/03_misura/output/ricerca-riuso-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_ricerca"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),cr=require('crypto');\nconst NL=String.fromCharCode(10),CR=String.fromCharCode(13);\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst rd=f=>fs.readFileSync(f,'utf8').replace(/^\\uFEFF/,'').split(CR+NL).join(NL);\nconst need=f=>{if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:240000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst cli=(a,o)=>cp.spawnSync(process.execPath,['tools/ptc-local/reuse-search.cjs',...a],Object.assign({encoding:'utf8',timeout:60000,env:ENV},o||{}));\nconst receipt=(d,t)=>node(['.claude/routing/quality-receipt.cjs','check',d,'--tests',...t],'ricevuta di qualita non valida per '+d);\nconst dryer=h=>{if(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}/m.test(rd(h)))fail('riga Dryer assente o malformata in '+h)};\nconst S='03_misura',D='.icm/ricerca-riuso/03_misura/output',Q='tests/reuse-search-relevance.test.cjs',T='tests/reuse-search.test.cjs',H=D+'/ricerca-riuso-001/handoff.md';\nfor(const f of [Q,T,'tools/ptc-local/reuse-search.cjs',D+'/quality.json',D+'/review.json',H])need(f);\ndryer(H);\nconst dec=rd('.icm/ricerca-riuso/input/decisione.md'),q=rd(Q),h=rd(H);\nconst reqs=[...dec.matchAll(/^\\| (T\\d+) \\| ([^|]+?) \\|/gm)].map(m=>[m[1],m[2]]),negs=[...dec.matchAll(/(N\\d) «([^»]+)»/g)].map(m=>[m[1],m[2]]);\nif(reqs.length!==12||negs.length!==4)fail('decisione.md: attese 12 richieste e 4 negative nel punto 6');\nfor(const [id,t] of reqs.concat(negs)){if(!q.includes(t))fail(Q+' non contiene la richiesta '+id+' testuale: '+t);if(!new RegExp('\\\\b'+id+'\\\\b').test(h))fail('handoff senza la riga di '+id)}\nfor(const k of ['soglia','punteggio','posizione'])if(!h.toLowerCase().includes(k))fail('handoff senza la colonna '+k);\nnode(['--test',Q,T,'tests/js-symbols.test.cjs'],'node --test fallito');\nreceipt('.icm/ricerca-riuso/03_misura',[T]);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "04_documenti",
+      "objective": "F4: riga Input di P1 in feature.md e blocco CHANGELOG con i testi esatti del punto 8, sha256 di feature.md alla base c785fa4 in previous-files.json; test procedure-skill, kit-extra-assets, ptc-v3-install. Esente da crapper, mutator e Dryer (solo documentazione e dati).",
+      "contract": ".icm/ricerca-riuso/04_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/ricerca-riuso/input/decisione.md",
+        "tools/ptc-local/reuse-search.cjs",
+        ".icm/ricerca-riuso/03_misura/output/ricerca-riuso-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/skills/procedure/references/feature.md",
+        "CHANGELOG.md",
+        "previous-files.json",
+        ".icm/ricerca-riuso/04_documenti/output/ricerca-riuso-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_misura"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),cr=require('crypto');\nconst NL=String.fromCharCode(10),CR=String.fromCharCode(13);\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst rd=f=>fs.readFileSync(f,'utf8').replace(/^\\uFEFF/,'').split(CR+NL).join(NL);\nconst need=f=>{if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:240000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst cli=(a,o)=>cp.spawnSync(process.execPath,['tools/ptc-local/reuse-search.cjs',...a],Object.assign({encoding:'utf8',timeout:60000,env:ENV},o||{}));\nconst receipt=(d,t)=>node(['.claude/routing/quality-receipt.cjs','check',d,'--tests',...t],'ricevuta di qualita non valida per '+d);\nconst dryer=h=>{if(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}/m.test(rd(h)))fail('riga Dryer assente o malformata in '+h)};\nconst S='04_documenti',B='c785fa4',F='.claude/skills/procedure/references/feature.md',C='CHANGELOG.md',P='previous-files.json',H='.icm/ricerca-riuso/04_documenti/output/ricerca-riuso-001/handoff.md';\nfor(const f of [F,C,P,H,'tools/ptc-local/reuse-search.cjs'])need(f);\nconst dec=rd('.icm/ricerca-riuso/input/decisione.md'),i8=dec.indexOf(NL+'## 8. Testi esatti'),i9=dec.indexOf(NL+'## 9. Fasi');\nif(i8<0||i9<0)fail('decisione.md senza i punti 8 e 9');\nconst sec=dec.slice(i8,i9),O='```text'+NL,bl=[];let p=0;\nwhile((p=sec.indexOf(O,p))>=0){const s=p+O.length,e=sec.indexOf(NL+'```',s);if(e<0)break;bl.push(sec.slice(s,e+1));p=e+4}\nif(bl.length!==2)fail('decisione.md: attesi 2 blocchi text nel punto 8, trovati '+bl.length);\nconst g=cp.spawnSync('git',['show',B+':'+F],{maxBuffer:1<<24});if(g.status!==0)fail('git show '+B+':'+F+' fallito');\nconst raw=g.stdout,base=raw.toString('utf8').replace(/^\\uFEFF/,'').split(CR+NL).join(NL),OLD='- Input: richiesta, fatti della conversazione e codice esistente letto in modo mirato.'+NL;\nif(base.split(OLD).length!==2)fail('riga Input di P1 originale non trovata una volta in '+B+':'+F);\nif(rd(F)!==base.replace(OLD,bl[0]))fail(F+': atteso il file di '+B+' con la sola riga Input di P1 sostituita dal testo del punto 8');\nconst c=rd(C),k=c.split(bl[1]).length-1;\nif(k!==1)fail(C+': blocco del punto 8 atteso una volta, trovato '+k);\nconst at=c.indexOf(bl[1]),pf=c.indexOf(NL+'## Procedure fisse');\nif(!c.startsWith('# Changelog'+NL)||c[at-1]!==NL||pf<0||at>pf)fail(C+': il blocco deve iniziare a inizio riga e stare prima di «## Procedure fisse»');\nconst sha=b=>cr.createHash('sha256').update(b).digest('hex'),hs=[sha(raw),sha(Buffer.from(base,'utf8'))];\nlet pj;try{pj=JSON.parse(rd(P))}catch(e){fail(P+' non e JSON valido: '+e.message)}\nconst hit=Object.values(pj).some(gr=>gr&&typeof gr==='object'&&[].concat(gr[F]||[]).some(x=>hs.includes(x)));\nif(!hit)fail(P+': sha256 di '+F+' alla base '+B+' assente ('+hs[0]+')');\nnode(['--test','tests/procedure-skill.test.cjs','tests/kit-extra-assets.test.cjs','tests/ptc-v3-install.test.cjs'],'node --test fallito');\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
