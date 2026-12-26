@@ -5,7 +5,8 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const { runPlan, fingerprintOf, canonical } = require(path.join(__dirname, 'ptc-local.cjs'));
+const { runPlan, canonical } = require(path.join(__dirname, 'ptc-local.cjs'));
+const { authorizedFingerprint, bindingComplete } = require(path.join(__dirname, 'authorize.cjs'));
 const { RECIPES } = require(path.join(__dirname, 'recipes.cjs'));
 const { CONSTRAINTS, describeConstraint } = require(path.join(__dirname, 'compile-recipe.cjs'));
 const { createStore } = require(path.join(__dirname, 'handles.cjs'));
@@ -29,14 +30,16 @@ function createSession(options = {}) {
   if (!options.enabled && !options.cache) return null;
   const root = options.root || process.cwd();
   const binding = makeBinding(options, realOf(root));
-  const store = makeStore(options);
-  const cache = makeCache(options);
+  // Binding incompleto: niente store e niente cache.
+  const ok = bindingComplete(binding);
+  const store = ok ? makeStore(options) : null;
+  const cache = ok ? makeCache(options) : null;
   return {
     store,
     cache,
     binding,
     root,
-    fingerprint: (paths) => fingerprintOf(root, paths),
+    fingerprint: (paths) => authorizedFingerprint(root, paths),
     handles: store ? { put: (text, inputs) => store.put(binding, text, inputs) } : undefined,
     clear: clearAll(store, cache),
   };
@@ -153,7 +156,7 @@ function runHandleOp(op, session) {
 
 function runOptions(name, args, session) {
   return {
-    root: process.cwd(),
+    root: session ? session.root : process.cwd(),
     validateOnly: name === 'ptc_validate',
     expect: expectOf(name, args),
     useWorker: true,
