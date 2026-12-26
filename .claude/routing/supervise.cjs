@@ -48,8 +48,9 @@ async function superviseRun(command, args, { cwd, env, outFile, timeoutMs, grace
   const fd = fs.openSync(outFile, 'a', 0o600);
   const child = spawn(command, args, { cwd, env, stdio: ['ignore', fd, fd], windowsHide: true, detached: process.platform !== 'win32' });
   fs.closeSync(fd);
-  if (child.pid) onStart(child.pid);
   const exit = exitOf(child);
+  // Un processo che non si riesce a registrare non deve restare in esecuzione senza controllo.
+  try { if (child.pid) onStart(child.pid); } catch (error) { await stopTree(child.pid, { graceMs }); throw error; }
   let timer;
   const expired = new Promise(resolve => { timer = setTimeout(resolve, timeoutMs, null); });
   const result = await Promise.race([exit, expired]);
@@ -59,25 +60,39 @@ async function superviseRun(command, args, { cwd, env, outFile, timeoutMs, grace
   child.unref();
   return { code: null, error: 'ETIMEDOUT', timedOut: true, tree };
 }
-// Uso interno: node supervise.cjs <richiesta.json>. Il chiamante sincrono legge l'esito da <richiesta.json>.esito.
-async function main(file) {
-  const { command, args, options } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const result = await superviseRun(command, args, options);
+// Uso interno, come processo: run <richiesta.json> esegue e scrive l'esito accanto; stop <pid> ferma un gruppo e stampa l'esito.
+// track {dir, id, runId}: il gruppo resta registrato nella delega finché la sua fine non è provata.
+async function runRequest(file) {
+  const { command, args, options, track } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const state = track && require('./state.cjs');
+  const onStart = pid => { if (track) state.trackProcess(track.dir, track.id, track.runId, pid); };
+  const result = await superviseRun(command, args, { ...options, onStart });
+  if (track && result.tree !== 'non-provato') state.untrackProcess(track.dir, track.id, track.runId);
   fs.writeFileSync(file + '.esito', JSON.stringify(result), { mode: 0o600 });
 }
+const supervisor = (args, options) => spawnSync(process.execPath, [__filename, ...args], { windowsHide: true, encoding: 'utf8', ...options });
+function outcomeOf(run, file) {
+  if (run.error || run.status !== 0) return { status: null, error: { code: run.error?.code || 'ESUPERVISOR' }, tree: 'non-provato' };
+  const { code, error, tree } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return { status: code, ...(error ? { error: { code: error } } : {}), tree };
+}
 // Sostituto di spawnSync per i test mirati: stesso contratto (status, error), ma alla scadenza ferma anche i nipoti.
-function superviseSync(command, args, { cwd, env, outFile, timeout }) {
-  const request = outFile + '.richiesta.json';
-  fs.writeFileSync(request, JSON.stringify({ command, args, options: { cwd, outFile, timeoutMs: timeout } }), { mode: 0o600 });
+function superviseSync(command, args, { cwd, env, log, timeout, track }) {
+  const request = log + '.richiesta.json';
+  fs.writeFileSync(request, JSON.stringify({ command, args, options: { cwd, outFile: log, timeoutMs: timeout }, track }), { mode: 0o600 });
   try {
-    const run = spawnSync(process.execPath, [__filename, request], { cwd, env, stdio: 'ignore', windowsHide: true, timeout: timeout + 6 * GRACE_MS });
-    if (run.error || run.status !== 0) return { status: null, error: { code: run.error?.code || 'ESUPERVISOR' }, tree: 'non-provato' };
-    const { code, error, tree } = JSON.parse(fs.readFileSync(request + '.esito', 'utf8'));
-    return { status: code, ...(error ? { error: { code: error } } : {}), tree };
+    const run = supervisor(['run', request], { cwd, env, stdio: 'ignore', timeout: timeout + 10 * GRACE_MS });
+    return outcomeOf(run, request + '.esito');
   } finally {
     fs.rmSync(request, { force: true });
     fs.rmSync(request + '.esito', { force: true });
   }
 }
-if (require.main === module) main(process.argv[2]).catch(() => { process.exitCode = 1; });
-module.exports = { superviseRun, superviseSync, stopTree, stopWindows, groupGone };
+const stopSync = pid => supervisor(['stop', String(pid)], { timeout: 10 * GRACE_MS }).stdout?.trim() || 'non-provato';
+async function main(action, value) {
+  if (action === 'run') return runRequest(value);
+  if (action === 'stop') return console.log(await stopTree(Number(value)));
+  throw Error('Uso interno: supervise.cjs run <richiesta.json> | stop <pid>');
+}
+if (require.main === module) main(...process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = { superviseRun, superviseSync, stopSync, stopTree, stopWindows, groupGone };

@@ -31,24 +31,32 @@ const GRANT_FIELDS = {
   session: text,
   generation: value => typeof value === 'string' && /^(0|[1-9]\d{0,18})$/.test(value),
   revision: value => Number.isSafeInteger(value) && value >= 0,
-  phase: value => value === 'OPEN' || value === 'BOUND',
+  phase: value => ['OPEN', 'BOUND', 'DRAINING'].includes(value),
   requestId: text,
   requestDigest: value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value),
 };
 const date = value => typeof value === 'string' && !Number.isNaN(Date.parse(value));
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const operation = value => plain(value) && Object.keys(value).sort().join() === 'at,kind,tool' && date(value.at) && text(value.tool) && ['edit', 'shell'].includes(value.kind);
-// Campi facoltativi: inFlight elenca le operazioni ammesse e non ancora concluse, per tool_use_id.
-const OPTIONAL_FIELDS = { inFlight: value => plain(value) && Object.values(value).every(operation) };
-// Delega v2: campi esatti. agent esiste se e solo se la delega è legata (BOUND).
+const processRecord = value => plain(value) && Object.keys(value).sort().join() === 'at,host,pid,startId' && date(value.at) && text(value.host) &&
+  Number.isSafeInteger(value.pid) && value.pid > 0 && (value.startId === null || text(value.startId));
+const mapOf = valid => value => plain(value) && Object.values(value).every(valid);
+// Campi facoltativi: operazioni ammesse e non ancora concluse (per tool_use_id) e processi di test avviati (per esecuzione).
+const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord) };
+// agent è presente se la delega è legata, assente se è aperta; in chiusura valgono entrambi i casi.
+function agentProblem(value) {
+  const present = Object.hasOwn(value, 'agent');
+  if (present && !text(value.agent)) return true;
+  return value.phase === 'DRAINING' ? false : present !== (value.phase === 'BOUND');
+}
+// Delega v2: campi esatti.
 function validateGrant(value) {
   if (!plain(value)) return { ok: false, field: '' };
   const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
   if (wrong) return { ok: false, field: wrong[0] };
   const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
-  const bound = value.phase === 'BOUND';
-  if (Object.hasOwn(value, 'agent') !== bound || (bound && !text(value.agent))) return { ok: false, field: 'agent' };
+  if (agentProblem(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };
 }
 module.exports = { decide, compose, validateGrant };
