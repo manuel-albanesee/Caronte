@@ -1,0 +1,228 @@
+TAP version 13
+# Subtest: caso 1: nomi validi e non validi con messaggio esatto
+ok 1 - caso 1: nomi validi e non validi con messaggio esatto
+  ---
+  duration_ms: 2.567831
+  type: 'test'
+  ...
+# Subtest: caso 1: confini di 3, 8 e 9 parole
+ok 2 - caso 1: confini di 3, 8 e 9 parole
+  ---
+  duration_ms: 0.190474
+  type: 'test'
+  ...
+# Subtest: caso 2: accento, maiuscola, trattini doppi e estensione
+ok 3 - caso 2: accento, maiuscola, trattini doppi e estensione
+  ---
+  duration_ms: 0.146873
+  type: 'test'
+  ...
+# Subtest: caso 3: front matter con CRLF e valori con due punti
+ok 4 - caso 3: front matter con CRLF e valori con due punti
+  ---
+  duration_ms: 1.079216
+  type: 'test'
+  ...
+# Subtest: caso 3: righe vuote nel front matter ignorate, fence con spazi finali
+ok 5 - caso 3: righe vuote nel front matter ignorate, fence con spazi finali
+  ---
+  duration_ms: 0.120036
+  type: 'test'
+  ...
+# Subtest: caso 4: front matter assente o non chiuso
+ok 6 - caso 4: front matter assente o non chiuso
+  ---
+  duration_ms: 1.049615
+  type: 'test'
+  ...
+# Subtest: caso 5: riga senza due punti, campo sconosciuto e ripetuto
+ok 7 - caso 5: riga senza due punti, campo sconosciuto e ripetuto
+  ---
+  duration_ms: 0.888507
+  type: 'test'
+  ...
+# Subtest: caso 6: ogni campo mancante o vuoto
+ok 8 - caso 6: ogni campo mancante o vuoto
+  ---
+  duration_ms: 0.67491
+  type: 'test'
+  ...
+# Subtest: caso 7: type, id, data dell id, status, revision, date
+ok 9 - caso 7: type, id, data dell id, status, revision, date
+  ---
+  duration_ms: 1.274927
+  type: 'test'
+  ...
+# Subtest: caso 8: attiva con validTo, superata senza validTo, ordine delle date
+ok 10 - caso 8: attiva con validTo, superata senza validTo, ordine delle date
+  ---
+  duration_ms: 0.48265
+  type: 'test'
+  ...
+# Subtest: caso 9: supersedes inesistente, verso attiva, superata senza sostituta
+ok 11 - caso 9: supersedes inesistente, verso attiva, superata senza sostituta
+  ---
+  duration_ms: 1.136963
+  type: 'test'
+  ...
+# Subtest: caso 9: catena valida senza problemi
+ok 12 - caso 9: catena valida senza problemi
+  ---
+  duration_ms: 0.344553
+  type: 'test'
+  ...
+# Subtest: caso 10: id duplicato su entrambi i file
+ok 13 - caso 10: id duplicato su entrambi i file
+  ---
+  duration_ms: 0.578035
+  type: 'test'
+  ...
+# Subtest: caso 11: sezione mancante, vuota, motivo senza etichetta
+ok 14 - caso 11: sezione mancante, vuota, motivo senza etichetta
+  ---
+  duration_ms: 0.184096
+  type: 'test'
+  ...
+# Subtest: splitSections: titoli, testo e righe che non dividono
+ok 15 - splitSections: titoli, testo e righe che non dividono
+  ---
+  duration_ms: 0.066848
+  type: 'test'
+  ...
+# Subtest: caso 12: file oltre 8192 byte, sottocartella, symlink
+ok 16 - caso 12: file oltre 8192 byte, sottocartella, symlink
+  ---
+  duration_ms: 1.134116
+  type: 'test'
+  ...
+# Subtest: caso 12: file illeggibile non fa cadere il controllo
+ok 17 - caso 12: file illeggibile non fa cadere il controllo # SKIP lettura consentita (root o Windows)
+  ---
+  duration_ms: 0.311604
+  type: 'test'
+  ...
+# Subtest: caso 13: README.md ignorato da check e ricerca
+ok 18 - caso 13: README.md ignorato da check e ricerca
+  ---
+  duration_ms: 2.098297
+  type: 'test'
+  ...
+# Subtest: caso 14: --check valido e con problemi
+ok 19 - caso 14: --check valido e con problemi
+  ---
+  duration_ms: 1.26027
+  type: 'test'
+  ...
+# Subtest: caso 14: formatCheck senza il campo folder
+ok 20 - caso 14: formatCheck senza il campo folder
+  ---
+  duration_ms: 0.1192
+  type: 'test'
+  ...
+# Subtest: caso 15: cartella assente, ricerca 1 e check 0
+ok 21 - caso 15: cartella assente, ricerca 1 e check 0
+  ---
+  duration_ms: 0.665059
+  type: 'test'
+  ...
+# Subtest: caso 15: docs/decisioni che non è una cartella, uscita 3
+ok 22 - caso 15: docs/decisioni che non è una cartella, uscita 3
+  ---
+  duration_ms: 0.906144
+  type: 'test'
+  ...
+# Subtest: caso 16: ogni errore d uso, uscita 2 e messaggio esatto
+ok 23 - caso 16: ogni errore d uso, uscita 2 e messaggio esatto
+  ---
+  duration_ms: 0.698323
+  type: 'test'
+  ...
+# Subtest: caso 16: argomenti validi ai confini
+ok 24 - caso 16: argomenti validi ai confini
+  ---
+  duration_ms: 0.639674
+  type: 'test'
+  ...
+# Subtest: caso 17: radice inesistente o non cartella, uscita 3
+ok 25 - caso 17: radice inesistente o non cartella, uscita 3
+  ---
+  duration_ms: 0.581174
+  type: 'test'
+  ...
+# Subtest: errore interno: uscita 3 col messaggio
+ok 26 - errore interno: uscita 3 col messaggio
+  ---
+  duration_ms: 0.474285
+  type: 'test'
+  ...
+# Subtest: limite di 500 file letti
+ok 27 - limite di 500 file letti
+  ---
+  duration_ms: 80.7907
+  type: 'test'
+  ...
+# Subtest: caso 3: BOM iniziale ignorato
+ok 28 - caso 3: BOM iniziale ignorato
+  ---
+  duration_ms: 1.379503
+  type: 'test'
+  ...
+# Subtest: front matter vuoto e chiusura subito dopo l apertura
+ok 29 - front matter vuoto e chiusura subito dopo l apertura
+  ---
+  duration_ms: 0.125819
+  type: 'test'
+  ...
+# Subtest: caso 11: sezione Motivo con etichetta ma vuota
+ok 30 - caso 11: sezione Motivo con etichetta ma vuota
+  ---
+  duration_ms: 0.101759
+  type: 'test'
+  ...
+# Subtest: id ripetuto: il primo file vince come bersaglio di supersedes
+ok 31 - id ripetuto: il primo file vince come bersaglio di supersedes
+  ---
+  duration_ms: 0.441557
+  type: 'test'
+  ...
+# Subtest: due decisioni senza id non si segnalano come duplicate
+ok 32 - due decisioni senza id non si segnalano come duplicate
+  ---
+  duration_ms: 0.156095
+  type: 'test'
+  ...
+# Subtest: problemi raggruppati per file in ordine di nome, stabili dentro il file
+ok 33 - problemi raggruppati per file in ordine di nome, stabili dentro il file
+  ---
+  duration_ms: 0.400999
+  type: 'test'
+  ...
+# Subtest: -- consuma il resto, anche argomenti che iniziano con --
+ok 34 - -- consuma il resto, anche argomenti che iniziano con --
+  ---
+  duration_ms: 0.123658
+  type: 'test'
+  ...
+# Subtest: checkLinks accetta campi come oggetto
+ok 35 - checkLinks accetta campi come oggetto
+  ---
+  duration_ms: 0.185965
+  type: 'test'
+  ...
+# Subtest: CLI da riga di comando: uscite e flussi
+ok 36 - CLI da riga di comando: uscite e flussi
+  ---
+  duration_ms: 94.775689
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 297.934074
+OK .icm/registro-decisioni/01_formato
+verify 01_formato ok
