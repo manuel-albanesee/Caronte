@@ -110,3 +110,13 @@ L'autorizzazione si ricontrolla ogni volta. Una continuazione dell'autopilota no
 | Isolamento reale con MXC | non previsto | l'esecuzione dei test non è ancora disponibile |
 
 Senza isolamento reale i controlli valgono per gli strumenti che passano dagli hook di Claude Code, non per un programma che scrive sul disco da solo.
+
+## Che cosa è dimostrato sul budget
+Una prova in Lean mostra che nessuna sequenza di operazioni, di qualunque lunghezza, rompe questi punti:
+
+- il totale di consumi e prenotazioni resta entro il limite, oppure le ammissioni sono sospese;
+- una delega ammessa sta sempre dentro il limite; con le ammissioni sospese non ne passa nessuna;
+- la stessa richiesta ripetuta non prenota due volte;
+- il tempo scaduto non libera una quota; per annullarla serve la prova che il lavoro non è partito.
+
+Il codice viene confrontato con il modello su 1.917 passi registrati. Restano affidati ai soli test: messaggi contati due volte, scrittura su disco e blocco dei file, tempo di grazia, numeri oltre 2^53. Nessuna prova riguarda il limite reale del provider.
