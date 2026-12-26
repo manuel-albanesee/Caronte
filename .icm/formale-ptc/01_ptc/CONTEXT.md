@@ -11,7 +11,7 @@ assenti; createSession senza binding completo non memorizza; release solo dal pr
 ## Chi scrive cosa
 - implementazione-sonnet: `tools/ptc-local/authorize.cjs`, `tools/ptc-local/ptc-local.cjs`,
   `tools/ptc-local/handles.cjs`, `tools/ptc-local/ptc-mcp-server.cjs`, `tests/ptc-authorize.test.cjs`,
-  `tests/formal-baseline-tools.test.cjs`, `tests/fixtures/formal/findings.json` (R4 corretto),
+  `tests/fixtures/formal/findings.json` (R4 corretto),
   `formal/properties.json` (F04.T10, T11, T12, T30), `previous-files.json`, handoff
   `output/formale-ptc-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
 - Orchestratore: `output/review.json` (`node .claude/routing/quality-receipt.cjs review .icm/formale-ptc/01_ptc --base <commit di base>`) e
