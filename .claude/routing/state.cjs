@@ -299,17 +299,18 @@ function begin(dir, seen, agent, op = null) {
   });
 }
 const bind = (dir, seen, agent) => begin(dir, seen, agent);
-const operationsOf = grant => grant?.inFlight ?? {};
+const operationsOf = grant => grant.inFlight ?? {};
 // Toglie le operazioni scelte. Ritorna quante ne ha tolte; una conclusione ripetuta o tardiva non scrive nulla.
 function removeOperations(dir, select) {
   if (!select(readGrant(dir)).length) return 0;
-  let removed = 0;
+  let removed;
   transition(dir, grant => {
     const ids = select(grant);
     removed = ids.length;
-    const { inFlight, ...rest } = grant ?? {};
-    const left = Object.entries(operationsOf(grant)).filter(([id]) => !ids.includes(id));
-    return removed ? { kind: 'operation', next: left.length ? { ...rest, inFlight: Object.fromEntries(left) } : rest } : null;
+    if (!removed) return null;
+    const { inFlight, ...rest } = grant;
+    const left = Object.entries(inFlight).filter(([id]) => !ids.includes(id));
+    return { kind: 'operation', next: left.length ? { ...rest, inFlight: Object.fromEntries(left) } : rest };
   }, { timeoutMs: COMPLETE_WAIT_MS });
   return removed;
 }
