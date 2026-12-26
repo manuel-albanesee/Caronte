@@ -70,6 +70,12 @@ Ricevuta rigenerata in v2, base `7620f49`, perché qualita-veloce 01 e 02 hanno 
 - Mutanti: 6 sopravvissuti in `ub-quality.cjs`, in funzioni non toccate (`supportsTool`, `shellCandidates`, `isEperm`, `parseForms`).
 - Un mutante ha scritto `.icm/r/02/output/review.json` (dati finti dei test) nel repository, attraverso un collegamento della copia di lavoro: residuo eliminato.
 
-Dryer: 3 coppie toccate, 3 motivate, 95 non toccate, log f92a1d57fb99
+Dryer: 3 coppie toccate, 3 motivate, 95 non toccate, log 5fe0cee6f1fa
 - b8e0a9e8f4ab (`.claude/routing/delivery.cjs:131-134`, `tools/ub-quality/ub-quality.cjs:1125-1128`) e 754bab528003 (`.claude/routing/isolation-guard.cjs:21-24`, stesse righe del wrapper): contenimento di un percorso, quattro righe. I file di controllo e `tools/` restano autonomi.
 - 811f50a437f4 (`tests/isolated-delivery.test.cjs:12-16`, `tests/quality-receipt.test.cjs:14-18`): cartelle temporanee, cinque righe. Le suite sono autonome.
+
+## Secondo giro (2026-12-26, 05:36 - 06:35 UTC)
+- Perché: la correzione F3 ha cambiato `tests/ub-quality.test.cjs`, che fa parte di questa fase. Codice di produzione invariato.
+- mutator su tutto il file: `quality-receipt.cjs` 380 eliminati su 380; `ub-quality.cjs` 452 su 458, con gli stessi 6 sopravvissuti in funzioni non toccate. 0 non coperti, 0 timeout.
+- Di nuovo un mutante ha lasciato `.icm/r` (dati finti dei test) nel repository: residuo eliminato.
+- La riga Dryer sopra è quella di questo giro: stesse 3 coppie, stessi motivi.
