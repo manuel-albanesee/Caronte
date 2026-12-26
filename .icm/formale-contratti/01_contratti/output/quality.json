@@ -1,0 +1,2413 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      7.5,
+      7.12,
+      6.27
+    ]
+  },
+  "stage": "01_contratti",
+  "createdAt": "2026-12-26T22:34:13.870Z",
+  "startedAt": "2026-12-26T22:32:14.566Z",
+  "finishedAt": "2026-12-26T22:34:13.870Z",
+  "testCommand": "node --test tests/formal-config.test.cjs tests/formal-contracts.test.cjs tests/formal-doctor.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/formal/config.cjs",
+      "test": false,
+      "sha256": "437ad900074cc717d793a38d1fc7e315e5ae200148a1409e81b9a01cba777087",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "437ad900074cc717d793a38d1fc7e315e5ae200148a1409e81b9a01cba777087",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-contracts.test.cjs tests/formal-doctor.test.cjs tests/formal-config.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-config.test.cjs": {
+              "size": 25433,
+              "sha256": "a3a8bff2df01b070b376bae7fff9e2b6979df641510075ceebab4b5119b92a58"
+            },
+            "tests/formal-contracts.test.cjs": {
+              "size": 9968,
+              "sha256": "434110c8511b3d582ca813b0f2734e5b01a499d75e99eb452d5b7450ade1b4d9"
+            },
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "dce5dc5365406056eb0bbd6b1324a1aa81bc490c33ef47ba90bf0fe5369de097"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-1.log",
+          "sha256": "d2b756f9c5731aaad5fd140869fff477a674ace545f4937c4c2d9182173ea126"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-contracts.test.cjs tests/formal-doctor.test.cjs tests/formal-config.test.cjs",
+        "sites": 49,
+        "killed": 49,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 49,
+        "forms": [
+          {
+            "id": "defn/integer",
+            "line": 14,
+            "endLine": 14,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failure",
+            "line": 30,
+            "endLine": 30,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scanStructure",
+            "line": 34,
+            "endLine": 50,
+            "sites": 12,
+            "killed": 12,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseStrictJson",
+            "line": 51,
+            "endLine": 57,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/plainObject",
+            "line": 59,
+            "endLine": 59,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validateConfig",
+            "line": 72,
+            "endLine": 84,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/strictness",
+            "line": 86,
+            "endLine": 86,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readSource",
+            "line": 88,
+            "endLine": 92,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resolvePolicy",
+            "line": 93,
+            "endLine": 105,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canonicalize",
+            "line": 108,
+            "endLine": 114,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/digestOf",
+            "line": 115,
+            "endLine": 115,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/policyDigest",
+            "line": 116,
+            "endLine": 116,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJsonFile",
+            "line": 118,
+            "endLine": 122,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hostFile",
+            "line": 123,
+            "endLine": 125,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/realOr",
+            "line": 126,
+            "endLine": 126,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/insideRoot",
+            "line": 127,
+            "endLine": 130,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadPolicy",
+            "line": 132,
+            "endLine": 137,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "387bd5517862",
+            "outcome": "killed"
+          },
+          {
+            "id": "3737d67add50",
+            "outcome": "killed"
+          },
+          {
+            "id": "247b1c717a4a",
+            "outcome": "killed"
+          },
+          {
+            "id": "25bcb3878792",
+            "outcome": "killed"
+          },
+          {
+            "id": "30ce69c282bd",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c5dbc05a1a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "67e12b9e2080",
+            "outcome": "killed"
+          },
+          {
+            "id": "cebcbeb678ce",
+            "outcome": "killed"
+          },
+          {
+            "id": "2bf56991ee13",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe00ad1ae057",
+            "outcome": "killed"
+          },
+          {
+            "id": "f85a690b895d",
+            "outcome": "killed"
+          },
+          {
+            "id": "1e152d403726",
+            "outcome": "killed"
+          },
+          {
+            "id": "3ac7b1d9ac56",
+            "outcome": "killed"
+          },
+          {
+            "id": "df9593d7fd7f",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c4355a82006",
+            "outcome": "killed"
+          },
+          {
+            "id": "6f17dedbd559",
+            "outcome": "killed"
+          },
+          {
+            "id": "79e5915a4f02",
+            "outcome": "killed"
+          },
+          {
+            "id": "5100b518728e",
+            "outcome": "killed"
+          },
+          {
+            "id": "9461f06a67f2",
+            "outcome": "killed"
+          },
+          {
+            "id": "60f43e824f41",
+            "outcome": "killed"
+          },
+          {
+            "id": "957b07c9d2e4",
+            "outcome": "killed"
+          },
+          {
+            "id": "31110ba0d672",
+            "outcome": "killed"
+          },
+          {
+            "id": "9d6444738aa7",
+            "outcome": "killed"
+          },
+          {
+            "id": "74716d8367d9",
+            "outcome": "killed"
+          },
+          {
+            "id": "02985a102155",
+            "outcome": "killed"
+          },
+          {
+            "id": "a7859a9a0cca",
+            "outcome": "killed"
+          },
+          {
+            "id": "abf7946442ef",
+            "outcome": "killed"
+          },
+          {
+            "id": "21a4efe64dbb",
+            "outcome": "killed"
+          },
+          {
+            "id": "8904935b49bd",
+            "outcome": "killed"
+          },
+          {
+            "id": "d89c0a64c820",
+            "outcome": "killed"
+          },
+          {
+            "id": "65ea6043282e",
+            "outcome": "killed"
+          },
+          {
+            "id": "08cd5cf509e3",
+            "outcome": "killed"
+          },
+          {
+            "id": "44c89a63dae3",
+            "outcome": "killed"
+          },
+          {
+            "id": "737affb30e2c",
+            "outcome": "killed"
+          },
+          {
+            "id": "5ddcb69e850e",
+            "outcome": "killed"
+          },
+          {
+            "id": "40d8ec229b21",
+            "outcome": "killed"
+          },
+          {
+            "id": "261a884be838",
+            "outcome": "killed"
+          },
+          {
+            "id": "6f9c89cc76bb",
+            "outcome": "killed"
+          },
+          {
+            "id": "909a245dc910",
+            "outcome": "killed"
+          },
+          {
+            "id": "262089b6a0e0",
+            "outcome": "killed"
+          },
+          {
+            "id": "dd921a57716c",
+            "outcome": "killed"
+          },
+          {
+            "id": "25d70e32d518",
+            "outcome": "killed"
+          },
+          {
+            "id": "809ce5c42ece",
+            "outcome": "killed"
+          },
+          {
+            "id": "2dea11fc8792",
+            "outcome": "killed"
+          },
+          {
+            "id": "a9a0e8d86b52",
+            "outcome": "killed"
+          },
+          {
+            "id": "d97231b37ea7",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c7b6a5b5916",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc1abf73d934",
+            "outcome": "killed"
+          },
+          {
+            "id": "3adef80daaac",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-contracts.test.cjs",
+            "tests/formal-doctor.test.cjs",
+            "tests/formal-config.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "ab26b23573b6d4e6997ee4272e8d96598feb66dd9e38c771482c67e23e58c3c7"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/formal/contracts.cjs",
+      "test": false,
+      "sha256": "c963568da946d171e8e0f72e79f19d9ae729c880d7d63d9980f867aaad8b1cef",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "c963568da946d171e8e0f72e79f19d9ae729c880d7d63d9980f867aaad8b1cef",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-contracts.test.cjs tests/formal-doctor.test.cjs tests/formal-config.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-config.test.cjs": {
+              "size": 25433,
+              "sha256": "a3a8bff2df01b070b376bae7fff9e2b6979df641510075ceebab4b5119b92a58"
+            },
+            "tests/formal-contracts.test.cjs": {
+              "size": 9968,
+              "sha256": "434110c8511b3d582ca813b0f2734e5b01a499d75e99eb452d5b7450ade1b4d9"
+            },
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "19e6a4aed41091140975e783d7436339cd747ac929dd65bcc63d7b018ff00f69"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-2.log",
+          "sha256": "fe5d79690d4d97360a83184ea7a86dbd0e7efa885815c61703b5088c96426ed3"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-contracts.test.cjs tests/formal-doctor.test.cjs tests/formal-config.test.cjs",
+        "sites": 41,
+        "killed": 41,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 41,
+        "forms": [
+          {
+            "id": "defn/outcome",
+            "line": 5,
+            "endLine": 5,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/text",
+            "line": 6,
+            "endLine": 6,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/blocking",
+            "line": 8,
+            "endLine": 8,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/decide",
+            "line": 10,
+            "endLine": 17,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/compose",
+            "line": 18,
+            "endLine": 25,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/agentFits",
+            "line": 40,
+            "endLine": 42,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validateGrant",
+            "line": 43,
+            "endLine": 51,
+            "sites": 18,
+            "killed": 18,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "2b397ed2efa3",
+            "outcome": "killed"
+          },
+          {
+            "id": "811694d7cdb2",
+            "outcome": "killed"
+          },
+          {
+            "id": "6065c90f8bc9",
+            "outcome": "killed"
+          },
+          {
+            "id": "62dae4c4a222",
+            "outcome": "killed"
+          },
+          {
+            "id": "1a1b9839d5ed",
+            "outcome": "killed"
+          },
+          {
+            "id": "f242252bcffe",
+            "outcome": "killed"
+          },
+          {
+            "id": "b4d231844e4d",
+            "outcome": "killed"
+          },
+          {
+            "id": "5fd7a50c6be7",
+            "outcome": "killed"
+          },
+          {
+            "id": "28127def0047",
+            "outcome": "killed"
+          },
+          {
+            "id": "e8ccf1b9f6c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "d49c9e124c61",
+            "outcome": "killed"
+          },
+          {
+            "id": "3fdb89ac1cf1",
+            "outcome": "killed"
+          },
+          {
+            "id": "c9bba33cb0e5",
+            "outcome": "killed"
+          },
+          {
+            "id": "86ea57991da2",
+            "outcome": "killed"
+          },
+          {
+            "id": "262252e8b972",
+            "outcome": "killed"
+          },
+          {
+            "id": "2ddd041cc398",
+            "outcome": "killed"
+          },
+          {
+            "id": "57072104a668",
+            "outcome": "killed"
+          },
+          {
+            "id": "bffdade3bd4e",
+            "outcome": "killed"
+          },
+          {
+            "id": "54d6a7d2efaf",
+            "outcome": "killed"
+          },
+          {
+            "id": "bf82151b2470",
+            "outcome": "killed"
+          },
+          {
+            "id": "af7b7f0ec2d3",
+            "outcome": "killed"
+          },
+          {
+            "id": "2bf78120222b",
+            "outcome": "killed"
+          },
+          {
+            "id": "afd4d52b4576",
+            "outcome": "killed"
+          },
+          {
+            "id": "3d130c2509a4",
+            "outcome": "killed"
+          },
+          {
+            "id": "2ef5151f60db",
+            "outcome": "killed"
+          },
+          {
+            "id": "af2bb1e28112",
+            "outcome": "killed"
+          },
+          {
+            "id": "c61f89367476",
+            "outcome": "killed"
+          },
+          {
+            "id": "e7cfc59ee093",
+            "outcome": "killed"
+          },
+          {
+            "id": "c7900a8ec42e",
+            "outcome": "killed"
+          },
+          {
+            "id": "73ac1d66fd89",
+            "outcome": "killed"
+          },
+          {
+            "id": "1c3bec827791",
+            "outcome": "killed"
+          },
+          {
+            "id": "2b7de5b7e455",
+            "outcome": "killed"
+          },
+          {
+            "id": "8b7a6a7f3a8d",
+            "outcome": "killed"
+          },
+          {
+            "id": "7f2e761367ea",
+            "outcome": "killed"
+          },
+          {
+            "id": "0c14bfeb5f2b",
+            "outcome": "killed"
+          },
+          {
+            "id": "9de8294a0c66",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ba1d1a0c0b6",
+            "outcome": "killed"
+          },
+          {
+            "id": "f424c0fd5111",
+            "outcome": "killed"
+          },
+          {
+            "id": "299bcd199c74",
+            "outcome": "killed"
+          },
+          {
+            "id": "aa79894181d0",
+            "outcome": "killed"
+          },
+          {
+            "id": "a38ee8270df7",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-contracts.test.cjs",
+            "tests/formal-doctor.test.cjs",
+            "tests/formal-config.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "6afb0ee49e8dad73465c4d47a015a07189a58e70d228a95c1d3e465835a41370"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/formal/audit.cjs",
+      "test": false,
+      "sha256": "581c5dfbf439dd6275785fc19b79a01d776de7d491122bac1db9998df2e0ec3b",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "581c5dfbf439dd6275785fc19b79a01d776de7d491122bac1db9998df2e0ec3b",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "f5dbcc19d2bb1a4e766003d4eb6b857e989fd93567c779b388ec91fb8cb1ff3b"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-3.log",
+          "sha256": "a4b44fd690edec3448684a53870ee90df36e6725da75c1179fce0b449e0b6a5e"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+        "sites": 31,
+        "killed": 31,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 31,
+        "forms": [
+          {
+            "id": "defn/day",
+            "line": 15,
+            "endLine": 15,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sessionRef",
+            "line": 16,
+            "endLine": 16,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildRecord",
+            "line": 18,
+            "endLine": 22,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scalar",
+            "line": 23,
+            "endLine": 23,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/encode",
+            "line": 24,
+            "endLine": 28,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/emit",
+            "line": 29,
+            "endLine": 37,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prune",
+            "line": 39,
+            "endLine": 51,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readSalt",
+            "line": 53,
+            "endLine": 58,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "1833a1a86ff1",
+            "outcome": "killed"
+          },
+          {
+            "id": "146c03c5efa4",
+            "outcome": "killed"
+          },
+          {
+            "id": "c647191b8376",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b22b91cffd3",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb11e31f2f3c",
+            "outcome": "killed"
+          },
+          {
+            "id": "18a2a6d312a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8fb2f40f436",
+            "outcome": "killed"
+          },
+          {
+            "id": "556454a41e6b",
+            "outcome": "killed"
+          },
+          {
+            "id": "1cc231a4adc8",
+            "outcome": "killed"
+          },
+          {
+            "id": "68c0ac3628d8",
+            "outcome": "killed"
+          },
+          {
+            "id": "d653999f416d",
+            "outcome": "killed"
+          },
+          {
+            "id": "4008f0685577",
+            "outcome": "killed"
+          },
+          {
+            "id": "d529555686a6",
+            "outcome": "killed"
+          },
+          {
+            "id": "955fde305e26",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea1694a09700",
+            "outcome": "killed"
+          },
+          {
+            "id": "f3870dea36c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "dd17d230e65c",
+            "outcome": "killed"
+          },
+          {
+            "id": "c56cc2c3ac49",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ea537302824",
+            "outcome": "killed"
+          },
+          {
+            "id": "729d1b7dde90",
+            "outcome": "killed"
+          },
+          {
+            "id": "56a3b3f6b7cd",
+            "outcome": "killed"
+          },
+          {
+            "id": "8e6039d9bd28",
+            "outcome": "killed"
+          },
+          {
+            "id": "8a10f98f1e7f",
+            "outcome": "killed"
+          },
+          {
+            "id": "6fb6ceb08b90",
+            "outcome": "killed"
+          },
+          {
+            "id": "1f9028443674",
+            "outcome": "killed"
+          },
+          {
+            "id": "ff31a62a999e",
+            "outcome": "killed"
+          },
+          {
+            "id": "52944b64b964",
+            "outcome": "killed"
+          },
+          {
+            "id": "8a934a495127",
+            "outcome": "killed"
+          },
+          {
+            "id": "3247f7883bef",
+            "outcome": "killed"
+          },
+          {
+            "id": "df94f8fb0aae",
+            "outcome": "killed"
+          },
+          {
+            "id": "5493c9e30726",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs",
+            "tests/formal-contracts.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "ae3c54a5213a2321219d72b000dba8c0720ad21b99cb014e000017c371e7c720"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/formal/doctor.cjs",
+      "test": false,
+      "sha256": "5294fcf6aa6cb593dfdd8ecfaac965334f57c7d3d478123556a604862742531e",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "5294fcf6aa6cb593dfdd8ecfaac965334f57c7d3d478123556a604862742531e",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "a4d523cfbfbfbcf753725f39cbc5b0b07e9c8a0ad6959761b4b60b13c9df01b7"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-4.log",
+          "sha256": "d9ee655c9999e1d5ab355b5fe624ba1d7fbee34077755343dbd69eb20691ca44"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+        "sites": 35,
+        "killed": 35,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 35,
+        "forms": [
+          {
+            "id": "defn/toolsDir",
+            "line": 10,
+            "endLine": 10,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capabilitiesOf",
+            "line": 12,
+            "endLine": 17,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/missingRequirements",
+            "line": 19,
+            "endLine": 26,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diagnose",
+            "line": 27,
+            "endLine": 35,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/describe",
+            "line": 49,
+            "endLine": 53,
+            "sites": 13,
+            "killed": 13,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/render",
+            "line": 54,
+            "endLine": 65,
+            "sites": 14,
+            "killed": 14,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "53ccb40ad278",
+            "outcome": "killed"
+          },
+          {
+            "id": "50441d1a61fd",
+            "outcome": "killed"
+          },
+          {
+            "id": "f48f1289ec93",
+            "outcome": "killed"
+          },
+          {
+            "id": "b27b734d3685",
+            "outcome": "killed"
+          },
+          {
+            "id": "b3339567741d",
+            "outcome": "killed"
+          },
+          {
+            "id": "a748297b013c",
+            "outcome": "killed"
+          },
+          {
+            "id": "ff1f87d3622e",
+            "outcome": "killed"
+          },
+          {
+            "id": "3d2d69a17040",
+            "outcome": "killed"
+          },
+          {
+            "id": "1f6a127d9a5b",
+            "outcome": "killed"
+          },
+          {
+            "id": "916a9ffed282",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0a4d0aa1d52",
+            "outcome": "killed"
+          },
+          {
+            "id": "3cb83bc5138c",
+            "outcome": "killed"
+          },
+          {
+            "id": "f6af43a0fd2b",
+            "outcome": "killed"
+          },
+          {
+            "id": "6db8b3fddeae",
+            "outcome": "killed"
+          },
+          {
+            "id": "c9d4476a5a9f",
+            "outcome": "killed"
+          },
+          {
+            "id": "265840db6cab",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ff2af0dad17",
+            "outcome": "killed"
+          },
+          {
+            "id": "916513c5dc27",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec219551d234",
+            "outcome": "killed"
+          },
+          {
+            "id": "f7341d59eac0",
+            "outcome": "killed"
+          },
+          {
+            "id": "41c6dc687b01",
+            "outcome": "killed"
+          },
+          {
+            "id": "be838766b1b3",
+            "outcome": "killed"
+          },
+          {
+            "id": "ad6b62d7938e",
+            "outcome": "killed"
+          },
+          {
+            "id": "eee3a5d3e1f6",
+            "outcome": "killed"
+          },
+          {
+            "id": "ef5fe1b2dc95",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ce029851078",
+            "outcome": "killed"
+          },
+          {
+            "id": "06eabe4565e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ed74a861e34",
+            "outcome": "killed"
+          },
+          {
+            "id": "36fb5f73ae52",
+            "outcome": "killed"
+          },
+          {
+            "id": "4aa252f10a4e",
+            "outcome": "killed"
+          },
+          {
+            "id": "8d440f9c6ad1",
+            "outcome": "killed"
+          },
+          {
+            "id": "ebf82f7126a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "576f91ae1d6b",
+            "outcome": "killed"
+          },
+          {
+            "id": "b5d7d97adfc4",
+            "outcome": "killed"
+          },
+          {
+            "id": "7acb635c6876",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs",
+            "tests/formal-contracts.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "2b22d7f3c9a4f699525ec9d762fc38c6d811c4c2dabc5f0f3f98036ca38c4f37"
+        }
+      }
+    },
+    {
+      "path": "formal-cli.cjs",
+      "test": false,
+      "sha256": "34505248d1d26f75b075ab6c256431b29981aec81a20e34691f3318f46f23c6a",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "34505248d1d26f75b075ab6c256431b29981aec81a20e34691f3318f46f23c6a",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "8ad6eb621c03e342d4be98142950738eb79858f698ac526ad6b807d60edf2d48"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-5.log",
+          "sha256": "505523fd006849f7e345f627b9d367eeebad9fd1b5ce6d1e989ab1ee79b4aecb"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+        "sites": 17,
+        "killed": 17,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 17,
+        "forms": [
+          {
+            "id": "defn/validArgs",
+            "line": 10,
+            "endLine": 10,
+            "sites": 10,
+            "killed": 10,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/doctorFile",
+            "line": 11,
+            "endLine": 11,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/show",
+            "line": 12,
+            "endLine": 12,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 14,
+            "endLine": 22,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "e8f98d58abcf",
+            "outcome": "killed"
+          },
+          {
+            "id": "e793c0688cb4",
+            "outcome": "killed"
+          },
+          {
+            "id": "40efdcd33ea0",
+            "outcome": "killed"
+          },
+          {
+            "id": "36b641bb64fe",
+            "outcome": "killed"
+          },
+          {
+            "id": "d1e4920998b7",
+            "outcome": "killed"
+          },
+          {
+            "id": "8feb003b1e2a",
+            "outcome": "killed"
+          },
+          {
+            "id": "55b06049aee8",
+            "outcome": "killed"
+          },
+          {
+            "id": "6509d74bd831",
+            "outcome": "killed"
+          },
+          {
+            "id": "3a09a208aaac",
+            "outcome": "killed"
+          },
+          {
+            "id": "39fe117c7365",
+            "outcome": "killed"
+          },
+          {
+            "id": "e3d19768eadb",
+            "outcome": "killed"
+          },
+          {
+            "id": "0697ee8403a8",
+            "outcome": "killed"
+          },
+          {
+            "id": "3d05137539dc",
+            "outcome": "killed"
+          },
+          {
+            "id": "515abd41ae04",
+            "outcome": "killed"
+          },
+          {
+            "id": "48d502e02c03",
+            "outcome": "killed"
+          },
+          {
+            "id": "948f4d96a17e",
+            "outcome": "killed"
+          },
+          {
+            "id": "176d441eeff9",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs",
+            "tests/formal-contracts.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "a960f8748d3817ce29057dd8e8bf2ff58fdda2f91e1071ac3f117b248a45c206"
+        }
+      }
+    },
+    {
+      "path": "caronte.cjs",
+      "test": false,
+      "sha256": "2f330803d53fa02c963a407e65d1006f59c5c468a21266d9627536dc45b216c2",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          109,
+          110,
+          111,
+          112,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          122,
+          123,
+          124,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "2f330803d53fa02c963a407e65d1006f59c5c468a21266d9627536dc45b216c2",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "1768fa4c3d9e89b380b3b2824b85ed7cb579fc51e92328520a479fe799af389b"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-6.log",
+          "sha256": "fde1fddc89f05fbacce817b8564b8b4a599bd7ba412edc4c0dc2e904fcff26e4"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+        "sites": 90,
+        "killed": 12,
+        "survived": 0,
+        "uncovered": 78,
+        "executed": 12,
+        "forms": [
+          {
+            "id": "defn/start",
+            "line": 16,
+            "endLine": 76,
+            "sites": 46,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 46
+          },
+          {
+            "id": "defn/describe",
+            "line": 79,
+            "endLine": 86,
+            "sites": 20,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 20
+          },
+          {
+            "id": "defn/update",
+            "line": 88,
+            "endLine": 106,
+            "sites": 12,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 12
+          },
+          {
+            "id": "defn/wantsHelp",
+            "line": 109,
+            "endLine": 112,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/assertClone",
+            "line": 114,
+            "endLine": 120,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validInstall",
+            "line": 122,
+            "endLine": 124,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 134,
+            "endLine": 148,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "ce03e9959902",
+            "outcome": "killed"
+          },
+          {
+            "id": "d7387fcad8ff",
+            "outcome": "killed"
+          },
+          {
+            "id": "7d8b18412c13",
+            "outcome": "killed"
+          },
+          {
+            "id": "628cbbd0d7df",
+            "outcome": "killed"
+          },
+          {
+            "id": "27225e1360d7",
+            "outcome": "killed"
+          },
+          {
+            "id": "af847c26d483",
+            "outcome": "killed"
+          },
+          {
+            "id": "fb381228d322",
+            "outcome": "killed"
+          },
+          {
+            "id": "d797144ec832",
+            "outcome": "killed"
+          },
+          {
+            "id": "389948def1dd",
+            "outcome": "killed"
+          },
+          {
+            "id": "d3212ffcccdd",
+            "outcome": "killed"
+          },
+          {
+            "id": "789014c912fb",
+            "outcome": "killed"
+          },
+          {
+            "id": "7f25b96ecead",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs",
+            "tests/formal-contracts.test.cjs"
+          ]
+        },
+        "timeouts": 3,
+        "snapshot": {
+          "before": "d7c0bed6b23e30c7faa9314585a55c38b412261f3daeeabed76ef5ac4b2c304e",
+          "after": "f628827042b2e3031bd6cdb6b08a4b9e2171f9112f2bbb0affbd00c4d4ab6cdf"
+        }
+      }
+    },
+    {
+      "path": "install.cjs",
+      "test": false,
+      "sha256": "fae02ed713b01828d18e94c17df20491ceb247181bf732914d7ba6fcafacc5c0",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "fae02ed713b01828d18e94c17df20491ceb247181bf732914d7ba6fcafacc5c0",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 23356,
+              "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+            }
+          },
+          "deps": "335edb920dd106f90777e4c7b5423bdee1449bc044bfc23ead6a9dc1ccb11c70"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-contratti/01_contratti/output/logs/mutator-7.log",
+          "sha256": "7e018386407a0a5afca9ede593651c6078adaac905c774dcf277acb1a31d3eee"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-doctor.test.cjs",
+        "sites": 251,
+        "killed": 13,
+        "survived": 0,
+        "uncovered": 238,
+        "executed": 13,
+        "forms": [
+          {
+            "id": "defn/hash",
+            "line": 13,
+            "endLine": 13,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitAsset",
+            "line": 24,
+            "endLine": 32,
+            "sites": 13,
+            "killed": 13,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/atomicWrite",
+            "line": 34,
+            "endLine": 42,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/mcpSteps",
+            "line": 46,
+            "endLine": 55,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/planMcp",
+            "line": 56,
+            "endLine": 66,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/knownHashes",
+            "line": 72,
+            "endLine": 74,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/presentExtraAssets",
+            "line": 76,
+            "endLine": 78,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/syncRtkPermissions",
+            "line": 81,
+            "endLine": 85,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/install",
+            "line": 87,
+            "endLine": 298,
+            "sites": 169,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 169
+          },
+          {
+            "id": "defn/cli",
+            "line": 299,
+            "endLine": 350,
+            "sites": 54,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 54
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "307bae1f5e89",
+            "outcome": "killed"
+          },
+          {
+            "id": "c3785c8d7abc",
+            "outcome": "killed"
+          },
+          {
+            "id": "4f5b1f8c66c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "1be1b3362875",
+            "outcome": "killed"
+          },
+          {
+            "id": "72eab748504f",
+            "outcome": "killed"
+          },
+          {
+            "id": "7bfada02b1b3",
+            "outcome": "killed"
+          },
+          {
+            "id": "0fd4fb0ce72f",
+            "outcome": "killed"
+          },
+          {
+            "id": "639259f7de33",
+            "outcome": "killed"
+          },
+          {
+            "id": "0d2f93b004e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "8de046ac24ba",
+            "outcome": "killed"
+          },
+          {
+            "id": "5cf67041cd5c",
+            "outcome": "killed"
+          },
+          {
+            "id": "b128496eb108",
+            "outcome": "killed"
+          },
+          {
+            "id": "a1b5c72a6fbd",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs",
+            "tests/formal-contracts.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "ae1c01def743caa487d9caf28325a97d48045f809532cf9584e742bae614010c",
+          "after": "88e04c3fff9d6b33087af76d50091c60c706c69413d6c99125b2135b0e25c9f8"
+        }
+      }
+    },
+    {
+      "path": "tests/formal-config.test.cjs",
+      "test": true,
+      "sha256": "a3a8bff2df01b070b376bae7fff9e2b6979df641510075ceebab4b5119b92a58"
+    },
+    {
+      "path": "tests/formal-contracts.test.cjs",
+      "test": true,
+      "sha256": "434110c8511b3d582ca813b0f2734e5b01a499d75e99eb452d5b7450ade1b4d9"
+    },
+    {
+      "path": "tests/formal-doctor.test.cjs",
+      "test": true,
+      "sha256": "6da0a8044a15c93257aa41d3749e8430509aed1c81b3d7a717e570cb74636218"
+    },
+    {
+      "path": "tests/kit-extra-assets.test.cjs",
+      "test": true,
+      "sha256": "450aebe57ff4a8a9e98767e9fde58a6a98a281987d3c9d78bccaa7fe38cd0ecc"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/formale-contratti/01_contratti/output/logs/lcov.info",
+    "sha256": "063b3d8e9f7d8a3cabb3f778da09b106b686fc3c325d70ca186db2959d8c8906"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/formale-contratti/01_contratti/output/logs/crapper.log",
+      "logSha256": "9cdce1bc3e2528b57302ba47083a335fe5af787f54a5363dc66e513757ba1c2f"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/formale-contratti/01_contratti/output/logs/dryer.log",
+      "logSha256": "f7a1e959b416ba3296a8f266f74bda4e3998bd39cc0a11916e32267644928b76"
+    },
+    "mutator": {
+      "exit": 0,
+      "log": ".icm/formale-contratti/01_contratti/output/logs/mutator.log",
+      "logSha256": "ec1ef811e3582fb9a2b834f26c2e54bc130f5bfb523699659b1449bf59bbbcef"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/formale-contratti/01_contratti/output/logs/dry.edn",
+      "sha256": "7fe1e1ebd715f75d918572af930eb760dbcbe56bb337d4846b96cce925b492d3"
+    },
+    "corpus": {
+      "count": 212,
+      "sha256": "982e1d10331f08b4c63850b96a940201a3ff004eb136c9d1abe0332e587404c6"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/formal/config.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/formal/contracts.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/formal/audit.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/formal/doctor.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal-cli.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "caronte.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "install.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-config.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-contracts.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-doctor.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/kit-extra-assets.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "08b76eec4c0b",
+        "score": 0.80303030303,
+        "touched": true,
+        "left": {
+          "file": "tests/formal-doctor.test.cjs",
+          "start": 18,
+          "end": 22,
+          "sha256": "e7b9fecbcd1a8781440d0f73cdf39a43b902b99670b9c25cacd0026bbfd60045"
+        },
+        "right": {
+          "file": "tests/kit-extra-assets.test.cjs",
+          "start": 19,
+          "end": 23,
+          "sha256": "10c72140e375f0ba36ec7d3a978c4d3b3de053b8e0c43f58e7ff58996c9891ad"
+        }
+      }
+    ],
+    "untouched": 112
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "scanStructure",
+      "line": 34,
+      "endLine": 50,
+      "crap": 9
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "validateConfig",
+      "line": 72,
+      "endLine": 84,
+      "crap": 8
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "resolvePolicy",
+      "line": 93,
+      "endLine": 105,
+      "crap": 7
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "parseStrictJson",
+      "line": 51,
+      "endLine": 57,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "canonicalize",
+      "line": 108,
+      "endLine": 114,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "readSource",
+      "line": 88,
+      "endLine": 92,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "hostFile",
+      "line": 123,
+      "endLine": 125,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "loadPolicy",
+      "line": 132,
+      "endLine": 137,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "plainObject",
+      "line": 59,
+      "endLine": 59,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "readJsonFile",
+      "line": 118,
+      "endLine": 122,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "strictness",
+      "line": 86,
+      "endLine": 86,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "insideRoot",
+      "line": 127,
+      "endLine": 130,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "realOr",
+      "line": 126,
+      "endLine": 126,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "digestOf",
+      "line": 115,
+      "endLine": 115,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "failure",
+      "line": 30,
+      "endLine": 30,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "integer",
+      "line": 14,
+      "endLine": 14,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "policyDigest",
+      "line": 116,
+      "endLine": 116,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "validateGrant",
+      "line": 43,
+      "endLine": 51,
+      "crap": 9
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "decide",
+      "line": 10,
+      "endLine": 17,
+      "crap": 8
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "compose",
+      "line": 18,
+      "endLine": 25,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "agentFits",
+      "line": 40,
+      "endLine": 42,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "text",
+      "line": 6,
+      "endLine": 6,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "blocking",
+      "line": 8,
+      "endLine": 8,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/contracts.cjs",
+      "name": "outcome",
+      "line": 5,
+      "endLine": 5,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "prune",
+      "line": 39,
+      "endLine": 51,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "encode",
+      "line": 24,
+      "endLine": 28,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "readSalt",
+      "line": 53,
+      "endLine": 58,
+      "crap": 3.3333
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "buildRecord",
+      "line": 18,
+      "endLine": 22,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "emit",
+      "line": 29,
+      "endLine": 37,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "scalar",
+      "line": 23,
+      "endLine": 23,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "day",
+      "line": 15,
+      "endLine": 15,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/audit.cjs",
+      "name": "sessionRef",
+      "line": 16,
+      "endLine": 16,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "missingRequirements",
+      "line": 19,
+      "endLine": 26,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "describe",
+      "line": 49,
+      "endLine": 53,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "render",
+      "line": 54,
+      "endLine": 65,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "capabilitiesOf",
+      "line": 12,
+      "endLine": 17,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "toolsDir",
+      "line": 10,
+      "endLine": 10,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "diagnose",
+      "line": 27,
+      "endLine": 35,
+      "crap": 1
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "main",
+      "line": 14,
+      "endLine": 22,
+      "crap": 4
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "validArgs",
+      "line": 10,
+      "endLine": 10,
+      "crap": 4
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "show",
+      "line": 12,
+      "endLine": 12,
+      "crap": 2
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "doctorFile",
+      "line": 11,
+      "endLine": 11,
+      "crap": 1
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "start",
+      "line": 16,
+      "endLine": 76,
+      "crap": 1482
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "update",
+      "line": 88,
+      "endLine": 106,
+      "crap": 90
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "describe",
+      "line": 79,
+      "endLine": 86,
+      "crap": 56
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "main",
+      "line": 134,
+      "endLine": 148,
+      "crap": 6
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "assertClone",
+      "line": 114,
+      "endLine": 120,
+      "crap": 4.125
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "wantsHelp",
+      "line": 109,
+      "endLine": 112,
+      "crap": 4
+    },
+    {
+      "file": "caronte.cjs",
+      "name": "validInstall",
+      "line": 122,
+      "endLine": 124,
+      "crap": 2
+    },
+    {
+      "file": "install.cjs",
+      "name": "install",
+      "line": 87,
+      "endLine": 298,
+      "crap": 22952
+    },
+    {
+      "file": "install.cjs",
+      "name": "cli",
+      "line": 299,
+      "endLine": 350,
+      "crap": 1806
+    },
+    {
+      "file": "install.cjs",
+      "name": "planMcp",
+      "line": 56,
+      "endLine": 66,
+      "crap": 56
+    },
+    {
+      "file": "install.cjs",
+      "name": "syncRtkPermissions",
+      "line": 81,
+      "endLine": 85,
+      "crap": 56
+    },
+    {
+      "file": "install.cjs",
+      "name": "knownHashes",
+      "line": 72,
+      "endLine": 74,
+      "crap": 12
+    },
+    {
+      "file": "install.cjs",
+      "name": "kitAsset",
+      "line": 24,
+      "endLine": 32,
+      "crap": 8
+    },
+    {
+      "file": "install.cjs",
+      "name": "mcpSteps",
+      "line": 46,
+      "endLine": 55,
+      "crap": 6
+    },
+    {
+      "file": "install.cjs",
+      "name": "atomicWrite",
+      "line": 34,
+      "endLine": 42,
+      "crap": 2
+    },
+    {
+      "file": "install.cjs",
+      "name": "presentExtraAssets",
+      "line": 76,
+      "endLine": 78,
+      "crap": 2
+    },
+    {
+      "file": "install.cjs",
+      "name": "hash",
+      "line": 13,
+      "endLine": 13,
+      "crap": 1
+    }
+  ],
+  "survivors": [],
+  "uncovered": [
+    {
+      "id": "b8196e630faa",
+      "file": "caronte.cjs",
+      "form": "defn/start",
+      "line": 16,
+      "endLine": 76,
+      "count": 46
+    },
+    {
+      "id": "758a63cf5d47",
+      "file": "caronte.cjs",
+      "form": "defn/describe",
+      "line": 79,
+      "endLine": 86,
+      "count": 20
+    },
+    {
+      "id": "9c7089029f2e",
+      "file": "caronte.cjs",
+      "form": "defn/update",
+      "line": 88,
+      "endLine": 106,
+      "count": 12
+    },
+    {
+      "id": "6d55a4fdd02c",
+      "file": "install.cjs",
+      "form": "defn/atomicWrite",
+      "line": 34,
+      "endLine": 42,
+      "count": 4
+    },
+    {
+      "id": "edc3fa2abe81",
+      "file": "install.cjs",
+      "form": "defn/mcpSteps",
+      "line": 46,
+      "endLine": 55,
+      "count": 1
+    },
+    {
+      "id": "c6478ec2d9d4",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "line": 56,
+      "endLine": 66,
+      "count": 4
+    },
+    {
+      "id": "4de3e6a62063",
+      "file": "install.cjs",
+      "form": "defn/knownHashes",
+      "line": 72,
+      "endLine": 74,
+      "count": 2
+    },
+    {
+      "id": "547e454f0639",
+      "file": "install.cjs",
+      "form": "defn/syncRtkPermissions",
+      "line": 81,
+      "endLine": 85,
+      "count": 4
+    },
+    {
+      "id": "212c7302012c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "line": 87,
+      "endLine": 298,
+      "count": 169
+    },
+    {
+      "id": "82479b1c28e8",
+      "file": "install.cjs",
+      "form": "defn/cli",
+      "line": 299,
+      "endLine": 350,
+      "count": 54
+    }
+  ]
+}
