@@ -80,7 +80,7 @@ comando -> command cmd
 prova test -> test
 verifica controlla valida -> check validate verify
 errore -> error fail
-atomico atomica -> atomic
+atomico atomica atomically -> atomic
 sicuro -> secure safe
 dentro interno -> inside
 ramo -> branch
@@ -387,6 +387,11 @@ function docFreq(concepts, entries) {
   return concepts.map((c) => entries.filter((e) => hasAny(e.fields.name, c.forms) || hasAny(e.fields.comment, c.forms)).length);
 }
 
+// Un risultato sostenuto da un solo concetto vale se piu della meta dei concetti compare nel progetto.
+function majorityKnown(dfs) {
+  return 2 * dfs.filter((d) => d > 0).length > dfs.length;
+}
+
 function bestField(fields, forms) {
   for (const [field, weight] of FIELD_WEIGHTS) if (hasAny(fields[field], forms)) return { field, weight };
   return null;
@@ -514,7 +519,7 @@ function scoreAll(index, concepts) {
   const n = index.entries.length;
   const dfs = docFreq(concepts, index.entries);
   const top = index.entries.map((entry) => ({ entry, ...scoreEntry(entry, concepts, dfs, n) }))
-    .filter((s) => s.core).sort((a, b) => b.base - a.base).slice(0, TOP_USAGE);
+    .filter((s) => s.core && (majorityKnown(dfs) || s.why.length >= 2)).sort((a, b) => b.base - a.base).slice(0, TOP_USAGE);
   return top.map((s) => {
     const usage = usageOf(s.entry, index);
     const mult = (s.entry.exported ? 1.2 : 1) * (1 + 0.05 * Math.min(usage.callerFiles, 4));
@@ -570,7 +575,7 @@ function main(argv, io = {}) {
 
 module.exports = {
   parseArgs, splitIdent, stem, wordsOf, queryConcepts, keepFile, listFiles, readSource, buildIndex, usageOf,
-  docFreq, scoreEntry, threshold, rank, formatText, formatJson, search, main, GLOSSARY, LIMITS,
+  docFreq, majorityKnown, scoreEntry, threshold, rank, formatText, formatJson, search, main, GLOSSARY, LIMITS,
 };
 
 if (require.main === module) {

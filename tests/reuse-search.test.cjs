@@ -1,5 +1,5 @@
 'use strict';
-// Test di reuse-search (fase 02_ricerca, R1-R17): cartelle temporanee, nessuna dipendenza dal repository reale.
+// Test di reuse-search (fase 02_ricerca, R1-R21): cartelle temporanee, nessuna dipendenza dal repository reale.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,7 +9,7 @@ const cp = require('node:child_process');
 const RS = require('../tools/ptc-local/reuse-search.cjs');
 const {
   parseArgs, splitIdent, stem, wordsOf, queryConcepts, keepFile, listFiles, readSource, buildIndex, usageOf,
-  docFreq, scoreEntry, threshold, rank, formatText, formatJson, search, main, GLOSSARY, LIMITS,
+  docFreq, majorityKnown, scoreEntry, threshold, rank, formatText, formatJson, search, main, GLOSSARY, LIMITS,
 } = RS;
 
 const CLI = path.join(__dirname, '..', 'tools', 'ptc-local', 'reuse-search.cjs');
@@ -604,6 +604,35 @@ test('R17 percorsi con /', (t) => {
   const res = search(root, 'read file');
   assert.equal(res.results[0].file, 'a/b/c.cjs');
   assert.equal(JSON.stringify(res).includes('\\\\'), false);
+});
+
+test('R18 majorityKnown', () => {
+  for (const d of [[3, 0, 0], [2, 0], [1, 1, 0, 0], [0], []]) assert.equal(majorityKnown(d), false, JSON.stringify(d));
+  for (const d of [[1, 1, 0], [5], [1, 1, 1, 0], [2, 3]]) assert.equal(majorityKnown(d), true, JSON.stringify(d));
+});
+
+test('R19 un solo concetto noto su tre non basta', (t) => {
+  const root = project(t, { 'lib/p.cjs': 'function pairRecords(list) {}\nmodule.exports = { pairRecords };\n', 'lib/filler.cjs': filler(60) });
+  assert.equal(search(root, 'pair records').results[0].name, 'pairRecords');
+  assert.deepEqual(search(root, 'pair a Bluetooth device').results, []);
+});
+
+test('R20 due concetti con prove nel nome e nei parametri', (t) => {
+  const root = project(t, { 'lib/p.cjs': 'function pairItems(device) {}\nmodule.exports = { pairItems };\n', 'lib/filler.cjs': filler(60) });
+  const r = search(root, 'pair a Bluetooth device').results.find((x) => x.name === 'pairItems');
+  assert.ok(r);
+  assert.deepEqual(r.why, ['pair:name', 'devic:params']);
+});
+
+test('R21 un concetto con la maggioranza dei concetti noti', (t) => {
+  const root = project(t, {
+    'lib/t.cjs': 'function tokenize(src) {}\nmodule.exports = { tokenize };\n',
+    'lib/o.cjs': 'function scriptList() {}\nfunction sourceMap() {}\n',
+    'lib/filler.cjs': filler(60),
+  });
+  const r = search(root, 'tokenize JavaScript source').results.find((x) => x.name === 'tokenize');
+  assert.ok(r);
+  assert.deepEqual(r.why, ['tokeniz:name']);
 });
 
 test('CLI come processo: uscite e stderr', (t) => {

@@ -294,7 +294,7 @@ Una richiesta è «non valutabile», e si toglie dal denominatore, se nessuna fu
 
 - `tools/ptc-local/reuse-search.cjs` riceve un obiettivo in italiano o in inglese e restituisce al massimo 5 funzioni JavaScript esistenti (.js, .cjs, .mjs), con file e riga, firma, export, file che le usano e test (`importa` o `nomina`); `--json` per l'uscita strutturata. Nessun modello, nessuna dipendenza, nessuno stato: indice in memoria a ogni esecuzione.
 - Punteggio lessicale pesato per rarità su nome, commento, parametri e percorso, con un glossario tecnico italiano-inglese esplicito; le funzioni esportate pesano di più. Sotto la soglia non suggerisce nulla (uscita 1).
-- Limiti: solo dichiarazioni di primo livello e metodi di `module.exports` (niente metodi di classe né funzioni annidate); parole fuori dal glossario non collegano le due lingue; file ignorati da Git, node_modules, .icm, target, symlink e file oltre 256 KB esclusi; 5000 file al massimo. Pertinenza misurata su 12 richieste reali di Caronte (soglia 10/12, 3/4 su quelle tenute da parte) e 4 richieste senza risultati.
+- Limiti: solo dichiarazioni di primo livello e metodi di `module.exports` (niente metodi di classe né funzioni annidate); parole fuori dal glossario non collegano le due lingue; file ignorati da Git, node_modules, .icm, target, symlink e file oltre 256 KB esclusi; 5000 file al massimo. Un risultato sostenuto da una sola parola si mostra solo se più della metà delle parole della richiesta esiste nel progetto: una richiesta pertinente con parole rare accanto a un solo nome noto può restare senza risultati, e una richiesta estranea fatta di parole comuni del progetto può ancora riceverne. Pertinenza misurata su 12 richieste reali di Caronte (soglia 10/12, 3/4 su quelle tenute da parte) e 4 richieste senza risultati.
 - La procedura feature lo indica al passo P1. Il riuso resta un suggerimento: nessun controllo lo impone.
 
 ```
@@ -306,3 +306,35 @@ Una richiesta è «non valutabile», e si toglie dal denominatore, se nessuna fu
 - F3 misura: test Q1-Q4; nell'handoff tabella richiesta, posizione, punteggio, soglia, richieste da parte eseguite una sola volta dopo la taratura, tempo (atteso sotto 3 secondi).
 - F4 documenti: feature.md, CHANGELOG, previous-files.json; test procedure-skill, kit-extra-assets, ptc-v3-install. Esente da mutator.
 - F1, F2 e F3 (se tocca costanti): crapper CRAP < 10, mutator light, Dryer motivato, con ricevuta di qualità.
+
+## 10. Regola aggiunta dopo la prima misura
+
+Testo di decisione-opus. Prima misura: 11 su 12, 4 su 4 da parte, 9 al primo posto, ma due negative su quattro (la prima e la quarta) davano risultati sostenuti da una sola parola nota («calcola» in un commento, «pair» in un nome), mentre le altre parole non esistono nel progetto. Pretendere sempre due concetti perderebbe la richiesta «tokenize JavaScript source». Questa decisione autorizza una regola, oltre a pesi, soglia e glossario del punto 4.
+
+Regola: un risultato sostenuto da un solo concetto vale solo se più della metà dei concetti della richiesta compare nel progetto.
+
+- Funzione nuova, pura ed esportata: `majorityKnown(dfs) -> boolean`, cioè `2 * dfs.filter((d) => d > 0).length > dfs.length`.
+- In `scoreAll`, nel filtro che tiene `s.core`, prima dell'ordinamento e del taglio a `TOP_USAGE`: `core && (majorityKnown(dfs) || why.length >= 2)`.
+- Metà non basta. Con un solo concetto nulla cambia. Invariati scoreEntry, threshold, rank, search e i formati.
+- Effetto atteso, dai dati della prima misura: taratura invariata (7 su 8, fallisce «run a git command and return stdout», da dichiarare), negative 4 su 4.
+
+Casi di test in `tests/reuse-search.test.cjs`:
+- R18 `majorityKnown`: false per `[3,0,0]`, `[2,0]`, `[1,1,0,0]`, `[0]`, `[]`; true per `[1,1,0]`, `[5]`, `[1,1,1,0]`, `[2,3]`.
+- R19 con `function pairRecords(list) {}` esportata e riempimento: `pair records` la trova, `pair a Bluetooth device` dà `[]`.
+- R20 con `function pairItems(device) {}`: `pair a Bluetooth device` trova pairItems con `why` `pair:name` e `devic:params`.
+- R21 con `function tokenize(src) {}` e voci con «script» e «source» nel nome: `tokenize JavaScript source` trova tokenize con il solo `tokeniz:name`.
+
+Nuovo insieme da parte, mai eseguito prima della modifica e poi eseguito una sola volta. Soglia: almeno 3 positive su 4 tra i primi 5 e almeno 3 negative su 4 vuote. Sotto soglia ci si ferma, senza ritoccare glossario, pesi o regola sulle loro parole.
+
+| Codice | Richiesta | Funzioni accettate |
+|---|---|---|
+| P1 | commento sopra una dichiarazione | commentAbove: tools/ptc-local/js-symbols.cjs |
+| P2 | dividi un identificatore in parole | splitIdent: tools/ptc-local/reuse-search.cjs |
+| P3 | check whether a path is inside a root directory | inside: tools/ptc-local/ptc-local.cjs, tools/ptc-local/reuse-search.cjs, .claude/routing/icm.cjs, .claude/routing/isolation-guard.cjs |
+| P4 | list files by walking a directory tree | walkFiles: tools/ptc-local/ptc-local.cjs; listFiles: tools/ptc-local/reuse-search.cjs |
+| M1 | send the user a confirmation email | nessuna |
+| M2 | ordina una playlist di canzoni per artista | nessuna |
+| M3 | convert Celsius temperature to Fahrenheit | nessuna |
+| M4 | prenota un tavolo al ristorante | nessuna |
+
+Nota del coordinatore: la richiesta T2 riesce anche grazie a «atomically», aggiunta al glossario in taratura. Le richieste P e M entrano nel test di pertinenza con le loro soglie.
