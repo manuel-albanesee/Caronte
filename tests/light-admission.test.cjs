@@ -1,0 +1,232 @@
+'use strict';
+// Ammissione: la delega e il debito di qualità cambiano nella stessa transazione (T25), anche dopo un arresto (T32).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { L, ROOT, delivery, POLICY, OBJ, repo, g, put, mkPlan, mkRun, stateDir, setState, getState, hasState, remedyFixture, RM } = require('./helpers/light-lab.cjs');
+const state = require(path.join(ROOT, '.claude', 'routing', 'state.cjs'));
+
+const FILES = ['src/a.js', 'src/b.js', 'docs/x.md', 'docs/y.md'];
+const WORK = (r) => path.join(r.root, '.git', 'claude-routing-work');
+const at = (r, name) => path.join(WORK(r), name);
+const EV = (n = 1) => ({ session_id: 's1', tool_use_id: 'u' + n, tool_input: { subagent_type: 'implementazione-sonnet', prompt: 'p' } });
+const evaluation = (r, plan, meta, ctx = {}) => () => L().evaluate(POLICY, r.root, meta, plan, { write: true, objective: OBJ, mode: 'balanced', ...ctx }, { UB_TOOLS_DIR: r.tools }, { settle: false });
+const auth = (r, plan, meta, o = {}) => delivery.authorize(r.root, plan.id, o.event || EV(1), o.admission || evaluation(r, plan, meta, o.ctx));
+const refOf = (r, x) => { try { return g(r.root, ['rev-parse', '--verify', '--quiet', 'refs/caronte/light/' + x]).trim(); } catch { return null; } };
+const read = (r, id, name) => (hasState(r, id, name) ? fs.readFileSync(path.join(stateDir(r, id), name), 'utf8') : null);
+const head = (r) => g(r.root, ['rev-parse', 'HEAD']).trim();
+const scartati = (r) => fs.readdirSync(WORK(r)).filter((f) => f.endsWith('.scartato'));
+const snapshot = (r, x) => ({ light: read(r, x, 'light.json'), transferred: read(r, x, 'transferred.json'), ref: refOf(r, x), refs: g(r.root, ['for-each-ref', 'refs/caronte']) });
+
+function lightSetup() {
+  const r = repo(), x = remedyFixture(r), plan = mkPlan(r, { files: FILES });
+  return { r, x, plan, meta: RM(x) };
+}
+function icmSetup() {
+  const r = repo(), x = remedyFixture(r), plan = mkPlan(r, { files: FILES }), run = mkRun(r);
+  return { r, x, plan, run, meta: { remedy: x }, ctx: { run: run.run, stage: run.stage } };
+}
+// Simula un arresto: l'operazione del file system scelta lancia quando il percorso corrisponde.
+function crash(fn, method, match) {
+  const original = fs[method];
+  fs[method] = (...args) => {
+    if (match(path.basename(String(method === 'renameSync' ? args[1] : args[0])))) throw Object.assign(Error('arresto simulato'), { code: 'EIO' });
+    return original.apply(fs, args);
+  };
+  try { assert.throws(fn, /arresto simulato/); } finally { fs[method] = original; }
+}
+const beforeDelegation = (fn) => crash(fn, 'renameSync', (n) => n === 'active.json');
+const afterDelegation = (fn) => crash(fn, 'rmSync', (n) => n === 'admission.json');
+const next = (r, plan) => state.release(WORK(r), plan.id);
+const uncertain = (fn) => assert.throws(fn, (e) => e.code === 'FV_UNCERTAIN');
+
+test('F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref', () => {
+  const { r, x, plan, meta } = lightSetup(), before = snapshot(r, x);
+  const admission = () => { const done = evaluation(r, plan, meta)(); put(r.root, 'docs/x.md', 'cambiato dopo evaluate\n'); return done; };
+  assert.throws(() => auth(r, plan, meta, { admission }), /Baseline superata/);
+  assert.equal(hasState(r, plan.id, 'light.json'), false);
+  assert.equal(hasState(r, x, 'transferred.json'), false);
+  assert.equal(refOf(r, x), null);
+  assert.deepEqual(snapshot(r, x), before);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+  assert.equal(fs.existsSync(at(r, 'active.json')), false);
+  const run = mkRun(r), icm = mkPlan(r, { files: FILES });
+  assert.throws(() => auth(r, icm, { remedy: x }, { ctx: { run: run.run, stage: run.stage }, admission: () => { const done = evaluation(r, icm, { remedy: x }, { run: run.run, stage: run.stage })(); put(r.root, 'docs/y.md', 'cambiato\n'); return done; } }), /Baseline superata/);
+  assert.equal(hasState(r, x, 'transferred.json'), false);
+  assert.equal(refOf(r, x), null);
+});
+
+test('F02 T25: authorize negato per delega attiva lascia il debito invariato', () => {
+  const r = repo(), open = mkPlan(r, { files: ['docs/z.md'] });
+  delivery.authorize(r.root, open.id, EV(1));
+  const x = remedyFixture(r), plan = mkPlan(r, { files: FILES }), before = snapshot(r, x);
+  assert.throws(() => auth(r, plan, RM(x), { event: EV(2) }), /Chiudi la delega scrivibile precedente/);
+  assert.deepEqual(snapshot(r, x), before);
+  assert.equal(hasState(r, plan.id, 'light.json'), false);
+  assert.equal(hasState(r, x, 'transferred.json'), false);
+  assert.equal(JSON.parse(fs.readFileSync(at(r, 'active.json'), 'utf8')).id, open.id);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+});
+
+test('F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato', () => {
+  const { r, x, plan, meta } = lightSetup(), second = mkPlan(r, { files: FILES });
+  auth(r, plan, meta);
+  assert.equal(getState(r, plan.id, 'light.json').remediates, x);
+  const ref = refOf(r, x), mine = read(r, plan.id, 'light.json');
+  assert.match(ref, /^[0-9a-f]{40}$/);
+  assert.throws(() => auth(r, second, meta, { event: EV(2) }), (e) => e.reason === 'icm_gate' && e.message === 'Esiste già un rimedio aperto (' + plan.id + ').');
+  assert.equal(hasState(r, second.id, 'light.json'), false);
+  assert.equal(refOf(r, x), ref);
+  assert.equal(read(r, plan.id, 'light.json'), mine);
+});
+
+test('F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato', () => {
+  const { r, x, plan, run, meta, ctx } = icmSetup(), other = mkRun(r, { name: 'altro' }), second = mkPlan(r, { files: FILES });
+  auth(r, plan, meta, { ctx });
+  const done = read(r, x, 'transferred.json'), ref = refOf(r, x);
+  assert.equal(JSON.parse(done).manifest, run.run);
+  assert.throws(() => auth(r, second, meta, { event: EV(2), ctx: { run: other.run, stage: other.stage } }),
+    (e) => e.reason === 'icm_gate' && e.message === 'Debito di ' + x + ' trasferito alla fase 01_fix di ' + run.run + ': sono ammesse solo deleghe di quel run o RIMEDIO: ' + x + '.');
+  assert.equal(read(r, x, 'transferred.json'), done);
+  assert.equal(refOf(r, x), ref);
+  assert.deepEqual(fs.readdirSync(stateDir(r, x)).filter((f) => f === 'transferred.json'), ['transferred.json']);
+});
+
+test('F11 T25: la stessa richiesta ripetuta non cambia il debito', () => {
+  const { r, x, plan, meta, ctx } = icmSetup();
+  auth(r, plan, meta, { ctx });
+  const before = snapshot(r, x), active = fs.readFileSync(at(r, 'active.json'), 'utf8'), journal = fs.readFileSync(at(r, 'journal.jsonl'), 'utf8');
+  auth(r, plan, meta, { ctx });
+  assert.deepEqual(snapshot(r, x), before);
+  assert.equal(fs.readFileSync(at(r, 'active.json'), 'utf8'), active);
+  assert.equal(fs.readFileSync(at(r, 'journal.jsonl'), 'utf8'), journal);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+});
+
+test('F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati', () => {
+  const { r, x, plan, meta } = lightSetup(), prior = head(r), name = 'refs/caronte/light/' + x;
+  g(r.root, ['update-ref', name, prior]);
+  setState(r, plan.id, 'light.json', { id: plan.id, remediates: x, codeFiles: ['src/vecchio.js'] });
+  const old = read(r, plan.id, 'light.json'), debt = read(r, x, 'light.json');
+  beforeDelegation(() => auth(r, plan, meta));
+  const pending = JSON.parse(fs.readFileSync(at(r, 'admission.json'), 'utf8'));
+  assert.deepEqual(pending.effects.map((e) => [e.type, e.prior]).sort(), [['file', old], ['ref', prior]].sort());
+  assert.notEqual(refOf(r, x), prior);
+  assert.notEqual(read(r, plan.id, 'light.json'), old);
+  assert.equal(fs.existsSync(at(r, 'active.json')), false);
+  assert.equal(next(r, plan), null);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+  assert.equal(fs.existsSync(at(r, 'active.json')), false);
+  assert.equal(read(r, plan.id, 'light.json'), old);
+  assert.equal(refOf(r, x), prior);
+  assert.equal(read(r, x, 'light.json'), debt);
+  assert.equal(hasState(r, x, 'transferred.json'), false);
+});
+
+test('F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi', () => {
+  const { r, x, plan, meta } = lightSetup(), expected = evaluation(r, plan, meta)().effects;
+  afterDelegation(() => auth(r, plan, meta));
+  assert.equal(fs.existsSync(at(r, 'admission.json')), true);
+  assert.equal(JSON.parse(fs.readFileSync(at(r, 'active.json'), 'utf8')).id, plan.id);
+  auth(r, plan, meta); // lo stesso tentativo ripetuto recupera l'intenzione rimasta
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+  assert.equal(JSON.parse(fs.readFileSync(at(r, 'active.json'), 'utf8')).id, plan.id);
+  assert.equal(refOf(r, x), expected.find((e) => e.type === 'ref').value);
+  assert.equal(read(r, plan.id, 'light.json'), expected.find((e) => e.type === 'file').value);
+  assert.equal(getState(r, plan.id, 'light.json').remediates, x);
+});
+
+test('F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti', () => {
+  const { r, x, plan, meta } = lightSetup(), dir = WORK(r);
+  beforeDelegation(() => auth(r, plan, meta));
+  fs.writeFileSync(at(r, 'active.json'), '{"schemaVersion"');
+  uncertain(() => next(r, plan));
+  const { generation } = state.readRegistry(dir).suspended;
+  assert.equal(state.readRegistry(dir).lastGeneration, generation);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), true);
+  assert.equal(hasState(r, plan.id, 'light.json'), true);
+  assert.match(refOf(r, x), /^[0-9a-f]{40}$/);
+  assert.equal(state.resume(dir, generation).resumed, true);
+  assert.equal(state.readRegistry(dir).suspended, null);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+  assert.equal(fs.existsSync(at(r, 'active.json')), false);
+  assert.equal(scartati(r).some((f) => f.startsWith('active.json.')), true);
+  assert.equal(hasState(r, plan.id, 'light.json'), false);
+  assert.equal(refOf(r, x), null);
+  assert.equal(hasState(r, x, 'transferred.json'), false);
+});
+
+test('F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte', () => {
+  const { r, x, plan, meta } = lightSetup(), dir = WORK(r);
+  beforeDelegation(() => auth(r, plan, meta));
+  const whole = fs.readFileSync(at(r, 'admission.json'), 'utf8');
+  fs.writeFileSync(at(r, 'admission.json'), whole.slice(0, Math.floor(whole.length / 2)));
+  uncertain(() => next(r, plan));
+  const { generation } = state.readRegistry(dir).suspended;
+  assert.equal(state.resume(dir, generation).resumed, true);
+  assert.equal(state.readRegistry(dir).suspended, null);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+  assert.equal(scartati(r).filter((f) => f.startsWith('admission.json.')).length, 1);
+  // I file restano come sono: nessuna delega è nata e nulla viene indovinato.
+  assert.equal(fs.existsSync(at(r, 'active.json')), false);
+  assert.equal(hasState(r, plan.id, 'light.json'), true);
+  assert.match(refOf(r, x), /^[0-9a-f]{40}$/);
+});
+
+test('F11 T32: effetto cambiato da altri dopo l\'arresto: il recupero non lo tocca', () => {
+  const { r, x, plan, meta } = lightSetup();
+  beforeDelegation(() => auth(r, plan, meta));
+  setState(r, plan.id, 'light.json', { id: plan.id, scritto: 'da altri' });
+  const other = head(r), changed = read(r, plan.id, 'light.json');
+  g(r.root, ['update-ref', 'refs/caronte/light/' + x, other]);
+  assert.equal(next(r, plan), null);
+  assert.equal(fs.existsSync(at(r, 'admission.json')), false);
+  assert.equal(read(r, plan.id, 'light.json'), changed);
+  assert.equal(refOf(r, x), other);
+});
+
+test('F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto', () => {
+  const { r, x, plan, run, meta, ctx } = icmSetup();
+  auth(r, plan, meta, { ctx });
+  assert.equal(next(r, plan).id, plan.id);
+  assert.equal(fs.existsSync(at(r, 'active.json')), false);
+  const open = L().debts(r.root).find((d) => d.id === x);
+  assert.ok(open);
+  assert.equal(open.transferred.manifest, run.run);
+  assert.equal(open.transferred.stage, run.stage);
+  assert.equal(hasState(r, x, 'quality-ok.json'), false);
+  assert.equal(hasState(r, x, 'transferred.json'), true);
+  assert.match(refOf(r, x), /^[0-9a-f]{40}$/);
+  const again = mkPlan(r, { files: FILES });
+  assert.throws(() => auth(r, again, { light: 'correzione puntuale di un bug nel modulo' }), (e) => e.reason === 'icm_gate' && e.message.startsWith('Debito di qualità aperto sul piano ' + x + ' '));
+});
+
+test("F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato", () => {
+  const r = repo(), dir = WORK(r), branch = g(r.root, ['symbolic-ref', 'HEAD']).trim(), tip = head(r);
+  const stray = g(r.root, ['commit-tree', g(r.root, ['write-tree']).trim(), '-m', 'estraneo']).trim();
+  fs.mkdirSync(dir, { recursive: true });
+  const id = '11111111-1111-1111-1111-111111111111';
+  const bad = [
+    { type: 'file', name: '../outside.json', value: '{}', prior: null },
+    { type: 'file', name: 'active.json', value: '{}', prior: null },
+    { type: 'file', name: id + '/plan.json', value: '{}', prior: null },
+    { type: 'ref', name: branch, value: stray, prior: null },
+    { type: 'ref', name: 'refs/caronte/light/../../heads/x', value: stray, prior: null },
+    { type: 'ref', name: 'refs/caronte/light/' + id, value: 'non-un-oggetto', prior: null },
+  ];
+  for (const effect of bad) {
+    fs.writeFileSync(at(r, 'admission.json'), JSON.stringify({ schemaVersion: 1, requestId: 'r', generation: '1', effects: [effect] }));
+    uncertain(() => state.release(dir, id));
+    assert.equal(fs.existsSync(path.join(r.root, '.git', 'outside.json')), false);
+    assert.equal(fs.existsSync(path.join(dir, 'active.json')), false);
+    assert.equal(fs.existsSync(path.join(dir, id, 'plan.json')), false);
+    assert.equal(g(r.root, ['rev-parse', branch]).trim(), tip);
+    assert.equal(refOf(r, id), null);
+  }
+  const { generation } = state.readRegistry(dir).suspended;
+  state.resume(dir, generation);
+  assert.equal(scartati(r).length, 1);
+  assert.equal(g(r.root, ['rev-parse', branch]).trim(), tip);
+  assert.equal(fs.existsSync(path.join(r.root, '.git', 'outside.json')), false);
+});
