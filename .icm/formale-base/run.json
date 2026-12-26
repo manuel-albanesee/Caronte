@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "runId": "formale-base-001",
+  "objective": "P00, PR 1: baseline permanente dei 12 difetti noti (R1-R7c) come test di xfail stretto in tests/, senza toccare codice di produzione (base 6ed33f2).",
+  "stages": [
+    {
+      "id": "01_lab",
+      "objective": "Registro findings.json con i 12 difetti aperti, helper formal-lab.cjs (xfail stretto, interleaving deterministico, fixture) e suoi autotest.",
+      "contract": ".icm/formale-base/01_lab/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-base/input/decisione.md",
+        ".icm/formale-base/input/fatti.md",
+        "tests/isolation-notice.test.cjs"
+      ],
+      "outputs": [
+        "tests/fixtures/formal/findings.json",
+        "tests/helpers/formal-lab.cjs",
+        "tests/formal-lab.test.cjs",
+        ".icm/formale-base/01_lab/output/formale-base-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),os=require('os'),path=require('path');const fail=m=>{console.error('verify 01_lab: '+m);process.exit(1)};const H='.icm/formale-base/01_lab/output/formale-base-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const BAD=/setTimeout|Atomics\\.wait|sleep/i;const clean=x=>Object.assign(Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS')),x||{});const tap=(files,env,min,maxSkip)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env,encoding:'utf8',timeout:240000,maxBuffer:67108864});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'));if(n('skipped')>maxSkip)fail('troppi test saltati: '+n('skipped'))};const ids=f=>[...fs.readFileSync(f,'utf8').matchAll(/knownDefect\\('([^']+)'/g)].map(m=>m[1]);const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());const REG='tests/fixtures/formal/findings.json',HELP='tests/helpers/formal-lab.cjs',SELF='tests/formal-lab.test.cjs';for(const f of [REG,HELP,SELF])if(!fs.existsSync(f))fail('manca '+f);for(const f of [HELP,SELF])if(BAD.test(fs.readFileSync(f,'utf8')))fail('c7: setTimeout, Atomics.wait o sleep in '+f);let reg;try{reg=JSON.parse(fs.readFileSync(REG,'utf8'))}catch(e){fail('c4: findings.json non JSON: '+e.message)}if(reg.version!==1||reg.base!=='6ed33f2'||!Array.isArray(reg.findings))fail('c4: servono version 1, base 6ed33f2 e findings array');const D='.claude/routing/delivery.cjs',LPF='.claude/routing/light-path.cjs',AP='.claude/routing/autopilot.cjs',CB='.claude/hooks/coordinator-budget.cjs';const X={R1:['F01','T03','P03',[D]],R2a:['F02','T05','P03',[D]],R2b:['F02','T05','P03',[D]],R3a:['F11','T23','P06b',[LPF]],R3b:['F11','T24','P06b',[LPF]],R4:['F04','T30','P05',['tools/ptc-local/ptc-local.cjs']],R5:['F05','T13','P06',['.claude/routing/icm.cjs']],R6a:['F07','T17','P07',[CB]],R6b:['F07','T02','P07',[CB,'.claude/routing/policy.cjs']],R7a:['F10','T27','P06b',[AP]],R7b:['F10','T28','P06b',[AP]],R7c:['F10','T27','P06b',[AP]]};const got=reg.findings.map(f=>f&&f.id);if(got.length!==12||new Set(got).size!==12||!same(got,Object.keys(X)))fail('c4: servono esattamente i 12 id '+Object.keys(X).join(',')+', trovati '+got.join(','));for(const f of reg.findings){const x=X[f.id];if(!same(Object.keys(f),['id','proprieta','casi','stato','file','fase','titolo']))fail(f.id+': campi ammessi esattamente id,proprieta,casi,stato,file,fase,titolo');if(f.stato!=='aperto')fail('c4: '+f.id+' deve avere stato aperto');if(f.proprieta!==x[0])fail(f.id+': proprieta attesa '+x[0]);if(!Array.isArray(f.casi)||!same(f.casi,[x[1]]))fail(f.id+': casi attesi [\"'+x[1]+'\"]');if(f.fase!==x[2])fail(f.id+': fase attesa '+x[2]);if(!Array.isArray(f.file)||!same(f.file,x[3]))fail(f.id+': file attesi '+JSON.stringify(x[3]));if(typeof f.titolo!=='string'||f.titolo.trim().length<10)fail(f.id+': titolo mancante o troppo corto')}for(const k of ['CARONTE_PROBE','CLAUDE_PROBE'])process.env[k]='1';const L=require(path.resolve(HELP));if(Object.keys(process.env).some(k=>/^(CARONTE_|CLAUDE_)/.test(k)||k==='NODE_OPTIONS'))fail('D6: il caricamento non toglie CARONTE_*, CLAUDE_*, NODE_OPTIONS da process.env');for(const k of ['FormalViolation','check','findings','knownDefect','tempDir','gitRepo','put','interleaveRead','trySymlink','cleanEnv'])if(typeof L[k]!=='function')fail('export mancante: '+k);if(typeof L.SRC!=='string'||!fs.existsSync(path.join(L.SRC,'.claude','routing','delivery.cjs')))fail('SRC non punta alla root dei sorgenti');if(L.findings().length!==12)fail('findings() senza argomenti deve leggere i 12 difetti');process.env.CLAUDE_PROBE2='1';const ce=L.cleanEnv({EXTRA_PROBE:'1'});if(ce.EXTRA_PROBE!=='1'||Object.keys(ce).some(k=>/^(CARONTE_|CLAUDE_)/.test(k)||k==='NODE_OPTIONS'))fail('cleanEnv non toglie le tre famiglie o perde extra');delete process.env.CLAUDE_PROBE2;const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'fb01-')));process.on('exit',()=>fs.rmSync(dir,{recursive:true,force:true}));const W=(n,o)=>{const p=path.join(dir,n);fs.writeFileSync(p,JSON.stringify(o));return p};const E=(id,stato)=>({id,proprieta:'F00',casi:['T00'],stato,file:['x.cjs'],fase:'P00',titolo:'voce di prova'});const o={registry:W('r.json',{version:1,base:'6ed33f2',findings:[E('X1','aperto'),E('X2','corretto')]})};for(const [n,b] of [['dup.json',[E('X1','aperto'),E('X1','aperto')]],['stato.json',[E('X1','boh')]]]){let thrown=false;try{L.findings(W(n,{version:1,base:'6ed33f2',findings:b}))}catch{thrown=true}if(!thrown)fail('findings accetta un registro non valido: '+n)}const V=(id)=>new L.FormalViolation(id,'violazione di prova');const v=V('X1');if(!(v instanceof Error)||v.name!=='FormalViolation'||v.finding!=='X1')fail('FormalViolation: servono instanceof Error, name e finding');const ok=async(p,why)=>{try{await p}catch(e){fail('c5 '+why+': non doveva fallire: '+e.message)}};const ko=async(p,why,re)=>{let err;try{await p}catch(e){err=e}if(!err)fail('c5 '+why+': doveva fallire');if(re&&!re.test(String(err&&err.message)))fail('c5 '+why+': messaggio inatteso: '+(err&&err.message));return err};(async()=>{await ok(L.knownDefect('X1',async()=>{throw V('X1')},o),'aperto + violazione dello stesso id');await ko(L.knownDefect('X1',async()=>{},o),'aperto + proprieta valida',/risulta corretto/);const te=await ko(L.knownDefect('X1',async()=>{throw new TypeError('tipo')},o),'aperto + TypeError');if(!(te instanceof TypeError))fail('c5: TypeError non rilanciato tale e quale');await ko(L.knownDefect('X1',async()=>{throw V('X2')},o),'aperto + violazione di altro id');await ok(L.knownDefect('X2',async()=>{},o),'corretto + proprieta valida');await ko(L.knownDefect('X2',async()=>{throw V('X2')},o),'corretto + violazione');await ko(L.knownDefect('ZZ',async()=>{},o),'id ignoto');try{L.check('X1',true,'m')}catch(e){fail('check con condizione vera lancia')}let ce2;try{L.check('X1',false,'m')}catch(e){ce2=e}if(!(ce2 instanceof L.FormalViolation)||ce2.finding!=='X1')fail('check con condizione falsa deve lanciare FormalViolation X1');const rf=fs.readFileSync,pf=path.join(dir,'probe.txt');fs.writeFileSync(pf,'p');const m=q=>path.resolve(String(q))===pf;const r1=L.interleaveRead(m,()=>fs.writeFileSync(pf,'q'),()=>[fs.readFileSync(pf,'utf8'),fs.readFileSync(pf,'utf8')]);if(!r1||r1.hits!==1||JSON.stringify(r1.result)!=='[\"p\",\"q\"]')fail('D3: interleaveRead deve eseguire action una volta, dopo la prima lettura reale; ottenuto '+JSON.stringify(r1));if(fs.readFileSync!==rf)fail('fs.readFileSync non ripristinato dopo interleaveRead');let ie;try{L.interleaveRead(()=>false,()=>{},()=>1)}catch(e){ie=e}if(!ie||ie instanceof L.FormalViolation||!/interleaving non raggiunto/.test(ie.message))fail('D3: senza agganci serve Error interleaving non raggiunto, non FormalViolation');try{L.interleaveRead(m,()=>{},()=>{fs.readFileSync(pf);throw new Error('corpo')})}catch{}if(fs.readFileSync!==rf)fail('fs.readFileSync non ripristinato quando il corpo lancia');const src=fs.readFileSync(SELF,'utf8');for(const s of ['risulta corretto','interleaving non raggiunto','FormalViolation','TypeError'])if(!src.includes(s))fail('c5: gli autotest non citano '+s);tap([SELF],clean(),12,0);console.log('verify 01_lab: ok')})().catch(e=>fail(e.stack||String(e)));"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_routing",
+      "objective": "Test di baseline per R1, R2a, R2b (delivery.cjs) e R3a, R3b (light-path.cjs) con knownDefect.",
+      "contract": ".icm/formale-base/02_routing/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-base/input/decisione.md",
+        ".icm/formale-base/input/fatti.md",
+        "tests/fixtures/formal/findings.json",
+        "tests/helpers/formal-lab.cjs",
+        "tests/formal-lab.test.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/light-path.cjs",
+        ".claude/routing/icm.cjs",
+        "tests/light-path.test.cjs"
+      ],
+      "outputs": [
+        "tests/formal-baseline-routing.test.cjs",
+        ".icm/formale-base/02_routing/output/formale-base-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_lab"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),os=require('os'),path=require('path');const fail=m=>{console.error('verify 02_routing: '+m);process.exit(1)};const H='.icm/formale-base/02_routing/output/formale-base-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const BAD=/setTimeout|Atomics\\.wait|sleep/i;const clean=x=>Object.assign(Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS')),x||{});const tap=(files,env,min,maxSkip)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env,encoding:'utf8',timeout:240000,maxBuffer:67108864});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'));if(n('skipped')>maxSkip)fail('troppi test saltati: '+n('skipped'))};const ids=f=>[...fs.readFileSync(f,'utf8').matchAll(/knownDefect\\('([^']+)'/g)].map(m=>m[1]);const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());const F='tests/formal-baseline-routing.test.cjs';if(!fs.existsSync(F))fail('manca '+F);const s=fs.readFileSync(F,'utf8');if(BAD.test(s))fail('c7: setTimeout, Atomics.wait o sleep in '+F);if(!/require\\([^)]*helpers\\/formal-lab\\.cjs/.test(s))fail(F+' deve usare tests/helpers/formal-lab.cjs');if(/class\\s+FormalViolation|child_process|enforce-worker/.test(s))fail('D4/D5: niente FormalViolation propria, child_process o hook enforce-worker in '+F);const got=ids(F);if(got.length!==5||!same(got,['R1','R2a','R2b','R3a','R3b']))fail('knownDefect attesi R1,R2a,R2b,R3a,R3b una volta ciascuno, trovati '+got.join(','));tap([F],clean(),5,0);console.log('verify 02_routing: ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_tools",
+      "objective": "Test di baseline per R4 (PTC), R5 (icm), R6a, R6b (budget del coordinatore), R7a, R7b, R7c (autopilota) e test di coerenza registro/test D8.",
+      "contract": ".icm/formale-base/03_tools/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-base/input/decisione.md",
+        ".icm/formale-base/input/fatti.md",
+        "tests/fixtures/formal/findings.json",
+        "tests/helpers/formal-lab.cjs",
+        "tests/formal-lab.test.cjs",
+        "tests/formal-baseline-routing.test.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tools/ptc-local/ptc-local.cjs",
+        ".claude/routing/icm.cjs",
+        ".claude/hooks/coordinator-budget.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/policy.json",
+        ".claude/routing/autopilot.cjs",
+        "package.json"
+      ],
+      "outputs": [
+        "tests/formal-baseline-tools.test.cjs",
+        ".icm/formale-base/03_tools/output/formale-base-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_lab",
+        "02_routing"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),os=require('os'),path=require('path');const fail=m=>{console.error('verify 03_tools: '+m);process.exit(1)};const H='.icm/formale-base/03_tools/output/formale-base-001/handoff.md';if(!fs.existsSync(H)||!fs.readFileSync(H,'utf8').trim())fail('handoff mancante o vuoto: '+H);const BAD=/setTimeout|Atomics\\.wait|sleep/i;const clean=x=>Object.assign(Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(CARONTE_|CLAUDE_)/.test(k)&&k!=='NODE_OPTIONS')),x||{});const tap=(files,env,min,maxSkip)=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{env,encoding:'utf8',timeout:240000,maxBuffer:67108864});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');const n=k=>{const m=(r.stdout||'').match(new RegExp('^# '+k+' (\\\\d+)$','m'));return m?+m[1]:-1};if(r.status!==0)fail('node --test '+files.join(' ')+' esce con '+r.status+(r.error?' '+r.error.message:''));if(n('fail')!==0||n('cancelled')!==0)fail('test falliti o annullati in '+files.join(' '));if(n('pass')<min)fail('servono almeno '+min+' test superati in '+files.join(' ')+', trovati '+n('pass'));if(n('skipped')>maxSkip)fail('troppi test saltati: '+n('skipped'))};const ids=f=>[...fs.readFileSync(f,'utf8').matchAll(/knownDefect\\('([^']+)'/g)].map(m=>m[1]);const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());const FIVE=[\"tests/fixtures/formal/findings.json\",\"tests/helpers/formal-lab.cjs\",\"tests/formal-lab.test.cjs\",\"tests/formal-baseline-routing.test.cjs\",\"tests/formal-baseline-tools.test.cjs\"];const F=FIVE[4];for(const f of FIVE)if(!fs.existsSync(f))fail('manca '+f);for(const f of FIVE)if(BAD.test(fs.readFileSync(f,'utf8')))fail('c7: setTimeout, Atomics.wait o sleep in '+f);const s=fs.readFileSync(F,'utf8');if(!/require\\([^)]*helpers\\/formal-lab\\.cjs/.test(s))fail(F+' deve usare tests/helpers/formal-lab.cjs');if(/class\\s+FormalViolation|child_process/.test(s))fail('D4/D5: niente FormalViolation propria o child_process in '+F);const got=ids(F);if(got.length!==7||!same(got,['R4','R5','R6a','R6b','R7a','R7b','R7c']))fail('knownDefect attesi R4,R5,R6a,R6b,R7a,R7b,R7c una volta ciascuno, trovati '+got.join(','));const all=fs.readdirSync('tests').filter(n=>/^formal-baseline-.*\\.test\\.cjs$/.test(n)).flatMap(n=>ids(path.join('tests',n)));const reg=JSON.parse(fs.readFileSync(FIVE[0],'utf8')).findings.map(f=>f.id);if(all.length!==new Set(all).size||!same(all,reg))fail('D8: id dei test '+all.join(',')+' diversi dagli id del registro '+reg.join(','));if(!/formal-baseline-/.test(s)||!/findings/.test(s))fail('D8: il test di coerenza in '+F+' deve confrontare i file formal-baseline-* con findings');const git=a=>{const r=cp.spawnSync('git',['-c','core.quotepath=false',...a],{encoding:'utf8'});if(r.status!==0)fail('git '+a.join(' ')+': '+r.stderr);return r.stdout};const diff=git(['diff','--name-status','--no-renames','6ed33f2']).split(/\\r?\\n/).filter(Boolean).map(l=>l.split('\\t'));const extra=git(['ls-files','--others','--exclude-standard']).split(/\\r?\\n/).filter(Boolean).map(p=>['?',p]);for(const [st,p] of [...diff,...extra]){if(p.startsWith('.icm/'))continue;if(!FIVE.includes(p))fail('c6/D9: file fuori perimetro rispetto a 6ed33f2: '+st+' '+p);if(st!=='A'&&st!=='?')fail('D9: '+p+' doveva essere nuovo, stato '+st)}if(cp.spawnSync('git',['diff','--quiet','6ed33f2','--','package.json']).status!==0)fail('c8: package.json cambiato');const T=FIVE.slice(2);tap(T,clean(),24,1);tap(T,clean({CARONTE_DELEGATION:'strict',CLAUDE_PROJECT_DIR:'/x',NODE_OPTIONS:'--no-warnings'}),24,1);console.log('verify 03_tools: ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
