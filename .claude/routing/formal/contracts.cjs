@@ -19,7 +19,8 @@ function compose(historical, formal, mode) {
   const before = historical === 'allow' ? 'allow' : 'deny';
   const after = formal === 'allow' ? 'allow' : 'deny';
   if (mode === 'off') return { final: before, divergence: false };
-  const final = mode === 'enforce' && after === 'deny' ? 'deny' : before;
+  // Una modalità sconosciuta vale come il blocco: non deve allargare i permessi.
+  const final = mode !== 'observe' && after === 'deny' ? 'deny' : before;
   return { final, divergence: before !== after };
 }
 

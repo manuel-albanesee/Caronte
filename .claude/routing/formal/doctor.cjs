@@ -45,11 +45,11 @@ const PROBLEMS = {
   FV_IDENTITY: () => 'il percorso deve essere assoluto e fuori dal repository',
 };
 const SOURCES = { host: 'Policy host', locale: 'Configurazione locale' };
+const EFFECTS = { off: 'ignorato', observe: 'ignorato in osservazione', enforce: 'operazioni protette negate' };
 function describe(item, mode) {
   if (item.code === 'FV_POLICY_MISSING') return 'Policy host assente: uso i valori predefiniti' + (mode === 'observe' ? ' in osservazione' : '');
   if (item.code === 'FV_CONFIG_LOOSER') return 'Valore locale meno restrittivo dell\'host per ' + item.field + ': uso ' + item.used;
-  const effect = mode === 'enforce' ? 'operazioni protette negate' : 'ignorato in osservazione';
-  return SOURCES[item.source] + ': ' + PROBLEMS[item.code](item) + ' (' + item.code + '), ' + effect;
+  return SOURCES[item.source] + ': ' + PROBLEMS[item.code](item) + ' (' + item.code + '), ' + EFFECTS[mode];
 }
 function render(report) {
   const { planner, strumenti } = report.capabilities;

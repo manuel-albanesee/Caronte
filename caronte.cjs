@@ -6,6 +6,7 @@ const usage = 'Usage: caronte install-project [--dry-run | --verify] [--ecc-full
   '       caronte start [--headroom-python[=<absolute-path>]] [Claude Code options]\n' +
   '       caronte update\n' +
   '       caronte isolate status|probe|enable|disable|run   (isolamento opt-in, mai attivo di default)\n' +
+  '       caronte formal doctor [--json]   (controlli formali: modalità, policy e strumenti)\n' +
   'Installs Caronte, ECC, Headroom, RTK, and FastSkillRetrieval for the current project.\n' +
   'update applies the local Caronte clone to the current project, then updates ECC, RTK,\n' +
   'FastSkillRetrieval, and the project Headroom runtime from their official repositories.\n' +
@@ -121,6 +122,8 @@ async function main() {
     await update(flags);
   } else if (command === 'isolate') {
     process.exitCode = require('./isolate-cli.cjs').main(flags);
+  } else if (command === 'formal') {
+    process.exitCode = require('./formal-cli.cjs').main(flags);
   } else if (command !== 'install-project'|| flags.some(flag => !flag.startsWith('--'))) {
     console.error(usage);
     process.exitCode = 1;
