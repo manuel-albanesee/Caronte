@@ -351,7 +351,8 @@ function reviewIn(t, { root, id, policy }) {
   const done = new Promise(resolve => child.once('close', (status, signal) => resolve({ status, signal, ...out })));
   return { child, done };
 }
-const draining = dir => () => fs.existsSync(path.join(dir, 'active.json')) && active(dir).phase === 'DRAINING';
+// La chiusura è completa solo quando anche il journal riporta l'esito: prima uno snapshot cambierebbe da solo.
+const draining = dir => () => fs.existsSync(path.join(dir, 'active.json')) && active(dir).phase === 'DRAINING' && journal(dir).at(-1).outcome === 'committed';
 const reviewJson = (dir, id) => path.join(dir, id, 'review.json');
 // Gruppo di processi vero (figlio che avvia un nipote), con un supervisore finto che lo registra come farebbe supervise.cjs.
 function realGroup(t, root, id, runId = 'run-1') {

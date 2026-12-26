@@ -352,3 +352,99 @@ test('F05 T13: hook come processo blocca con codice 2 la fase con input cambiato
   assert.equal(run('s2').status, 2);
   assert.equal(run('s3').status, 0);
 });
+
+// ---- manifest, verify e hook: ogni rifiuto ha il suo messaggio ----
+const problemOf = (root, stages, over = {}) => {
+  write(root, MANIFEST, JSON.stringify({ version: 1, runId: 'st-1', stages, ...over }));
+  try { load(root); return null; } catch (error) { return error.message; }
+};
+test('F05 T13: manifest non valido', t => {
+  const root = fixture(t), one = [mk('s1')], bad = 'Manifest ICM non valido.';
+  for (const over of [{ version: 2 }, { runId: '' }, { runId: 'a b' }, { runId: 7 }, { runId: undefined }, { stages: [] }, { stages: { length: 1 } }, { stages: undefined }]) {
+    assert.equal(problemOf(root, one, over), bad, JSON.stringify(over));
+  }
+  assert.equal(problemOf(root, one), null);
+  assert.throws(() => loadRun(root, 'manca.json'), /File necessario assente: manca\.json/);
+});
+
+test('F05 T13: ogni campo di fase non valido ha il messaggio con il suo ID', t => {
+  const root = fixture(t), of = (extra, ...before) => problemOf(root, [...before, mk('s1', extra)]);
+  const verify = over => ({ verify: { ...OK, ...over } });
+  for (const id of ['', 'a b', undefined, 3]) assert.equal(of({ id }), 'ID fase non valido o duplicato.');
+  assert.equal(of({}, mk('s1')), 'ID fase non valido o duplicato.');
+  for (const dependsOn of [undefined, 's0', ['s2'], ['s1']]) assert.equal(of({ dependsOn }), 'Dipendenze mancanti, cicliche o fuori ordine: s1');
+  for (const extra of [{ inputs: undefined }, { outputs: 'x' }, { outputs: [] }, { inputs: 'x' }]) assert.equal(of(extra), 'Input/output di fase non validi.');
+  assert.match(of({ outputs: ['../fuori.txt'] }), /Percorso esterno al progetto/);
+  for (const extra of [{ verify: undefined }, verify({ command: 1 }), verify({ command: ' ' }), verify({ args: 'x' }), verify({ args: [1] })]) {
+    assert.equal(of(extra), 'Verifica senza comando e args validi: s1');
+  }
+  for (const timeoutMs of [0, 600001, 1.5, '5', null]) assert.equal(of(verify({ timeoutMs })), 'timeoutMs deve essere tra 1 e 600000.');
+  for (const timeoutMs of [1, 600000]) assert.equal(of(verify({ timeoutMs })), null);
+  for (const profile of ['', 'a b', 5]) assert.equal(of({ profile }), 'profile di fase non valido: s1');
+  assert.equal(of({ profile: 'ecc:a.b-c' }), null);
+  for (const value of ['', 'a.b', 5]) assert.equal(of({ class: value }), 'class di fase non valida: s1');
+  assert.equal(of({ class: 'catena-x' }), null);
+});
+
+const failing = (t, verify, extra) => {
+  const root = fixture(t, [mk('s1', { verify, ...extra })]);
+  let message = null;
+  try { check(load(root), 's1'); } catch (error) { message = error.message; }
+  return { root, message, record: readReceipt(root, 's1'), log: fs.readFileSync(path.join(root, '.icm', 'st', '.state-st-1', 's1.log'), 'utf8') };
+};
+const node = (code, over) => ({ command: process.execPath, args: ['-e', code], ...over });
+test('F05 T13: un verify fallito, assente o troppo lento registra il motivo', t => {
+  const three = failing(t, node('console.log("uscita"); console.error("errore"); process.exit(3)'));
+  assert.equal(three.message, 'comando terminato con exit 3');
+  assert.deepEqual([three.record.status, three.record.reason], ['fail', 'comando terminato con exit 3']);
+  assert.equal(three.log, 'uscita\nerrore\n');
+  assert.equal(ok(three.root, 's1').reason, 'comando terminato con exit 3');
+  assert.match(failing(t, { command: 'comando-che-non-esiste', args: [] }).message, /ENOENT/);
+  assert.match(failing(t, node('setTimeout(() => {}, 20000)', { timeoutMs: 100 })).message, /ETIMEDOUT/);
+  assert.equal(failing(t, node('require("node:fs").appendFileSync("in-s1.txt", "x")')).message, 'Input modificati durante la verifica; ripetere.');
+});
+
+test('F05 T13: con il runner confinato l\'output restituito finisce nel log e l\'esito simulato resta segnato', t => {
+  const guard = require('../.claude/routing/isolation-guard.cjs'), before = guard.confinedOrPlain, calls = [];
+  t.after(() => { guard.confinedOrPlain = before; });
+  guard.confinedOrPlain = () => (command, args, options) => { calls.push(options); return { status: 0, simulated: true, stdout: 'fuori ', stderr: 'dentro' }; };
+  const root = fixture(t);
+  check(load(root), 's1');
+  assert.equal(fs.readFileSync(path.join(root, '.icm', 'st', '.state-st-1', 's1.log'), 'utf8'), 'fuori dentro');
+  assert.equal(readReceipt(root, 's1').simulated, true);
+  assert.deepEqual([calls[0].timeout, calls[0].windowsHide, calls[0].shell], [120000, true, false]);
+});
+
+test('F05 T13: ricevuta senza motivo o con uscita sparita', t => {
+  const root = fixture(t);
+  checkAll(root, ['s1']);
+  fs.rmSync(path.join(root, 'out-s1.txt'));
+  assert.deepEqual([ok(root, 's1').ok, ok(root, 's1').reason], [false, 'File necessario assente: out-s1.txt']);
+  writeReceipt(root, 's1', { status: 'fail' });
+  assert.deepEqual([ok(root, 's1').ok, ok(root, 's1').reason], [false, 'verifica fallita']);
+});
+
+test('F05 T13: hook: creazione e completamento, con run, fase o evento sconosciuti', t => {
+  const root = fixture(t), ask = (hook_event_name, mark) => hook.evaluate({ hook_event_name, task_subject: mark }, root);
+  assert.equal(ask('TaskCreated', `[ICM:${MANIFEST}/s1]`), null);
+  assert.equal(ask('TaskCreated', `[ICM:${MANIFEST}/zz]`), `ICM: la fase zz non esiste nel run ${MANIFEST}.`);
+  assert.equal(ask('TaskCreated', '[ICM:manca.json/s1]'), 'ICM: il run manca.json non esiste.');
+  assert.equal(ask('TaskCreated', '[ICM:c-s1.md/s1]'), null);
+  assert.equal(ask('TaskCreated', 'nessun marcatore'), null);
+  assert.match(ask('TaskCompleted', `[ICM:${MANIFEST}/s1]`), /^ICM: la fase s1 non ha una ricevuta valida \(mai verificata\)/);
+  assert.equal(ask('TaskCompleted', `[ICM:${MANIFEST}/zz]`), null);
+  assert.equal(ask('TaskCompleted', '[ICM:manca.json/s1]'), null);
+  assert.equal(ask('constructor', `[ICM:${MANIFEST}/zz]`), null);
+  assert.equal(ask(undefined, `[ICM:${MANIFEST}/zz]`), null);
+});
+
+test('F05 T13: hook come processo: cartella da cwd dell\'evento o del processo, stdin illeggibile consente', t => {
+  const root = fixture(t), env = { ...process.env };
+  delete env.CLAUDE_PROJECT_DIR;
+  const run = (event, cwd) => spawnSync(process.execPath, [hookFile], { cwd, env, input: typeof event === 'string' ? event : JSON.stringify(event), encoding: 'utf8' });
+  const event = { hook_event_name: 'TaskCreated', task_subject: `[ICM:${MANIFEST}/zz]` };
+  for (const result of [run({ ...event, cwd: root }, kit), run(event, root)]) {
+    assert.deepEqual([result.status, result.stderr], [2, `ICM: la fase zz non esiste nel run ${MANIFEST}.\n`]);
+  }
+  assert.equal(run('{', root).status, 0);
+});
