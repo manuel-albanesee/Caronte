@@ -15,10 +15,12 @@ hasOwn, status, settle); `tests/light-path.test.cjs` (test «19 settle», «F11 
 (knownDefect); `formal/lib/coverage.cjs` (validateProperties). Sola lettura: quality-receipt.cjs, icm.cjs, policy.json.
 Scrivere solo: `.claude/routing/light-path.cjs`, `tests/light-path.test.cjs` (solo per togliere i test spostati),
 `tests/light-path-settle.test.cjs` (nuovo), `tests/helpers/light-lab.cjs` (nuovo, aiuti comuni ai due file),
-`tests/formal-baseline-routing.test.cjs` (solo se serve per R3b), `tests/fixtures/formal/findings.json` (R3b
+`tests/fixtures/formal/findings.json` (R3b
 `corretto`), `formal/properties.json` (F11.casi.T24), `previous-files.json` (sidebarHashes: aggiungere l'hash
 sha256 di light-path.cjs a `4929374`, `27589a77...c270c96`), handoff
 `.icm/formale-settle/01_marker/output/formale-settle-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
+`tests/formal-baseline-routing.test.cjs` non si modifica: è solo un test mirato da eseguire (resta in verify `--tests`;
+non è fra gli outputs perché quality-receipt rifiuta output senza righe cambiate).
 
 ## Output condivisi con 02_prova
 I file sopra sono dichiarati anche da 02_prova: policy.cjs nega una scrittura fuori dagli output della fase,
