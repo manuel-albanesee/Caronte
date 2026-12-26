@@ -554,6 +554,39 @@ function docsOf(root, rel) {
   return loadMutateDocs(root).filter((d) => d.source === rel);
 }
 
+function startsOf(bailText) {
+  return String(bailText || '').split('\n').filter((l) => l.trim().split(/\s+/)[0] === 'start').length;
+}
+
+function outcomeLinesOf(text, lines) {
+  const found = [...String(text).matchAll(/^(KILLED|SURVIVED) +\S+:(\d+) /gm)].filter((m) => !lines || lines.includes(Number(m[2])));
+  return { covered: found.length, survived: found.filter((m) => m[1] === 'SURVIVED').length };
+}
+
+function executedOf({ bail, text, plan, canonical }) {
+  const o = outcomeLinesOf(text, plan.lines);
+  const incremental = plan.mode === 'incremental';
+  if (canonical) return incremental ? null : o.covered;
+  const s = startsOf(bail);
+  const e = s === 0 ? 0 : s - 2;
+  return s !== 1 && e >= (incremental ? o.survived : o.covered) && e <= o.covered ? e : null;
+}
+
+function canonicalPlan(plan, canonical) {
+  if (!canonical || plan.mode !== 'incremental') return plan;
+  return Array.isArray(plan.lines) ? { mode: 'lines', lines: plan.lines, reuse: null } : FULL;
+}
+
+function executedFor(k, rel, x) {
+  const canonical = x.sel.command === k.o.testCommand;
+  const value = executedOf({ bail: x.run.bail, text: x.run.text, plan: x.plan, canonical });
+  if (value === null) {
+    const o = outcomeLinesOf(x.run.text, x.plan.lines);
+    k.ctx.out(`ub-quality: executed non misurabile per ${rel}: avvii ${startsOf(x.run.bail)}, coperti ${o.covered}, sopravvissuti ${o.survived}, mode ${x.plan.mode}`);
+  }
+  return value;
+}
+
 const sum = (forms, key) => forms.reduce((t, f) => t + f[key], 0);
 
 function mutationOf(k, rel, n, x) {
@@ -572,7 +605,7 @@ function mutationOf(k, rel, n, x) {
     killed: sum(forms, 'killed'),
     survived: sum(forms, 'survived'),
     uncovered: sum(forms, 'uncovered'),
-    executed: (x.run.text.match(/^(KILLED|SURVIVED) +\S+:\d+ /gm) || []).length,
+    executed: executedFor(k, rel, x),
     forms,
     outcomes: docs.flatMap((d) => d.outcomes.map((o) => ({ id: shortSha(o.key), outcome: o.result }))),
     timeoutFactor: UB_TIMEOUT_FACTOR,
@@ -620,6 +653,11 @@ function invokeRetry(c, rel, n, plan, { sel, k }) {
   return { plan: FULL, run: invokeMutator(c, rel, n, FULL, sel, k) };
 }
 
+function firstPlan(k, rel, { forms, fp, saved, canonical }) {
+  const plan = forms === null ? FULL : planMode({ root: k.root, full: k.ctx.full, ranges: rangesOf(k.review, rel), fp, saved, forms });
+  return canonicalPlan(plan, canonical);
+}
+
 function mutateFile(c, rel, n, k) {
   const sel = testsFor(k, rel);
   const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
@@ -629,7 +667,7 @@ function mutateFile(c, rel, n, k) {
     forms = probeForms(c, rel, n, sel, k);
     if (k.ctx.aborted) return { exit: null };
   }
-  const first = forms === null ? FULL : planMode({ root: k.root, full: k.ctx.full, ranges: rangesOf(k.review, rel), fp, saved, forms });
+  const first = firstPlan(k, rel, { forms, fp, saved, canonical: sel.command === k.o.testCommand });
   const { plan, run } = invokeRetry(c, rel, n, first, { sel, k });
   if (fp && isDone(run.exit)) writeState(k.root, rel, { fingerprint: fp, lines: plan.lines });
   return run.exit === null ? { exit: null } : mutationOf(k, rel, n, { plan, run, fp, sel });
@@ -1273,4 +1311,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, planMode, deriveLines, timeoutsOf, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, resolveRequire, measure, noteMin, gitList, abortRun, syncParts, nodeCheck };
+module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, resolveRequire, measure, noteMin, gitList, abortRun, syncParts, nodeCheck };

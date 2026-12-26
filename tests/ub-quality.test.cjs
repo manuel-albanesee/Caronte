@@ -1208,8 +1208,11 @@ test('--receipt: un invocazione del mutator per file, log mutator-<n>.log, bail-
   assert.equal(m.reuse, undefined);
 });
 
-test('--receipt: l oggetto mutation riporta forme, conteggi, esiti ed executed dal log (D7)', () => {
-  const r = receiptRun({ results: { mutator: { status: 3, stdout: 'SURVIVED  src/a.cjs:10 x\nKILLED    src/a.cjs:20 y\nKILLED src/a.cjs:3\nrumore src/a.cjs:3 z\n' } } });
+const bailLog = (starts) => Array.from({ length: starts }, (_, i) => `start 1-${i + 1}\nend 1-${i + 1}\n`).join('');
+const writeBail = (n) => (cmd, args, opts) => { if (path.basename(cmd) === 'mutator') fs.writeFileSync(opts.env.UB_BAIL_LOG, bailLog(n)); };
+
+test('--receipt: l oggetto mutation riporta forme, conteggi, esiti ed executed dal registro (D7)', () => {
+  const r = receiptRun({ onSpawn: writeBail(4), results: { mutator: { status: 3, stdout: 'SURVIVED  src/a.cjs:10 x\nKILLED    src/a.cjs:20 y\nKILLED src/a.cjs:3\nrumore src/a.cjs:3 z\n' } } });
   const m = r.quality.files[0].mutation;
   assert.equal(m.exit, 3);
   assert.equal(m.executed, 2);
@@ -1852,7 +1855,7 @@ function d2Repo() {
   return root;
 }
 
-function d2Wrapper(root, toolsDir) {
+function d2Wrapper(root, toolsDir, mutOut = '') {
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(toolsDir, t), { recursive: true });
   const spawn = (cmd, args, opts) => {
     const base = path.basename(cmd);
@@ -1867,7 +1870,7 @@ function d2Wrapper(root, toolsDir) {
     if (base === 'mutator') {
       putFile(root, '.metrics/mutate/src.a.edn', d2Doc('src/a.cjs', 'src.a', [['oldFn', 2, 4], ['target', 6, 8], ['outer', 10, 15], ['inner', 11, 13]]));
       putFile(root, '.metrics/mutate/src.b.edn', d2Doc('src/b.cjs', 'src.b', [['b', 2, 4]]));
-      return { status: 0, stdout: '' };
+      return { status: 0, stdout: mutOut };
     }
     if (base === 'dryer') return fakeDryerRun(args);
     return spawnSync(cmd, args, opts);
@@ -1999,6 +2002,7 @@ test('invokeMutator: il log bail del giro arriva ai timeouts della ricevuta', ()
   const r = mqGit({ onMutator: (a, rt, n, opts) => { fs.writeFileSync(opts.env.UB_BAIL_LOG, 'start 1-1\n'); return mqOk; } });
   assert.equal(r.status, 0, r.lines.join('\n'));
   assert.equal(r.quality.files.find((f) => f.path === 'src/a.cjs').mutation.timeouts, 1);
+  assert.equal(r.quality.files.find((f) => f.path === 'src/a.cjs').mutation.executed, null);
 });
 
 test('runGuarded: cartella TMPDIR del giro gia rimossa dal mutator -> nessuna eccezione', () => {
@@ -2276,4 +2280,132 @@ test('--compare: files o mutation assenti nelle tre ricevute -> motivi esatti, n
     'C src/x.cjs: esiti diversi da B',
     'C src/x.cjs: executed 1 diverso dai sopravvissuti di B (0)',
   ]);
+});
+
+// ---- riapertura A7: executed dal registro del bail runner (criteri 16-16c) ----
+const { startsOf, outcomeLinesOf, executedOf, canonicalPlan } = require(cli);
+
+test('startsOf: conta solo le righe start, anche senza id e con spazi', () => {
+  assert.equal(startsOf('start 1-1\nend 1-1\nstart 1-2\nenospc 1-2 x\n\nstart\n  start 9-9  \n'), 4);
+  assert.equal(startsOf(''), 0);
+  assert.equal(startsOf(undefined), 0);
+  assert.equal(startsOf('end 1-1\nend 1-2\n'), 0);
+});
+
+const outText = (killed, survived, from = 1) => [
+  ...Array.from({ length: killed }, (_, i) => `KILLED src/a.cjs:${from + i} d`),
+  ...Array.from({ length: survived }, (_, i) => `SURVIVED src/a.cjs:${from + killed + i} d`),
+].join('\n') + '\n';
+
+test('outcomeLinesOf: separa covered e survived, filtra per righe, ignora descrizioni mancanti e rumore', () => {
+  const t = 'KILLED src/a.cjs:10 x\nSURVIVED src/a.cjs:11 y\nKILLED src/a.cjs:30 z\nKILLED src/a.cjs:3\nrumore src/a.cjs:10 q\n';
+  assert.deepEqual(outcomeLinesOf(t, [10, 11]), { covered: 2, survived: 1 });
+  assert.deepEqual(outcomeLinesOf(t, null), { covered: 3, survived: 1 });
+  assert.deepEqual(outcomeLinesOf(t), { covered: 3, survived: 1 });
+  assert.deepEqual(outcomeLinesOf('', null), { covered: 0, survived: 0 });
+});
+
+const FULLP = { mode: 'full', lines: null };
+const INCR = { mode: 'incremental', lines: [1, 2] };
+const INCN = { mode: 'incremental', lines: null };
+const L1011 = { mode: 'lines', lines: [10, 11] };
+const TS = 'KILLED src/a.cjs:1 a\nSURVIVED src/a.cjs:2 b\n';
+const EXECUTED_CASES = [
+  ['c1', bailLog(28), outText(24, 2), FULLP, false, 26],
+  ['c2', bailLog(4), outText(24, 2), INCN, false, 2],
+  ['c3', '', '', FULLP, false, 0],
+  ['c4', '', outText(24, 2), FULLP, false, null],
+  ['c5', 'start 1-1\n', '', FULLP, false, null],
+  ['c6', bailLog(4), outText(24, 2), FULLP, false, null],
+  ['c7', bailLog(2), outText(24, 2), INCN, false, null],
+  ['c8', bailLog(30), outText(24, 2), INCN, false, null],
+  ['c9a', bailLog(4), outText(24, 2), INCN, false, 2],
+  ['c9b', bailLog(3), outText(24, 2), INCN, false, null],
+  ['c10a', bailLog(28), outText(24, 2), INCN, false, 26],
+  ['c10b', bailLog(29), outText(24, 2), INCN, false, null],
+  ['x1', bailLog(4), outText(24, 2), INCR, false, 2],
+  ['x2', bailLog(2), TS, INCR, false, null],
+  ['x3', bailLog(5), TS, INCR, false, null],
+  ['x4', bailLog(3), TS, INCR, false, 1],
+  ['x5', bailLog(4), TS, INCR, false, 2],
+  ['x6', bailLog(28), outText(24, 2), FULLP, false, 26],
+  ['x7', bailLog(29), outText(24, 2), FULLP, false, null],
+  ['x8', bailLog(27), outText(24, 2), FULLP, false, null],
+  ['c11', bailLog(4), 'KILLED src/a.cjs:10 a\nKILLED src/a.cjs:11 b\nKILLED src/a.cjs:30 c\n', L1011, false, 2],
+  ['c12', '', 'KILLED src/a.cjs:10 a\nKILLED src/a.cjs:11 b\nKILLED src/a.cjs:30 c\n', L1011, true, 2],
+  ['c13', '', outText(24, 2), FULLP, true, 26],
+  ['c14', '', outText(24, 2), INCN, true, null],
+  ['c15', bailLog(2), '', FULLP, false, 0],
+  ['c16', bailLog(4), 'KILLED src/a.cjs:1 a\nSURVIVED src/a.cjs:2 b\nKILLED src/a.cjs:3\nrumore\n', FULLP, false, 2],
+];
+
+test('executedOf: tabella c1-c16 con i due lati dei limiti', () => {
+  for (const [name, bail, text, plan, canonical, expected] of EXECUTED_CASES) {
+    assert.equal(executedOf({ bail, text, plan, canonical }), expected, name);
+  }
+});
+
+test('canonicalPlan: solo il canonico incremental cambia', () => {
+  assert.deepEqual(canonicalPlan(INCR, true), { mode: 'lines', lines: [1, 2], reuse: null });
+  assert.deepEqual(canonicalPlan({ mode: 'incremental', lines: null, reuse: { kind: 'same' } }, true), { mode: 'full', lines: null, reuse: null });
+  assert.deepEqual(canonicalPlan(L1011, true), L1011);
+  assert.deepEqual(canonicalPlan(FULLP, true), FULLP);
+  assert.deepEqual(canonicalPlan(INCR, false), INCR);
+});
+
+test('R4 integrazione: con --all-tests la seconda corsa non e incremental; senza resta incremental', () => {
+  const hook = (a, rt) => { writeSnapshot(rt); return mqOk; };
+  const second = (flags) => {
+    const root = gitRoot();
+    receiptRun({ rootDir: root, realGit: true, review: REVIEW_LINES, flags, onMutator: hook });
+    return receiptRun({ rootDir: root, realGit: true, review: REVIEW_LINES, flags, onMutator: hook, keepSource: true });
+  };
+  const canon = second(['--all-tests']);
+  const call = mutatorCalls(canon)[0];
+  assert.ok(call.args.includes('--mutate-all'));
+  assert.equal(call.args.includes('--since-last-run'), false);
+  const m = canon.quality.files.find((f) => f.path === 'src/a.cjs').mutation;
+  assert.equal(m.mode, 'lines');
+  assert.equal(m.reuse, undefined);
+  const bailRun = second([]);
+  assert.ok(mutatorCalls(bailRun)[0].args.includes('--since-last-run'));
+  assert.equal(bailRun.quality.files.find((f) => f.path === 'src/a.cjs').mutation.mode, 'incremental');
+});
+
+test('R5 integrazione: corsa incrementale con 4 avvii dal registro -> executed 2, nessuna riga non misurabile', () => {
+  const root = gitRoot();
+  const prime = (a, rt) => { writeSnapshot(rt); return mqOk; };
+  receiptRun({ rootDir: root, realGit: true, review: REVIEW_LINES, onMutator: prime });
+  const stdout = `${Array(24).fill('KILLED src/a.cjs:2 k').join('\n')}\nSURVIVED src/a.cjs:3 s\nSURVIVED src/a.cjs:3 s\n`;
+  const hook = (a, rt, n, opts) => { writeSnapshot(rt); fs.writeFileSync(opts.env.UB_BAIL_LOG, bailLog(4)); return { status: 0, stdout }; };
+  const r = receiptRun({ rootDir: root, realGit: true, review: REVIEW_LINES, onMutator: hook, keepSource: true });
+  const m = r.quality.files.find((f) => f.path === 'src/a.cjs').mutation;
+  assert.equal(m.mode, 'incremental');
+  assert.equal(m.executed, 2);
+  assert.equal(r.lines.some((l) => l.includes('executed non misurabile')), false, r.lines.join('\n'));
+});
+
+test('R5 integrazione: registro vuoto con esiti -> executed null, riga di avviso, exit invariato, check fallisce su executed', () => {
+  const root = d2Repo();
+  const toolsDir = tmp();
+  putFile(toolsDir, 'mutator/src/mutator/engine.py', 'x = 1\n');
+  putFile(toolsDir, 'mutator/src/mutator/cli.py', 'y = 2\n');
+  const fspawn = (cmd, args, opts) => (cmd === process.execPath ? { status: 0 } : spawnSync(cmd, args, opts));
+  qr.review(root, D2_DIR, { spawn: fspawn });
+  const made = d2Wrapper(root, toolsDir, 'KILLED src/a.cjs:7 x\n');
+  assert.equal(made.status, 0, made.lines.join('\n'));
+  const a = JSON.parse(fs.readFileSync(path.join(root, D2_DIR, 'output', 'quality.json'), 'utf8')).files.find((f) => f.path === 'src/a.cjs').mutation;
+  assert.equal(a.executed, null);
+  assert.ok(made.lines.some((l) => l === `ub-quality: executed non misurabile per src/a.cjs: avvii 0, coperti 1, sopravvissuti 0, mode ${a.mode}`), made.lines.join('\n'));
+  putFile(root, D2_HAND, '# handoff\n');
+  const res = qr.check(root, D2_DIR, ['tests/a.test.cjs'], { spawn: fspawn, toolsDir });
+  assert.equal(res.ok, false);
+  assert.ok(res.reasons.includes('src/a.cjs: mutation.executed non intero o negativo'), res.reasons.join('\n'));
+});
+
+test('--compare: C con executed null -> exit 1 con il motivo di checkBC', () => {
+  const lines = [];
+  const t = trio({ c: { executed: null } });
+  assert.equal(cmdCompare(['a', 'b', 'c'], (x) => lines.push(x), (p) => t['abc'.indexOf(p)]), 1);
+  assert.ok(lines.join('\n').includes('C src/x.cjs: executed null diverso dai sopravvissuti di B (1)'), lines.join('\n'));
 });

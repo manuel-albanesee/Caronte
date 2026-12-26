@@ -6,7 +6,7 @@ Run: `.icm/qualita-veloce/run.json` (qualita-veloce-001). Disegno: `.icm/qualita
 `ub-quality.cjs --run` diventa più veloce a parità di controlli: crapper, dryer e mutator restano tutti eseguiti. Con `--receipt` scrive una ricevuta v2 che il check della fase 01 accetta, dryer compreso: il dryer analizza davvero anche i file JS (oggi li salta con «dryer: non supporta») e la ricevuta prova la lettura di ogni file soggetto.
 
 ## Riapertura A7: conteggio di `executed`
-La fase era chiusa con ricevuta valida (BASE_02 della prima chiusura: 23a2263). Si riapre per A7 dopo il secondo tentativo della fase 03, fallito con la precondizione soddisfatta. In questa riapertura cambia solo il conteggio di `mutation.executed`; tutte le altre scelte e i criteri 1-15 restano come sono e restano verdi.
+La fase era chiusa con ricevuta valida (BASE_02 della prima chiusura: 23a2263). Si riapre per A7 dopo il secondo tentativo della fase 03, fallito con la precondizione soddisfatta. In questa riapertura cambia solo il conteggio di `mutation.executed`; tutte le altre scelte e i criteri 1-15 restano come sono e restano verdi. Il secondo giro (sezione «Riapertura A7, secondo giro») aggiunge solo R6 nel bail-runner e la base R7 della procedura di qualità.
 
 Evidenza:
 - Secondo tentativo della fase 03, con lo stesso `review.json` (`ranges: [[36,36]]`) in `$R/A`, `$R/B` e `$R/C`, sul file `.claude/routing/isolation-guard.cjs`:
@@ -78,6 +78,52 @@ Casi attesi di `executedOf` (sono anche i test del criterio 16):
 | c15 | bail | full | 2 | 0 / 0 | 0 |
 | c16, rumore | bail | full | 4 | 2 valide più `KILLED src/a.cjs:3` senza descrizione e una riga di rumore | 2 |
 
+## Riapertura A7, secondo giro: registro annidato e base della review
+R1-R5 sono scritti e restano come sono: 301 test mirati su 301 verdi, 8 test rossi sul codice della prima chiusura, CRAP massimo 9. Le modifiche R1-R5 non sono ancora committate; b94dbf8 è il commit dei contratti della prima riapertura. Questo giro aggiunge R6 e cambia la base della procedura di qualità (R7). Non toglie e non allenta nessun controllo: crapper, dryer e mutator restano obbligatori, e R1-R5 non si toccano.
+
+Evidenza della corsa ufficiale fallita, eseguita con `--base b94dbf8`:
+- `ub-quality.cjs --run --receipt` è durato 6 minuti ed è uscito con 0: 0 sopravvissuti, 0 timeout.
+- `quality-receipt.cjs check` è poi uscito con 1 per quattro motivi:
+  1. `nessuna riga cambiata in tools/ub-quality/bail-runner.cjs`;
+  2. `nessuna riga cambiata in tests/ub-quality-metrics.test.cjs`;
+  3. `mutation.executed non intero o negativo` per `tools/ub-quality/ub-quality.cjs`;
+  4. riga `Dryer:` assente in `handoff.md`. Questo motivo era atteso, perché l'handoff si scrive dopo.
+- Causa del motivo 3. Il log riporta `executed non misurabile ... avvii 60, coperti 28, sopravvissuti 0, mode lines`. 60 = 2 × (28 + 2): ogni esecuzione ha scritto 2 righe `start` invece di una. Le scrive il test `'bail-runner: da riga di comando esce 2 senza file e 0 con un test verde'` (oggi intorno alla riga 719 di `tests/ub-quality.test.cjs`). Quel test lancia il bail-runner reale senza `env`, quindi eredita `UB_BAIL_LOG`, e il bail-runner annidato scrive il proprio `start` nel registro della corsa esterna. `runAll` passa ai figli l'ambiente intero, `UB_BAIL_LOG` compreso.
+- Prova riproducibile. `UB_BAIL_LOG=<log> node tools/ub-quality/bail-runner.cjs <test>` scrive:
+  - 2 righe `start` con `tests/ub-quality.test.cjs`;
+  - 1 riga `start` con ciascuno degli altri due test.
+- Rischio collegato. `timeoutsOf` legge lo stesso registro. Un bail-runner annidato ucciso o con le righe intrecciate potrebbe produrre un falso timeout.
+- Causa dei motivi 1 e 2. `rangeReasons` di `quality-receipt.cjs` respinge ogni output di codice della fase che non ha righe cambiate rispetto a `review.baseCommit`. Rispetto a b94dbf8:
+  - `bail-runner.cjs` e `tests/ub-quality-metrics.test.cjs` non hanno modifiche;
+  - restano però output della fase in `run.json` e soggetti della procedura.
+
+Decisione. Valuto la proposta del coordinatore: (a) togliere `UB_BAIL_LOG` dall'ambiente dei figli; (b) usare `--base 23a2263`. La accetto in entrambe le parti, con le precisazioni che seguono.
+- R6. In `tools/ub-quality/bail-runner.cjs`, `runAll` costruisce l'ambiente dei figli come copia di `env` senza la chiave `UB_BAIL_LOG`. Con E (T1c) la copia riceve anche `TMPDIR`, `TMP` e `TEMP` uguali a E; senza E, nessuna delle tre chiavi viene aggiunta. Una forma possibile:
+  ```js
+  const { UB_BAIL_LOG: _log, ...rest } = env;
+  const childEnv = dir ? { ...rest, TMPDIR: dir, TMP: dir, TEMP: dir } : rest;
+  ```
+  - L'oggetto `env` del chiamante non si modifica (nessun `delete` su `env` o su `process.env`).
+  - Tutto il resto resta com'è:
+    - `UB_BAIL_TMP` e le altre variabili continuano a passare ai figli;
+    - restano invariati `stdio: 'inherit'`, l'assenza di shell, l'ordine degli argomenti, il primo exit diverso da 0, l'exit 2 senza file e il formato delle righe `start`, `end` ed `enospc`;
+    - il bail-runner continua a scrivere nel proprio `UB_BAIL_LOG`, che legge dal suo `env`.
+  - Motivo. Il registro descrive solo le esecuzioni del bail-runner che il mutator ha avviato direttamente. Un bail-runner annidato, avviato da un test, non è un'esecuzione del mutator. Con R6 il registro ha un `start` e un `end` per ogni esecuzione diretta, quindi R3 dà di nuovo S = mutanti + 2 e `timeoutsOf` conta solo i timeout veri.
+  - Perché qui e non nei test. Passare un `env` esplicito nel solo test della riga 719 correggerebbe il sintomo, ma lascerebbe la trappola a ogni test futuro che lancia il bail-runner. R6 corregge la causa in un solo punto.
+  - Il test della riga 719 non va modificato: con R6 non sporca più il registro. Il worker lo lascia com'è.
+- R7. La base della procedura di qualità è `BASE_02 = 23a2263`, sia per la review (punto 2) sia per i `--equivalent` (punto 5). 23a2263 è il commit dei contratti della prima chiusura e precede ogni implementazione della fase (e1e9b4e). Rispetto a 23a2263, con l'albero di lavoro attuale (`git diff --stat 23a2263`, verificato alla stesura):
+  - `bail-runner.cjs` non esiste nella base, quindi la review lo segna `new` e il piano è `full`;
+  - `ub-quality.cjs`, `tests/ub-quality.test.cjs` e `tests/ub-quality-metrics.test.cjs` hanno righe cambiate.
+  - `rangeReasons` è quindi soddisfatto per i quattro soggetti, senza toccare file che non cambiano davvero.
+  - La stessa base ha già prodotto la ricevuta valida della prima chiusura.
+  - Alternative scartate:
+    - b94dbf8, oppure un commit nuovo dei contratti: anche dopo R6, `tests/ub-quality-metrics.test.cjs` resterebbe senza righe cambiate e il motivo 2 resterebbe. Toglierlo dagli output o dai soggetti allenterebbe un controllo; modificarlo ad arte violerebbe la regola «solo file che cambiano davvero».
+    - e1e9b4e: è il commit dell'implementazione. Rispetto a e1e9b4e, `tests/ub-quality-metrics.test.cjs` è invariato.
+  - Costo, accettato: gli intervalli coprono tutta la fase, quindi il mutator ripassa tutte le funzioni toccate dalla fase (circa 30 minuti, contro i 59 del giro ufficiale della prima chiusura). Il riuso incrementale resta solo dove l'impronta è uguale (D3). Con la base larga si applicano a tutto il codice della fase anche:
+    - CRAP < 10 su ogni funzione toccata (criterio 15);
+    - nessun mutante sopravvissuto non motivato (punto 4 della procedura);
+    - motivazione di ogni coppia dryer toccata.
+
 ## Scelte confermate
 - D1: il default dei worker è max(1, `os.cpus().length` - 1). `--workers N` ha la precedenza su `UB_MUTATOR_WORKERS`, che ha la precedenza sul default. Un valore non valido dà exit 2 con messaggio. Al mutator arriva `--max-workers N`.
 - D2: le righe da mutare sono l'unione degli intervalli [line, endLine] delle forme toccate dagli intervalli di `output/review.json` della cartella `--receipt`. Le forme si ricavano da una scansione (`--scan`) o dallo snapshot. Il mutator riceve `--mutate-all --lines <...>`, con `mode: lines`. `cli.py` accetta solo numeri singoli separati da virgola (verificato): il wrapper espande gli intervalli in `n,n+1,...` senza spazi.
@@ -105,6 +151,7 @@ Casi attesi di `executedOf` (sono anche i test del criterio 16):
   - esce con il primo codice diverso da zero;
   - esce con 2 se non riceve file;
   - I11: se è impostata `UB_BAIL_LOG` (percorso assoluto, fuori dalle copie di lavoro, scelto dal wrapper per file), scrive una riga di inizio e una di fine per ogni esecuzione con id univoco (pid + contatore), ognuna con una sola `fs.appendFileSync`.
+  - R6: non passa `UB_BAIL_LOG` ai figli. Il resto dell'ambiente passa invariato, salvo `TMPDIR`, `TMP` e `TEMP` di T1c.
 - I11: il wrapper conta come timeout ogni inizio senza fine e scrive `mutation.timeouts`; vale `null` quando il comando è il canonico (`--all-tests`).
 - I2: al mutator arriva sempre `--use-existing-coverage`, sull'lcov che il wrapper genera già.
 - D7, A5: il filtro `tested-at` sparisce da `loadMutateDocs`. Le forme e gli esiti di un file valgono solo se vengono dall'invocazione per file di questa corsa: ci vogliono exit registrata, log per file in `output/logs/mutator-<n>.log` con sha256 in ricevuta e lo sha256 dello snapshot prima e dopo. Senza invocazione, il file resta con il sopravvissuto `missing` come oggi.
@@ -220,7 +267,13 @@ Nella riapertura A7 il worker modifica solo:
 - `tools/ub-quality/ub-quality.cjs`, con R1-R5 e l'export di `startsOf`, `outcomeLinesOf`, `executedOf` e `canonicalPlan`;
 - `tests/ub-quality.test.cjs`, con i test del criterio 16.
 
-`tools/ub-quality/bail-runner.cjs` e `tests/ub-quality-metrics.test.cjs` restano invariati: il primo non ha riferimenti a `executed`, il registro o le righe `KILLED`, e il formato di `UB_BAIL_LOG` non cambia. Restano comunque output della fase e soggetti della procedura di qualità.
+Nella prima riapertura A7, `tools/ub-quality/bail-runner.cjs` e `tests/ub-quality-metrics.test.cjs` restavano invariati, perché il formato di `UB_BAIL_LOG` non cambia.
+
+Nel secondo giro della riapertura A7 il worker modifica solo:
+- `tools/ub-quality/bail-runner.cjs`, con R6 in `runAll`. Nient'altro nel file cambia.
+- `tests/ub-quality.test.cjs`, con i test del criterio 16f. Gli altri test del file non cambiano, compreso quello della riga 719.
+
+`tools/ub-quality/ub-quality.cjs` resta com'è dopo R1-R5: in questo giro non si modifica. `tests/ub-quality-metrics.test.cjs` non si modifica. Tutti e quattro i file restano output della fase e soggetti della procedura di qualità. Rispetto a BASE_02 = 23a2263 (R7) risultano tutti cambiati.
 
 ## Criteri di accettazione
 1. D1: il default, la precedenza opzione > variabile > default, gli errori d'uso e il valore di `--max-workers` nell'invocazione sono coperti da test.
@@ -288,6 +341,36 @@ Criteri della riapertura A7. Ogni test nuovo si scrive prima e si vede rosso sul
     - `startsOf`, `outcomeLinesOf`, `executedOf`, `canonicalPlan`, la funzione della riga d'uscita di R5, `mutationOf` e `mutateFile` hanno CRAP < 10 nella ricevuta. `mutateFile` era a 11: la riga di R4 non deve alzarlo, e se serve si estrae il calcolo di `first`.
     - Nel codice toccato da R1-R5 non sopravvive nessun mutante. Questo vale in particolare per gli operatori di confronto di R3 (`!==`, `>=`, `<=`, `=== 0`, la costante 2) e per il test `incremental` di R3 e R4: li uccidono i casi c5, c9, c10, c14 e c15.
     - I criteri 1-15 restano verdi.
+16f. R6, secondo giro. I tre test seguenti si scrivono prima di modificare `bail-runner.cjs` e si vedono rossi sul codice attuale; l'handoff riporta per ciascuno il nome e il messaggio del fallimento iniziale.
+    - (r1) Con `UB_BAIL_TMP`. Il test chiama `run([f], env, deps)` del modulo con `env = { UB_BAIL_LOG: <log temporaneo>, UB_BAIL_TMP: <cartella temporanea>, PATH: 'p' }` e uno `spawn` finto che registra `o.env`. Asserisce:
+      - `Object.prototype.hasOwnProperty.call(o.env, 'UB_BAIL_LOG')` è `false`;
+      - `o.env.TMPDIR`, `o.env.TMP` e `o.env.TEMP` sono uguali a E;
+      - `o.env.UB_BAIL_TMP` e `o.env.PATH` sono passati invariati;
+      - il registro del chiamante contiene esattamente una riga `start` e una `end` con lo stesso id.
+
+      Oggi fallisce perché `o.env.UB_BAIL_LOG` vale il percorso del registro.
+    - (r2) Senza `UB_BAIL_TMP`. Il test chiama `run([f], env, deps)` con `env = { UB_BAIL_LOG: <log temporaneo>, PATH: 'p' }`. Asserisce:
+      - `o.env` non ha la chiave `UB_BAIL_LOG`;
+      - `o.env.TMPDIR`, `o.env.TMP` e `o.env.TEMP` sono `undefined`;
+      - `o.env.PATH` vale `'p'`;
+      - `env` dopo la chiamata è `deepStrictEqual` a una sua copia presa prima, quindi non è stato modificato;
+      - il registro contiene una riga `start` e una `end`.
+
+      Oggi fallisce perché senza E `childEnv` è lo stesso `env`, `UB_BAIL_LOG` compreso.
+    - (r3) Bail-runner reale annidato. Il test crea in `fs.mkdtempSync` due fixture:
+      - `ok.test.cjs`, un test verde;
+      - `nest.test.cjs`, un test che con `spawnSync(process.execPath, [BR, OK], { encoding: 'utf8' })` lancia il bail-runner reale su `ok.test.cjs`, con l'ambiente ereditato, e asserisce `status` 0. Il percorso assoluto `BR` di `path.join(root, 'tools', 'ub-quality', 'bail-runner.cjs')` e quello di `ok.test.cjs` sono scritti nella fixture con `JSON.stringify`.
+
+      Il test lancia poi il bail-runner reale su `nest.test.cjs`, con `spawnSync` ed `encoding: 'utf8'`. L'ambiente è `process.env` senza `UB_BAIL_LOG` né `UB_BAIL_TMP`, più `UB_BAIL_LOG` = un registro nella cartella temporanea. Asserisce:
+      - exit 0;
+      - il registro contiene esattamente 1 riga `start` e 1 riga `end`, con lo stesso id.
+
+      Oggi il registro contiene 2 righe `start` e 2 `end`, e il test fallisce su 2 diverso da 1. L'uscita dei processi figli si cattura e non si stampa (regola T2). Le fixture si cancellano in `finally`.
+    - Ricerca. Prima di consegnare, il worker cerca in `tests/` ogni test che lancia il bail-runner reale (`bail-runner.cjs` in `spawnSync`, `spawn` o `execFileSync`). Riporta nell'handoff l'elenco e, per ciascuno, l'ambiente che riceve. Alla stesura risultano il test della riga 719, che resta invariato, e il nuovo (r3).
+    - Qualità di R6:
+      - `runAll` e ogni funzione toccata di `bail-runner.cjs` hanno CRAP < 10;
+      - nessun mutante di R6 sopravvive: (r1) uccide la copia che rimette `env` intero con E, (r2) quella senza E;
+      - i criteri 1-16e restano verdi, compresi i test esistenti del bail-runner (ordine, E già cancellata, status `null`, `UB_BAIL_LOG` con id unico, assenza di `TMPDIR` senza `UB_BAIL_TMP`, ENOSPC).
 
 ## Casi negativi obbligatori
 - `--workers 0`, `--workers abc` e `UB_MUTATOR_WORKERS=-1`;
@@ -328,6 +411,10 @@ Criteri della riapertura A7. Ogni test nuovo si scrive prima e si vede rosso sul
   - incrementale con S - 2 < sopravvissuti: `null`;
   - comando canonico con piano incrementale: R4 lo trasforma prima dell'invocazione e `executedOf` restituisce comunque `null` se lo riceve;
   - nessun ramo corregge, arrotonda o limita `executed` a un valore plausibile.
+- Riapertura A7, secondo giro:
+  - bail-runner annidato lanciato da un test con l'ambiente ereditato: nessuna riga nel registro della corsa esterna;
+  - bail-runner senza `UB_BAIL_TMP`: i figli non ricevono `UB_BAIL_LOG` e l'`env` del chiamante non cambia;
+  - nessun test elimina le righe in più del registro passando un `env` ad hoc al posto di R6, e nessun test viene tolto o reso più debole.
 
 ## Regole dei test
 Le fixture vanno in `fs.mkdtempSync` e si copiano con `cpSync` e `dereference: true`. Per il mutator si usa un finto binario nella fixture, come nei test attuali; il mutator reale non va eseguito nei test. Anche il dryer è un binario finto nella fixture che scrive un `dry.edn` noto (compresa la fixture «errore di sintassi, nessuna coppia»); il dryer reale non va eseguito nei test. I test devono passare con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"` e root contenente symlink. Niente letture di file reali tramite il runner PTC e nessuna dipendenza nuova.
@@ -341,20 +428,21 @@ Regole per T1 e T2:
 Regole per la riapertura A7:
 - I mutator finti scrivono il registro solo in `opts.env.UB_BAIL_LOG`, che il wrapper passa per ogni invocazione. Usano l'hook `onMutator` di `receiptRun` o di `mqGit`, mai un percorso fisso.
 - Le righe `start` e `end` del registro si scrivono in coppia. Mancano le `end` solo nei test che vogliono un timeout.
-- Nessun test esegue il mutator reale né il bail-runner per misurare gli avvii: la regola «2 avvii fissi» viene dalla diagnosi, e i test la fissano sui finti.
+- Nessun test esegue il mutator reale. La regola «2 avvii fissi» viene dalla diagnosi, e i test la fissano sui finti.
+- Unica eccezione, nel secondo giro: il test (r3) del criterio 16f esegue il bail-runner reale, annidato, e conta le righe `start` del proprio registro temporaneo. Non misura il mutator. Usa un registro proprio e non quello ereditato, cattura l'uscita dei figli e non tocca `UB_BAIL_LOG` né `UB_BAIL_TMP` della corsa esterna.
 
 Il worker esegue solo `node --test tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs`. Il `--test-command` della procedura di qualità comprende anche `tests/quality-receipt.test.cjs`, perché il verify di fase lo richiede, ma quel file resta fuori dal perimetro del worker. Il worker non lo esegue e non lo modifica.
 
 ## Procedura di qualità (orchestratore)
 1. `node tools/ub-quality/ub-quality.cjs --check`
-2. `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02>`, dove BASE_02 è il commit registrato all'inizio della fase, dopo il commit della fase 01. Per la riapertura A7, BASE_02 è il commit che registra questi contratti aggiornati, prima di qualsiasi modifica del worker (non più 23a2263). L'orchestratore lo scrive nell'handoff. Gli intervalli della review coprono così solo le modifiche R1-R5 e i test del criterio 16. I mutanti uccisi al giro precedente restano nello storico e riusabili dove la forma non cambia.
+2. `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02>`, dove BASE_02 è il commit registrato all'inizio della fase, dopo il commit della fase 01. Per la riapertura A7, secondo giro, BASE_02 è `23a2263` (R7), la base della prima chiusura. Non si usano b94dbf8 né il commit che registra questi contratti: la corsa con `--base b94dbf8` è fallita con «nessuna riga cambiata» su `bail-runner.cjs` e `tests/ub-quality-metrics.test.cjs`. Prima della review, l'orchestratore controlla con `git diff --stat 23a2263 -- <i quattro file>` che tutti e quattro risultino cambiati; se uno non lo è, si ferma e torna ad architetto-icm. Scrive la base e il motivo nell'handoff. Gli intervalli della review coprono tutta la fase. I mutanti uccisi nei giri precedenti restano nello storico e sono riusabili solo dove l'impronta non cambia (D3).
 3. Esegui:
    ```
    NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/qualita-veloce/02_wrapper-veloce --test-command "node --test tests/quality-receipt.test.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs" tools/ub-quality/ub-quality.cjs tools/ub-quality/bail-runner.cjs tests/ub-quality.test.cjs tests/ub-quality-metrics.test.cjs
    ```
-   Il comando usa il wrapper nuovo, quindi la ricevuta è v2 con dryer. `bail-runner.cjs`, essendo un file nuovo, deve risultare in `full` ed è soggetto per intero del dryer. Il `--test-command` nomina i tre test del verify di fase, nello stesso ordine. `quality-receipt.cjs check` respinge una ricevuta il cui `testCommand` non contiene ogni test passato con `--tests` («test non presente nel testCommand»). `tests/quality-receipt.test.cjs` entra solo nel comando dei test: non è un file del piano e non viene mutato. Il wrapper applica T1 e T2. Si può tenere anche la procedura provvisoria dell'orchestratore con `TMPDIR` dedicata, perché R nasce dentro quella cartella.
-4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 in una funzione toccata (criteri 15 e 16e) il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff. Se la ricevuta della riapertura ha un `executed` `null` o la riga `executed non misurabile`, l'orchestratore non ripete la corsa: riporta la riga e il registro del file e la fase torna al worker o a decisione-opus come evidenza nuova. La discordanza non si corregge a mano.
-5. Per ogni coppia di `dry.pairs`: `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02> --equivalent <id>:<motivo>` (stessa base del punto 2, un `--equivalent` per id). Una duplicazione non motivabile torna al worker.
+   Il comando usa il wrapper nuovo, quindi la ricevuta è v2 con dryer. `bail-runner.cjs` non esiste in BASE_02 = 23a2263, quindi la review lo segna `new`: deve risultare in `full` ed è soggetto per intero del dryer. Con R4, la mutazione di `bail-runner.cjs` usa il comando canonico, e i test (r1)-(r3) del criterio 16f devono uccidere i mutanti di R6. Il `--test-command` nomina i tre test del verify di fase, nello stesso ordine. `quality-receipt.cjs check` respinge una ricevuta il cui `testCommand` non contiene ogni test passato con `--tests` («test non presente nel testCommand»). `tests/quality-receipt.test.cjs` entra solo nel comando dei test: non è un file del piano e non viene mutato. Il wrapper applica T1 e T2. Si può tenere anche la procedura provvisoria dell'orchestratore con `TMPDIR` dedicata, perché R nasce dentro quella cartella.
+4. Con un mutante sopravvissuto nel codice toccato o un CRAP >= 10 in una funzione toccata (criteri 15 e 16e) il lavoro torna al worker. I mutanti equivalenti vanno motivati nell'handoff. Se la ricevuta della riapertura ha un `executed` `null` o la riga `executed non misurabile`, l'orchestratore non ripete la corsa: riporta la riga e il registro del file e la fase torna al worker o a decisione-opus come evidenza nuova. La discordanza non si corregge a mano. Con R6 in vigore, per ogni file con il bail-runner l'orchestratore verifica nel registro che gli avvii siano `executed + 2`, oppure 0 senza siti selezionati. Un registro con il doppio degli avvii attesi vuol dire che R6 non è effettivo, e il lavoro torna al worker.
+5. Per ogni coppia di `dry.pairs`: `node .claude/routing/quality-receipt.cjs review .icm/qualita-veloce/02_wrapper-veloce --base <BASE_02> --equivalent <id>:<motivo>` (stessa base del punto 2, quindi `23a2263` nel secondo giro della riapertura A7; un `--equivalent` per id). Con la base larga le coppie toccate possono essere più di quelle del giro con b94dbf8: vanno motivate tutte. Una duplicazione non motivabile torna al worker.
 6. Handoff con la riga `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <primi 12 di dry.edn.sha256>` e gli id citati, poi `node .claude/routing/icm.cjs check .icm/qualita-veloce/run.json 02_wrapper-veloce`.
 
 ## Esclusioni
@@ -371,12 +459,19 @@ Sezioni:
 - Mutanti
 - Limiti e voci da verificare
 - Riapertura A7:
-  - BASE_02 nuova;
+  - BASE_02 = 23a2263 con il motivo (R7) e l'esito di `git diff --stat 23a2263` sui quattro file;
   - evidenza del secondo tentativo della fase 03, con i numeri della sezione «Riapertura A7» e la causa;
   - scostamento da A1;
   - test rossi prima, con il nome e il motivo del fallimento;
   - esito della ricerca del criterio 16d;
   - `executed` per file della ricevuta nuova, confrontato con avvii e righe di esito.
+- Riapertura A7, secondo giro:
+  - evidenza della corsa con `--base b94dbf8` (6 minuti, exit 0, 0 sopravvissuti, 0 timeout) e i quattro motivi del check, con la causa di ciascuno (avvii 60 = 2 × (28 + 2));
+  - R6: la riga cambiata in `runAll`;
+  - test rossi (r1), (r2) e (r3), con il nome e il messaggio iniziale, e l'esito verde dopo R6;
+  - esito della ricerca dei test che lanciano il bail-runner reale (criterio 16f);
+  - per ogni file con il bail-runner, avvii del registro ed `executed` (avvii = `executed + 2`), più `timeouts`;
+  - tempo della corsa con la base larga, mutanti sopravvissuti con la motivazione degli equivalenti e coppie dryer motivate.
 
 ## Da verificare (segnalare, non decidere)
 - Se il mutator, con `--use-existing-coverage`, non rigenera la copertura. Si verifica nel log mutator della ricevuta (atteso: nessun comando di copertura avviato).
@@ -389,12 +484,15 @@ Sezioni:
 - Se il log per file del mutator contiene l'uscita dei test. Se non la contiene, la ricerca di ENOSPC copre soprattutto gli errori del mutator e del bail-runner (limite T2). Un possibile rafforzamento è un bail-runner che legge l'uscita dei figli: va segnalato, non deciso.
 - Falsi positivi T2: una corsa reale che trova legittimamente una delle tre stringhe nel log fallisce. È una scelta prudente; l'orchestratore riporta il caso.
 - Se `fs.rmSync` con `maxRetries: 3` basta sotto Windows con antivirus attivo. Un avanzo produce solo l'avviso di T1a.
+- R6 e altri processi annidati. Un bail-runner annidato riceve ancora `UB_BAIL_TMP` e crea la propria E nella cartella del bail-runner esterno. La pulizia all'avvio non la cancella, perché l'`.owner` esterno ha un pid vivo. Non si cambia in questo giro: va segnalato se compaiono avanzi.
+- Base larga (R7). Con base 23a2263 la corsa ripassa tutta la fase. Possono tornare sopravvissuti o coppie dryer che il giro con b94dbf8 non vedeva. Si trattano con il punto 4 e il punto 5 della procedura, senza cambiare base per evitarli.
 
 ## Criterio di arresto
 La fase è chiusa quando valgono tutte queste condizioni:
 - il check di fase passa con ricevuta v2;
-- i criteri 1-15 (con 3b e 5b) e 16-16e sono coperti;
-- ogni `executed` della ricevuta è un intero;
-- l'handoff porta la riga `Dryer:` e la sezione della riapertura A7.
+- i criteri 1-15 (con 3b e 5b) e 16-16f sono coperti;
+- `review.json` ha `baseCommit` uguale a `23a2263` risolto, e il check non riporta «nessuna riga cambiata»;
+- ogni `executed` della ricevuta è un intero, e il registro di ogni file con il bail-runner ha `executed + 2` avvii (oppure 0);
+- l'handoff porta la riga `Dryer:` e le sezioni della riapertura A7 e del secondo giro.
 
 Ci si ferma lì. Le corse D8 e la nuova serie A, B, C appartengono alla fase 03, che si ripete solo dopo questa chiusura.
