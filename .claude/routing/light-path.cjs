@@ -38,10 +38,11 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 const state = (root, id, name) => readJson(stateFile(root, id, name));
+const textOf = (data) => JSON.stringify(data, null, 2) + '\n';
 function save(root, id, name, data) {
   const dir = dirOf(root, id), file = path.join(dir, name), tmp = file + '.' + crypto.randomUUID() + '.tmp';
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n');
+  fs.writeFileSync(tmp, textOf(data));
   fs.renameSync(tmp, file);
   return data;
 }
@@ -362,7 +363,8 @@ const openMessage = (d) => 'Debito di qualità aperto sul piano ' + d.id + ' (' 
 const transferredMessage = (d) => 'Debito di ' + d.id + ' trasferito alla fase ' + d.transferred.stage + ' di ' + d.transferred.manifest + ': sono ammesse solo deleghe di quel run o RIMEDIO: ' + d.id + '.';
 const notOpen = (x) => deny('Il debito di ' + x + ' non esiste o è già chiuso.');
 
-function lightRef(root, rootId) {
+// Commit fisso della baseline: da solo è un oggetto Git senza riferimenti, quindi calcolarlo non cambia nulla.
+function baseOf(root, rootId) {
   validId(rootId);
   const env = {};
   for (const who of ['AUTHOR', 'COMMITTER']) {
@@ -370,26 +372,38 @@ function lightRef(root, rootId) {
   }
   const baseline = state(root, rootId, 'plan.json').baseline;
   const baseCommit = git(root, ['commit-tree', baseline, '-m', 'baseline del debito ' + rootId], env).trim();
-  const ref = 'refs/caronte/light/' + rootId;
-  git(root, ['update-ref', ref, baseCommit]);
-  return { baseCommit, ref };
+  return { baseCommit, ref: 'refs/caronte/light/' + rootId };
 }
+function lightRef(root, rootId) {
+  const base = baseOf(root, rootId);
+  git(root, ['update-ref', base.ref, base.baseCommit]);
+  return base;
+}
+// Effetti sul debito: la valutazione li elenca soltanto; li scrive chi apre la delega (o commitEffects per gate).
+const refEffect = ({ ref, baseCommit }) => ({ type: 'ref', name: ref, value: baseCommit });
+const fileEffect = (id, name, data) => ({ type: 'file', name: id + '/' + name, value: textOf(data) });
+const WRITE = {
+  ref: (root, { name, value }) => git(root, ['update-ref', name, value]),
+  file: (root, { name, value }) => save(root, ...name.split('/'), JSON.parse(value)),
+};
+const commitEffects = (root, effects) => effects.forEach((e) => WRITE[e.type](root, e));
 function icmRemedy(root, meta, plan, ctx) {
   const x = validId(meta.remedy, deny);
   const d = openDebts(root).find((o) => o.id === x);
   if (!d) throw notOpen(x);
+  const { transferred: t } = d;
+  if (t && (t.manifest !== ctx.run || t.stage !== ctx.stage)) throw deny(transferredMessage(d));
   const stage = icm.loadRun(root, ctx.run).data.stages.find((s) => s.id === ctx.stage);
   const missing = d.codeFiles.filter((f) => !stage.outputs.includes(f));
   if (missing.length) throw deny('RIMEDIO via ICM: la fase ' + ctx.stage + ' di ' + ctx.run + ' deve dichiarare tra gli output ' + missing.join(', ') + '.');
-  const { baseCommit, ref } = lightRef(root, rootOf(root, x));
-  save(root, x, 'transferred.json', { manifest: ctx.run, stage: ctx.stage, baseCommit, ref });
-  return { ok: true, mode: 'remedy-icm' };
+  const base = baseOf(root, rootOf(root, x));
+  return { ok: true, mode: 'remedy-icm', effects: [refEffect(base), fileEffect(x, 'transferred.json', { manifest: ctx.run, stage: ctx.stage, ...base })] };
 }
 function icmGate(root, meta, plan, ctx, debts) {
   if (meta.remedy) return icmRemedy(root, meta, plan, ctx);
   const blocked = debts.find((d) => !d.transferred || d.transferred.manifest !== ctx.run);
   if (blocked) throw deny(blocked.transferred ? transferredMessage(blocked) : openMessage(blocked));
-  return { ok: true, mode: 'icm' };
+  return { ok: true, mode: 'icm', effects: [] };
 }
 
 function requireEnabled(lp, env, remedy) {
@@ -457,20 +471,26 @@ function lightGate(policy, root, meta, plan, ctx, env, debts) {
   const codeFiles = plan.files.filter(isCodeFile);
   if (meta.remedy) requireRemedy(root, lp, mode, meta, plan, codeFiles, debts); else requireThresholds(lp, mode, plan, codeFiles);
   requireQuality(lp, plan, env);
-  if (meta.remedy) lightRef(root, rootOf(root, meta.remedy));
-  save(root, plan.id, 'light.json', { id: plan.id, ...(meta.remedy ? { remediates: meta.remedy } : {}), codeFiles });
-  return { ok: true, mode: meta.remedy ? 'remedy-light' : 'light' };
+  const light = fileEffect(plan.id, 'light.json', { id: plan.id, ...(meta.remedy ? { remediates: meta.remedy } : {}), codeFiles });
+  if (!meta.remedy) return { ok: true, mode: 'light', effects: [light] };
+  return { ok: true, mode: 'remedy-light', effects: [refEffect(baseOf(root, rootOf(root, meta.remedy))), light] };
 }
 function missingMarker(ctx) {
   const lines = (ctx.activeRuns || []).map((r) => r.manifest + ' → ' + r.next + ' (' + r.profile + ')');
   return deny([MISSING, ...lines].join('\n'));
 }
-function gate(policy, root, meta, plan, ctx, env) {
+// Decide senza scrivere light.json, transferred.json o ref: ritorna { ok, mode, effects }. settle: false non ritenta la chiusura dei debiti trasferiti.
+function evaluate(policy, root, meta, plan, ctx, env, { settle: retry = true } = {}) {
   if (ctx.run && meta.light !== undefined) throw deny('Usa LAVORO_LEGGERO oppure ICM_RUN/ICM_STAGE, non entrambi.');
-  const debts = refresh(root);
+  const debts = retry ? refresh(root) : openDebts(root);
   if (ctx.run) return icmGate(root, meta, plan, ctx, debts);
   if (meta.light === undefined) throw missingMarker(ctx);
   return lightGate(policy, root, meta, plan, ctx, env, debts);
+}
+function gate(...args) {
+  const { effects, ...result } = evaluate(...args);
+  commitEffects(args[1], effects);
+  return result;
 }
 
 // ---- CLI
@@ -497,6 +517,6 @@ function main(argv, env, out, err) {
   }
 }
 
-module.exports = { classify, gate, debt, debts: openDebts, qualityReady, close, void: voidDebt, settle, proofCurrent, lightRef, main, _deps };
+module.exports = { classify, evaluate, gate, debt, debts: openDebts, qualityReady, close, void: voidDebt, settle, proofCurrent, lightRef, main, _deps };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2), process.env, console.log, console.error);

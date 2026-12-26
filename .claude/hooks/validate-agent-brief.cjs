@@ -193,9 +193,9 @@ function validate(event, root, env = process.env) {
   checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
   const { write, plan } = writeContext(constraints, meta, profile, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
-  policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
+  const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
-  if (write) authorize(root, constraints.REVIEW_ID, event);
+  if (write) authorize(root, constraints.REVIEW_ID, event, admission);
   registerArchitect(profile, meta, root);
 }
 const NOTICE_HEAD = (agent) => `Caronte: il subagent "${agent}" non è un profilo di Caronte e in modalità normale Caronte non limita le sue scritture né la shell. `;

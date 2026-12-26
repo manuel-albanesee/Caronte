@@ -276,7 +276,8 @@ function requestOf(id, event) {
   const requestDigest = digestOf({ id, session: event.session_id, profile, prompt: String(prompt) });
   return { id, session: event.session_id, requestId: event.tool_use_id || requestDigest, requestDigest };
 }
-function authorize(root, id, event) {
+// admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
+function authorize(root, id, event, admission = () => ({})) {
   const repo = locate(root), spec = load(repo, id);
   if (event.agent_id || !event.session_id) throw Error('Solo la sessione orchestratore può aprire una delega scrivibile.');
   if (event.tool_input?.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
@@ -284,8 +285,10 @@ function authorize(root, id, event) {
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   state.authorize(repo.state, requestOf(id, event), grant => {
+    const { effects } = admission();
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
+    return effects;
   });
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
