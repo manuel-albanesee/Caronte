@@ -1,5 +1,11 @@
 # Changelog
 
+## Avviso per isolare i subagent
+
+- Con ECC completo, isolamento spento e subagent senza piano, Caronte mostra un invito ad attivare l'isolamento: compare una volta per sessione e non blocca la delega.
+- Il messaggio non è ancora stato provato in una sessione reale di Claude Code.
+- Su Windows usa Caronte in WSL2 con Sandlock: con `--backend mxc` ogni esecuzione risponde `run-non-attestato`.
+
 ## PTC solo dove conviene
 
 - Il coordinatore non può più usare `mcp__ptc__ptc_run` (negato sempre, `ptc_scope`); `ptc_validate` costa 0.

@@ -6,6 +6,8 @@ Stato: dossier aggiornato al 2026-12-26 con l'esito della CI su main (run 519185
 
 L'isolamento e opt-in, mai di default. Lo si attiva con `caronte isolate enable --backend sandlock|mxc` e lo si ripristina con `caronte isolate disable`. `install-project` e `update` non impostano le variabili `CARONTE_ISOLATION*`. Il backend `fake` richiede `--allow-simulated`, e un backend simulato non attesta alcun confinamento reale.
 
+Nota: l'avviso di isolamento compare una volta per sessione quando ECC è completo e l'isolamento è spento; la sua visualizzazione in una sessione reale è ancora da provare. Con `--backend mxc` Caronte esegue solo il controllo iniziale con `wxc-exec.exe`, che va installato a parte: ogni esecuzione risponde `run-non-attestato`, perché l'adapter non la implementa ancora (issue 25).
+
 ## Classi di evidenza
 
 - ESEGUITO: test eseguito su un host reale (qui: Windows build 22631 per i test di unita; MXC build 26200 per la fase 04).

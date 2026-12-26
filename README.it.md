@@ -51,7 +51,7 @@ L’ultima decisione serve solo se la correzione cambia il contratto. Il coordin
 
 **Permessi RTK.** Con RTK configurato, l'installazione aggiunge a `.claude/settings.local.json` 20 regole minime: lettura Git e `delivery.cjs plan|review|handoff` senza richiesta, `apply` e i comandi Git con `--output`, che scrivono file, con richiesta. Le regole proprie dell'utente non cambiano e quelle del kit si tolgono se RTK non è più configurato.
 
-**L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo.
+**L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo. Con ECC completo, Caronte ti avvisa una volta per sessione quando deleghi senza piano a un subagent che non è suo: non blocca nulla e ti invita ad attivare l'isolamento. Su Windows usa Caronte in WSL2 con Sandlock: il backend MXC non esegue ancora le consegne in isolamento.
 
 ## Osservabilità
 

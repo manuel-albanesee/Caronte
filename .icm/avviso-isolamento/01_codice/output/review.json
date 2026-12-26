@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "stage": "01_codice",
+  "baseCommit": "4b0dd22ce72100f431f63d395ae62cd43d2c642c",
+  "baseRef": "4b0dd22",
+  "reviewedAt": "2026-12-26T15:16:53.127Z",
+  "files": [
+    {
+      "path": ".claude/hooks/validate-agent-brief.cjs",
+      "sha256": "7ae5beea14539d406ed73efa322cc38ba7911614d5825469d6e496cb1ac6386a",
+      "ranges": [
+        [
+          199,
+          233
+        ],
+        [
+          236,
+          238
+        ],
+        [
+          240,
+          241
+        ],
+        [
+          243,
+          248
+        ],
+        [
+          251,
+          251
+        ]
+      ]
+    },
+    {
+      "path": ".claude/routing/policy.cjs",
+      "sha256": "176b29bd0d186c17011810c84e40a3ba9551a6381aa3840bbdd10caeb48dbf4b",
+      "ranges": [
+        [
+          172,
+          180
+        ],
+        [
+          654,
+          654
+        ]
+      ]
+    },
+    {
+      "path": "tests/isolation-notice.test.cjs",
+      "sha256": "36a18ecdd004eae90b6f30cf7476b93c7f9b101d655dc864c0ce890406ce985f",
+      "ranges": "new"
+    }
+  ],
+  "diffSha256": "4b45e7cd18863712f344c1a90ecd13c93d822a3b531d3af7cf4e94a6ebe085c2",
+  "equivalent": [
+    {
+      "id": "ee2b3ea7247d",
+      "reason": "cleanEnv di sei righe ripetuta tra file di test autonomi; i test esistenti non si modificano in questa fase"
+    },
+    {
+      "id": "819b2b049d3e",
+      "reason": "cleanEnv di sei righe ripetuta tra file di test autonomi; i test esistenti non si modificano in questa fase"
+    },
+    {
+      "id": "63ba2401fb4c",
+      "reason": "equivalente: root è valorizzata solo se event lo è, quindi event && root ed event || root danno lo stesso esito"
+    },
+    {
+      "id": "c5c2ba044ea3",
+      "reason": "main legge stdin ed è provato da processo separato nei test end-to-end con uscita, seconda delega vuota e deny"
+    }
+  ]
+}
