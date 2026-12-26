@@ -199,4 +199,4 @@ if (require.main === module && process.argv[2] === '--caronte-session-start') {
   }
 }
 
-module.exports = { snapshotAt, checkoutRevision, configureAutoUpdate, hasInstallation, installedRevision, installFromCheckout, updateMessage, updateProject };
+module.exports = { snapshotAt, checkoutRevision, configureAutoUpdate, hasInstallation, installedRevision, installFromCheckout, updateMessage, updateProject, withInstallLock };

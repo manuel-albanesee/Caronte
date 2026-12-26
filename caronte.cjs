@@ -6,7 +6,8 @@ const usage = 'Usage: caronte install-project [--dry-run | --verify] [--ecc-full
   '       caronte start [--headroom-python[=<absolute-path>]] [Claude Code options]\n' +
   '       caronte update\n' +
   '       caronte isolate status|probe|enable|disable|run   (isolamento opt-in, mai attivo di default)\n' +
-  '       caronte formal doctor [--json]   (controlli formali: modalità, policy e strumenti)\n' +
+  '       caronte rollback [<backup>] [--dry-run]   (riporta i file del kit a prima dell\'ultima installazione)\n' +
+  '       caronte formal doctor|budget|plan [--json]   (controlli formali: strumenti, budget e piani)\n' +
   'Installs Caronte, ECC, Headroom, RTK, and FastSkillRetrieval for the current project.\n' +
   'update applies the local Caronte clone to the current project, then updates ECC, RTK,\n' +
   'FastSkillRetrieval, and the project Headroom runtime from their official repositories.\n' +
@@ -102,7 +103,9 @@ async function update(args) {
   const { sync } = require('./.claude/routing/dependencies.cjs');
   const results = await sync(root, { apply: Object.keys(labels) });
   for (const [name, status] of Object.entries(results)) console.log('Caronte | ' + describe(name, status));
-  if (Object.values(results).some(status => status.error)) process.exitCode = 1;
+  const formal = require('./formal-setup.cjs').setupFormal();
+  console.log('Caronte | ' + (formal.error ?? 'TLA+ e Z3: ' + (formal.status === 'installed' ? 'installati.' : 'già presenti e verificati.')));
+  if (formal.error || Object.values(results).some(status => status.error)) process.exitCode = 1;
 }
 
 const helpFlags = ['--help', '-h'];
@@ -128,6 +131,7 @@ const commands = new Map([
   ['start', () => start(flags)],
   ['update', () => update(flags)],
   ['isolate', () => { process.exitCode = require('./isolate-cli.cjs').main(flags); }],
+  ['rollback', () => { process.exitCode = require('./rollback.cjs').main(flags); }],
   ['formal', () => { process.exitCode = require('./formal-cli.cjs').main(flags); }],
 ]);
 

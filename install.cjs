@@ -20,7 +20,8 @@ const ptcLocalPrefix = 'tools/ptc-local/';
 // Dati generati dal runner (fixture, report, log) mai distribuiti insieme ai moduli.
 const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
 // Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi; includono i moduli richiesti con require relativo.
-const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md']);
+const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md',
+  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md']);
 function kitAsset(rel) {
   if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
@@ -267,7 +268,9 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   if (changes.length) progress?.('Aggiorno i file di Caronte nel progetto.', 2);
   const backupName = '.claude-routing-backups/' + new Date().toISOString().replace(/[:.]/g, '-') + '-' + process.pid;
   const backup = filePath(root, backupName); fs.mkdirSync(backup, { recursive: true });
-  fs.writeFileSync(path.join(backup, 'manifest.json'), JSON.stringify(changes.map(x => ({ path: x.rel, existed: !!x.before })), null, 2));
+  // L'impronta di ciò che viene scritto permette a caronte rollback di riconoscere le modifiche fatte dopo.
+  const entries = changes.map(x => ({ path: x.rel, existed: !!x.before, installed: hash(x.content) }));
+  fs.writeFileSync(path.join(backup, 'manifest.json'), JSON.stringify({ version: 2, createdAt: new Date().toISOString(), entries }, null, 2));
   for (const c of changes) if (c.before) { const p = path.join(backup, c.rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c.before); }
   const applied = [];
   try {
@@ -334,12 +337,13 @@ async function cli(args) {
   const result = installFromCheckout(targets[0], dry || verify,
     config => prepareRtk({ ...config, gateGuard: named['gate-rtk'] }), flags.includes('--ecc-full'),
     { manageEcc: true, progress, dependencyPaths, headroomPython });
+  result.formal = require('./formal-setup.cjs').setupFormal({ dry: dry || verify, progress });
   if (verify) {
     result.verified = result.changed.length === 0 && result.headroom.runtime === 'present' &&
-      result.fsr?.status === 'present' && result.rtk.hook === 'reused';
+      result.fsr?.status === 'present' && result.rtk.hook === 'reused' && result.formal.status === 'present';
     if (!result.verified) process.exitCode = 1;
   } else if (!dry) {
-    if (result.ecc?.error || result.rtk.error || result.headroom.error || result.fsr?.error) {
+    if (result.ecc?.error || result.rtk.error || result.headroom.error || result.fsr?.error || result.formal.error) {
       process.exitCode = 1;
       progress('Installazione incompleta. Il riepilogo indica le dipendenze da verificare.');
     } else {

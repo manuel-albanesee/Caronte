@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "runId": "formale-distribuzione-001",
+  "objective": "PR 19 (P09; T19, T21, T22): distribuzione degli strumenti formali (extraAssets, formal-setup solo da install-project e update), ripristino con caronte rollback e manifest di backup v2, test di distribuzione, guasti e scenario completo A, B, C, documenti e decisione registrata.",
+  "stages": [
+    {
+      "id": "01_distribuzione",
+      "objective": "install.cjs con extraAssets formal-tools.cjs, zip.cjs e Caronte_Formale.md (formal/ escluso); formal-setup.cjs (planFormal, setupFormal, tools iniettabile, --verify, --dry-run); rollback.cjs e caronte rollback con backup v2 e rifiuti ROLLBACK_*; tests/install-distribution.test.cjs (F09 T19, F09 T21, T22 con undici controlli F01-F11) e kit-extra-assets allineato; documenti e decisione.",
+      "contract": ".icm/formale-distribuzione/01_distribuzione/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-distribuzione/input/decisione.md"
+      ],
+      "outputs": [
+        "install.cjs",
+        "auto-update.cjs",
+        "caronte.cjs",
+        "rollback.cjs",
+        "formal-setup.cjs",
+        "tools/formal-tools/formal-tools.cjs",
+        "tests/install-distribution.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        "docs/Caronte_Formale.md",
+        "docs/decisioni/distribuzione-strumenti-formali-e-rollback.md",
+        "README.md",
+        "README.it.md",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-distribuzione/01_distribuzione/output/quality.json",
+        ".icm/formale-distribuzione/01_distribuzione/output/review.json",
+        ".icm/formale-distribuzione/01_distribuzione/output/formale-distribuzione-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-distribuzione/01_distribuzione",
+          "--tests",
+          "tests/install-distribution.test.cjs",
+          "tests/kit-extra-assets.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
