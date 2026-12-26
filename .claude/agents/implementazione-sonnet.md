@@ -3,7 +3,7 @@ name: implementazione-sonnet
 description: Implementa una fase circoscritta con file autorizzati e test di accettazione espliciti.
 model: claude-sonnet-5-5
 effort: medium
-tools: Glob, Grep, Read, Edit, Write, Bash, PowerShell, mcp__ptc__ptc_run, mcp__ptc__ptc_validate
+tools: Glob, Grep, Read, Edit, Write, Bash, PowerShell
 maxTurns: 12
 autoCompactWindow: 100000
 ---
