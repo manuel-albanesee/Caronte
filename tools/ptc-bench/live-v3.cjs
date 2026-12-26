@@ -258,6 +258,21 @@ function writeFiles(root, files) {
   }
 }
 
+const launchesBudget = (entry) => (entry.hooks || []).some((h) => [h.command, ...(h.args || [])].some((v) => typeof v === 'string' && v.includes('coordinator-budget')));
+const dropPtc = (matcher) => matcher.replace(new RegExp(`\\|${PTC_RUN}(?=[|)]|$)|${PTC_RUN}\\|`), '');
+
+// Variante C: toglie ptc_run dal matcher delle voci coordinator-budget nella copia temporanea. true se riscrive.
+function openPtcForBudget(root) {
+  const file = path.join(root, '.claude', 'settings.local.json');
+  if (!fs.existsSync(file)) return false;
+  const settings = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const entries = ((settings.hooks || {}).PreToolUse || []).filter((e) => typeof e.matcher === 'string' && launchesBudget(e));
+  const changed = entries.filter((e) => dropPtc(e.matcher) !== e.matcher);
+  changed.forEach((e) => { e.matcher = dropPtc(e.matcher); });
+  if (changed.length) fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
+  return changed.length > 0;
+}
+
 async function setupProject(row, ctx) {
   const root = fs.mkdtempSync(path.join(ctx.tmpRoot, 'ptc-live-'));
   const cfg = fs.mkdtempSync(path.join(ctx.tmpRoot, 'ptc-live-cfg-'));
@@ -266,6 +281,7 @@ async function setupProject(row, ctx) {
   else writeFiles(root, scen.SCENARIOS[row.scenario].generate(row.seed, row.size).files);
   git(root, ['init', '-q']);
   await ctx.install(root, { variant: row.variant, env: installEnv(ctx.env, row.variant, cfg) });
+  if (row.variant === 'C') openPtcForBudget(root);
   git(root, ['add', '-A']);
   git(root, ['-c', 'user.name=ptc-bench', '-c', 'user.email=ptc-bench@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'baseline']);
   return { root, cfg, expected: isReal ? real.oracleFor(row.scenario, root) : undefined };
@@ -664,4 +680,4 @@ async function runLive(argv, over) {
 
 if (require.main === module) runLive(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 
-module.exports = { planLive, promptFor, claudeArgs, parseLiveStream, classifyPtc, checkInit, scoreAnswer, sessionEnv, checkResults, summaryLines, runLive, runProcess, spawnPlan, usageFields, setupProject, installEnv, atomicWrite };
+module.exports = { planLive, promptFor, claudeArgs, parseLiveStream, classifyPtc, checkInit, scoreAnswer, sessionEnv, checkResults, summaryLines, runLive, runProcess, spawnPlan, usageFields, setupProject, installEnv, atomicWrite, openPtcForBudget, defaultInstall, cleanup };

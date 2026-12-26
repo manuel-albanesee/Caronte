@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const live = require(path.join(__dirname, '..', 'tools', 'ptc-bench', 'live-v3.cjs'));
 const scen = require(path.join(__dirname, '..', 'tools', 'ptc-bench', 'scenarios-v3.cjs'));
@@ -276,6 +277,83 @@ test('defaultInstall: installazione reale in una root temporanea, e fallimento',
   const ko = setup({ NODE_OPTIONS: '--require=/non-esiste/x.cjs' });
   delete ko.over.install;
   await assert.rejects(live.runLive(['run', '--out', ko.out, '--budget-usd', '0.05'], ko.over), /installazione fallita/);
+});
+
+const BUDGET_MATCHER = '^(Read|Grep|Bash|Edit|Write|MultiEdit|NotebookEdit|Skill|mcp__ptc__ptc_run)$';
+const budgetHook = (extra) => ({ type: 'command', command: 'node', args: ['/x/.claude/hooks/coordinator-budget.cjs'], ...extra });
+const settingsOf = (pre) => JSON.stringify({ hooks: { PreToolUse: pre } }, null, 2) + '\n';
+const withSettings = (text) => {
+  const root = tmp('ptc-set-');
+  if (text !== null) { fs.mkdirSync(path.join(root, '.claude')); fs.writeFileSync(path.join(root, '.claude', 'settings.local.json'), text); }
+  return { root, file: path.join(root, '.claude', 'settings.local.json') };
+};
+const fakeInstall = (text) => async (root) => {
+  fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.claude', 'settings.local.json'), text);
+};
+const rowOf = (variant) => ({ variant, scenario: 'B01', seed: 1, size: 2 });
+const ctxOf = (install) => ({ tmpRoot: os.tmpdir(), suite: 'sintetici', env: {}, install });
+const baseFile = (root) => execFileSync('git', ['show', 'HEAD:.claude/settings.local.json'], { cwd: root, encoding: 'utf8' });
+
+test('openPtcForBudget: tocca solo le voci coordinator-budget, in args o command', () => {
+  const other = { matcher: '^(mcp__ptc__ptc_run)$', hooks: [{ type: 'command', command: 'altro.cjs' }] };
+  const pre = [
+    { matcher: BUDGET_MATCHER, hooks: [budgetHook()] },
+    { matcher: '(mcp__ptc__ptc_run|Read)', hooks: [{ type: 'command', command: 'node /x/coordinator-budget.cjs' }] },
+    { matcher: '(A|mcp__ptc__ptc_run|B)', hooks: [budgetHook()] },
+    { hooks: [budgetHook()] },
+    { matcher: '^Read$', hooks: [{ type: 'command' }, budgetHook({ args: undefined, command: 5 })] },
+    other,
+  ];
+  const w = withSettings(settingsOf(pre));
+  assert.equal(live.openPtcForBudget(w.root), true);
+  const got = JSON.parse(fs.readFileSync(w.file, 'utf8')).hooks.PreToolUse;
+  assert.equal(got[0].matcher, '^(Read|Grep|Bash|Edit|Write|MultiEdit|NotebookEdit|Skill)$');
+  assert.equal(got[1].matcher, '(Read)');
+  assert.equal(got[2].matcher, '(A|B)');
+  assert.deepEqual(got.slice(3), pre.slice(3).map((e) => JSON.parse(JSON.stringify(e))));
+  assert.ok(fs.readFileSync(w.file, 'utf8').endsWith('}\n'));
+  const once = fs.readFileSync(w.file, 'utf8');
+  assert.equal(live.openPtcForBudget(w.root), false);
+  assert.equal(fs.readFileSync(w.file, 'utf8'), once);
+});
+
+test('openPtcForBudget: file assente, hooks assenti, JSON non valido', () => {
+  const none = withSettings(null);
+  assert.equal(live.openPtcForBudget(none.root), false);
+  assert.equal(fs.existsSync(path.join(none.root, '.claude')), false);
+  const bare = withSettings('{}\n');
+  assert.equal(live.openPtcForBudget(bare.root), false);
+  assert.equal(fs.readFileSync(bare.file, 'utf8'), '{}\n');
+  const bad = withSettings('{non json');
+  assert.throws(() => live.openPtcForBudget(bad.root), SyntaxError);
+  assert.equal(fs.readFileSync(bad.file, 'utf8'), '{non json');
+});
+
+test('setupProject: C apre ptc_run nel commit di base, A lascia il file identico', async () => {
+  const text = settingsOf([{ matcher: BUDGET_MATCHER, hooks: [budgetHook()] }]);
+  const c = await live.setupProject(rowOf('C'), ctxOf(fakeInstall(text)));
+  const a = await live.setupProject(rowOf('A'), ctxOf(fakeInstall(text)));
+  try {
+    assert.equal(baseFile(c.root), fs.readFileSync(path.join(c.root, '.claude', 'settings.local.json'), 'utf8'));
+    assert.ok(!baseFile(c.root).includes('mcp__ptc__ptc_run'));
+    assert.equal(baseFile(a.root), text);
+    assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: c.root, encoding: 'utf8' }), '');
+  } finally { live.cleanup(c); live.cleanup(a); }
+});
+
+test('setupProject: installazione reale, il matcher di coordinator-budget non colpisce ptc_run', async () => {
+  const c = await live.setupProject(rowOf('C'), ctxOf(live.defaultInstall));
+  try {
+    const pre = JSON.parse(baseFile(c.root)).hooks.PreToolUse;
+    const entries = pre.filter((e) => JSON.stringify(e).includes('coordinator-budget'));
+    assert.ok(entries.length > 0);
+    for (const e of entries) {
+      const re = new RegExp(e.matcher);
+      assert.equal(re.test('mcp__ptc__ptc_run'), false);
+      assert.ok(re.test('Read') && re.test('Bash'));
+    }
+  } finally { live.cleanup(c); }
 });
 
 test('parseLiveStream: contenuti irregolari e messaggi sconosciuti', () => {
@@ -636,4 +714,31 @@ test('summaryLines: mediane di modelEquivalent su valori non ordinati', () => {
   assert.equal(medianLine([1, 2], [null, null]), `${head}n/d (dati-mancanti)`);
   assert.equal(medianLine([null], [1]), `${head}n/d (dati-mancanti)`);
   assert.equal(medianLine([], [1]), `${head}n/d (dati-mancanti)`);
+});
+
+test('openPtcForBudget: una sola voce da cambiare restituisce true', () => {
+  const w = withSettings(settingsOf([{ matcher: BUDGET_MATCHER, hooks: [budgetHook()] }]));
+  assert.equal(live.openPtcForBudget(w.root), true);
+  const got = JSON.parse(fs.readFileSync(w.file, 'utf8')).hooks.PreToolUse;
+  assert.equal(got.length, 1);
+  assert.ok(!got[0].matcher.includes('mcp__ptc__ptc_run'));
+});
+
+test('setupProject: suite reali usa la copia del contesto e ne calcola expected', async () => {
+  const copied = [];
+  const copy = (root) => {
+    copied.push(root);
+    fs.writeFileSync(path.join(root, 'install.cjs'), 'kitAsset\nkitAsset snapshotAt\nx\n');
+    fs.writeFileSync(path.join(root, 'auto-update.cjs'), 'previous-files\n');
+  };
+  const ctx = { ...ctxOf(async () => {}), suite: 'reali', copy };
+  const p = await live.setupProject({ variant: 'A', scenario: 'R3', seed: 1, size: 1 }, ctx);
+  try {
+    assert.deepEqual(copied, [p.root]);
+    assert.deepEqual(p.expected, {
+      'install.cjs': { kitAsset: 2, snapshotAt: 1, 'previous-files': 0 },
+      'auto-update.cjs': { kitAsset: 0, snapshotAt: 0, 'previous-files': 1 },
+    });
+    assert.equal(fs.existsSync(path.join(p.root, 'dati')), false);
+  } finally { live.cleanup(p); }
 });
