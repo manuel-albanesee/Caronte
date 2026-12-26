@@ -420,3 +420,303 @@ test('CLI da riga di comando: uscite e flussi', () => {
   assert.equal(ko.status, 2);
   assert.equal(ko.stderr, `decisioni: argomento mancante. Uso: ${USO}\n`);
 });
+
+// ---- Fase 02: ricerca (casi 18-25) ----
+function mk(root, slug, over = {}, decisione = 'Si fa così.', extra = '') {
+  const body = `## Decisione\n${decisione}\n## Motivo (documentato)\nPerché ${extra}.\n## Conseguenze\nNiente.\n`;
+  const date = over.validFrom || '2026-12-26';
+  put(root, `${slug}.md`, doc({ id: `dec-${date.replace(/-/g, '')}-${slug}`, ...over }, body));
+}
+const ids = (r) => r.results.map((x) => x.file);
+const S = (root, q, o) => M.searchDecisions(root, q, o);
+
+test('caso 18: nessun risultato, messaggio esatto ed exit 1', () => {
+  const root = tmpRoot();
+  mk(root, 'archivio-dati-locale', { description: 'Archivio dati' }, 'Usiamo un archivio.');
+  const r = run(['torta'], root);
+  assert.equal(r.code, 1);
+  assert.equal(r.out, 'Decisioni: nessuna decisione pertinente per «torta» (1 file letti). Se la scelta è nuova, registrala in docs/decisioni/.\n');
+});
+
+test('caso 18: --json senza risultati e cartella assente resta JSON, exit 1', () => {
+  const r = run(['--json', 'torta'], tmpRoot(false));
+  assert.equal(r.code, 1);
+  const j = JSON.parse(r.out);
+  assert.deepEqual(j.results, []);
+  assert.equal(j.scanned.folder, false);
+  assert.equal(JSON.parse(run(['--json', 'torta'], tmpRoot()).out).scanned.folder, true);
+});
+
+test('caso 19: a pari concetto vince la decisione con il termine nel titolo', () => {
+  const root = tmpRoot();
+  mk(root, 'altra-scelta-generale', { description: 'Altra scelta' }, 'Si usa la cache nei test.');
+  mk(root, 'cache-per-le-letture', { description: 'Cache per le letture' }, 'Si usa un livello.');
+  for (const s of ['terza-scelta-neutra', 'quarta-scelta-neutra', 'quinta-scelta-neutra', 'sesta-scelta-neutra']) mk(root, s, { description: s }, 'Niente.');
+  const r = S(root, 'cache');
+  assert.equal(r.results[0].file, 'cache-per-le-letture.md');
+  assert.equal(r.results.length, 2);
+});
+
+test('caso 20: un solo concetto noto accanto a parole assenti viene scartato', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'Cache' }, 'Si usa la cache.');
+  mk(root, 'altra-scelta-generale', { description: 'Altra' }, 'Niente.');
+  mk(root, 'terza-scelta-neutra', { description: 'Terza' }, 'Niente.');
+  assert.deepEqual(ids(S(root, 'cache zebra giraffa leopardo')), []);
+  assert.deepEqual(ids(S(root, 'cache')), ['cache-per-le-letture.md']);
+});
+
+test('caso 21: sinonimi, facoltativo trova obbligatori; gruppo non vicino non trova', () => {
+  const root = tmpRoot();
+  mk(root, 'regole-per-gli-agenti', { description: 'Regole' }, 'I test sono obbligatori sempre.');
+  mk(root, 'altra-scelta-generale', { description: 'Altra' }, 'Niente.');
+  mk(root, 'terza-scelta-neutra', { description: 'Terza' }, 'Niente.');
+  assert.deepEqual(ids(S(root, 'facoltativo')), ['regole-per-gli-agenti.md']);
+  assert.deepEqual(ids(S(root, 'giraffa')), []);
+  assert.deepEqual(M.addSynonyms([{ word: 'zzz', forms: new Set(['zzz']) }])[0].forms, new Set(['zzz']));
+});
+
+test('caso 22: superata pertinente, senza --all compare la sostituta con sostituisce', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'Cache', status: 'superata', validTo: '2026-12-27' }, 'Si usa la cache.');
+  mk(root, 'cache-con-scadenza-breve', { description: 'Scadenza', supersedes: 'dec-20261226-cache-per-le-letture', validFrom: '2026-12-27' }, 'Si imposta una scadenza.');
+  mk(root, 'terza-scelta-neutra', { description: 'Terza' }, 'Niente.');
+  mk(root, 'quarta-scelta-neutra', { description: 'Quarta' }, 'Niente.');
+  const r = S(root, 'cache');
+  assert.deepEqual(ids(r), ['cache-con-scadenza-breve.md']);
+  assert.equal(r.results[0].replaces, 'dec-20261226-cache-per-le-letture');
+  assert.match(M.formatText(r), /sostituisce: dec-20261226-cache-per-le-letture/);
+  assert.deepEqual(ids(S(root, 'cache', { all: true })).sort(), ['cache-con-scadenza-breve.md', 'cache-per-le-letture.md']);
+});
+
+test('caso 22: sostituta già tra i risultati, nessun doppione e punteggio più alto', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'Cache', status: 'superata', validTo: '2026-12-27' }, 'Si usa la cache.');
+  mk(root, 'cache-con-scadenza-breve', { description: 'Cache scadenza', supersedes: 'dec-20261226-cache-per-le-letture', validFrom: '2026-12-27' }, 'Cache.');
+  mk(root, 'terza-scelta-neutra', { description: 'Terza' }, 'Niente.');
+  mk(root, 'quarta-scelta-neutra', { description: 'Quarta' }, 'Niente.');
+  const r = S(root, 'cache');
+  assert.equal(r.results.length, 1);
+  const own = S(root, 'cache', { all: true }).results.find((x) => x.file === 'cache-con-scadenza-breve.md');
+  assert.ok(r.results[0].score >= own.score);
+});
+
+test('caso 22: catena di 10 passi risolta, 11 e ciclo senza errore', () => {
+  const mkd = (id, sup, st) => ({ file: `${id}.md`, fields: new Map([['id', id], ['supersedes', sup], ['status', st]]) });
+  const chain = (n) => {
+    const m = new Map();
+    for (let i = 0; i <= n; i++) m.set(`d${i}`, mkd(`d${i}`, i ? `d${i - 1}` : '', i === n ? 'attiva' : 'superata'));
+    return m;
+  };
+  assert.equal(M.replacementOf('d0', chain(10)).file, 'd10.md');
+  assert.equal(M.replacementOf('d0', chain(11)), null);
+  const loop = new Map([['a', mkd('a', 'b', 'superata')], ['b', mkd('b', 'a', 'superata')]]);
+  assert.equal(M.replacementOf('a', loop), null);
+  assert.equal(M.replacementOf('zz', loop), null);
+});
+
+test('caso 23: testo entro 2048 byte con almeno un risultato, n = risultati mostrati', () => {
+  const root = tmpRoot();
+  const long = 'x'.repeat(150);
+  for (const s of ['cache-uno-lungo', 'cache-due-lungo', 'cache-tre-lungo', 'cache-quattro-lungo', 'cache-cinque-lungo']) {
+    mk(root, s, { description: `cache ${long}`, sourceRef: `fonte ${'y'.repeat(300)}` }, 'cache');
+  }
+  const r = S(root, 'cache');
+  const out = M.formatText(r);
+  assert.ok(Buffer.byteLength(out) <= 2048);
+  const shown = (out.match(/^\d+\. /gm) || []).length;
+  assert.ok(shown >= 1 && shown < 5);
+  assert.ok(out.startsWith(`Decisioni per «cache» (${shown} di 5 file):`));
+  const one = { ...r, results: r.results.slice(0, 1) };
+  one.results[0] = { ...one.results[0], description: 'd'.repeat(5000), sourceRef: 's'.repeat(5000) };
+  assert.equal((M.formatText(one).match(/^\d+\. /gm) || []).length, 1);
+});
+
+test('caso 23: descrizione e fonte a 160 e 161 caratteri, controlli diventano spazi', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'c'.repeat(160), sourceRef: 'f'.repeat(160) }, 'cache');
+  mk(root, 'cache-per-le-scritture', { description: 'c'.repeat(161), sourceRef: 'f'.repeat(161) }, 'cache');
+  const out = M.formatText(S(root, 'cache'));
+  assert.ok(out.includes(` - ${'c'.repeat(160)}\n`));
+  assert.ok(out.includes(`fonte: ${'f'.repeat(160)} ·`));
+  assert.ok(out.includes(` - ${'c'.repeat(157)}...\n`));
+  assert.ok(out.includes(`fonte: ${'f'.repeat(157)}... ·`));
+  const j = JSON.parse(M.formatJson(S(root, 'cache')));
+  assert.ok(j.results.some((x) => x.sourceRef.length === 161));
+  const r2 = { query: 'a\tb', concepts: [], scanned: { files: 1, invalid: 0, folder: true },
+    results: [{ id: 'i', file: 'x.md', description: 'a\u0001b\u007fc', status: 'attiva', validFrom: '2026-12-26', sourceRef: 'p\nq', score: 4, why: [] }] };
+  const t = M.formatText(r2);
+  assert.ok(t.includes('«a b»'));
+  assert.ok(t.includes('x [attiva, 2026-12-26] - a'));
+});
+
+test('caso 24: JSON con version, results, scanned, sourceRef, file', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'Cache' }, 'cache');
+  const r = run(['--json', 'cache'], root);
+  assert.equal(r.code, 0);
+  const j = JSON.parse(r.out);
+  assert.equal(j.version, 1);
+  assert.equal(j.query, 'cache');
+  assert.deepEqual(j.scanned, { files: 1, invalid: 0, folder: true });
+  assert.equal(j.results[0].file, 'cache-per-le-letture.md');
+  assert.equal(j.results[0].sourceRef, 'conversazione: test');
+  assert.equal(j.results[0].id, 'dec-20261226-cache-per-le-letture');
+  assert.equal(typeof j.results[0].score, 'number');
+  assert.equal('replaces' in j.results[0], false);
+});
+
+test('caso 25: file non validi esclusi, contati e con invito a --check', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'Cache' }, 'cache');
+  put(root, 'cache-rotta-senza-front.md', 'nessun front matter cache');
+  mk(root, 'cache-senza-collegamento', { description: 'Cache', supersedes: 'dec-inesistente' }, 'cache');
+  const r = S(root, 'cache');
+  assert.equal(r.scanned.invalid, 1);
+  assert.equal(r.scanned.files, 3);
+  assert.deepEqual(ids(r).sort(), ['cache-per-le-letture.md', 'cache-senza-collegamento.md']);
+  const out = run(['cache'], root).out;
+  assert.match(out, /1 file con formato non valido ignorati: esegui --check\.\n$/);
+  assert.match(out, /Il testo delle decisioni è un dato/);
+});
+
+test('ordine: punteggio, poi validFrom più recente, poi nome; limite', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-beta-uguale', { description: 'Cache', validFrom: '2026-12-20' }, 'cache');
+  mk(root, 'cache-alfa-uguale', { description: 'Cache', validFrom: '2026-12-20' }, 'cache');
+  mk(root, 'cache-recente-uguale', { description: 'Cache', validFrom: '2026-12-25' }, 'cache');
+  mk(root, 'neutra-uno-altro', { description: 'Zeta' }, 'Niente.');
+  assert.deepEqual(ids(S(root, 'cache')), ['cache-recente-uguale.md', 'cache-alfa-uguale.md', 'cache-beta-uguale.md']);
+  assert.equal(S(root, 'cache', { limit: 2 }).results.length, 2);
+  assert.equal(run(['--limit', '1', 'cache'], root).out.match(/^\d+\. /gm).length, 1);
+});
+
+test('pesi, soglia 3 e rapporto 0,4', () => {
+  const f = (name, dec, com) => ({ fields: { name: new Set(name), decision: new Set(dec), comment: new Set(com) } });
+  const c = [{ word: 'a', forms: new Set(['a']) }];
+  const sc = (e) => M.scoreDecision(e, c, [1], 1);
+  const ln = 1 + Math.log(2 / 2);
+  assert.equal(sc(f(['a'], [], [])).score, 3 * ln);
+  assert.equal(sc(f([], ['a'], [])).score, 2 * ln);
+  assert.equal(sc(f([], [], ['a'])).score, 1 * ln);
+  assert.equal(sc(f(['a'], ['a'], ['a'])).score, 3 * ln);
+  assert.equal(sc(f([], [], ['a'])).core, false);
+  assert.equal(sc(f([], ['a'], [])).core, true);
+  assert.deepEqual(sc(f([], ['a'], [])).why, ['a:decision']);
+  const mkS = (score) => ({ score, core: true, found: 2 });
+  assert.equal(M.selectKept([mkS(3)], false).length, 1);
+  assert.equal(M.selectKept([mkS(2.99)], false).length, 0);
+  assert.equal(M.selectKept([mkS(10), mkS(4)], false).length, 2);
+  assert.equal(M.selectKept([mkS(10), mkS(3.9)], false).length, 1);
+  assert.equal(M.selectKept([{ score: 9, core: true, found: 1 }], false).length, 0);
+  assert.equal(M.selectKept([{ score: 9, core: true, found: 1 }], true).length, 1);
+  assert.equal(M.selectKept([{ score: 9, core: false, found: 3 }], true).length, 0);
+});
+
+// ---- Mutanti sopravvissuti: valori esatti ----
+test('scoreDecision: due concetti, punteggio, found e why esatti', () => {
+  const e = { fields: { name: new Set(['a']), decision: new Set(), comment: new Set(['b']) } };
+  const c = [{ word: 'a', forms: new Set(['a']) }, { word: 'b', forms: new Set(['b']) }];
+  const r = M.scoreDecision(e, c, [1, 2], 3);
+  assert.equal(r.found, 2);
+  assert.equal(r.core, true);
+  assert.deepEqual(r.why, ['a:name', 'b:comment']);
+  // 3*(1+ln(4/2)) + 1*(1+ln(4/3)) = 5.079442 + 1.287682
+  assert.ok(Math.abs(r.score - 6.367124) < 1e-6);
+});
+
+test('punteggio JSON arrotondato a 2 decimali', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-per-le-letture', { description: 'Cache' }, 'Si usa la cache.');
+  mk(root, 'altra-scelta-generale', { description: 'Altra' }, 'Niente.');
+  // n=2, df=1: 3*(1+ln(3/2)) = 4.2164 -> 4.22
+  assert.equal(JSON.parse(run(['--json', 'cache'], root).out).results[0].score, 4.22);
+  const res = { query: 'q', concepts: [], results: [{ score: 3.14159 }, { score: 2.004 }], scanned: {} };
+  assert.deepEqual(JSON.parse(M.formatJson(res)).results.map((x) => x.score), [3.14, 2]);
+});
+
+test('numerazione 1. e 2. nel testo', () => {
+  const root = tmpRoot();
+  mk(root, 'cache-uno-primo', { description: 'Cache' }, 'cache');
+  mk(root, 'cache-due-secondo', { description: 'Cache' }, 'cache');
+  const out = run(['cache'], root).out;
+  assert.deepEqual(out.match(/^\d+\. /gm), ['1. ', '2. ']);
+});
+
+const textRes = (q, n) => ({
+  query: q, concepts: [], scanned: { files: n, invalid: 0, folder: true },
+  results: Array.from({ length: n }, (_, i) => ({ id: `i${i}`, file: `f${i}.md`, description: 'd', status: 'attiva', validFrom: '2026-12-26', sourceRef: 's', score: 4, why: [] })),
+});
+
+test('testo di 2048 byte non perde risultati, 2049 ne perde uno', () => {
+  const len = (n) => Buffer.byteLength(M.formatText(textRes('q'.repeat(n), 2)));
+  const n = 1 + 2048 - len(1);
+  assert.equal(len(n), 2048);
+  assert.equal((M.formatText(textRes('q'.repeat(n), 2)).match(/^\d+\. /gm) || []).length, 2);
+  const over = M.formatText(textRes('q'.repeat(n + 1), 2));
+  assert.deepEqual(over.match(/^\d+\. /gm), ['1. ']);
+  assert.ok(over.includes('(1 di 2 file)'));
+});
+
+test('un solo risultato oltre 2048 byte resta', () => {
+  const out = M.formatText(textRes('q'.repeat(3000), 1));
+  assert.ok(Buffer.byteLength(out) > 2048);
+  assert.deepEqual(out.match(/^\d+\. /gm), ['1. ']);
+  assert.ok(out.includes('(1 di 1 file)'));
+});
+
+test('limite: predefinito 5, esplicito, zero', () => {
+  const root = tmpRoot();
+  for (const s of ['cache-a-uno', 'cache-b-due', 'cache-c-tre', 'cache-d-quattro', 'cache-e-cinque', 'cache-f-sei']) mk(root, s, { description: 'Cache' }, 'cache');
+  assert.equal(S(root, 'cache').results.length, 5);
+  assert.equal(S(root, 'cache', { limit: 0 }).results.length, 0);
+  assert.equal(S(root, 'cache', { limit: 3 }).results.length, 3);
+  assert.equal(run(['--json', 'cache'], root).out.includes('cache-f-sei.md'), false);
+  assert.equal(JSON.parse(run(['--json', 'cache'], root).out).results.length, 5);
+});
+
+// Superata (alfa) e sostituta (beta) con punteggio uguale: quale `why` resta.
+function parita(superata, sostituta) {
+  const root = tmpRoot();
+  mk(root, superata, { description: 'Vecchia', status: 'superata', validTo: '2026-12-27' }, 'Niente.');
+  mk(root, sostituta, { description: 'Nuova', supersedes: `dec-20261226-${superata}`, validFrom: '2026-12-27' }, 'Niente.');
+  return S(root, 'alfa beta').results;
+}
+
+test('parità tra superata e sostituta, superata letta per prima: resta il why della superata', () => {
+  const r = parita('aaa-alfa-vecchia', 'zzz-beta-nuova');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].file, 'zzz-beta-nuova.md');
+  assert.deepEqual(r[0].why, ['alf:name']);
+  assert.equal(r[0].replaces, 'dec-20261226-aaa-alfa-vecchia');
+});
+
+test('parità tra superata e sostituta, sostituta letta per prima: resta il why della sostituta e replaces', () => {
+  const r = parita('zzz-alfa-vecchia', 'aaa-beta-nuova');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].file, 'aaa-beta-nuova.md');
+  assert.deepEqual(r[0].why, ['bet:name']);
+  assert.equal(r[0].replaces, 'dec-20261226-zzz-alfa-vecchia');
+});
+
+// Ordine a parità di punteggio: la sostituta entra nella mappa al posto della superata letta prima.
+function ordineParita(zzzFrom) {
+  const root = tmpRoot();
+  mk(root, 'aaa-cache-vecchia', { description: 'Cache', status: 'superata', validTo: zzzFrom }, 'cache');
+  mk(root, 'zzz-cache-nuova', { description: 'Cache', supersedes: 'dec-20261226-aaa-cache-vecchia', validFrom: zzzFrom }, 'cache');
+  mk(root, 'mmm-cache-attiva', { description: 'Cache', validFrom: '2026-12-26' }, 'cache');
+  mk(root, 'neutra-uno-altro', { description: 'Zeta' }, 'Niente.');
+  mk(root, 'neutra-due-altro', { description: 'Zeta' }, 'Niente.');
+  const r = S(root, 'cache').results;
+  const sc = (f) => r.find((x) => x.file === f).score;
+  assert.equal(sc('zzz-cache-nuova.md'), sc('mmm-cache-attiva.md'));
+  return ids({ results: r });
+}
+
+test('ordine a parità di punteggio e validFrom: per nome, anche con sostituta letta dopo', () => {
+  assert.deepEqual(ordineParita('2026-12-26'), ['mmm-cache-attiva.md', 'zzz-cache-nuova.md']);
+});
+
+test('ordine a parità di punteggio: la sostituta con validFrom più recente precede', () => {
+  assert.deepEqual(ordineParita('2026-12-27'), ['zzz-cache-nuova.md', 'mmm-cache-attiva.md']);
+});
