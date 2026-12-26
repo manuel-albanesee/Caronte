@@ -8,7 +8,8 @@ const { spawn } = require('node:child_process');
 
 const SERVER = path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-mcp-server.cjs');
 const { runPlan } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-local.cjs'));
-const { handleLine, startServer, TOOLS } = require(SERVER);
+const { handleLine, startServer, TOOLS, MCP_RECIPES } = require(SERVER);
+const { RECIPES } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'recipes.cjs'));
 const { EventEmitter } = require('node:events');
 const MAX = 1024 * 1024;
 
@@ -31,6 +32,9 @@ const PLAN = JSON.stringify({
   ],
   output: 'n',
 });
+const RECIPE = { recipe: 'multi_grep', patterns: ['contenuto'], glob: '*.txt' };
+const RECIPE_PLAN = JSON.stringify(RECIPE);
+const SCOPE_MSG = 'operazione non ammessa via MCP: solo le ricette icm_summary, file_stats, multi_grep (vantaggio misurato); per il resto usa Read, Grep o Glob';
 const call = (id, name, args) => handleLine(JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }));
 const req = (id, method, params) => handleLine(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
 
@@ -56,9 +60,10 @@ test('tools/list: due tool in sola lettura con schema', async () => {
   assert.ok(TOOLS[0].inputSchema.properties.expect);
 });
 
-test('ptc_run: 6 letture su fixture, output uguale al runner', async () => {
-  const expected = await runPlan(PLAN, { root: FIXTURE, useWorker: true });
-  const r = await call(7, 'ptc_run', { plan: PLAN });
+test('ptc_run: ricetta ammessa su fixture, output uguale al runner', async () => {
+  const expected = await runPlan(RECIPE_PLAN, { root: FIXTURE, useWorker: true });
+  const r = await call(7, 'ptc_run', { plan: RECIPE_PLAN });
+  assert.equal(JSON.parse(r.result.content[0].text).data.length, 6);
   assert.equal(r.id, 7);
   assert.equal(r.result.isError, false);
   assert.equal(r.result.content[0].text, expected.stdout);
@@ -66,19 +71,19 @@ test('ptc_run: 6 letture su fixture, output uguale al runner', async () => {
 });
 
 test('ptc_run: expect corretto passa, errato -> E_EXPECT', async () => {
-  const ok = await runPlan(PLAN, { root: FIXTURE, useWorker: true });
-  const good = await call(1, 'ptc_run', { plan: PLAN, expect: ok.outputHash });
+  const ok = await runPlan(RECIPE_PLAN, { root: FIXTURE, useWorker: true });
+  const good = await call(1, 'ptc_run', { plan: RECIPE_PLAN, expect: ok.outputHash });
   assert.equal(good.result.isError, false);
-  const bad = await call(2, 'ptc_run', { plan: PLAN, expect: 'sha256:0000' });
+  const bad = await call(2, 'ptc_run', { plan: RECIPE_PLAN, expect: 'sha256:0000' });
   assert.equal(bad.result.isError, true);
   assert.equal(JSON.parse(bad.result.content[0].text).error.code, 'E_EXPECT');
 });
 
 test('ptc_validate: piano valido e non valido', async () => {
-  const ok = await call(1, 'ptc_validate', { plan: PLAN });
+  const ok = await call(1, 'ptc_validate', { plan: RECIPE_PLAN });
   assert.equal(ok.result.isError, false);
   assert.deepEqual(JSON.parse(ok.result.content[0].text), { valid: true });
-  const bad = await call(2, 'ptc_validate', { plan: JSON.stringify({ version: 1, steps: [{ id: 'a', tool: 'rm', args: {} }], output: 'a' }) });
+  const bad = await call(2, 'ptc_validate', { plan: JSON.stringify({ recipe: 'multi_grep', patterns: [], glob: '*.txt' }) });
   assert.equal(bad.result.isError, true);
   assert.equal(JSON.parse(bad.result.content[0].text).error.code, 'E_SCHEMA');
   const broken = await call(3, 'ptc_run', { plan: '{non json' });
@@ -141,7 +146,7 @@ test('end to end: processo figlio con initialize, initialized, tools/list, tools
   send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
   send({ jsonrpc: '2.0', method: 'notifications/initialized' });
   send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ptc_run', arguments: { plan: PLAN } } });
+  send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ptc_run', arguments: { plan: RECIPE_PLAN } } });
   await waitFor(lines, 3);
   child.stdin.end();
   await closed;
@@ -149,7 +154,7 @@ test('end to end: processo figlio con initialize, initialized, tools/list, tools
   const byId = Object.fromEntries(lines.map((l) => [l.id, l]));
   assert.equal(byId[1].result.protocolVersion, '2025-06-18');
   assert.equal(byId[2].result.tools.length, 2);
-  const expected = await runPlan(PLAN, { root: FIXTURE, useWorker: true });
+  const expected = await runPlan(RECIPE_PLAN, { root: FIXTURE, useWorker: true });
   assert.equal(byId[3].result.content[0].text, expected.stdout);
   assert.equal(child.exitCode, 0);
 });
@@ -236,10 +241,10 @@ test('end senza newline: elabora l ultima riga; dopo uno scarto non risponde', a
 });
 
 test('expect: ignorato da ptc_validate, non stringa o vuoto ignorato da ptc_run', async () => {
-  const v = await call(1, 'ptc_validate', { plan: PLAN, expect: 'sha256:0000' });
+  const v = await call(1, 'ptc_validate', { plan: RECIPE_PLAN, expect: 'sha256:0000' });
   assert.equal(v.result.isError, false);
   for (const expect of ['', 5, true, {}]) {
-    const r = await call(2, 'ptc_run', { plan: PLAN, expect });
+    const r = await call(2, 'ptc_run', { plan: RECIPE_PLAN, expect });
     assert.equal(r.result.isError, false);
   }
 });
@@ -253,9 +258,65 @@ test('arguments non oggetto o null -> E_SCHEMA; eccezione interna -> -32603', as
   assert.deepEqual(e, { jsonrpc: '2.0', id: 8, error: { code: -32603, message: 'errore interno' } });
 });
 
+const scopeErr = (r) => {
+  assert.equal(r.result.isError, true);
+  assert.deepEqual(JSON.parse(r.result.content[0].text), { error: { code: 'E_SCOPE', message: SCOPE_MSG, step: null } });
+};
+const OUT_OF_SCOPE = Object.keys(RECIPES).filter((id) => !MCP_RECIPES.includes(id));
+
+test('MCP_RECIPES: le tre ricette ammesse, congelate, presenti nel catalogo', () => {
+  assert.deepEqual([...MCP_RECIPES], ['icm_summary', 'file_stats', 'multi_grep']);
+  assert.equal(Object.isFrozen(MCP_RECIPES), true);
+  for (const id of MCP_RECIPES) assert.ok(RECIPES[id], id);
+  assert.ok(OUT_OF_SCOPE.length > 0);
+});
+
+test('E_SCOPE: ogni ricetta fuori da MCP_RECIPES, con run e validate', async () => {
+  for (const id of OUT_OF_SCOPE) {
+    for (const name of ['ptc_run', 'ptc_validate']) scopeErr(await call(1, name, { plan: JSON.stringify({ recipe: id, glob: '*.txt' }) }));
+  }
+});
+
+test('E_SCOPE: piani liberi, array, scalari, null, handle in validate, nome ricetta non esatto', async () => {
+  const plans = [PLAN, '[1]', '[]', '5', '"multi_grep"', 'true', 'null', '{}', '{"recipe":5}', '{"recipe":["multi_grep"]}',
+    '{"recipe":"MULTI_GREP"}', '{"recipe":" multi_grep"}', '{"recipe":"multi_grep "}', '{"recipe":"toString"}', '{"handle":"h_x","op":"get"}'];
+  for (const plan of plans) {
+    for (const name of ['ptc_run', 'ptc_validate']) {
+      if (name === 'ptc_run' && plan.startsWith('{"handle"')) continue;
+      scopeErr(await call(1, name, { plan }));
+    }
+  }
+});
+
+test('ambito: JSON rotto e plan vuoto restano E_SCHEMA, ricetta ammessa con campi non validi non e E_SCOPE', async () => {
+  for (const name of ['ptc_run', 'ptc_validate']) {
+    for (const plan of ['{non json', '', '{"recipe":']) {
+      const r = await call(1, name, { plan });
+      assert.equal(r.result.isError, true);
+      assert.equal(JSON.parse(r.result.content[0].text).error.code, 'E_SCHEMA');
+    }
+    for (const id of MCP_RECIPES) {
+      const r = await call(1, name, { plan: JSON.stringify({ recipe: id, zz: 1 }) });
+      assert.equal(r.result.isError, true);
+      assert.equal(JSON.parse(r.result.content[0].text).error.code, 'E_SCHEMA');
+    }
+  }
+});
+
+test('ambito: ogni ricetta ammessa da lo stesso risultato di runPlan', async () => {
+  const plans = [RECIPE_PLAN, JSON.stringify({ recipe: 'file_stats', glob: '*.txt' }), JSON.stringify({ recipe: 'icm_summary', run: 'zz' })];
+  for (const plan of plans) {
+    const expected = await runPlan(plan, { root: FIXTURE, useWorker: true });
+    const r = await call(1, 'ptc_run', { plan });
+    assert.equal(r.result.content[0].text, expected.stdout);
+    assert.equal(r.result.isError, expected.exitCode !== 0);
+    const v = await call(2, 'ptc_validate', { plan });
+    assert.deepEqual(JSON.parse(v.result.content[0].text), { valid: true });
+  }
+});
+
 // ---- Handle di sessione (PTC v3, fase 09) ----
 const { createSession, dispatch } = require(SERVER);
-const RECIPE = { recipe: 'grep_rank', pattern: 'contenuto', glob: '*.txt', limit: 10 };
 const callIn = (session, name, plan) => handleLine(
   JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { plan: typeof plan === 'string' ? plan : JSON.stringify(plan) } } }),
   (m) => dispatch(m, session));

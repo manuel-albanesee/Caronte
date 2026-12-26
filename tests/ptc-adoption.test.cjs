@@ -36,12 +36,17 @@ test('(b) use breve e descrizione una riga per ricetta', () => {
   const desc = runDescription(RECIPES);
   assert.ok(desc.length < 1500, String(desc.length));
   for (const r of Object.values(RECIPES)) assert.ok(desc.split('\n').some((l) => l.startsWith(r.id + '(') && l.endsWith(': ' + r.use)), r.id);
-  assert.match(desc, /Per un lookup singolo usa Read o Grep/);
-  assert.match(desc, /output=counts\|text/);
+  const mcpDesc = MCP_TOOLS[0].description;
+  for (const id of ['icm_summary', 'file_stats', 'multi_grep']) assert.ok(mcpDesc.split('\n').some((l) => l.startsWith(id + '(') && l.endsWith(': ' + RECIPES[id].use)), id);
+  assert.equal(mcpDesc.split('\n').filter((l) => /^[a-z_]+\(.*\): /.test(l)).length, 3);
+  assert.match(mcpDesc, /Per un lookup singolo usa Read o Grep/);
+  assert.match(mcpDesc, /output=counts\|text/);
   const preamble = desc.split('Ricette:')[0];
   for (const op of ['icm_summary', 'file_stats', 'multi_grep']) assert.ok(preamble.includes(op), op);
   assert.ok(!preamble.includes('file_headers'));
   assert.ok(desc.split('Ricette:')[1].includes('file_headers('));
+  assert.ok(!mcpDesc.includes('file_headers('));
+  assert.ok(!MCP_TOOLS.some((t) => t.description.includes('file_headers(')));
   assert.ok(!/usala subito/.test(desc));
 });
 

@@ -57,7 +57,9 @@
         ".icm/ptc-solo-conveniente/02_server/output/review.json",
         ".icm/ptc-solo-conveniente/02_server/output/ptc-solo-conveniente-001/handoff.md"
       ],
-      "dependsOn": ["01_routing"],
+      "dependsOn": [
+        "01_routing"
+      ],
       "profile": "implementazione-sonnet",
       "class": "sviluppo",
       "verify": {
@@ -71,6 +73,38 @@
           "tests/ptc-run-desc.test.cjs",
           "tests/ptc-mcp-schema.test.cjs",
           "tests/ptc-adoption.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02b_test-collegati",
+      "objective": "D1 e D2 nei test collegati fuori dai contratti 01 e 02: ptc-matrix T20, ptc-v3-install T20 coordinatore e worker, ptc-mcp-install profili agent riscritti sul nuovo comportamento (coordinatore ptc_run sempre negato con ptc_scope, confine 24/25 provato con il CLI via Bash, PTC solo ai 7 profili di sola lettura senza Bash) senza indebolirli; solo test, esente da crapper e mutator.",
+      "contract": ".icm/ptc-solo-conveniente/02b_test-collegati/CONTEXT.md",
+      "inputs": [
+        ".icm/ptc-solo-conveniente/input/decisione.md",
+        ".icm/ptc-solo-conveniente/02_server/output/ptc-solo-conveniente-001/handoff.md",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/delivery.cjs"
+      ],
+      "outputs": [
+        "tests/ptc-matrix.test.cjs",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/ptc-mcp-install.test.cjs",
+        ".icm/ptc-solo-conveniente/02b_test-collegati/output/ptc-solo-conveniente-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_server"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-matrix.test.cjs",
+          "tests/ptc-v3-install.test.cjs",
+          "tests/ptc-mcp-install.test.cjs"
         ],
         "timeoutMs": 600000
       }
@@ -90,7 +124,9 @@
         ".icm/ptc-solo-conveniente/03_banco/output/review.json",
         ".icm/ptc-solo-conveniente/03_banco/output/ptc-solo-conveniente-001/handoff.md"
       ],
-      "dependsOn": ["02_server"],
+      "dependsOn": [
+        "02b_test-collegati"
+      ],
       "profile": "implementazione-sonnet",
       "class": "sviluppo",
       "verify": {
@@ -127,7 +163,9 @@
         "previous-files.json",
         ".icm/ptc-solo-conveniente/04_documenti/output/ptc-solo-conveniente-001/handoff.md"
       ],
-      "dependsOn": ["03_banco"],
+      "dependsOn": [
+        "03_banco"
+      ],
       "profile": "implementazione-sonnet",
       "class": "sviluppo",
       "verify": {

@@ -4,23 +4,27 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { TOOLS, runDescription } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-mcp-server.cjs'));
+const { TOOLS, runDescription, MCP_RECIPES, handleLine } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-mcp-server.cjs'));
 const { RECIPES } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'recipes.cjs'));
 const { compileRecipe, CONSTRAINTS, describeConstraint } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'compile-recipe.cjs'));
 const { runPlan, canonical } = require(path.join(__dirname, '..', 'tools', 'ptc-local', 'ptc-local.cjs'));
 
 const desc = TOOLS[0].description;
+const BYTES_LIMIT = 1450; // byte canonici di tools: misurati 1398 + margine 52, vedi ptc-mcp-schema.test.cjs
 
-test('ogni ricetta del registro e elencata come id(args) con i vincoli', () => {
+test('le ricette ammesse sono elencate come id(args) con i vincoli, le altre assenti', () => {
   for (const r of Object.values(RECIPES)) {
     const args = r.args.map((a) => (CONSTRAINTS[r.id] && CONSTRAINTS[r.id][a] ? `${a}=${describeConstraint(CONSTRAINTS[r.id][a])}` : a));
-    assert.ok(desc.includes(`${r.id}(${args.join(',')})`), r.id);
+    assert.equal(desc.includes(`${r.id}(${args.join(',')})`), MCP_RECIPES.includes(r.id), r.id);
+    assert.equal(desc.includes(`${r.id}(`), MCP_RECIPES.includes(r.id), r.id);
   }
 });
 
 test('i vincoli attesi compaiono nella descrizione', () => {
-  assert.ok(desc.includes('grep_count(pattern,glob,unit=lines|occurrences,limit=1-100)'));
-  for (const s of ['lines=1-20', 'mode=first|all', 'minBytes=0-262144', 'format=iso8601']) assert.ok(desc.includes(s), s);
+  assert.ok(desc.includes('multi_grep(patterns,glob,output=counts|text)'));
+  assert.ok(!desc.includes('grep_count('));
+  assert.ok(runDescription(RECIPES).includes('grep_count(pattern,glob,unit=lines|occurrences,limit=1-100)'));
+  for (const s of ['lines=1-20', 'mode=first|all', 'minBytes=0-262144', 'format=iso8601']) assert.ok(runDescription(RECIPES).includes(s), s);
 });
 
 test('vincoli coerenti con il check: valori elencati accettati, fuori respinti', () => {
@@ -35,8 +39,15 @@ test('vincoli coerenti con il check: valori elencati accettati, fuori respinti',
   }
 });
 
-test('la descrizione coincide con runDescription(RECIPES)', () => {
-  assert.equal(desc, runDescription(RECIPES));
+test('la descrizione coincide con runDescription delle sole ricette ammesse', () => {
+  assert.equal(desc, runDescription(Object.fromEntries(MCP_RECIPES.map((id) => [id, RECIPES[id]]))));
+  assert.notEqual(desc, runDescription(RECIPES));
+  assert.ok(desc.startsWith('Aggrega file locali in sola lettura, una chiamata, solo il risultato. Solo per: '));
+  assert.ok(desc.endsWith('\nDiagnosi: ptc_validate.'));
+});
+
+test('descrizione di ptc_validate esatta', () => {
+  assert.equal(TOOLS[1].description, 'Valida senza eseguire una ricetta ammessa da ptc_run (icm_summary, file_stats, multi_grep): {"valid":true} oppure un errore. Solo per debug.');
 });
 
 test('la descrizione e generata dal registro, non copiata', () => {
@@ -50,10 +61,11 @@ test('nessun rimando al contratto', () => {
   assert.ok(!desc.includes('Contratto'));
 });
 
-test('cita ptc_validate, la forma piano e Read/Grep', () => {
+test('cita ptc_validate, E_SCOPE e Read/Grep, senza la forma piano', () => {
   assert.ok(desc.includes('ptc_validate'));
-  assert.ok(desc.includes('{"version":1,"steps":[...],"output":"id"}'));
-  assert.ok(desc.includes('Read o Grep'));
+  assert.ok(desc.includes('E_SCOPE'));
+  assert.ok(!desc.includes('"version":1'));
+  assert.ok(desc.includes('Per un lookup singolo usa Read o Grep.'));
 });
 
 test('l esempio di ricetta e JSON valido e supera la validazione', async () => {
@@ -64,12 +76,15 @@ test('l esempio di ricetta e JSON valido e supera la validazione', async () => {
   try {
     const res = await runPlan(found[0], { root, validateOnly: true });
     assert.equal(res.exitCode, 0);
+    const viaServer = await handleLine(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'ptc_validate', arguments: { plan: found[0] } } }));
+    assert.equal(viaServer.result.isError, false);
+    assert.deepEqual(JSON.parse(viaServer.result.content[0].text), { valid: true });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('byte canonici e lunghezza entro i limiti', () => {
-  assert.ok(Buffer.byteLength(canonical({ tools: TOOLS })) < 2200);
+  assert.ok(Buffer.byteLength(canonical({ tools: TOOLS })) < BYTES_LIMIT);
   assert.ok(desc.length < 1500);
 });

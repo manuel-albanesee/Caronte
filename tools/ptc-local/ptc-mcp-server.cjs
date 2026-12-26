@@ -52,12 +52,15 @@ const describeArg = (recipe, arg) => {
   return c ? `${arg}=${describeConstraint(c)}` : arg;
 };
 const describeRecipe = (r) => `${r.id}(${r.args.map((a) => describeArg(r.id, a)).join(',')})${r.use ? ': ' + r.use : ''}`;
-const runDescription = (recipes) => 'Legge e aggrega file locali in sola lettura, una chiamata, solo il risultato. Usala per: stato run ICM (icm_summary), byte e righe (file_stats), piu regex su piu file (multi_grep). Per campi iniziali di molti file usa Grep. Per un lookup singolo usa Read o Grep. '
-  + 'plan e una stringa JSON: ricetta {"recipe":"grep_rank","pattern":"TODO","glob":"src/**/*.ts"} oppure piano {"version":1,"steps":[...],"output":"id"}. '
+const runDescription = (recipes) => 'Aggrega file locali in sola lettura, una chiamata, solo il risultato. Solo per: stato run ICM (icm_summary), byte e righe di piu file (file_stats), piu regex su piu file (multi_grep); altre ricette e piani liberi sono rifiutati (E_SCOPE). Per un lookup singolo usa Read o Grep. '
+  + 'plan e una stringa JSON: {"recipe":"multi_grep","patterns":["TODO","FIXME"],"glob":"src/**/*.ts"}. '
   + 'Ricette:\n' + Object.values(recipes).map(describeRecipe).join('\n')
   + '\nDiagnosi: ptc_validate.';
-const RUN_DESC = runDescription(RECIPES);
-const VALIDATE_DESC = 'Valida un piano o una ricetta PTC senza eseguirli: {"valid":true} oppure un errore.';
+// Ricette con vantaggio misurato: le sole ammesse via MCP; il CLI resta libero.
+const MCP_RECIPES = Object.freeze(['icm_summary', 'file_stats', 'multi_grep']);
+const RUN_DESC = runDescription(Object.fromEntries(MCP_RECIPES.map((id) => [id, RECIPES[id]])));
+const VALIDATE_DESC = 'Valida senza eseguire una ricetta ammessa da ptc_run (icm_summary, file_stats, multi_grep): {"valid":true} oppure un errore. Solo per debug.';
+const SCOPE_MSG = `operazione non ammessa via MCP: solo le ricette ${MCP_RECIPES.join(', ')} (vantaggio misurato); per il resto usa Read, Grep o Glob`;
 
 const planProp = { type: 'string', description: 'Ricetta o piano come testo JSON' };
 const TOOLS = [
@@ -103,11 +106,13 @@ const errText = (code, message) => toolText(canonical({ error: { code, message, 
 const NOT_FOUND = 'handle inesistente o non piu valido';
 
 // Operazione su handle: plan = {"handle":id,"op":"get"|"slice"|"release",offset?,limit?}. Null se il piano non e un'operazione.
-function handleOpOf(planText) {
-  let p;
-  try { p = JSON.parse(planText); } catch { return null; }
-  return p !== null && typeof p === 'object' && !Array.isArray(p) && Object.hasOwn(p, 'handle') ? p : null;
+const isPlainObject = (p) => p !== null && typeof p === 'object' && !Array.isArray(p);
+const handleOpOf = (p) => (isPlainObject(p) && Object.hasOwn(p, 'handle') ? p : null);
+// Piano come valore JSON; undefined se il testo non e JSON (lo giudica runPlan).
+function parsePlan(text) {
+  try { return JSON.parse(text); } catch { return undefined; }
 }
+const inScope = (p) => isPlainObject(p) && MCP_RECIPES.includes(p.recipe);
 
 const isInt = (v) => Number.isInteger(v);
 const validOffset = (v) => isInt(v) && v >= 0;
@@ -164,8 +169,10 @@ async function callTool(params, session) {
   if (!isKnownTool(name)) return { invalid: `tool ignoto: ${String(name)}` };
   const args = argsOf(params);
   if (typeof args.plan !== 'string' || !args.plan) return { result: schemaError('plan deve essere una stringa JSON non vuota') };
-  const op = name === 'ptc_run' ? handleOpOf(args.plan) : null;
+  const plan = parsePlan(args.plan);
+  const op = name === 'ptc_run' ? handleOpOf(plan) : null;
   if (op) return { result: runHandleOp(op, session) };
+  if (plan !== undefined && !inScope(plan)) return { result: errText('E_SCOPE', SCOPE_MSG) };
   const r = await runPlan(args.plan, runOptions(name, args, session));
   return { result: toolText(r.stdout, r.exitCode !== 0) };
 }
@@ -245,4 +252,4 @@ if (require.main === module) {
   startServer(process.stdin, process.stdout, createSession({ enabled: on, cache: cacheOn, root: process.cwd() }));
 }
 
-module.exports = { startServer, handleLine, TOOLS, createSession, dispatch, runDescription };
+module.exports = { startServer, handleLine, TOOLS, createSession, dispatch, runDescription, MCP_RECIPES };
