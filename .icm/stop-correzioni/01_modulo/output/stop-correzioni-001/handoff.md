@@ -16,8 +16,14 @@ Base 553e31a. Test e codice di ecc-tdd-guide in TDD (primo rosso: modulo assente
 - Suite completa: non eseguita qui, la esegue la CI della PR.
 - `delivery.cjs check` non disponibile: gli hook del kit non sono attivi nel container.
 
+## Dopo la prima CI della PR 30
+
+- Su Windows il test 16 confrontava un percorso temporaneo corto (`RUNNER~1`) con quello lungo di Git. Ora usa `fs.realpathSync.native`; `attempts.cjs` non cambia.
+- Ripetuti i 21 test e il mutator: ancora 58 su 59, stesso superstite equivalente. Ricevuta di qualità aggiornata.
+- La ricevuta ICM di questa fase risulta superata dal nuovo test. Il suo verify non si può ripetere: ammette un solo file di test diverso dalla base 553e31a e ora ce ne sono altri, della fase 02 e della PR 27.
+
 ## Dryer
 
 `stateDir` ripete in piccolo `delivery.locate`, non esportato e non modificabile ora: resta sotto la soglia 0,8 e non produce coppie.
 
-Dryer: 0 coppie toccate, 0 motivate, 100 non toccate, log 4a8ca3a89c9d
+Dryer: 0 coppie toccate, 0 motivate, 102 non toccate, log bd269c018f68

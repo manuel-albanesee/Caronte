@@ -172,7 +172,7 @@ test('16 plan null o Git assente: undefined; stateDir su repository Git vero', (
   assert.equal(A.stateDir(d), null);
   assert.equal(A.guard(d, cur(), undefined), undefined);
   execFileSync('git', ['init', '-q'], { cwd: d });
-  const want = path.join(fs.realpathSync(d), '.git', 'claude-routing-work').replace(/\\/g, '/');
+  const want = path.join(fs.realpathSync.native(d), '.git', 'claude-routing-work').replace(/\\/g, '/');
   assert.equal(A.stateDir(d).replace(/\\/g, '/'), want);
 });
 
