@@ -17,10 +17,12 @@ CHECK_MARK, receiptOf e i simboli di 01; in `.claude/routing/quality-receipt.cjs
 motivi di rifiuto; in `.claude/routing/icm.cjs` la validazione della ricevuta; `tests/light-path-settle.test.cjs`
 (test «19 settle», «F11 …») e `tests/helpers/light-lab.cjs`; in `tests/light-path.test.cjs` «verify senza», «ricevuta assente». Sola lettura: quality-receipt.cjs, icm.cjs, policy.json.
 Scrivere solo: gli stessi file di 01_marker (light-path.cjs, tests/light-path.test.cjs,
-tests/light-path-settle.test.cjs, tests/helpers/light-lab.cjs, tests/formal-baseline-routing.test.cjs,
+tests/light-path-settle.test.cjs, tests/helpers/light-lab.cjs,
 findings.json, properties.json, previous-files.json) più `.claude/routing/CONSEGNA.md` (punto sul debito, testo esatto di decisione.md; in
 sidebarHashes l'hash di `4929374`, `c7d4896a...316f3fe`) e l'handoff
 `.icm/formale-settle/02_prova/output/formale-settle-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
+`tests/formal-baseline-routing.test.cjs` non si modifica: è solo un test mirato da eseguire (resta in verify `--tests`;
+non è fra gli outputs perché quality-receipt rifiuta output senza righe cambiate).
 
 ## File di test
 I test «19 settle» e «F11 …» stanno in `tests/light-path-settle.test.cjs` (spostati in 01_marker da
