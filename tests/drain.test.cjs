@@ -59,8 +59,8 @@ const UNCERTAIN = gen => 'Cessazione dei processi non dimostrata: la delega è s
 test('trackProcess e untrackProcess: oggetto esatto, begin e release conservano', () => {
   const dir = boundDir();
   const seen = state.trackProcess(dir, A, 'r1', process.pid);
-  assert.equal(seen, undefined);
   const grant = active(dir);
+  assert.deepEqual(seen, grant);
   assert.deepEqual(Object.keys(grant.procs), ['r1']);
   const rec = grant.procs.r1;
   assert.deepEqual(Object.keys(rec).sort(), ['at', 'host', 'pid', 'startId']);
@@ -247,7 +247,7 @@ process.exit(r.drained === true ? 0 : 3);`;
   spawned.push(child);
   t.after(() => killQuiet(child.pid));
   const exited = new Promise(resolve => child.once('close', resolve));
-  await until(() => active(dir).phase === 'DRAINING');
+  await until(() => active(dir).phase === 'DRAINING' && journal(dir).some(r => r.kind === 'drain' && r.outcome === 'committed'));
   const seen = active(dir);
   assert.equal(registry(dir).suspended, null);
   const before = snapshot(dir);
@@ -265,7 +265,7 @@ process.exit(r.drained === true ? 0 : 3);`;
   const released = state.release(dir, A);
   assert.deepEqual(released, last);
   assert.equal(fs.existsSync(path.join(dir, 'active.json')), false);
-  assert.deepEqual(journal(dir).filter(r => r.kind === 'release').map(r => r.outcome), ['committed']);
+  assert.deepEqual(journal(dir).filter(r => r.kind === 'release').map(r => r.outcome), ['intent', 'committed']);
 });
 
 test('resume dopo la sospensione toglie inFlight e procs e riporta BOUND', () => {
@@ -496,7 +496,7 @@ test('F08 T07: nessuna nuova operazione durante la chiusura', async t => {
   await until(draining(ctx.dir));
   const before = snapshot(ctx.dir);
   assert.throws(() => delivery.enforceWorker(ctx.root, ev(ctx.root, { tool_use_id: 'nuova' })),
-    { message: 'La delega ' + active(ctx.dir).id + ' è in chiusura: nessuna nuova operazione è ammessa.' });
+    { message: 'La delega ' + active(ctx.dir).id + ' è in chiusura: nessuna nuova operazione è ammessa. (FV_STALE)' });
   assert.deepEqual(snapshot(ctx.dir), before);
   assert.deepEqual(Object.keys(active(ctx.dir).inFlight), ['tu1']);
   assert.equal(delivery.completeOperation(ctx.root, ev(ctx.root)), true);
