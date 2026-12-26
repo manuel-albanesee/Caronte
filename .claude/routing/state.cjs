@@ -186,16 +186,17 @@ function currentStamp(dir) {
     throw error;
   }
 }
+function suspendRegistry(dir, stillMine, stamp) {
+  const { registry } = files(dir), current = readRegistry(dir);
+  if (!current.suspended) writeAtomic(registry, canonicalize({ ...current, suspended: { generation: current.lastGeneration, stamp } }), stillMine);
+}
 // Un arresto a metà lascia un intent senza esito: lo stato su disco dice se la scrittura è avvenuta.
 function settleIntent(dir, stillMine) {
-  const { journal, registry } = files(dir);
+  const { journal } = files(dir);
   const last = lastRecord(readText(journal) ?? '');
   const now = currentStamp(dir);
   const outcome = last?.outcome !== 'intent' ? null : now === last.before ? 'aborted' : now === last.after ? 'committed' : 'suspended';
-  if (outcome === 'suspended' || now === 'illeggibile') {
-    const current = readRegistry(dir);
-    if (!current.suspended) writeAtomic(registry, canonicalize({ ...current, suspended: { generation: current.lastGeneration, stamp: now } }), stillMine);
-  }
+  if (outcome === 'suspended' || now === 'illeggibile') suspendRegistry(dir, stillMine, now);
   if (outcome) appendRecord(journal, { ...last, kind: 'recover', outcome });
 }
 function requireActive(registry) {
