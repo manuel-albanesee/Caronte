@@ -2213,7 +2213,13 @@ test('nodeCheck: senza codice di uscita numerico -> 1', () => {
   const dir = tmp();
   putFile(dir, 'a.cjs', 'let a = 1;\n');
   assert.equal(nodeCheck(dir, 'a.cjs', { ...process.env }), 0);
-  assert.equal(nodeCheck(dir, 'a.cjs', { HUGE: 'x'.repeat(4e6) }), 1);
+  const realExec = process.execPath;
+  process.execPath = path.join(dir, 'node-inesistente');
+  try {
+    assert.equal(nodeCheck(dir, 'a.cjs', { ...process.env }), 1);
+  } finally {
+    process.execPath = realExec;
+  }
 });
 
 test('measure: inode contati con files 1, nulli con files 0', () => {

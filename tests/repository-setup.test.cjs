@@ -25,6 +25,11 @@ function temp() {
   return dir;
 }
 
+function sameFile(actual, expected) {
+  assert.ok(actual, 'percorso exclude assente: ' + actual);
+  assert.equal(fs.realpathSync.native(actual), fs.realpathSync.native(expected));
+}
+
 function makeRemote(extra = {}) {
   const remote = temp();
   run(remote, ['init', '-q']);
@@ -171,7 +176,7 @@ test('planRepository e applyRepositories: esclusione Git scritta una volta, cart
   const root = makeRoot();
   run(root, ['init', '-q']);
   const plan = planRepository(root, makeSpec(remote, sha));
-  assert.equal(plan.exclude, path.join(root, '.git', 'info', 'exclude'));
+  sameFile(plan.exclude, path.join(root, '.git', 'info', 'exclude'));
   const writes = [];
   applyRepositories(root, [plan], (file, text) => { writes.push([file, text]); fs.writeFileSync(file, text); });
   assert.equal(writes.length, 1);
@@ -189,7 +194,7 @@ test('planRepository: root raggiunta da un link ha l\'esclusione del repository'
   run(real, ['init', '-q']);
   const link = path.join(temp(), 'link');
   fs.symlinkSync(real, link, 'junction');
-  assert.equal(planRepository(link, makeSpec(remote, sha)).exclude, path.join(real, '.git', 'info', 'exclude'));
+  sameFile(planRepository(link, makeSpec(remote, sha)).exclude, path.join(real, '.git', 'info', 'exclude'));
 });
 
 test('planRepository: root fuori da un repository Git non ha esclusione', () => {
@@ -224,7 +229,7 @@ test('GIT_DIR dell\'ambiente non influenza planRepository', () => {
   run(root, ['init', '-q']);
   const previous = process.env.GIT_DIR;
   process.env.GIT_DIR = path.join(root, 'inesistente');
-  try { assert.equal(planRepository(root, makeSpec(remote, sha)).exclude, path.join(root, '.git', 'info', 'exclude')); }
+  try { sameFile(planRepository(root, makeSpec(remote, sha)).exclude, path.join(root, '.git', 'info', 'exclude')); }
   finally { if (previous === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = previous; }
 });
 

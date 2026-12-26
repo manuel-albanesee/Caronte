@@ -21,6 +21,8 @@ const B = require('../tools/caronte-bench/bench.cjs');
 const REPO = path.resolve(__dirname, '..');
 const P = B.loadProtocol(path.join(REPO, '.icm', 'bench-kit', '01_protocollo', 'output', 'bench-kit-001', 'protocol.json'));
 const OV = B.readJson(path.join(REPO, 'tools', 'caronte-bench', 'arms', 'B', 'overlay.json'));
+// Dispositivo nullo per git: su Windows os.devNull (\\.\nul) fa fallire git init.
+const NULL_DEVICE = process.platform === 'win32' ? 'NUL' : os.devNull;
 const tmps = [];
 const tmp = (p) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), p)); tmps.push(d); return d; };
 test.after(() => {
@@ -73,7 +75,7 @@ test('copyKit senza settings.json condiviso: applyOverlay con files vuoti non ca
 // Percorso leggero vero nella copia del kit: Git, piano di consegna con 1 sorgente .cjs e 1 test node, tool di qualita finti.
 function lightCopy() {
   const proj = copyKit();
-  const gitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
+  const gitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: NULL_DEVICE, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
   const git = (...a) => execFileSync('git', ['-c', 'commit.gpgsign=false', ...a], { cwd: proj, encoding: 'utf8', env: gitEnv });
   fs.mkdirSync(path.join(proj, 'src'), { recursive: true });
   fs.mkdirSync(path.join(proj, 'tests'), { recursive: true });
@@ -87,7 +89,7 @@ function lightCopy() {
   const delivery = require(path.join(proj, '.claude', 'routing', 'delivery.cjs'));
   const saved = {};
   for (const k of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM']) saved[k] = process.env[k];
-  Object.assign(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' });
+  Object.assign(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid', GIT_CONFIG_GLOBAL: NULL_DEVICE, GIT_CONFIG_NOSYSTEM: '1' });
   try {
     const made = delivery.plan(proj, { profile: 'implementazione-sonnet', files: ['src/a.cjs'],
       tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'copre il modulo' }], criteria: [{ id: 'c1', description: 'funziona' }] });
