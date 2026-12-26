@@ -8,4 +8,7 @@ Esito: porting JS completato; 184/184 sha coincidenti con `input/smt-results.jso
 - `formal/z3/expected.json`: copia con `cp` di `smt-results.json`.
 - `tests/formal-z3-queries.test.cjs`: 9 test (id unici, conteggi, sha, metadati, alterazione, combinatori, render, get-model, no .smt2).
 
-Dryer: 0 coppie toccate, 0 motivate, 0 non toccate, log non eseguito (dryer lanciato dall'orchestratore).
+## Qualità (orchestratore)
+Dryer: 1 coppie toccate, 1 motivate, 103 non toccate, log c52da771bcde
+- Coppia f61e13b2e934: AND e OR sono connettivi speculari di tre righe; un generatore comune renderebbe meno leggibile il porting fedele da Python.
+- Crapper sotto 10, mutator senza sopravvissuti.

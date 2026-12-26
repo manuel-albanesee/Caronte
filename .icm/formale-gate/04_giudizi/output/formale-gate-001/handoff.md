@@ -7,4 +7,7 @@ Azioni e motivi:
 - runPool porta un limite < 1 a 1 (difesa).
 - Test: tests/formal-judge.test.cjs, 19 test, tutti passati con node --test.
 
-Dryer: 0 coppie toccate, 0 motivate, 0 non toccate, log non eseguito (tool a cura dell'orchestratore)
+## Qualità (orchestratore)
+Dryer: 0 coppie toccate, 0 motivate, 104 non toccate, log b41280fc0cf5
+- Mutante 893c02631b00 equivalente: parseInt di m[0] legge lo stesso primo numero di m[1].
+- Crapper sotto 10.

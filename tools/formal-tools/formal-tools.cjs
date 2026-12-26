@@ -40,11 +40,9 @@ function toolsRoot(env, home) {
 // Confronto numerico di versioni puntate (es. 2.31 contro 2.35).
 function compareVersions(a, b) {
   const [x, y] = [a, b].map(v => String(v).split('.').map(Number));
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    const d = (x[i] || 0) - (y[i] || 0);
-    if (d) return Math.sign(d);
-  }
-  return 0;
+  const diffs = Array.from({ length: Math.max(x.length, y.length) }, (_, i) => (x[i] || 0) - (y[i] || 0));
+  const first = diffs.find(d => d !== 0);
+  return first ? Math.sign(first) : 0;
 }
 
 function assetFor(platform, arch, glibc, assets = Z3.assets) {
@@ -83,43 +81,51 @@ const alteredMessage = name => `strumento alterato: ${name}; ${INSTALL_HINT}`;
 
 // ---- effetti ----
 
-function detectGlibc(platform) {
+function detectGlibc(platform, report = () => process.report.getReport()) {
   if (platform !== 'linux') return null;
-  return process.report.getReport().header.glibcVersionRuntime || null;
+  return report().header.glibcVersionRuntime || null;
 }
 
-function defaultDownload(url, dest, platform = process.platform) {
-  const r = spawnSync(platform === 'win32' ? 'curl.exe' : 'curl', ['-fsSL', '--output', dest, url], { windowsHide: true });
+function defaultDownload(url, dest, platform = process.platform, spawn = spawnSync) {
+  const r = spawn(platform === 'win32' ? 'curl.exe' : 'curl', ['-fsSL', '--output', dest, url], { windowsHide: true });
   if (r.error || r.status !== 0) {
     throw new Error(`curl non disponibile o download fallito (${r.error ? r.error.code : r.status}): ${url}`);
   }
 }
 
-function defaultRun(cmd, args) {
-  return spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true });
+function defaultRun(cmd, args, spawn = spawnSync) {
+  return spawn(cmd, args, { encoding: 'utf8', windowsHide: true });
 }
+
+// Le opzioni date (non undefined, null compreso: glibc ignota) sovrascrivono i default.
+const isGiven = ([, value]) => value !== undefined;
 
 function context(opts = {}) {
   const env = opts.env || process.env;
   const platform = opts.platform || process.platform;
-  return {
+  const defaults = {
     env, platform,
-    arch: opts.arch || process.arch,
-    glibc: opts.glibc !== undefined ? opts.glibc : detectGlibc(platform),
-    root: opts.root || toolsRoot(env, os.homedir()),
-    download: opts.download || ((url, dest) => defaultDownload(url, dest, platform)),
-    run: opts.run || defaultRun,
-    assets: opts.assets || Z3.assets,
-    tla: opts.tla || TLA,
-    fs: opts.fs || fs,
+    arch: process.arch,
+    glibc: detectGlibc(platform),
+    root: toolsRoot(env, os.homedir()),
+    download: (url, dest) => defaultDownload(url, dest, platform),
+    run: defaultRun,
+    assets: Z3.assets,
+    tla: TLA,
+    fs,
   };
+  return { ...defaults, ...Object.fromEntries(Object.entries(opts).filter(isGiven)) };
 }
 
+const defaultSleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const RETRY_WAIT_MS = 200;
+
 // rename ritentato su EPERM/EBUSY (antivirus e indicizzatori su Windows).
-function renameRetry(from, to, fsImpl = fs, attempts = 3) {
+function renameRetry(from, to, fsImpl = fs, attempts = 3, sleep = defaultSleep) {
   for (let i = 1; ; i++) {
     try { return fsImpl.renameSync(from, to); } catch (e) {
       if (i >= attempts || !['EPERM', 'EBUSY'].includes(e.code)) throw e;
+      sleep(RETRY_WAIT_MS);
     }
   }
 }
@@ -229,37 +235,46 @@ function check(opts) {
   return { ok: errors.length === 0, tools: { java: java.cmd, jar: parts.tla2tools.file || null, z3: parts.z3.file || null }, errors };
 }
 
-function resolve(opts) {
+function checkedOrThrow(opts) {
   const r = check(opts);
   if (!r.ok) throw new Error(r.errors.join('\n'));
-  return r.tools;
+  return r;
+}
+
+function resolve(opts) {
+  return checkedOrThrow(opts).tools;
 }
 
 // ---- CLI ----
 
-function runCommand(command, json, opts) {
-  if (command === 'install') {
-    const done = install(opts);
-    const r = check(opts);
-    if (!r.ok) throw new Error(r.errors.join('\n'));
-    return json ? JSON.stringify(done) : `installato in ${done.root}`;
-  }
-  const tools = command === 'check' ? check(opts) : resolve(opts);
-  if (command === 'check' && !tools.ok) throw new Error(tools.errors.join('\n'));
-  if (json) return JSON.stringify(tools);
-  return command === 'check' ? 'ok' : [tools.java, tools.jar, tools.z3].join('\n');
+function runInstall(json, opts) {
+  const done = install(opts);
+  checkedOrThrow(opts);
+  return json ? JSON.stringify(done) : `installato in ${done.root}`;
 }
+
+function runCheck(json, opts) {
+  const r = checkedOrThrow(opts);
+  return json ? JSON.stringify(r) : 'ok';
+}
+
+function runPath(json, opts) {
+  const tools = resolve(opts);
+  return json ? JSON.stringify(tools) : [tools.java, tools.jar, tools.z3].join('\n');
+}
+
+const COMMANDS = { install: runInstall, check: runCheck, path: runPath };
 
 function cli(argv, io = {}, opts) {
   const out = io.out || (s => process.stdout.write(s + '\n'));
   const err = io.err || (s => process.stderr.write(s + '\n'));
   const [command, ...flags] = argv;
-  if (!['install', 'check', 'path'].includes(command)) {
+  if (!Object.hasOwn(COMMANDS, command)) {
     err('uso: formal-tools.cjs install|check|path [--json]');
     return 2;
   }
   try {
-    out(runCommand(command, flags.includes('--json'), opts));
+    out(COMMANDS[command](flags.includes('--json'), opts));
     return 0;
   } catch (e) {
     err(e.message);
@@ -269,7 +284,7 @@ function cli(argv, io = {}, opts) {
 
 module.exports = {
   TLA, Z3, toolsRoot, assetFor, parseJavaVersion, javaCommand, compareVersions, pickEntries,
-  renameRetry, install, check, resolve, cli,
+  renameRetry, install, check, resolve, cli, context, detectGlibc, defaultDownload, defaultRun, defaultSleep,
 };
 
 if (require.main === module) process.exitCode = cli(process.argv.slice(2));

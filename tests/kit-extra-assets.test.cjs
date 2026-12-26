@@ -21,13 +21,20 @@ function temporary(t, prefix) {
   t.after(() => fs.rmSync(p, { recursive: true, force: true }));
   return p;
 }
+// Copia ricorsiva per contenuto: nessun symlink, mai scritture sul file originale.
+function copyContent(from, to) {
+  if (fs.statSync(from).isDirectory()) {
+    fs.mkdirSync(to, { recursive: true });
+    for (const n of fs.readdirSync(from)) copyContent(path.join(from, n), path.join(to, n));
+  } else fs.writeFileSync(to, fs.readFileSync(from), { mode: fs.statSync(from).mode });
+}
 // Copia di lavoro del kit, senza symlink, test, git e stato ICM.
 function kitCopy(t) {
   const dir = temporary(t, 'kit extra kit-');
   for (const name of fs.readdirSync(real)) {
     const from = path.join(real, name);
     const wanted = (name.endsWith('.cjs') || name === 'previous-files.json' || name === 'CLAUDE.md') && fs.statSync(from).isFile();
-    if (wanted || ['.claude', 'tools', 'docs'].includes(name)) fs.cpSync(from, path.join(dir, name), { recursive: true, dereference: true });
+    if (wanted || ['.claude', 'tools', 'docs'].includes(name)) copyContent(from, path.join(dir, name));
   }
   return dir;
 }
