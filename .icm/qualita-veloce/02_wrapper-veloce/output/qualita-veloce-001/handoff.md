@@ -38,7 +38,7 @@
 - Timeout: 0 in `ub-quality.cjs`. In `bail-runner.cjs` non sono misurati: quando si muta il bail-runner si usa il comando canonico, e un eventuale timeout conterebbe come ucciso.
 
 ## Dryer
-Dryer: 2 coppie toccate, 2 motivate, 96 non toccate, log 54fa7a305fd4
+Dryer: 2 coppie toccate, 2 motivate, 96 non toccate, log 98c8c64bdaa9
 - b8e0a9e8f4ab (`.claude/routing/delivery.cjs:131-134` e `tools/ub-quality/ub-quality.cjs:1125-1128`, punteggio 0,875) e 754bab528003 (`.claude/routing/isolation-guard.cjs:21-24` e le stesse righe del wrapper, punteggio 0,875): verifica di contenimento di un percorso, quattro righe. I file di controllo devono restare autonomi e non dipendere da `tools/`, e viceversa; un modulo comune toccherebbe file fuori dal piano.
 
 ## Limiti e voci da verificare
@@ -76,3 +76,11 @@ Dryer: 2 coppie toccate, 2 motivate, 96 non toccate, log 54fa7a305fd4
 - CRAP massimo 9 (`checkSetAndHash`, `runMutators`). Test mirati: 305 su 305.
 - `delivery.cjs check`: non eseguito, le modifiche sono avvenute nel clone candidato. Suite completa: non eseguita, spetta a percorso-leggero 06.
 - Limite: la mutazione di `maxRetries` (3 -> 4) non e' vista da alcun test; il mutator non la genera.
+
+## Riapertura F3
+- Perche': sulla CI Windows (run 51896133186, commit d76d5c1) il test «nodeCheck: senza codice di uscita numerico -> 1» falliva (`0 !== 1`): l'ambiente da 4 MB blocca l'avvio solo su Linux.
+- Correzione: solo il test. `process.execPath` punta per un momento a un file inesistente e torna al valore originale in `finally`; l'avvio impossibile da' status `null` su ogni sistema. Codice del wrapper e del bail-runner invariato.
+- Prova del worker: con il ripiego di `nodeCheck` portato da 1 a 0 il test fallisce; modifica annullata.
+- Primo giro di qualita' interrotto dal riavvio del container, senza ricevuta. Secondo giro completo (04:57:36 - 05:29:39 UTC, 32 minuti): `ub-quality.cjs` 452 uccisi su 458, i 6 sopravvissuti sono gli stessi di prima e in funzioni non toccate; `bail-runner.cjs` 23 su 23. Nessun ENOSPC.
+- Dryer: vedi la riga aggiornata sopra; stesse 2 coppie, stessi motivi.
+- Voce aperta: esito sulla CI Windows dopo la pubblicazione.
