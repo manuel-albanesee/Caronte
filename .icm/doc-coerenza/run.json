@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "runId": "doc-coerenza-001",
+  "objective": "Correggere le contraddizioni della documentazione rispetto al codice: TECHNICAL.md, GUIDA.md, INSTALL_PROMPT.md (delega sempre, percorso leggero, Python 3.13, percorsi .caronte/.fsr) e l'opzione inesistente --changed in CLAUDE.md e nella skill ub-mode.",
+  "stages": [
+    {
+      "id": "01_docs",
+      "objective": "Applicare le modifiche M1-M6 decise da decisione-opus su base Git 8a6ec4d.",
+      "contract": ".icm/doc-coerenza/01_docs/CONTEXT.md",
+      "inputs": [
+        "fsr-setup.cjs",
+        "install.cjs",
+        ".claude/routing/caronte-home.cjs",
+        ".claude/routing/policy.json",
+        "tests/regole-sviluppo.test.cjs"
+      ],
+      "outputs": [
+        "TECHNICAL.md",
+        "GUIDA.md",
+        "INSTALL_PROMPT.md",
+        ".icm/doc-coerenza/01_docs/output/doc-coerenza-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process');const e=[];const rd=f=>fs.readFileSync(f,'utf8').replace(/\\r\\n/g,'\\n');const need={'TECHNICAL.md':['and every task is delegated, even a small one: the orchestrator never edits files itself, and small work takes the light path (`LAVORO_LEGGERO` with a delivery plan) instead of a full ICM chain.','Python 3.13 (required by FastSkillRetrieval)','write delegations need an ICM stage (`ICM_RUN`/`ICM_STAGE`) or, within the light-path thresholds, `LAVORO_LEGGERO` with a delivery plan (`REVIEW_ID`),','into `.caronte/.fsr/venv`','so `.caronte/.fsr/index/claude`'],'GUIDA.md':['Python 3.13 (richiesto da FastSkillRetrieval)'],'INSTALL_PROMPT.md':['Python 3.13 (required by FastSkillRetrieval)']};const ban={'TECHNICAL.md':['stay with the orchestrator','Orchestrator implements','|Small task|','Python 3.11+','~/.fsr/'],'GUIDA.md':['Python 3.11+'],'INSTALL_PROMPT.md':['Python 3.11+']};const txt={};for(const f of Object.keys(need)){txt[f]=rd(f);for(const s of need[f])if(!txt[f].includes(s))e.push(f+': manca '+s);for(const s of ban[f])if(txt[f].includes(s))e.push(f+': resta '+s)}const mer=['flowchart TD','    A[\"Orchestrator scopes the request\"] --> B{\"Plan size?\"}','    B -->|Within light-path thresholds| C[\"Light delivery plan (LAVORO_LEGGERO)\"]','    B -->|Larger, or chain chosen| D[\"ICM stage (ICM_RUN / ICM_STAGE)\"]','    C --> E[\"Worker edits and tests\"]','    D --> E','    E --> F[\"Git diff and test receipt\"]','    F --> G[\"Verification and user summary\"]'].join('\\n');const t=txt['TECHNICAL.md'],h=t.indexOf('## How it works'),m=h<0?-1:t.indexOf('```mermaid\\n',h);if(m<0)e.push('TECHNICAL.md: blocco mermaid di How it works assente');else{const s=m+11,z=t.indexOf('\\n```',s);if(t.slice(s,z)!==mer)e.push('TECHNICAL.md: blocco mermaid diverso da M2')}if(!rd('fsr-setup.cjs').includes('sys.version_info[:2] == (3, 13)'))e.push('fsr-setup.cjs non richiede piu (3, 13)');if(!rd('install.cjs').includes('planFsr({ root })'))e.push('install.cjs non chiama piu planFsr({ root })');if(require(path.resolve('.claude/routing/caronte-home.cjs')).fsrHome('/r',{})!==path.join('/r','.caronte','.fsr'))e.push('caronte-home.cjs: fsrHome non usa .caronte/.fsr');const c=JSON.parse(rd('.claude/routing/policy.json')).coordinator||{};for(const k of ['balanced','strict'])for(const q of ['maxEditLines','maxEditFiles'])if(!c[k]||c[k][q]!==0)e.push('policy.json: coordinator.'+k+'.'+q+' diverso da 0');const hf='.icm/doc-coerenza/01_docs/output/doc-coerenza-001/handoff.md';if(!fs.existsSync(hf)||!rd(hf).trim())e.push('handoff mancante o vuoto: '+hf);const r=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs'],{encoding:'utf8',timeout:90000});if(r.status!==0)e.push('tests/regole-sviluppo.test.cjs fallito (status '+r.status+')');if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('ok 01_docs');"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "02_changed",
+      "objective": "Sostituire alla lettera CLAUDE.md riga 34 e ub-mode SKILL.md riga 162 (testi T1, T2 di decisione-opus) e aggiungere a previous-files.json l'hash di SKILL.md alla base 8a6ec4d (T3).",
+      "contract": ".icm/doc-coerenza/02_changed/CONTEXT.md",
+      "inputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/regole-sviluppo.test.cjs",
+        "tests/routing.test.cjs",
+        "tests/ub-quality.test.cjs"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        "previous-files.json",
+        ".icm/doc-coerenza/02_changed/output/doc-coerenza-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process');const e=[];const rd=f=>fs.readFileSync(f,'utf8').replace(/\\r\\n/g,'\\n');const base=f=>{const r=cp.spawnSync('git',['show','8a6ec4d:'+f],{encoding:'utf8',maxBuffer:1<<26});if(r.status!==0){e.push('git show 8a6ec4d:'+f+' fallito');return null}return r.stdout.replace(/\\r\\n/g,'\\n')};const T1=\"- Il worker esegue solo i test mirati del piano. Dopo la revisione del diff l'orchestratore lancia la suite completa e i tool di qualità; ai tool passa come argomenti i file di codice del piano. Con `--receipt <dir-fase>` il mutator prova solo le funzioni che contengono righe cambiate nel diff della fase (`output/review.json`) e, se il diff manca o non individua le funzioni, tutto il file; `--full` disattiva riuso e limite alle funzioni.\";const T2=\"2. Il worker esegue solo i test mirati del piano. Dopo la revisione del diff l'orchestratore lancia la suite completa e i tool di qualita' (crapper CRAP<10, dryer >= 0.8, mutator); ai tool passa come argomenti i file di codice del piano. Con `--receipt <dir-fase>` il mutator prova solo le funzioni che contengono righe cambiate nel diff della fase (`output/review.json`) e, se il diff manca o non individua le funzioni, tutto il file; `--full` disattiva riuso e limite alle funzioni.\";const docs=[['CLAUDE.md',33,T1],['.claude/skills/ub-mode/SKILL.md',161,T2]];for(const[f,i,T]of docs){const t=rd(f),L=t.split('\\n');if(L[i]!==T)e.push(f+': riga '+(i+1)+' diversa dal testo deciso');for(const s of['--changed','sui soli file cambiati','lento al primo giro'])if(t.includes(s))e.push(f+': resta '+s);if(!t.includes('sempre crapper e mutator'))e.push(f+': manca sempre crapper e mutator');const b=base(f);if(b!==null){const B=b.split('\\n');if(B.length!==L.length)e.push(f+': numero di righe diverso dalla base');else for(let k=0;k<L.length;k++)if(k!==i&&L[k]!==B[k]){e.push(f+': cambiata anche la riga '+(k+1));break}}}const H1='3c9b7e124993e38356c8260a2c5e32e7c5280f28d945a7e8ba9def7ca6ebabea',H2='88ec8d1d308c4abed944173c7e7d7eb7a7b7ac82c61e0c8dd86811235ce3d8fa',S='.claude/skills/ub-mode/SKILL.md';let pf=null;try{pf=JSON.parse(rd('previous-files.json'))}catch(x){e.push('previous-files.json non valido: '+x.message)}if(pf){const l=(pf.sidebarHashes||{})[S];if(!Array.isArray(l)||l.length<2||l[l.length-2]!==H1||l[l.length-1]!==H2)e.push('previous-files.json: sidebarHashes[SKILL.md] non termina con '+H1+', '+H2);const b=base('previous-files.json');if(b!==null){const q=JSON.parse(b);q.sidebarHashes[S]=[...q.sidebarHashes[S],H2];if(JSON.stringify(q)!==JSON.stringify(pf))e.push('previous-files.json: cambia altro oltre al nuovo hash')}}const u=require(path.resolve('tools/ub-quality/ub-quality.cjs'));const a=u.parseRunArgs(['--changed','x.cjs']);if(JSON.stringify(a.files)!==JSON.stringify(['--changed','x.cjs']))e.push('ub-quality.cjs: parseRunArgs non tratta piu --changed come file');const r0=u.parseRunArgs(['--receipt','d','--full','y.cjs']);if(r0.receipt!=='d'||r0.full!==true||JSON.stringify(r0.files)!==JSON.stringify(['y.cjs']))e.push('ub-quality.cjs: parseRunArgs non gestisce piu --receipt o --full');const hf='.icm/doc-coerenza/02_changed/output/doc-coerenza-001/handoff.md';if(!fs.existsSync(hf)||!rd(hf).trim())e.push('handoff mancante o vuoto: '+hf);for(const t of['tests/regole-sviluppo.test.cjs','tests/routing.test.cjs','tests/ub-quality.test.cjs']){const r=cp.spawnSync(process.execPath,['--test',t],{encoding:'utf8',timeout:150000,maxBuffer:1<<26});if(r.status!==0)e.push(t+' fallito (status '+r.status+(r.error?', '+r.error.code:'')+')')}if(e.length){console.error(e.join('\\n'));process.exit(1)}console.log('ok 02_changed');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

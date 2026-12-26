@@ -4,7 +4,7 @@ Aggiornato il 18 novembre 2026. Brief preparati dal coordinatore, ricerca e svil
 
 ## Installazione
 
-Servono Git, Node.js 22+, Python 3.11+ e Claude Code 2.1.327+. Per installare RTK su Windows serve WinGet se il binario manca.
+Servono Git, Node.js 22+, Python 3.13 (richiesto da FastSkillRetrieval) e Claude Code 2.1.327+. Per installare RTK su Windows serve WinGet se il binario manca.
 
 Nel clone permanente di Caronte esegui `npm link` una volta per collegare il comando `caronte` al clone. Da quel momento `git pull` aggiorna anche il comando collegato. L’installer mostra il percorso del clone e la revisione usata. Apri la root del progetto e lancia:
 
