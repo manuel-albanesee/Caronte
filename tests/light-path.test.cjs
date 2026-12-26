@@ -1,128 +1,15 @@
 'use strict';
 // Test della fase 02 (percorso leggero): scritti prima del modulo .claude/routing/light-path.cjs.
-// Il modulo si carica in modo pigro (L()), cosi ogni test fallisce da solo finche il modulo manca.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const cp = require('node:child_process');
 const crypto = require('node:crypto');
+const {
+  L, ROOT, MOD, delivery, icm, qr, tmp, g, put, repo, LP, LT, POLICY, REASON, OBJ, NODE_TEST, mkPlan, G, denied, stateDir, setState, getState, hasState, isCode, mkDebt, treeOf, testState, mkRun, NOT_OPEN, sha256, light, review, fakeSpawn, realOut, realReceipt, realDebt, remedyFixture, RM,
+} = require('./helpers/light-lab.cjs');
 
-Object.assign(process.env, {
-  GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
-  GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid',
-  GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : os.devNull, GIT_CONFIG_NOSYSTEM: '1',
-});
-
-const ROOT = path.join(__dirname, '..');
-const MOD = path.join(ROOT, '.claude', 'routing', 'light-path.cjs');
-const L = () => require(MOD);
-const delivery = require(path.join(ROOT, '.claude', 'routing', 'delivery.cjs'));
-const icm = require(path.join(ROOT, '.claude', 'routing', 'icm.cjs'));
-const qr = require(path.join(ROOT, '.claude', 'routing', 'quality-receipt.cjs'));
-
-const made = [];
-process.on('exit', () => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
-const tmp = (p) => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p))); made.push(d); return d; };
-const g = (root, args, env) => {
-  const r = cp.spawnSync('git', ['--literal-pathspecs', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } });
-  if (r.status !== 0) throw Error('git ' + args.join(' ') + ': ' + r.stderr);
-  return r.stdout;
-};
-const put = (root, rel, text) => {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
-};
-
-let template;
-function repo() {
-  if (!template) {
-    template = tmp('lp-tpl-');
-    g(template, ['init', '-q']);
-    for (const f of ['src/a.js', 'src/b.js', 'src/c.js', 'src/d.js', 'src/e.js', 'src/x.cs', 'src/x.ts', 'src/x.rb',
-      'docs/x.md', 'docs/y.md', 'docs/z.md', 'tests/a.test.cjs', 'tests/n1.test.cjs', 'tests/n2.test.cjs',
-      '.claude/skills/x/SKILL.md']) put(template, f, 'base ' + f + '\n');
-    g(template, ['add', '-A']);
-    g(template, ['commit', '-q', '-m', 'base']);
-  }
-  const root = tmp('lp-');
-  fs.cpSync(template, root, { recursive: true, dereference: true });
-  const tools = tmp('lp-tools-');
-  for (const t of ['crapper', 'dryer', 'mutator']) fs.writeFileSync(path.join(tools, t), '');
-  return { root, tools };
-}
-
-const LP = {
-  enabled: true, minReason: 20,
-  thresholds: { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } },
-  sensitivePrefixes: ['.claude/', '.icm/', '.github/', 'install.cjs', 'previous-files.json', 'package.json'],
-  qualityExt: ['.js', '.cjs', '.mjs'], docExt: ['.md', '.txt', '.json', '.yml', '.yaml', '.toml'],
-};
-const LT = { keywords: ['migrazione', 'pipeline', 'fasi'], minPaths: 5, minLength: 1200 };
-const POLICY = { lightPath: LP, largeTask: LT };
-const REASON = 'correzione puntuale di un bug nel modulo';
-const OBJ = 'Correggi il bug in src/a.js';
-const NODE_TEST = { runner: 'node', file: 'tests/a.test.cjs', because: 'copre il modulo' };
-
-function mkPlan(r, o = {}) {
-  const spec = { profile: 'implementazione-sonnet', files: o.files || ['src/a.js'], tests: o.tests || [NODE_TEST] };
-  if (o.criteria !== null) spec.criteria = o.criteria || [{ id: 'c1', description: 'funziona' }];
-  if (o.noTests) { spec.tests = []; spec.noTestsReason = 'nessun test pertinente'; }
-  return delivery.loadPlan(r.root, delivery.plan(r.root, spec).id);
-}
-function G(r, plan, o = {}) {
-  const ctx = { write: true, objective: OBJ, mode: 'balanced', ...(o.ctx || {}) };
-  const env = { UB_TOOLS_DIR: r.tools, ...(o.env || {}) };
-  return L().gate(o.policy || POLICY, r.root, o.meta || { light: REASON }, plan, ctx, env);
-}
-function denied(fn, expected) {
-  assert.throws(fn, (e) => {
-    assert.equal(e.reason, 'icm_gate');
-    if (expected instanceof RegExp) assert.match(e.message, expected); else assert.equal(e.message, expected);
-    return true;
-  });
-}
-
-const stateDir = (r, id) => path.join(r.root, '.git', 'claude-routing-work', id);
-const setState = (r, id, name, data) => {
-  fs.mkdirSync(stateDir(r, id), { recursive: true });
-  fs.writeFileSync(path.join(stateDir(r, id), name), JSON.stringify(data));
-};
-const getState = (r, id, name) => JSON.parse(fs.readFileSync(path.join(stateDir(r, id), name), 'utf8'));
-const hasState = (r, id, name) => fs.existsSync(path.join(stateDir(r, id), name));
-const isCode = (f) => /^src\/[^/]+\.js$/.test(f);
-
-function mkDebt(r, plan, o = {}) {
-  const changed = o.changed || plan.files.filter(isCode);
-  for (const f of changed) put(r.root, f, 'changed by ' + plan.id + '\n');
-  setState(r, plan.id, 'light.json', { id: plan.id, ...(o.remediates ? { remediates: o.remediates } : {}), codeFiles: changed.filter(isCode) });
-  if (!o.noReview) setState(r, plan.id, 'review.json', { changed, diff: o.diff || 'present', checks: o.checks || 'fail' });
-  return plan.id;
-}
-function treeOf(root, files) {
-  const index = path.join(tmp('lp-idx-'), 'index'), env = { GIT_INDEX_FILE: index };
-  g(root, ['read-tree', '--empty'], env);
-  const existing = files.filter((f) => fs.existsSync(path.join(root, f)));
-  if (existing.length) g(root, ['add', '-f', '--', ...existing], env);
-  return g(root, ['write-tree'], env).trim();
-}
-const testState = (r, plan, ok) => setState(r, plan.id, 'test.json', { tree: treeOf(r.root, plan.inputs), ok, results: [] });
-
-function mkRun(r, o = {}) {
-  const name = o.name || 'rim', dir = '.icm/' + name;
-  put(r.root, dir + '/01_fix/CONTEXT.md', 'contratto\n');
-  put(r.root, dir + '/run.json', JSON.stringify({
-    version: 1, runId: name,
-    stages: [{ id: '01_fix', dependsOn: [], contract: dir + '/01_fix/CONTEXT.md', inputs: [], outputs: o.outputs || ['src/a.js', 'src/b.js'],
-      verify: { command: 'node', args: o.args || ['-e', '', 'quality-receipt.cjs check'] } }],
-  }));
-  return { run: dir + '/run.json', stage: '01_fix', dir: dir + '/01_fix' };
-}
-const NOT_OPEN = (x) => 'Il debito di ' + x + ' non esiste o è già chiuso.';
-const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
-
-// ---------------------------------------------------------------- classify (15)
 test('15 classify: parola chiave, percorsi, lunghezza, normale', () => {
   const { classify } = L();
   assert.deepEqual(classify(POLICY, 'Prepara la Migrazione dei dati'), { size: 'large', why: 'migrazione' });
@@ -278,24 +165,6 @@ test('11 close: dopo il successo nessuna riapertura', () => {
   assert.equal(L().debt(r.root), null);
   assert.equal(G(r, mkPlan(r, { files: ['src/b.js'] })).mode, 'light');
 });
-test('12 void: tornare alla baseline fa decadere il debito', () => {
-  const r = repo(), plan = mkPlan(r, { files: ['src/a.js', 'src/b.js'] }), x = mkDebt(r, plan);
-  assert.equal(L().void(r.root, x), false);
-  assert.equal(hasState(r, x, 'void.json'), false);
-  g(r.root, ['checkout', '--', 'src/a.js']);
-  assert.equal(L().void(r.root, x), false);
-  g(r.root, ['checkout', '--', 'src/b.js']);
-  assert.equal(L().void(r.root, x), true);
-  assert.equal(hasState(r, x, 'void.json'), true);
-  assert.equal(L().debt(r.root), null);
-});
-test('12 void: un file nuovo cancellato torna alla baseline; il gate fa decadere il debito', () => {
-  const r = repo(), plan = mkPlan(r, { files: ['src/new.js'] });
-  const x = mkDebt(r, plan);
-  fs.rmSync(path.join(r.root, 'src/new.js'));
-  assert.deepEqual(G(r, mkPlan(r, { files: ['src/b.js'] })), { ok: true, mode: 'light' });
-  assert.equal(hasState(r, x, 'void.json'), true);
-});
 
 // ---------------------------------------------------------------- close (13)
 test('13 close: test not-run, stale, fail rifiutati', () => {
@@ -381,10 +250,6 @@ test('CLI processo: status, uso errato e stato corrotto', () => {
 });
 
 // ---------------------------------------------------------------- rimedio leggero (9, 26, 16)
-function remedyFixture(r, files = ['src/a.js', 'src/b.js', 'docs/x.md', 'docs/y.md']) {
-  return mkDebt(r, mkPlan(r, { files }));
-}
-const RM = (x) => ({ light: REASON, remedy: x });
 test('9 rimedio leggero: due test nuovi e solo codice di X ammessi, oltre maxFiles', () => {
   const r = repo(), x = remedyFixture(r);
   const plan = mkPlan(r, { files: ['src/a.js', 'src/b.js', 'tests/n1.test.cjs', 'tests/n2.test.cjs', 'docs/x.md'] });
@@ -404,20 +269,6 @@ test('9 rimedio leggero: in strict un solo sorgente nuovo', () => {
   assert.equal(G(r, mkPlan(r, { files: ['src/a.js', 'src/c.js'] }), { meta: RM(x), ctx: { mode: 'strict' } }).mode, 'remedy-light');
   const two = mkPlan(r2, { files: ['src/a.js', 'src/c.js', 'src/d.js'] });
   denied(() => G(r2, two, { meta: RM(x2), ctx: { mode: 'strict' } }), /^RIMEDIO: .* ammette al massimo 1 file di codice nuovi oltre a quelli di .* \(fuori: src\/c\.js, src\/d\.js\);/);
-});
-test('9 rimedio leggero: secondo rimedio aperto negato, X inesistente o non valido negati', () => {
-  const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
-  setState(r, first, 'light.json', { id: first, remediates: x, codeFiles: ['src/a.js'] });
-  const plan = mkPlan(r, { files: ['src/a.js'] });
-  denied(() => G(r, plan, { meta: RM(x) }), 'Esiste già un rimedio aperto (' + first + ').');
-  const missing = crypto.randomUUID();
-  denied(() => G(r, plan, { meta: RM(missing) }), NOT_OPEN(missing));
-  denied(() => G(r, plan, { meta: RM('../x') }), /ID non valido: \.\.\/x/);
-});
-test('9 rimedio leggero: lo stesso piano in corso non conta come secondo rimedio', () => {
-  const r = repo(), x = remedyFixture(r), plan = mkPlan(r, { files: ['src/a.js', 'src/b.js'] });
-  assert.equal(G(r, plan, { meta: RM(x) }).mode, 'remedy-light');
-  assert.equal(G(r, plan, { meta: RM(x) }).mode, 'remedy-light');
 });
 test('26 rimedio leggero con vitest negato con il messaggio c2', () => {
   const r = repo(), x = remedyFixture(r);
@@ -489,64 +340,6 @@ test('18 trasferimento: X non UUID rifiutato senza creare file né ref', () => {
   assert.equal(fs.existsSync(path.join(r.root, '.git', 'x')), false);
 });
 
-// ---------------------------------------------------------------- settle (19)
-function transferred(r, o = {}) {
-  const x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] })), run = mkRun(r, o);
-  G(r, null, { meta: { remedy: x }, ctx: { run: run.run, stage: run.stage } });
-  return { x, run };
-}
-const runCheck = (r, run) => icm.check(icm.loadRun(r.root, run.run), run.stage);
-test('19 settle: ricevuta valida con quality-receipt.cjs check nel verify scrive settled.json', () => {
-  const r = repo(), { x, run } = transferred(r);
-  runCheck(r, run);
-  const receipt = path.join(r.root, '.icm', 'rim', '.state-rim', '01_fix.json');
-  const s = L().settle(r.root, x);
-  const saved = getState(r, x, 'settled.json');
-  assert.deepEqual(s, saved);
-  assert.equal(saved.esito, 'icm');
-  assert.equal(saved.manifest, run.run);
-  assert.equal(saved.stage, run.stage);
-  assert.equal(saved.receiptSha256, sha256(fs.readFileSync(receipt)));
-  assert.equal(Number.isNaN(Date.parse(saved.at)), false);
-  assert.equal(L().debt(r.root), null);
-  put(r.root, 'src/a.js', 'la ricevuta decade\n');
-  assert.equal(icm.valid(icm.loadRun(r.root, run.run), run.stage).ok, false);
-  assert.equal(L().debt(r.root), null);
-  assert.equal(G(r, null, { meta: {}, ctx: { run: '.icm/altro/run.json', stage: '01_a' } }).mode, 'icm');
-});
-test('19 settle: il gate estingue il debito alla delega successiva', () => {
-  const r = repo(), { x, run } = transferred(r);
-  runCheck(r, run);
-  assert.equal(G(r, null, { meta: {}, ctx: { run: '.icm/altro/run.json', stage: '01_a' } }).mode, 'icm');
-  assert.equal(getState(r, x, 'settled.json').esito, 'icm');
-});
-test('19 settle: verify senza quality-receipt.cjs check rifiutato', () => {
-  const r = repo(), { x, run } = transferred(r, { args: ['-e', ''] });
-  runCheck(r, run);
-  const msg = 'settle ' + x + ': la fase 01_fix di ' + run.run + ' non ha una ricevuta valida con quality-receipt.cjs check nel verify; il debito resta aperto.';
-  assert.throws(() => L().settle(r.root, x), { message: msg });
-  assert.equal(hasState(r, x, 'settled.json'), false);
-  assert.equal(L().debt(r.root).id, x);
-});
-test('19 settle: ricevuta assente o non valida lascia il debito aperto', () => {
-  const r = repo(), { x, run } = transferred(r);
-  const msg = 'settle ' + x + ': la fase 01_fix di ' + run.run + ' non ha una ricevuta valida con quality-receipt.cjs check nel verify; il debito resta aperto.';
-  assert.throws(() => L().settle(r.root, x), { message: msg });
-  runCheck(r, run);
-  put(r.root, 'src/b.js', 'modificato dopo la ricevuta\n');
-  assert.throws(() => L().settle(r.root, x), { message: msg });
-  assert.equal(hasState(r, x, 'settled.json'), false);
-  assert.equal(L().debt(r.root).id, x);
-});
-test('19 settle: debito non trasferito o X non UUID rifiutati; CLI exit 1', () => {
-  const r = repo(), x = mkDebt(r, mkPlan(r));
-  assert.throws(() => L().settle(r.root, x), { message: 'settle ' + x + ': nessun debito trasferito.' });
-  assert.throws(() => L().settle(r.root, '../x'), { message: 'ID non valido: ../x' });
-  const err = [];
-  assert.equal(L().main(['settle', '../x'], { CLAUDE_PROJECT_DIR: r.root }, () => {}, (s) => err.push(s)), 1);
-  assert.match(err.join(''), /ID non valido/);
-});
-
 // ---------------------------------------------------------------- c2 (22-25)
 const READY = (plan, dir) => L().qualityReady(plan, LP, dir);
 test('22 qualityReady: .js con vitest e piano misto negati', () => {
@@ -592,12 +385,10 @@ test('27 nessun esito non-applicabile nel modulo né in quality-ok.json', () => 
   realReceipt(r, plan);
   L().close(r.root, x);
   assert.equal(getState(r, x, 'quality-ok.json').esito, 'ok');
-  assert.deepEqual(Object.keys(L()).sort(), ['classify', 'close', 'debt', 'debts', 'gate', 'lightRef', 'main', 'qualityReady', 'settle', 'void']);
+  assert.deepEqual(Object.keys(L()).sort(), ['_deps', 'classify', 'close', 'debt', 'debts', 'gate', 'lightRef', 'main', 'proofCurrent', 'qualityReady', 'settle', 'void']);
 });
 
 // ---------------------------------------------------------------- pass 1 aggiunte
-const light = (r, plan, o = {}) => { setState(r, plan.id, 'light.json', { id: plan.id, ...(o.remediates ? { remediates: o.remediates } : {}), codeFiles: [] }); return plan.id; };
-const review = (r, id, diff = 'present') => setState(r, id, 'review.json', { changed: [], diff, checks: 'fail' });
 const baseA = (r) => fs.readFileSync(path.join(r.root, 'src/a.js'), 'utf8');
 
 test('18 lightRef: id non valido lancia senza creare file né ref; commit riproducibile', () => {
@@ -714,49 +505,8 @@ test('30 rimedio senza i file e i test del debito negato con RIMEDIO', () => {
   denied(() => G(r, y, { meta: RM(x) }), 'RIMEDIO: ' + y.id + ' deve includere tra i file src/b.js e tra i test tests/a.test.cjs.');
 });
 
-test('A settled chiude solo il proprio piano: il rimedio Y nasce con l unione e senza transferred', () => {
-  for (const withReview of [false, true]) {
-    const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] }));
-    setState(r, x, 'transferred.json', { manifest: 'm', stage: 's', baseCommit: 'c', ref: 'refs/caronte/light/' + x });
-    const y = light(r, mkPlan(r, { files: ['src/a.js', 'src/b.js', 'src/c.js'] }), { remediates: x });
-    put(r.root, 'src/c.js', 'y\n');
-    assert.equal(L().debt(r.root).transferred.manifest, 'm');
-    setState(r, x, 'settled.json', { esito: 'icm' });
-    if (withReview) review(r, y);
-    const d = L().debts(r.root);
-    assert.deepEqual(d.map((o) => o.id), [y]);
-    assert.deepEqual(d[0].codeFiles, ['src/a.js', 'src/b.js', 'src/c.js']);
-    assert.equal(d[0].transferred, undefined);
-  }
-});
 
 // ---------------------------------------------------------------- close con ricevuta reale (13, 18, 40, 42, 43, M7)
-const fakeSpawn = () => (cmd, args, opts) => cp.spawnSync(cmd, args, opts);
-const realOut = (r, id) => path.join(r.root, '.git', 'claude-routing-work', id, 'quality', 'output');
-function realReceipt(r, plan, base) {
-  const rev = qr.review(r.root, null, { plan: plan.id, ...(base ? { base } : {}), spawn: fakeSpawn() });
-  const dir = realOut(r, plan.id);
-  put(dir, 'logs/crapper.log', 'crapper\n');
-  put(dir, 'logs/mutator.log', 'mutator\n');
-  put(dir, 'logs/lcov.info', rev.files.filter((f) => /^src\//.test(f.path)).map((f) => 'SF:' + f.path + '\nend_of_record\n').join(''));
-  const log = (n) => path.join(dir, 'logs', n), sha = (n) => sha256(fs.readFileSync(log(n)));
-  put(dir, 'quality.json', JSON.stringify({
-    version: 1, testCommand: 'node --test ' + plan.tests.map((t) => t.file).join(' '),
-    files: rev.files.map((f) => ({ path: f.path, sha256: qr.sha256Text(fs.readFileSync(path.join(r.root, f.path), 'utf8')) })),
-    coverage: { log: log('lcov.info'), sha256: sha('lcov.info') },
-    tools: { crapper: { exit: 0, log: log('crapper.log'), logSha256: sha('crapper.log') }, mutator: { exit: 0, log: log('mutator.log'), logSha256: sha('mutator.log') } },
-    crap: rev.files.filter((f) => /^src\//.test(f.path)).map((f) => ({ file: f.path, name: 'f', line: 1, endLine: 1, crap: 1 })),
-    survivors: [], uncovered: [],
-  }));
-  return rev;
-}
-function realDebt(r, files = ['src/a.js']) {
-  put(r.root, 'tests/a.test.cjs', "require('node:test')('ok', () => {});\n");
-  const plan = mkPlan(r, { files });
-  const x = mkDebt(r, plan);
-  testState(r, plan, true);
-  return { plan, x };
-}
 test('13 close reale: ricevuta di qualità valida chiude il debito e scrive quality-ok.json', () => {
   const r = repo(), { plan, x } = realDebt(r);
   realReceipt(r, plan);

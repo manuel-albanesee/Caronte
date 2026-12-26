@@ -10,9 +10,8 @@ const qr = require('./quality-receipt.cjs');
 const icm = require('./icm.cjs');
 
 const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const OWN_MARKS = ['quality-ok.json', 'void.json', 'superseded.json', 'settled.json'];
 const TOOLS = ['crapper', 'dryer', 'mutator'];
-const CHECK_MARK = 'quality-receipt.cjs check';
+const HEX64 = /^[0-9a-f]{64}$/;
 const PATH_RE = /(?:[\w.-]+\/)*[\w-]+\.[A-Za-z][A-Za-z0-9]{0,4}\b/g;
 const USAGE = 'Uso: light-path.cjs status | close <id> | settle <id>';
 
@@ -24,7 +23,12 @@ function git(root, args, env) {
   if (r.status !== 0) throw new Error('git ' + args[0] + ': ' + (r.stderr || '').trim());
   return r.stdout;
 }
-const workRoot = (root) => path.join(git(root, ['rev-parse', '--absolute-git-dir']).trim(), 'claude-routing-work');
+// La directory Git di una radice non cambia durante il processo: una sola chiamata a git per radice.
+const workRoots = new Map();
+function workRoot(root) {
+  if (!workRoots.has(root)) workRoots.set(root, path.join(git(root, ['rev-parse', '--absolute-git-dir']).trim(), 'claude-routing-work'));
+  return workRoots.get(root);
+}
 const dirOf = (root, id) => path.join(workRoot(root), id);
 const stateFile = (root, id, name) => path.join(dirOf(root, id), name);
 const has = (root, id, name) => fs.existsSync(stateFile(root, id, name));
@@ -77,11 +81,69 @@ function classify(policy, objective) {
   return { size: 'normal', why: '' };
 }
 
+// ---- marker di chiusura: contano solo se ben formati; un file presente ma malformato non chiude nulla
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const FIELD = {
+  text: (v) => typeof v === 'string' && v !== '',
+  hex: (v) => HEX64.test(String(v)),
+  date: (v) => typeof v === 'string' && !Number.isNaN(Date.parse(v)),
+  list: (v) => Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string'),
+  icm: (v) => v === 'icm',
+  ok: (v) => v === 'ok',
+  why: (v) => v === 'deleted' || v === 'baseline',
+};
+const SETTLED_V1 = { esito: 'icm', manifest: 'text', stage: 'text', receiptSha256: 'hex', at: 'date' };
+const SETTLED_V2 = {
+  ...SETTLED_V1,
+  'scope.debt': 'text', 'scope.owner': 'text', 'scope.root': 'text', 'scope.base': 'text', 'scope.files': 'list', 'scope.tests': 'list', 'scope.stageDir': 'text',
+  'attempt.transferredSha256': 'hex', 'attempt.icmAt': 'date',
+  'artifacts.quality': 'hex', 'artifacts.review': 'hex', 'artifacts.icmReceipt': 'hex', 'artifacts.policy': 'hex',
+};
+const valueAt = (data, key) => key.split('.').reduce((v, k) => (isObj(v) ? v[k] : undefined), data);
+const badField = (data, shape) => {
+  const key = Object.keys(shape).find((k) => !FIELD[shape[k]](valueAt(data, k)));
+  return key ? 'campo ' + key + ' mancante o di tipo errato' : null;
+};
+function supersededReason(data, root, id) {
+  if (!ID_PATTERN.test(String(data.by)) || data.by === id) return 'campo by mancante o di tipo errato';
+  const light = state(root, data.by, 'light.json');
+  return light && light.remediates === id ? null : 'il piano ' + data.by + ' non è un rimedio di questo debito';
+}
+function settledReason(data, root, id) {
+  if (data.version === undefined) return badField(data, SETTLED_V1);
+  if (data.version !== 2) return 'versione ' + data.version + ' non supportata';
+  const bad = badField(data, SETTLED_V2);
+  if (bad) return bad;
+  const t = state(root, id, 'transferred.json');
+  const same = data.scope.debt === id && t && t.manifest === data.manifest && t.stage === data.stage;
+  return same ? null : 'scope di un altro debito';
+}
+const MARKER_REASON = {
+  'quality-ok.json': (data) => badField(data, { esito: 'ok', sha: 'hex' }),
+  'void.json': (data) => badField(data, { reason: 'why' }),
+  'superseded.json': supersededReason,
+  'settled.json': settledReason,
+};
+// { ok, data, reason }: reason spiega perché un marker presente non vale.
+function readMarker(root, id, name) {
+  if (!has(root, id, name)) return { ok: false, data: null, reason: null };
+  let data = null;
+  try { data = state(root, id, name); } catch { /* non JSON: motivo sotto */ }
+  const reason = isObj(data) ? MARKER_REASON[name](data, root, id) : 'JSON non valido';
+  return { ok: reason === null, data, reason };
+}
+const markerOk = (root, id, name) => readMarker(root, id, name).ok;
+const isClosed = (root, id) => Object.keys(MARKER_REASON).some((name) => markerOk(root, id, name));
+function markerProblems(root) {
+  return ids(root).flatMap((id) => Object.keys(MARKER_REASON).flatMap((name) => {
+    const { reason } = readMarker(root, id, name);
+    return reason ? [id + '/' + name + ': marker malformato (' + reason + '); il debito non è considerato chiuso.'] : [];
+  }));
+}
+
 // ---- debito
 const hasReview = (root, id) => has(root, id, 'review.json');
-const ownClosed = (root, id) => OWN_MARKS.some((m) => has(root, id, m));
-const isClosed = ownClosed;
-const transferOwner = (root, id) => chain(root, id).find((m) => has(root, m, 'transferred.json') && !has(root, m, 'settled.json'));
+const transferOwner = (root, id) => chain(root, id).find((m) => has(root, m, 'transferred.json') && !markerOk(root, m, 'settled.json'));
 function chain(root, id) {
   const out = [];
   for (let c = id; c && !out.includes(c); c = (state(root, c, 'light.json') || {}).remediates) out.push(c);
@@ -150,30 +212,82 @@ function openDebts(root) {
 const debt = (root) => openDebts(root)[0] || null;
 function voidDebt(root, id) {
   validId(id);
-  const before = has(root, id, 'void.json');
+  const before = markerOk(root, id, 'void.json');
   verdictOf(root, id, new Map());
-  return !before && has(root, id, 'void.json');
+  return !before && markerOk(root, id, 'void.json');
 }
 
-// ---- settle: debito trasferito a una fase ICM chiusa con quality-receipt.cjs check
-function receiptOf(root, t) {
+// ---- settle: debito trasferito a una fase ICM, chiuso solo rieseguendo il controllo di qualità della fase
+const _deps = { check: qr.check };
+const settleError = (id, why) => new Error('settle ' + id + ': ' + why + '; il debito resta aperto.');
+const fileSha = (file) => (fs.existsSync(file) ? sha256(fs.readFileSync(file)) : null);
+const POLICY_FILE = path.join('.claude', 'routing', 'policy.json');
+
+// Fase che ha preso il debito, con ricevuta ICM valida.
+function stageOf(root, id, t) {
   const run = icm.loadRun(root, t.manifest);
-  const s = run.data.stages.find((x) => x.id === t.stage);
-  const verify = [s.verify.command, ...s.verify.args].join(' ');
-  if (!verify.includes(CHECK_MARK) || !icm.valid(run, t.stage).ok) return null;
-  return path.join(run.stateDir, t.stage + '.json');
+  const stage = run.data.stages.find((x) => x.id === t.stage);
+  const seen = stage ? icm.valid(run, t.stage) : { ok: false, reason: 'fase assente dal manifest' };
+  if (!seen.ok) throw settleError(id, 'la fase ' + t.stage + ' di ' + t.manifest + ' non ha una ricevuta ICM valida (' + seen.reason + ')');
+  return { stage, dir: path.posix.dirname(stage.contract), receipt: path.join(run.stateDir, t.stage + '.json') };
+}
+function artifactOf(root, id, dir, name) {
+  try {
+    const data = readJson(path.join(root, dir, 'output', name));
+    if (isObj(data)) return data;
+  } catch { /* illeggibile: stesso rifiuto di un file assente */ }
+  throw settleError(id, dir + '/output/' + name + ' assente o illeggibile');
+}
+function requireCovered(root, id, ctx) {
+  const measured = new Set((artifactOf(root, id, ctx.dir, 'quality.json').files || []).map((f) => f.path));
+  const files = codeFilesOf(root, id);
+  const missing = files.filter((f) => !ctx.stage.outputs.includes(f) || !measured.has(f));
+  if (missing.length) throw settleError(id, 'file di codice del debito non coperti dalla fase o da quality.json: ' + missing.join(', '));
+  return files;
+}
+function requireBase(root, id, ctx) {
+  const base = 'light:' + rootOf(root, id), { baseRef } = artifactOf(root, id, ctx.dir, 'review.json');
+  if (baseRef === base) return base;
+  throw settleError(id, 'review della fase con base ' + (baseRef || 'assente') + ', attesa ' + base + '; rigenera con review ' + ctx.dir + ' --base ' + base + ' e poi check ' + ctx.dir);
+}
+// Artefatti a cui è legata la prova: servono a settle e alla diagnostica di status.
+function artifactShas(root, dir, receipt) {
+  return {
+    quality: fileSha(path.join(root, dir, 'output', 'quality.json')),
+    review: fileSha(path.join(root, dir, 'output', 'review.json')),
+    icmReceipt: fileSha(receipt),
+    policy: fileSha(path.join(root, POLICY_FILE)),
+  };
 }
 function settle(root, id) {
   validId(id);
   const t = state(root, id, 'transferred.json');
   if (!t) throw new Error('settle ' + id + ': nessun debito trasferito.');
-  const receipt = receiptOf(root, t);
-  if (!receipt) {
-    throw new Error('settle ' + id + ': la fase ' + t.stage + ' di ' + t.manifest + ' non ha una ricevuta valida con quality-receipt.cjs check nel verify; il debito resta aperto.');
-  }
-  return save(root, id, 'settled.json', {
-    esito: 'icm', manifest: t.manifest, stage: t.stage, receiptSha256: sha256(fs.readFileSync(receipt)), at: new Date().toISOString(),
-  });
+  const ctx = stageOf(root, id, t);
+  const files = requireCovered(root, id, ctx), base = requireBase(root, id, ctx), tests = nodeTests(root, id);
+  const res = _deps.check(root, ctx.dir, tests);
+  if (!res.ok) throw settleError(id, 'prova di qualità non valida (quality-receipt.cjs check ' + ctx.dir + '): ' + res.reasons.join('; '));
+  const artifacts = artifactShas(root, ctx.dir, ctx.receipt);
+  const proof = {
+    version: 2, esito: 'icm', manifest: t.manifest, stage: t.stage, receiptSha256: artifacts.icmReceipt, at: new Date().toISOString(),
+    scope: { debt: id, owner: id, root: rootOf(root, id), base, files, tests, stageDir: ctx.dir },
+    attempt: { transferredSha256: fileSha(stateFile(root, id, 'transferred.json')), icmAt: readJson(ctx.receipt).at },
+    artifacts,
+  };
+  const bad = settledReason(proof, root, id);
+  if (bad) throw settleError(id, 'prova incompleta (' + bad + ')');
+  return save(root, id, 'settled.json', proof);
+}
+// La chiusura registrata resta valida nello storico; qui si dice se la prova descrive ancora i file attuali.
+function proofCurrent(root, id) {
+  const { ok, data } = readMarker(root, id, 'settled.json');
+  if (!ok) return { ok: false, motivi: ['settled.json assente o malformato'] };
+  if (data.version !== 2) return { ok: false, motivi: ['prova storica senza artefatti'] };
+  let receipt = '';
+  try { receipt = path.join(icm.loadRun(root, data.manifest).stateDir, data.stage + '.json'); } catch { /* run assente: ricevuta mancante */ }
+  const now = artifactShas(root, data.scope.stageDir, receipt);
+  const motivi = Object.keys(now).filter((k) => now[k] !== data.artifacts[k]).map((k) => k + ' cambiato dopo il settle');
+  return { ok: motivi.length === 0, motivi };
 }
 function trySettle(root, d) {
   const owner = transferOwner(root, d.id);
@@ -303,7 +417,7 @@ function requireThresholds(lp, mode, plan, codeFiles) {
 }
 function remedyOpen(root, id, x) {
   const light = state(root, id, 'light.json');
-  return Boolean(light) && light.remediates === x && !ownClosed(root, id) && !hasReview(root, id);
+  return Boolean(light) && light.remediates === x && !isClosed(root, id) && !hasReview(root, id);
 }
 const nodeTests = (root, id) => ((state(root, id, 'plan.json') || {}).tests || []).filter((t) => t.runner === 'node').map((t) => t.file);
 function requireIncluded(root, plan, d) {
@@ -364,7 +478,12 @@ function runCommand(root, argv) {
   const [cmd, id] = argv;
   if (cmd === 'close') return close(root, id);
   if (cmd === 'settle') return settle(root, id);
-  return { debts: openDebts(root) };
+  return statusOf(root);
+}
+function statusOf(root) {
+  const debts = openDebts(root), marker = markerProblems(root);
+  const storiche = ids(root).filter((id) => markerOk(root, id, 'settled.json')).map((id) => ({ id, ...proofCurrent(root, id) })).filter((p) => !p.ok);
+  return { debts, ...(marker.length ? { marker } : {}), ...(storiche.length ? { storiche } : {}) };
 }
 function main(argv, env, out, err) {
   const arity = { status: 1, close: 2, settle: 2 }[argv[0]];
@@ -378,6 +497,6 @@ function main(argv, env, out, err) {
   }
 }
 
-module.exports = { classify, gate, debt, debts: openDebts, qualityReady, close, void: voidDebt, settle, lightRef, main };
+module.exports = { classify, gate, debt, debts: openDebts, qualityReady, close, void: voidDebt, settle, proofCurrent, lightRef, main, _deps };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2), process.env, console.log, console.error);
