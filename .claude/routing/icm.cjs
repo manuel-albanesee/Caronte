@@ -43,6 +43,7 @@ function loadRun(root, name) {
     if (s.rules !== undefined && !validRules(s.rules)) throw Error('rules di fase non valide: ' + s.id);
     seen.add(s.id);
   }
+  if (data.formalPlan !== undefined) filePath(root, data.formalPlan);
   const dirName = path.relative(root, path.join(path.dirname(manifest), '.state-' + data.runId));
   return { root, manifest, data, stateDir: filePath(root, dirName) };
 }
@@ -158,15 +159,18 @@ function status(run) {
     stages,
   };
 }
-function gate(run, id) {
+// Dipendenze, piano formale e file della fase. plan è null con i controlli formali spenti.
+function gated(run, id) {
   const s = stage(run, id);
   for (const d of s.dependsOn) {
     const result = valid(run, d);
     if (!result.ok) throw Error(`ICM BLOCCATO ${id}: ${d}, ${result.reason}`);
   }
+  const plan = require('./formal/planner.cjs').gateCheck(run, id, { filePath, passed: d => valid(run, d).ok });
   digestFiles(run, [s.contract, ...s.inputs]);
-  return s;
+  return { stage: s, plan };
 }
+function gate(run, id) { return gated(run, id).stage; }
 function save(run, id, record) {
   fs.mkdirSync(run.stateDir, { recursive: true });
   const f = stateFile(run, id), tmp = f + '.' + process.pid + '.tmp';
@@ -211,7 +215,7 @@ function main() {
     const run = loadRun(process.env.CLAUDE_PROJECT_DIR || process.cwd(), manifest); let result;
     if (action === 'status') {
       result = status(run);
-    } else if (action === 'gate') { gate(run, id); result = { stage: id, ready: true }; }
+    } else if (action === 'gate') { const { plan } = gated(run, id); result = { stage: id, ready: true, ...(plan ? { plan } : {}) }; }
     else result = check(run, id);
     console.log(JSON.stringify(result));
   } catch (e) { console.error(e.message); process.exitCode = 1; }

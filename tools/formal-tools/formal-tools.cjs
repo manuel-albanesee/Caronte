@@ -226,6 +226,14 @@ function checkEntry(c, name, entry) {
   return got === entry.sha256 ? { file } : { error: alteredMessage(name) };
 }
 
+// Solo Z3, per il planner: percorso ricontrollato con l'impronta del manifest, oppure un codice di errore. Non serve Java.
+function resolveZ3({ env = process.env, home = os.homedir(), root = toolsRoot(env, home) } = {}) {
+  const entry = (readManifest(root) || {}).z3;
+  const got = entry ? fileSha(path.join(root, entry.path)) : null;
+  if (got === null) return { code: 'FV_Z3_MISSING' };
+  return got === entry.sha256 ? { file: path.join(root, entry.path), version: entry.version, sha256: got } : { code: 'FV_Z3_ALTERED' };
+}
+
 function check(opts) {
   const c = context(opts);
   const manifest = readManifest(c.root) || {};
@@ -284,7 +292,7 @@ function cli(argv, io = {}, opts) {
 
 module.exports = {
   TLA, Z3, toolsRoot, assetFor, parseJavaVersion, javaCommand, compareVersions, pickEntries,
-  renameRetry, install, check, resolve, cli, context, detectGlibc, defaultDownload, defaultRun, defaultSleep,
+  renameRetry, install, check, resolve, resolveZ3, cli, context, detectGlibc, defaultDownload, defaultRun, defaultSleep,
 };
 
 if (require.main === module) process.exitCode = cli(process.argv.slice(2));
