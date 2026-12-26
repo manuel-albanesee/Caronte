@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { deliveryEvent } = require('./telemetry.cjs');
 const { filePath } = require('./icm.cjs');
 const state = require('./state.cjs');
-const { digestOf } = require('./formal/config.cjs');
+const { digestOf, loadPolicy } = require('./formal/config.cjs');
 
 const runner = 'node .claude/routing/delivery.cjs';
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -541,6 +541,26 @@ function checkDirectEdit(event, { repo, spec }) {
   const absolute = path.resolve(event.cwd || repo.root, target);
   if (!spec.files.some(file => relativeFile(repo.root, file, true) === absolute)) throw Error('File fuori dal perimetro scrivibile: ' + target);
 }
+// Difficoltà nel solo registrare l'operazione: in osservazione non fermano un worker già legato.
+const TRACKING_ONLY = new Set(['FV_BUSY', 'FV_LIMIT']);
+// Ultimo passo e unico punto che lega la delega: fallisce se nel frattempo è cambiata o un altro worker l'ha presa.
+function beginOperation({ repo, grant, shell }, event) {
+  const { mode } = loadPolicy({ root: repo.root }).effective;
+  const op = mode !== 'off' && event.tool_use_id ? { id: event.tool_use_id, tool: event.tool_name, kind: shell ? 'shell' : 'edit' } : null;
+  try { state.begin(repo.state, grant, event.agent_id, op); } catch (error) {
+    if (mode === 'enforce' || grant.agent !== event.agent_id || !TRACKING_ONLY.has(error.code)) throw error;
+  }
+}
+// Conclusione osservata da un hook successivo allo strumento, riuscito, fallito o negato da altri.
+function completeOperation(root, event) {
+  if (!event.agent_id || !event.tool_use_id) return false;
+  return state.complete(locate(root).state, { agent: event.agent_id, toolUseId: event.tool_use_id });
+}
+// Fine di un worker (SubagentStop) o della sessione (SessionEnd).
+function stopOperations(root, event) {
+  const who = event.agent_id ? { agent: event.agent_id } : { session: event.session_id };
+  return state.reconcile(locate(root).state, who);
+}
 function enforceWorker(root, event) {
   if (!event.agent_id || routeSpecialProfile(root, event)) return;
   const strict = isolationStrict(root);
@@ -552,8 +572,7 @@ function enforceWorker(root, event) {
   if (assignment.shell) checkShell(root, event, assignment);
   else if (assignment.spec.isolation) checkIsolatedEdit(root, event, assignment);
   else checkDirectEdit(event, assignment);
-  // Ultimo passo e unico punto che lega la delega: fallisce se nel frattempo è cambiata o un altro worker l'ha presa.
-  state.bind(assignment.repo.state, assignment.grant, event.agent_id);
+  beginOperation(assignment, event);
 }
 // Cancellazione di un file del piano nella copia candidata (il worker non ha altri strumenti per cancellare).
 function remove(root, id, rel) {
@@ -889,6 +908,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, nodeTypeScriptFlags, testCommand,
 };

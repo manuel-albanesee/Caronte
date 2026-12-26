@@ -1,9 +1,19 @@
 const fs = require('node:fs');
 const { filterBuildOutput } = require('../routing/build-output.cjs');
+const { completeOperation, stopOperations } = require('../routing/delivery.cjs');
 const { toolEvent, collectUsage } = require('../routing/telemetry.cjs');
+const CLOSE = {
+  PostToolUse: completeOperation, PostToolUseFailure: completeOperation, PermissionDenied: completeOperation,
+  SubagentStop: stopOperations, SessionEnd: stopOperations,
+};
+// Un errore qui lascia l'operazione aperta: la chiude la fine del worker. Non deve togliere la telemetria.
+function closeOperation(root, event) {
+  try { CLOSE[event.hook_event_name]?.(root, event); } catch { /* resta in volo */ }
+}
 try {
   const event = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, ''));
   const root = process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
+  closeOperation(root, event);
   switch (event.hook_event_name) {
     case 'PostToolUse': {
       const filtered = process.env.CARONTE_FILTER_BUILD_OUTPUT === '0' ? null : filterBuildOutput(event);
