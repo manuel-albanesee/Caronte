@@ -20,7 +20,7 @@ function buildRecord(kind, decision, { now, event, mode, policyDigest, salt, ses
   for (const name of DECISION_FIELDS) record[name] = decision[name];
   return { ...record, policyDigest, sessionRef: session ? sessionRef(salt, session) : null };
 }
-const scalar = value => value === null || value === undefined || ['string', 'number', 'boolean'].includes(typeof value);
+const scalar = value => value == null || ['string', 'number', 'boolean'].includes(typeof value);
 function encode(record) {
   if (Object.entries(record).some(([name, value]) => !FIELDS.includes(name) || !scalar(value))) return { ok: false, code: 'FV_AUDIT_FIELD' };
   const line = JSON.stringify(record) + '\n';

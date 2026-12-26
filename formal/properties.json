@@ -69,6 +69,14 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R6b: con policy.json corrotta la Read del coordinatore e' negata",
             "difetto": "R6b"
+          },
+          {
+            "file": "tests/formal-config.test.cjs",
+            "test": "F02 T02: una policy host non valida lascia i valori predefiniti"
+          },
+          {
+            "file": "tests/formal-contracts.test.cjs",
+            "test": "F02 T02: identità mancante o vuota, richiesta assente o vuota"
           }
         ],
         "T05": [
@@ -304,6 +312,10 @@
           {
             "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
             "test": "F09 T01: il comparatore segnala un diniego diventato permesso sintetico"
+          },
+          {
+            "file": "tests/formal-contracts.test.cjs",
+            "test": "F09 T01: un diniego storico resta un diniego in ogni combinazione"
           }
         ],
         "T19": [],
@@ -361,7 +373,7 @@
             "difetto": "R3a"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T23: verify che stampa quality-receipt.cjs check ed esce 0, con qr.check reale: settle rifiuta"
           }
         ],
@@ -372,46 +384,46 @@
             "difetto": "R3b"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: marker malformati non chiudono il debito e status li segnala (quality-ok, void, superseded)"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: marker malformati: settled v1 e v2, ogni campo, versione, scope e transferred"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: un settled v1 ben formato resta una chiusura storica"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: dopo il settle policy.json, quality.json o review.json cambiati non riaprono il debito, status lo segnala"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: base diversa o assente rifiutata prima del controllo"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: file del debito fuori dagli output o da quality.json, test del piano passati al check"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: fase assente dal manifest rifiutata"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T24: senza policy.json la prova è incompleta e settle rifiuta"
           }
         ],
         "T25": [],
         "T26": [
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T26: rimedio leggero chiuso con close e ricevuta reale"
           },
           {
-            "file": "tests/light-path.test.cjs",
+            "file": "tests/light-path-settle.test.cjs",
             "test": "F11 T26: rimedio ICM chiuso con settle e prova v2 completa (qualità reale)"
           }
         ],

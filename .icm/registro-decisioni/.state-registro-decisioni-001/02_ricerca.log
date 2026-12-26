@@ -1,0 +1,372 @@
+TAP version 13
+# Subtest: caso 1: nomi validi e non validi con messaggio esatto
+ok 1 - caso 1: nomi validi e non validi con messaggio esatto
+  ---
+  duration_ms: 1.31323
+  type: 'test'
+  ...
+# Subtest: caso 1: confini di 3, 8 e 9 parole
+ok 2 - caso 1: confini di 3, 8 e 9 parole
+  ---
+  duration_ms: 0.136858
+  type: 'test'
+  ...
+# Subtest: caso 2: accento, maiuscola, trattini doppi e estensione
+ok 3 - caso 2: accento, maiuscola, trattini doppi e estensione
+  ---
+  duration_ms: 0.119556
+  type: 'test'
+  ...
+# Subtest: caso 3: front matter con CRLF e valori con due punti
+ok 4 - caso 3: front matter con CRLF e valori con due punti
+  ---
+  duration_ms: 0.902956
+  type: 'test'
+  ...
+# Subtest: caso 3: righe vuote nel front matter ignorate, fence con spazi finali
+ok 5 - caso 3: righe vuote nel front matter ignorate, fence con spazi finali
+  ---
+  duration_ms: 0.101169
+  type: 'test'
+  ...
+# Subtest: caso 4: front matter assente o non chiuso
+ok 6 - caso 4: front matter assente o non chiuso
+  ---
+  duration_ms: 0.886052
+  type: 'test'
+  ...
+# Subtest: caso 5: riga senza due punti, campo sconosciuto e ripetuto
+ok 7 - caso 5: riga senza due punti, campo sconosciuto e ripetuto
+  ---
+  duration_ms: 0.912205
+  type: 'test'
+  ...
+# Subtest: caso 6: ogni campo mancante o vuoto
+ok 8 - caso 6: ogni campo mancante o vuoto
+  ---
+  duration_ms: 1.200813
+  type: 'test'
+  ...
+# Subtest: caso 7: type, id, data dell id, status, revision, date
+ok 9 - caso 7: type, id, data dell id, status, revision, date
+  ---
+  duration_ms: 0.559827
+  type: 'test'
+  ...
+# Subtest: caso 8: attiva con validTo, superata senza validTo, ordine delle date
+ok 10 - caso 8: attiva con validTo, superata senza validTo, ordine delle date
+  ---
+  duration_ms: 0.393208
+  type: 'test'
+  ...
+# Subtest: caso 9: supersedes inesistente, verso attiva, superata senza sostituta
+ok 11 - caso 9: supersedes inesistente, verso attiva, superata senza sostituta
+  ---
+  duration_ms: 0.982096
+  type: 'test'
+  ...
+# Subtest: caso 9: catena valida senza problemi
+ok 12 - caso 9: catena valida senza problemi
+  ---
+  duration_ms: 0.390579
+  type: 'test'
+  ...
+# Subtest: caso 10: id duplicato su entrambi i file
+ok 13 - caso 10: id duplicato su entrambi i file
+  ---
+  duration_ms: 0.487265
+  type: 'test'
+  ...
+# Subtest: caso 11: sezione mancante, vuota, motivo senza etichetta
+ok 14 - caso 11: sezione mancante, vuota, motivo senza etichetta
+  ---
+  duration_ms: 0.183045
+  type: 'test'
+  ...
+# Subtest: splitSections: titoli, testo e righe che non dividono
+ok 15 - splitSections: titoli, testo e righe che non dividono
+  ---
+  duration_ms: 0.110937
+  type: 'test'
+  ...
+# Subtest: caso 12: file oltre 8192 byte, sottocartella, symlink
+ok 16 - caso 12: file oltre 8192 byte, sottocartella, symlink
+  ---
+  duration_ms: 0.839059
+  type: 'test'
+  ...
+# Subtest: caso 12: file illeggibile non fa cadere il controllo
+ok 17 - caso 12: file illeggibile non fa cadere il controllo # SKIP lettura consentita (root o Windows)
+  ---
+  duration_ms: 0.320989
+  type: 'test'
+  ...
+# Subtest: caso 13: README.md ignorato da check e ricerca
+ok 18 - caso 13: README.md ignorato da check e ricerca
+  ---
+  duration_ms: 1.04297
+  type: 'test'
+  ...
+# Subtest: caso 14: --check valido e con problemi
+ok 19 - caso 14: --check valido e con problemi
+  ---
+  duration_ms: 0.80093
+  type: 'test'
+  ...
+# Subtest: caso 14: formatCheck senza il campo folder
+ok 20 - caso 14: formatCheck senza il campo folder
+  ---
+  duration_ms: 0.069126
+  type: 'test'
+  ...
+# Subtest: caso 15: cartella assente, ricerca 1 e check 0
+ok 21 - caso 15: cartella assente, ricerca 1 e check 0
+  ---
+  duration_ms: 0.314941
+  type: 'test'
+  ...
+# Subtest: caso 15: docs/decisioni che non è una cartella, uscita 3
+ok 22 - caso 15: docs/decisioni che non è una cartella, uscita 3
+  ---
+  duration_ms: 0.482984
+  type: 'test'
+  ...
+# Subtest: caso 16: ogni errore d uso, uscita 2 e messaggio esatto
+ok 23 - caso 16: ogni errore d uso, uscita 2 e messaggio esatto
+  ---
+  duration_ms: 0.388994
+  type: 'test'
+  ...
+# Subtest: caso 16: argomenti validi ai confini
+ok 24 - caso 16: argomenti validi ai confini
+  ---
+  duration_ms: 0.964849
+  type: 'test'
+  ...
+# Subtest: caso 17: radice inesistente o non cartella, uscita 3
+ok 25 - caso 17: radice inesistente o non cartella, uscita 3
+  ---
+  duration_ms: 0.252695
+  type: 'test'
+  ...
+# Subtest: errore interno: uscita 3 col messaggio
+ok 26 - errore interno: uscita 3 col messaggio
+  ---
+  duration_ms: 0.151132
+  type: 'test'
+  ...
+# Subtest: limite di 500 file letti
+ok 27 - limite di 500 file letti
+  ---
+  duration_ms: 54.175698
+  type: 'test'
+  ...
+# Subtest: caso 3: BOM iniziale ignorato
+ok 28 - caso 3: BOM iniziale ignorato
+  ---
+  duration_ms: 0.534536
+  type: 'test'
+  ...
+# Subtest: front matter vuoto e chiusura subito dopo l apertura
+ok 29 - front matter vuoto e chiusura subito dopo l apertura
+  ---
+  duration_ms: 0.089677
+  type: 'test'
+  ...
+# Subtest: caso 11: sezione Motivo con etichetta ma vuota
+ok 30 - caso 11: sezione Motivo con etichetta ma vuota
+  ---
+  duration_ms: 0.08288
+  type: 'test'
+  ...
+# Subtest: id ripetuto: il primo file vince come bersaglio di supersedes
+ok 31 - id ripetuto: il primo file vince come bersaglio di supersedes
+  ---
+  duration_ms: 0.331266
+  type: 'test'
+  ...
+# Subtest: due decisioni senza id non si segnalano come duplicate
+ok 32 - due decisioni senza id non si segnalano come duplicate
+  ---
+  duration_ms: 0.157333
+  type: 'test'
+  ...
+# Subtest: problemi raggruppati per file in ordine di nome, stabili dentro il file
+ok 33 - problemi raggruppati per file in ordine di nome, stabili dentro il file
+  ---
+  duration_ms: 0.351868
+  type: 'test'
+  ...
+# Subtest: -- consuma il resto, anche argomenti che iniziano con --
+ok 34 - -- consuma il resto, anche argomenti che iniziano con --
+  ---
+  duration_ms: 0.100307
+  type: 'test'
+  ...
+# Subtest: checkLinks accetta campi come oggetto
+ok 35 - checkLinks accetta campi come oggetto
+  ---
+  duration_ms: 0.161511
+  type: 'test'
+  ...
+# Subtest: CLI da riga di comando: uscite e flussi
+ok 36 - CLI da riga di comando: uscite e flussi
+  ---
+  duration_ms: 71.470171
+  type: 'test'
+  ...
+# Subtest: caso 18: nessun risultato, messaggio esatto ed exit 1
+ok 37 - caso 18: nessun risultato, messaggio esatto ed exit 1
+  ---
+  duration_ms: 1.107461
+  type: 'test'
+  ...
+# Subtest: caso 18: --json senza risultati e cartella assente resta JSON, exit 1
+ok 38 - caso 18: --json senza risultati e cartella assente resta JSON, exit 1
+  ---
+  duration_ms: 0.606358
+  type: 'test'
+  ...
+# Subtest: caso 19: a pari concetto vince la decisione con il termine nel titolo
+ok 39 - caso 19: a pari concetto vince la decisione con il termine nel titolo
+  ---
+  duration_ms: 1.753314
+  type: 'test'
+  ...
+# Subtest: caso 20: un solo concetto noto accanto a parole assenti viene scartato
+ok 40 - caso 20: un solo concetto noto accanto a parole assenti viene scartato
+  ---
+  duration_ms: 1.397939
+  type: 'test'
+  ...
+# Subtest: caso 21: sinonimi, facoltativo trova obbligatori; gruppo non vicino non trova
+ok 41 - caso 21: sinonimi, facoltativo trova obbligatori; gruppo non vicino non trova
+  ---
+  duration_ms: 1.397094
+  type: 'test'
+  ...
+# Subtest: caso 22: superata pertinente, senza --all compare la sostituta con sostituisce
+ok 42 - caso 22: superata pertinente, senza --all compare la sostituta con sostituisce
+  ---
+  duration_ms: 1.642023
+  type: 'test'
+  ...
+# Subtest: caso 22: sostituta già tra i risultati, nessun doppione e punteggio più alto
+ok 43 - caso 22: sostituta già tra i risultati, nessun doppione e punteggio più alto
+  ---
+  duration_ms: 1.303205
+  type: 'test'
+  ...
+# Subtest: caso 22: catena di 10 passi risolta, 11 e ciclo senza errore
+ok 44 - caso 22: catena di 10 passi risolta, 11 e ciclo senza errore
+  ---
+  duration_ms: 0.419141
+  type: 'test'
+  ...
+# Subtest: caso 23: testo entro 2048 byte con almeno un risultato, n = risultati mostrati
+ok 45 - caso 23: testo entro 2048 byte con almeno un risultato, n = risultati mostrati
+  ---
+  duration_ms: 2.310382
+  type: 'test'
+  ...
+# Subtest: caso 23: descrizione e fonte a 160 e 161 caratteri, controlli diventano spazi
+ok 46 - caso 23: descrizione e fonte a 160 e 161 caratteri, controlli diventano spazi
+  ---
+  duration_ms: 0.932942
+  type: 'test'
+  ...
+# Subtest: caso 24: JSON con version, results, scanned, sourceRef, file
+ok 47 - caso 24: JSON con version, results, scanned, sourceRef, file
+  ---
+  duration_ms: 0.505847
+  type: 'test'
+  ...
+# Subtest: caso 25: file non validi esclusi, contati e con invito a --check
+ok 48 - caso 25: file non validi esclusi, contati e con invito a --check
+  ---
+  duration_ms: 0.612273
+  type: 'test'
+  ...
+# Subtest: ordine: punteggio, poi validFrom più recente, poi nome; limite
+ok 49 - ordine: punteggio, poi validFrom più recente, poi nome; limite
+  ---
+  duration_ms: 0.995626
+  type: 'test'
+  ...
+# Subtest: pesi, soglia 3 e rapporto 0,4
+ok 50 - pesi, soglia 3 e rapporto 0,4
+  ---
+  duration_ms: 0.239074
+  type: 'test'
+  ...
+# Subtest: scoreDecision: due concetti, punteggio, found e why esatti
+ok 51 - scoreDecision: due concetti, punteggio, found e why esatti
+  ---
+  duration_ms: 0.08336
+  type: 'test'
+  ...
+# Subtest: punteggio JSON arrotondato a 2 decimali
+ok 52 - punteggio JSON arrotondato a 2 decimali
+  ---
+  duration_ms: 0.630376
+  type: 'test'
+  ...
+# Subtest: numerazione 1. e 2. nel testo
+ok 53 - numerazione 1. e 2. nel testo
+  ---
+  duration_ms: 0.48514
+  type: 'test'
+  ...
+# Subtest: testo di 2048 byte non perde risultati, 2049 ne perde uno
+ok 54 - testo di 2048 byte non perde risultati, 2049 ne perde uno
+  ---
+  duration_ms: 0.327461
+  type: 'test'
+  ...
+# Subtest: un solo risultato oltre 2048 byte resta
+ok 55 - un solo risultato oltre 2048 byte resta
+  ---
+  duration_ms: 0.197093
+  type: 'test'
+  ...
+# Subtest: limite: predefinito 5, esplicito, zero
+ok 56 - limite: predefinito 5, esplicito, zero
+  ---
+  duration_ms: 1.937295
+  type: 'test'
+  ...
+# Subtest: parità tra superata e sostituta, superata letta per prima: resta il why della superata
+ok 57 - parità tra superata e sostituta, superata letta per prima: resta il why della superata
+  ---
+  duration_ms: 0.543361
+  type: 'test'
+  ...
+# Subtest: parità tra superata e sostituta, sostituta letta per prima: resta il why della sostituta e replaces
+ok 58 - parità tra superata e sostituta, sostituta letta per prima: resta il why della sostituta e replaces
+  ---
+  duration_ms: 0.527741
+  type: 'test'
+  ...
+# Subtest: ordine a parità di punteggio e validFrom: per nome, anche con sostituta letta dopo
+ok 59 - ordine a parità di punteggio e validFrom: per nome, anche con sostituta letta dopo
+  ---
+  duration_ms: 0.885656
+  type: 'test'
+  ...
+# Subtest: ordine a parità di punteggio: la sostituta con validFrom più recente precede
+ok 60 - ordine a parità di punteggio: la sostituta con validFrom più recente precede
+  ---
+  duration_ms: 0.5429
+  type: 'test'
+  ...
+1..60
+# tests 60
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 278.571091
+OK .icm/registro-decisioni/02_ricerca
+verify 02_ricerca ok
