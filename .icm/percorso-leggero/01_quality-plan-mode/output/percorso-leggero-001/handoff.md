@@ -61,3 +61,15 @@
 
 ## Limiti e voci da verificare
 - In `check --plan` gli errori di base e «niente da misurare» portano il prefisso «piano non risolvibile».
+
+# Rivalidazione qualita-veloce-001 (2026-12-26)
+
+Ricevuta rigenerata in v2, base `7620f49`, perché qualita-veloce 01 e 02 hanno cambiato i file di questa fase.
+- crapper: massimo 9 (`checkSetAndHash`, `runMutators`).
+- mutator, 50 minuti: `quality-receipt.cjs` 296 eliminati su 296 selezionati (380 siti nel file); `ub-quality.cjs` 452 su 458. 0 non coperti, 0 timeout.
+- Mutanti: 6 sopravvissuti in `ub-quality.cjs`, in funzioni non toccate (`supportsTool`, `shellCandidates`, `isEperm`, `parseForms`).
+- Un mutante ha scritto `.icm/r/02/output/review.json` (dati finti dei test) nel repository, attraverso un collegamento della copia di lavoro: residuo eliminato.
+
+Dryer: 3 coppie toccate, 3 motivate, 95 non toccate, log f92a1d57fb99
+- b8e0a9e8f4ab (`.claude/routing/delivery.cjs:131-134`, `tools/ub-quality/ub-quality.cjs:1125-1128`) e 754bab528003 (`.claude/routing/isolation-guard.cjs:21-24`, stesse righe del wrapper): contenimento di un percorso, quattro righe. I file di controllo e `tools/` restano autonomi.
+- 811f50a437f4 (`tests/isolated-delivery.test.cjs:12-16`, `tests/quality-receipt.test.cjs:14-18`): cartelle temporanee, cinque righe. Le suite sono autonome.

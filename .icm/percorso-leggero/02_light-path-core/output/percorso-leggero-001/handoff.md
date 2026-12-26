@@ -42,3 +42,13 @@
 - `superseded.json` e `void.json` si scrivono durante la lettura dello stato; ripetere la lettura non cambia nulla.
 - Parte dei test è stata scritta dopo la bozza del codice: l'ordine TDD non è stato rispettato del tutto.
 - P2, P4, P6 e P8 del contratto restano limiti dichiarati. P9: misurato, massimo 9.
+
+# Rivalidazione qualita-veloce-001 (2026-12-26)
+
+Ricevuta rigenerata in v2, base `f6b9129c52f8d3a0d140ec021b1b76f69ec05226`, perché qualita-veloce 03b ha cambiato `tests/light-path.test.cjs` (W1).
+- crapper: massimo 9 (`lightGate`).
+- mutator, 29 minuti: 274 eliminati su 274, 0 non coperti, 0 timeout.
+- Mutanti: nessun sopravvissuto.
+
+Dryer: 1 coppie toccate, 1 motivate, 97 non toccate, log 872a9ac1d020
+- 219b8637513a (`tests/light-path.test.cjs:33-36`, `tests/ptc-bench-real-cases.test.cjs:14-17`): helper di quattro righe che scrive un file di prova. Le suite sono autonome.

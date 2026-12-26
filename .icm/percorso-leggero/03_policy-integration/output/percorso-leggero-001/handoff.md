@@ -52,3 +52,14 @@ Dryer: non controllato (ricevuta v1); misura manuale: 95 coppie nel repository, 
 - Un rimedio ammesso dal gate ma negato da `authorize` lascia aperto un `light.json`: si può ripetere con lo stesso piano, un altro piano è rifiutato.
 - Una soglia `strict` personalizzata sostituisce l'intero oggetto: senza `maxCode` il percorso leggero è sempre negato.
 - `tests/light-path.test.cjs` cambierà per Windows (W1): la ricevuta si rigenera in qualita-veloce, fase 04.
+
+# Rivalidazione qualita-veloce-001 (2026-12-26)
+
+Ricevuta rigenerata in v2, base `f23a33a50e64419b6349bbb295421c3aba1886c2`, perché qualita-veloce 03b ha cambiato `tests/light-path.test.cjs` (W1) e la ricevuta precedente era v1.
+- File misurati: `policy.cjs`, `validate-agent-brief.cjs`, `tests/policy.test.cjs`. `tests/light-path.test.cjs` è un input di questa fase: resta nel comando di test ed è misurato in 02.
+- crapper: nessuna funzione toccata a 10 o più. Restano sopra soglia funzioni preesistenti e non toccate (per esempio `checkFsr`, `stopCheck`, `workTree`), poco coperte da questi due test.
+- mutator, righe toccate: `policy.cjs` 101 eliminati su 101, `validate-agent-brief.cjs` 56 su 56, 0 timeout. I 94 siti non coperti (76 e 18) sono in funzioni non toccate.
+- Mutanti: nessun sopravvissuto.
+
+Dryer: 2 coppie toccate, 2 motivate, 96 non toccate, log cd0e26564081
+- be9168d9569a (`tests/policy.test.cjs:502-506`, `tests/rtk-allow.test.cjs:19-23`) e 50ec43cc282e (`tests/dependencies.test.cjs:12-16`, `tests/policy.test.cjs:502-506`): helper di cinque righe per una cartella temporanea. Le suite sono autonome.

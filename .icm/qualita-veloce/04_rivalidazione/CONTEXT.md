@@ -33,8 +33,9 @@ Riportare percorso-leggero 01, 02 e 03 a uno stato di ricevuta valida e attuale 
    - l'orchestratore registra nell'handoff la base della review di 03 (`baseCommit` dell'attuale `review.json`: f23a33a50e64419b6349bbb295421c3aba1886c2) e la usa: `node .claude/routing/quality-receipt.cjs review .icm/percorso-leggero/03_policy-integration --base <BASE_PL03>`;
    - esegui:
      ```
-     NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/percorso-leggero/03_policy-integration --test-command "node --test tests/policy.test.cjs tests/light-path.test.cjs" .claude/routing/policy.cjs .claude/hooks/validate-agent-brief.cjs tests/policy.test.cjs tests/light-path.test.cjs
+     NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --receipt .icm/percorso-leggero/03_policy-integration --test-command "node --test tests/policy.test.cjs tests/light-path.test.cjs" .claude/routing/policy.cjs .claude/hooks/validate-agent-brief.cjs tests/policy.test.cjs
      ```
+     `tests/light-path.test.cjs` resta nel `--test-command` e nel verify di 03 ma non tra i file misurati, perché è input e non output di 03: misurato, il wrapper ne conterebbe le coppie dryer come toccate mentre il check considera solo gli output, e rifiuterebbe la ricevuta (coppia 219b8637513a); quella coppia resta controllata e motivata in percorso-leggero 02, di cui il test è output.
    - per ogni coppia di `dry.pairs`: `review ... --base <BASE_PL03> --equivalent <id>:<motivo>`, con i motivi già presenti conservati;
    - in coda all'handoff di percorso-leggero 03 si aggiunge la voce «Rivalidazione qualita-veloce-001», come al passo 5, con la riga `Dryer:` verificata. La vecchia riga `Dryer: non controllato (ricevuta v1); misura manuale ...` resta come cronologia della prima chiusura, ma non vale più: il check legge la voce nuova. Il passo 4 vale anche per 03.
 7. In ordine:
@@ -89,6 +90,7 @@ Sezioni:
 ## Da verificare (segnalare, non decidere)
 - La durata del mutator su `quality-receipt.cjs`, `ub-quality.cjs`, `policy.cjs` e `validate-agent-brief.cjs` in modalità `lines`, da annotare.
 - percorso-leggero 04_banco possiede `tools/caronte-bench/bench.cjs` e `tests/caronte-bench-runner.test.cjs` e porta il requisito W4 (spostato da 03b, che non modifica più quei file). Il gate di 04_banco qui non richiede il runner test verde: quel test diventa verde solo dentro 04_banco. La base di review di 04_banco sarà un commit successivo alla chiusura di questa fase, registrato dall'orchestratore.
+- Divergenza fra wrapper e controllo per i file misurati che non sono output della fase: `tools/ub-quality/ub-quality.cjs` (intorno alla riga 876) tratta un file assente da `review.json` come nuovo, con tutte le coppie toccate, mentre `expectedPairs` in `.claude/routing/quality-receipt.cjs` (righe 738-745 circa) conta solo gli output. Il risultato è prudente (rifiuto, non accettazione); va deciso fuori da questa fase se allineare i due insiemi o se il wrapper debba rifiutare a monte i file che non sono output.
 
 ## Criterio di arresto
 La fase è chiusa quando il gate di percorso-leggero 04_banco esce con 0 e il check di questa fase ha una ricevuta valida.
