@@ -3,6 +3,7 @@ const { toolEvent } = require('../routing/telemetry.cjs');
 const { gate, loadRun, filePath } = require('../routing/icm.cjs');
 const { authorize, writingProfiles, readingProfiles, eccFull, isKitProfile, isManagedWorker, loadPlan, ARCHITECT_PROFILE, registerArchitectRun } = require('../routing/delivery.cjs');
 const policyRules = require('../routing/policy.cjs');
+const attempts = require('../routing/attempts.cjs');
 const fields = ['OBIETTIVO', 'INPUT', 'FATTI', 'VINCOLI', 'USCITA', 'VERIFICA'];
 const empty = /^(?:todo|tbd|n\/?a|da (?:definire|compilare)|placeholder|\.{3}|…|\?|<[^>]+>|\{[^}]+\})[.!]?$/i;
 function parseBrief(prompt) {
@@ -40,7 +41,7 @@ const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 // Una recinzione è una serie di un solo carattere: la chiude una serie dello stesso carattere, non più corta, senza testo dopo.
 function closesFence(mark, fence) { return Boolean(mark) && mark[1].startsWith(fence) && !mark[2].trim(); }
 function metadataLine(line, keys) { return line.match(new RegExp('^(' + keys.join('|') + '):[ \\t]*(.*)$')); }
-function inputMetadata(section, keys = ['INPUT_FILES', 'ICM_RUN', 'ICM_STAGE', 'ECC_TOOLS', 'ECC_QUERY', 'ICM_SKIP', 'FSR_SKIP', 'LAVORO_LEGGERO', 'RIMEDIO']) {
+function inputMetadata(section, keys = ['INPUT_FILES', 'ICM_RUN', 'ICM_STAGE', 'ECC_TOOLS', 'ECC_QUERY', 'ICM_SKIP', 'FSR_SKIP', 'LAVORO_LEGGERO', 'RIMEDIO', 'PREMESSA']) {
   const meta = {}; let fence;
   for (const line of section.split('\n')) {
     const mark = line.match(FENCE_LINE);
@@ -193,6 +194,7 @@ function validate(event, root, env = process.env) {
   const { write, plan } = writeContext(constraints, meta, profile, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
   policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
+  if (write) attempts.guard(root, plan, meta.PREMESSA);
   if (write) authorize(root, constraints.REVIEW_ID, event);
   registerArchitect(profile, meta, root);
 }

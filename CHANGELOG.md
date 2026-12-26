@@ -1,5 +1,12 @@
 # Changelog
 
+## Stop dopo due correzioni fallite
+
+- Dopo due correzioni fallite di fila sullo stesso test, Caronte nega la terza delega di scrittura finché una prova di soli test non conferma o smentisce la premessa (`PREMESSA` in INPUT).
+- Timeout, errori di avvio, ricevute obsolete e piani di soli test non contano. Il conteggio riparte quando il test passa.
+- Il controllo è in `.claude/routing/attempts.cjs`, chiamato da `validate-agent-brief.cjs` prima di aprire la delega. Legge i piani già salvati e non aggiunge stato.
+- Limiti: la causa è riconosciuta dal test che fallisce, non dall'ipotesi scritta; il valore della prova resta da valutare nella revisione del diff.
+
 ## Avviso per isolare i subagent
 
 - Con ECC completo, isolamento spento e subagent senza piano, Caronte mostra un invito ad attivare l'isolamento: compare una volta per sessione e non blocca la delega.
