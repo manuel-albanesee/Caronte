@@ -194,6 +194,10 @@ function currentStamp(dir) {
     throw error;
   }
 }
+function suspendRegistry(dir, stillMine, stamp) {
+  const { registry } = files(dir), current = readRegistry(dir);
+  if (!current.suspended) writeAtomic(registry, canonicalize({ ...current, suspended: { generation: current.lastGeneration, stamp } }), stillMine);
+}
 // Un arresto a metà lascia un intent senza esito: lo stato su disco dice se la scrittura è avvenuta.
 function settleIntent(dir, stillMine) {
   const { journal } = files(dir);
