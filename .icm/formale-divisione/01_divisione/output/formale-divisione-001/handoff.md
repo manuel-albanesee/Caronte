@@ -17,4 +17,4 @@ Completata. `enforceWorker` e `review` di `.claude/routing/delivery.cjs` sono di
 - Dieci test aggiunti per i rami isolati che il primo giro del mutator lasciava sopravvivere.
 - La ricevuta di qualità è prodotta in un clone dello stesso commit, per lavorare in parallelo; gli hash dei file coincidono.
 
-Dryer: 0 coppie toccate, 0 motivate, 112 non toccate, log 624bc9b692c6
+Dryer: 0 coppie toccate, 0 motivate, 112 non toccate, log 8f889db3ddb9
