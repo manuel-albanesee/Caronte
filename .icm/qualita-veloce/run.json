@@ -72,17 +72,20 @@
     },
     {
       "id": "03_confronto",
-      "objective": "Corse D8 sugli stessi file (<60 siti ciascuno, macchina scarica): A sequenziale completa, B nuovo metodo completo, C ripetizione incrementale di B; ricevute copiate in output e confrontate da ub-quality.cjs --compare (stessi id ed esiti tra A e B, C con impronta di B e soli sopravvissuti rieseguiti), tempi e carico nell'handoff. File scelto prima delle corse senza cicli infinitamente mutabili e con >=1 test escluso e >=2 inclusi (I13); B e C senza timeout; un confronto fallito riapre la fase 02 (A7).",
+      "objective": "Corse D8 sugli stessi file (<60 siti ciascuno, macchina scarica): A sequenziale completa, B nuovo metodo completo, C ripetizione incrementale di B; prima delle corse si prepara con quality-receipt.cjs review (clone temporaneo con commit di prova) un review.json con intervalli numerici, identico nelle cartelle --receipt di A, B e C, come nel percorso reale di una fase ICM; ricevute copiate in output e confrontate da ub-quality.cjs --compare (stessi id ed esiti tra A e B, C con impronta di B e soli sopravvissuti rieseguiti), tempi e carico nell'handoff. File scelto prima delle corse senza cicli infinitamente mutabili e con >=1 test escluso e >=2 inclusi (I13); B e C senza timeout; il primo tentativo senza review.json si dichiara nell'handoff; un confronto fallito con la precondizione soddisfatta riapre la fase 02 (A7).",
       "contract": ".icm/qualita-veloce/03_confronto/CONTEXT.md",
       "inputs": [
         ".icm/qualita-veloce/input/disegno-consolidato.md",
         "tools/ub-quality/ub-quality.cjs",
-        "tools/ub-quality/bail-runner.cjs"
+        "tools/ub-quality/bail-runner.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/isolation-guard.cjs"
       ],
       "outputs": [
         ".icm/qualita-veloce/03_confronto/output/A.json",
         ".icm/qualita-veloce/03_confronto/output/B.json",
         ".icm/qualita-veloce/03_confronto/output/C.json",
+        ".icm/qualita-veloce/03_confronto/output/review-preparata.json",
         ".icm/qualita-veloce/03_confronto/output/qualita-veloce-001/handoff.md"
       ],
       "dependsOn": [
