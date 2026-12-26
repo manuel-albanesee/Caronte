@@ -354,3 +354,101 @@ test('F11 T24: marker malformati: settled v1 e v2, ogni campo, versione, scope e
   setState(r, x, 'transferred.json', { manifest: 'm', stage: 's', baseCommit: 'c', ref: 'r' });
   expectClosed(r, x, n, v2);
 });
+
+test('12 void: tornare alla baseline fa decadere il debito', () => {
+  const r = repo(), plan = mkPlan(r, { files: ['src/a.js', 'src/b.js'] }), x = mkDebt(r, plan);
+  assert.equal(L().void(r.root, x), false);
+  assert.equal(hasState(r, x, 'void.json'), false);
+  g(r.root, ['checkout', '--', 'src/a.js']);
+  assert.equal(L().void(r.root, x), false);
+  g(r.root, ['checkout', '--', 'src/b.js']);
+  assert.equal(L().void(r.root, x), true);
+  assert.equal(hasState(r, x, 'void.json'), true);
+  assert.equal(L().debt(r.root), null);
+});
+test('12 void: un file nuovo cancellato torna alla baseline; il gate fa decadere il debito', () => {
+  const r = repo(), plan = mkPlan(r, { files: ['src/new.js'] });
+  const x = mkDebt(r, plan);
+  fs.rmSync(path.join(r.root, 'src/new.js'));
+  assert.deepEqual(G(r, mkPlan(r, { files: ['src/b.js'] })), { ok: true, mode: 'light' });
+  assert.equal(hasState(r, x, 'void.json'), true);
+});
+test('9 rimedio leggero: secondo rimedio aperto negato, X inesistente o non valido negati', () => {
+  const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
+  setState(r, first, 'light.json', { id: first, remediates: x, codeFiles: ['src/a.js'] });
+  const plan = mkPlan(r, { files: ['src/a.js'] });
+  denied(() => G(r, plan, { meta: RM(x) }), 'Esiste già un rimedio aperto (' + first + ').');
+  const missing = crypto.randomUUID();
+  denied(() => G(r, plan, { meta: RM(missing) }), NOT_OPEN(missing));
+  denied(() => G(r, plan, { meta: RM('../x') }), /ID non valido: \.\.\/x/);
+});
+test('9 rimedio leggero: lo stesso piano in corso non conta come secondo rimedio', () => {
+  const r = repo(), x = remedyFixture(r), plan = mkPlan(r, { files: ['src/a.js', 'src/b.js'] });
+  assert.equal(G(r, plan, { meta: RM(x) }).mode, 'remedy-light');
+  assert.equal(G(r, plan, { meta: RM(x) }).mode, 'remedy-light');
+});
+test('A settled chiude solo il proprio piano: il rimedio Y nasce con l unione e senza transferred', () => {
+  for (const withReview of [false, true]) {
+    const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] }));
+    setState(r, x, 'transferred.json', { manifest: 'm', stage: 's', baseCommit: 'c', ref: 'refs/caronte/light/' + x });
+    const y = light(r, mkPlan(r, { files: ['src/a.js', 'src/b.js', 'src/c.js'] }), { remediates: x });
+    put(r.root, 'src/c.js', 'y\n');
+    assert.equal(L().debt(r.root).transferred.manifest, 'm');
+    setState(r, x, 'settled.json', { esito: 'icm', manifest: 'm', stage: 's', receiptSha256: 'a'.repeat(64), at: '2026-12-26T00:00:00.000Z' });
+    if (withReview) review(r, y);
+    const d = L().debts(r.root);
+    assert.deepEqual(d.map((o) => o.id), [y]);
+    assert.deepEqual(d[0].codeFiles, ['src/a.js', 'src/b.js', 'src/c.js']);
+    assert.equal(d[0].transferred, undefined);
+  }
+});
+
+test('F11 T24: proofCurrent senza settled o malformato non è mai attuale', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] }));
+  const expected = { ok: false, motivi: ['settled.json assente o malformato'] };
+  assert.deepEqual(L().proofCurrent(r.root, x), expected);
+  setState(r, x, 'settled.json', { esito: 'ko' });
+  assert.deepEqual(L().proofCurrent(r.root, x), expected);
+});
+test('F11 T26: remedyOpen, un rimedio chiuso, già rivisto o di un altro debito non blocca un nuovo rimedio', () => {
+  const plan = (r) => mkPlan(r, { files: ['src/a.js', 'src/b.js'] });
+  {
+    const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
+    setState(r, first, 'light.json', { id: first, remediates: x, codeFiles: ['src/a.js'] });
+    denied(() => G(r, plan(r), { meta: RM(x) }), 'Esiste già un rimedio aperto (' + first + ').');
+  }
+  {
+    const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
+    setState(r, first, 'light.json', { id: first, remediates: x, codeFiles: ['src/a.js'] });
+    setState(r, first, 'quality-ok.json', { esito: 'ok', sha: sha256('x') });
+    assert.equal(G(r, plan(r), { meta: RM(x) }).mode, 'remedy-light');
+  }
+  {
+    const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
+    setState(r, first, 'light.json', { id: first, remediates: x, codeFiles: ['src/a.js'] });
+    review(r, first, 'none');
+    assert.equal(G(r, plan(r), { meta: RM(x) }).mode, 'remedy-light');
+  }
+  {
+    const r = repo(), x = remedyFixture(r), first = crypto.randomUUID();
+    setState(r, first, 'light.json', { id: first, remediates: crypto.randomUUID(), codeFiles: ['src/a.js'] });
+    assert.equal(G(r, plan(r), { meta: RM(x) }).mode, 'remedy-light');
+  }
+});
+test('F11 T26: un debito con trasferimento già chiuso non ha più un proprietario del trasferimento', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] }));
+  setState(r, x, 'transferred.json', { manifest: 'm', stage: 's', baseCommit: 'c', ref: 'refs/caronte/light/' + x });
+  setState(r, x, 'settled.json', { esito: 'icm', manifest: 'm', stage: 's', receiptSha256: 'a'.repeat(64), at: '2026-12-26T00:00:00.000Z' });
+  const y = light(r, mkPlan(r, { files: ['src/a.js', 'src/b.js', 'src/c.js'] }), { remediates: x });
+  put(r.root, 'src/c.js', 'y\n');
+  const d = L().debt(r.root);
+  assert.equal(d.id, y);
+  assert.equal(d.transferred, undefined);
+});
+test('voidDebt: ritorna true solo la prima volta', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] }));
+  assert.equal(L().void(r.root, x), false);
+  g(r.root, ['checkout', '--', 'src/a.js', 'src/b.js']);
+  assert.equal(L().void(r.root, x), true);
+  assert.equal(L().void(r.root, x), false);
+});
