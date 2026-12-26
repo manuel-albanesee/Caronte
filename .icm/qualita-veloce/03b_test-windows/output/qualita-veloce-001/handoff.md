@@ -29,11 +29,17 @@ BASE_03b = 79f1a4c. Codice scritto dal worker nel clone candidato, diff letto e 
 Nessun sopravvissuto.
 
 ## Dryer
-Dryer: 0 coppie toccate, 0 motivate, 98 non toccate, log c2bedb8208a4
+Dryer: 0 coppie toccate, 0 motivate, 98 non toccate, log 64114eed2e62
 
 ## Voci aperte
-- CI Windows: aperta. Commit e run da registrare dopo la pubblicazione congiunta con percorso-leggero 04_banco, che contiene W4. La CI verde è condizione per il merge su main.
+- CI Windows: aperta. Commit d76d5c1, run 51896133186: tre test di questa fase rossi (vedi Riapertura F2). Esito dopo la correzione da registrare alla prossima pubblicazione; la CI verde è condizione per il merge su main.
 
 ## Limiti e voci da verificare
 - L'efficacia di W1 e W2 su Windows non è ancora provata.
 - Possono risultare non attuali le ricevute di altri run che dichiarano questi file (bench-kit, headroom-install-merge, ptc-bench, ptc-v3): non rigenerate.
+
+## Riapertura F2
+- Perché: su Windows (run 51896133186) tre test di `tests/repository-setup.test.cjs` confrontavano testi di percorso diversi per lo stesso file (nome breve 8.3 e nome lungo). Il prodotto era corretto.
+- Correzione: solo il test. `sameFile` confronta i due percorsi risolti con `fs.realpathSync.native`; tre usi. `repository-setup.cjs` invariato.
+- Prova negativa del worker: atteso `.git/config` al posto di `info/exclude`, 1 test rosso su 30; modifica annullata.
+- Nuovo giro (05:30:32 - 05:33:08 UTC): mutator su tutto il file, 94 eliminati su 98. I 4 sopravvissuti sono in funzioni non toccate dalla fase (`git`, `mergeable`, `planRepository`, `collectExclusions`); `findExclude` non ne ha. Le sezioni «Comandi ed esiti» e «Mutanti» sopra riguardano il giro precedente, limitato alla funzione toccata.
