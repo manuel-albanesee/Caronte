@@ -58,9 +58,16 @@ Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa 
 
 `review` chiude il piano attivo anche se il worker si è fermato prima di completare. Per proseguire con un’altra modifica, crea un nuovo piano. I diff e i log vengono conservati nei metadati Git sotto `claude-routing-work`. I controlli riguardano gli hook nativi registrati e i runner scelti. Un MCP o un hook esterno con un proprio esecutore segue la configurazione di quel componente.
 
+## Metadati del brief e routing
+
+- In INPUT, su righe proprie e fuori dai blocchi di codice: `INPUT_FILES: ["percorso/relativo"]` per gli input necessari già esistenti; per una fase ICM `ICM_RUN: percorso/run.json` e `ICM_STAGE: id` su righe separate; in ogni delega `ECC_QUERY:` con 3-6 parole chiave in inglese (le descrizioni degli strumenti sono in inglese) ed `ECC_TOOLS: ["nome"]` con gli strumenti dell'indice FastSkillRetrieval (skill, agent e comandi, ECC compresi). Se FSR trova strumenti pertinenti, ECC_TOOLS ne include almeno uno, salvo `FSR_SKIP: <motivo concreto>`; `ECC_TOOLS: []` solo se la ricerca non trova nulla. Il subagent li usa prima di cercarne altri.
+- In VINCOLI scrivi `ROUTING: <classe>`. Ogni agent installato (kit, utente, plugin ECC, integrati) è ammesso se il suo modello resta entro il tetto della classe, ma general-purpose e claude sono negati quando esiste uno specialista installato per la classe o trovato da FSR (elenco con modello e classi: `node .claude/routing/policy.cjs`). Per superare il tetto o il modello e l'effort dell'agent aggiungi `ESCALATION: <tentativo precedente e nuova evidenza>`; una ricevuta check ICM fallita della fase vale come evidenza.
+
 ## Percorso leggero e debito di qualità
 
 Per un lavoro piccolo il brief può portare, in INPUT, la riga `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` al posto di ICM_RUN e ICM_STAGE (mai insieme). Serve un piano con REVIEW_ID: senza piano il gate risponde «LAVORO_LEGGERO richiede un piano di consegna: indica REVIEW_ID dopo `delivery.cjs plan`, oppure usa ICM_RUN/ICM_STAGE.» Il piano ha almeno un test mirato. Le soglie su file e file di codice si leggono da `policy.json` (`lightPath`). I percorsi sensibili sono esclusi.
+
+Le soglie valgono per balanced e strict; i file di test contano nel totale dei file, non tra quelli di codice. Il gate nega anche i percorsi sensibili elencati in `lightPath` e un OBIETTIVO ampio. Interruttore: `CARONTE_LIGHT=off` o `lightPath.enabled=false` spegne il percorso leggero e la catena ICM resta ammessa. Regola per il kit: nel repository Caronte (sorgente del kit) `.claude/settings.json`, che non viene distribuito, imposta `CARONTE_LIGHT=off`; nei progetti destinatari il percorso leggero resta quello predefinito e la catena ICM serve solo oltre le soglie o quando la sceglie chi delega.
 
 Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.
 
