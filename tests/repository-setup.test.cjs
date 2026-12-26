@@ -183,6 +183,20 @@ test('planRepository e applyRepositories: esclusione Git scritta una volta, cart
   assert.equal(again.report.status, 'present');
 });
 
+test('planRepository: root raggiunta da un link ha l\'esclusione del repository', () => {
+  const { remote, sha } = makeRemote();
+  const real = makeRoot();
+  run(real, ['init', '-q']);
+  const link = path.join(temp(), 'link');
+  fs.symlinkSync(real, link, 'junction');
+  assert.equal(planRepository(link, makeSpec(remote, sha)).exclude, path.join(real, '.git', 'info', 'exclude'));
+});
+
+test('planRepository: root fuori da un repository Git non ha esclusione', () => {
+  const { remote, sha } = makeRemote();
+  assert.equal(planRepository(makeRoot(), makeSpec(remote, sha)).exclude, null);
+});
+
 test('applyRepositories: revisione inattesa e download fallito', () => {
   const { remote, sha } = makeRemote();
   const root = makeRoot();
