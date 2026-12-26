@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "runId": "formale-volo-001",
+  "objective": "PR 8: operazioni in volo (P04; T07, T20) in active.json sotto il lock di state.cjs, con begin/complete/reconcile, chiusura da record-telemetry.cjs e cessazione dei processi solo con prova.",
+  "stages": [
+    {
+      "id": "01_volo",
+      "objective": "state.cjs: inFlight e procs in transition, begin/complete/reconcile/trackProcess/untrackProcess; delivery.cjs: begin al posto di bind in enforceWorker, completeOperation e stopAgent; record-telemetry.cjs completa e riconcilia; FV_STALE, FV_LIMIT, FV_BUSY; test F08 T07 e F02 T20 in tests/inflight.test.cjs.",
+      "contract": ".icm/formale-volo/01_volo/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-volo/input/decisione.md",
+        "tests/grant-state.test.cjs",
+        "tests/formal-contracts.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/state.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/formal/contracts.cjs",
+        ".claude/hooks/record-telemetry.cjs",
+        "formal/properties.json",
+        "previous-files.json",
+        "tests/inflight.test.cjs",
+        ".icm/formale-volo/01_volo/output/quality.json",
+        ".icm/formale-volo/01_volo/output/review.json",
+        ".icm/formale-volo/01_volo/output/formale-volo-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-volo/01_volo",
+          "--tests",
+          "tests/inflight.test.cjs",
+          "tests/grant-state.test.cjs",
+          "tests/formal-contracts.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
