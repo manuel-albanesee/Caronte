@@ -3,50 +3,50 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      1.86,
-      0.65,
-      0.24
+      3.05,
+      1.52,
+      0.75
     ]
   },
   "stage": "01_formato",
-  "createdAt": "2026-12-26T18:40:22.367Z",
-  "startedAt": "2026-12-26T18:39:33.844Z",
-  "finishedAt": "2026-12-26T18:40:22.367Z",
+  "createdAt": "2026-12-26T18:52:19.728Z",
+  "startedAt": "2026-12-26T18:51:13.771Z",
+  "finishedAt": "2026-12-26T18:52:19.728Z",
   "testCommand": "node --test tests/decision-search.test.cjs",
   "files": [
     {
       "path": "tools/ptc-local/decision-search.cjs",
       "test": false,
-      "sha256": "3e52d507a7ca0a5acdae294a1f8f3cc414d5cd4a662cc82ec6d37b8c87f533ce",
+      "sha256": "381eec1204faead5b37a9fa7873ed9facfdb8d2ed084cb806625da8075e164f5",
       "mutation": {
         "mode": "full",
         "lines": null,
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-          "source": "3e52d507a7ca0a5acdae294a1f8f3cc414d5cd4a662cc82ec6d37b8c87f533ce",
+          "source": "381eec1204faead5b37a9fa7873ed9facfdb8d2ed084cb806625da8075e164f5",
           "command": "node tools/ub-quality/bail-runner.cjs tests/decision-search.test.cjs",
           "node": "v22.24.0",
           "timeoutFactor": 10,
           "tests": {
             "tests/decision-search.test.cjs": {
-              "size": 23008,
-              "sha256": "bcb33ef31a2365b67fa73cd1bac03b0a6f7712a3a1d36784ceb110143ef00678"
+              "size": 39275,
+              "sha256": "2db1964043eca321c171c51c33c40e7174c3b2042a25294c23f20a7ed844a79c"
             }
           },
-          "deps": "9c0494161d81f436b762717a6a756aa08ad41b1e3411bdf6899f056da9bea9d9"
+          "deps": "baabbffc5a2d32f80007110dd069a367e72b27f05a0e0473a6f953bea4080138"
         },
         "workers": 3,
-        "exit": 0,
+        "exit": 3,
         "log": {
           "path": ".icm/registro-decisioni/01_formato/output/logs/mutator-1.log",
-          "sha256": "264bd3c259ba70730614a885b99dfc8c5a0583a91a178b18e8977b5feafd4a74"
+          "sha256": "1848ec95b9afdb4831354337e8520880f506a0f4382b5091346429f97f4aaa1e"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/decision-search.test.cjs",
-        "sites": 130,
-        "killed": 130,
-        "survived": 0,
+        "sites": 202,
+        "killed": 201,
+        "survived": 1,
         "uncovered": 0,
-        "executed": 130,
+        "executed": 202,
         "forms": [
           {
             "id": "defn/toMap",
@@ -472,18 +472,234 @@
             "uncovered": 0
           },
           {
-            "id": "defn/runSearch",
-            "line": 323,
-            "endLine": 327,
+            "id": "defn/clean",
+            "line": 344,
+            "endLine": 344,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cut",
+            "line": 345,
+            "endLine": 345,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/round2",
+            "line": 346,
+            "endLine": 346,
             "sites": 2,
             "killed": 2,
             "survived": 0,
             "uncovered": 0
           },
           {
+            "id": "defn/before",
+            "line": 348,
+            "endLine": 348,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isSuperseded",
+            "line": 349,
+            "endLine": 349,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasAny",
+            "line": 352,
+            "endLine": 355,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/indexDecision",
+            "line": 357,
+            "endLine": 362,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/addSynonyms",
+            "line": 364,
+            "endLine": 369,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/conceptHit",
+            "line": 371,
+            "endLine": 374,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scoreDecision",
+            "line": 376,
+            "endLine": 387,
+            "sites": 15,
+            "killed": 15,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/selectKept",
+            "line": 390,
+            "endLine": 394,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/replacementOf",
+            "line": 396,
+            "endLine": 405,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/target",
+            "line": 407,
+            "endLine": 414,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/put",
+            "line": 416,
+            "endLine": 419,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toResult",
+            "line": 421,
+            "endLine": 425,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/byRank",
+            "line": 427,
+            "endLine": 427,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mergeResults",
+            "line": 429,
+            "endLine": 436,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rankResults",
+            "line": 438,
+            "endLine": 447,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/searchDecisions",
+            "line": 449,
+            "endLine": 457,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resultLines",
+            "line": 459,
+            "endLine": 463,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/renderText",
+            "line": 465,
+            "endLine": 469,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatText",
+            "line": 471,
+            "endLine": 475,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatJson",
+            "line": 477,
+            "endLine": 479,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/searchOutput",
+            "line": 481,
+            "endLine": 486,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runSearch",
+            "line": 488,
+            "endLine": 491,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
             "id": "defn/execute",
-            "line": 330,
-            "endLine": 335,
+            "line": 494,
+            "endLine": 499,
             "sites": 3,
             "killed": 3,
             "survived": 0,
@@ -491,8 +707,8 @@
           },
           {
             "id": "defn/fail",
-            "line": 337,
-            "endLine": 341,
+            "line": 501,
+            "endLine": 505,
             "sites": 2,
             "killed": 2,
             "survived": 0,
@@ -500,8 +716,8 @@
           },
           {
             "id": "defn/main",
-            "line": 343,
-            "endLine": 352,
+            "line": 507,
+            "endLine": 516,
             "sites": 0,
             "killed": 0,
             "survived": 0,
@@ -510,71 +726,55 @@
         ],
         "outcomes": [
           {
-            "id": "59f5b5f587d8",
+            "id": "71d85adb4927",
             "outcome": "killed"
           },
           {
-            "id": "5b0a0891c515",
+            "id": "ab2333c8c1d1",
             "outcome": "killed"
           },
           {
-            "id": "8a58eccfe9af",
+            "id": "1c768705b121",
             "outcome": "killed"
           },
           {
-            "id": "f0fe396f8cde",
+            "id": "cad35622535a",
             "outcome": "killed"
           },
           {
-            "id": "e9d8202a204b",
+            "id": "05a6d7992f1e",
             "outcome": "killed"
           },
           {
-            "id": "065256f3042d",
+            "id": "25f29188ce3c",
             "outcome": "killed"
           },
           {
-            "id": "26accff67cb7",
+            "id": "28e583c26511",
             "outcome": "killed"
           },
           {
-            "id": "ba8eb8e3a92f",
+            "id": "b9d93210a82d",
             "outcome": "killed"
           },
           {
-            "id": "208cd1c606be",
+            "id": "5acf8e2f4160",
             "outcome": "killed"
           },
           {
-            "id": "f4cee1e11c2a",
+            "id": "ef6afafe0fd5",
             "outcome": "killed"
           },
           {
-            "id": "f447b47d9850",
+            "id": "fb8ca92e746c",
             "outcome": "killed"
           },
           {
-            "id": "cfb4e6a2fc1e",
+            "id": "ddfd2e22cb91",
             "outcome": "killed"
           },
           {
-            "id": "0fb98793f1ca",
-            "outcome": "killed"
-          },
-          {
-            "id": "131a42798ac1",
-            "outcome": "killed"
-          },
-          {
-            "id": "93457dd31e3a",
-            "outcome": "killed"
-          },
-          {
-            "id": "7c5735400ef9",
-            "outcome": "killed"
-          },
-          {
-            "id": "82f386c334cb",
+            "id": "a323b1b6f929",
             "outcome": "killed"
           },
           {
@@ -586,275 +786,451 @@
             "outcome": "killed"
           },
           {
-            "id": "aea1410607cd",
+            "id": "89a51c402f1b",
             "outcome": "killed"
           },
           {
-            "id": "7bf8a6d4e9ca",
+            "id": "33d850ce3d3a",
             "outcome": "killed"
           },
           {
-            "id": "5e4f24cc5854",
+            "id": "ad28ce14c620",
             "outcome": "killed"
           },
           {
-            "id": "5ec4d8f85a6c",
+            "id": "d0e53b58a83b",
             "outcome": "killed"
           },
           {
-            "id": "d984abf51985",
+            "id": "48fd8bbf0f3d",
             "outcome": "killed"
           },
           {
-            "id": "4f99a30eaf9b",
+            "id": "140ad75c288f",
             "outcome": "killed"
           },
           {
-            "id": "e5e0722fe324",
+            "id": "3ab554324081",
             "outcome": "killed"
           },
           {
-            "id": "c21c4c25e9e4",
+            "id": "67b844f852a6",
             "outcome": "killed"
           },
           {
-            "id": "221b930bfee0",
+            "id": "cafdb61ccd87",
+            "outcome": "survived"
+          },
+          {
+            "id": "b0bc1c3291e7",
+            "outcome": "killed"
+          },
+          {
+            "id": "7664008ba3e1",
+            "outcome": "killed"
+          },
+          {
+            "id": "7a759e4c6128",
+            "outcome": "killed"
+          },
+          {
+            "id": "5e923de2fc4f",
+            "outcome": "killed"
+          },
+          {
+            "id": "b82c723ab895",
+            "outcome": "killed"
+          },
+          {
+            "id": "0027f8431852",
+            "outcome": "killed"
+          },
+          {
+            "id": "22feb3ea86fe",
+            "outcome": "killed"
+          },
+          {
+            "id": "10718c689e7c",
+            "outcome": "killed"
+          },
+          {
+            "id": "0ae3d7948f7e",
+            "outcome": "killed"
+          },
+          {
+            "id": "2e226c9d54ea",
+            "outcome": "killed"
+          },
+          {
+            "id": "6b2cbd646d81",
+            "outcome": "killed"
+          },
+          {
+            "id": "c94ed28433ba",
+            "outcome": "killed"
+          },
+          {
+            "id": "231d78c52a3f",
+            "outcome": "killed"
+          },
+          {
+            "id": "2af437a3c79e",
+            "outcome": "killed"
+          },
+          {
+            "id": "362245a45608",
+            "outcome": "killed"
+          },
+          {
+            "id": "eb430ef27817",
+            "outcome": "killed"
+          },
+          {
+            "id": "32540b55adc8",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc9f8f0659ac",
+            "outcome": "killed"
+          },
+          {
+            "id": "2c48009d95bd",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb3e237e40fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "df238f546d01",
+            "outcome": "killed"
+          },
+          {
+            "id": "d03dd511428a",
+            "outcome": "killed"
+          },
+          {
+            "id": "9262d8a2e957",
+            "outcome": "killed"
+          },
+          {
+            "id": "3163b30fea5f",
+            "outcome": "killed"
+          },
+          {
+            "id": "0d0c9072756f",
+            "outcome": "killed"
+          },
+          {
+            "id": "4d0d589a99e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "d203bee45602",
+            "outcome": "killed"
+          },
+          {
+            "id": "9663614a9204",
+            "outcome": "killed"
+          },
+          {
+            "id": "2b373c852d87",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea60edf69afe",
+            "outcome": "killed"
+          },
+          {
+            "id": "858387571f3f",
+            "outcome": "killed"
+          },
+          {
+            "id": "c1fcbdd08953",
+            "outcome": "killed"
+          },
+          {
+            "id": "ba290c25c6a7",
+            "outcome": "killed"
+          },
+          {
+            "id": "4f458941c98f",
+            "outcome": "killed"
+          },
+          {
+            "id": "db9f14edbb4a",
+            "outcome": "killed"
+          },
+          {
+            "id": "42f2ebc20550",
+            "outcome": "killed"
+          },
+          {
+            "id": "fbf7c32e7239",
+            "outcome": "killed"
+          },
+          {
+            "id": "8340ba1e7365",
+            "outcome": "killed"
+          },
+          {
+            "id": "f56373dd39c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "75fc77a1629b",
+            "outcome": "killed"
+          },
+          {
+            "id": "bbcd07ae3dcf",
+            "outcome": "killed"
+          },
+          {
+            "id": "eef1a447f4f7",
+            "outcome": "killed"
+          },
+          {
+            "id": "f87ce5cebf1b",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8a265591130",
             "outcome": "killed"
           },
           {
-            "id": "a9dc492327d2",
+            "id": "53dac0f054bc",
             "outcome": "killed"
           },
           {
-            "id": "f80956954717",
+            "id": "9dba34fe1c02",
             "outcome": "killed"
           },
           {
-            "id": "8ab3303c8f3f",
+            "id": "1cd627d10fde",
             "outcome": "killed"
           },
           {
-            "id": "594cff1371b5",
+            "id": "fedc6a33a8e1",
             "outcome": "killed"
           },
           {
-            "id": "081a49f38034",
+            "id": "c7eae8226b0a",
             "outcome": "killed"
           },
           {
-            "id": "e69dc76e167a",
+            "id": "1b1381a2cff3",
             "outcome": "killed"
           },
           {
-            "id": "1562a561c058",
+            "id": "ef8746a89f11",
             "outcome": "killed"
           },
           {
-            "id": "8cb0068dee08",
+            "id": "47dea037e271",
             "outcome": "killed"
           },
           {
-            "id": "c53b6c4834f5",
+            "id": "fe74c72280b1",
             "outcome": "killed"
           },
           {
-            "id": "e348ce1b1bc5",
+            "id": "e4f337abc8f5",
             "outcome": "killed"
           },
           {
-            "id": "cd68855a3362",
+            "id": "bc583d53c420",
             "outcome": "killed"
           },
           {
-            "id": "c19dd9767af2",
+            "id": "b7fa5546834d",
             "outcome": "killed"
           },
           {
-            "id": "098dcd301887",
+            "id": "cb88069e7fdd",
             "outcome": "killed"
           },
           {
-            "id": "82102985b881",
+            "id": "b5460cf8580e",
             "outcome": "killed"
           },
           {
-            "id": "88a940678ba9",
+            "id": "743cfa575e41",
             "outcome": "killed"
           },
           {
-            "id": "d315c2cd6f55",
+            "id": "f6f0d3f77244",
             "outcome": "killed"
           },
           {
-            "id": "9b9766db5f08",
+            "id": "a91497ea8014",
             "outcome": "killed"
           },
           {
-            "id": "52c9e822e3a2",
+            "id": "b70c619f2813",
             "outcome": "killed"
           },
           {
-            "id": "e085bc7f1fba",
+            "id": "ff53a519e6be",
             "outcome": "killed"
           },
           {
-            "id": "0d22dc0a2fb1",
+            "id": "7466770ff76f",
             "outcome": "killed"
           },
           {
-            "id": "c94f3510e91c",
+            "id": "7dacd145235e",
             "outcome": "killed"
           },
           {
-            "id": "dbaa9383bb62",
+            "id": "8a537cedae01",
             "outcome": "killed"
           },
           {
-            "id": "c374b14b1667",
+            "id": "88e5caf07d3c",
             "outcome": "killed"
           },
           {
-            "id": "0ae1bfb093f4",
+            "id": "4471b68507da",
             "outcome": "killed"
           },
           {
-            "id": "1291fd49abe3",
+            "id": "af212ded8d31",
             "outcome": "killed"
           },
           {
-            "id": "1216a0f49907",
+            "id": "e61b8a18d6f9",
             "outcome": "killed"
           },
           {
-            "id": "c1d154146147",
+            "id": "44f286997180",
             "outcome": "killed"
           },
           {
-            "id": "c1f208d7d5fa",
+            "id": "ff6500e70b53",
             "outcome": "killed"
           },
           {
-            "id": "a65fe84ab7ed",
+            "id": "14e3aa612802",
             "outcome": "killed"
           },
           {
-            "id": "7f99b2e003e7",
+            "id": "463b76b63001",
             "outcome": "killed"
           },
           {
-            "id": "7a42eadd95c8",
+            "id": "277bd22d1889",
             "outcome": "killed"
           },
           {
-            "id": "2a61556ef92a",
+            "id": "13c90f3abda2",
             "outcome": "killed"
           },
           {
-            "id": "5a1de6831cb5",
+            "id": "832e29e91441",
             "outcome": "killed"
           },
           {
-            "id": "5f0432f45b51",
+            "id": "e0cd2961e60d",
             "outcome": "killed"
           },
           {
-            "id": "b0ed5f26c00e",
+            "id": "cb1866548e1e",
             "outcome": "killed"
           },
           {
-            "id": "423c60b02add",
+            "id": "dda565368998",
             "outcome": "killed"
           },
           {
-            "id": "2b09eb9cec45",
+            "id": "b6169d890623",
             "outcome": "killed"
           },
           {
-            "id": "3f51501dc918",
+            "id": "470153cef4eb",
             "outcome": "killed"
           },
           {
-            "id": "5b8ee390bfc3",
+            "id": "fb9bd8894f7f",
             "outcome": "killed"
           },
           {
-            "id": "eab620369cc6",
+            "id": "5808c96ee127",
             "outcome": "killed"
           },
           {
-            "id": "78abd0476754",
+            "id": "c890b62f0110",
             "outcome": "killed"
           },
           {
-            "id": "1deeee977645",
+            "id": "8243874e5ae1",
             "outcome": "killed"
           },
           {
-            "id": "497814d56a3f",
+            "id": "c9a59479f8ce",
             "outcome": "killed"
           },
           {
-            "id": "6c51bcda7f1f",
+            "id": "7da13832719c",
             "outcome": "killed"
           },
           {
-            "id": "fd6ec1cf80db",
+            "id": "48da8c0af0cb",
             "outcome": "killed"
           },
           {
-            "id": "6b230724a327",
+            "id": "ce005bfade2a",
             "outcome": "killed"
           },
           {
-            "id": "7c67175a2de8",
+            "id": "5173188810e4",
             "outcome": "killed"
           },
           {
-            "id": "68999cd49b4f",
+            "id": "042ce82babb9",
             "outcome": "killed"
           },
           {
-            "id": "d05a5dd7001b",
+            "id": "00167bf85042",
             "outcome": "killed"
           },
           {
-            "id": "a8a3e2bcb2d8",
+            "id": "e8b693361a51",
             "outcome": "killed"
           },
           {
-            "id": "1a673b54675c",
+            "id": "c2433a8ffbf0",
             "outcome": "killed"
           },
           {
-            "id": "9238b992b400",
+            "id": "f700651cb695",
             "outcome": "killed"
           },
           {
-            "id": "252b1a1c9581",
+            "id": "2ecc467d3fa1",
             "outcome": "killed"
           },
           {
-            "id": "93fd4002727d",
+            "id": "c227248d1c59",
             "outcome": "killed"
           },
           {
-            "id": "cb788e39e920",
+            "id": "e2b9f4011826",
             "outcome": "killed"
           },
           {
-            "id": "07685f6fe04a",
+            "id": "11805eca0f70",
             "outcome": "killed"
           },
           {
-            "id": "9e7a9db2d3dd",
+            "id": "0d14a8d6dd17",
             "outcome": "killed"
           },
           {
-            "id": "b29634c9469f",
+            "id": "a2de1ea8a8c6",
             "outcome": "killed"
           },
           {
-            "id": "7cbcecbca3fa",
+            "id": "63a72df8b504",
             "outcome": "killed"
           },
           {
@@ -862,171 +1238,299 @@
             "outcome": "killed"
           },
           {
-            "id": "9c0f1b454631",
+            "id": "966b35a29ec0",
             "outcome": "killed"
           },
           {
-            "id": "9a0c81a7558f",
+            "id": "0ad771a1122f",
             "outcome": "killed"
           },
           {
-            "id": "64fb1706bfbd",
+            "id": "220488a33875",
             "outcome": "killed"
           },
           {
-            "id": "a56519d43e2a",
+            "id": "dd4b46105693",
             "outcome": "killed"
           },
           {
-            "id": "dd6cffeca58c",
+            "id": "bdaa60d12105",
             "outcome": "killed"
           },
           {
-            "id": "bbf9d78f9439",
+            "id": "5be973fff499",
             "outcome": "killed"
           },
           {
-            "id": "f478eb8fb1d5",
+            "id": "c228a6144e37",
             "outcome": "killed"
           },
           {
-            "id": "1742a93c77ba",
+            "id": "3894798d50a8",
             "outcome": "killed"
           },
           {
-            "id": "f0a655a39d63",
+            "id": "b50febbcd402",
             "outcome": "killed"
           },
           {
-            "id": "40908e843397",
+            "id": "4eef1f7d3e88",
             "outcome": "killed"
           },
           {
-            "id": "cfd84f9171ea",
+            "id": "3e24c9f2d36a",
             "outcome": "killed"
           },
           {
-            "id": "3e540f68d2bb",
+            "id": "2edfc2831aa9",
             "outcome": "killed"
           },
           {
-            "id": "50bf60744256",
+            "id": "cd820ec8fdf1",
             "outcome": "killed"
           },
           {
-            "id": "bd1bec9cb827",
+            "id": "3ace10848a22",
             "outcome": "killed"
           },
           {
-            "id": "62f9481e9a86",
+            "id": "efb2c431b861",
             "outcome": "killed"
           },
           {
-            "id": "9ac85d96ff93",
+            "id": "e07122fc6dce",
             "outcome": "killed"
           },
           {
-            "id": "93537165a43b",
+            "id": "f8330b8d3250",
             "outcome": "killed"
           },
           {
-            "id": "c4e9e0ab3152",
+            "id": "1e032f36eab2",
             "outcome": "killed"
           },
           {
-            "id": "73c39dfcc90b",
+            "id": "020af101b48d",
             "outcome": "killed"
           },
           {
-            "id": "240819ef7fbf",
+            "id": "75d6af5c516d",
             "outcome": "killed"
           },
           {
-            "id": "87cc9d350ef4",
+            "id": "b7484ee83d8f",
             "outcome": "killed"
           },
           {
-            "id": "7636375328b0",
+            "id": "23aa7e8ed449",
             "outcome": "killed"
           },
           {
-            "id": "ab5abecd3d6e",
+            "id": "591b911a6111",
             "outcome": "killed"
           },
           {
-            "id": "7f31a675eb69",
+            "id": "7d9b0c4517a2",
             "outcome": "killed"
           },
           {
-            "id": "ae6ca3c4dc39",
+            "id": "beb38f19959f",
             "outcome": "killed"
           },
           {
-            "id": "7fa33788df45",
+            "id": "b8e14a6ef39a",
             "outcome": "killed"
           },
           {
-            "id": "702698fddaab",
+            "id": "d9ba33c7cc3d",
             "outcome": "killed"
           },
           {
-            "id": "6681460a7521",
+            "id": "27733265b721",
             "outcome": "killed"
           },
           {
-            "id": "10717ac4cec1",
+            "id": "dfa2835da273",
             "outcome": "killed"
           },
           {
-            "id": "118f22328115",
+            "id": "f047c7a69219",
             "outcome": "killed"
           },
           {
-            "id": "19e6860e2463",
+            "id": "8ab639c255d9",
             "outcome": "killed"
           },
           {
-            "id": "a5c458da0c0a",
+            "id": "6793e1fe1260",
             "outcome": "killed"
           },
           {
-            "id": "bc58124884f8",
+            "id": "4019761d1a82",
             "outcome": "killed"
           },
           {
-            "id": "36dfc07e2794",
+            "id": "f41189f85a1c",
             "outcome": "killed"
           },
           {
-            "id": "4aa00fd70aff",
+            "id": "4debd844e95b",
             "outcome": "killed"
           },
           {
-            "id": "33b008929b66",
+            "id": "c97c02497ae3",
             "outcome": "killed"
           },
           {
-            "id": "d3c641d28a6c",
+            "id": "c3b92800bc9c",
             "outcome": "killed"
           },
           {
-            "id": "0af235c0858a",
+            "id": "efda5fb601f8",
             "outcome": "killed"
           },
           {
-            "id": "dc8e1f280fda",
+            "id": "1ca8aef63f86",
             "outcome": "killed"
           },
           {
-            "id": "d24ad1991c06",
+            "id": "e0226012b0d5",
             "outcome": "killed"
           },
           {
-            "id": "2dd7164ca43b",
+            "id": "7c097ce90100",
             "outcome": "killed"
           },
           {
-            "id": "88660b9e8814",
+            "id": "d2ad3b41fd05",
+            "outcome": "killed"
+          },
+          {
+            "id": "9fcd9b477f17",
+            "outcome": "killed"
+          },
+          {
+            "id": "84e243bc6aee",
+            "outcome": "killed"
+          },
+          {
+            "id": "f26f09afc431",
+            "outcome": "killed"
+          },
+          {
+            "id": "a9f7c28e29fc",
+            "outcome": "killed"
+          },
+          {
+            "id": "b24ec08a2048",
+            "outcome": "killed"
+          },
+          {
+            "id": "8b6614fa83e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "fd8b0e2c15e9",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ff6621044f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "67764b3f5e11",
+            "outcome": "killed"
+          },
+          {
+            "id": "d4015020c9f9",
+            "outcome": "killed"
+          },
+          {
+            "id": "cb4484e59299",
+            "outcome": "killed"
+          },
+          {
+            "id": "f10f49ca197c",
+            "outcome": "killed"
+          },
+          {
+            "id": "f2a9e46f43a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "a6864c8c978a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7775bc540cba",
+            "outcome": "killed"
+          },
+          {
+            "id": "e19590eea326",
+            "outcome": "killed"
+          },
+          {
+            "id": "e26a7ab8dec3",
+            "outcome": "killed"
+          },
+          {
+            "id": "c9cd4325c814",
+            "outcome": "killed"
+          },
+          {
+            "id": "15773d2bffa2",
+            "outcome": "killed"
+          },
+          {
+            "id": "e69a1013314a",
+            "outcome": "killed"
+          },
+          {
+            "id": "e525e0fd28a5",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a93848421c6",
+            "outcome": "killed"
+          },
+          {
+            "id": "2190c480c390",
+            "outcome": "killed"
+          },
+          {
+            "id": "d913a27fd047",
+            "outcome": "killed"
+          },
+          {
+            "id": "4ef54d3e4b92",
+            "outcome": "killed"
+          },
+          {
+            "id": "7f5fd9764dde",
+            "outcome": "killed"
+          },
+          {
+            "id": "150bebcb0b26",
+            "outcome": "killed"
+          },
+          {
+            "id": "2a7ff5252706",
+            "outcome": "killed"
+          },
+          {
+            "id": "cfc9e04b3cdf",
+            "outcome": "killed"
+          },
+          {
+            "id": "09de4565107a",
+            "outcome": "killed"
+          },
+          {
+            "id": "02428fb59176",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea97788ef75c",
             "outcome": "killed"
           }
         ],
@@ -1037,38 +1541,38 @@
           ],
           "excluded": []
         },
-        "timeouts": 8,
+        "timeouts": 6,
         "snapshot": {
-          "before": "27caaf761d866ddf90eceacb04c2b7bb66f56dfe04bf0f674e3f9eca3e300b27",
-          "after": "a1944d95f36578985dfb1eca9fd8a0e385158d4407acbe65c79b23341e66d112"
+          "before": "8fb1e00d6345173d2b58871ca003a156aa8de0d8f2671f4c50def7b237b48ed5",
+          "after": "d51777b2071e0d63147505eac5b7d97d4332a1c16acdefc94b670beb99b155d6"
         }
       }
     },
     {
       "path": "tests/decision-search.test.cjs",
       "test": true,
-      "sha256": "bcb33ef31a2365b67fa73cd1bac03b0a6f7712a3a1d36784ceb110143ef00678"
+      "sha256": "2db1964043eca321c171c51c33c40e7174c3b2042a25294c23f20a7ed844a79c"
     }
   ],
   "coverage": {
     "log": ".icm/registro-decisioni/01_formato/output/logs/lcov.info",
-    "sha256": "c2e11a6039c31f16261d5e8144a84669b1df1c547202b4038df4b798f39e0358"
+    "sha256": "f73ca0d331c6dce2124544cf830a517fbcbf7e5f7cf73ff01997d52a88b1031d"
   },
   "tools": {
     "crapper": {
       "exit": 0,
       "log": ".icm/registro-decisioni/01_formato/output/logs/crapper.log",
-      "logSha256": "86b90046a1ba9c9c9cfda45bf96cd8435821159b4712c5bc04af73c776a3b01b"
+      "logSha256": "1d3aadfeff5638b044c0f5601ce3e78072d3e7d3e08038a28f11ae6a910a606c"
     },
     "dryer": {
       "exit": 0,
       "log": ".icm/registro-decisioni/01_formato/output/logs/dryer.log",
-      "logSha256": "9130d626d00c818ef09025c25f81e168ba8cfe4f5ab17a2c486ef8b7b1363779"
+      "logSha256": "b2ef710887a93ee7a4a2da01107240abea8a0321550872b8147390095c9ea8a4"
     },
     "mutator": {
-      "exit": 0,
+      "exit": 3,
       "log": ".icm/registro-decisioni/01_formato/output/logs/mutator.log",
-      "logSha256": "264bd3c259ba70730614a885b99dfc8c5a0583a91a178b18e8977b5feafd4a74"
+      "logSha256": "1848ec95b9afdb4831354337e8520880f506a0f4382b5091346429f97f4aaa1e"
     }
   },
   "dry": {
@@ -1077,11 +1581,11 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/registro-decisioni/01_formato/output/logs/dry.edn",
-      "sha256": "34a619f78a1c2f3a9fa0c2bf4e13caa4aa822121deae5d57ed008b101ef8ade3"
+      "sha256": "1b178dbb2e96d275d9c85062cf24307a48713b1fb40a366213839caa7d9c617f"
     },
     "corpus": {
-      "count": 198,
-      "sha256": "3d8d4e6afa399b54a382630bf81078d8bb308e81885d294aef35698eaf3a2d45"
+      "count": 199,
+      "sha256": "ee2ab446bf9533a3e4d5f57499cbef1ce29edf080f0eb5c77c0b0c732ec4d124"
     },
     "analyzed": [
       {
@@ -1099,13 +1603,30 @@
     ],
     "pairs": [
       {
+        "id": "c173260dc081",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": "tools/ptc-local/decision-search.cjs",
+          "start": 352,
+          "end": 355,
+          "sha256": "76f19021711bff3d5495a3c3eb67bd3ac785ee2ddc7f3df0b0a530487f797131"
+        },
+        "right": {
+          "file": "tools/ptc-local/reuse-search.cjs",
+          "start": 381,
+          "end": 384,
+          "sha256": "76f19021711bff3d5495a3c3eb67bd3ac785ee2ddc7f3df0b0a530487f797131"
+        }
+      },
+      {
         "id": "9a50c754b886",
         "score": 1,
         "touched": true,
         "left": {
           "file": "tools/ptc-local/decision-search.cjs",
-          "start": 337,
-          "end": 341,
+          "start": 501,
+          "end": 505,
           "sha256": "a1d3902f0641d7f7c28a99ed5aaffb8a3db0233c3521c591a3739eb3464ce69b"
         },
         "right": {
@@ -1121,8 +1642,8 @@
         "touched": true,
         "left": {
           "file": "tools/ptc-local/decision-search.cjs",
-          "start": 343,
-          "end": 352,
+          "start": 507,
+          "end": 516,
           "sha256": "689bc6a6e999b236e76bfd481ee143f13fa12df6d4e8d1eb8c5e50dc07a03076"
         },
         "right": {
@@ -1152,10 +1673,31 @@
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
+      "name": "target",
+      "line": 407,
+      "endLine": 414,
+      "crap": 5.5831
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "rankResults",
+      "line": 438,
+      "endLine": 447,
+      "crap": 5
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
       "name": "splitSections",
       "line": 75,
       "endLine": 83,
       "crap": 5
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "put",
+      "line": 416,
+      "endLine": 419,
+      "crap": 4.128
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
@@ -1169,6 +1711,13 @@
       "name": "addLine",
       "line": 54,
       "endLine": 60,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "byRank",
+      "line": 427,
+      "endLine": 427,
       "crap": 4
     },
     {
@@ -1188,15 +1737,15 @@
     {
       "file": "tools/ptc-local/decision-search.cjs",
       "name": "execute",
-      "line": 330,
-      "endLine": 335,
+      "line": 494,
+      "endLine": 499,
       "crap": 4
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
       "name": "fail",
-      "line": 337,
-      "endLine": 341,
+      "line": 501,
+      "endLine": 505,
       "crap": 4
     },
     {
@@ -1204,6 +1753,13 @@
       "name": "formatProblems",
       "line": 108,
       "endLine": 115,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "replacementOf",
+      "line": 396,
+      "endLine": 405,
       "crap": 4
     },
     {
@@ -1225,6 +1781,20 @@
       "name": "ruleSupersedes",
       "line": 170,
       "endLine": 176,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "searchOutput",
+      "line": 481,
+      "endLine": 486,
+      "crap": 4
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "selectKept",
+      "line": 390,
+      "endLine": 394,
       "crap": 4
     },
     {
@@ -1257,6 +1827,20 @@
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
+      "name": "formatText",
+      "line": 471,
+      "endLine": 475,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "hasAny",
+      "line": 352,
+      "endLine": 355,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
       "name": "isDate",
       "line": 46,
       "endLine": 50,
@@ -1274,6 +1858,13 @@
       "name": "loadDecisions",
       "line": 243,
       "endLine": 251,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "mergeResults",
+      "line": 429,
+      "endLine": 436,
       "crap": 3
     },
     {
@@ -1320,6 +1911,13 @@
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
+      "name": "scoreDecision",
+      "line": 376,
+      "endLine": 387,
+      "crap": 3
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
       "name": "sectionProblem",
       "line": 152,
       "endLine": 155,
@@ -1327,9 +1925,37 @@
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
+      "name": "indexDecision",
+      "line": 357,
+      "endLine": 362,
+      "crap": 2.1481
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "before",
+      "line": 348,
+      "endLine": 348,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
       "name": "checkSections",
       "line": 157,
       "endLine": 162,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "conceptHit",
+      "line": 371,
+      "endLine": 374,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "cut",
+      "line": 345,
+      "endLine": 345,
       "crap": 2
     },
     {
@@ -1356,8 +1982,8 @@
     {
       "file": "tools/ptc-local/decision-search.cjs",
       "name": "main",
-      "line": 343,
-      "endLine": 352,
+      "line": 507,
+      "endLine": 516,
       "crap": 2
     },
     {
@@ -1365,6 +1991,20 @@
       "name": "parseInto",
       "line": 206,
       "endLine": 213,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "renderText",
+      "line": 465,
+      "endLine": 469,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "resultLines",
+      "line": 459,
+      "endLine": 463,
       "crap": 2
     },
     {
@@ -1391,8 +2031,15 @@
     {
       "file": "tools/ptc-local/decision-search.cjs",
       "name": "runSearch",
-      "line": 323,
-      "endLine": 327,
+      "line": 488,
+      "endLine": 491,
+      "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "toResult",
+      "line": 421,
+      "endLine": 425,
       "crap": 2
     },
     {
@@ -1401,6 +2048,13 @@
       "line": 44,
       "endLine": 44,
       "crap": 2
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "addSynonyms",
+      "line": 364,
+      "endLine": 369,
+      "crap": 1
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
@@ -1418,9 +2072,23 @@
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
+      "name": "clean",
+      "line": 344,
+      "endLine": 344,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
       "name": "fieldOf",
       "line": 43,
       "endLine": 43,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "formatJson",
+      "line": 477,
+      "endLine": 479,
       "crap": 1
     },
     {
@@ -1446,6 +2114,13 @@
     },
     {
       "file": "tools/ptc-local/decision-search.cjs",
+      "name": "isSuperseded",
+      "line": 349,
+      "endLine": 349,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
       "name": "isType",
       "line": 92,
       "endLine": 92,
@@ -1456,6 +2131,13 @@
       "name": "parseArgs",
       "line": 305,
       "endLine": 310,
+      "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "round2",
+      "line": 346,
+      "endLine": 346,
       "crap": 1
     },
     {
@@ -1492,8 +2174,25 @@
       "line": 117,
       "endLine": 117,
       "crap": 1
+    },
+    {
+      "file": "tools/ptc-local/decision-search.cjs",
+      "name": "searchDecisions",
+      "line": 449,
+      "endLine": 457,
+      "crap": 1
     }
   ],
-  "survivors": [],
+  "survivors": [
+    {
+      "id": "cafdb61ccd87",
+      "file": "tools/ptc-local/decision-search.cjs",
+      "form": "defn/before",
+      "start": 13984,
+      "end": 13985,
+      "line": 348,
+      "endLine": 348
+    }
+  ],
   "uncovered": []
 }

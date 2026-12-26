@@ -1,8 +1,9 @@
 # Handoff 02_ricerca
 
-Dryer: 1 coppie toccate, 1 motivate, 111 non toccate, log 1b178dbb2e96
+Dryer: 3 coppie toccate, 3 motivate, 109 non toccate, log 1b178dbb2e96
 
-- c173260dc081 (`hasAny`, 4 righe): reuse-search.cjs non la esporta e il punto 1 della decisione vieta di modificarlo; dichiarata al punto 3.
+- 9a50c754b886 (`fail`) e 18e6381e73c5 (`main`): stesso schema di uscita di reuse-search.cjs, che il punto 1 della decisione vieta di modificare; dichiarate al punto 3.
+- c173260dc081 (`hasAny`, 4 righe): reuse-search.cjs non la esporta; dichiarata al punto 3.
 
 ## Log
 
@@ -17,3 +18,4 @@ Dryer: 1 coppie toccate, 1 motivate, 111 non toccate, log 1b178dbb2e96
 - `node --test tests/decision-search.test.cjs`: 60 test, 59 superati, 1 saltato (file senza permessi: il container gira come root), 0 falliti.
 - crapper: massimo 8,0. mutator: 201 mutanti su 202 uccisi; il restante (`before`, `<` in `<=`) è equivalente perché la funzione riceve solo valori diversi.
 - Suite completa: non eseguita (la esegue la CI).
+- Ricevuta rifatta sul modulo finale: le fasi 01, 02 e 03 condividono lo stesso file. Mutator 201 su 202, il restante è equivalente.
