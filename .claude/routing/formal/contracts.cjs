@@ -12,7 +12,7 @@ function decide(snapshot, request) {
   if (!policy || !Array.isArray(policy.diagnostics)) return outcome('indeterminate', 'R-POL-00', 'FV_POLICY_UNKNOWN');
   const problem = blocking(policy.diagnostics);
   if (problem) return outcome('deny', 'R-POL-01', problem.code);
-  if (!text(request?.session) || !text(request?.agent)) return outcome('deny', 'R-ID-01', 'FV_IDENTITY');
+  if (!text(request?.session) || !text(request.agent)) return outcome('deny', 'R-ID-01', 'FV_IDENTITY');
   return allow;
 }
 function compose(historical, formal, mode) {
@@ -41,14 +41,17 @@ const operation = value => plain(value) && Object.keys(value).sort().join() === 
 // Campi facoltativi: inFlight elenca le operazioni ammesse e non ancora concluse, per tool_use_id.
 const OPTIONAL_FIELDS = { inFlight: value => plain(value) && Object.values(value).every(operation) };
 // Delega v2: campi esatti. agent esiste se e solo se la delega è legata (BOUND).
+// Il worker compare solo in una delega BOUND.
+function agentFits(value) {
+  return value.phase === 'BOUND' ? text(value.agent) : !Object.hasOwn(value, 'agent');
+}
 function validateGrant(value) {
   if (!plain(value)) return { ok: false, field: '' };
   const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
   if (wrong) return { ok: false, field: wrong[0] };
   const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
-  const bound = value.phase === 'BOUND';
-  if (Object.hasOwn(value, 'agent') !== bound || (bound && !text(value.agent))) return { ok: false, field: 'agent' };
+  if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };
 }
 module.exports = { decide, compose, validateGrant };
