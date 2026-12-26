@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "runId": "avviso-isolamento-001",
+  "objective": "Avviso non bloccante (solo systemMessage, una volta per sessione) che, in modalità ECC completo e con isolamento non attivo, invita l'utente ad attivare l'isolamento dei subagent quando il thread principale delega a un agent che non è un profilo del kit, senza piano e diverso da Explore; testo per linux, win32 (WSL2 con Sandlock, non mxc) e altri sistemi; deny, settings e installer invariati; previous-files.json con gli hash precedenti; documentazione allineata. Base Git 4b0dd22, decisione in input/decisione.md (D1-D11).",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "D1-D10: claimOnce in policy.cjs; noticeText, needsIsolationNotice e isolationNotice esportate da validate-agent-brief.cjs, chiamate in main solo dopo validate riuscito e fuori dal catch del deny, uscita solo systemMessage; hash precedenti dei due file accodati in previous-files.json; test nuovi in tests/isolation-notice.test.cjs per i casi 1-15; test esistenti, settings e installer non toccati; crapper e mutator in modalità light sulle funzioni toccate.",
+      "contract": ".icm/avviso-isolamento/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/avviso-isolamento/input/decisione.md",
+        ".icm/avviso-isolamento/input/fatti.md",
+        ".claude/routing/isolation-guard.cjs",
+        "tests/routing.test.cjs",
+        "tests/policy.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        ".claude/hooks/validate-agent-brief.cjs",
+        "previous-files.json",
+        "tests/isolation-notice.test.cjs",
+        ".icm/avviso-isolamento/01_codice/output/quality.json",
+        ".icm/avviso-isolamento/01_codice/output/review.json",
+        ".icm/avviso-isolamento/01_codice/output/avviso-isolamento-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),cr=require('crypto'),assert=require('assert');const B='4b0dd22';const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const d=cp.spawnSync('git',['diff','--quiet',B,'--','.claude/settings.json','.claude/settings.routing.example.json','install.cjs','tests/routing.test.cjs','tests/policy.test.cjs']);if(d.status!==0)fail('settings, installer o test esistenti diversi da '+B+' (c4, c7)');const H=['.claude/routing/policy.cjs','.claude/hooks/validate-agent-brief.cjs'];const cur=JSON.parse(fs.readFileSync('previous-files.json','utf8')),base=JSON.parse(git(['show',B+':previous-files.json']).toString());const sh=cur.sidebarHashes||{},bs=base.sidebarHashes||{};for(const f of H){const h=cr.createHash('sha256').update(git(['show',B+':'+f])).digest('hex');const a=sh[f],b=bs[f];if(!Array.isArray(a)||a[a.length-1]!==h)fail('sidebarHashes['+f+'] non termina con '+h);if(!(Array.isArray(b)&&b[b.length-1]===h))a.pop();if(!a.length&&!b)delete sh[f]}try{assert.deepStrictEqual(cur,base)}catch(e){fail('previous-files.json diverso dalla base oltre gli hash attesi (D10)')}const v=require(path.resolve('.claude/hooks/validate-agent-brief.cjs')),p=require(path.resolve('.claude/routing/policy.cjs'));for(const n of ['noticeText','needsIsolationNotice','isolationNotice'])if(typeof v[n]!=='function')fail('validate-agent-brief.cjs non esporta '+n);if(typeof p.claimOnce!=='function')fail('policy.cjs non esporta claimOnce');const E='Questo avviso compare una volta per sessione.';const t=pl=>String(v.noticeText('ecc:foo',pl));for(const pl of ['linux','win32','darwin']){const s=t(pl);if(!s.startsWith('Caronte: il subagent ')||!s.includes('ecc:foo')||!s.endsWith(E))fail('noticeText '+pl+': inizio o fine non conformi')}if(!t('linux').includes('caronte isolate enable --backend sandlock')||!t('linux').includes('Linux 6.12'))fail('noticeText linux senza comando sandlock');if(!t('win32').includes('WSL2')||t('win32').includes('--backend mxc'))fail('noticeText win32: serve WSL2 e niente --backend mxc (D11)');if(t('darwin').includes('isolate enable'))fail('noticeText darwin consiglia un backend');if(!String(v.noticeText('a b','linux')).includes('general-purpose'))fail('noticeText non ripiega su general-purpose');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/avviso-isolamento/01_codice','--tests','tests/isolation-notice.test.cjs','tests/routing.test.cjs','tests/policy.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_documenti",
+      "objective": "Documentare l'avviso: GUIDA.md (sezione Isolamento opzionale), README.md e README.it.md (sezione isolamento), CHANGELOG.md (nuova prima sezione) e Dossier di accettazione: quando compare, una volta per sessione, che non blocca, cosa fare su Linux (Sandlock), su Windows (WSL2 con Sandlock; mxc con wxc-exec.exe da microsoft/mxc fa solo il probe, run-non-attestato) e sugli altri sistemi; rischio aperto sulla visualizzazione del systemMessage.",
+      "contract": ".icm/avviso-isolamento/02_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/avviso-isolamento/input/decisione.md",
+        ".icm/avviso-isolamento/input/fatti.md",
+        ".icm/avviso-isolamento/01_codice/output/avviso-isolamento-001/handoff.md",
+        ".claude/hooks/validate-agent-brief.cjs",
+        "docs/Caronte_Riferimento_MXC_Upstream.md"
+      ],
+      "outputs": [
+        "GUIDA.md",
+        "README.md",
+        "README.it.md",
+        "CHANGELOG.md",
+        "docs/Caronte_Dossier_Accettazione_Isolamento.md",
+        ".icm/avviso-isolamento/02_documenti/output/avviso-isolamento-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_codice"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const NL=String.fromCharCode(10),HO='.icm/avviso-isolamento/02_documenti/output/avviso-isolamento-001/handoff.md';const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const rd=f=>fs.readFileSync(f,'utf8');const sec=(f,h)=>{const p=rd(f).split(NL+h+NL);if(p.length!==2)fail(f+': sezione '+h+' assente o doppia');return p[1].split(NL+'## ')[0]};const need=(s,f,list)=>{for(const x of list)if(!s.includes(x))fail(f+' senza '+x)};need(sec('GUIDA.md','## Isolamento opzionale (opt-in)'),'GUIDA.md',['una volta per sessione','run-non-attestato','WSL2','wxc-exec.exe','microsoft/mxc','Sandlock']);need(sec('README.it.md','## Isolamento degli agenti'),'README.it.md',['una volta per sessione','WSL2']);need(sec('README.md','## Agent isolation'),'README.md',['once per session','WSL2']);need(rd('CHANGELOG.md').split(NL+'## ')[1]||'','CHANGELOG.md (prima sezione)',['una volta per sessione']);need(rd('docs/Caronte_Dossier_Accettazione_Isolamento.md'),'Dossier',['wxc-exec.exe','una volta per sessione']);if(!fs.existsSync(HO)||!rd(HO).trim())fail('handoff assente o vuoto');const T=['regole-sviluppo','routing','isolation-enforce','ptc-run-policy','web-rule','quality-receipt','ub-quality'].map(n=>'tests/'+n+'.test.cjs');const r=cp.spawnSync(process.execPath,['--test',...T],{stdio:'inherit'});if(r.status!==0)fail('test documentali falliti');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
