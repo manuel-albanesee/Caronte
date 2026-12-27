@@ -14,7 +14,7 @@ function statusOf(event) {
 // Prima riga dell'errore: basta a capire il motivo senza aprire il rapporto del singolo test
 function reasonOf(data) {
   const error = data.details?.error;
-  const text = error?.cause?.message ?? error?.message;
+  const text = error?.cause?.message || error?.message;
   return typeof text === 'string' ? text.split('\n')[0].slice(0, 300) : undefined;
 }
 

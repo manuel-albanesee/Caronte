@@ -237,6 +237,7 @@ test('toRecord: un test fallito porta la prima riga del suo errore, gli altri no
   const errorOf = (...args) => reporter.toRecord(event(...args), '/r').error;
   assert.equal(errorOf('test:fail', { message: 'fuori', cause: { message: 'causa\nseconda riga' } }), 'causa');
   assert.equal(errorOf('test:fail', { message: 'solo messaggio' }), 'solo messaggio');
+  assert.equal(errorOf('test:fail', { message: 'fuori', cause: { message: '' } }), 'fuori');
   assert.equal(errorOf('test:fail', { message: 'x'.repeat(400) }).length, 300);
   for (const error of [undefined, { message: 7 }, { message: '' }]) assert.deepEqual(reporter.toRecord(event('test:fail', error), '/r'), { file: 'tests/a.cjs', name: 'n', status: 'fail' });
   assert.equal(reporter.toRecord({ type: 'test:fail', data: { nesting: 0, file: '/r/tests/a.cjs', name: 'n' } }, '/r').status, 'fail');
