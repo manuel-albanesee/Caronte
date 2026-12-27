@@ -18,8 +18,8 @@ Completata. `caronte install-project` e `caronte update` installano TLA+ e Z3 ne
 - Il primo giro del mutator ha mostrato quattro casi non provati (versione di Node, backup mancante, nome del backup, avanzamento assente): aggiunti quattro test.
 
 ## Mutator: sopravvissuti equivalenti
-- `5357dc405973`: il valore è un percorso non vuoto oppure manca.
+- `df1a555a76de`: il valore è un percorso non vuoto oppure manca.
 - `874c1637b967`: nasconde soltanto la finestra su Windows.
 - `c449cddd0e37`: il messaggio di errore non è mai vuoto.
 
-Dryer: 0 coppie toccate, 0 motivate, 134 non toccate, log 91451cdaea43
+Dryer: 0 coppie toccate, 0 motivate, 157 non toccate, log a06ccfa394a3
