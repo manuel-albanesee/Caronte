@@ -43,8 +43,34 @@
             "test": "F01 T04: worktree distinti hanno deleghe indipendenti"
           }
         ],
-        "T18": [],
-        "T22": []
+        "T18": [
+          {
+            "file": "tests/plan.test.cjs",
+            "test": "F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome"
+          },
+          {
+            "file": "tests/plan.test.cjs",
+            "test": "F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati"
+          },
+          {
+            "file": "tests/plan.test.cjs",
+            "test": "F01 T18: il validatore spiega ogni testimone sbagliato"
+          },
+          {
+            "file": "tests/planner-z3.test.cjs",
+            "test": "F01 T18: scadenza impossibile, poi valida, con Z3 vero"
+          },
+          {
+            "file": "tests/planner-z3.test.cjs",
+            "test": "F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla"
+          }
+        ],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F01 T22: A aperta: un secondo piano è negato e un secondo worker non scrive"
+          }
+        ]
       }
     },
     "F02": {
@@ -143,7 +169,12 @@
             "test": "F02 T20: processo registrato con pid riusato non viene fermato"
           }
         ],
-        "T22": [],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F02 T22: dopo la chiusura di A il suo worker e un'altra sessione restano fuori"
+          }
+        ],
         "T25": [
           {
             "file": "tests/light-admission.test.cjs",
@@ -248,7 +279,12 @@
             "test": "(5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti"
           }
         ],
-        "T22": []
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F03 T22: il worker di A resta nel perimetro del suo piano"
+          }
+        ]
       }
     },
     "F04": {
@@ -306,7 +342,12 @@
             "test": "F04 T12: stesso piano da CLI e da MCP, stesso testo"
           }
         ],
-        "T22": [],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F04 T22: la PTC installata legge e non modifica il progetto; un worker che scrive non può usarla"
+          }
+        ],
         "T30": [
           {
             "file": "tests/formal-baseline-tools.test.cjs",
@@ -480,7 +521,12 @@
             "test": "F05 T13: hook come processo blocca con codice 2 la fase con input cambiato e il discendente"
           }
         ],
-        "T22": []
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F05 T22: B sbagliata: la fase non si chiude e C resta ferma; corretta e verificata, C parte"
+          }
+        ]
       }
     },
     "F06": {
@@ -573,7 +619,12 @@
             "test": "F06 T16: ricevuta simulata in enforce anche con allowSimulated"
           }
         ],
-        "T22": [],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F06 T22: C in una copia isolata: si applica solo il candidato revisionato"
+          }
+        ],
         "T31": [
           {
             "file": "tests/apply-binding.test.cjs",
@@ -644,11 +695,190 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R6a: due chiamate CLI PTC con lo stesso istante sono contate entrambe",
             "difetto": "R6a"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: report registra a quota zero, avvisa e non nega mai"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: annullamento solo con prova di mancato uso"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: consumo oltre quota registrato per intero e ammissioni sospese"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: transcript incompleto addebita almeno la quota"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: il registro contiene solo hash e numeri"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: la compattazione conserva totali, invarianti e messaggi contati"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: due worktree dello stesso repository condividono il registro"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: limite abbassato vale subito, limite alzato no"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: registri vecchi rimossi, quello corrente no"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: quote e messaggi di diniego"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no"
+          },
+          {
+            "file": "tests/budget-model.test.cjs",
+            "test": "F07 T17: ogni stato raggiungibile del modello rispetta gli invarianti"
+          },
+          {
+            "file": "tests/budget-model.test.cjs",
+            "test": "F07 T17: ogni mutante del modello viola un invariante"
+          },
+          {
+            "file": "tests/budget-model.test.cjs",
+            "test": "F07 T17: budget.cjs e il modello danno lo stesso esito e gli stessi totali su ogni stato esplorato"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: consumo senza prenotazione addebitato per intero, una volta sola"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano"
+          },
+          {
+            "file": "tests/budget.test.cjs",
+            "test": "F07 T17: fine di un worker senza messaggi trattiene la quota"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T17: due deleghe oltre il limite: in reserve la seconda è negata e nessuna delega nasce"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T17: in report la delega nasce e l'avviso è restituito"
+          },
+          {
+            "file": "tests/budget-lean.test.cjs",
+            "test": "F07 T17: il registro segue il modello provato in Lean, passo per passo"
+          },
+          {
+            "file": "tests/budget-lean.test.cjs",
+            "test": "F07 T17: fuori dagli interi esatti il registro si ferma invece di sbagliare i conti"
           }
         ],
-        "T18": [],
-        "T22": [],
-        "T29": []
+        "T18": [
+          {
+            "file": "tests/plan.test.cjs",
+            "test": "F07 T18: validatore ed enumerazione concordano (due scrittori)"
+          },
+          {
+            "file": "tests/plan.test.cjs",
+            "test": "F07 T18: validatore ed enumerazione concordano (costo)"
+          },
+          {
+            "file": "tests/planner-z3.test.cjs",
+            "test": "F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli"
+          },
+          {
+            "file": "tests/planner-z3.test.cjs",
+            "test": "F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano"
+          }
+        ],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F07 T22: consumi e prenotazioni entro il limite; oltre, la delega non nasce"
+          }
+        ],
+        "T29": [
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: delega rifiutata per baseline superata annulla la prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: delega con stato incerto lascia la quota trattenuta"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: la stessa delega ripetuta usa la stessa prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: fine del worker con delega presa: consumo misurato sulla prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: worker che non ha preso la delega: il risultato dell'Agent sposta il consumo sulla prenotazione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: transcript incompleto stimato, transcript assente incerto"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: worker di sola lettura e coordinatore a fine sessione contati una volta"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: prenotazione orfana diventa incerta a fine sessione"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: registro budget e stato della delega mai bloccati insieme"
+          },
+          {
+            "file": "tests/budget-integration.test.cjs",
+            "test": "F07 T29: caronte formal budget mostra limite, consumo, impegni, scostamento e assenza di tetto del provider"
+          }
+        ]
       }
     },
     "F08": {
@@ -752,7 +982,12 @@
             "test": "F02 T20: processo registrato con pid riusato non viene fermato"
           }
         ],
-        "T22": [],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F08 T22: ogni delega del percorso è arrivata a un esito e non resta nulla di aperto"
+          }
+        ],
         "T32": [
           {
             "file": "tests/light-admission.test.cjs",
@@ -800,9 +1035,56 @@
             "test": "F09 T01: un diniego storico resta un diniego in ogni combinazione"
           }
         ],
-        "T19": [],
-        "T21": [],
-        "T22": []
+        "T19": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: strumenti formali nel progetto consumatore, modelli di sviluppo no; seconda installazione senza modifiche"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: aggiornamento da una versione precedente: hook personali, server, file locali e PTC spenta restano"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: caronte rollback riporta il progetto a prima e si può ripetere"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: il ripristino rifiuta prima di scrivere: nessun backup, nome, formato vecchio, file cambiato, delega aperta"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: rollback dalla riga di comando: uso errato 2, rifiuto 1, prova a vuoto 0"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: senza nome vale l'ultimo backup con impronte; un manifest solo vecchio va ripristinato a mano"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java"
+          }
+        ],
+        "T21": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T21: la telemetria che non può scrivere non cambia nessuna decisione"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T21: disco pieno mentre nasce la delega: nessun permesso, e resta così finché una persona non riprende"
+          },
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T21: il testo di prompt, file e risposte non finisce nei registri"
+          }
+        ],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F09 T22: l'osservazione non concede: una delega negata resta negata anche con i controlli nuovi in observe"
+          }
+        ]
       }
     },
     "F10": {
@@ -814,7 +1096,12 @@
       },
       "z3": true,
       "casi": {
-        "T22": [],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F10 T22: senza prova di qualità o approvazione l'autopilota non continua; con l'impronta giusta sì"
+          }
+        ],
         "T27": [
           {
             "file": "tests/formal-baseline-tools.test.cjs",
@@ -825,6 +1112,34 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R7c: un file non tracciato rende l'impronta non pulita",
             "difetto": "R7c"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: approvazione registrata con policy, worktree, revisione e senza evento"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: configurazione formale locale cambiata ferma l'autopilota"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: stato copiato in un altro worktree non autorizza"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T27: stato di una versione futura non continua"
           }
         ],
         "T28": [
@@ -832,10 +1147,68 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R7b: un stop da CLI durante onStop non va perso",
             "difetto": "R7b"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: due Stop dello stesso evento danno una sola continuazione"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T28: prompt umano durante lo Stop vince sulla continuazione"
           }
         ],
-        "T29": [],
-        "T32": []
+        "T29": [
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: uno stop durante la continuazione annulla la prenotazione"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T29: righe ripetute dello stesso messaggio contate una volta"
+          }
+        ],
+        "T32": [
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: commitIf con revisione o stopEpoch vecchi non scrive"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: errore interno mette in pausa e non continua"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma"
+          },
+          {
+            "file": "tests/autopilot-v2.test.cjs",
+            "test": "F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile"
+          }
+        ]
       }
     },
     "F11": {
@@ -847,7 +1220,12 @@
       },
       "z3": true,
       "casi": {
-        "T22": [],
+        "T22": [
+          {
+            "file": "tests/install-distribution.test.cjs",
+            "test": "F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il riavvio"
+          }
+        ],
         "T23": [
           {
             "file": "tests/formal-baseline-routing.test.cjs",

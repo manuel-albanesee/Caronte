@@ -59,6 +59,8 @@ Limite: con pacchetti in modalità modificabile (pip -e) o workspace npm la copi
 
 Per Node, Vitest, Jest e pytest aggiungi `selector` quando solo alcuni test nel file sono impattati. Usa il nome esatto oppure, per pytest, il nodo del test come `TestParser::test_case`. Il singolo file basta se tutti i test in quel file sono pertinenti.
 
+Test Python: il comando è `python -m pytest -p no:cacheprovider <file>`. Pytest e coverage servono nel progetto, Caronte non li installa; usa `.venv` o `venv` se c'è. Con pytest si tengono sempre tutti i test del piano. Il percorso leggero ammette pytest e i file `.py`. Nella ricevuta di qualità i dati stanno in `lintPython` e `python`.
+
 Il worker esegue soltanto `node .claude/routing/delivery.cjs check <id>`. Per TDD ripete il comando mirato prima e dopo il fix. Le chiamate dirette a Bash e PowerShell dei subagent vengono bloccate fuori da quel comando. I profili in sola lettura usano Read, Grep e Glob. Per una diagnostica aggiuntiva, l’orchestratore può fornire un log circoscritto.
 
 Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa pertinente. Per un runner non supportato, l’orchestratore può eseguire direttamente le verifiche mirate o occuparsi dell’intervento se la delega richiede test che il worker non potrebbe svolgere. Le configurazioni personalizzate dei progetti e gli script di build possono ampliare il comportamento di un runner. L’orchestratore verifica la configurazione prima di approvare il piano.
@@ -75,6 +77,7 @@ Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa 
 ## Metadati del brief e routing
 
 - In INPUT, su righe proprie e fuori dai blocchi di codice: `INPUT_FILES: ["percorso/relativo"]` per gli input necessari già esistenti; per una fase ICM `ICM_RUN: percorso/run.json` e `ICM_STAGE: id` su righe separate; in ogni delega `ECC_QUERY:` con 3-6 parole chiave in inglese (le descrizioni degli strumenti sono in inglese) ed `ECC_TOOLS: ["nome"]` con gli strumenti dell'indice FastSkillRetrieval (skill, agent e comandi, ECC compresi). Se FSR trova strumenti pertinenti, ECC_TOOLS ne include almeno uno, salvo `FSR_SKIP: <motivo concreto>`; `ECC_TOOLS: []` solo se la ricerca non trova nulla. Il subagent li usa prima di cercarne altri.
+- RIUSO: ogni delega di scrittura (CAPABILITY: write o REVIEW_ID, anche con LAVORO_LEGGERO) dichiara in INPUT, su una riga propria fuori dai blocchi di codice, la scelta di riuso. Forma: `RIUSO: <percorso>[#<simbolo>]` con da 1 a 3 componenti separati da virgola, percorsi relativi alla radice, oppure `RIUSO: nessuno: <motivo>` con un motivo di almeno 3 parole. Il validatore controlla solo forma, esistenza del file ed eventuale simbolo come parola intera nel testo: non valuta se il riuso è opportuno e `nessuno: <motivo>` è sempre accettato. Sono esenti le deleghe di sola lettura, quelle di architetto-icm (CAPABILITY: icm) e i brief che il validatore salta già. Per correzioni meccaniche, test e documenti basta `RIUSO: nessuno: nessuna funzione nuova`. Nel diniego, se esiste `tools/ptc-local/reuse-search.cjs`, il messaggio suggerisce di cercare prima con quel comando; la ricerca resta un suggerimento e non parte mai dall'hook. Decisione: `dec-20261227-riuso-scelta-scritta`.
 - In VINCOLI scrivi `ROUTING: <classe>`. Ogni agent installato (kit, utente, plugin ECC, integrati) è ammesso se il suo modello resta entro il tetto della classe, ma general-purpose e claude sono negati quando esiste uno specialista installato per la classe o trovato da FSR (elenco con modello e classi: `node .claude/routing/policy.cjs`). Per superare il tetto o il modello e l'effort dell'agent aggiungi `ESCALATION: <tentativo precedente e nuova evidenza>`; una ricevuta check ICM fallita della fase vale come evidenza.
 
 ## Percorso leggero e debito di qualità
@@ -104,7 +107,7 @@ Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via I
 
 ### Problemi vecchi dell'analisi statica
 
-Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo.
+Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo. Per i file `.py` vale Ruff 0.16.9 (`node tools/static-analysis/lint-tools.cjs install ruff`), con elenchi separati `ruff-baseline.json` e `ruff-exceptions.json`.
 
 ### Stop dopo due correzioni fallite
 

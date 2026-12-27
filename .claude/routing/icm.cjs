@@ -58,6 +58,7 @@ function loadRun(root, name) {
     requireAll(DETAIL_CHECKS, s, seen);
     seen.add(s.id);
   }
+  if (data.formalPlan !== undefined) filePath(root, data.formalPlan);
   const dirName = path.relative(root, path.join(path.dirname(manifest), '.state-' + data.runId));
   return { root, manifest, data, stateDir: filePath(root, dirName) };
 }
@@ -173,15 +174,18 @@ function status(run) {
     stages,
   };
 }
-function gate(run, id) {
+// Dipendenze, piano formale e file della fase. plan è null con i controlli formali spenti.
+function gated(run, id) {
   const s = stage(run, id);
   for (const d of s.dependsOn) {
     const result = valid(run, d);
     if (!result.ok) throw Error(`ICM BLOCCATO ${id}: ${d}, ${result.reason}`);
   }
+  const plan = require('./formal/planner.cjs').gateCheck(run, id, { filePath, passed: d => valid(run, d).ok });
   digestFiles(run, [s.contract, ...s.inputs]);
-  return s;
+  return { stage: s, plan };
 }
+function gate(run, id) { return gated(run, id).stage; }
 function save(run, id, record) {
   fs.mkdirSync(run.stateDir, { recursive: true });
   const f = stateFile(run, id), tmp = f + '.' + process.pid + '.tmp';
@@ -229,17 +233,20 @@ function check(run, id) {
     throw e;
   } finally { fs.closeSync(fd); fs.unlinkSync(lock); }
 }
+const ACTIONS = {
+  status,
+  gate(run, id) {
+    const { plan } = gated(run, id);
+    return { stage: id, ready: true, ...(plan ? { plan } : {}) };
+  },
+  check,
+};
+function runAction([action, manifest, id]) {
+  if (!Object.hasOwn(ACTIONS, action) || !manifest) throw Error('Uso: node .claude/routing/icm.cjs status|gate|check manifest.json [fase]');
+  return ACTIONS[action](loadRun(process.env.CLAUDE_PROJECT_DIR || process.cwd(), manifest), id);
+}
 function main() {
-  try {
-    const [action, manifest, id] = process.argv.slice(2);
-    if (!['status', 'gate', 'check'].includes(action) || !manifest) throw Error('Uso: node .claude/routing/icm.cjs status|gate|check manifest.json [fase]');
-    const run = loadRun(process.env.CLAUDE_PROJECT_DIR || process.cwd(), manifest); let result;
-    if (action === 'status') {
-      result = status(run);
-    } else if (action === 'gate') { gate(run, id); result = { stage: id, ready: true }; }
-    else result = check(run, id);
-    console.log(JSON.stringify(result));
-  } catch (e) { console.error(e.message); process.exitCode = 1; }
+  try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
 module.exports = { filePath, loadRun, valid, gate, check, status };

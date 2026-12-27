@@ -14,7 +14,7 @@ function pidAlive(pid, kill = process.kill) {
 function staleOwner(dir, f, self) {
   let text;
   try { text = f.readFileSync(path.join(dir, '.owner'), 'utf8').trim(); } catch { return false; }
-  if (!/^[1-9][0-9]*$/.test(text)) return false;
+  if (!/^[1-9]\d*$/.test(text)) return false;
   const pid = Number(text);
   return pid !== self && !pidAlive(pid);
 }
@@ -70,11 +70,24 @@ function splitRunner(args) {
   return { runner: first.slice('--runner='.length), files: args.slice(1) };
 }
 
-function runAll(files, env, deps, dir, ctx) {
+// Interprete del runner; un percorso relativo si risolve sulla cartella corrente.
+function execFor(ctx) {
+  if (!ctx.registry) return process.execPath;
+  const exe = ctx.registry.executable(ctx.runner, process.cwd());
+  return exe.includes('/') ? path.resolve(exe) : exe;
+}
+
+function childEnvFor(env, dir, runner) {
   const { UB_BAIL_LOG: _log, ...rest } = env;
-  const childEnv = dir ? { ...rest, TMPDIR: dir, TMP: dir, TEMP: dir } : rest;
+  const base = runner === 'pytest' ? { ...rest, PYTHONDONTWRITEBYTECODE: '1' } : rest;
+  return dir ? { ...base, TMPDIR: dir, TMP: dir, TEMP: dir } : base;
+}
+
+function runAll(files, env, deps, dir, ctx) {
+  const childEnv = childEnvFor(env, dir, ctx.runner);
+  const exe = execFor(ctx);
   for (const file of files) {
-    const r = deps.spawn(process.execPath, argsFor(ctx.registry, ctx.runner, file), { stdio: 'inherit', env: childEnv });
+    const r = deps.spawn(exe, argsFor(ctx.registry, ctx.runner, file), { stdio: 'inherit', env: childEnv });
     if (r.status !== 0) return r.status === null ? 1 : r.status;
   }
   return 0;

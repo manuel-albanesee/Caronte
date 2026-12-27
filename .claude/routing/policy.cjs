@@ -27,8 +27,8 @@ const LIGHT_DEFAULTS = {
   minReason: 20,
   thresholds: { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } },
   sensitivePrefixes: ['.claude/', '.icm/', '.github/', 'install.cjs', 'previous-files.json', 'package.json'],
-  qualityRunners: ['node', 'vitest', 'jest'],
-  qualityExt: ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'],
+  qualityRunners: ['node', 'vitest', 'jest', 'pytest'],
+  qualityExt: ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py'],
   docExt: ['.md', '.txt', '.json', '.yml', '.yaml', '.toml'],
 };
 function mergeLight(custom = {}) {
@@ -399,34 +399,29 @@ function coordinatorLimits(policy) {
 }
 
 // ---- Runner PTC locale (tools/ptc-local): ogni invocazione costa una lettura del coordinatore, qualunque sia il numero di chiamate interne ----
-// Il runner accoda {at, calls, planHash} a <git-dir>/claude-routing-work/ptc-local/calls.jsonl; ptcSeenAt evita doppi conteggi.
+// Il runner accoda {at, calls, planHash} a <git-dir>/claude-routing-work/ptc-local/calls.jsonl; ptcSeenOffset, la posizione già letta, evita doppi conteggi.
 // Qualsiasi comando che nomini il runner (anche con ;, |, $(), cd o ./) conta come avvio del runner.
 const PTC_RUNNER = /ptc-local\.cjs/;
 // Tool MCP del runner (server "ptc"): negato sempre al coordinatore (ptc_scope). ptc_validate non costa letture.
 const PTC_MCP_RUN = 'mcp__ptc__ptc_run';
 const PTC_SCOPE_MESSAGE = "Il coordinatore non usa mcp__ptc__ptc_run: con Bash la misura non mostra vantaggio. Delega l'aggregazione (icm_summary, file_stats, multi_grep) a ricerca-haiku (ROUTING: ricerca) oppure usa Read, Grep o Glob.";
-// Record valido e non nel futuro: un 'at' futuro porterebbe avanti ptcSeenAt e nasconderebbe le chiamate successive.
-function ptcRecord(line, now) {
+function isPtcRecord(line) {
   try {
     const r = JSON.parse(line);
-    return Number.isFinite(r?.at) && r.at <= now && Number.isInteger(r.calls) && r.calls >= 0 ? r : null;
-  } catch { return null; }
+    return Number.isFinite(r?.at) && Number.isInteger(r.calls) && r.calls >= 0;
+  } catch { return false; }
 }
-// Conta le invocazioni registrate dopo ptcSeenAt (1 lettura ciascuna) e lo avanza; senza marcatore parte da ora (niente addebiti retroattivi). Fail open.
+function ptcLog(holder) {
+  try { return fs.readFileSync(path.join(path.dirname(path.dirname(holder.file)), 'claude-routing-work', 'ptc-local', 'calls.jsonl')); } catch { return Buffer.alloc(0); }
+}
+// Conta le righe complete aggiunte dopo ptcSeenOffset (1 lettura ciascuna) e lo avanza: due chiamate nello stesso istante
+// contano entrambe. Senza posizione parte dalla fine (niente addebiti retroattivi); un log più corto è stato rifatto e riparte da capo.
 function pendingPtcRuns(holder) {
-  const { state } = holder;
-  if (typeof state.ptcSeenAt !== 'number') { state.ptcSeenAt = Date.now(); return 0; }
-  let text;
-  try { text = fs.readFileSync(path.join(path.dirname(path.dirname(holder.file)), 'claude-routing-work', 'ptc-local', 'calls.jsonl'), 'utf8'); } catch { return 0; }
-  let runs = 0, seen = state.ptcSeenAt;
-  const now = Date.now();
-  for (const record of text.split('\n').map(line => ptcRecord(line, now))) {
-    if (!record || record.at <= state.ptcSeenAt) continue;
-    runs += 1;
-    seen = Math.max(seen, record.at);
-  }
-  state.ptcSeenAt = seen;
-  return runs;
+  const { state } = holder, log = ptcLog(holder);
+  const end = log.lastIndexOf(10) + 1;
+  const from = typeof state.ptcSeenOffset !== 'number' ? end : state.ptcSeenOffset > log.length ? 0 : state.ptcSeenOffset;
+  state.ptcSeenOffset = Math.max(from, end);
+  return log.subarray(from, end).toString('utf8').split('\n').filter(isPtcRecord).length;
 }
 function readBudgetError(policy, limits) {
   return policyError(`Il coordinatore ha superato ${limits.maxReads} letture dirette dall'ultima delega in questo turno (policy ${policy.mode}). ` +
@@ -493,7 +488,7 @@ function coordinatorPost(policy, root, event) {
   const holder = readState(root, event.session_id);
   if (!holder) return;
   holder.state.reads = 0;
-  holder.state.ptcSeenAt = Date.now();
+  pendingPtcRuns(holder);
   writeState(holder);
 }
 function newTurn(policy, root, event) {
@@ -501,7 +496,8 @@ function newTurn(policy, root, event) {
   if (!holder) return;
   cleanupStates(path.dirname(holder.file));
   const flow = nativeFlowName(policy, event.prompt);
-  holder.state = { ...holder.state, turn: holder.state.turn + 1, reads: 0, ptcSeenAt: Date.now(), editLines: 0, editFiles: [], ...(flow ? { nativeFlowAt: Date.now() } : {}) };
+  pendingPtcRuns(holder);
+  holder.state = { ...holder.state, turn: holder.state.turn + 1, reads: 0, editLines: 0, editFiles: [], ...(flow ? { nativeFlowAt: Date.now() } : {}) };
   writeState(holder);
 }
 

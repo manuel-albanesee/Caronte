@@ -358,6 +358,7 @@ ICM_RUN: .icm/carrello/run.json
 ICM_STAGE: 02_codice
 ECC_QUERY: fix cart total discount
 ECC_TOOLS: ["ecc-tdd-guide"]
+RIUSO: nessuno: nessuna funzione nuova da introdurre
 FATTI: decisioni, evidenze con fonte, informazioni solo in chat; ipotesi distinte.
 VINCOLI: modifica solo src/cart.js; preserva API e lavoro preesistente.
 CAPABILITY: write
@@ -367,9 +368,11 @@ USCITA: diff sul disco, esito e riferimenti essenziali.
 VERIFICA: node --test tests/cart.test.cjs; fermati al pass o al blocco motivato.
 ```
 
-Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
+Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). In una delega di scrittura `RIUSO` è obbligatorio: `RIUSO: <percorso>#<simbolo>` per il componente riusato, oppure `RIUSO: nessuno: <motivo di almeno 3 parole>`; le deleghe di sola lettura non lo portano. Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
 
-Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS, RIUSO e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+
+Nelle deleghe di scrittura `RIUSO: <percorso>#<simbolo>` oppure `RIUSO: nessuno: <motivo di almeno 3 parole>` dichiara la scelta di riuso: l'hook controlla solo forma, file e simbolo e non valuta la scelta (per correzioni meccaniche, test e documenti basta `RIUSO: nessuno: nessuna funzione nuova`).
 
 `INPUT_FILES` viene controllato sul filesystem. Non elencare output ancora da creare. I riferimenti testuali generici non sono interpretati come percorsi. Le liste supportano file relativi al progetto, anche con spazi e Unicode; i riferimenti esterni richiedono una copia o un riferimento locale appropriato prima della delega.
 
@@ -422,7 +425,9 @@ Debito di qualità: un lavoro leggero che lascia un file di codice diverso dalla
 
 TypeScript: con `node --test` serve Node 22.6 o successivo e i file `.tsx` non sono eseguibili. Con vitest o jest usa il comando esatto della skill ub-mode. Se c'è `tsconfig.json` la ricevuta controlla anche i tipi con il `tsc` del progetto.
 
-Analisi statica: `node tools/static-analysis/lint-tools.cjs install` installa ESLint fuori dal repository, `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti, `node tools/static-analysis/lint.cjs check <file>` segnala solo quelli nuovi. Con `ub-quality --receipt` un problema nuovo nei file del piano blocca il giro prima di copertura e mutator; i vecchi non bloccano ma vanno corretti nella stessa fase o citati nell'handoff. Eccezioni motivate in `.caronte/lint/eslint-exceptions.json`. Se lo strumento manca il giro si ferma: lancia il comando di installazione. A inizio sessione Caronte mostra un avviso solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Per correggerli lancia `/correggi-lint`: lavora a piccoli gruppi, con test e commit separati, e parte solo se lo chiedi. Senza il comando, i problemi si correggono quando uno sviluppo tocca quei file.
+Python: i test si lanciano con `python -m pytest -p no:cacheprovider <file>`. Pytest e coverage sono dipendenze del progetto: Caronte non li installa e usa `.venv` o `venv` se esiste. Con pytest si tengono sempre tutti i test del piano. Il percorso leggero ammette pytest e i file `.py`. Nella ricevuta di qualità i problemi si leggono in `lintPython` e i dati dei test in `python`.
+
+Analisi statica: `node tools/static-analysis/lint-tools.cjs install` installa ESLint fuori dal repository, `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti, `node tools/static-analysis/lint.cjs check <file>` segnala solo quelli nuovi. Con `ub-quality --receipt` un problema nuovo nei file del piano blocca il giro prima di copertura e mutator; i vecchi non bloccano ma vanno corretti nella stessa fase o citati nell'handoff. Eccezioni motivate in `.caronte/lint/eslint-exceptions.json`. Se lo strumento manca il giro si ferma: lancia il comando di installazione. A inizio sessione Caronte mostra un avviso solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Per correggerli lancia `/correggi-lint`: lavora a piccoli gruppi, con test e commit separati, e parte solo se lo chiedi. Senza il comando, i problemi si correggono quando uno sviluppo tocca quei file. Per Python vale lo stesso con Ruff 0.16.9, che si installa con `node tools/static-analysis/lint-tools.cjs install ruff`. I due analizzatori hanno elenchi separati: `ruff-baseline.json` e `ruff-exceptions.json`.
 
 In alternativa apri un rimedio con `RIMEDIO: <id>` in INPUT. Dopo il check di una fase ICM di rimedio lancia `node .claude/routing/light-path.cjs settle <id>`. La procedura completa è in [.claude/routing/CONSEGNA.md](.claude/routing/CONSEGNA.md).
 

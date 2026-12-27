@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 const runners = require('./runners.cjs');
 
 const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.mts', '.cts', '.jsx', '.py', '.rs', '.go', '.java']);
-const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$/;
+const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$|(^|[\\/])conftest\.py$/;
 const CRAP_LIMIT = 10;
 const USO = 'Uso: quality-receipt.cjs review (<dir-fase> [--base <commit>|light:<id>] | --plan <id> [--base light:<id>]) [--equivalent <id>:<motivo>]... | check (<dir-fase> --tests <file...> | --plan <id> [--tests <file...>])';
 // Stesso pattern degli ID di delivery.cjs (non esportato).
@@ -314,9 +314,32 @@ function runTests(root, quality, tests, spawn) {
   if (!runner) return [];
   const missing = runners.missingPrereqs(root, runner, { coverage: false, files: tests });
   if (missing.length) return missing;
+  const args = runners.runArgs(runner, tests, process.versions.node);
+  const r = spawn(runners.executable(runner, root), args, { cwd: root, encoding: 'utf8', env: childEnv(runner) });
+  return failReasons(runner, r.status, tests);
+}
+
+// Ambiente del figlio: senza NODE_TEST_CONTEXT; pytest non scrive bytecode nel repository.
+function childEnv(runner) {
   const { NODE_TEST_CONTEXT: _ignorato, ...env } = process.env;
-  const r = spawn(process.execPath, runners.runArgs(runner, tests, process.versions.node), { cwd: root, encoding: 'utf8', env });
-  return r.status === 0 ? [] : [`${runner === 'node' ? 'node --test' : runner} fallito (exit ${r.status})`];
+  return runner === 'pytest' ? { ...env, PYTHONDONTWRITEBYTECODE: '1' } : env;
+}
+
+const PYTEST_NO_TESTS = 5;
+
+function failReasons(runner, status, tests) {
+  if (status === 0) return [];
+  if (runner === 'pytest' && status === PYTEST_NO_TESTS) return [`pytest: nessun test raccolto in ${tests.join(', ')} (exit ${status}): controlla nome del file e selettore`];
+  return [`${runner === 'node' ? 'node --test' : runner} fallito (exit ${status})`];
+}
+
+const nonEmptyStr = (v) => isStr(v) && v.length > 0;
+
+// Con pytest la ricevuta deve dichiarare le versioni di Python e pytest.
+function pythonReasons(quality) {
+  if (runnerOf(quality) !== 'pytest') return [];
+  const p = quality.python;
+  return isObj(p) && nonEmptyStr(p.version) && nonEmptyStr(p.pytest) ? [] : ['ricevuta Python incompleta: mancano le versioni di Python o pytest; rigenera la ricevuta'];
 }
 
 function shaReason(name, rel, entry, current) {
@@ -405,13 +428,13 @@ function staleReasons(rev, outputs) {
 
 // ---- Ricevuta v2: mutation per file (D5, D6, I3, I4, I9, I11, I12) e dryer (DR3, DR5-DR10) ----
 const MODES = new Set(['full', 'incremental', 'lines']);
-const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps', 'runner'];
+const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps', 'runner', 'python'];
 const DEPS_EXCLUDED = ['.icm/', 'docs/', 'doc/', 'coverage/', 'target/', '.metrics/'];
 const JS_NODE = new Set(['.js', '.cjs', '.mjs']);
-const DRY_EXT = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
+const DRY_EXT = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py']);
 const DRY_MAX = { threshold: 0.8, minLines: 4, minNodes: 20 };
 const DRY_SCORE = 0.8;
-const CANARY_FILE = '__caronte_canary__.ts';
+const CANARY_FILES = ['__caronte_canary__.ts', '__caronte_canary__.py'];
 // Copie del dryer: .js/.cjs/.mjs -> +".ts", .jsx -> +".tsx" (DR1); .ts .tsx .mts .cts restano.
 const DRY_COPY = /\.(?:js|cjs|mjs)\.ts$|\.jsx\.tsx$/;
 
@@ -459,13 +482,18 @@ function testsMap(root, tests) {
 
 // Restituisce {mutator, source, command, node, timeoutFactor, tests, deps} oppure null se git non risponde,
 // se i sorgenti del mutator, il sorgente o un test non sono leggibili.
-function fingerprint({ root, source, tests = [], command, timeoutFactor, runner, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
+function fingerprint({ root, source, tests = [], command, timeoutFactor, runner, python, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
   const sourceBuf = readOpt(path.resolve(root, source));
   const mutator = mutatorDigest(toolsDir);
   const deps = depsDigest(root, spawn, source);
   const map = testsMap(root, tests);
   if ([sourceBuf, mutator, deps, map].some((v) => v === null)) return null;
-  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps, ...runnerPrint(root, runner) };
+  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps, ...runnerPrint(root, runner), ...pythonPrint(python) };
+}
+
+// La chiave python entra nell'impronta solo se presente: le ricevute esistenti restano uguali.
+function pythonPrint(python) {
+  return python === undefined ? {} : { python };
 }
 
 // Solo vitest e jest entrano nell'impronta: per node la chiave resta assente.
@@ -584,7 +612,7 @@ function diffFingerprint(rel, stored, now) {
 
 function fingerprintReasons(ctx, rel, m) {
   if (m.mode !== 'incremental') return [];
-  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, runner: runnerOf(ctx.quality), toolsDir: ctx.toolsDir, spawn: ctx.spawn });
+  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, runner: runnerOf(ctx.quality), python: ctx.quality.python, toolsDir: ctx.toolsDir, spawn: ctx.spawn });
   return now === null ? [`${rel}: impronta non ricalcolabile, incremental non ammesso`] : diffFingerprint(rel, m.fingerprint, now);
 }
 
@@ -747,7 +775,7 @@ const dryAnalyzedReasons = (subjects, dry) => subjects.flatMap((rel) => analyzed
 const countLines = (text) => normEol(text).replace(/\n$/, '').split('\n').length;
 
 function canarySide(root, side) {
-  if (path.posix.basename(toPosix(side.file)) === CANARY_FILE) return true;
+  if (CANARY_FILES.includes(path.posix.basename(toPosix(side.file)))) return true;
   const buf = readOpt(path.resolve(root, side.file));
   return buf !== null && side.start > countLines(buf.toString('utf8'));
 }
@@ -892,7 +920,9 @@ function collectReasons(root, t, given, spawn, toolsDir) {
     ...checkCrap(quality, rev, outputs),
     ...checkForms(quality, rev),
     ...typecheckReasons(root, quality, outputs),
+    // lintReasons controlla anche lintPython (Ruff), vedi lint-receipt.cjs.
     ...lintReasons(ctx, { logReason, readOpt }),
+    ...pythonReasons(quality),
     ...(v2 ? v2Reasons(ctx) : []),
   ];
 }

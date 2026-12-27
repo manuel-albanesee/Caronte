@@ -1,0 +1,272 @@
+TAP version 13
+# \# grammatica: 597870 comandi, 7225 accettati, 711 ms
+# \# grammatica pytest: 200109 comandi, 270 accettati, 297 ms
+# Subtest: grammatica: tutte le sequenze fino a 6 token coincidono con la specifica
+ok 1 - grammatica: tutte le sequenze fino a 6 token coincidono con la specifica
+  ---
+  duration_ms: 712.695417
+  type: 'test'
+  ...
+# Subtest: grammatica pytest: sequenze da 1 a 6 token e prefisso esatto con code da 1 a 3 token
+ok 2 - grammatica pytest: sequenze da 1 a 6 token e prefisso esatto con code da 1 a 3 token
+  ---
+  duration_ms: 297.217507
+  type: 'test'
+  ...
+# Subtest: flag di rimappatura: senza = rifiutati, con = accettati in flags
+ok 3 - flag di rimappatura: senza = rifiutati, con = accettati in flags
+  ---
+  duration_ms: 0.508461
+  type: 'test'
+  ...
+# Subtest: testCommand di delivery.cjs è riconducibile a un comando accettato
+ok 4 - testCommand di delivery.cjs è riconducibile a un comando accettato
+  ---
+  duration_ms: 1.292352
+  type: 'test'
+  ...
+# Subtest: rules: voce pytest e nome del runner
+ok 5 - rules: voce pytest e nome del runner
+  ---
+  duration_ms: 1.299628
+  type: 'test'
+  ...
+# Subtest: rules: tabelle e array interni congelati
+ok 6 - rules: tabelle e array interni congelati
+  ---
+  duration_ms: 0.134443
+  type: 'test'
+  ...
+# Subtest: parse: python e python3 danno lo stesso risultato
+ok 7 - parse: python e python3 danno lo stesso risultato
+  ---
+  duration_ms: 0.286093
+  type: 'test'
+  ...
+# Subtest: parse: rifiuti
+ok 8 - parse: rifiuti
+  ---
+  duration_ms: 0.202306
+  type: 'test'
+  ...
+# Subtest: format, runArgs, bailCommand, runnerVersion
+ok 9 - format, runArgs, bailCommand, runnerVersion
+  ---
+  duration_ms: 0.494311
+  type: 'test'
+  ...
+# Subtest: runner esistenti invariati
+ok 10 - runner esistenti invariati
+  ---
+  duration_ms: 0.167709
+  type: 'test'
+  ...
+# Subtest: executable: node, vitest e jest usano process.execPath
+ok 11 - executable: node, vitest e jest usano process.execPath
+  ---
+  duration_ms: 0.579876
+  type: 'test'
+  ...
+# Subtest: executable pytest: senza venv python3 su posix e python su win32
+ok 12 - executable pytest: senza venv python3 su posix e python su win32
+  ---
+  duration_ms: 0.285539
+  type: 'test'
+  ...
+# Subtest: executable pytest: ordine dei venv
+ok 13 - executable pytest: ordine dei venv
+  ---
+  duration_ms: 1.870596
+  type: 'test'
+  ...
+# Subtest: pytestCoverage: due comandi con data file e source
+ok 14 - pytestCoverage: due comandi con data file e source
+  ---
+  duration_ms: 1.345379
+  type: 'test'
+  ...
+# Subtest: pythonSources: radice, cartelle, test esclusi, backslash, ordine unico
+ok 15 - pythonSources: radice, cartelle, test esclusi, backslash, ordine unico
+  ---
+  duration_ms: 0.242776
+  type: 'test'
+  ...
+# Subtest: bail-runner: lancia l'interprete con PYTHONDONTWRITEBYTECODE e si ferma al primo errore
+ok 16 - bail-runner: lancia l'interprete con PYTHONDONTWRITEBYTECODE e si ferma al primo errore
+  ---
+  duration_ms: 0.515774
+  type: 'test'
+  ...
+# Subtest: bail-runner: tutti i file se passano, node resta process.execPath senza variabile
+ok 17 - bail-runner: tutti i file se passano, node resta process.execPath senza variabile
+  ---
+  duration_ms: 0.344754
+  type: 'test'
+  ...
+# Subtest: bail-runner: venv relativo risolto sulla cartella corrente
+ok 18 - bail-runner: venv relativo risolto sulla cartella corrente
+  ---
+  duration_ms: 0.249472
+  type: 'test'
+  ...
+# Subtest: pidAlive: segnale 0 al pid dato; ESRCH finito, EPERM e nessun errore vivo
+ok 19 - pidAlive: segnale 0 al pid dato; ESRCH finito, EPERM e nessun errore vivo
+  ---
+  duration_ms: 0.138579
+  type: 'test'
+  ...
+# Subtest: cleanStale: toglie la cartella di un processo finito anche con file dentro
+ok 20 - cleanStale: toglie la cartella di un processo finito anche con file dentro
+  ---
+  duration_ms: 31.445937
+  type: 'test'
+  ...
+# Subtest: cleanStale: lascia pid vivo diverso, proprio pid, testo non numerico, 0, owner assente e altro prefisso
+ok 21 - cleanStale: lascia pid vivo diverso, proprio pid, testo non numerico, 0, owner assente e altro prefisso
+  ---
+  duration_ms: 24.403666
+  type: 'test'
+  ...
+# Subtest: cleanStale: il pid di sé passato esplicitamente non viene tolto anche se finito
+ok 22 - cleanStale: il pid di sé passato esplicitamente non viene tolto anche se finito
+  ---
+  duration_ms: 27.235968
+  type: 'test'
+  ...
+# Subtest: API: sette export e RUNNER_NAMES
+ok 23 - API: sette export e RUNNER_NAMES
+  ---
+  duration_ms: 3.71515
+  type: 'test'
+  ...
+# Subtest: parseTestCommand e formatTestCommand: tre runner e inverso
+ok 24 - parseTestCommand e formatTestCommand: tre runner e inverso
+  ---
+  duration_ms: 0.996512
+  type: 'test'
+  ...
+# Subtest: parseTestCommand: rifiuti
+ok 25 - parseTestCommand: rifiuti
+  ---
+  duration_ms: 0.21095
+  type: 'test'
+  ...
+# Subtest: bailCommand: node identico a oggi, altri con --runner
+ok 26 - bailCommand: node identico a oggi, altri con --runner
+  ---
+  duration_ms: 0.139382
+  type: 'test'
+  ...
+# Subtest: runArgs e tsFlags: Node 22.10, 22.24, 23.6 e 20.0
+ok 27 - runArgs e tsFlags: Node 22.10, 22.24, 23.6 e 20.0
+  ---
+  duration_ms: 8.388643
+  type: 'test'
+  ...
+# Subtest: coverageArgs: node con tsFlags su test e sorgenti
+ok 28 - coverageArgs: node con tsFlags su test e sorgenti
+  ---
+  duration_ms: 0.219318
+  type: 'test'
+  ...
+# Subtest: coverageArgs: vitest con v8, istanbul, entrambi; jest
+ok 29 - coverageArgs: vitest con v8, istanbul, entrambi; jest
+  ---
+  duration_ms: 0.52609
+  type: 'test'
+  ...
+# Subtest: missingPrereqs: messaggi esatti
+ok 30 - missingPrereqs: messaggi esatti
+  ---
+  duration_ms: 3.519388
+  type: 'test'
+  ...
+# Subtest: runnerVersion: null per node, versione letta, null se assente o rotto
+ok 31 - runnerVersion: null per node, versione letta, null se assente o rotto
+  ---
+  duration_ms: 0.938945
+  type: 'test'
+  ...
+# Subtest: bail-runner: --runner=vitest e --runner=jest finti, un file alla volta
+ok 32 - bail-runner: --runner=vitest e --runner=jest finti, un file alla volta
+  ---
+  duration_ms: 157.650207
+  type: 'test'
+  ...
+# Subtest: bail-runner: argomenti del figlio e stop al primo fallimento (con deps)
+ok 33 - bail-runner: argomenti del figlio e stop al primo fallimento (con deps)
+  ---
+  duration_ms: 0.962236
+  type: 'test'
+  ...
+# Subtest: bail-runner: runner sconosciuto esce 2 con messaggio
+ok 34 - bail-runner: runner sconosciuto esce 2 con messaggio
+  ---
+  duration_ms: 60.494916
+  type: 'test'
+  ...
+# Subtest: bail-runner senza opzione: node come oggi
+ok 35 - bail-runner senza opzione: node come oggi
+  ---
+  duration_ms: 74.491615
+  type: 'test'
+  ...
+# Subtest: bail-runner: registro assente via deps (C1)
+ok 36 - bail-runner: registro assente via deps (C1)
+  ---
+  duration_ms: 0.494647
+  type: 'test'
+  ...
+# Subtest: bail-runner da copia con link simbolici e preserve-symlinks (caso 17)
+ok 37 - bail-runner da copia con link simbolici e preserve-symlinks (caso 17)
+  ---
+  duration_ms: 172.55107
+  type: 'test'
+  ...
+# Subtest: bail-runner da copia senza .claude: vitest exit 2, node con .js funziona
+ok 38 - bail-runner da copia senza .claude: vitest exit 2, node con .js funziona
+  ---
+  duration_ms: 107.447602
+  type: 'test'
+  ...
+# Subtest: bail-runner: runners.cjs presente e rules.cjs assente equivale a registro assente
+ok 39 - bail-runner: runners.cjs presente e rules.cjs assente equivale a registro assente
+  ---
+  duration_ms: 127.554419
+  type: 'test'
+  ...
+# Subtest: nativeTypeScript: Node 22.18.0 nativo, 22.17.0 con flag
+ok 40 - nativeTypeScript: Node 22.18.0 nativo, 22.17.0 con flag
+  ---
+  duration_ms: 0.422352
+  type: 'test'
+  ...
+# Subtest: bail-runner: figlio ucciso (status null) esce 1
+ok 41 - bail-runner: figlio ucciso (status null) esce 1
+  ---
+  duration_ms: 0.332083
+  type: 'test'
+  ...
+# Subtest: bail-runner: cartella temporanea br-* durante l'esecuzione, rimossa dopo
+ok 42 - bail-runner: cartella temporanea br-* durante l'esecuzione, rimossa dopo
+  ---
+  duration_ms: 1.867781
+  type: 'test'
+  ...
+# Subtest: bail-runner: ENOSPC restituisce 1, altro codice rilanciato
+ok 43 - bail-runner: ENOSPC restituisce 1, altro codice rilanciato
+  ---
+  duration_ms: 1.058869
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1077.140924
+OK .icm/qualita-python/02_runner
+verify 02_runner ok

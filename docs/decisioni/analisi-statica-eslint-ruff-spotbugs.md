@@ -26,4 +26,6 @@ Si sviluppa dopo TypeScript. La scansione iniziale dei progetti già avviati si 
 
 Stato: c'è lo strumento per JavaScript e TypeScript (`tools/static-analysis/`, installato nei progetti dal kit), l'elenco dei problemi esistenti e il blocco dei problemi nuovi in ub-quality. A inizio sessione un avviso segnala se l'elenco cresce o cambiano le regole, e `/correggi-lint` corregge i problemi a piccoli gruppi solo su richiesta dell'utente. Dopo due correzioni fallite sulla stessa chiave lint si ferma il lavoro. La CI ha il lavoro `lint` su Linux e Windows.
 
+Ruff è realizzato per Python: si installa con `node tools/static-analysis/lint-tools.cjs install ruff` (versione 0.16.9). L'elenco dei problemi esistenti è `.caronte/lint/ruff-baseline.json`, separato da quello di ESLint, e la ricevuta riporta il risultato in `lintPython`. Si bloccano i soli problemi nuovi. Misura su Caronte: 13 problemi in 6 file (0 alti, 12 medi, 1 basso). Un errore di sintassi ha il codice `invalid-syntax` e conta come problema.
+
 Regole spente dopo la misura su Caronte, perché oltre il 20% di falsi allarmi nei casi letti: `no-unenclosed-multiline-block` (34 casi su 34 voluti), `updated-loop-counter` (4 su 4) e `no-control-regex` (2 su 2, espressioni con caratteri di controllo scritte apposta).

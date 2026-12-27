@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "runId": "misura-riuso-001",
+  "objective": "Portare nel repository i risultati della misura sul riuso (tre lavori con e senza reuse-search.cjs, una sola esecuzione per caso): docs/Caronte_Misura_Riuso.md e voce di CHANGELOG, base 8349833.",
+  "stages": [
+    {
+      "id": "01_documento",
+      "objective": "Documento della misura con tabella completa, limite «una sola esecuzione» e parte «Non misurato»; voce di CHANGELOG; handoff con riga Dryer a zero e Log. Solo documentazione, esente da quality-receipt.",
+      "contract": ".icm/misura-riuso/01_documento/CONTEXT.md",
+      "inputs": [
+        ".icm/misura-riuso/input/risultati.md",
+        ".icm/misura-riuso/input/base.txt"
+      ],
+      "outputs": [
+        "docs/Caronte_Misura_Riuso.md",
+        "CHANGELOG.md",
+        ".icm/misura-riuso/01_documento/output/misura-riuso-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "meccanica",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),cr=require('crypto');\nconst S='01_documento',R='.icm/misura-riuso',DOC='docs/Caronte_Misura_Riuso.md',CH='CHANGELOG.md',H=R+'/01_documento/output/misura-riuso-001/handoff.md',IN=R+'/input/risultati.md',BT=R+'/input/base.txt';\nconst NL=String.fromCharCode(10),CR=String.fromCharCode(13),NUL=String.fromCharCode(0);\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst rd=f=>{if(!fs.existsSync(f)||!fs.statSync(f).isFile())fail('file mancante: '+f);const t=fs.readFileSync(f,'utf8').replace(/^\\uFEFF/,'').split(CR+NL).join(NL);if(!t.trim())fail('file vuoto: '+f);return t};\nconst run=a=>cp.spawnSync('git',a,{encoding:'utf8',timeout:15000,maxBuffer:64*1024*1024});\nconst git=a=>{const r=run(a);if(r.status!==0)fail('git '+a.join(' ')+' fallito (exit '+r.status+'): '+(r.stderr||(r.error&&r.error.message)||''));return r.stdout};\nconst names=s=>s.split(NUL).map(x=>x.trim()).filter(Boolean);\nconst isRow=l=>/^\\s*\\|.*\\|\\s*$/.test(l)&&!/^\\s*\\|[\\s|:-]+\\|\\s*$/.test(l);\nconst cells=l=>JSON.stringify(l.trim().replace(/^\\|/,'').replace(/\\|$/,'').split('|').map(c=>c.trim().replace(/\\s+/g,' ')));\nconst inRows=rd(IN).split(NL).filter(l=>isRow(l)&&/\\d/.test(l));\nif(inRows.length!==8)fail('input '+IN+': attese 8 righe numeriche nella tabella, trovate '+inRows.length);\nconst doc=rd(DOC),docRows=new Set(doc.split(NL).filter(isRow).map(cells));\ninRows.forEach((l,i)=>{if(!docRows.has(cells(l)))fail(DOC+': manca la riga numerica '+(i+1)+' della tabella di input, attesa con le stesse celle: '+l.trim())});\nif(!/una sola esecuzione/i.test(doc))fail(DOC+': manca il limite «una sola esecuzione»');\nif(!doc.includes('8349833'))fail(DOC+': manca il commit di partenza 8349833');\nconst nm=/^(#{1,6} +)?Non misurato\\b/m.exec(doc);\nif(!nm)fail(DOC+': manca la parte «Non misurato» (riga o titolo che inizia con «Non misurato»)');\nconst rest=doc.slice(nm.index+nm[0].length),nx=/^#{1,6} /m.exec(rest),part=(nx?rest.slice(0,nx.index):rest).toLowerCase();\nfor(const k of ['test','crapper','mutator','revisione','manutenzione'])if(!part.includes(k))fail(DOC+': la parte «Non misurato» non cita «'+k+'»');\nconst base=rd(BT).trim();\nif(!/^[0-9a-f]{40}$/.test(base))fail(BT+': atteso uno sha di 40 caratteri esadecimali');\ngit(['cat-file','-e',base+'^{commit}']);\nconst mb=git(['merge-base','HEAD',base]).trim();\nconst ch=rd(CH);\nif(!ch.includes(DOC))fail(CH+': non cita '+DOC);\nconst cd=run(['diff','--quiet',mb,'--',CH]);\nif(cd.status===0)fail(CH+' non e cambiato rispetto al merge-base '+mb);\nif(cd.status!==1)fail('git diff --quiet su '+CH+' fallito (exit '+cd.status+')');\nconst merges=git(['rev-list','--merges',mb+'..HEAD']).trim();\nlet changed;\nif(!merges)changed=names(git(['diff','--name-only','--no-renames','-z',mb]));\nelse changed=names(git(['log','--first-parent','--no-merges','--no-renames','--format=','--name-only','-z',mb+'..HEAD'])).concat(names(git(['diff','--name-only','--no-renames','-z','HEAD'])));\nchanged=changed.concat(names(git(['ls-files','--others','--exclude-standard','-z'])));\nconst out=[...new Set(changed)].filter(f=>f!==DOC&&f!==CH&&f!==H&&!f.startsWith(R+'/')).sort();\nif(out.length)fail('file cambiati fuori perimetro rispetto al merge-base '+mb+': '+out.join(', '));\nconst h=rd(H),dm=/^Dryer: 0 coppie toccate, 0 motivate, 0 non toccate, log ([0-9a-f]{12})\\s*$/m.exec(h);\nif(!dm)fail(H+': manca la riga «Dryer: 0 coppie toccate, 0 motivate, 0 non toccate, log <12 hex>»');\nconst dh=cr.createHash('sha256').update(fs.readFileSync(DOC)).digest('hex').slice(0,12);\nif(dm[1]!==dh)fail(H+': il log della riga Dryer deve essere '+dh+' (primi 12 hex dello sha256 di '+DOC+'), trovato '+dm[1]);\nconst lm=/^#{2,3} +Log\\b.*$/m.exec(h);\nif(!lm)fail(H+': manca la sezione «## Log» (Keep a Log)');\nconst after=h.slice(lm.index+lm[0].length),ln=/^#{1,3} /m.exec(after),logPart=ln?after.slice(0,ln.index):after;\nif(!/^- \\S.*/m.test(logPart))fail(H+': la sezione Log non ha voci «- <azione>: <motivo>»');\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 60000
+      }
+    }
+  ]
+}

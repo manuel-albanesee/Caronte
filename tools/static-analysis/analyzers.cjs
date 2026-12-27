@@ -1,11 +1,41 @@
 'use strict';
-// Registro degli analizzatori: qui entreranno gli altri linguaggi.
-const { LINT_FILE } = require('./eslint-rules.cjs');
+// Registro degli analizzatori: uno per linguaggio, scelto dall'estensione.
+const path = require('node:path');
+const eslintRules = require('./eslint-rules.cjs');
+const ruffRules = require('./ruff-rules.cjs');
+const lintTools = require('./lint-tools.cjs');
 
-const ANALYZERS = [{ id: 'eslint', matches: relPath => LINT_FILE.test(relPath) }];
+const LINT_DIR = '.caronte/lint';
+
+const ANALYZERS = [
+  {
+    id: 'eslint',
+    matches: relPath => eslintRules.LINT_FILE.test(relPath),
+    rules: eslintRules,
+    baseline: `${LINT_DIR}/eslint-baseline.json`,
+    exceptions: `${LINT_DIR}/eslint-exceptions.json`,
+    runner: path.join(__dirname, 'eslint-runner.cjs'),
+    toolId: () => `eslint@${lintTools.PINNED.eslint}`,
+    check: opts => lintTools.check(opts),
+  },
+  {
+    id: 'ruff',
+    matches: relPath => ruffRules.LINT_FILE.test(relPath),
+    rules: ruffRules,
+    baseline: `${LINT_DIR}/ruff-baseline.json`,
+    exceptions: `${LINT_DIR}/ruff-exceptions.json`,
+    runner: path.join(__dirname, 'ruff-runner.cjs'),
+    toolId: () => `ruff@${lintTools.RUFF_VERSION}`,
+    check: opts => lintTools.checkRuff(opts),
+  },
+];
 
 function analyzerFor(relPath) {
   return ANALYZERS.find(a => a.matches(relPath)) || null;
 }
 
-module.exports = { ANALYZERS, analyzerFor };
+function analyzerById(id) {
+  return ANALYZERS.find(a => a.id === id) || null;
+}
+
+module.exports = { ANALYZERS, analyzerFor, analyzerById };

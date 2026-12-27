@@ -1,0 +1,1500 @@
+TAP version 13
+# (node:26664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: (a) profilo: costante e file agent
+ok 1 - (a) profilo: costante e file agent
+  ---
+  duration_ms: 0.941651
+  type: 'test'
+  ...
+# Subtest: (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi)
+ok 2 - (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi)
+  ---
+  duration_ms: 267.508572
+  type: 'test'
+  ...
+# Subtest: (b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili
+ok 3 - (b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili
+  ---
+  duration_ms: 33.694589
+  type: 'test'
+  ...
+# Subtest: (b) scritture negate tramite symlink verso l'esterno
+ok 4 - (b) scritture negate tramite symlink verso l'esterno
+  ---
+  duration_ms: 36.682758
+  type: 'test'
+  ...
+# Subtest: (b) scrittura negata su run non registrato
+ok 5 - (b) scrittura negata su run non registrato
+  ---
+  duration_ms: 92.005006
+  type: 'test'
+  ...
+# Subtest: (b) scrittura negata dopo la scadenza della registrazione
+ok 6 - (b) scrittura negata dopo la scadenza della registrazione
+  ---
+  duration_ms: 79.39495
+  type: 'test'
+  ...
+# Subtest: (b) maiuscole: output e .state- negati anche con run registrato
+ok 7 - (b) maiuscole: output e .state- negati anche con run registrato
+  ---
+  duration_ms: 36.873236
+  type: 'test'
+  ...
+# Subtest: (b) symlink pendente in .icm negato
+ok 8 - (b) symlink pendente in .icm negato
+  ---
+  duration_ms: 28.122262
+  type: 'test'
+  ...
+# Subtest: (c) Bash: solo icm.cjs status|gate in primo piano
+ok 9 - (c) Bash: solo icm.cjs status|gate in primo piano
+  ---
+  duration_ms: 0.872151
+  type: 'test'
+  ...
+# Subtest: (c) web e strumenti non previsti negati
+ok 10 - (c) web e strumenti non previsti negati
+  ---
+  duration_ms: 0.4407
+  type: 'test'
+  ...
+# Subtest: (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse
+ok 11 - (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse
+  ---
+  duration_ms: 41.256773
+  type: 'test'
+  ...
+# Subtest: (e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste
+ok 12 - (e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste
+  ---
+  duration_ms: 13.53953
+  type: 'test'
+  ...
+# Subtest: (e) validatore: registra il run del brief per le scritture
+ok 13 - (e) validatore: registra il run del brief per le scritture
+  ---
+  duration_ms: 77.604326
+  type: 'test'
+  ...
+# Subtest: (e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json
+ok 14 - (e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json
+  ---
+  duration_ms: 4.675271
+  type: 'test'
+  ...
+# Subtest: (e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria
+ok 15 - (e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria
+  ---
+  duration_ms: 3.775187
+  type: 'test'
+  ...
+# Subtest: (e) validatore: CAPABILITY: icm rifiutata per gli altri profili
+ok 16 - (e) validatore: CAPABILITY: icm rifiutata per gli altri profili
+  ---
+  duration_ms: 2.772937
+  type: 'test'
+  ...
+# Subtest: (f) policy: classe catena-architettura con profilo Opus, classe catena invariata
+ok 17 - (f) policy: classe catena-architettura con profilo Opus, classe catena invariata
+  ---
+  duration_ms: 2.005493
+  type: 'test'
+  ...
+# Subtest: (f) routing: la classe nuova accetta il profilo Opus, la classe catena no
+ok 18 - (f) routing: la classe nuova accetta il profilo Opus, la classe catena no
+  ---
+  duration_ms: 1.122988
+  type: 'test'
+  ...
+# (node:26667) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+ok 19 - inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+  ---
+  duration_ms: 4.236973
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+ok 20 - inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+  ---
+  duration_ms: 0.321483
+  type: 'test'
+  ...
+# Subtest: inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+ok 21 - inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+  ---
+  duration_ms: 0.279708
+  type: 'test'
+  ...
+# Subtest: validate ignora tool diversi da Agent e Task e accetta Task
+ok 22 - validate ignora tool diversi da Agent e Task e accetta Task
+  ---
+  duration_ms: 58.258629
+  type: 'test'
+  ...
+# Subtest: delega di sola lettura ammessa senza guardia, anche con catena fallita
+ok 23 - delega di sola lettura ammessa senza guardia, anche con catena fallita
+  ---
+  duration_ms: 48.243326
+  type: 'test'
+  ...
+# Subtest: delega di scrittura con una sola correzione fallita passa e apre active.json
+ok 24 - delega di scrittura con una sola correzione fallita passa e apre active.json
+  ---
+  duration_ms: 167.816902
+  type: 'test'
+  ...
+# Subtest: due correzioni fallite: delega negata con Blocco e senza active.json
+ok 25 - due correzioni fallite: delega negata con Blocco e senza active.json
+  ---
+  duration_ms: 125.227686
+  type: 'test'
+  ...
+# Subtest: PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+ok 26 - PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+  ---
+  duration_ms: 154.470419
+  type: 'test'
+  ...
+# Subtest: PREMESSA non valida, incerta o con prova inadatta resta negata
+ok 27 - PREMESSA non valida, incerta o con prova inadatta resta negata
+  ---
+  duration_ms: 318.156536
+  type: 'test'
+  ...
+# Subtest: coesistenza ECC completo: la delega nativa salta il brief Caronte
+ok 28 - coesistenza ECC completo: la delega nativa salta il brief Caronte
+  ---
+  duration_ms: 58.208009
+  type: 'test'
+  ...
+# Subtest: lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+ok 29 - lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+  ---
+  duration_ms: 111.571677
+  type: 'test'
+  ...
+# Subtest: hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido
+ok 30 - hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido
+  ---
+  duration_ms: 38.918453
+  type: 'test'
+  ...
+# Subtest: hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa
+ok 31 - hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa
+  ---
+  duration_ms: 278.20753
+  type: 'test'
+  ...
+# (node:26673) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita
+ok 32 - T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita
+  ---
+  duration_ms: 115.575258
+  type: 'test'
+  ...
+# Subtest: T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima
+ok 33 - T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima
+  ---
+  duration_ms: 92.353094
+  type: 'test'
+  ...
+# Subtest: T3 RIUSO vuoto: R1
+ok 34 - T3 RIUSO vuoto: R1
+  ---
+  duration_ms: 82.031228
+  type: 'test'
+  ...
+# Subtest: T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput
+ok 35 - T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput
+  ---
+  duration_ms: 101.480541
+  type: 'test'
+  ...
+# Subtest: T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null
+ok 36 - T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null
+  ---
+  duration_ms: 43.765826
+  type: 'test'
+  ...
+# Subtest: T6 due righe RIUSO: duplicato
+ok 37 - T6 due righe RIUSO: duplicato
+  ---
+  duration_ms: 72.448097
+  type: 'test'
+  ...
+# Subtest: T21 registrazione di T18 in reuse.json accanto al piano
+ok 38 - T21 registrazione di T18 in reuse.json accanto al piano
+  ---
+  duration_ms: 155.148682
+  type: 'test'
+  ...
+# Subtest: T21 registrazione di nessuno con motivo
+ok 39 - T21 registrazione di nessuno con motivo
+  ---
+  duration_ms: 169.770673
+  type: 'test'
+  ...
+# Subtest: T22 reuse-search.cjs non viene mai avviato dall'hook
+ok 40 - T22 reuse-search.cjs non viene mai avviato dall'hook
+  ---
+  duration_ms: 183.462503
+  type: 'test'
+  ...
+# Subtest: negati: T3 R1 valore vuoto
+ok 41 - negati: T3 R1 valore vuoto
+  ---
+  duration_ms: 1.462349
+  type: 'test'
+  ...
+# Subtest: negati: T7 R3 nessuno senza motivo
+ok 42 - negati: T7 R3 nessuno senza motivo
+  ---
+  duration_ms: 1.200107
+  type: 'test'
+  ...
+# Subtest: negati: T8 R3 motivo breve
+ok 43 - negati: T8 R3 motivo breve
+  ---
+  duration_ms: 2.054785
+  type: 'test'
+  ...
+# Subtest: negati: R3 motivo di 2 parole
+ok 44 - negati: R3 motivo di 2 parole
+  ---
+  duration_ms: 1.041146
+  type: 'test'
+  ...
+# Subtest: negati: R3 due punti senza motivo
+ok 45 - negati: R3 due punti senza motivo
+  ---
+  duration_ms: 1.190946
+  type: 'test'
+  ...
+# Subtest: negati: T10 R4 simbolo vuoto
+ok 46 - negati: T10 R4 simbolo vuoto
+  ---
+  duration_ms: 0.831097
+  type: 'test'
+  ...
+# Subtest: negati: T11 R4 percorso vuoto
+ok 47 - negati: T11 R4 percorso vuoto
+  ---
+  duration_ms: 1.492258
+  type: 'test'
+  ...
+# Subtest: negati: R4 componente vuoto
+ok 48 - negati: R4 componente vuoto
+  ---
+  duration_ms: 1.536782
+  type: 'test'
+  ...
+# Subtest: negati: R4 simbolo con cifra iniziale
+ok 49 - negati: R4 simbolo con cifra iniziale
+  ---
+  duration_ms: 1.026626
+  type: 'test'
+  ...
+# Subtest: negati: R4 doppio cancelletto
+ok 50 - negati: R4 doppio cancelletto
+  ---
+  duration_ms: 1.222448
+  type: 'test'
+  ...
+# Subtest: negati: R4 spazio nel percorso
+ok 51 - negati: R4 spazio nel percorso
+  ---
+  duration_ms: 1.08759
+  type: 'test'
+  ...
+# Subtest: negati: T12 R5 quattro componenti
+ok 52 - negati: T12 R5 quattro componenti
+  ---
+  duration_ms: 1.211736
+  type: 'test'
+  ...
+# Subtest: negati: T14 R6 percorso che esce
+ok 53 - negati: T14 R6 percorso che esce
+  ---
+  duration_ms: 1.492106
+  type: 'test'
+  ...
+# Subtest: negati: T15 R6 percorso assoluto
+ok 54 - negati: T15 R6 percorso assoluto
+  ---
+  duration_ms: 1.047523
+  type: 'test'
+  ...
+# Subtest: negati: R6 unità Windows
+ok 55 - negati: R6 unità Windows
+  ---
+  duration_ms: 1.322112
+  type: 'test'
+  ...
+# Subtest: negati: R6 radice Windows
+ok 56 - negati: R6 radice Windows
+  ---
+  duration_ms: 1.610426
+  type: 'test'
+  ...
+# Subtest: negati: R6 unità con barra
+ok 57 - negati: R6 unità con barra
+  ---
+  duration_ms: 0.987672
+  type: 'test'
+  ...
+# Subtest: negati: R6 esce e rientra
+ok 58 - negati: R6 esce e rientra
+  ---
+  duration_ms: 1.203448
+  type: 'test'
+  ...
+# Subtest: negati: R6 esce dopo una cartella
+ok 59 - negati: R6 esce dopo una cartella
+  ---
+  duration_ms: 3.820286
+  type: 'test'
+  ...
+# Subtest: negati: T16 R7 file inesistente
+ok 60 - negati: T16 R7 file inesistente
+  ---
+  duration_ms: 2.803948
+  type: 'test'
+  ...
+# Subtest: negati: R7 cartella
+ok 61 - negati: R7 cartella
+  ---
+  duration_ms: 1.902559
+  type: 'test'
+  ...
+# Subtest: negati: T17 R8 simbolo prefisso di una parola
+ok 62 - negati: T17 R8 simbolo prefisso di una parola
+  ---
+  duration_ms: 1.24704
+  type: 'test'
+  ...
+# Subtest: negati: R8 simbolo suffisso di una parola
+ok 63 - negati: R8 simbolo suffisso di una parola
+  ---
+  duration_ms: 1.614566
+  type: 'test'
+  ...
+# Subtest: negati: R8 simbolo con punto non è jolly
+ok 64 - negati: R8 simbolo con punto non è jolly
+  ---
+  duration_ms: 1.097808
+  type: 'test'
+  ...
+# Subtest: negati: R8 simbolo dopo il dollaro
+ok 65 - negati: R8 simbolo dopo il dollaro
+  ---
+  duration_ms: 1.139134
+  type: 'test'
+  ...
+# Subtest: negati: R8 secondo componente
+ok 66 - negati: R8 secondo componente
+  ---
+  duration_ms: 1.297531
+  type: 'test'
+  ...
+# Subtest: ammessi: T9 NESSUNO maiuscolo
+ok 67 - ammessi: T9 NESSUNO maiuscolo
+  ---
+  duration_ms: 0.859873
+  type: 'test'
+  ...
+# Subtest: ammessi: nessuno con motivo di 3 parole
+ok 68 - ammessi: nessuno con motivo di 3 parole
+  ---
+  duration_ms: 0.796403
+  type: 'test'
+  ...
+# Subtest: ammessi: nessuno senza due punti
+ok 69 - ammessi: nessuno senza due punti
+  ---
+  duration_ms: 0.867969
+  type: 'test'
+  ...
+# Subtest: ammessi: T13 tre componenti
+ok 70 - ammessi: T13 tre componenti
+  ---
+  duration_ms: 0.991992
+  type: 'test'
+  ...
+# Subtest: ammessi: T18 percorso e simbolo
+ok 71 - ammessi: T18 percorso e simbolo
+  ---
+  duration_ms: 1.131025
+  type: 'test'
+  ...
+# Subtest: ammessi: T19 solo percorso
+ok 72 - ammessi: T19 solo percorso
+  ---
+  duration_ms: 0.918652
+  type: 'test'
+  ...
+# Subtest: ammessi: T20 file python
+ok 73 - ammessi: T20 file python
+  ---
+  duration_ms: 0.989629
+  type: 'test'
+  ...
+# Subtest: ammessi: simbolo con dollaro
+ok 74 - ammessi: simbolo con dollaro
+  ---
+  duration_ms: 0.854599
+  type: 'test'
+  ...
+# Subtest: ammessi: simbolo con punto
+ok 75 - ammessi: simbolo con punto
+  ---
+  duration_ms: 0.931233
+  type: 'test'
+  ...
+# Subtest: ammessi: percorso che esce e rientra nella radice
+ok 76 - ammessi: percorso che esce e rientra nella radice
+  ---
+  duration_ms: 0.972366
+  type: 'test'
+  ...
+# Subtest: inputMetadata riconosce RIUSO, duplicato e blocchi di codice
+ok 77 - inputMetadata riconosce RIUSO, duplicato e blocchi di codice
+  ---
+  duration_ms: 0.212511
+  type: 'test'
+  ...
+# Subtest: reuseHint segue la presenza dello strumento
+ok 78 - reuseHint segue la presenza dello strumento
+  ---
+  duration_ms: 0.805364
+  type: 'test'
+  ...
+# Subtest: parseReuseRef separa percorso e simbolo
+ok 79 - parseReuseRef separa percorso e simbolo
+  ---
+  duration_ms: 0.134004
+  type: 'test'
+  ...
+# Subtest: parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso
+ok 80 - parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso
+  ---
+  duration_ms: 0.151112
+  type: 'test'
+  ...
+# Subtest: insideRoot: confini del percorso
+ok 81 - insideRoot: confini del percorso
+  ---
+  duration_ms: 0.12072
+  type: 'test'
+  ...
+# Subtest: checkReuseRef usa la lettura iniettata
+ok 82 - checkReuseRef usa la lettura iniettata
+  ---
+  duration_ms: 0.366945
+  type: 'test'
+  ...
+# Subtest: checkReuse: sola lettura non legge nulla
+ok 83 - checkReuse: sola lettura non legge nulla
+  ---
+  duration_ms: 0.07428
+  type: 'test'
+  ...
+# Subtest: recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia
+ok 84 - recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia
+  ---
+  duration_ms: 10.700688
+  type: 'test'
+  ...
+# Subtest: recordReuse in Git crea la cartella e scrive reuse.json
+ok 85 - recordReuse in Git crea la cartella e scrive reuse.json
+  ---
+  duration_ms: 54.116866
+  type: 'test'
+  ...
+# Subtest: recordReuse in Git: riuso nullo non crea nulla
+ok 86 - recordReuse in Git: riuso nullo non crea nulla
+  ---
+  duration_ms: 44.322046
+  type: 'test'
+  ...
+# Subtest: recordReuse in Git: reviewId non valido o assente non scrive nulla
+ok 87 - recordReuse in Git: reviewId non valido o assente non scrive nulla
+  ---
+  duration_ms: 48.656162
+  type: 'test'
+  ...
+# Subtest: parseReuseRef senza simbolo dà symbol null esatto
+ok 88 - parseReuseRef senza simbolo dà symbol null esatto
+  ---
+  duration_ms: 0.132162
+  type: 'test'
+  ...
+# Subtest: noticeText: testi esatti per le tre piattaforme
+ok 89 - noticeText: testi esatti per le tre piattaforme
+  ---
+  duration_ms: 1.052875
+  type: 'test'
+  ...
+# Subtest: noticeText: nome non ammesso diventa general-purpose
+ok 90 - noticeText: nome non ammesso diventa general-purpose
+  ---
+  duration_ms: 0.148638
+  type: 'test'
+  ...
+# Subtest: needsIsolationNotice: caso positivo e ogni condizione da sola
+ok 91 - needsIsolationNotice: caso positivo e ogni condizione da sola
+  ---
+  duration_ms: 15.350781
+  type: 'test'
+  ...
+# Subtest: needsIsolationNotice: REVIEW_ID in prima riga o a metà prompt, solo se valorizzato
+ok 92 - needsIsolationNotice: REVIEW_ID in prima riga o a metà prompt, solo se valorizzato
+  ---
+  duration_ms: 11.29218
+  type: 'test'
+  ...
+# Subtest: needsIsolationNotice: isolamento attivo valido o con errore
+ok 93 - needsIsolationNotice: isolamento attivo valido o con errore
+  ---
+  duration_ms: 12.685971
+  type: 'test'
+  ...
+# Subtest: claimOnce: null senza stato, true poi false, chiavi indipendenti e altre chiavi conservate
+ok 94 - claimOnce: null senza stato, true poi false, chiavi indipendenti e altre chiavi conservate
+  ---
+  duration_ms: 51.037754
+  type: 'test'
+  ...
+# Subtest: claimOnce: senza Git restituisce null
+ok 95 - claimOnce: senza Git restituisce null
+  ---
+  duration_ms: 6.287033
+  type: 'test'
+  ...
+# Subtest: isolationNotice: primo avviso, poi nulla; sessioni diverse indipendenti
+ok 96 - isolationNotice: primo avviso, poi nulla; sessioni diverse indipendenti
+  ---
+  duration_ms: 30.280598
+  type: 'test'
+  ...
+# Subtest: isolationNotice: senza subagent_type usa general-purpose, nome non ammesso pure
+ok 97 - isolationNotice: senza subagent_type usa general-purpose, nome non ammesso pure
+  ---
+  duration_ms: 22.259
+  type: 'test'
+  ...
+# Subtest: isolationNotice: casi senza avviso non consumano la sessione
+ok 98 - isolationNotice: casi senza avviso non consumano la sessione
+  ---
+  duration_ms: 13.144579
+  type: 'test'
+  ...
+# Subtest: isolationNotice: senza stato o con eccezione restituisce null
+ok 99 - isolationNotice: senza stato o con eccezione restituisce null
+  ---
+  duration_ms: 16.957482
+  type: 'test'
+  ...
+# Subtest: hook end-to-end: flusso nativo dal thread principale, solo systemMessage, poi nulla
+ok 100 - hook end-to-end: flusso nativo dal thread principale, solo systemMessage, poi nulla
+  ---
+  duration_ms: 161.110924
+  type: 'test'
+  ...
+# Subtest: hook end-to-end: ECC non completo o evento con agent_id senza avviso
+ok 101 - hook end-to-end: ECC non completo o evento con agent_id senza avviso
+  ---
+  duration_ms: 166.86739
+  type: 'test'
+  ...
+# Subtest: hook end-to-end: isolamento attivo con errore senza avviso
+ok 102 - hook end-to-end: isolamento attivo con errore senza avviso
+  ---
+  duration_ms: 100.071635
+  type: 'test'
+  ...
+# Subtest: hook end-to-end: brief non valido nega come prima, senza systemMessage
+ok 103 - hook end-to-end: brief non valido nega come prima, senza systemMessage
+  ---
+  duration_ms: 106.56994
+  type: 'test'
+  ...
+# Subtest: hook end-to-end: senza Git nessun avviso (il deny resta quello di validate)
+ok 104 - hook end-to-end: senza Git nessun avviso (il deny resta quello di validate)
+  ---
+  duration_ms: 79.555609
+  type: 'test'
+  ...
+# Subtest: hookOutput: JSON illeggibile nega senza avviso
+ok 105 - hookOutput: JSON illeggibile nega senza avviso
+  ---
+  duration_ms: 0.47018
+  type: 'test'
+  ...
+# Subtest: hookOutput: BOM accettato, brief non valido nega con il testo di sempre
+ok 106 - hookOutput: BOM accettato, brief non valido nega con il testo di sempre
+  ---
+  duration_ms: 17.77126
+  type: 'test'
+  ...
+# Subtest: hookOutput: tool diverso da Agent senza avviso restituisce null
+ok 107 - hookOutput: tool diverso da Agent senza avviso restituisce null
+  ---
+  duration_ms: 18.416738
+  type: 'test'
+  ...
+# Subtest: hookOutput: avviso con la sola chiave systemMessage; root da CLAUDE_PROJECT_DIR prima di cwd
+ok 108 - hookOutput: avviso con la sola chiave systemMessage; root da CLAUDE_PROJECT_DIR prima di cwd
+  ---
+  duration_ms: 40.718738
+  type: 'test'
+  ...
+# Subtest: denyReason: le quattro reason, errore con reason con precedenza
+ok 109 - denyReason: le quattro reason, errore con reason con precedenza
+  ---
+  duration_ms: 0.352799
+  type: 'test'
+  ...
+# Subtest: denyOutput: chiavi e testo del deny
+ok 110 - denyOutput: chiavi e testo del deny
+  ---
+  duration_ms: 0.181708
+  type: 'test'
+  ...
+# Subtest: blockTelemetry: registra il blocco; un errore del registratore non si propaga
+ok 111 - blockTelemetry: registra il blocco; un errore del registratore non si propaga
+  ---
+  duration_ms: 0.303945
+  type: 'test'
+  ...
+# Subtest: hookOutput: senza CLAUDE_PROJECT_DIR la root è event.cwd e lo stato va nella root temporanea
+ok 112 - hookOutput: senza CLAUDE_PROJECT_DIR la root è event.cwd e lo stato va nella root temporanea
+  ---
+  duration_ms: 47.713202
+  type: 'test'
+  ...
+# Subtest: A10 asset extra installati identici al kit e ub-quality si avvia nel progetto
+ok 113 - A10 asset extra installati identici al kit e ub-quality si avvia nel progetto
+  ---
+  duration_ms: 146.402255
+  type: 'test'
+  ...
+# Subtest: A10b extraAssets esportato con i tre asset
+ok 114 - A10b extraAssets esportato con i tre asset
+  ---
+  duration_ms: 1.194203
+  type: 'test'
+  ...
+# Subtest: A11 snapshotAt include gli asset extra dalla revisione git
+ok 115 - A11 snapshotAt include gli asset extra dalla revisione git
+  ---
+  duration_ms: 520.710042
+  type: 'test'
+  ...
+# Subtest: A12 hash noti: la versione precedente degli asset del banco non genera conflitto
+ok 116 - A12 hash noti: la versione precedente degli asset del banco non genera conflitto
+  ---
+  duration_ms: 77.63395
+  type: 'test'
+  ...
+# Subtest: A13 require relativi degli asset extra risolti in file distribuiti
+ok 117 - A13 require relativi degli asset extra risolti in file distribuiti
+  ---
+  duration_ms: 39.423412
+  type: 'test'
+  ...
+# Subtest: D1 strumenti formali fuori dalla distribuzione del kit
+ok 118 - D1 strumenti formali fuori dalla distribuzione del kit
+  ---
+  duration_ms: 0.207934
+  type: 'test'
+  ...
+# Subtest: D2 configurazione formale locale fuori dalla distribuzione
+ok 119 - D2 configurazione formale locale fuori dalla distribuzione
+  ---
+  duration_ms: 0.13352
+  type: 'test'
+  ...
+# (node:28353) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
+ok 120 - policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
+  ---
+  duration_ms: 27.599989
+  type: 'test'
+  ...
+# Subtest: agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
+ok 121 - agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
+  ---
+  duration_ms: 29.390318
+  type: 'test'
+  ...
+# Subtest: nessun agent specialista respinto per nome: vale il tetto di modello della classe
+ok 122 - nessun agent specialista respinto per nome: vale il tetto di modello della classe
+  ---
+  duration_ms: 16.789092
+  type: 'test'
+  ...
+# Subtest: agent di utente e plugin risolti dai file installati
+ok 123 - agent di utente e plugin risolti dai file installati
+  ---
+  duration_ms: 16.475051
+  type: 'test'
+  ...
+# Subtest: ROUTING obbligatorio e classe nota
+ok 124 - ROUTING obbligatorio e classe nota
+  ---
+  duration_ms: 14.03242
+  type: 'test'
+  ...
+# Subtest: salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
+ok 125 - salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
+  ---
+  duration_ms: 162.929421
+  type: 'test'
+  ...
+# Subtest: una ricevuta ICM fallita della fase giustifica l'escalation
+ok 126 - una ricevuta ICM fallita della fase giustifica l'escalation
+  ---
+  duration_ms: 141.440322
+  type: 'test'
+  ...
+# Subtest: implementazione-haiku: al massimo 2 file e test mirato obbligatorio
+ok 127 - implementazione-haiku: al massimo 2 file e test mirato obbligatorio
+  ---
+  duration_ms: 229.089413
+  type: 'test'
+  ...
+# Subtest: ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
+ok 128 - ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
+  ---
+  duration_ms: 255.993085
+  type: 'test'
+  ...
+# Subtest: il manifest ICM valida profile e class delle fasi
+ok 129 - il manifest ICM valida profile e class delle fasi
+  ---
+  duration_ms: 14.324542
+  type: 'test'
+  ...
+# Subtest: soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
+ok 130 - soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
+  ---
+  duration_ms: 378.331612
+  type: 'test'
+  ...
+# Subtest: classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
+ok 131 - classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
+  ---
+  duration_ms: 37.123464
+  type: 'test'
+  ...
+# Subtest: T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
+ok 132 - T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
+  ---
+  duration_ms: 540.053805
+  type: 'test'
+  ...
+# Subtest: T2 motivo: 19 caratteri negato, 20 ammesso
+ok 133 - T2 motivo: 19 caratteri negato, 20 ammesso
+  ---
+  duration_ms: 316.468177
+  type: 'test'
+  ...
+# Subtest: T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
+ok 134 - T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
+  ---
+  duration_ms: 221.569563
+  type: 'test'
+  ...
+# Subtest: T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
+ok 135 - T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
+  ---
+  duration_ms: 3549.054041
+  type: 'test'
+  ...
+# Subtest: T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
+ok 136 - T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
+  ---
+  duration_ms: 292.232053
+  type: 'test'
+  ...
+# Subtest: T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
+ok 137 - T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
+  ---
+  duration_ms: 437.132944
+  type: 'test'
+  ...
+# Subtest: T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
+ok 138 - T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
+  ---
+  duration_ms: 1290.065364
+  type: 'test'
+  ...
+# Subtest: T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
+ok 139 - T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
+  ---
+  duration_ms: 1775.651679
+  type: 'test'
+  ...
+# Subtest: T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
+ok 140 - T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
+  ---
+  duration_ms: 222.467895
+  type: 'test'
+  ...
+# Subtest: T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
+ok 141 - T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
+  ---
+  duration_ms: 1184.865623
+  type: 'test'
+  ...
+# Subtest: T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
+ok 142 - T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
+  ---
+  duration_ms: 460.644499
+  type: 'test'
+  ...
+# Subtest: T18 limiti haiku prima del gate: nessun light.json
+ok 143 - T18 limiti haiku prima del gate: nessun light.json
+  ---
+  duration_ms: 197.027041
+  type: 'test'
+  ...
+# Subtest: T19 settings.json del kit: solo CARONTE_LIGHT=off
+ok 144 - T19 settings.json del kit: solo CARONTE_LIGHT=off
+  ---
+  duration_ms: 0.317051
+  type: 'test'
+  ...
+# Subtest: funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
+ok 145 - funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
+  ---
+  duration_ms: 16.255527
+  type: 'test'
+  ...
+# Subtest: checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
+ok 146 - checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
+  ---
+  duration_ms: 12.502661
+  type: 'test'
+  ...
+# Subtest: stageContext e writeContext del hook
+ok 147 - stageContext e writeContext del hook
+  ---
+  duration_ms: 39.664294
+  type: 'test'
+  ...
+# Subtest: load: messaggi, motivo e modalità di ogni controllo
+ok 148 - load: messaggi, motivo e modalità di ogni controllo
+  ---
+  duration_ms: 7.023744
+  type: 'test'
+  ...
+# Subtest: requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
+ok 149 - requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
+  ---
+  duration_ms: 0.219277
+  type: 'test'
+  ...
+# Subtest: checkModel: il testo include l'effort massimo solo se la classe lo ha
+ok 150 - checkModel: il testo include l'effort massimo solo se la classe lo ha
+  ---
+  duration_ms: 15.523395
+  type: 'test'
+  ...
+# Subtest: checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
+ok 151 - checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
+  ---
+  duration_ms: 0.543186
+  type: 'test'
+  ...
+# Subtest: routingHint: prompt non valido, slash, dimensione e classe
+ok 152 - routingHint: prompt non valido, slash, dimensione e classe
+  ---
+  duration_ms: 16.084117
+  type: 'test'
+  ...
+# Subtest: inputMetadata: recinzioni, chiusure, duplicati e chiavi
+ok 153 - inputMetadata: recinzioni, chiusure, duplicati e chiavi
+  ---
+  duration_ms: 0.704689
+  type: 'test'
+  ...
+# Subtest: validate: coesistenza con ECC completo
+ok 154 - validate: coesistenza con ECC completo
+  ---
+  duration_ms: 95.363502
+  type: 'test'
+  ...
+# Subtest: validate: INPUT_FILES, isolamento web e registrazione architetto
+ok 155 - validate: INPUT_FILES, isolamento web e registrazione architetto
+  ---
+  duration_ms: 32.457662
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
+ok 156 - inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
+  ---
+  duration_ms: 0.259768
+  type: 'test'
+  ...
+# (node:28667) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati
+ok 157 - regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati
+  ---
+  duration_ms: 1.502148
+  type: 'test'
+  ...
+# Subtest: brief corretto e CRLF
+ok 158 - brief corretto e CRLF
+  ---
+  duration_ms: 0.76123
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder TODO
+ok 159 - rifiuta placeholder TODO
+  ---
+  duration_ms: 0.271531
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder TBD
+ok 160 - rifiuta placeholder TBD
+  ---
+  duration_ms: 0.093543
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder ...
+ok 161 - rifiuta placeholder ...
+  ---
+  duration_ms: 0.143778
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder <da compilare>
+ok 162 - rifiuta placeholder <da compilare>
+  ---
+  duration_ms: 0.076522
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder N/A
+ok 163 - rifiuta placeholder N/A
+  ---
+  duration_ms: 0.121016
+  type: 'test'
+  ...
+# Subtest: rifiuta campo mancante
+ok 164 - rifiuta campo mancante
+  ---
+  duration_ms: 0.109615
+  type: 'test'
+  ...
+# Subtest: rifiuta duplicato reale
+ok 165 - rifiuta duplicato reale
+  ---
+  duration_ms: 0.202868
+  type: 'test'
+  ...
+# Subtest: rifiuta ordine errato
+ok 166 - rifiuta ordine errato
+  ---
+  duration_ms: 0.245527
+  type: 'test'
+  ...
+# Subtest: rifiuta vuoto e nessuno obbligatorio
+ok 167 - rifiuta vuoto e nessuno obbligatorio
+  ---
+  duration_ms: 0.338028
+  type: 'test'
+  ...
+# Subtest: etichette dentro fence conservate
+ok 168 - etichette dentro fence conservate
+  ---
+  duration_ms: 0.189216
+  type: 'test'
+  ...
+# Subtest: fence annidati con lunghezza diversa
+ok 169 - fence annidati con lunghezza diversa
+  ---
+  duration_ms: 0.070715
+  type: 'test'
+  ...
+# Subtest: fence tilde e righe indentate
+ok 170 - fence tilde e righe indentate
+  ---
+  duration_ms: 0.1061
+  type: 'test'
+  ...
+# Subtest: fence aperto rifiutato
+ok 171 - fence aperto rifiutato
+  ---
+  duration_ms: 0.065429
+  type: 'test'
+  ...
+# Subtest: metadata citati non attivi
+ok 172 - metadata citati non attivi
+  ---
+  duration_ms: 0.628733
+  type: 'test'
+  ...
+# Subtest: metadata duplicati rifiutati
+ok 173 - metadata duplicati rifiutati
+  ---
+  duration_ms: 0.220273
+  type: 'test'
+  ...
+# Subtest: file esistente con spazi e unicode
+ok 174 - file esistente con spazi e unicode
+  ---
+  duration_ms: 9.345252
+  type: 'test'
+  ...
+# Subtest: file assente e path esterno rifiutati
+ok 175 - file assente e path esterno rifiutati
+  ---
+  duration_ms: 1.591656
+  type: 'test'
+  ...
+# Subtest: INPUT_FILES schema errato rifiutato
+ok 176 - INPUT_FILES schema errato rifiutato
+  ---
+  duration_ms: 0.84312
+  type: 'test'
+  ...
+# Subtest: stesso controllo ogni modello e depth
+ok 177 - stesso controllo ogni modello e depth
+  ---
+  duration_ms: 7.414567
+  type: 'test'
+  ...
+# Subtest: Task validato, altri tool fuori scope
+ok 178 - Task validato, altri tool fuori scope
+  ---
+  duration_ms: 4.646948
+  type: 'test'
+  ...
+# Subtest: worker lettore non riceve capability write
+ok 179 - worker lettore non riceve capability write
+  ---
+  duration_ms: 1.713736
+  type: 'test'
+  ...
+# Subtest: stdin malformato negato con JSON valido
+ok 180 - stdin malformato negato con JSON valido
+  ---
+  duration_ms: 50.448625
+  type: 'test'
+  ...
+# Subtest: SubagentStart propaga la procedura
+ok 181 - SubagentStart propaga la procedura
+  ---
+  duration_ms: 43.453776
+  type: 'test'
+  ...
+# Subtest: ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill
+ok 182 - ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill
+  ---
+  duration_ms: 647.119053
+  type: 'test'
+  ...
+# Subtest: ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin
+ok 183 - ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin
+  ---
+  duration_ms: 630.383604
+  type: 'test'
+  ...
+# Subtest: l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo
+ok 184 - l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo
+  ---
+  duration_ms: 62.67448
+  type: 'test'
+  ...
+# Subtest: install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration
+ok 185 - install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration
+  ---
+  duration_ms: 723.464399
+  type: 'test'
+  ...
+# Subtest: a working Headroom environment is reused even if its version differs from the fresh install
+ok 186 - a working Headroom environment is reused even if its version differs from the fresh install
+  ---
+  duration_ms: 10.179039
+  type: 'test'
+  ...
+# Subtest: install-project skips the Headroom checkout when the CLI is already on PATH
+ok 187 - install-project skips the Headroom checkout when the CLI is already on PATH
+  ---
+  duration_ms: 578.519741
+  type: 'test'
+  ...
+# Subtest: Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download
+ok 188 - Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download
+  ---
+  duration_ms: 89.462052
+  type: 'test'
+  ...
+# Subtest: caronte start launches Headroom directly and forwards Claude options
+ok 189 - caronte start launches Headroom directly and forwards Claude options
+  ---
+  duration_ms: 624.044616
+  type: 'test'
+  ...
+# Subtest: l’aggiornamento ignora i settings locali del clone di Caronte
+ok 190 - l’aggiornamento ignora i settings locali del clone di Caronte
+  ---
+  duration_ms: 66.550063
+  type: 'test'
+  ...
+# Subtest: la copia del kit non segue i symlink annidati verso il file reale
+ok 191 - la copia del kit non segue i symlink annidati verso il file reale
+  ---
+  duration_ms: 2.09646
+  type: 'test'
+  ...
+# Subtest: fase successiva bloccata prima del check
+ok 192 - fase successiva bloccata prima del check
+  ---
+  duration_ms: 1.741287
+  type: 'test'
+  ...
+# Subtest: ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa
+ok 193 - ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa
+  ---
+  duration_ms: 48.986893
+  type: 'test'
+  ...
+# Subtest: due fasi e ripresa in nuovo processo
+ok 194 - due fasi e ripresa in nuovo processo
+  ---
+  duration_ms: 95.857942
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output input.txt
+ok 195 - invalida input/contratto/output input.txt
+  ---
+  duration_ms: 63.998485
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output contract-a.md
+ok 196 - invalida input/contratto/output contract-a.md
+  ---
+  duration_ms: 69.116668
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output out-a.txt
+ok 197 - invalida input/contratto/output out-a.txt
+  ---
+  duration_ms: 72.329306
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output verify.cjs
+ok 198 - invalida input/contratto/output verify.cjs
+  ---
+  duration_ms: 58.222614
+  type: 'test'
+  ...
+# Subtest: cambio comando invalida
+ok 199 - cambio comando invalida
+  ---
+  duration_ms: 26.135781
+  type: 'test'
+  ...
+# Subtest: test fallito elimina vecchio pass
+ok 200 - test fallito elimina vecchio pass
+  ---
+  duration_ms: 69.339885
+  type: 'test'
+  ...
+# Subtest: output mancante non puo passare
+ok 201 - output mancante non puo passare
+  ---
+  duration_ms: 27.345223
+  type: 'test'
+  ...
+# Subtest: input assente blocca gate
+ok 202 - input assente blocca gate
+  ---
+  duration_ms: 1.263124
+  type: 'test'
+  ...
+# Subtest: input cambiato dal verificatore rifiutato
+ok 203 - input cambiato dal verificatore rifiutato
+  ---
+  duration_ms: 29.580713
+  type: 'test'
+  ...
+# Subtest: timeout registrato come fallimento
+ok 204 - timeout registrato come fallimento
+  ---
+  duration_ms: 39.215151
+  type: 'test'
+  ...
+# Subtest: dipendenze cicliche rifiutate
+ok 205 - dipendenze cicliche rifiutate
+  ---
+  duration_ms: 2.988979
+  type: 'test'
+  ...
+# Subtest: ricevuta corrotta non accettata
+ok 206 - ricevuta corrotta non accettata
+  ---
+  duration_ms: 35.212941
+  type: 'test'
+  ...
+# Subtest: hook ICM blocca dipendenza obsoleta
+ok 207 - hook ICM blocca dipendenza obsoleta
+  ---
+  duration_ms: 34.364484
+  type: 'test'
+  ...
+# Subtest: metadata ICM incompleti rifiutati
+ok 208 - metadata ICM incompleti rifiutati
+  ---
+  duration_ms: 0.913076
+  type: 'test'
+  ...
+# Subtest: installazione conserva proxy e hook, ripetibile
+ok 209 - installazione conserva proxy e hook, ripetibile
+  ---
+  duration_ms: 39.316736
+  type: 'test'
+  ...
+# Subtest: startup distingue configurazione GateGuard→RTK, opt-out, conflitti e stato indeterminato
+ok 210 - startup distingue configurazione GateGuard→RTK, opt-out, conflitti e stato indeterminato
+  ---
+  duration_ms: 3.427997
+  type: 'test'
+  ...
+# Subtest: dry run senza modifiche
+ok 211 - dry run senza modifiche
+  ---
+  duration_ms: 10.469797
+  type: 'test'
+  ...
+# Subtest: conflitto personalizzato non sovrascritto
+ok 212 - conflitto personalizzato non sovrascritto
+  ---
+  duration_ms: 1.7286
+  type: 'test'
+  ...
+# Subtest: comandi utente restano nel coordinatore
+ok 213 - comandi utente restano nel coordinatore
+  ---
+  duration_ms: 0.247736
+  type: 'test'
+  ...
+# Subtest: worker di sviluppo ha scrittura e test
+ok 214 - worker di sviluppo ha scrittura e test
+  ---
+  duration_ms: 0.155226
+  type: 'test'
+  ...
+# Subtest: CAPABILITY citata in codice non cambia il tipo
+ok 215 - CAPABILITY citata in codice non cambia il tipo
+  ---
+  duration_ms: 2.785462
+  type: 'test'
+  ...
+# Subtest: upgrade kit precedente e deduplica scope hook
+ok 216 - upgrade kit precedente e deduplica scope hook
+  ---
+  duration_ms: 30.686187
+  type: 'test'
+  ...
+# Subtest: an enabled ECC plugin registered for this project is reused without another checkout
+ok 217 - an enabled ECC plugin registered for this project is reused without another checkout
+  ---
+  duration_ms: 265.019526
+  type: 'test'
+  ...
+# Subtest: ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce
+ok 218 - ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce
+  ---
+  duration_ms: 5.525956
+  type: 'test'
+  ...
+# Subtest: RTK outside PATH is reused from a known Windows install location
+ok 219 - RTK outside PATH is reused from a known Windows install location
+  ---
+  duration_ms: 1.936322
+  type: 'test'
+  ...
+# Subtest: installer migra i file gestiti della versione precedente
+ok 220 - installer migra i file gestiti della versione precedente # SKIP Revisione di partenza assente dal clone
+  ---
+  duration_ms: 51.452796
+  type: 'test'
+  ...
+# Subtest: lock impedisce verifiche concorrenti
+ok 221 - lock impedisce verifiche concorrenti
+  ---
+  duration_ms: 2.332315
+  type: 'test'
+  ...
+# Subtest: routing CLAUDE personalizzato non duplicato
+ok 222 - routing CLAUDE personalizzato non duplicato
+  ---
+  duration_ms: 5.60456
+  type: 'test'
+  ...
+# Subtest: installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli
+ok 223 - installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli
+  ---
+  duration_ms: 27.589827
+  type: 'test'
+  ...
+# Subtest: installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati
+ok 224 - installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati
+  ---
+  duration_ms: 33.696209
+  type: 'test'
+  ...
+# Subtest: installer segnala un override del wrapper senza cancellarlo
+ok 225 - installer segnala un override del wrapper senza cancellarlo
+  ---
+  duration_ms: 18.581337
+  type: 'test'
+  ...
+# Subtest: install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore
+ok 226 - install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore
+  ---
+  duration_ms: 23.993105
+  type: 'test'
+  ...
+# Subtest: un hook RTK autonomo utente impedisce la configurazione predefinita
+ok 227 - un hook RTK autonomo utente impedisce la configurazione predefinita
+  ---
+  duration_ms: 5.66218
+  type: 'test'
+  ...
+# Subtest: RTK mancante usa WinGet soltanto dopo il dry-run e configura il progetto una volta
+ok 228 - RTK mancante usa WinGet soltanto dopo il dry-run e configura il progetto una volta
+  ---
+  duration_ms: 26.805437
+  type: 'test'
+  ...
+# Subtest: installazione RTK fallita mantiene il routing e non aggiunge un hook inutilizzabile
+ok 229 - installazione RTK fallita mantiene il routing e non aggiunge un hook inutilizzabile
+  ---
+  duration_ms: 18.012224
+  type: 'test'
+  ...
+# Subtest: delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging
+ok 230 - delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging
+  ---
+  duration_ms: 1166.860351
+  type: 'test'
+  ...
+# Subtest: recezione senza match e test divenuti obsoleti non validano il diff
+ok 231 - recezione senza match e test divenuti obsoleti non validano il diff
+  ---
+  duration_ms: 821.847378
+  type: 'test'
+  ...
+# Subtest: piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti
+ok 232 - piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti
+  ---
+  duration_ms: 204.032548
+  type: 'test'
+  ...
+# Subtest: handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti
+ok 233 - handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti
+  ---
+  duration_ms: 474.76593
+  type: 'test'
+  ...
+# Subtest: avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cambiare le regole locali
+ok 234 - avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cambiare le regole locali
+  ---
+  duration_ms: 278.828891
+  type: 'test'
+  ...
+# Subtest: GateGuard runs before RTK and preserves the original denial
+ok 235 - GateGuard runs before RTK and preserves the original denial
+  ---
+  duration_ms: 1.295497
+  type: 'test'
+  ...
+# Subtest: ordered RTK replaces the old local hook and survives an installer rerun
+ok 236 - ordered RTK replaces the old local hook and survives an installer rerun
+  ---
+  duration_ms: 47.178866
+  type: 'test'
+  ...
+# Subtest: la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows)
+ok 237 - la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) # SKIP Solo Windows.
+  ---
+  duration_ms: 0.090484
+  type: 'test'
+  ...
+# (node:29028) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti
+ok 238 - (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti
+  ---
+  duration_ms: 104.450334
+  type: 'test'
+  ...
+# Subtest: (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato
+ok 239 - (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato
+  ---
+  duration_ms: 227.866331
+  type: 'test'
+  ...
+# Subtest: (c) ogni altro agent e negato per WebFetch/WebSearch, con e senza isolamento
+ok 240 - (c) ogni altro agent e negato per WebFetch/WebSearch, con e senza isolamento
+  ---
+  duration_ms: 1285.976132
+  type: 'test'
+  ...
+# Subtest: (d) limiti di input per ricerca-web-haiku in isolamento
+ok 241 - (d) limiti di input per ricerca-web-haiku in isolamento
+  ---
+  duration_ms: 995.236609
+  type: 'test'
+  ...
+# Subtest: (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento
+ok 242 - (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento
+  ---
+  duration_ms: 968.498819
+  type: 'test'
+  ...
+# Subtest: (f) il coordinatore (senza agent_id) non e toccato dalla regola web
+ok 243 - (f) il coordinatore (senza agent_id) non e toccato dalla regola web
+  ---
+  duration_ms: 179.987449
+  type: 'test'
+  ...
+# Subtest: (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura
+ok 244 - (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura
+  ---
+  duration_ms: 183.946031
+  type: 'test'
+  ...
+# Subtest: (h) il profilo e il solo agent con strumenti web, con tools esatti
+ok 245 - (h) il profilo e il solo agent con strumenti web, con tools esatti
+  ---
+  duration_ms: 0.672365
+  type: 'test'
+  ...
+# Subtest: (i) nessuna cartella residua in os.tmpdir()
+ok 246 - (i) nessuna cartella residua in os.tmpdir()
+  ---
+  duration_ms: 72.633504
+  type: 'test'
+  ...
+1..246
+# tests 246
+# suites 0
+# pass 244
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 13758.127753
+OK .icm/riuso-delega/01_codice
+verify 01_codice ok

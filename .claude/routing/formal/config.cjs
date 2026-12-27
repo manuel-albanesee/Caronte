@@ -23,6 +23,8 @@ const FIELDS = {
   lockWaitMs: integer(0, 30000, 1000),
   drainTimeoutMs: integer(1000, 600000, 30000),
   budgetMode: { type: 'enum', values: ['report', 'reserve'], fallback: 'report' },
+  budgetLimitTokens: integer(10000, 50000000, 2000000),
+  budgetSlots: integer(1, 256, 16),
   auditRetentionDays: integer(1, 90, 14),
 };
 const SCHEMA_VERSION = 1;

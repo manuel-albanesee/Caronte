@@ -245,3 +245,99 @@ test('expectedOf senza tools/static-analysis: segnala assenza e rulesReasons la 
   assert.deepEqual(copy.expectedOf(), { missing: true });
   assert.deepEqual(copy.rulesReasons({ tool: 'x', rulesSha256: 'y' }, { reviewedAt: '2030' }, {}), ['lint: tools/static-analysis assente: aggiorna il kit Caronte']);
 });
+
+// Chiave lintPython (Ruff): stessa logica, prefisso, estensioni ed eccezioni propri.
+const PEXC = '.caronte/lint/ruff-exceptions.json';
+const PEXP = { tool: 'ruff@0.9', rulesSha256: 'p1', since: '2020-01-01' };
+const pdeps = (extra = {}) => deps({ expectedPython: PEXP, ...extra });
+const PLOG = (over = {}) => ({ analyzer: 'ruff', tool: 'ruff@0.9', rulesSha256: 'p1', base: 'b', files: ['src/a.py'], new: [], old: [], fixed: [], excepted: [], texts: { 'src/a.py': sha('uno') }, ...over });
+const PREV = { ...rev, baseCommit: 'b', reviewedAt: '2024-01-01' };
+
+function pyCase(over = {}, files = {}) {
+  const root = tmp();
+  const text = JSON.stringify(PLOG(over));
+  put(root, 'out/ruff.log', text);
+  put(root, 'src/a.py', 'uno');
+  for (const [rel, content] of Object.entries(files)) put(root, rel, content);
+  const lintPython = { ...LINTOF(text), command: 'c', exit: 0, log: 'out/ruff.log' };
+  const ctx = (o = {}) => ({ root, quality: { version: 2, lintPython }, review: PREV, outputs: ['src/a.py'], ...o });
+  return { root, lintPython, ctx };
+}
+
+test('lintPython: ricevuta valida', () => {
+  const { ctx } = pyCase();
+  assert.deepEqual(lr.lintReasons(ctx(), pdeps()), []);
+});
+
+test('lintPython: mancante con file .py, ignorata senza', () => {
+  const { ctx } = pyCase();
+  const q = { version: 2 };
+  assert.deepEqual(lr.lintReasons(ctx({ quality: q }), pdeps()), ['lintPython mancante: rigenera la ricevuta']);
+  assert.deepEqual(lr.lintReasons(ctx({ quality: q, outputs: ['src/a.cjs'] }), pdeps()), ['lint mancante: rigenera la ricevuta']);
+  assert.deepEqual(lr.lintReasons(ctx({ quality: q, outputs: ['README.md'] }), pdeps()), []);
+  assert.deepEqual(lr.lintReasons(ctx({ quality: q, review: {} }), pdeps()), []);
+});
+
+test('lintPython: saltata', () => {
+  const { ctx } = pyCase();
+  const skip = (skipped, outputs) => lr.lintReasons(ctx({ quality: { version: 2, lintPython: { skipped } }, outputs }), pdeps());
+  assert.deepEqual(skip('nessun file Python', ['src/a.py']), ['lintPython saltato ma il piano contiene file Python: rigenera la ricevuta']);
+  assert.deepEqual(skip('nessun file Python', ['a.md']), []);
+  assert.deepEqual(skip('nessun file JS/TS', ['a.md']), ['lintPython.skipped non valido: nessun file JS/TS']);
+  assert.deepEqual(skip('strumento mancante', ['src/a.py']), ['lintPython non eseguito: strumento mancante; esegui node tools/static-analysis/lint-tools.cjs install ruff']);
+});
+
+test('lintPython: analizzatore sbagliato', () => {
+  const { ctx, lintPython } = pyCase();
+  assert.equal(lr.lintReasons(ctx({ quality: { version: 2, lintPython: { ...lintPython, analyzer: 'eslint' } } }), pdeps())[0], 'lintPython: analizzatore diverso da ruff');
+  const js = lr.lintReasons({ root: '/', quality: { version: 2, lint: { ...lintPython, analyzer: 'ruff' } }, review: PREV, outputs: ['a.cjs'] }, pdeps());
+  assert.ok(js.includes('lint: analizzatore diverso da eslint'));
+});
+
+test('lintPython: problema nuovo e vecchio non citato', () => {
+  const n = { rule: 'F401', path: 'src/a.py', line: 2, id: 'p1' };
+  const nuovo = pyCase({ new: [n] });
+  assert.deepEqual(lr.lintReasons(nuovo.ctx(), pdeps()), ['lintPython: nuovo F401 in src/a.py:2 (p1)']);
+  const fatal = pyCase({ new: [{ rule: 'fatal', path: 'src/a.py', message: 'boom', id: 'p2' }] });
+  assert.deepEqual(lr.lintReasons(fatal.ctx(), pdeps()), ['lintPython non eseguito su src/a.py: boom']);
+  const vecchio = pyCase({ old: [{ id: 'p-old' }] }, { 'h.md': 'niente' });
+  assert.deepEqual(lr.lintReasons(vecchio.ctx({ handoff: () => 'h.md' }), pdeps()), ["lintPython: problema vecchio non corretto né citato nell'handoff: p-old"]);
+  assert.deepEqual(lr.lintReasons(pyCase({ old: [{ id: 'p-old' }] }, { 'h.md': 'p-old' }).ctx({ handoff: () => 'h.md' }), pdeps()), []);
+});
+
+test('lintPython: eccezione letta da ruff-exceptions.json', () => {
+  const ex = { id: 'p1', rule: 'F401', path: 'src/a.py', reason: 'motivo lungo abbastanza qui' };
+  const ok2 = pyCase({ excepted: [ex] }, { [PEXC]: JSON.stringify([ex]) });
+  assert.deepEqual(lr.lintReasons(ok2.ctx(), pdeps()), []);
+  const eslintFile = pyCase({ excepted: [ex] }, { [EXC]: JSON.stringify([ex]) });
+  assert.deepEqual(lr.lintReasons(eslintFile.ctx(), pdeps()), [`lintPython: eccezione assente da ${PEXC}: p1`]);
+  const corta = pyCase({ excepted: [{ ...ex, reason: 'corto' }] }, { [PEXC]: JSON.stringify([ex]) });
+  assert.deepEqual(lr.lintReasons(corta.ctx(), pdeps()), ['lintPython: eccezione senza motivo valido: p1']);
+});
+
+test('lintPython: regole attese per voce e file non coperto', () => {
+  const { ctx } = pyCase();
+  const bad = { ...PEXP, rulesSha256: 'zz' };
+  assert.deepEqual(lr.lintReasons(ctx(), pdeps({ expectedPython: bad })), ['lintPython: regole o versione diverse da quelle attese: rigenera la ricevuta']);
+  assert.deepEqual(lr.lintReasons(ctx({ outputs: ['src/a.py', 'src/b.py'] }), pdeps()).length, 2);
+  assert.deepEqual(lr.rulesReasons({ tool: 'x', rulesSha256: 'y' }, PREV, { expectedPython: { missing: true } }, { key: 'lintPython', depKey: 'expectedPython' }), ['lintPython: tools/static-analysis assente: aggiorna il kit Caronte']);
+});
+
+test('lint e lintPython: progetto misto, ogni voce vede solo i propri file', () => {
+  const root = tmp();
+  const js = JSON.stringify({ ...LOGDATA(), files: ['src/a.cjs'], texts: { 'src/a.cjs': sha('js') } });
+  const py = JSON.stringify(PLOG());
+  put(root, 'out/lint.log', js);
+  put(root, 'out/ruff.log', py);
+  put(root, 'src/a.cjs', 'js');
+  put(root, 'src/a.py', 'uno');
+  const lint = { ...LINTOF(js), command: 'c', exit: 0 };
+  const lintPython = { ...LINTOF(py), command: 'c', exit: 0, log: 'out/ruff.log' };
+  const ctx = (q, o = {}) => ({ root, quality: { version: 2, ...q }, review: PREV, outputs: ['src/a.cjs', 'src/a.py'], ...o });
+  assert.deepEqual(lr.lintReasons(ctx({ lint, lintPython }), pdeps()), []);
+  assert.deepEqual(lr.lintReasons(ctx({ lint }), pdeps()), ['lintPython mancante: rigenera la ricevuta']);
+  assert.deepEqual(lr.lintReasons(ctx({ lintPython }), pdeps()), ['lint mancante: rigenera la ricevuta']);
+  assert.deepEqual(lr.lintReasons(ctx({}), pdeps()), ['lint mancante: rigenera la ricevuta', 'lintPython mancante: rigenera la ricevuta']);
+  assert.deepEqual(lr.coverageReasons(lint, ['src/a.cjs', 'src/a.py']), []);
+  assert.deepEqual(lr.coverageReasons(lintPython, ['src/a.cjs', 'src/a.py'], { key: 'lintPython', ext: /\.py$/i }), []);
+});

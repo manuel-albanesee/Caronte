@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "registry": "formal/py-quality/findings.json",
+  "properties": {
+    "T01": {
+      "titolo": "check di ruff accetta solo una cartella finale completa, con manifest coerente al binario, anche con due installazioni concorrenti",
+      "tlc": { "regge": ["LI_SAFE"], "mutanti": ["LI_M1", "LI_M2", "LI_M3"], "raggiungibilita": [] },
+      "z3": false,
+      "casi": {
+        "C01": [{ "file": "tests/formal-py-quality.test.cjs", "test": "C01: TLC regge sul modello e viola ciascuno dei tre mutanti dell installazione" }]
+      }
+    },
+    "T02": {
+      "titolo": "il verdetto del lint blocca solo i problemi nuovi e la ricevuta pytest accetta solo exit 0 con lcov e versioni",
+      "tlc": { "regge": [], "mutanti": [], "raggiungibilita": [] },
+      "z3": true,
+      "casi": {
+        "C02": [{ "file": "tests/formal-py-quality.test.cjs", "test": "C02: z3 vero sulle 7 query, modello e mutanti" }]
+      }
+    }
+  }
+}
