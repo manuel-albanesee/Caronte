@@ -194,3 +194,22 @@ test('coesistenza ECC completo: la delega nativa salta il brief Caronte', (t) =>
   try { assert.equal(validate(native, r.root), undefined); } finally { delete process.env.CARONTE_ECC_FULL; }
   assert.throws(() => validate(native, r.root));
 });
+
+test('lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura', (t) => {
+  const r = repo(t);
+  const K = 'lint:src.js:no-unused-vars';
+  for (const at of [1000, 2000]) {
+    const id = history(r, { files: ['src.js', TEST_FILE], at, review: {
+      changed: ['src.js'], checks: 'fail', diff: 'present', testEvidence: [] } });
+    const out = path.join(r.state, id, 'quality', 'output');
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, 'lint-failed.json'), JSON.stringify({ version: 1, keys: [K], logSha256: 'a'.repeat(64) }));
+  }
+  const d = delegate(r);
+  assert.throws(() => validate(d.event, r.root), (e) => {
+    assert.match(e.message, /problema di lint/);
+    assert.ok(e.message.includes(K));
+    return true;
+  });
+  assert.equal(active(r), false);
+});
