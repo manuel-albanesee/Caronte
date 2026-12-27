@@ -248,7 +248,7 @@ function plan(p, id, env) {
   return ok(routing(p, 'delivery', ['plan', file], { env }));
 }
 function brief(p, id, review, { env } = {}) {
-  const prompt = ['OBIETTIVO: scrivi src/' + id + '.cjs', 'INPUT: nessuno', 'ICM_RUN: ' + RUN, 'ICM_STAGE: ' + id, 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'FATTI: ' + CANARY,
+  const prompt = ['OBIETTIVO: scrivi src/' + id + '.cjs', 'INPUT: nessuno', 'ICM_RUN: ' + RUN, 'ICM_STAGE: ' + id, 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'RIUSO: nessuno: nessuna funzione nuova', 'FATTI: ' + CANARY,
     'VINCOLI: solo il file del piano', 'ROUTING: sviluppo', 'CAPABILITY: write', 'REVIEW_ID: ' + review, 'USCITA: esito', 'VERIFICA: test mirato'].join('\n');
   const event = { hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'delega-' + (++p.calls), tool_input: { subagent_type: PROFILE, prompt } };
   return denial(hook(p, 'validate-agent-brief', event, env));
@@ -474,7 +474,7 @@ test('F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il
   const env = { UB_TOOLS_DIR: path.join(p.base, 'ub') };
   fs.mkdirSync(env.UB_TOOLS_DIR);
   for (const name of ['crapper', 'dryer', 'mutator']) fs.writeFileSync(path.join(env.UB_TOOLS_DIR, name), '');
-  const prompt = ['OBIETTIVO: correggi src/a.cjs', 'INPUT: nessuno', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'LAVORO_LEGGERO: correzione puntuale di un modulo', 'FATTI: nessuno', 'VINCOLI: solo il file del piano',
+  const prompt = ['OBIETTIVO: correggi src/a.cjs', 'INPUT: nessuno', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'RIUSO: nessuno: nessuna funzione nuova', 'LAVORO_LEGGERO: correzione puntuale di un modulo', 'FATTI: nessuno', 'VINCOLI: solo il file del piano',
     'ROUTING: sviluppo', 'CAPABILITY: write', 'REVIEW_ID: ' + id, 'USCITA: esito', 'VERIFICA: test mirato'].join('\n');
   assert.equal(denial(hook(p, 'validate-agent-brief', { hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'leggera', ...other, tool_input: { subagent_type: PROFILE, prompt } }, env)), null);
   assert.equal(edit(p, 'worker-d', 'src/a.cjs', good('a') + '// nota\n', other), null);
