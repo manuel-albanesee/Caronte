@@ -330,14 +330,20 @@ function gate(key) {
     sleep(1);
   }
 }
+// FV_BUSY vuol dire «riprova»: su una macchina lenta il lock può restare occupato oltre il secondo di attesa. Chi perde deve comunque arrivare al suo esito vero.
+function patient(action) {
+  for (let left = 20; ; left--) {
+    try { return action(); } catch (error) { if (error.code !== 'FV_BUSY' || left === 0) throw error; }
+  }
+}
 function run(msg) {
   if (msg.step === 'authorize') {
     gate(msg.key);
-    state.authorize(dir, { id: msg.id, session: 's', requestId: msg.requestId, requestDigest: msg.digest }, () => {});
+    patient(() => state.authorize(dir, { id: msg.id, session: 's', requestId: msg.requestId, requestDigest: msg.digest }, () => {}));
   } else if (msg.step === 'bind') {
     const seen = state.readGrant(dir);
     gate(msg.key);
-    return { agent: state.bind(dir, seen, msg.agent).agent };
+    return { agent: patient(() => state.bind(dir, seen, msg.agent)).agent };
   } else if (msg.step === 'count') {
     gate(msg.key);
     const counter = path.join(dir, 'counter.txt');
