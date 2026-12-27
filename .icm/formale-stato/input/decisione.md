@@ -1,0 +1,23 @@
+# Decisione PR 7 (decisione-opus, 26/12/2026): stato della delega con lock, generazione e journal (P03; R1, R2a, R2b; T03-T06)
+Due fasi: 01_stato (state.cjs e test unitari), 02_delivery (integrazione, T03-T06, stress, registri). File .claude/routing/** scritti dall'orchestratore (riservati).
+## state.cjs
+Possiede active.json, active.lock, journal.jsonl, grant-registry.json nella directory claude-routing-work del git-dir del worktree. API: readGrant(dir), withGrantLock(dir, fn, {timeoutMs=1000}), transition(dir, req, mutate), registro.
+Lock: temporaneo con {pid, host, startId, token, acquiredAt} e linkSync verso active.lock (esclusivo, mai vuoto). EEXIST: attesa sincrona Atomics.wait 10-40 ms fino a 1000 ms, poi FV_BUSY. Rilascio in finally solo se il token è il mio. Link non supportato: diniego chiaro.
+Lock orfano: mai per età. Morto solo con stesso host e process.kill(pid,0)=ESRCH, oppure su Linux startId (campo 22 di /proc/<pid>/stat) diverso; EPERM o altro host = vivo. Recupero tramite active.lock.break preso con link: rilegge, stesso token morto, unlink. Prima di ogni rename si riverifica il proprio token: cambiato = FV_UNCERTAIN.
+Scrittura: temporaneo nella stessa directory, fsync, rename; EPERM/EBUSY/EACCES ritentati fino a 8 volte entro il tempo del lock.
+Journal (append, fsync): {ts, kind: authorize|bind|release|migrate|recover, id, generation, requestId, oldRevision, newRevision, token, outcome: intent|committed|aborted|denied|suspended}. intent prima del rename, committed dopo; compattato oltre 256 KB.
+Crash, al prossimo lock: intent senza esito e active.json a oldRevision (o assente) = aborted; a newRevision = committed (recover); altro = suspended nel registro e ogni transizione negata con FV_UNCERTAIN finché `node .claude/routing/state.cjs resume --confirm <generation>`.
+active.json v2: {schemaVersion:2, id, session, agent?, generation "8", revision 4, phase OPEN|BOUND, requestId, requestDigest}, serializzazione canonica (canonical(parse(raw))===raw). v1 {id, session, agent?} accettato in lettura come generation "legacy", revision 0 e riscritto alla prima transizione. Altra versione: FV_UNCERTAIN.
+grant-registry.json: {schemaVersion:1, lastGeneration, retired:{agent_id: generation} (max 512), suspended}.
+## authorize (sotto lock: rilegge piano, review.json, grant, baseline)
+requestId = event.tool_use_id; digest = sha256({id, session, subagent_type, sha256(prompt)}).
+- assente: generazione lastGeneration+1, fase OPEN; stesso id OPEN, stesso requestId e digest: retry idempotente; stesso requestId e digest diverso: FV_CONFLICT «Conflitto: la stessa richiesta (<id>) è arrivata con un contenuto diverso; prepara una nuova delega.»; stesso id e requestId diverso: «Esiste già una delega aperta per REVIEW_ID <id> non ancora presa da un worker: un secondo permesso non è ammesso. Chiudila con review <id> (o discard se è isolata) e prepara un nuovo piano.»; altro id: messaggio attuale. Senza tool_use_id: vale il digest al posto del requestId.
+## bind (bindWorker, dopo tutti i controlli sullo snapshot S; CAS sotto lock)
+- id o generazione cambiati o grant assente: FV_STALE «La delega è cambiata durante il controllo (generazione <g>): il permesso non è concesso.»; già legato a sé: ammesso senza lock né scrittura; legato ad altro: «Il piano è assegnato a un altro worker.»; agent in retired: «Questo worker era legato alla delega chiusa (generazione <g>): per un nuovo piano avvia un nuovo worker con il tool Agent; un worker ripreso con SendMessage non riceve un nuovo piano.»; altrimenti agent, BOUND, revision+1.
+## review, discard, check, remove
+review.json e rilascio nella stessa sezione sotto lock; agent passa in retired, active.json rimosso, lastGeneration resta. check e remove leggono con readGrant.
+## Test
+tests/grant-state.test.cjs (unità): pid vivo con data vecchia non rubato, pid morto recuperato, rename con EPERM/EBUSY simulati, chiavi duplicate, migrazione v1, compattazione, sospensione e resume, attesa limitata.
+tests/grant-concurrency.test.cjs: T03 due processi reali con barriera su file prima del lock, ordine normale e invertito, un solo allow; kill tra intent e rename; T04 due piani nello stesso worktree e in worktree distinti; T05 evento tardivo dopo review e dopo discard, CAS con barriera; T06 kill prima e dopo il rename, retry, conflitto, revisione manomessa; stress a due figli persistenti: 50 giri authorize/doppio bind/review e 600 incrementi sotto lock, sotto 20 s.
+Registri: R1, R2a, R2b a corretto; F01.T03, F01.T04, F02.T05, F02.T06 citano i test nuovi.
+Criteri: CRAP sotto 10, mutator senza sopravvissuti non motivati sulle funzioni toccate; suite esistenti invariate salvo formato di active.json; hash precedente di delivery.cjs in previous-files.json.
