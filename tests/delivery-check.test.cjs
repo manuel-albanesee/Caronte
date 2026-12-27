@@ -136,3 +136,11 @@ test('F08 T07: ogni check ha il suo identificativo e la revisione registra un ev
   delivery.check(isolated.root, isolated.id);
   assert.match(path.basename(receiptOf(isolated.root, isolated.id).receiptFile), new RegExp(`^receipt-${isolated.id}-chk-[0-9a-z]+\\.json$`));
 });
+
+test('F08 T07: un runner senza controllo dei test corrispondenti decide con il solo codice di uscita', t => {
+  const files = { gradlew: '#!/bin/sh\nexit 0\n', 'gradlew.bat': '@exit /b 0\r\n' };
+  const { root, id } = planned(t, [{ file: 'gradlew', task: ':test', selector: 'pacchetto.Classe' }], { runner: 'gradle', files });
+  fs.chmodSync(path.join(root, 'gradlew'), 0o755);
+  const { ok, results: [result] } = delivery.check(root, id);
+  assert.deepEqual([ok, result.exitCode, result.error, result.ran], [true, 0, undefined, 1]);
+});

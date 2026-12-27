@@ -649,12 +649,17 @@ function runTest(repo, id, test, { root, base }) {
   const result = testSpawn(repo.root)(command, [...args, ...(REPORT_ARGS[test.runner]?.(report) ?? [])],
     { cwd, log, track, timeout: 300000, windowsHide: true, env: testEnv(test.runner) });
   if (typeof result.stdout === 'string') fs.appendFileSync(log, result.stdout + (result.stderr || ''));
+  return describeRun(test, result, { log, report });
+}
+function describeRun(test, result, { log, report }) {
   const tail = readTail(log);
   const error = result.error?.code || (NO_MATCHES[test.runner]?.({ status: result.status, tail, report }) ? 'Filtro senza test corrispondenti' : undefined);
-  return { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log, ran: ranCount(test, tail),
-    ...(result.simulated ? { simulated: true } : {}),
-    ...((result.status !== 0 || error) && tail ? { tail: tail.slice(-1200) } : {}) };
+  const run = { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log, ran: ranCount(test, tail) };
+  if (result.simulated) run.simulated = true;
+  if (!passed(run) && tail) run.tail = tail.slice(-1200);
+  return run;
 }
+const passed = result => result.exitCode === 0 && !result.error;
 const testId = test => test.file + (test.selector ? '#' + test.selector : '');
 // Numero di test eseguiti letto dall'output TAP di node; per gli altri runner il filtro senza corrispondenze è già un errore.
 function ranCount(test, tail) {
@@ -679,12 +684,12 @@ function checkIsolated(repo, spec, grant, mod, started) {
     fs.rmSync(verify, { recursive: true, force: true });
     cleanup();
   }
-  const ok = results.every(r => r.exitCode === 0 && !r.error);
+  const ok = results.every(passed);
   const simulated = results.some(r => r.simulated);
   const attemptId = 'chk-' + Date.now().toString(36);
   const { file: receiptFile } = mod.writeTestReceipt(hostDir, {
     runId: spec.id, attemptId, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest,
-    tests: results.map((r, i) => ({ id: testId(spec.tests[i]), status: r.exitCode === 0 && !r.error ? 'passed' : 'failed', ran: r.ran })),
+    tests: results.map((r, i) => ({ id: testId(spec.tests[i]), status: passed(r) ? 'passed' : 'failed', ran: r.ran })),
     ok, simulated,
   });
   save(receipt, { isolated: true, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest, receiptFile, ok,
@@ -773,11 +778,16 @@ function discard(root, id) {
 }
 // Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
 function testSpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, superviseSync); }
+// La delega aperta per questo piano, presa da un worker e con test dichiarati; altrimenti il check non parte.
+function testGrant(repo, spec) {
+  const grant = active(repo);
+  if (grant?.id !== spec.id || !grant.agent || !spec.tests.length) throw Error('Nessun test mirato autorizzato per questo piano.');
+  return grant;
+}
 function check(root, id) {
   const started = Date.now();
   const repo = locate(root), spec = load(repo, id);
-  const grant = active(repo);
-  if (grant?.id !== id || !grant.agent || !spec.tests.length) throw Error('Nessun test mirato autorizzato per questo piano.');
+  const grant = testGrant(repo, spec);
   if (spec.isolation) return checkIsolated(repo, spec, grant, isolationModule(root), started);
   const dir = path.join(repo.state, id);
   const receipt = path.join(dir, 'test.json');
@@ -786,7 +796,7 @@ function check(root, id) {
   const runDir = fs.mkdtempSync(path.join(dir, 'check-'));
   const results = spec.tests.map((test, index) => runTest(repo, id, test, { root: repo.root, base: path.join(runDir, String(index + 1)) }));
   const unchanged = before === tree(repo.root, spec.inputs);
-  const ok = unchanged && results.every(r => r.exitCode === 0 && !r.error);
+  const ok = unchanged && results.every(passed);
   save(receipt, { tree: before, ok, ...(results.some(r => r.simulated) ? { simulated: true } : {}), results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
     id, inputTree: before, outcome: !unchanged ? 'stale' : ok ? 'pass' : 'fail',
