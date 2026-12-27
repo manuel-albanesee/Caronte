@@ -7,6 +7,7 @@ Completata. Registro delle prenotazioni di token per sessione, condiviso tra i w
 - F07 T17: 25 richieste in gara, stessa richiesta ripetuta, limite abbassato, consumo oltre quota, compattazione, registro illeggibile.
 
 ## Log azioni e motivi
+- `state.cjs` esporta `writeAtomic` dalla PR 13: qui il file non cambia.
 - Il tempo scaduto non libera una quota: diventa incerta.
 - Il registro contiene solo impronte e numeri.
 - `budget-model.test.cjs` confronta le transizioni con un modello indipendente.
@@ -26,4 +27,4 @@ Completata. Registro delle prenotazioni di token per sessione, condiviso tra i w
 - `73b9eca4c219`: aiuto di test di poche righe per eseguire git, in suite indipendenti.
 - `c43674ee4e59`: aiuto di test di poche righe per eseguire git, in suite indipendenti.
 
-Dryer: 2 coppie toccate, 2 motivate, 132 non toccate, log deae95f63f2b
+Dryer: 2 coppie toccate, 2 motivate, 132 non toccate, log 1abb177fa8d9
