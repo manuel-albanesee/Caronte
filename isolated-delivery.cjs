@@ -494,12 +494,24 @@ function receiptDigestOf(receipt) {
   return sha256(iso.canonicalJson(rest));
 }
 
-function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDigest, policyDigest, noTestsReason, tests, ok, simulated } = {}) {
-  if (!ID_RE.test(String(runId)) || !ID_RE.test(String(attemptId))) throw new Error('runId/attemptId non validi');
-  for (const [k, v] of Object.entries({ candidateDigest, patchDigest })) if (!HEX64.test(String(v))) throw new Error(`ricevuta: ${k} non valido`);
-  if (!Array.isArray(tests)) throw new Error('ricevuta: tests deve essere un array');
+/** Chiave host per firmare: creata al primo uso, mai sostituita se illeggibile. */
+function requireHostKey(stateDir) {
   const key = loadHostKey(stateDir, { create: true });
   if (!key) throw new Error('chiave host non valida');
+  return key;
+}
+
+function requireReceiptFields({ runId, attemptId, tests }, digests) {
+  if (![runId, attemptId].every((id) => ID_RE.test(String(id)))) throw new Error('runId/attemptId non validi');
+  for (const [k, v] of Object.entries(digests)) if (!isHexDigest(v)) throw new Error(`ricevuta: ${k} non valido`);
+  if (!Array.isArray(tests)) throw new Error('ricevuta: tests deve essere un array');
+}
+
+const textOrNull = (v) => (typeof v === 'string' && v !== '' ? v : null);
+
+function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDigest, policyDigest, noTestsReason, tests, ok, simulated } = {}) {
+  requireReceiptFields({ runId, attemptId, tests }, { candidateDigest, patchDigest });
+  const key = requireHostKey(stateDir);
   const receipt = {
     schemaVersion: iso.SCHEMA_VERSION,
     receiptVersion: 2,
@@ -510,7 +522,7 @@ function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDi
     candidateDigest,
     patchDigest,
     policyDigest: policyDigest || null,
-    noTestsReason: typeof noTestsReason === 'string' && noTestsReason ? noTestsReason : null,
+    noTestsReason: textOrNull(noTestsReason),
     tests,
     ok: ok === true,
     simulated: simulated === true,
@@ -603,9 +615,7 @@ function reportDigestOf(report) { const { signature, ...rest } = report; return 
 /** Il report e firmato dall'host dopo averlo ricevuto dal revisore (coordinatore). */
 function signReport(stateDir, report, { producerId } = {}) {
   if (typeof producerId === 'string' && typeof report.reviewerId === 'string' && producerId === report.reviewerId) throw new Error('report autoapprovato dal worker');
-  const key = loadHostKey(stateDir, { create: true });
-  if (!key) throw new Error('chiave host non valida');
-  return { ...report, signature: hmacOf(key, report) };
+  return { ...report, signature: hmacOf(requireHostKey(stateDir), report) };
 }
 
 const criteriaDigestOf = (ids) => sha256(iso.canonicalJson([...ids].sort()));
@@ -858,7 +868,7 @@ function withoutPolicy(p) {
 }
 
 function withWarnings(result, warnings) {
-  return warnings && warnings.length ? { ...result, warnings } : result;
+  return warnings.length ? { ...result, warnings } : result;
 }
 
 /** La policy host riletta dopo l'attesa del lock deve essere quella su cui si basa la review. */
@@ -901,7 +911,7 @@ function checkApplyReport(p, hostKey) {
   if (isSelfApproved(p)) return { early: applyBlocked('report-non-approvato', 'report autoapprovato dal worker') };
   const rp = validateReviewReport(p.report, { patchDigest: p.patchDigest, candidateDigest: p.expectedCandidateDigest, criteriaIds: p.criteriaIds, key: hostKey, expected: expectedForReport(p), mode: p.expected && p.expected.mode });
   if (rp.approved) return { warnings: rp.warnings };
-  return { early: applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${p.report && p.report.verdict}`, { reasons: rp.reasons }) };
+  return { early: applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${p.report.verdict}`, { reasons: rp.reasons }) };
 }
 
 /** Evidenza: patch, ricevuta, report. */
@@ -917,9 +927,9 @@ function validateApplyEvidence(p, hostKey) {
     patchDigest: p.patchDigest,
     receiptDigest: p.receipt.receiptDigest,
     reportDigest: reportDigestOf(p.report),
-    policyDigest: p.expected && p.expected.policyDigest !== undefined ? p.expected.policyDigest : null,
+    policyDigest: p.expected?.policyDigest ?? null,
     criteriaDigest: Array.isArray(p.criteriaIds) ? criteriaDigestOf(p.criteriaIds) : null,
-    reviewerId: typeof p.report.reviewerId === 'string' ? p.report.reviewerId : null,
+    reviewerId: textOrNull(p.report.reviewerId),
     warnings: [...rc.warnings, ...rp.warnings],
   };
 }
