@@ -175,3 +175,39 @@ test('impronta: cambio della versione di pytest nomina python, assenza uguale no
   assert.deepEqual(qr.diffFingerprint(SRC, printOf(root), printOf(root)), []);
   assert.equal(qr.diffFingerprint(SRC, printOf(root), before).some((x) => x.includes('python')), true);
 });
+
+// ---- mutanti: copertura, ambiente del figlio, versioni ----
+
+test('runTests: senza chiedere la copertura, vitest senza provider non lamenta nulla', () => {
+  const root = ready({}, 'node node_modules/vitest/vitest.mjs run tests/test_calc.py');
+  put(root, 'node_modules/vitest/vitest.mjs', 'x\n');
+  const rec = recorder();
+  const r = verdict(root, rec);
+  assert.equal(has(r, 'copertura'), false, r.reasons.join('|'));
+  assert.deepEqual(r, { ok: true, reasons: [] });
+  assert.equal(rec.calls.length, 1);
+});
+
+test('childEnv: PYTHONDONTWRITEBYTECODE 1 con pytest, assente con node se non nell\'ambiente', () => {
+  const saved = process.env.PYTHONDONTWRITEBYTECODE;
+  delete process.env.PYTHONDONTWRITEBYTECODE;
+  try {
+    const py = recorder();
+    verdict(ready(), py);
+    assert.equal(py.calls[0].opts.env.PYTHONDONTWRITEBYTECODE, '1');
+    const nd = recorder();
+    verdict(freshNodeRoot(), nd);
+    assert.equal('PYTHONDONTWRITEBYTECODE' in nd.calls[0].opts.env, false);
+  } finally {
+    if (saved !== undefined) process.env.PYTHONDONTWRITEBYTECODE = saved;
+  }
+});
+
+test('nonEmptyStr: versioni di un carattere valide, stringa vuota no', () => {
+  assert.deepEqual(verdict(ready({ python: { ...PY_INFO, version: '3', pytest: '8' } }), recorder()), { ok: true, reasons: [] });
+  for (const python of [{ ...PY_INFO, version: '' }, { ...PY_INFO, pytest: '' }]) {
+    const r = verdict(ready({ python }), recorder());
+    assert.equal(r.ok, false);
+    assert.deepEqual(r.reasons.filter((x) => x.includes('Python')), [INCOMPLETE]);
+  }
+});

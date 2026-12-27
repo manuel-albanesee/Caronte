@@ -1159,7 +1159,7 @@ function runReceipt(plan, ctx, o0) {
     missing.forEach((line) => ctx.out(line));
     return 2;
   }
-  const o = { ...o0, runner: parsed.runner, flags: parsed.flags || [] };
+  const o = { ...o0, runner: parsed.runner, flags: parsed.flags };
   const tests = parsed.tests;
   const logDir = path.resolve(o.root, o.receipt, 'output', 'logs');
   fs.mkdirSync(logDir, { recursive: true });

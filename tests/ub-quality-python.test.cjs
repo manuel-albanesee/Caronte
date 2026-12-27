@@ -232,3 +232,125 @@ test('probeFailure: riconosce il modulo mancante dal motivo, non dalla riga del 
   assert.equal(probeFailure('py', { error: new Error('x') }), 'interprete Python non trovato: crea .venv o rendi disponibile python3');
   assert.equal(probeFailure('py', { status: 3, stderr: '' }), 'py: uscita 3');
 });
+
+// ---- mutanti: interprete, copertura Python, prerequisiti ----
+
+const uq = require('../tools/ub-quality/ub-quality.cjs');
+const MUT_PY = { interpreter: '/venv/bin/py', version: '3.12.1', pytest: '8.0.0', coverage: '7.4.0' };
+const mutInv = (testCommand, python) => uq.buildInvocation({ tool: 'mutator', bin: '/b', args: ['f'], testCommand }, { platform: 'linux', shell: 'sh', env: {}, python });
+
+test('withInterpreter: python3 -m pytest diventa l\'interprete del progetto, node --test resta', () => {
+  assert.deepEqual(mutInv('python3 -m pytest x', MUT_PY).args, ['--test-command', '/venv/bin/py -m pytest x', 'f']);
+  assert.deepEqual(mutInv('python -m pytest x', MUT_PY).args, ['--test-command', '/venv/bin/py -m pytest x', 'f']);
+  assert.deepEqual(mutInv('node --test t.cjs', MUT_PY).args, ['--test-command', 'node --test t.cjs', 'f']);
+});
+
+test('withInterpreter: senza python il comando resta uguale; comando non stringa non lancia', () => {
+  assert.deepEqual(mutInv('python3 -m pytest x', undefined).args, ['--test-command', 'python3 -m pytest x', 'f']);
+  assert.deepEqual(mutInv(undefined, MUT_PY).args, ['f']);
+  const inv = uq.buildInvocation({ tool: 'mutator', bin: '/b', args: ['f'] }, { platform: 'linux', shell: 'sh', env: {}, testCommand: 'python3 -m pytest y', python: MUT_PY });
+  assert.deepEqual(inv.args, ['--test-command', '/venv/bin/py -m pytest y', 'f']);
+});
+
+test('mayRemap: node con flag di rimappatura tiene tutti i test, senza flag li filtra', () => {
+  const root = tmpDir('ub-py-');
+  put(root, 'src/a.cjs', 'module.exports = 1;\n');
+  put(root, 'tests/a.test.cjs', "require('../src/a.cjs');\n");
+  put(root, 'tests/b.test.cjs', 'x\n');
+  const tests = ['tests/a.test.cjs', 'tests/b.test.cjs'];
+  assert.deepEqual(selectTests(root, 'src/a.cjs', tests, { runner: 'node', flags: ['--import=./x.mjs'] }), { selected: tests, excluded: [] });
+  assert.deepEqual(selectTests(root, 'src/a.cjs', tests, { runner: 'node', flags: ['--no-warnings'] }).selected, ['tests/a.test.cjs']);
+  assert.deepEqual(selectTests(root, 'src/a.cjs', tests, { runner: 'node', flags: [] }).selected, ['tests/a.test.cjs']);
+  assert.deepEqual(selectTests(root, 'src/a.cjs', tests, { runner: 'node' }).selected, ['tests/a.test.cjs']);
+  assert.deepEqual(selectTests(root, 'src/a.cjs', tests, { runner: 'vitest' }).selected, ['tests/a.test.cjs']);
+  put(root, 'vitest.workspace.js', 'x\n');
+  assert.deepEqual(selectTests(root, 'src/a.cjs', tests, { runner: 'vitest' }), { selected: tests, excluded: [] });
+});
+
+test('crapperCommand: solo pytest con crapper aggiunge --use-existing-coverage in testa', () => {
+  const c = { tool: 'crapper', args: ['a', 'b'] };
+  assert.deepEqual(uq.crapperCommand(c, { runner: 'pytest' }), { tool: 'crapper', args: ['--use-existing-coverage', 'a', 'b'] });
+  assert.deepEqual(uq.crapperCommand({ tool: 'mutator', args: ['a'] }, { runner: 'pytest' }), { tool: 'mutator', args: ['a'] });
+  assert.deepEqual(uq.crapperCommand(c, { runner: 'node' }), c);
+});
+
+function covEnv(statuses, writeLcov = true) {
+  const root = tmpDir('ub-py-cov-');
+  const lcov = path.join(root, 'target', 'coverage', 'python', 'lcov.info');
+  const calls = [];
+  const lines = [];
+  let dataDir = null;
+  const spawn = (cmd, args) => {
+    calls.push({ cmd, args });
+    const status = statuses[calls.length - 1];
+    if (calls.length === 1) {
+      const flag = args.find((a) => a.startsWith('--data-file='));
+      dataDir = path.dirname(flag.slice('--data-file='.length));
+      fs.writeFileSync(path.join(dataDir, 'extra.bin'), 'x');
+    } else if (writeLcov !== null && status === 0) {
+      fs.writeFileSync(lcov, writeLcov ? 'SF:src/m.py\nend_of_record\n' : '');
+    }
+    return { status };
+  };
+  const ctx = { spawn, out: (s) => lines.push(s), env: {}, python: { interpreter: 'py-x' } };
+  const run = () => uq.generateLcov(root, { runner: 'pytest', files: ['src/m.py'] }, ['tests/test_m.py'], ctx);
+  return { run, calls, lines, dir: () => dataDir };
+}
+
+test('pytestCoverageSteps: uscita 5 al primo giro, messaggio esatto e false', () => {
+  const e = covEnv([5]);
+  assert.equal(e.run(), false);
+  assert.equal(e.calls.length, 1);
+  assert.deepEqual(e.lines, ['pytest: nessun test raccolto in tests/test_m.py (exit 5): controlla nome del file e selettore']);
+});
+
+test('pytestCoverageSteps: uscita 1 al primo giro, false con un solo spawn', () => {
+  const e = covEnv([1]);
+  assert.equal(e.run(), false);
+  assert.equal(e.calls.length, 1);
+  assert.deepEqual(e.lines, []);
+  assert.equal(e.calls[0].cmd, 'py-x');
+});
+
+test('pytestCoverageSteps: due giri a 0 e lcov scritto, true; lcov con uscita 1, false', () => {
+  const ok = covEnv([0, 0]);
+  assert.equal(ok.run(), true);
+  assert.equal(ok.calls.length, 2);
+  assert.equal(ok.calls[1].args.includes('lcov'), true);
+  const bad = covEnv([0, 1]);
+  assert.equal(bad.run(), false);
+  assert.equal(bad.calls.length, 2);
+});
+
+test('pytestCoverageRun: la cartella temporanea caronte-cov-* sparisce anche con file dentro', () => {
+  const e = covEnv([0, 0]);
+  e.run();
+  assert.match(path.basename(e.dir()), /^caronte-cov-/);
+  assert.equal(fs.existsSync(e.dir()), false);
+  const f = covEnv([1]);
+  f.run();
+  assert.equal(fs.existsSync(f.dir()), false);
+});
+
+const probeCtx = (res) => ({ spawn: () => res, env: {} });
+const probeRun = (res) => {
+  const ctx = probeCtx(res);
+  const errors = uq.prereqErrors(ctx, { root: tmpDir('ub-py-probe-'), files: [] }, { runner: 'pytest', tests: ['tests/test_m.py'] });
+  return { errors, ctx };
+};
+
+test('pythonProbe: res.error, uscita 1 e uscita 0 danno esiti distinti', () => {
+  assert.deepEqual(probeRun({ error: new Error('x'), status: 0, stdout: '3.12.1 8.0.0 7.4.0' }).errors, ['interprete Python non trovato: crea .venv o rendi disponibile python3']);
+  assert.deepEqual(probeRun({ status: 1, stderr: 'boom\n' }).errors, ['boom']);
+  const ok = probeRun({ status: 0, stdout: '3.12.1 8.0.0 7.4.0\n' });
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(ok.ctx.python, { interpreter: 'python3', version: '3.12.1', pytest: '8.0.0', coverage: '7.4.0' });
+});
+
+test('prereqErrors: chiede la copertura, vitest senza provider la lamenta', () => {
+  const root = tmpDir('ub-py-vt-');
+  put(root, 'node_modules/vitest/vitest.mjs', 'x\n');
+  const errors = uq.prereqErrors({}, { root, files: [] }, { runner: 'vitest', tests: ['tests/a.test.js'] });
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^copertura vitest non disponibile/);
+});
