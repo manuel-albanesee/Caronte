@@ -371,3 +371,19 @@ test('cache: tempi di verifica in millisecondi e radice sparita mai servita dall
   assert.equal(after.stdout, fresh.stdout);
   assert.notEqual(after.stdout, empty.stdout);
 });
+
+test('F04 T30: una radice scritta in altra forma (nome corto o collegamento) legge i suoi file e nega quelli fuori', (t) => {
+  const lab = linkedRepo(t);
+  if (!lab) return;
+  const alias = path.join(tempDir(t), 'alias');
+  fs.symlinkSync(lab.root, alias, 'junction');
+  assert.deepEqual(A.secure({ root: alias }, 'a.txt'), { rel: 'a.txt', abs: path.join(alias, 'a.txt') });
+  assert.deepEqual(A.secure({ root: alias }, 'nuovo/file.txt').abs, path.join(alias, 'nuovo', 'file.txt'));
+  fs.symlinkSync(lab.outside, path.join(lab.root, 'c.txt'));
+  assert.throws(() => A.secure({ root: alias }, 'c.txt'), { code: 'E_PATH_DENIED', message: 'percorso fuori dalla root: c.txt' });
+  fs.mkdirSync(path.join(lab.root, '.aws'));
+  fs.writeFileSync(path.join(lab.root, '.aws', 'x'), SECRET);
+  fs.symlinkSync(path.join(lab.root, '.aws'), path.join(lab.root, 'd'), 'junction');
+  assert.throws(() => A.secure({ root: alias }, 'd/x'), { code: 'E_PATH_DENIED', message: 'percorso in denylist: d/x' });
+  assert.match(A.authorizedFingerprint(alias, ['a.txt'])['a.txt'], /^[0-9a-f]{64}$/);
+});
