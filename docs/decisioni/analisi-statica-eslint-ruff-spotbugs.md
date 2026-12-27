@@ -3,7 +3,7 @@ id: dec-20261227-analisi-statica
 type: Decision
 description: Analisi statica locale a versione fissata: ESLint con sonarjs, Ruff, SpotBugs, senza server SonarQube
 status: attiva
-revision: 3
+revision: 4
 validFrom: 2026-12-27
 validTo:
 supersedes:
@@ -24,6 +24,6 @@ Si vuole vedere solo ciò che i nuovi sviluppi introducono.
 
 Si sviluppa dopo TypeScript. La scansione iniziale dei progetti già avviati si studia nella issue 38.
 
-Stato: c'è lo strumento per JavaScript e TypeScript (`tools/static-analysis/`, installato nei progetti dal kit), l'elenco dei problemi esistenti e il blocco dei problemi nuovi in ub-quality. L'avviso di inizio sessione e `/correggi-lint` arrivano con la PR successiva.
+Stato: c'è lo strumento per JavaScript e TypeScript (`tools/static-analysis/`, installato nei progetti dal kit), l'elenco dei problemi esistenti e il blocco dei problemi nuovi in ub-quality. A inizio sessione un avviso segnala se l'elenco cresce o cambiano le regole, e `/correggi-lint` corregge i problemi a piccoli gruppi solo su richiesta dell'utente. Dopo due correzioni fallite sulla stessa chiave lint si ferma il lavoro. La CI ha il lavoro `lint` su Linux e Windows.
 
 Regole spente dopo la misura su Caronte, perché oltre il 20% di falsi allarmi nei casi letti: `no-unenclosed-multiline-block` (34 casi su 34 voluti), `updated-loop-counter` (4 su 4) e `no-control-regex` (2 su 2, espressioni con caratteri di controllo scritte apposta).

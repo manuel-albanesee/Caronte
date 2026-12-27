@@ -9,6 +9,9 @@ const MIN_REASON = 20;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PREMISE = new RegExp(`^(confermata|falsa|incerta)\\s+(\\S+)\\s+(\\S.{${MIN_REASON - 1},})$`);
 
+const LINT = 'lint';
+const LINT_FIELDS = ['analyzer', 'tool', 'rulesSha256', 'command', 'exit', 'base', 'files', 'new', 'old', 'excepted', 'log', 'logSha256'];
+
 const cmp = (a, b) => a.at - b.at || a.id.localeCompare(b.id);
 
 // Chiave della causa: runner + file (il selettore non conta).
@@ -47,6 +50,24 @@ function readJson(file) {
   }
 }
 
+// Chiavi di lint fallite (quality/output/lint-failed.json) di un piano.
+function lintFailedKeys(dir, id) {
+  const j = readJson(path.join(dir, id, 'quality', 'output', 'lint-failed.json'));
+  return j && Array.isArray(j.keys) ? j.keys.filter((k) => typeof k === 'string') : [];
+}
+
+// Vero se quality.json ha una lint completa (tutti i campi della ricevuta, con files).
+function lintComplete(dir, id) {
+  const q = readJson(path.join(dir, id, 'quality', 'output', 'quality.json'));
+  const l = q && q.lint;
+  return Boolean(l) && typeof l === 'object' && LINT_FIELDS.every((k) => k in l) && Array.isArray(l.files);
+}
+
+// File di una chiave `lint:<percorso>:<regola>`.
+function lintKeyFile(key) {
+  return key.slice(LINT.length + 1, key.lastIndexOf(':'));
+}
+
 function listReviews(dir) {
   let names;
   try { names = fs.readdirSync(dir); } catch { return []; }
@@ -59,7 +80,11 @@ function listReviews(dir) {
 function readReviewed(dir) {
   const last = listReviews(dir).sort(cmp).slice(-WINDOW);
   return last.map((h) => ({
-    ...h, plan: readJson(path.join(dir, h.id, 'plan.json')), review: readJson(path.join(dir, h.id, 'review.json')),
+    ...h,
+    plan: readJson(path.join(dir, h.id, 'plan.json')),
+    review: readJson(path.join(dir, h.id, 'review.json')),
+    lintKeys: lintFailedKeys(dir, h.id),
+    lintDone: lintComplete(dir, h.id),
   })).filter((h) => h.plan && h.review);
 }
 
@@ -86,17 +111,33 @@ function addFailure(map, k, h, e, code) {
   map.set(k, c);
 }
 
-// Catene di correzioni fallite consecutive per test.
+function applyTests(map, h, code, platform) {
+  for (const [k, v] of verdicts(h, platform)) {
+    if (v.fail) addFailure(map, k, h, v.e, code);
+    else map.delete(k);
+  }
+}
+
+// Una lint completa senza la chiave azzera la catena; incompleta no.
+function applyLint(map, h, code, platform) {
+  const failed = new Set(h.lintKeys || []);
+  if (h.lintDone) {
+    for (const [k, c] of [...map]) if (c.runner === LINT && !failed.has(c.file)) map.delete(k);
+  }
+  for (const key of failed) {
+    addFailure(map, testKey(LINT, key, platform), h, { runner: LINT, file: key }, [...code, lintKeyFile(key)]);
+  }
+}
+
+// Catene di correzioni fallite consecutive per test e per chiave di lint.
 function chains(history, platform = process.platform) {
   const map = new Map();
   for (const h of history) {
     const changed = new Set(h.review.changed);
     const code = codeFiles(h.plan).filter((f) => changed.has(f));
     if (!code.length) continue;
-    for (const [k, v] of verdicts(h, platform)) {
-      if (v.fail) addFailure(map, k, h, v.e, code);
-      else map.delete(k);
-    }
+    applyTests(map, h, code, platform);
+    applyLint(map, h, code, platform);
   }
   return map;
 }
@@ -131,8 +172,13 @@ function probeError(entry, blocks) {
   return late ? `precede l'ultima correzione fallita (${late.lastId})` : null;
 }
 
+function blockSubject(c) {
+  if (c.runner === LINT) return `il problema di lint ${c.file} è rimasto in ${c.count} correzioni consecutive (${c.ids.join(', ')}) senza una lint completa che lo escluda in mezzo.`;
+  return `il test ${c.file} (${c.runner}) è fallito in ${c.count} correzioni consecutive (${c.ids.join(', ')}) senza un pass in mezzo.`;
+}
+
 function blockMessage(c) {
-  return `Stop correzioni: il test ${c.file} (${c.runner}) è fallito in ${c.count} correzioni consecutive (${c.ids.join(', ')}) senza un pass in mezzo. Prima di un'altra correzione esegui una prova che dia esiti diversi se la premessa è falsa: un piano di soli test, senza file di codice, chiuso con delivery review. Poi aggiungi in INPUT PREMESSA: confermata|falsa <REVIEW_ID della prova> <strategia distinta o nuova ipotesi, almeno 20 caratteri>. ESCALATION non sblocca questo stop.`;
+  return `Stop correzioni: ${blockSubject(c)} Prima di un'altra correzione esegui una prova che dia esiti diversi se la premessa è falsa: un piano di soli test, senza file di codice, chiuso con delivery review. Poi aggiungi in INPUT PREMESSA: confermata|falsa <REVIEW_ID della prova> <strategia distinta o nuova ipotesi, almeno 20 caratteri>. ESCALATION non sblocca questo stop.`;
 }
 
 function checkPremise(text, history, blocks) {
