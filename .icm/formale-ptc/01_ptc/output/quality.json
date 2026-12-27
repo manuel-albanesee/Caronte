@@ -3,27 +3,27 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      10.27,
-      9.85,
-      10.18
+      8.89,
+      8.11,
+      6.81
     ]
   },
   "stage": "01_ptc",
-  "createdAt": "2026-12-27T00:34:38.752Z",
-  "startedAt": "2026-12-27T00:28:22.510Z",
-  "finishedAt": "2026-12-27T00:34:38.752Z",
+  "createdAt": "2026-12-27T06:33:46.176Z",
+  "startedAt": "2026-12-27T06:27:29.439Z",
+  "finishedAt": "2026-12-27T06:33:46.176Z",
   "testCommand": "node --test tests/ptc-authorize.test.cjs tests/formal-baseline-tools.test.cjs tests/ptc-cache.test.cjs tests/ptc-handles.test.cjs tests/ptc-mcp-server.test.cjs tests/ptc-local.test.cjs tests/ptc-local-mutants.test.cjs tests/ptc-telemetry.test.cjs tests/ptc-matrix.test.cjs",
   "files": [
     {
       "path": "tools/ptc-local/authorize.cjs",
       "test": false,
-      "sha256": "63e174c66fed1023f631e5ffd2466f57f86053331e2cfc2e10d793cb4cf80a3e",
+      "sha256": "3af4b6fc687aacc6a906e803ce1e93c3632e96d6b6dc370739037ce7639e9124",
       "mutation": {
         "mode": "full",
         "lines": null,
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-          "source": "63e174c66fed1023f631e5ffd2466f57f86053331e2cfc2e10d793cb4cf80a3e",
+          "source": "3af4b6fc687aacc6a906e803ce1e93c3632e96d6b6dc370739037ce7639e9124",
           "command": "node tools/ub-quality/bail-runner.cjs tests/ptc-handles.test.cjs tests/ptc-telemetry.test.cjs tests/formal-baseline-tools.test.cjs tests/ptc-cache.test.cjs tests/ptc-authorize.test.cjs tests/ptc-local.test.cjs tests/ptc-mcp-server.test.cjs tests/ptc-local-mutants.test.cjs tests/ptc-matrix.test.cjs",
           "node": "v22.24.0",
           "timeoutFactor": 10,
@@ -33,8 +33,8 @@
               "sha256": "f8c88c3f84f9d16e146cd678eb79085a1834123540c207bcef6f443f7d734873"
             },
             "tests/ptc-authorize.test.cjs": {
-              "size": 18664,
-              "sha256": "474870c7455a9980e043fbdf48a77476bf022b78704e35643e392296706926aa"
+              "size": 19745,
+              "sha256": "2b0ffce40ca4b134cdf57b6f046dc492cba33547b23ec783495bb5b4dfc913fe"
             },
             "tests/ptc-cache.test.cjs": {
               "size": 16854,
@@ -65,13 +65,13 @@
               "sha256": "50d4c1ad43eddd169e532ea7bd243ef3924324434b82e31a61b84ca2011a8e47"
             }
           },
-          "deps": "5da546cbc0746310ddcb11002f3fa099ea1e40bcbdb1e69f16ea6672c02ffddb"
+          "deps": "081969c107bbbb6072bf196e4b4231890a774ea2a756106f10efc1e08d7b338b"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/formale-ptc/01_ptc/output/logs/mutator-1.log",
-          "sha256": "dbadfea72154b7b926dfd4be15a480d459a9ca928af9146a5fce491d6f632270"
+          "sha256": "e58b8ef954bce388a97513fb70351cabac6d7bc38e2145d096a67566f6d51a7f"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/ptc-handles.test.cjs tests/ptc-telemetry.test.cjs tests/formal-baseline-tools.test.cjs tests/ptc-cache.test.cjs tests/ptc-authorize.test.cjs tests/ptc-local.test.cjs tests/ptc-mcp-server.test.cjs tests/ptc-local-mutants.test.cjs tests/ptc-matrix.test.cjs",
         "sites": 41,
@@ -181,8 +181,8 @@
           },
           {
             "id": "defn/secure",
-            "line": 52,
-            "endLine": 61,
+            "line": 53,
+            "endLine": 63,
             "sites": 4,
             "killed": 4,
             "survived": 0,
@@ -190,8 +190,8 @@
           },
           {
             "id": "defn/trySecure",
-            "line": 62,
-            "endLine": 62,
+            "line": 64,
+            "endLine": 64,
             "sites": 1,
             "killed": 1,
             "survived": 0,
@@ -199,8 +199,8 @@
           },
           {
             "id": "defn/realOrSame",
-            "line": 65,
-            "endLine": 65,
+            "line": 67,
+            "endLine": 67,
             "sites": 0,
             "killed": 0,
             "survived": 0,
@@ -208,8 +208,8 @@
           },
           {
             "id": "defn/strongOne",
-            "line": 67,
-            "endLine": 70,
+            "line": 69,
+            "endLine": 72,
             "sites": 1,
             "killed": 1,
             "survived": 0,
@@ -217,8 +217,8 @@
           },
           {
             "id": "defn/fingerprintStrongOf",
-            "line": 72,
-            "endLine": 78,
+            "line": 74,
+            "endLine": 80,
             "sites": 0,
             "killed": 0,
             "survived": 0,
@@ -226,8 +226,8 @@
           },
           {
             "id": "defn/sizeOf",
-            "line": 79,
-            "endLine": 79,
+            "line": 81,
+            "endLine": 81,
             "sites": 1,
             "killed": 1,
             "survived": 0,
@@ -235,8 +235,8 @@
           },
           {
             "id": "defn/authorizeOne",
-            "line": 83,
-            "endLine": 89,
+            "line": 85,
+            "endLine": 91,
             "sites": 3,
             "killed": 3,
             "survived": 0,
@@ -244,8 +244,8 @@
           },
           {
             "id": "defn/authorizedFingerprint",
-            "line": 91,
-            "endLine": 104,
+            "line": 93,
+            "endLine": 106,
             "sites": 6,
             "killed": 6,
             "survived": 0,
@@ -253,8 +253,8 @@
           },
           {
             "id": "defn/filled",
-            "line": 105,
-            "endLine": 105,
+            "line": 107,
+            "endLine": 107,
             "sites": 3,
             "killed": 3,
             "survived": 0,
@@ -262,8 +262,8 @@
           },
           {
             "id": "defn/bindingComplete",
-            "line": 106,
-            "endLine": 106,
+            "line": 108,
+            "endLine": 108,
             "sites": 4,
             "killed": 4,
             "survived": 0,
@@ -276,67 +276,67 @@
             "outcome": "killed"
           },
           {
-            "id": "0833cefdc570",
+            "id": "86ce8321aedd",
             "outcome": "killed"
           },
           {
-            "id": "229d1105d297",
+            "id": "fd3a5c1b6ddd",
             "outcome": "killed"
           },
           {
-            "id": "b8e6118d62ee",
+            "id": "5f73c9a757c8",
             "outcome": "killed"
           },
           {
-            "id": "57a412540d59",
+            "id": "b44935b4c6bf",
             "outcome": "killed"
           },
           {
-            "id": "13a488cb0299",
+            "id": "a6beb3b62b45",
             "outcome": "killed"
           },
           {
-            "id": "9a7fea71675b",
+            "id": "6135749ff0c2",
             "outcome": "killed"
           },
           {
-            "id": "866051739fba",
+            "id": "a1816262d39a",
             "outcome": "killed"
           },
           {
-            "id": "8c49ecbfd5ed",
+            "id": "583a57348679",
             "outcome": "killed"
           },
           {
-            "id": "aa2e18b914b6",
+            "id": "5076e8c0be6c",
             "outcome": "killed"
           },
           {
-            "id": "d2eda0f0b815",
+            "id": "e814c7946451",
             "outcome": "killed"
           },
           {
-            "id": "b25d77d60054",
+            "id": "b1964145a147",
             "outcome": "killed"
           },
           {
-            "id": "41aafb9d2c70",
+            "id": "0aeb9e6a458f",
             "outcome": "killed"
           },
           {
-            "id": "42bd15d26418",
+            "id": "05a19115472e",
             "outcome": "killed"
           },
           {
-            "id": "adf52f266738",
+            "id": "962f15f06003",
             "outcome": "killed"
           },
           {
-            "id": "cae3d9f9c837",
+            "id": "13c81fcdabef",
             "outcome": "killed"
           },
           {
-            "id": "f4b39df11356",
+            "id": "84950471e023",
             "outcome": "killed"
           },
           {
@@ -408,31 +408,31 @@
             "outcome": "killed"
           },
           {
-            "id": "3b7f9da87c59",
+            "id": "ad543ef78042",
             "outcome": "killed"
           },
           {
-            "id": "620d1f81a09f",
+            "id": "a0eefd9c561c",
             "outcome": "killed"
           },
           {
-            "id": "d0a364415367",
+            "id": "6c4fcb390ee9",
             "outcome": "killed"
           },
           {
-            "id": "dc38da9e43e6",
+            "id": "826d7d1ef4ea",
             "outcome": "killed"
           },
           {
-            "id": "8413bbaa3d5a",
+            "id": "c223d4dc7d2f",
             "outcome": "killed"
           },
           {
-            "id": "2128a8c84f56",
+            "id": "49f687f05ef1",
             "outcome": "killed"
           },
           {
-            "id": "738545b73ca0",
+            "id": "9d7cab54f538",
             "outcome": "killed"
           }
         ],
@@ -451,10 +451,10 @@
           ],
           "excluded": []
         },
-        "timeouts": 3,
+        "timeouts": 1,
         "snapshot": {
           "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "after": "820b9ad8a146a155cb63976d0559058eb96dcfe7f1b6b1359a081d82a25a2c66"
+          "after": "a86bf372a8302495e911612462e565e4c57d632c485a6b5d45cae42b59857121"
         }
       }
     },
@@ -515,8 +515,8 @@
               "sha256": "f8c88c3f84f9d16e146cd678eb79085a1834123540c207bcef6f443f7d734873"
             },
             "tests/ptc-authorize.test.cjs": {
-              "size": 18664,
-              "sha256": "474870c7455a9980e043fbdf48a77476bf022b78704e35643e392296706926aa"
+              "size": 19745,
+              "sha256": "2b0ffce40ca4b134cdf57b6f046dc492cba33547b23ec783495bb5b4dfc913fe"
             },
             "tests/ptc-cache.test.cjs": {
               "size": 16854,
@@ -547,7 +547,7 @@
               "sha256": "50d4c1ad43eddd169e532ea7bd243ef3924324434b82e31a61b84ca2011a8e47"
             }
           },
-          "deps": "1cb21a49c4562ab3d79e8c4789e1aa07278a534facd3e9e4b6c721f06ecfa043"
+          "deps": "b7f0f05fa14b13e16f459a8df0af0f627c3fc26b6ad3640e47048f2dbecdce6f"
         },
         "workers": 3,
         "exit": 0,
@@ -2043,8 +2043,8 @@
         },
         "timeouts": 2,
         "snapshot": {
-          "before": "9eee7808989c9ae107845db369c1f011f49803c41fd908c9a31cc5c8d713dad3",
-          "after": "81a8137ebfb7f075b396a88fde5f59bedf6c44be91be4a7ce0ea8a8f097ee9fd"
+          "before": "b865ec9b4c2b16ebeee382242315660c8568feed307400d470c4cffab33a3f94",
+          "after": "f519525bb81ebac2a32c0a84ada1622014589519b26723adda27bc9576898b20"
         }
       }
     },
@@ -2086,8 +2086,8 @@
               "sha256": "f8c88c3f84f9d16e146cd678eb79085a1834123540c207bcef6f443f7d734873"
             },
             "tests/ptc-authorize.test.cjs": {
-              "size": 18664,
-              "sha256": "474870c7455a9980e043fbdf48a77476bf022b78704e35643e392296706926aa"
+              "size": 19745,
+              "sha256": "2b0ffce40ca4b134cdf57b6f046dc492cba33547b23ec783495bb5b4dfc913fe"
             },
             "tests/ptc-cache.test.cjs": {
               "size": 16854,
@@ -2118,7 +2118,7 @@
               "sha256": "50d4c1ad43eddd169e532ea7bd243ef3924324434b82e31a61b84ca2011a8e47"
             }
           },
-          "deps": "d370124314c57a027e9f9e549fe9835fa4b5e0f1e9a580720870ebd1d7f95bfe"
+          "deps": "b738e965c3585eb96b6f6ab27cedd7314edca111c46113f50cde5edfcdcc1f1e"
         },
         "workers": 3,
         "exit": 0,
@@ -2351,8 +2351,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "8e49bac43bd4403ad15d3d62a475b6d04fbef9f002794306e60ec93c4f2b522c",
-          "after": "6734d7dfba309351b0018f813c8e38ff1910d0f1b70f572d4e13f58ae93d34e6"
+          "before": "9cc7eb8c84a0e06269d113ab8909dfd3b8e276ad39a993f4026ae7a321619370",
+          "after": "55dfbf78558795048f0caa8d27b7eb597eae4910c31872a68f98210af67c617f"
         }
       }
     },
@@ -2406,8 +2406,8 @@
               "sha256": "f8c88c3f84f9d16e146cd678eb79085a1834123540c207bcef6f443f7d734873"
             },
             "tests/ptc-authorize.test.cjs": {
-              "size": 18664,
-              "sha256": "474870c7455a9980e043fbdf48a77476bf022b78704e35643e392296706926aa"
+              "size": 19745,
+              "sha256": "2b0ffce40ca4b134cdf57b6f046dc492cba33547b23ec783495bb5b4dfc913fe"
             },
             "tests/ptc-cache.test.cjs": {
               "size": 16854,
@@ -2438,7 +2438,7 @@
               "sha256": "50d4c1ad43eddd169e532ea7bd243ef3924324434b82e31a61b84ca2011a8e47"
             }
           },
-          "deps": "82aff0f29322bb34c65b69c7830bfbb8a4437fa28f22fc59183932a44b0dcacf"
+          "deps": "a17d6774b6691078190b573b9dc4db8cc5eb31416a41b347867c8f30220a0bc4"
         },
         "workers": 3,
         "exit": 0,
@@ -2878,20 +2878,20 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "86a3f57ebd2f7987202847c2206393ecd42afaa27dfe452a163859a94ee047ee",
-          "after": "ef6ebc7c8b4559a3ba0e3706f92cb874ff957edce672c0f5708c9a7feff04c40"
+          "before": "3ec14561bb2609ccd9ea34c00121ce07c91e8e9d2892bde1e0fe29433f183cea",
+          "after": "76ffcf99b34cad79d156b92d03e7c460d13a587101347dd09988139326af4275"
         }
       }
     },
     {
       "path": "tests/ptc-authorize.test.cjs",
       "test": true,
-      "sha256": "474870c7455a9980e043fbdf48a77476bf022b78704e35643e392296706926aa"
+      "sha256": "2b0ffce40ca4b134cdf57b6f046dc492cba33547b23ec783495bb5b4dfc913fe"
     }
   ],
   "coverage": {
     "log": ".icm/formale-ptc/01_ptc/output/logs/lcov.info",
-    "sha256": "39187abf49028c272e600766b49f07a4a290b7e554d2995d09b32e466122e711"
+    "sha256": "f6ff7d1c856e4641c39c4161b54b362d3860c5fdfed7f24cc474b469af02d1ad"
   },
   "tools": {
     "crapper": {
@@ -2902,12 +2902,12 @@
     "dryer": {
       "exit": 0,
       "log": ".icm/formale-ptc/01_ptc/output/logs/dryer.log",
-      "logSha256": "25582f16c233cf08e04bfb0cd92082c34cbd1968aa85f8ef12131e56d20af4d9"
+      "logSha256": "276700f0d64ae7d2e8c78ca88072ecd3af6a5470eec212c78d8dd7bffcd0f624"
     },
     "mutator": {
       "exit": 0,
       "log": ".icm/formale-ptc/01_ptc/output/logs/mutator.log",
-      "logSha256": "f9d3e999ea68a161a349885c021eed36ea79779c37609bd2bdbc7e0b47765a98"
+      "logSha256": "e08017d9e782f0cf3255cbf5f8381c67132cd652e09e29d081864b6edfb31339"
     }
   },
   "dry": {
@@ -2916,11 +2916,11 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/formale-ptc/01_ptc/output/logs/dry.edn",
-      "sha256": "aeb4effe638a427ffc92d553b25a066b96b9c87bfebac02cfc44e1e8fcb40afa"
+      "sha256": "686813d6c3c93ef4153cb79cc8ae72702cd5218c62a065eba5e3c996a5d192af"
     },
     "corpus": {
-      "count": 223,
-      "sha256": "175e92f7e88b13f39289ca1c047415ff6ee52d08f69c664bf15a130c6d11c236"
+      "count": 224,
+      "sha256": "07ecf83bf7f46da1fdd9c54e0ed85cf16e4b54406b01a5bb72090a3a3e485c73"
     },
     "analyzed": [
       {
@@ -2968,15 +2968,15 @@
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "authorizeOne",
-      "line": 83,
-      "endLine": 89,
+      "line": 85,
+      "endLine": 91,
       "crap": 5
     },
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "authorizedFingerprint",
-      "line": 91,
-      "endLine": 104,
+      "line": 93,
+      "endLine": 106,
       "crap": 5
     },
     {
@@ -2996,29 +2996,29 @@
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "secure",
-      "line": 52,
-      "endLine": 61,
+      "line": 53,
+      "endLine": 63,
       "crap": 4
     },
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "fingerprintStrongOf",
-      "line": 72,
-      "endLine": 78,
+      "line": 74,
+      "endLine": 80,
       "crap": 3.3333
     },
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "bindingComplete",
-      "line": 106,
-      "endLine": 106,
+      "line": 108,
+      "endLine": 108,
       "crap": 3
     },
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "trySecure",
-      "line": 62,
-      "endLine": 62,
+      "line": 64,
+      "endLine": 64,
       "crap": 3
     },
     {
@@ -3031,8 +3031,8 @@
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "realOrSame",
-      "line": 65,
-      "endLine": 65,
+      "line": 67,
+      "endLine": 67,
       "crap": 2.5
     },
     {
@@ -3045,8 +3045,8 @@
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "filled",
-      "line": 105,
-      "endLine": 105,
+      "line": 107,
+      "endLine": 107,
       "crap": 2
     },
     {
@@ -3059,8 +3059,8 @@
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "sizeOf",
-      "line": 79,
-      "endLine": 79,
+      "line": 81,
+      "endLine": 81,
       "crap": 2
     },
     {
@@ -3094,8 +3094,8 @@
     {
       "file": "tools/ptc-local/authorize.cjs",
       "name": "strongOne",
-      "line": 67,
-      "endLine": 70,
+      "line": 69,
+      "endLine": 72,
       "crap": 1
     },
     {
