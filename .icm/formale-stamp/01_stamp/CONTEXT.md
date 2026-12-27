@@ -12,7 +12,7 @@ osservazione, rifiutata in enforce; TaskCompleted avvisa su stderr per le v1. Ru
 - Orchestratore (riservato .claude/**): `.claude/routing/icm.cjs`, `.claude/hooks/icm-task.cjs`; poi `output/review.json`
   (`node .claude/routing/quality-receipt.cjs review .icm/formale-stamp/01_stamp --base <commit di base>`) e
   `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/icm-stamp.test.cjs tests/formal-baseline-tools.test.cjs" --receipt .icm/formale-stamp/01_stamp .claude/routing/icm.cjs .claude/hooks/icm-task.cjs`.
-- implementazione-sonnet: `tests/icm-stamp.test.cjs`, `tests/formal-baseline-tools.test.cjs`,
+- implementazione-sonnet: `tests/icm-stamp.test.cjs`,
   `tests/fixtures/formal/findings.json` (R5 fuori da knownDefect), `formal/properties.json` (F05.T13),
   `previous-files.json` (hash precedenti dei file .claude modificati), handoff
   `output/formale-stamp-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
