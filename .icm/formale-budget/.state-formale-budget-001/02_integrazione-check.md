@@ -1,5 +1,5 @@
-fail: comando terminato con exit 1
+fail: ICM BLOCCATO 02_integrazione: 01_registro, input, contratto, configurazione o output modificati
 
 Run: formale-budget-001
 Verifica: 02_integrazione.log
-Data: 2026-12-27T10:38:05.712Z
+Data: 2026-12-27T11:21:23.447Z
