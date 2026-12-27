@@ -253,7 +253,8 @@ test('C05b: selectTests coincide con keptModel per ogni tipo e coppia di estensi
 // ---- C19: controllo dei tipi con tsc prima della copertura ----
 
 const TSC_FILE = 'node_modules/typescript/bin/tsc';
-const tsAbs = (root, rel) => `${root}/${rel}`;
+// tsc scrive sempre / anche su Windows, quindi normalizziamo la root.
+const tsAbs = (root, rel) => `${root.replace(/\\/g, '/')}/${rel}`;
 
 // Dryer finto: una coppia canarino-copia per ogni file analizzato (come in quality-receipt.test.cjs).
 function fakeDryer(args) {

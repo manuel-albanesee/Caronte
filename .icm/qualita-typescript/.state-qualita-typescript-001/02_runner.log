@@ -1,147 +1,147 @@
 TAP version 13
-# \# grammatica: 597870 comandi, 7225 accettati, 572 ms
+# \# grammatica: 597870 comandi, 7225 accettati, 429 ms
 # Subtest: grammatica: tutte le sequenze fino a 6 token coincidono con la specifica
 ok 1 - grammatica: tutte le sequenze fino a 6 token coincidono con la specifica
   ---
-  duration_ms: 575.182234
+  duration_ms: 430.899305
   type: 'test'
   ...
 # Subtest: flag di rimappatura: senza = rifiutati, con = accettati in flags
 ok 2 - flag di rimappatura: senza = rifiutati, con = accettati in flags
   ---
-  duration_ms: 0.510943
+  duration_ms: 0.387179
   type: 'test'
   ...
 # Subtest: testCommand di delivery.cjs è riconducibile a un comando accettato
 ok 3 - testCommand di delivery.cjs è riconducibile a un comando accettato
   ---
-  duration_ms: 1.198227
+  duration_ms: 1.441873
   type: 'test'
   ...
 # Subtest: API: sette export e RUNNER_NAMES
 ok 4 - API: sette export e RUNNER_NAMES
   ---
-  duration_ms: 4.657283
+  duration_ms: 2.33976
   type: 'test'
   ...
 # Subtest: parseTestCommand e formatTestCommand: tre runner e inverso
 ok 5 - parseTestCommand e formatTestCommand: tre runner e inverso
   ---
-  duration_ms: 0.829254
+  duration_ms: 0.776107
   type: 'test'
   ...
 # Subtest: parseTestCommand: rifiuti
 ok 6 - parseTestCommand: rifiuti
   ---
-  duration_ms: 0.305085
+  duration_ms: 0.149879
   type: 'test'
   ...
 # Subtest: bailCommand: node identico a oggi, altri con --runner
 ok 7 - bailCommand: node identico a oggi, altri con --runner
   ---
-  duration_ms: 0.370677
+  duration_ms: 0.158172
   type: 'test'
   ...
 # Subtest: runArgs e tsFlags: Node 22.10, 22.24, 23.6 e 20.0
 ok 8 - runArgs e tsFlags: Node 22.10, 22.24, 23.6 e 20.0
   ---
-  duration_ms: 8.822515
+  duration_ms: 5.379155
   type: 'test'
   ...
 # Subtest: coverageArgs: node con tsFlags su test e sorgenti
 ok 9 - coverageArgs: node con tsFlags su test e sorgenti
   ---
-  duration_ms: 0.199599
+  duration_ms: 0.198266
   type: 'test'
   ...
 # Subtest: coverageArgs: vitest con v8, istanbul, entrambi; jest
 ok 10 - coverageArgs: vitest con v8, istanbul, entrambi; jest
   ---
-  duration_ms: 0.569527
+  duration_ms: 0.623647
   type: 'test'
   ...
 # Subtest: missingPrereqs: messaggi esatti
 ok 11 - missingPrereqs: messaggi esatti
   ---
-  duration_ms: 1.92295
+  duration_ms: 0.710267
   type: 'test'
   ...
 # Subtest: runnerVersion: null per node, versione letta, null se assente o rotto
 ok 12 - runnerVersion: null per node, versione letta, null se assente o rotto
   ---
-  duration_ms: 0.793987
+  duration_ms: 0.907558
   type: 'test'
   ...
 # Subtest: bail-runner: --runner=vitest e --runner=jest finti, un file alla volta
 ok 13 - bail-runner: --runner=vitest e --runner=jest finti, un file alla volta
   ---
-  duration_ms: 169.749369
+  duration_ms: 156.047286
   type: 'test'
   ...
 # Subtest: bail-runner: argomenti del figlio e stop al primo fallimento (con deps)
 ok 14 - bail-runner: argomenti del figlio e stop al primo fallimento (con deps)
   ---
-  duration_ms: 0.661899
+  duration_ms: 0.849327
   type: 'test'
   ...
 # Subtest: bail-runner: runner sconosciuto esce 2 con messaggio
 ok 15 - bail-runner: runner sconosciuto esce 2 con messaggio
   ---
-  duration_ms: 80.345661
+  duration_ms: 57.938667
   type: 'test'
   ...
 # Subtest: bail-runner senza opzione: node come oggi
 ok 16 - bail-runner senza opzione: node come oggi
   ---
-  duration_ms: 85.349121
+  duration_ms: 70.014553
   type: 'test'
   ...
 # Subtest: bail-runner: registro assente via deps (C1)
 ok 17 - bail-runner: registro assente via deps (C1)
   ---
-  duration_ms: 1.605656
+  duration_ms: 0.575056
   type: 'test'
   ...
 # Subtest: bail-runner da copia con link simbolici e preserve-symlinks (caso 17)
 ok 18 - bail-runner da copia con link simbolici e preserve-symlinks (caso 17)
   ---
-  duration_ms: 202.558036
+  duration_ms: 154.361067
   type: 'test'
   ...
 # Subtest: bail-runner da copia senza .claude: vitest exit 2, node con .js funziona
 ok 19 - bail-runner da copia senza .claude: vitest exit 2, node con .js funziona
   ---
-  duration_ms: 94.637258
+  duration_ms: 104.129924
   type: 'test'
   ...
 # Subtest: bail-runner: runners.cjs presente e rules.cjs assente equivale a registro assente
 ok 20 - bail-runner: runners.cjs presente e rules.cjs assente equivale a registro assente
   ---
-  duration_ms: 103.171897
+  duration_ms: 92.670683
   type: 'test'
   ...
 # Subtest: nativeTypeScript: Node 22.18.0 nativo, 22.17.0 con flag
 ok 21 - nativeTypeScript: Node 22.18.0 nativo, 22.17.0 con flag
   ---
-  duration_ms: 0.368944
+  duration_ms: 0.333367
   type: 'test'
   ...
 # Subtest: bail-runner: figlio ucciso (status null) esce 1
 ok 22 - bail-runner: figlio ucciso (status null) esce 1
   ---
-  duration_ms: 0.286199
+  duration_ms: 0.356917
   type: 'test'
   ...
 # Subtest: bail-runner: cartella temporanea br-* durante l'esecuzione, rimossa dopo
 ok 23 - bail-runner: cartella temporanea br-* durante l'esecuzione, rimossa dopo
   ---
-  duration_ms: 1.293666
+  duration_ms: 1.773339
   type: 'test'
   ...
 # Subtest: bail-runner: ENOSPC restituisce 1, altro codice rilanciato
 ok 24 - bail-runner: ENOSPC restituisce 1, altro codice rilanciato
   ---
-  duration_ms: 0.857121
+  duration_ms: 0.981662
   type: 'test'
   ...
 1..24
@@ -152,6 +152,6 @@ ok 24 - bail-runner: ENOSPC restituisce 1, altro codice rilanciato
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 863.277456
+# duration_ms 717.10149
 OK .icm/qualita-typescript/02_runner
 verify 02_runner ok
