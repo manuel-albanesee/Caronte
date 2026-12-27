@@ -8,8 +8,11 @@ const path = require('node:path');
 
 const cli = path.join(__dirname, '..', 'tools', 'ub-quality', 'ub-quality.cjs');
 const crypto = require('node:crypto');
-const { main, selectTests, resolveAll, normalizeLcov, parseTsc } = require(cli);
+const { main, selectTests, normalizeLcov, parseTsc } = require(cli);
 const rules = require('../.claude/routing/rules.cjs');
+const { checkOutput } = require('./helpers/lint-fixture.cjs');
+
+const BASE_COMMIT = 'a'.repeat(40);
 const { keptModel } = require('../formal/ts-quality/queries.cjs');
 
 const MADE = [];
@@ -284,8 +287,9 @@ function tscRun({ tsc, withTsc = true, tsconfig = true, files = ['src/a.ts', 'te
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(toolsDir, t));
   const calls = [];
   const lines = [];
+  put(root, 'phase/output/review.json', JSON.stringify({ baseCommit: BASE_COMMIT }));
   const spawn = (cmd, args, opts) => {
-    if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: '' }; // il passo lint e' provato in tests/ub-quality-lint.test.cjs
+    if (args && String(args[0]).endsWith('lint.cjs')) return { status: 0, stdout: `${checkOutput(root, args[args.indexOf('--base') + 1], args.slice(args.indexOf('--json') + 1))}\n` };
     calls.push({ cmd, args, opts });
     if (args && args[0] === TSC_FILE) return tsc ? tsc(root) : { status: 0, stdout: '' };
     if (cmd === process.execPath) {
@@ -399,9 +403,14 @@ test('C19: parseTsc con percorsi stile Windows e maiuscole diverse', () => {
   assert.deepEqual(parseTsc('/r', '/r/src/a.ts\n/R/src/b.ts\n').listed, ['src/a.ts', '/R/src/b.ts']);
 });
 
+function callKind(c) {
+  if (c.args && c.args[0] === TSC_FILE) return 'tsc';
+  return c.cmd === process.execPath ? 'cov' : 'altro';
+}
+
 test('C19: tsc parte prima della copertura', () => {
   const r = tscRun({ tsc: (root) => ({ status: 0, stdout: `${tsAbs(root, 'src/a.ts')}\n${tsAbs(root, 'tests/a.test.ts')}\n` }) });
-  const order = r.calls.map((c) => (c.args && c.args[0] === TSC_FILE ? 'tsc' : c.cmd === process.execPath ? 'cov' : 'altro'));
+  const order = r.calls.map(callKind);
   assert.equal(order[0], 'tsc');
   assert.equal(order[1], 'cov');
 });

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { RULES, OFF, TEST_OFF, TEST_FILE, LINT_FILE, rulesSha256 } = require('../tools/static-analysis/eslint-rules.cjs');
+const { RULES, OFF, TEST_OFF, TEST_FILE, LINT_FILE, RULES_SINCE, rulesSha256 } = require('../tools/static-analysis/eslint-rules.cjs');
 const { PINNED } = require('../tools/static-analysis/lint-tools.cjs');
 const { analyzerFor, ANALYZERS } = require('../tools/static-analysis/analyzers.cjs');
 
@@ -101,4 +101,11 @@ test('analyzerFor: eslint per LINT_FILE, altrimenti null', () => {
   assert.equal(analyzerFor('a/b.jsx').id, 'eslint');
   assert.equal(analyzerFor('a/b.md'), null);
   assert.equal(analyzerFor('a/b.py'), null);
+});
+
+// Chi cambia le regole, le opzioni o le versioni aggiorna insieme l'impronta e RULES_SINCE.
+test('rulesSha256 e RULES_SINCE sono fissati insieme', () => {
+  assert.equal(rulesSha256(), 'a787fe96c6209137a5e6cab685776a39e80611b1621bb86479986f0a1df3ccb0');
+  assert.equal(RULES_SINCE, '2026-12-27T00:00:00.000Z');
+  assert.equal(new Date(RULES_SINCE).toISOString(), RULES_SINCE);
 });

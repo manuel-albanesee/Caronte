@@ -17,6 +17,7 @@ const formalLocalFile = '.claude/formal.local.json';
 const installationFile = '.claude-routing-backups/caronte-install.json';
 const sidebarPath = '.claude/skills/caronte-panel/';
 const ptcLocalPrefix = 'tools/ptc-local/';
+const staticAnalysisPrefix = 'tools/static-analysis/';
 // Dati generati dal runner (fixture, report, log) mai distribuiti insieme ai moduli.
 const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
 // Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi; includono i moduli richiesti con require relativo.
@@ -25,6 +26,7 @@ const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-qualit
 function kitAsset(rel) {
   if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
+  if (rel.startsWith(staticAnalysisPrefix)) return !rel.split('/').includes('node_modules');
   return rel.startsWith('.claude/') &&
     !['.claude/settings.json', localSettingsFile, formalLocalFile].includes(rel.toLowerCase()) &&
     ![eccLocation, headroomLocation].some(location => rel.toLowerCase() === location || rel.toLowerCase().startsWith(location + '/')) &&
@@ -74,8 +76,20 @@ function knownHashes(previous, rel) {
   return hashGroups.flatMap(group => previous[group]?.[rel] ?? []);
 }
 
+function staticAnalysisFiles(root) {
+  const base = 'tools/static-analysis';
+  if (!fs.existsSync(path.join(root, base))) return [];
+  const list = folder => fs.readdirSync(path.join(root, folder), { withFileTypes: true }).flatMap(entry => {
+    const rel = folder + '/' + entry.name;
+    if (!kitAsset(rel)) return [];
+    if (entry.isDirectory()) return list(rel);
+    return entry.isFile() ? [rel] : [];
+  });
+  return list(base);
+}
+
 function presentExtraAssets(root) {
-  return [...extraAssets].filter(rel => fs.existsSync(path.join(root, rel)));
+  return [...[...extraAssets].filter(rel => fs.existsSync(path.join(root, rel))), ...staticAnalysisFiles(root)];
 }
 
 // Con RTK funzionante le regole restano; l'aggiornamento automatico le conserva solo se hook ed env sono coerenti.
@@ -382,7 +396,7 @@ async function cli(args, tools = { ...require('./auto-update.cjs'), ...require('
   if (conclude(options, done)) process.exitCode = 1;
   console.log(JSON.stringify(done.result, null, 2));
 }
-module.exports = { install: installRecorded, atomicWrite, kitAsset, extraAssets, knownHashes, syncRtkPermissions, installationFile, begin, end, parseCli, cli };
+module.exports = { install: installRecorded, atomicWrite, kitAsset, extraAssets, presentExtraAssets, knownHashes, syncRtkPermissions, installationFile, begin, end, parseCli, cli };
 if (require.main === module) {
   cli(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
 }
