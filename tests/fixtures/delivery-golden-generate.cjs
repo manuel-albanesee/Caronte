@@ -177,7 +177,11 @@ function mkPlan(ctx, spec, label) {
 function stateDir(ctx) { return path.join(ctx.root, '.git', 'claude-routing-work'); }
 function activeFile(ctx) { return path.join(stateDir(ctx), 'active.json'); }
 function readActive(ctx) {
-  try { return JSON.parse(fs.readFileSync(activeFile(ctx), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  // active.json v2 porta anche generazione, revisione e digest: il golden confronta solo la forma storica {id, session, agent}.
+  try {
+    const { id, session, agent } = JSON.parse(fs.readFileSync(activeFile(ctx), 'utf8'));
+    return agent === undefined ? { id, session } : { id, session, agent };
+  } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 function normalizer(ctx) {
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

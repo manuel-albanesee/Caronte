@@ -76,9 +76,9 @@ test('A13 check esegue un test TypeScript tipizzato e lo registra come passato',
   const plan = d.plan(root, { profile: 'implementazione-sonnet', files: ['tests/a.test.ts'], tests: [{ runner: 'node', file: 'tests/a.test.ts', because: 'x' }] });
   d.authorize(root, plan.id, { session_id: 's', tool_input: { subagent_type: 'implementazione-sonnet' } });
   const gitDir = path.resolve(root, git('rev-parse', '--git-dir'));
-  const active = path.join(gitDir, 'claude-routing-work', 'active.json');
-  const state = JSON.parse(fs.readFileSync(active, 'utf8'));
-  fs.writeFileSync(active, JSON.stringify({ ...state, agent: 'a1' }));
+  const state = require(path.join(root, '.claude/routing/state.cjs'));
+  const dir = path.join(gitDir, 'claude-routing-work');
+  state.bind(dir, state.readGrant(dir), 'a1');
   const result = d.check(root, plan.id);
   assert.equal(result.ok, true);
   assert.equal(result.results[0].exitCode, 0);
