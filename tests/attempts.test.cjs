@@ -221,3 +221,56 @@ test('review.json con null o numero: piano ignorato', () => {
     assert.deepEqual(A.readReviewed(d), []);
   }
 });
+
+const LKEY = `lint:${CODE}:no-unused-vars`;
+const LINT_FULL = Object.fromEntries(['analyzer', 'tool', 'rulesSha256', 'command', 'exit', 'base', 'files', 'new', 'old', 'excepted', 'log', 'logSha256'].map((k) => [k, k === 'files' ? [CODE] : 'x']));
+const LBLOCK = (ids) => `Stop correzioni: il problema di lint ${LKEY} è rimasto in ${ids.length} correzioni consecutive (${ids.map(uid).join(', ')}) senza una lint completa che lo escluda in mezzo.`;
+
+// Scrive quality/output di un piano: chiavi di lint fallite e/o campo lint di quality.json.
+function lintOut(dir, n, { keys, lint } = {}) {
+  const out = path.join(dir, uid(n), 'quality', 'output');
+  fs.mkdirSync(out, { recursive: true });
+  if (keys) fs.writeFileSync(path.join(out, 'lint-failed.json'), JSON.stringify({ version: 1, keys, logSha256: 'a'.repeat(64) }));
+  if (lint) fs.writeFileSync(path.join(out, 'quality.json'), JSON.stringify({ version: 2, lint }));
+}
+
+test('37 la stessa chiave di lint in due piani blocca; una sola no', () => {
+  const d = tmp(); pass(d, 1); lintOut(d, 1, { keys: [LKEY] });
+  assert.equal(run(d, cur()), undefined);
+  pass(d, 2); lintOut(d, 2, { keys: [LKEY] });
+  assert.throws(() => run(d, cur()), (e) => e.message.startsWith(LBLOCK([1, 2])) && e.message.includes('PREMESSA'));
+  assert.equal(run(d, cur({ files: ['src/z.cjs', T] })), undefined);
+});
+
+test('38 la lint completa senza la chiave azzera; incompleta o senza files no', () => {
+  const d = tmp(); pass(d, 1); lintOut(d, 1, { keys: [LKEY] }); pass(d, 2); lintOut(d, 2, { keys: [LKEY] });
+  pass(d, 3); lintOut(d, 3, { lint: { analyzer: 'eslint' } });
+  assert.throws(() => run(d, cur()), (e) => e.message.startsWith(LBLOCK([1, 2])));
+  pass(d, 4); lintOut(d, 4, { lint: { ...LINT_FULL, files: undefined } });
+  assert.throws(() => run(d, cur()), (e) => e.message.startsWith(LBLOCK([1, 2])));
+  pass(d, 5); lintOut(d, 5, { lint: LINT_FULL });
+  assert.equal(run(d, cur()), undefined);
+});
+
+test('lint: piano senza codice modificato non conta e lint completa con la chiave non azzera', () => {
+  const d = tmp(); pass(d, 1); lintOut(d, 1, { keys: [LKEY] });
+  probe(d, 2); lintOut(d, 2, { keys: [LKEY] });
+  assert.equal(run(d, cur()), undefined);
+  pass(d, 3); lintOut(d, 3, { keys: [LKEY], lint: LINT_FULL });
+  assert.throws(() => run(d, cur()), (e) => e.message.startsWith(LBLOCK([1, 3])));
+  assert.equal(A.chains(A.readReviewed(d)).size, 1);
+});
+
+test('lint: la chiave usa il percorso esatto del file di lint', () => {
+  const d = tmp();
+  const K = 'lint:src/x.cjs:regola';
+  const T2 = 'tests/b.test.cjs';
+  // due piani con la chiave, codice modificato src/altro.cjs e nessun fallimento di test
+  fail(d, 1, { files: ['src/altro.cjs', T], changed: ['src/altro.cjs'], ev: [] }); lintOut(d, 1, { keys: [K] });
+  fail(d, 2, { files: ['src/altro.cjs', T], changed: ['src/altro.cjs'], ev: [] }); lintOut(d, 2, { keys: [K] });
+  // piano con test diversi che tocca src/x.cjs: fermato
+  const same = cur({ files: ['src/x.cjs', T2], tests: [{ runner: 'node', file: T2 }] });
+  assert.throws(() => run(d, same), (e) => e.message.startsWith(`Stop correzioni: il problema di lint ${K} è rimasto in 2 correzioni consecutive`));
+  // piano con test diversi che tocca solo src/terzo.cjs: ammesso
+  assert.equal(run(d, cur({ files: ['src/terzo.cjs', T2], tests: [{ runner: 'node', file: T2 }] })), undefined);
+});
