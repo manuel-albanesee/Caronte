@@ -17,18 +17,20 @@ con quota 0), `reserve` nega; registro illeggibile: `reserve` nega, `report` avv
 - Orchestratore (riservato .claude/**): `.claude/routing/formal/budget.cjs`, `.claude/routing/formal/config.cjs`;
   poi `output/review.json`
   (`node .claude/routing/quality-receipt.cjs review .icm/formale-budget/01_registro --base <commit di base>`) e
-  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs" --receipt .icm/formale-budget/01_registro .claude/routing/formal/budget.cjs .claude/routing/formal/config.cjs`.
+  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs tests/budget-integration.test.cjs" --receipt .icm/formale-budget/01_registro .claude/routing/formal/budget.cjs .claude/routing/formal/config.cjs`.
 
 ## File esatti
 Solo gli outputs del manifest. Unico input: `../input/decisione.md`. Documentazione esente da mutator.
 
 ## Test mirati
-`node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs`
+`node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs tests/budget-integration.test.cjs`
+Motivo di `tests/budget-integration.test.cjs`: la fase 02 ha esteso `.claude/routing/formal/budget.cjs`, quindi la
+ricevuta della 01 si rifa sul contenuto finale con i test che coprono anche le funzioni nuove; non e un output della 01.
 
 ## Criteri
 Quelli di decisione.md: casi F07 T17 T29 (ammissione, idempotenza, conflitto, timeout, settle, cancel, sospensione,
 report e reserve, registro illeggibile, minore tra limite registrato e configurato); CRAP < 10, mutanti e coppie dryer
-motivati. Verify: `node .claude/routing/quality-receipt.cjs check .icm/formale-budget/01_registro --tests <i tre test>`.
+motivati. Verify: `node .claude/routing/quality-receipt.cjs check .icm/formale-budget/01_registro --tests tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs tests/budget-integration.test.cjs`.
 
 ## Arresto
 Fermarsi quando i test mirati passano; per modificare un input o un file fuori dagli outputs, fermarsi e chiedere.
