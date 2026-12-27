@@ -144,8 +144,30 @@
           }
         ],
         "T22": [],
-        "T25": [],
-        "T32": []
+        "T25": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T25: authorize negato per delega attiva lascia il debito invariato"
+          }
+        ],
+        "T32": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato"
+          }
+        ]
       }
     },
     "F03": {
@@ -489,11 +511,123 @@
       },
       "z3": true,
       "casi": {
-        "T14": [],
-        "T15": [],
-        "T16": [],
+        "T14": [
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: patch scambiata dopo il congelamento"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: ricevuta di un altro tentativo"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: report con receiptDigest o tentativo diverso"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: criteri cambiati dopo la review"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: policy cambiata durante l'attesa del lock"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: policy invariata dopo il lock, apply riuscito"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T14: CLI apply con receiptDigest sbagliato nel report e bloccato"
+          }
+        ],
+        "T15": [
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T15: crash dopo started, il secondo apply applica una volta sola"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T15: crash dopo git apply, RECOVERED e poi NOOP storico che non soddisfa ICM"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T15: tree misto dopo il crash, stato-ambiguo"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T15: crash e poi prove diverse, stato-ambiguo"
+          }
+        ],
+        "T16": [
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T16: conferma omessa"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T16: revisore uguale al produttore"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T16: ricevuta simulata in enforce anche con allowSimulated"
+          }
+        ],
         "T22": [],
-        "T31": []
+        "T31": [
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: ricevuta con policyDigest precedente"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: ricevuta di un tentativo precedente"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: replay dopo una modifica successiva, stato-divergente"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: prove diverse con journal applicato, journal-evidenza-diversa"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: NOOP storico con la policy precedente nella ricevuta"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: un journal vecchio senza criteriaDigest vale NOOP"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: campi mancanti, avvisi in osservazione ed errori in enforce"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: apply con campi mancanti, osservazione con avvisi ed enforce negato"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: ricevuta senza test con noTestsReason"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: insieme dei test del piano"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: criteriaDigestOf non dipende dall'ordine ne altera l'ingresso"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: le attese non fornite non vengono controllate"
+          },
+          {
+            "file": "tests/apply-binding.test.cjs",
+            "test": "F06 T31: CLI review restituisce il binding a cinque campi e apply con report che lo riporta riesce"
+          }
+        ]
       }
     },
     "F07": {
@@ -619,7 +753,16 @@
           }
         ],
         "T22": [],
-        "T32": []
+        "T32": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte"
+          }
+        ]
       }
     },
     "F09": {
@@ -759,7 +902,20 @@
             "test": "F11 T24: proofCurrent senza settled o malformato non è mai attuale"
           }
         ],
-        "T25": [],
+        "T25": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T25: la stessa richiesta ripetuta non cambia il debito"
+          }
+        ],
         "T26": [
           {
             "file": "tests/light-path-settle.test.cjs",
@@ -778,7 +934,16 @@
             "test": "F11 T26: un debito con trasferimento già chiuso non ha più un proprietario del trasferimento"
           }
         ],
-        "T32": []
+        "T32": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T32: effetto cambiato da altri dopo l'arresto: il recupero non lo tocca"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto"
+          }
+        ]
       }
     }
   }

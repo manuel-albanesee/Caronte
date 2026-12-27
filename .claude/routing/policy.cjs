@@ -238,9 +238,10 @@ function specialistsFor(policy, root, cls, fsrAgents = [], env = process.env) {
 }
 
 // ---- Dopo il parsing del brief: classe, profilo, specialista, modello, fase ICM ----
-function writeGate(policy, root, { meta, plan, objective, activeRuns }, run, env) {
-  return lightPath.gate(policy, root, { light: meta.LAVORO_LEGGERO, remedy: meta.RIMEDIO }, plan,
-    { run, stage: meta.ICM_STAGE, objective, mode: policy.mode, activeRuns }, env);
+// Valuta senza scrivere sul debito: gli effetti li scrive delivery.authorize insieme alla delega.
+function writeGate(policy, root, { meta, plan, objective, activeRuns }, run, env, options) {
+  return lightPath.evaluate(policy, root, { light: meta.LAVORO_LEGGERO, remedy: meta.RIMEDIO }, plan,
+    { run, stage: meta.ICM_STAGE, objective, mode: policy.mode, activeRuns }, env, options);
 }
 // Gate anticipato: dinieghi senza ICM che non scrivono stato (marcatore assente, o marcatore insieme a ICM).
 function needsEarlyGate(write, meta) {
@@ -325,7 +326,10 @@ function checkRouting(policy, root, event, ctx, env = process.env) {
   checkSpecialist(policy, root, cls, name, fsrAgents, env);
   const eff = checkModel(policy, root, { input, name, cls, constraints, run, stage }, env);
   checkWriteLimits(policy, eff, plan);
-  if (write) writeGate(policy, root, ctx, meta.ICM_RUN, env);
+  if (!write) return undefined;
+  writeGate(policy, root, ctx, meta.ICM_RUN, env);
+  // Sotto lock si rivaluta; la chiusura dei debiti trasferiti è già stata tentata qui sopra e non si ripete.
+  return () => writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false });
 }
 // ---- Run ICM aperti sotto .icm (profondità massima 3) ----
 function findManifests(root) {
