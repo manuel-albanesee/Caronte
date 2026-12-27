@@ -358,6 +358,7 @@ ICM_RUN: .icm/carrello/run.json
 ICM_STAGE: 02_codice
 ECC_QUERY: fix cart total discount
 ECC_TOOLS: ["ecc-tdd-guide"]
+RIUSO: nessuno: nessuna funzione nuova da introdurre
 FATTI: decisioni, evidenze con fonte, informazioni solo in chat; ipotesi distinte.
 VINCOLI: modifica solo src/cart.js; preserva API e lavoro preesistente.
 CAPABILITY: write
@@ -367,9 +368,11 @@ USCITA: diff sul disco, esito e riferimenti essenziali.
 VERIFICA: node --test tests/cart.test.cjs; fermati al pass o al blocco motivato.
 ```
 
-Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
+Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). In una delega di scrittura `RIUSO` è obbligatorio: `RIUSO: <percorso>#<simbolo>` per il componente riusato, oppure `RIUSO: nessuno: <motivo di almeno 3 parole>`; le deleghe di sola lettura non lo portano. Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
 
-Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS, RIUSO e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+
+Nelle deleghe di scrittura `RIUSO: <percorso>#<simbolo>` oppure `RIUSO: nessuno: <motivo di almeno 3 parole>` dichiara la scelta di riuso: l'hook controlla solo forma, file e simbolo e non valuta la scelta (per correzioni meccaniche, test e documenti basta `RIUSO: nessuno: nessuna funzione nuova`).
 
 `INPUT_FILES` viene controllato sul filesystem. Non elencare output ancora da creare. I riferimenti testuali generici non sono interpretati come percorsi. Le liste supportano file relativi al progetto, anche con spazi e Unicode; i riferimenti esterni richiedono una copia o un riferimento locale appropriato prima della delega.
 
