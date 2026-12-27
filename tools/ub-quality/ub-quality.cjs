@@ -134,9 +134,17 @@ function findShell(env, exists) {
   return shellCandidates(env).find((p) => exists(p)) || null;
 }
 
-function buildInvocation(c, { platform, shell, testCommand: ctxCommand, env, workers }) {
+const PY_HEAD = /^python3?(?=\s)/;
+
+// Il mutator lancia da solo il comando dei test: la prima parola diventa l'interprete vero.
+function withInterpreter(command, python) {
+  if (!python || typeof command !== 'string') return command;
+  return command.replace(PY_HEAD, () => python.interpreter);
+}
+
+function buildInvocation(c, { platform, shell, testCommand: ctxCommand, env, workers, python }) {
   const isMutator = c.tool === 'mutator';
-  const testCommand = c.testCommand || ctxCommand;
+  const testCommand = withInterpreter(c.testCommand || ctxCommand, python);
   const lead = isMutator && testCommand ? ['--test-command', testCommand] : [];
   const cap = isMutator && workers ? ['--max-workers', String(workers)] : [];
   const args = [...lead, ...cap, ...c.args];
@@ -323,7 +331,7 @@ function stageIdOf(root, dir) {
   }
 }
 
-function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null, lint = null }) {
+function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null, lint = null, lintPython = null, python = null }) {
   const base = `${toPosix(dir)}/output`;
   const rels = files.map(toPosix);
   const docs = loadMutateDocs(root).filter((d) => mutations[d.source]);
@@ -344,6 +352,8 @@ function buildReceipt(root, dir, { files, testCommand, results, startedAt, finis
     ...(dry ? { dry } : {}),
     ...(typecheck ? { typecheck } : {}),
     ...(lint ? { lint } : {}),
+    ...(lintPython ? { lintPython } : {}),
+    ...(python ? { python } : {}),
     crap: per.flatMap((p) => p.crap),
     survivors: per.flatMap((p) => p.survivors),
     uncovered: per.flatMap((p) => p.uncovered),
@@ -371,15 +381,52 @@ function normalizeLcovFile(root, lcov) {
   if (fixed !== text) fs.writeFileSync(lcov, fixed);
 }
 
-function generateLcov(root, o, tests, ctx) {
-  const lcov = path.join(root, 'coverage', 'lcov.info');
-  fs.rmSync(lcov, { force: true });
-  fs.mkdirSync(path.dirname(lcov), { recursive: true });
+const PYTHON_LCOV = ['target', 'coverage', 'python', 'lcov.info'];
+
+// File lcov del runner: per pytest sta sotto target, per gli altri in coverage.
+const lcovPath = (root, runner) => path.join(root, ...(runner === 'pytest' ? PYTHON_LCOV : ['coverage', 'lcov.info']));
+
+// Cartelle che il run puo' creare per l'lcov, dalla piu' esterna alla piu' interna.
+function coverageDirs(root, runner) {
+  const parts = path.relative(root, path.dirname(lcovPath(root, runner))).split(path.sep);
+  return parts.map((_, i) => path.join(root, ...parts.slice(0, i + 1)));
+}
+
+const pythonEnv = (ctx) => ({ ...ctx.env, PYTHONDONTWRITEBYTECODE: '1' });
+
+function nodeCoverageRun(root, o, tests, ctx) {
   const { NODE_TEST_CONTEXT: _ignorato, ...base } = ctx.env;
   const env = { ...base, NODE_OPTIONS: NODE_OPTIONS_MUTATOR };
   const args = runners.coverageArgs(o.runner, tests, sourcesOf(o.files, tests), root, nodeVersionOf(ctx));
-  const res = ctx.spawn(process.execPath, args, { cwd: root, stdio: 'inherit', env });
-  const ok = res.status === 0 && fs.existsSync(lcov) && fs.statSync(lcov).size > 0;
+  return ctx.spawn(process.execPath, args, { cwd: root, stdio: 'inherit', env }).status === 0;
+}
+
+function pytestCoverageSteps(root, o, tests, ctx, dataFile) {
+  const { run, lcov } = runners.coverageArgs('pytest', tests, sourcesOf(o.files, tests), root, null, dataFile);
+  const opts = { cwd: root, stdio: 'inherit', env: pythonEnv(ctx) };
+  const first = ctx.spawn(ctx.python.interpreter, run, opts);
+  if (first.status === 5) {
+    ctx.out(`pytest: nessun test raccolto in ${tests.join(', ')} (exit 5): controlla nome del file e selettore`);
+    return false;
+  }
+  return first.status === 0 && ctx.spawn(ctx.python.interpreter, lcov, opts).status === 0;
+}
+
+function pytestCoverageRun(root, o, tests, ctx) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-cov-'));
+  try {
+    return pytestCoverageSteps(root, o, tests, ctx, path.join(dir, '.coverage'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function generateLcov(root, o, tests, ctx) {
+  const lcov = lcovPath(root, o.runner);
+  fs.rmSync(lcov, { force: true });
+  fs.mkdirSync(path.dirname(lcov), { recursive: true });
+  const run = o.runner === 'pytest' ? pytestCoverageRun : nodeCoverageRun;
+  const ok = run(root, o, tests, ctx) && fs.existsSync(lcov) && fs.statSync(lcov).size > 0;
   if (ok) normalizeLcovFile(root, lcov);
   return ok;
 }
@@ -388,14 +435,13 @@ const nodeVersionOf = (ctx) => ctx.nodeVersion || process.versions.node;
 // Sorgenti del piano: i file che non sono tra i test.
 const sourcesOf = (files, tests) => files.map(toPosix).filter((f) => !tests.includes(f));
 
-function withCoverageDir(root, fn) {
-  const covDir = path.join(root, 'coverage');
-  const created = !fs.existsSync(covDir);
+function withCoverageDir(root, fn, runner = 'node') {
+  const created = coverageDirs(root, runner).filter((d) => !fs.existsSync(d));
   try {
     return fn();
   } finally {
-    fs.rmSync(path.join(covDir, 'lcov.info'), { force: true });
-    if (created) fs.rmSync(covDir, { recursive: true, force: true });
+    fs.rmSync(lcovPath(root, runner), { force: true });
+    created.reverse().forEach((d) => fs.rmSync(d, { recursive: true, force: true }));
   }
 }
 
@@ -544,6 +590,7 @@ function configRemaps(root) {
 
 // Il runner puo' caricare file che gli import non nominano: si tengono tutti i test.
 function mayRemap(root, runner, flags) {
+  if (runner === 'pytest') return true;
   if (runner === 'node') return (flags || []).some((f) => rules.REMAP_FLAGS.some((r) => f.startsWith(r)));
   return configRemaps(root);
 }
@@ -792,7 +839,7 @@ function firstPlan(k, rel, { forms, fp, saved, canonical }) {
 
 function mutateFile(c, rel, n, k) {
   const sel = testsFor(k, rel);
-  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, runner: k.o.runner, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
+  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, runner: k.o.runner, python: k.ctx.python, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
   const saved = readState(k.root, rel);
   let forms = docsOf(k.root, rel).flatMap((d) => d.forms);
   if (needsProbe({ ctx: k.ctx, review: k.review, rel, forms, saved, fp })) {
@@ -828,14 +875,18 @@ function runMutators(c, ctx, o, tests) {
   ctx.results.mutator = exits.includes(null) ? null : Math.max(...exits);
 }
 
+// Con pytest crapper legge la copertura gia' prodotta.
+function crapperCommand(c, o) {
+  return o.runner === 'pytest' && c.tool === 'crapper' ? { ...c, args: ['--use-existing-coverage', ...c.args] } : c;
+}
+
 function collectReceipt(plan, ctx, o, tests) {
   const startedAt = Date.now();
   const tc = typecheckStep(ctx, o, tests);
   if (tc.code) return tc.code;
   ctx.typecheck = tc.entry;
-  const lt = lintStep(ctx, o, tests);
-  if (lt.code) return lt.code;
-  ctx.lint = lt.entry;
+  const lintCode = lintPhase(ctx, o, tests);
+  if (lintCode) return lintCode;
   if (!generateLcov(o.root, o, tests, ctx)) {
     ctx.out('copertura lcov non generata: test falliti o lcov assente');
     return 1;
@@ -845,11 +896,11 @@ function collectReceipt(plan, ctx, o, tests) {
     if (ctx.aborted) return;
     if (c.tool === 'mutator') runMutators(c, ctx, o, tests);
     else if (c.tool === 'dryer') runDryer(c, ctx, o);
-    else runGuarded(c, ctx);
+    else runGuarded(crapperCommand(c, o), ctx);
   });
   if (ctx.aborted || Object.values(ctx.results).includes(null)) return 1;
-  fs.copyFileSync(path.join(o.root, 'coverage', 'lcov.info'), path.join(ctx.logDir, 'lcov.info'));
-  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck, lint: ctx.lint });
+  fs.copyFileSync(lcovPath(o.root, o.runner), path.join(ctx.logDir, 'lcov.info'));
+  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck, lint: ctx.lint, lintPython: ctx.lintPython, python: ctx.python });
   writeAtomic(path.resolve(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
   ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
   return 0;
@@ -857,13 +908,43 @@ function collectReceipt(plan, ctx, o, tests) {
 
 const RECEIPT_USAGE = [
   '--receipt richiede --test-command "node --test <file...>"',
-  'oppure: node node_modules/vitest/vitest.mjs run <file...> | node node_modules/jest/bin/jest.js --runInBand --runTestsByPath <file...>',
+  'oppure: node node_modules/vitest/vitest.mjs run <file...> | node node_modules/jest/bin/jest.js --runInBand --runTestsByPath <file...> | python -m pytest -p no:cacheprovider <file...>',
 ];
+
+const PY_PROBE = 'import sys,pytest,coverage;print(sys.version.split()[0],pytest.__version__,coverage.__version__)';
+const PY_INSTALL = 'installalo nel progetto (Caronte non installa dipendenze)';
+
+function probeFailure(py, res) {
+  if (res.error) return 'interprete Python non trovato: crea .venv o rendi disponibile python3';
+  const err = textOf(res.stderr);
+  const missing = /No module named ['"]?(pytest|coverage)(?:\.[\w.]+)?['"]?/.exec(err);
+  if (missing && missing[1] === 'pytest') return `pytest non trovato nell'interprete ${py}: ${PY_INSTALL}`;
+  if (missing) return `copertura Python non disponibile: manca il modulo coverage nell'interprete ${py}; ${PY_INSTALL}`;
+  const lines = err.split(/\r?\n/).filter((l) => l.trim());
+  return lines[lines.length - 1] || `${py}: uscita ${res.status}`;
+}
+
+// Un solo spawn: interprete, pytest e coverage con le versioni.
+function pythonProbe(ctx, root) {
+  const py = runners.executable('pytest', root);
+  const res = ctx.spawn(py, ['-c', PY_PROBE], { cwd: root, encoding: 'utf8', env: pythonEnv(ctx) });
+  if (res.error || res.status !== 0) return { errors: [probeFailure(py, res)] };
+  const [version, pytest, coverage] = textOf(res.stdout).trim().split(/\s+/);
+  return { errors: [], python: { interpreter: py, version, pytest, coverage } };
+}
+
+function pythonErrors(ctx, o, parsed) {
+  if (parsed.runner !== 'pytest') return [];
+  const found = pythonProbe(ctx, o.root);
+  ctx.python = found.python;
+  return found.errors;
+}
 
 // Messaggi dei prerequisiti mancanti del runner, prima di qualsiasi esecuzione.
 function prereqErrors(ctx, o, parsed) {
   const files = [...parsed.tests, ...o.files.map(toPosix)];
-  return [...runners.missingPrereqs(o.root, parsed.runner, { coverage: true, files, nodeVersion: nodeVersionOf(ctx) }), ...tscPrereqs(o.root, files)];
+  const base = runners.missingPrereqs(o.root, parsed.runner, { coverage: true, files, nodeVersion: nodeVersionOf(ctx) });
+  return [...base, ...pythonErrors(ctx, o, parsed), ...tscPrereqs(o.root, files)];
 }
 
 // ---- controllo dei tipi con il tsc del progetto, prima della copertura ----
@@ -982,8 +1063,8 @@ function parseLint(res) {
 }
 
 // { reason } oppure { json }
-function lintVerdict(res) {
-  if (res.status === 3) return { reason: `strumento mancante; esegui ${LINT_INSTALL}` };
+function lintVerdict(res, step) {
+  if (res.status === 3) return { reason: `strumento mancante; esegui ${step.install}` };
   if (res.status !== 0) return { reason: lintFailure(res) };
   return parseLint(res);
 }
@@ -993,9 +1074,9 @@ function lintStop(ctx, line) {
   return { code: 1, entry: null };
 }
 
-function lintLine(f) {
-  if (f.rule === 'fatal') return `lint non eseguito su ${f.path}: ${f.message}`;
-  return `lint: nuovo ${f.rule} in ${f.path}:${f.line} (${f.id})`;
+function lintLine(f, label) {
+  if (f.rule === 'fatal') return `${label} non eseguito su ${f.path}: ${f.message}`;
+  return `${label}: nuovo ${f.rule} in ${f.path}:${f.line} (${f.id})`;
 }
 
 function lintEntry(json, command, log, stdout) {
@@ -1003,42 +1084,68 @@ function lintEntry(json, command, log, stdout) {
   return { analyzer, tool, rulesSha256, command, exit: 0, base, files, new: json.new, old: json.old, fixed: json.fixed, excepted: json.excepted, log, logSha256: rawSha(stdout) };
 }
 
-function lintReport(ctx, o, entry) {
-  entry.new.forEach((f) => ctx.out(lintLine(f)));
-  ctx.out(`lint: ${entry.new.length} nuovi, ${entry.old.length} vecchi, ${entry.fixed.length} corretti, ${entry.excepted.length} eccezioni`);
-  const failed = path.resolve(o.root, o.receipt, 'output', 'lint-failed.json');
-  if (!entry.new.length) {
-    fs.rmSync(failed, { force: true });
-    return { code: 0, entry };
-  }
+// I problemi nuovi non scrivono nulla: le chiavi le raccoglie lintPhase in un solo lint-failed.json.
+function lintReport(ctx, step, entry) {
+  entry.new.forEach((f) => ctx.out(lintLine(f, step.label)));
+  ctx.out(`${step.label}: ${entry.new.length} nuovi, ${entry.old.length} vecchi, ${entry.fixed.length} corretti, ${entry.excepted.length} eccezioni`);
+  if (!entry.new.length) return { code: 0, entry };
   const keys = [...new Set(entry.new.map((f) => `lint:${f.path}:${f.rule}`))];
-  writeAtomic(failed, `${JSON.stringify({ version: 1, keys, logSha256: entry.logSha256 }, null, 2)}\n`);
-  return { code: 1, entry: null };
+  return { code: 1, entry: null, failed: { keys, logSha256: entry.logSha256 } };
 }
 
-function lintFinish(ctx, o, { files, base, res, json }) {
-  const log = `${toPosix(o.receipt)}/output/logs/lint.log`;
+function lintFinish(ctx, o, { files, base, res, json, step }) {
+  const log = `${toPosix(o.receipt)}/output/logs/${step.log}`;
   try {
     fs.mkdirSync(path.resolve(o.root, o.receipt, 'output', 'logs'), { recursive: true });
     fs.writeFileSync(path.resolve(o.root, log), res.stdout);
   } catch (e) {
-    return lintStop(ctx, `lint non eseguito: ${e.message}`);
+    return lintStop(ctx, `${step.label} non eseguito: ${e.message}`);
   }
   const command = `node tools/static-analysis/lint.cjs check --base ${base} --json ${files.join(' ')}`;
-  return lintReport(ctx, o, lintEntry(json, command, log, res.stdout));
+  return lintReport(ctx, step, lintEntry(json, command, log, res.stdout));
 }
 
-function lintStep(ctx, o, tests) {
-  const files = [...new Set(planPaths([...tests, ...o.files]))].filter((f) => LINT_EXT.test(f));
-  if (!files.length) return { code: 0, entry: { skipped: 'nessun file JS/TS' } };
+// Passi lint: ESLint (JS/TS, chiave lint) e Ruff (Python, chiave lintPython).
+const LINT_STEPS = [
+  { key: 'lint', ext: LINT_EXT, none: 'nessun file JS/TS', label: 'lint', log: 'lint.log', failed: 'lint-failed.json', install: LINT_INSTALL },
+  { key: 'lintPython', ext: /\.py$/i, none: 'nessun file Python', label: 'lintPython', log: 'lint-python.log', install: 'node tools/static-analysis/lint-tools.cjs install ruff' },
+];
+
+function lintStep(ctx, o, tests, step = LINT_STEPS[0]) {
+  const files = [...new Set(planPaths([...tests, ...o.files]))].filter((f) => step.ext.test(f));
+  if (!files.length) return { code: 0, entry: { skipped: step.none } };
   const exists = ctx.exists || fs.existsSync;
-  if (!exists(lintScript())) return lintStop(ctx, 'lint non eseguito: tools/static-analysis assente; aggiorna il kit Caronte');
+  if (!exists(lintScript())) return lintStop(ctx, `${step.label} non eseguito: tools/static-analysis assente; aggiorna il kit Caronte`);
   const b = readReviewBase(o.root, o.receipt);
   if (b.error) return lintStop(ctx, b.error);
   const res = spawnLint(ctx, o, b.base, files);
-  const v = res.error ? { reason: lintFailure(res) } : lintVerdict(res);
-  if (v.reason) return lintStop(ctx, `lint non eseguito: ${v.reason}`);
-  return lintFinish(ctx, o, { files, base: b.base, res, json: v.json });
+  const v = res.error ? { reason: lintFailure(res) } : lintVerdict(res, step);
+  if (v.reason) return lintStop(ctx, `${step.label} non eseguito: ${v.reason}`);
+  return lintFinish(ctx, o, { files, base: b.base, res, json: v.json, step });
+}
+
+// Un solo lint-failed.json con le chiavi di tutti i passi; il log e' quello del primo passo fallito.
+function lintFailedOf(runs) {
+  const failed = runs.map((r) => r.failed).filter(Boolean);
+  if (!failed.length) return null;
+  return { version: 1, keys: [...new Set(failed.flatMap((f) => f.keys))], logSha256: failed[0].logSha256 };
+}
+
+function settleLintFailed(o, runs) {
+  const file = path.resolve(o.root, o.receipt, 'output', LINT_STEPS[0].failed);
+  const merged = lintFailedOf(runs);
+  if (merged) writeAtomic(file, `${JSON.stringify(merged, null, 2)}\n`);
+  else if (runs.every((r) => !r.code)) fs.rmSync(file, { force: true });
+}
+
+// Esegue tutti i passi, poi si ferma al primo che da' codice; una voce saltata di Ruff non entra nella ricevuta.
+function lintPhase(ctx, o, tests) {
+  const runs = LINT_STEPS.map((step) => ({ step, ...lintStep(ctx, o, tests, step) }));
+  settleLintFailed(o, runs);
+  const stop = runs.find((r) => r.code);
+  if (stop) return stop.code;
+  runs.filter((r) => !r.entry.skipped || r.step === LINT_STEPS[0]).forEach((r) => { ctx[r.step.key] = r.entry; });
+  return 0;
 }
 
 function runReceipt(plan, ctx, o0) {
@@ -1058,7 +1165,7 @@ function runReceipt(plan, ctx, o0) {
   fs.mkdirSync(logDir, { recursive: true });
   const rctx = { ...ctx, logDir, results: {}, mutations: {} };
   try {
-    return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests));
+    return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests), o.runner);
   } finally {
     Object.assign(ctx, { minBytes: rctx.minBytes, minInodes: rctx.minInodes, aborted: rctx.aborted });
   }
@@ -1067,29 +1174,54 @@ function runReceipt(plan, ctx, o0) {
 // ---- dryer su copie (DR1-DR10) ----
 
 const DRY = { threshold: 0.8, minLines: 4, minNodes: 20 };
-const CANARY_FILE = '__caronte_canary__.ts';
-const CANARY_SRC = [
-  'function __caronteDryCanary__(items, limit) {',
-  '  const out = [];',
-  '  for (const item of items) {',
-  '    if (item.value > limit) {',
-  '      out.push({ key: item.key, value: item.value * 2 });',
-  '    }',
-  '  }',
-  '  return out;',
-  '}',
-  '',
-].join('\n');
+// Una voce per famiglia: file canarino, sorgente e testo che separa il canarino dal soggetto.
+const CANARIES = {
+  ts: {
+    file: '__caronte_canary__.ts',
+    lead: '',
+    src: [
+      'function __caronteDryCanary__(items, limit) {',
+      '  const out = [];',
+      '  for (const item of items) {',
+      '    if (item.value > limit) {',
+      '      out.push({ key: item.key, value: item.value * 2 });',
+      '    }',
+      '  }',
+      '  return out;',
+      '}',
+      '',
+    ].join('\n'),
+  },
+  py: {
+    file: '__caronte_canary__.py',
+    lead: '\n',
+    src: [
+      'def __caronte_dry_canary__(items, limit):',
+      '    out = []',
+      '    for item in items:',
+      '        if item["value"] > limit:',
+      '            out.append({"key": item["key"], "value": item["value"] * 2})',
+      '    return out',
+      '',
+    ].join('\n'),
+  },
+};
 const COPY_SUFFIX = { '.js': '.ts', '.cjs': '.ts', '.mjs': '.ts', '.jsx': '.tsx' };
-const FAMILY = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
+const FAMILY = new Map([
+  ...['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'].map((ext) => [ext, 'ts']),
+  ['.py', 'py'],
+]);
 const NODE_CHECKED = new Set(['.js', '.cjs', '.mjs']);
-const CORPUS_SKIP = /(^|\/)(\.icm|coverage|target|\.metrics|node_modules)\//;
+const CORPUS_SKIP = /(^|\/)(\.icm|coverage|target|\.metrics|node_modules|\.?venv|__pycache__|site-packages)\//;
 
 const normEol = (text) => String(text).replace(/\r\n/g, '\n');
 const lineCount = (text) => normEol(text).replace(/\n$/, '').split('\n').length;
 const copyName = (rel) => rel + (COPY_SUFFIX[path.extname(rel)] || '');
+const familyOf = (rel) => FAMILY.get(path.extname(rel));
 const inFamily = (rel) => FAMILY.has(path.extname(rel));
-const isCanaryFile = (file) => path.posix.basename(toPosix(file)) === CANARY_FILE;
+const canaryFamily = (file) => Object.keys(CANARIES).find((k) => CANARIES[k].file === path.posix.basename(toPosix(file)));
+const isCanaryFile = (file) => canaryFamily(file) !== undefined;
+const canaryTail = (rel) => CANARIES[familyOf(rel)].lead + CANARIES[familyOf(rel)].src;
 
 function dryHits(ranges, start, end) {
   return ranges === 'new' || ranges.some(([s, e]) => s <= end && e >= start);
@@ -1134,19 +1266,24 @@ function corpusFiles(root, spawn, subjects) {
   });
 }
 
+function withNewline(text) {
+  return text.endsWith('\n') ? text : text + '\n';
+}
+
 function writeCopy(tmp, root, rel, isSubject) {
   const dest = path.join(tmp, ...copyName(rel).split('/'));
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const text = fs.readFileSync(path.join(root, rel), 'utf8');
-  const body = isSubject ? `${text.endsWith('\n') ? text : `${text}\n`}${CANARY_SRC}` : text;
+  const body = isSubject ? withNewline(text) + canaryTail(rel) : text;
   fs.writeFileSync(dest, body);
 }
 
 function makeCopies(tmp, root, corpus, subjects) {
   const subj = new Set(subjects);
   corpus.forEach((rel) => writeCopy(tmp, root, rel, subj.has(rel)));
-  fs.writeFileSync(path.join(tmp, CANARY_FILE), CANARY_SRC);
-  return [...corpus.map(copyName), CANARY_FILE];
+  const present = Object.keys(CANARIES).filter((k) => corpus.some((rel) => familyOf(rel) === k));
+  present.forEach((k) => fs.writeFileSync(path.join(tmp, CANARIES[k].file), CANARIES[k].src));
+  return [...corpus.map(copyName), ...present.map((k) => CANARIES[k].file)];
 }
 
 function relInTmp(dirs, file) {
@@ -1174,12 +1311,19 @@ function linesOfSubjects(root, subjects) {
 
 const isCanarySide = (lines, s) => isCanaryFile(s.file) || (lines.has(s.file) && s.start > lines.get(s.file));
 
+// Il canarino conta solo se e' della famiglia del soggetto.
+const sameFamilyCanary = (a, b) => isCanaryFile(b.file) && canaryFamily(b.file) === familyOf(a.file);
+
+function readsCanary(a, b, lines) {
+  return sameFamilyCanary(a, b) && lines.has(a.file) && a.start > lines.get(a.file);
+}
+
 // Un soggetto e' letto solo se compare una coppia canarino-del-soggetto / file canarino (DR2).
 function canaryRead(cands, lines) {
   const read = new Set();
   cands.filter((c) => c.score >= DRY.threshold).forEach((c) => {
     const [a, b] = isCanaryFile(c.left.file) ? [c.right, c.left] : [c.left, c.right];
-    if (isCanaryFile(b.file) && lines.has(a.file) && a.start > lines.get(a.file)) read.add(a.file);
+    if (readsCanary(a, b, lines)) read.add(a.file);
   });
   return read;
 }
@@ -1642,4 +1786,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep, readReviewBase };
+module.exports = { probeFailure, pythonSources: runners.pythonSources, lcovPath, withCoverageDir, generateLcov, prereqErrors, crapperCommand, makeCopies, lintPhase, LINT_STEPS, buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep, readReviewBase };

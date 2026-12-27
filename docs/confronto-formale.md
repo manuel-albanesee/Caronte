@@ -14,6 +14,17 @@ Questo registro mette a confronto i difetti trovati dai modelli formali (TLA+ e 
 | T01 TLA+ | Nessun difetto nuovo nel disegno corretto; tutte le varianti sbagliate respinte | TLA+ | | | | | 13 s | |
 | T02 Z3 | Nessun difetto nuovo; tutte le varianti sbagliate respinte | Z3 | | | | | meno di 1 s | |
 
+## Python
+
+Suite `py-quality`: gate 2/2 in 6,9 s. TLC (TLA+) 953, 1387, 1521 e 1528 ms; 7 query Z3 da 13 a 28 ms.
+
+| ID | Difetto | Trovato da | Quando | Visto da test | Visto da crapper | Visto da mutator | Tempo | Note |
+|---|---|---|---|---|---|---|---|---|
+| M2 | L'installatore toglieva la cartella finale mentre un altro installatore l'aveva già completata | TLA+ (T01) | 27/12/2026 | no | no | no | 1521 ms | Descriveva ciò che faceva davvero l'installatore di ESLint già scritto per la prima parte dell'analisi statica. Difetto vero, corretto per i due strumenti con la stessa funzione. |
+| T02 Z3 | Nessun difetto nel codice | Z3 | 27/12/2026 | | | | 13-28 ms | 7 query. |
+| `invalid-syntax` | Il codice di Ruff per un errore di sintassi non era quello scritto nella decisione | prova con Ruff vero | 27/12/2026 | no | no | no | | Solo gli strumenti veri. |
+| coverage mancante | Messaggio sbagliato quando manca coverage | prova con strumenti veri | 27/12/2026 | no | no | no | | Solo gli strumenti veri. |
+
 ## Che cosa abbiamo imparato
 
 TLA+ e Z3 non hanno trovato errori che non avessimo già visto leggendo il codice; li hanno riprodotti e ora impediscono che tornino.

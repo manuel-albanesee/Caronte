@@ -274,3 +274,50 @@ test('lint: la chiave usa il percorso esatto del file di lint', () => {
   // piano con test diversi che tocca solo src/terzo.cjs: ammesso
   assert.equal(run(d, cur({ files: ['src/terzo.cjs', T2], tests: [{ runner: 'node', file: T2 }] })), undefined);
 });
+
+const PYCODE = 'src/a.py';
+const PKEY = `lint:${PYCODE}:F401`;
+const FIELDS = ['analyzer', 'tool', 'rulesSha256', 'command', 'exit', 'base', 'files', 'new', 'old', 'excepted', 'log', 'logSha256'];
+const PY_FULL = Object.fromEntries(FIELDS.map((k) => [k, k === 'files' ? [PYCODE] : 'x']));
+const pyPlan = () => cur({ files: [PYCODE, CODE, T] });
+const both = (n) => ({ files: [PYCODE, CODE, T], changed: [PYCODE, CODE], ...n });
+
+// Scrive quality.json con chiavi lint e lintPython indipendenti.
+function qualityOut(dir, n, q) {
+  const out = path.join(dir, uid(n), 'quality', 'output');
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, 'quality.json'), JSON.stringify({ version: 2, ...q }));
+}
+
+test('lintPython: una lint ESLint completa non azzera la catena di un .py', () => {
+  const d = tmp();
+  pass(d, 1, both()); lintOut(d, 1, { keys: [PKEY] });
+  pass(d, 2, both()); lintOut(d, 2, { keys: [PKEY] });
+  pass(d, 3, both()); qualityOut(d, 3, { lint: LINT_FULL });
+  assert.throws(() => run(d, pyPlan()), (e) => e.message.includes(`il problema di lint ${PKEY} è rimasto in 2 correzioni`));
+  const h = A.readReviewed(d).find((x) => x.id === uid(3));
+  assert.equal(h.lintDone, true);
+  assert.equal(h.lintPythonDone, false);
+});
+
+test('lintPython: una lint Ruff completa azzera solo le catene .py', () => {
+  const d = tmp();
+  pass(d, 1, both()); lintOut(d, 1, { keys: [PKEY, LKEY] });
+  pass(d, 2, both()); lintOut(d, 2, { keys: [PKEY, LKEY] });
+  pass(d, 3, both()); qualityOut(d, 3, { lintPython: PY_FULL });
+  const chains = A.chains(A.readReviewed(d));
+  assert.deepEqual([...chains.values()].map((c) => c.file), [LKEY]);
+  assert.throws(() => run(d, pyPlan()), (e) => e.message.includes(`il problema di lint ${LKEY} è rimasto in 2 correzioni`));
+  assert.equal(run(d, cur({ files: ['src/z.cjs', T] })), undefined);
+});
+
+test('lintPython: lintPython incompleta non azzera e la completa senza files no', () => {
+  const d = tmp();
+  pass(d, 1, both()); lintOut(d, 1, { keys: [PKEY] });
+  pass(d, 2, both()); lintOut(d, 2, { keys: [PKEY] });
+  pass(d, 3, both()); qualityOut(d, 3, { lintPython: { analyzer: 'ruff' } });
+  pass(d, 4, both()); qualityOut(d, 4, { lintPython: { ...PY_FULL, files: undefined } });
+  assert.equal(A.chains(A.readReviewed(d)).size, 1);
+  pass(d, 5, both()); qualityOut(d, 5, { lintPython: PY_FULL });
+  assert.equal(A.chains(A.readReviewed(d)).size, 0);
+});

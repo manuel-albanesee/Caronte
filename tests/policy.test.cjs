@@ -391,9 +391,10 @@ test('T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti', t 
   write(f.base, 'tests/a.csproj', '<Project />');
   fails(() => lgo(f, lbrief({ id: lplan(f, { tests: [{ runner: 'dotnet', file: 'tests/a.csproj', selector: 'A.B.C', because: 'x' }] }).id })), /con runner dotnet/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: lplan(f, { tests: [NODE_T, { runner: 'vitest', file: 'tests/b.test.cjs', because: 'y' }] }).id })), /runner diversi nello stesso piano: node, vitest/, 'icm_gate');
-  write(f.base, 'src/x.ts', 'x'); write(f.base, 'src/x.rb', 'x'); write(f.base, 'src/x.py', 'x');
+  write(f.base, 'src/x.ts', 'x'); write(f.base, 'src/x.rb', 'x'); write(f.base, 'src/x.py', 'x'); write(f.base, 'src/x.go', 'x'); write(f.base, 'tests/test_x.py', 'x');
   lgo(f, lbrief({ id: lplan(f, { files: ['src/x.ts'], tests: [{ runner: 'vitest', file: 'tests/x.test.ts', because: 'copre il modulo' }] }).id }));
-  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/x.py'], tests: [{ runner: 'vitest', file: 'tests/x.test.ts', because: 'copre il modulo' }] }).id })), /src\/x\.py: estensione \.py senza ricevuta di qualità/, 'icm_gate');
+  lgo(f, lbrief({ id: lplan(f, { files: ['src/x.py'], tests: [{ runner: 'pytest', file: 'tests/test_x.py', because: 'copre il modulo' }] }).id }));
+  fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/x.go'], tests: [{ runner: 'vitest', file: 'tests/x.test.ts', because: 'copre il modulo' }] }).id })), /src\/x\.go: estensione \.go senza ricevuta di qualità/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/x.rb'] }).id })), /src\/x\.rb: estensione \.rb senza ricevuta di qualità/, 'icm_gate');
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte vuoto-'));
   t.after(() => fs.rmSync(empty, { recursive: true, force: true }));
@@ -459,8 +460,8 @@ test('funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpeciali
   // mergeLight
   const d = policyRules.mergeLight();
   assert.equal(d.enabled, true); assert.equal(d.minReason, 20);
-  assert.deepEqual(d.qualityRunners, ['node', 'vitest', 'jest']);
-  assert.deepEqual(d.qualityExt, ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
+  assert.deepEqual(d.qualityRunners, ['node', 'vitest', 'jest', 'pytest']);
+  assert.deepEqual(d.qualityExt, ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py']);
   assert.deepEqual(d.thresholds, { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } });
   const m = policyRules.mergeLight({ minReason: 5, thresholds: { strict: { maxFiles: 9 } } });
   assert.equal(m.minReason, 5);
