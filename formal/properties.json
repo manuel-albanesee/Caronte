@@ -312,6 +312,150 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R5: cambiare policy.json invalida la ricevuta ICM",
             "difetto": "R5"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: contenuto della ricevuta v2 con stampVersion, rules e verifyFiles"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: senza rules la ricevuta registra ids * e digest della policy"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: modifica dell'input dopo il pass invalida fase e discendente, il ramo indipendente resta valido"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: modifica del contratto invalida la fase e il discendente"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: modifica dell'output invalida la fase"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: modifica del file citato dal verify invalida la fase"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: il comando del verify che è un file del progetto entra nella verifica"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: argomenti cartella, inesistenti, flag ed esterni al progetto non entrano in verifyFiles"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: una regola dichiarata invalida solo il ramo che la dichiara"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: una chiave di policy non dichiarata non invalida la fase con rules"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: regola dichiarata ma assente vale null e poi aggiunta invalida la fase"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: una regola esplicitamente null equivale a una assente"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: una chiave ereditata come constructor non viene risolta"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: policy.json assente con rules e senza"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: senza rules policy.json invalida tutte le fasi"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: senza rules cambia anche la policy formale"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: status mostra la fase non valida dopo il cambio di una regola"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v2 manomessa nella signature è incoerente"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: la signature v2 senza stampVersion non è accettata"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: una ricevuta v2 è confrontata per intero anche in enforce"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v1 valida in osservazione con legacy e motivo esatto"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v1 rifiutata in enforce"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v1 con input cambiato non è valida"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v1 con output cambiato non è valida"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v1 con signature errata è incoerente"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: ricevuta v1 con inputStamp errato non è valida"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: la ricevuta v1 del ramo di base fa partire la dipendenza legacy"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: dopo il check la ricevuta v1 viene riscritta come v2"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: rules non valide rifiutate con «rules di fase non valide»"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: rules valide ammesse, anche con trattino e più chiavi"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: hook TaskCompleted con ricevuta v1 consente e passa a warn il testo esatto"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: hook con ricevuta v2 non chiama warn"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: hook con ricevuta v1 in enforce blocca senza warn"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: hook senza callback warn non fallisce con ricevuta v1"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: hook come processo scrive l'avviso su stderr ed esce 0"
+          },
+          {
+            "file": "tests/icm-stamp.test.cjs",
+            "test": "F05 T13: hook come processo blocca con codice 2 la fase con input cambiato e il discendente"
           }
         ],
         "T22": []
