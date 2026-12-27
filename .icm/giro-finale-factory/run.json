@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "runId": "giro-finale-factory-001",
+  "objective": "Giro completo finale della Software Factory sui 24 file di codice non misurati dalla verifica formale (PR 62): soli test che uccidono i mutanti sopravvissuti veri, copie locali degli aiuti di test sostituite da tests/helpers/lint-fixture.cjs (promesso nella PR 64), riepilogo in docs/confronto-formale.md e CHANGELOG.md. Il codice di produzione non cambia.",
+  "stages": [
+    {
+      "id": "01_test",
+      "objective": "Test nuovi per i sopravvissuti veri elencati in input/raccolta.md (rules.cjs:9, eslint-runner.cjs:62, lint-backlog.cjs:44 e :120, lint.cjs:104) e per quelli dei due file grandi (ub-quality.cjs, quality-receipt.cjs) forniti dall'orchestratore; equivalenti motivati nell'handoff. Nei sei test con copie locali gli aiuti put/tmpDir vengono da tests/helpers/lint-fixture.cjs, il cui put accetta text = ''. Nessun file fuori da tests/, docs/, CHANGELOG.md e .icm/ cambia rispetto alla base.",
+      "contract": ".icm/giro-finale-factory/01_test/CONTEXT.md",
+      "inputs": [
+        ".icm/giro-finale-factory/input/raccolta.md",
+        ".icm/giro-finale-factory/input/base.txt",
+        ".claude/hooks/lint-notice.cjs",
+        ".claude/routing/criteria-proof.cjs",
+        ".claude/routing/lint-receipt.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/requirements.cjs",
+        ".claude/routing/rules.cjs",
+        ".claude/routing/runners.cjs",
+        "formal/criteria/queries.cjs",
+        "formal/java-quality/queries.cjs",
+        "formal/py-quality/queries.cjs",
+        "formal/ts-quality/queries.cjs",
+        "tools/static-analysis/analyzers.cjs",
+        "tools/static-analysis/eslint-rules.cjs",
+        "tools/static-analysis/eslint-runner.cjs",
+        "tools/static-analysis/lint-backlog.cjs",
+        "tools/static-analysis/lint-compare.cjs",
+        "tools/static-analysis/lint-tools.cjs",
+        "tools/static-analysis/lint.cjs",
+        "tools/static-analysis/ruff-rules.cjs",
+        "tools/static-analysis/ruff-runner.cjs",
+        "tools/static-analysis/spotbugs-rules.cjs",
+        "tools/static-analysis/spotbugs-runner.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        "tools/ub-quality/ub-quality.cjs"
+      ],
+      "outputs": [
+        "tests/helpers/lint-fixture.cjs",
+        "tests/ub-runners.test.cjs",
+        "tests/eslint-runner.test.cjs",
+        "tests/lint-backlog.test.cjs",
+        "tests/lint.test.cjs",
+        "tests/ub-quality-select-ts.test.cjs",
+        "tests/ub-quality-select-ts-mutate.test.cjs",
+        "tests/lint-compare.test.cjs",
+        "tests/ub-quality-metrics.test.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/quality-receipt-runners.test.cjs",
+        ".icm/giro-finale-factory/01_test/output/giro-finale-factory-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),path=require('path');\nconst fail=(m)=>{console.error('FAIL: '+m);process.exit(1)};\nconst git=(...a)=>{const r=cp.spawnSync('git',a,{encoding:'utf8',maxBuffer:1<<28});if(r.status!==0)fail('git '+a.join(' ')+': '+(r.stderr||r.error));return r.stdout};\nconst base=fs.readFileSync('.icm/giro-finale-factory/input/base.txt','utf8').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{40}$/.test(base))fail('base non valida: '+base);\nif(cp.spawnSync('git',['merge-base','--is-ancestor',base,'HEAD']).status!==0)fail('base non raggiungibile da HEAD: '+base);\nconst changed=new Set([...git('diff','--name-only','--no-renames','-z',base).split('\\0'),...git('ls-files','-o','--exclude-standard','-z').split('\\0')].filter(Boolean));\nconst outside=[...changed].filter(f=>!(f.startsWith('tests/')||f.startsWith('docs/')||f==='CHANGELOG.md'||f.startsWith('.icm/')));\nif(outside.length)fail('file cambiati fuori da tests/, docs/, CHANGELOG.md, .icm/: '+outside.join(', '));\nconst H='tests/helpers/lint-fixture.cjs';\nconst T=['tests/ub-runners.test.cjs','tests/eslint-runner.test.cjs','tests/lint-backlog.test.cjs','tests/lint.test.cjs','tests/ub-quality-select-ts.test.cjs','tests/ub-quality-select-ts-mutate.test.cjs','tests/lint-compare.test.cjs','tests/ub-quality-metrics.test.cjs','tests/ub-quality.test.cjs','tests/quality-receipt-runners.test.cjs'];\nfor(const f of [H,...T,'.icm/giro-finale-factory/01_test/output/giro-finale-factory-001/handoff.md'])if(!changed.has(f))fail('output non cambiato rispetto alla base: '+f);\nconst lines=(s,re)=>s.split('\\n').filter(l=>re.test(l)).length;\nconst skips=(s)=>{let n=(s.match(/\\b(?:test|it|describe|t)\\.(?:skip|todo|only)\\s*\\(/g)||[]).length;for(const l of s.split('\\n'))if(/\\b(?:test|it|describe)\\(/.test(l)&&/\\b(?:skip|todo|only)\\s*:/.test(l))n++;return n};\nfor(const f of T){const old=git('show',base+':'+f),now=fs.readFileSync(f,'utf8');\nconst strip=f==='tests/eslint-runner.test.cjs'?(s)=>s.replace(/skip:\\s*!lintOk\\s*&&/g,''):(s)=>s;\nfor(const [k,re] of [['assert.',/\\bassert\\./],['test(',/\\btest\\(/]]){const a=lines(old,re),b=lines(now,re);if(b<a)fail(f+': righe '+k+' diminuite '+a+' -> '+b)}\nconst a=skips(strip(old)),b=skips(strip(now));if(b>a)fail(f+': skip/todo/only aumentati '+a+' -> '+b)}\nconst D={'tests/ub-quality-select-ts.test.cjs':[['mkdir','put'],['put','tmpDir']],'tests/ub-quality-select-ts-mutate.test.cjs':[['mkdir','put'],['put','tmpDir']],'tests/lint-compare.test.cjs':[['tmp','write'],['put','tmpDir']],'tests/ub-quality-metrics.test.cjs':[['tmp','put'],['put','tmpDir']],'tests/ub-quality.test.cjs':[['putFile'],['put']],'tests/quality-receipt-runners.test.cjs':[['put'],['put']]};\nfor(const [f,[gone,need]] of Object.entries(D)){const s=fs.readFileSync(f,'utf8');\nfor(const n of gone)if(new RegExp('(?:^|[\\\\s;{}])(?:async\\\\s+)?function\\\\s*\\\\*?\\\\s*'+n+'\\\\s*\\\\(|\\\\b(?:const|let|var)\\\\s+'+n+'\\\\s*=').test(s))fail(f+': definizione locale di '+n+' ancora presente');\nconst imp=[...s.matchAll(/(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=\\s*require\\(\\s*['\"]\\.\\/helpers\\/lint-fixture\\.cjs['\"]\\s*\\)/g)].map(m=>m[1]).join(',');\nif(!imp)fail(f+': non importa ./helpers/lint-fixture.cjs');\nfor(const n of need)if(!new RegExp('(?:^|[\\\\s,{])'+n+'(?:[\\\\s,:}]|$)').test(imp))fail(f+': non prende '+n+' da ./helpers/lint-fixture.cjs')}\ntry{const h=require(path.resolve(H));const d=h.tmpDir('gff-put-');h.put(d,'a/b.txt');if(fs.readFileSync(path.join(d,'a','b.txt'),'utf8')!=='')fail('put senza testo non scrive un file vuoto')}catch(e){fail('put senza testo: '+e.message)}\nconst r=cp.spawnSync(process.execPath,['--test',...T],{stdio:'inherit'});\nprocess.exit(r.status===null?1:r.status);"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_riepilogo",
+      "objective": "Sezione «Giro completo finale» in coda a docs/confronto-formale.md (tabella dei 24 file con mutanti misurati, uccisi, sopravvissuti prima, test aggiunti, equivalenti; copie tolte e copie rimaste; limiti), senza «da misurare», e voce in CHANGELOG.md, dai dati dell'handoff della fase 01.",
+      "contract": ".icm/giro-finale-factory/02_riepilogo/CONTEXT.md",
+      "inputs": [
+        ".icm/giro-finale-factory/input/raccolta.md",
+        ".icm/giro-finale-factory/input/base.txt",
+        ".icm/giro-finale-factory/01_test/output/giro-finale-factory-001/handoff.md",
+        "tests/decision-files.test.cjs",
+        "tools/ptc-local/decision-search.cjs"
+      ],
+      "outputs": [
+        "docs/confronto-formale.md",
+        "CHANGELOG.md",
+        ".icm/giro-finale-factory/02_riepilogo/output/giro-finale-factory-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_test"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');\nconst fail=(m)=>{console.error('FAIL: '+m);process.exit(1)};\nconst doc=fs.readFileSync('docs/confronto-formale.md','utf8').split(/\\r?\\n/);\nconst i=doc.findIndex(l=>/^#{1,6}\\s+Giro completo finale\\s*$/.test(l));\nif(i<0)fail('sezione «Giro completo finale» assente in docs/confronto-formale.md');\nconst lvl=doc[i].match(/^#+/)[0].length;\nlet j=doc.length;for(let k=i+1;k<doc.length;k++){const m=doc[k].match(/^(#{1,6})\\s/);if(m&&m[1].length<=lvl){j=k;break}}\nconst sec=doc.slice(i,j).join('\\n');\nif(/da misurare/i.test(sec))fail('la sezione contiene ancora «da misurare»');\nconst N=['lint-notice','criteria-proof','lint-receipt','quality-receipt','requirements','rules','runners','criteria/queries','java-quality/queries','py-quality/queries','ts-quality/queries','analyzers','eslint-rules','eslint-runner','lint-backlog','lint-compare','lint-tools','lint','ruff-rules','ruff-runner','spotbugs-rules','spotbugs-runner','bail-runner','ub-quality'];\nconst miss=N.filter(n=>!new RegExp('(?:^|[^\\\\w.-])'+n.replace(/[.\\/-]/g,'\\\\$&')+'\\\\.cjs\\\\b').test(sec));\nif(miss.length)fail('la sezione non nomina: '+miss.map(n=>n+'.cjs').join(', '));\nconst base=fs.readFileSync('.icm/giro-finale-factory/input/base.txt','utf8').split(/\\r?\\n/)[0].trim();\nconst old=cp.spawnSync('git',['show',base+':CHANGELOG.md'],{encoding:'utf8',maxBuffer:1<<28});\nif(old.status!==0)fail('git show '+base+':CHANGELOG.md: '+old.stderr);\nif(old.stdout===fs.readFileSync('CHANGELOG.md','utf8'))fail('CHANGELOG.md invariato rispetto alla base');\nconst r=cp.spawnSync(process.execPath,['--test','tests/decision-files.test.cjs'],{stdio:'inherit'});\nprocess.exit(r.status===null?1:r.status);"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
