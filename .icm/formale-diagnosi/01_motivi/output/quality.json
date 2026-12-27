@@ -1,0 +1,1333 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      10.46,
+      9.81,
+      8.66
+    ]
+  },
+  "stage": "01_motivi",
+  "createdAt": "2026-12-27T06:53:27.844Z",
+  "startedAt": "2026-12-27T06:52:35.137Z",
+  "finishedAt": "2026-12-27T06:53:27.844Z",
+  "testCommand": "node --test tests/formal-gate.test.cjs tests/formal-coverage.test.cjs tests/formal-judge.test.cjs",
+  "files": [
+    {
+      "path": "formal/gate.cjs",
+      "test": false,
+      "sha256": "ca07c80ad4e127f242924193b6a9d9f0d8d24e2435a509365c4c15e10c387755",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "ca07c80ad4e127f242924193b6a9d9f0d8d24e2435a509365c4c15e10c387755",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-coverage.test.cjs tests/formal-gate.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-coverage.test.cjs": {
+              "size": 13635,
+              "sha256": "ae7032f05e874cc43601de60ea745750967f3d7fec99fcd09b3ff1cb64b335f6"
+            },
+            "tests/formal-gate.test.cjs": {
+              "size": 19554,
+              "sha256": "a0d8fa88f823bc6450529cb4ac2ce6acdc5047adb8945222c1d350adf0a4fdf1"
+            }
+          },
+          "deps": "9ea68a6992a00ef2ab709287b81ac981b4098d34a1426054ab581ba08dc02c37"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-diagnosi/01_motivi/output/logs/mutator-1.log",
+          "sha256": "bbfbcdc72abf98f525947f5b9c082c923e8755d75303f432b4ead16f26c3e7ef"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-coverage.test.cjs tests/formal-gate.test.cjs",
+        "sites": 57,
+        "killed": 6,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 6,
+        "forms": [
+          {
+            "id": "defn/sha256",
+            "line": 14,
+            "endLine": 14,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/positive",
+            "line": 18,
+            "endLine": 18,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/applyArg",
+            "line": 27,
+            "endLine": 34,
+            "sites": 11,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseArgs",
+            "line": 36,
+            "endLine": 44,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/casesOf",
+            "line": 48,
+            "endLine": 48,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/plan",
+            "line": 51,
+            "endLine": 57,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/watch",
+            "line": 62,
+            "endLine": 69,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/exec",
+            "line": 71,
+            "endLine": 95,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/entry",
+            "line": 100,
+            "endLine": 103,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTlc",
+            "line": 105,
+            "endLine": 115,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runQuery",
+            "line": 117,
+            "endLine": 120,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTests",
+            "line": 123,
+            "endLine": 135,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadData",
+            "line": 139,
+            "endLine": 149,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/modelKind",
+            "line": 151,
+            "endLine": 151,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fixed",
+            "line": 152,
+            "endLine": 152,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sections",
+            "line": 155,
+            "endLine": 167,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeAll",
+            "line": 169,
+            "endLine": 177,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/alteredQuery",
+            "line": 182,
+            "endLine": 185,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/citedFiles",
+            "line": 187,
+            "endLine": 187,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/collect",
+            "line": 189,
+            "endLine": 201,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/report",
+            "line": 203,
+            "endLine": 208,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lineOf",
+            "line": 210,
+            "endLine": 210,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failures",
+            "line": 213,
+            "endLine": 217,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/execute",
+            "line": 220,
+            "endLine": 231,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prepare",
+            "line": 234,
+            "endLine": 243,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/makeDeps",
+            "line": 245,
+            "endLine": 254,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 256,
+            "endLine": 270,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "c55bb0240ab0",
+            "outcome": "killed"
+          },
+          {
+            "id": "9de69c641707",
+            "outcome": "killed"
+          },
+          {
+            "id": "7eec6e6e166d",
+            "outcome": "killed"
+          },
+          {
+            "id": "cfb6b2c1feb4",
+            "outcome": "killed"
+          },
+          {
+            "id": "6415edb30d35",
+            "outcome": "killed"
+          },
+          {
+            "id": "e2792b387a0a",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-coverage.test.cjs",
+            "tests/formal-gate.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-judge.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "45678163a87dcfe2d5143e2dced2e6eb0b3f6f5c168784994a87580e377a604f",
+          "after": "ac29f44d92514f48d2b91d321ebdb1d70e2cbd4cbfeb5dbd0e00d6fdb764f47c"
+        }
+      }
+    },
+    {
+      "path": "formal/lib/coverage.cjs",
+      "test": false,
+      "sha256": "2bee204b5c4be1cdcabdcedc8030dcc1b9f8e28369c5359fb2e22aff3d1cfda6",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          166,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "2bee204b5c4be1cdcabdcedc8030dcc1b9f8e28369c5359fb2e22aff3d1cfda6",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-coverage.test.cjs tests/formal-gate.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-coverage.test.cjs": {
+              "size": 13635,
+              "sha256": "ae7032f05e874cc43601de60ea745750967f3d7fec99fcd09b3ff1cb64b335f6"
+            },
+            "tests/formal-gate.test.cjs": {
+              "size": 19554,
+              "sha256": "a0d8fa88f823bc6450529cb4ac2ce6acdc5047adb8945222c1d350adf0a4fdf1"
+            }
+          },
+          "deps": "fba802e5d908a15d032e978bc1933d7578f2b4c7dd74f73edd5c6bbd2562a725"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-diagnosi/01_motivi/output/logs/mutator-2.log",
+          "sha256": "7585620d43e2f7abf5e17865ad8d55a7b2376eae79eea5f5c7eed512178ed957"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-coverage.test.cjs tests/formal-gate.test.cjs",
+        "sites": 90,
+        "killed": 5,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 5,
+        "forms": [
+          {
+            "id": "defn/isObject",
+            "line": 6,
+            "endLine": 6,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/keyOf",
+            "line": 7,
+            "endLine": 7,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/label",
+            "line": 8,
+            "endLine": 8,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/when",
+            "line": 10,
+            "endLine": 10,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tlcShapeErrors",
+            "line": 13,
+            "endLine": 17,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/shapeErrors",
+            "line": 20,
+            "endLine": 28,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validEntry",
+            "line": 30,
+            "endLine": 30,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/entryErrors",
+            "line": 33,
+            "endLine": 40,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/listErrors",
+            "line": 43,
+            "endLine": 51,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/caseErrors",
+            "line": 54,
+            "endLine": 57,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tlcRefs",
+            "line": 60,
+            "endLine": 66,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tlcLinkErrors",
+            "line": 69,
+            "endLine": 77,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/queryLinkErrors",
+            "line": 80,
+            "endLine": 90,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/linkErrors",
+            "line": 93,
+            "endLine": 95,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rootErrors",
+            "line": 97,
+            "endLine": 103,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/propertyErrors",
+            "line": 105,
+            "endLine": 107,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validateProperties",
+            "line": 109,
+            "endLine": 118,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseLine",
+            "line": 121,
+            "endLine": 132,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/indexResults",
+            "line": 134,
+            "endLine": 148,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/countsAsCover",
+            "line": 151,
+            "endLine": 155,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/classify",
+            "line": 158,
+            "endLine": 163,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cause",
+            "line": 166,
+            "endLine": 166,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/openDefects",
+            "line": 169,
+            "endLine": 177,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeCode",
+            "line": 179,
+            "endLine": 192,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reasons",
+            "line": 195,
+            "endLine": 205,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/propertyStatus",
+            "line": 207,
+            "endLine": 216,
+            "sites": 17,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "10752f897cda",
+            "outcome": "killed"
+          },
+          {
+            "id": "6976a5a1634c",
+            "outcome": "killed"
+          },
+          {
+            "id": "5eb5d83c85c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "910d95923e54",
+            "outcome": "killed"
+          },
+          {
+            "id": "95d59885a726",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-coverage.test.cjs",
+            "tests/formal-gate.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-judge.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "0fb73293cd5062066bfa2bbeb3c1bf4b6ba622293234294cfc036b5fa5f6284f",
+          "after": "0e422cdd0976be24a643f96d6dd4552b0244811993055848a1288909372493d2"
+        }
+      }
+    },
+    {
+      "path": "formal/test-reporter.cjs",
+      "test": false,
+      "sha256": "00c2706a07db46adbfdf311d80cf7b882e3e520ba7fa346fc0d6afc76fd7e2d5",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "00c2706a07db46adbfdf311d80cf7b882e3e520ba7fa346fc0d6afc76fd7e2d5",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-coverage.test.cjs tests/formal-gate.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-coverage.test.cjs": {
+              "size": 13635,
+              "sha256": "ae7032f05e874cc43601de60ea745750967f3d7fec99fcd09b3ff1cb64b335f6"
+            },
+            "tests/formal-gate.test.cjs": {
+              "size": 19554,
+              "sha256": "a0d8fa88f823bc6450529cb4ac2ce6acdc5047adb8945222c1d350adf0a4fdf1"
+            }
+          },
+          "deps": "2c7324f417d2538f366428bc24c4fbe5a0a8c45e811ea2e7b7a1d541bbb89147"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-diagnosi/01_motivi/output/logs/mutator-3.log",
+          "sha256": "8d9a599360cf3088fd8576b970ce474a70d8b3dbd6b2222bf6b1a7e7a2c7d6d1"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-coverage.test.cjs tests/formal-gate.test.cjs",
+        "sites": 20,
+        "killed": 19,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 19,
+        "forms": [
+          {
+            "id": "defn/statusOf",
+            "line": 7,
+            "endLine": 12,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reasonOf",
+            "line": 15,
+            "endLine": 19,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toRecord",
+            "line": 22,
+            "endLine": 29,
+            "sites": 11,
+            "killed": 11,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "2d324ac9fbf6",
+            "outcome": "killed"
+          },
+          {
+            "id": "c891f140b333",
+            "outcome": "killed"
+          },
+          {
+            "id": "31a4d54f4fdd",
+            "outcome": "killed"
+          },
+          {
+            "id": "255bcf5ca3f4",
+            "outcome": "killed"
+          },
+          {
+            "id": "82ab119de157",
+            "outcome": "killed"
+          },
+          {
+            "id": "9be34835d94a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7dbfad33745f",
+            "outcome": "killed"
+          },
+          {
+            "id": "1c915d92db26",
+            "outcome": "killed"
+          },
+          {
+            "id": "058c9d0cfeb8",
+            "outcome": "killed"
+          },
+          {
+            "id": "299c918c0a26",
+            "outcome": "killed"
+          },
+          {
+            "id": "94bb7ee5053b",
+            "outcome": "killed"
+          },
+          {
+            "id": "515d1c5249e1",
+            "outcome": "killed"
+          },
+          {
+            "id": "5706d99492a4",
+            "outcome": "killed"
+          },
+          {
+            "id": "15a71cdb299c",
+            "outcome": "killed"
+          },
+          {
+            "id": "8104033aab5c",
+            "outcome": "killed"
+          },
+          {
+            "id": "c761efe4319f",
+            "outcome": "killed"
+          },
+          {
+            "id": "c7113545ea46",
+            "outcome": "killed"
+          },
+          {
+            "id": "58af12d1e46d",
+            "outcome": "killed"
+          },
+          {
+            "id": "afd06588a8f2",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-coverage.test.cjs",
+            "tests/formal-gate.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-judge.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "37f2b85cf67d007c98fa6822bc633c7966a7b3818d1b1a1b98b5b14a7436e41f",
+          "after": "39ff058730ace8c8e1890cd11490868491f2f5c0aabd83a9129ae4fb2aaf445d"
+        }
+      }
+    },
+    {
+      "path": "tests/formal-gate.test.cjs",
+      "test": true,
+      "sha256": "a0d8fa88f823bc6450529cb4ac2ce6acdc5047adb8945222c1d350adf0a4fdf1"
+    },
+    {
+      "path": "tests/formal-coverage.test.cjs",
+      "test": true,
+      "sha256": "ae7032f05e874cc43601de60ea745750967f3d7fec99fcd09b3ff1cb64b335f6"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/formale-diagnosi/01_motivi/output/logs/lcov.info",
+    "sha256": "cbf537c95487d037907f10563301ea622b07e3b260f2a507162bc8c6e932ee9b"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/formale-diagnosi/01_motivi/output/logs/crapper.log",
+      "logSha256": "e06d7bdca9c00046cb0df8f9eaf5f4d8a46a12c5ccbe92cc4f73e0e73057013f"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/formale-diagnosi/01_motivi/output/logs/dryer.log",
+      "logSha256": "e1f17f530002570c9c2c3afc93a3578a67c1423bb700e30e86f246ce5739c96d"
+    },
+    "mutator": {
+      "exit": 0,
+      "log": ".icm/formale-diagnosi/01_motivi/output/logs/mutator.log",
+      "logSha256": "e571cafa076b9897f6d9aedf01941a4fa5360af3a47c837fd60ca683f1daeeac"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/formale-diagnosi/01_motivi/output/logs/dry.edn",
+      "sha256": "8b530f43de3a67a41adc4f838d8f032eac032da5aa522607b513d9748aa1767c"
+    },
+    "corpus": {
+      "count": 224,
+      "sha256": "3520e08d9c2ea12d9127f33c0f09451d5840f4e45f3adc84d014ca64838a70b5"
+    },
+    "analyzed": [
+      {
+        "file": "formal/gate.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal/lib/coverage.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal/test-reporter.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-gate.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-coverage.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 119
+  },
+  "crap": [
+    {
+      "file": "formal/gate.cjs",
+      "name": "applyArg",
+      "line": 27,
+      "endLine": 34,
+      "crap": 5
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "main",
+      "line": 256,
+      "endLine": 270,
+      "crap": 5
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "execute",
+      "line": 220,
+      "endLine": 231,
+      "crap": 4
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "plan",
+      "line": 51,
+      "endLine": 57,
+      "crap": 4
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "exec",
+      "line": 71,
+      "endLine": 95,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "parseArgs",
+      "line": 36,
+      "endLine": 44,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "positive",
+      "line": 18,
+      "endLine": 18,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "prepare",
+      "line": 234,
+      "endLine": 243,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "sections",
+      "line": 155,
+      "endLine": 167,
+      "crap": 3
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "collect",
+      "line": 189,
+      "endLine": 201,
+      "crap": 2
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "entry",
+      "line": 100,
+      "endLine": 103,
+      "crap": 2
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "lineOf",
+      "line": 210,
+      "endLine": 210,
+      "crap": 2
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "runTests",
+      "line": 123,
+      "endLine": 135,
+      "crap": 2
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "watch",
+      "line": 62,
+      "endLine": 69,
+      "crap": 2
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "alteredQuery",
+      "line": 182,
+      "endLine": 185,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "casesOf",
+      "line": 48,
+      "endLine": 48,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "citedFiles",
+      "line": 187,
+      "endLine": 187,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "failures",
+      "line": 213,
+      "endLine": 217,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "fixed",
+      "line": 152,
+      "endLine": 152,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "judgeAll",
+      "line": 169,
+      "endLine": 177,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "loadData",
+      "line": 139,
+      "endLine": 149,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "makeDeps",
+      "line": 245,
+      "endLine": 254,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "modelKind",
+      "line": 151,
+      "endLine": 151,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "report",
+      "line": 203,
+      "endLine": 208,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "runQuery",
+      "line": 117,
+      "endLine": 120,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "runTlc",
+      "line": 105,
+      "endLine": 115,
+      "crap": 1
+    },
+    {
+      "file": "formal/gate.cjs",
+      "name": "sha256",
+      "line": 14,
+      "endLine": 14,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "reasons",
+      "line": 195,
+      "endLine": 205,
+      "crap": 8
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "propertyStatus",
+      "line": 207,
+      "endLine": 216,
+      "crap": 7
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "judgeCode",
+      "line": 179,
+      "endLine": 192,
+      "crap": 6
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "openDefects",
+      "line": 169,
+      "endLine": 177,
+      "crap": 6
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "parseLine",
+      "line": 121,
+      "endLine": 132,
+      "crap": 6
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "classify",
+      "line": 158,
+      "endLine": 163,
+      "crap": 4
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "entryErrors",
+      "line": 33,
+      "endLine": 40,
+      "crap": 4
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "indexResults",
+      "line": 134,
+      "endLine": 148,
+      "crap": 4
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "queryLinkErrors",
+      "line": 80,
+      "endLine": 90,
+      "crap": 4
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "cause",
+      "line": 166,
+      "endLine": 166,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "countsAsCover",
+      "line": 151,
+      "endLine": 155,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "isObject",
+      "line": 6,
+      "endLine": 6,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "listErrors",
+      "line": 43,
+      "endLine": 51,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "propertyErrors",
+      "line": 105,
+      "endLine": 107,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "shapeErrors",
+      "line": 20,
+      "endLine": 28,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "tlcRefs",
+      "line": 60,
+      "endLine": 66,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "validEntry",
+      "line": 30,
+      "endLine": 30,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "validateProperties",
+      "line": 109,
+      "endLine": 118,
+      "crap": 3
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "caseErrors",
+      "line": 54,
+      "endLine": 57,
+      "crap": 2
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "rootErrors",
+      "line": 97,
+      "endLine": 103,
+      "crap": 2
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "tlcShapeErrors",
+      "line": 13,
+      "endLine": 17,
+      "crap": 2
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "when",
+      "line": 10,
+      "endLine": 10,
+      "crap": 2
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "keyOf",
+      "line": 7,
+      "endLine": 7,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "label",
+      "line": 8,
+      "endLine": 8,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "linkErrors",
+      "line": 93,
+      "endLine": 95,
+      "crap": 1
+    },
+    {
+      "file": "formal/lib/coverage.cjs",
+      "name": "tlcLinkErrors",
+      "line": 69,
+      "endLine": 77,
+      "crap": 1
+    },
+    {
+      "file": "formal/test-reporter.cjs",
+      "name": "toRecord",
+      "line": 22,
+      "endLine": 29,
+      "crap": 8
+    },
+    {
+      "file": "formal/test-reporter.cjs",
+      "name": "reasonOf",
+      "line": 15,
+      "endLine": 19,
+      "crap": 7
+    },
+    {
+      "file": "formal/test-reporter.cjs",
+      "name": "statusOf",
+      "line": 7,
+      "endLine": 12,
+      "crap": 4
+    }
+  ],
+  "survivors": [],
+  "uncovered": []
+}
