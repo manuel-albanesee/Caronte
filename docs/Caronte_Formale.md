@@ -25,9 +25,23 @@ I controlli formali verificano le consegne con TLA+ e Z3. Oggi lavorano solo in 
 | auditRetentionDays | 1..90 | 14 |
 
 ## Comando doctor
-`caronte formal doctor [--json]` mostra modalità, fonti, digest, strumenti e diagnosi. Non avvia nessuno strumento.
+`caronte formal doctor [--json]` mostra modalità, fonti, digest, strumenti, Z3 e diagnosi. Non avvia nessuno strumento: di Z3 controlla solo l'impronta del file.
 
-Uscite: 0 nessun requisito attivo assente; 1 requisito attivo assente (in enforce: planner, strumenti o policy host) o kit non installato; 2 uso errato.
+La riga Z3 dice `Z3: verificato`, oppure `Z3: mancante, nessun piano può essere dimostrato` o `Z3: alterato, nessun piano può essere dimostrato` (file diverso da quello installato).
+
+Uscite: 0 nessun requisito attivo assente; 1 requisito attivo assente (in enforce: planner, strumenti, Z3 o policy host) o kit non installato; 2 uso errato.
+
+## Planner
+Il planner controlla che il piano di lavoro si possa eseguire: dipendenze, scadenze, worktree, accessi, profili e prenotazioni.
+
+- Il piano si ricava dal manifest del run oppure si dichiara a mano: con `formalPlan` nel manifest o con un file `plan.dag.json`.
+- Campi di ogni task: `taskId`, `dependsOn`, `duration`, `deadline`, `worktreeId`, `access`, `allowedProfiles`, `reservation`, `stage`.
+- Z3 è sempre eseguito dal gate ICM. Se Z3 manca o è alterato, nessun piano può essere dimostrato.
+- In enforce un piano non dimostrato blocca il gate. In observe il gate lascia passare, avvisa e registra l'esito in `.state-<runId>/plan-result.json`. Con mode off il planner non chiede nulla.
+- Ogni piano non dimostrato lascia anche una riga in `<git-dir>/caronte/formal/audit/audit-AAAA-MM-GG.jsonl`: esito, codice e modalità, senza nomi di fasi né percorsi. I giorni oltre `auditRetentionDays` vengono cancellati.
+- Codici di esito: l'esito dice se il piano è ammesso o quale guasto lo respinge (piano non valido, scadenza impossibile, Z3 mancante o alterato, tempo scaduto, risposta non riconosciuta). Ogni guasto del processo ha il suo codice e nessun guasto ammette il piano.
+- Limite: vale per un piano dichiarato. Dopo il primo controllo ogni modifica conta, anche se il piano precedente era ammesso: al massimo `maxReplans` (0..10, predefinito 2). Restano sempre fissi l'insieme dei task, le dipendenze, i profili ammessi, le scadenze, `maxCost` e `horizon`: cambiarli dà FV_PLAN_FROZEN.
+- Comando: `caronte formal plan <plan.dag.json|run.json> [--json]`. Uscite: 0 piano ammesso; 1 piano respinto o strumenti mancanti; 2 uso errato.
 
 ## Budget della sessione
 - Un run è una sessione: ogni sessione ha il suo registro del budget.
