@@ -144,3 +144,13 @@ test('F08 T07: un runner senza controllo dei test corrispondenti decide con il s
   const { ok, results: [result] } = delivery.check(root, id);
   assert.deepEqual([ok, result.exitCode, result.error, result.ran], [true, 0, undefined, 1]);
 });
+
+test('F08 T07: con un backend che restituisce i testi il log contiene anche gli errori', t => {
+  const VITEST = 'node_modules/vitest/vitest.mjs';
+  const body = "import fs from 'node:fs';\nconsole.log('uscita');\nconsole.error('errore');\nfs.writeFileSync(process.argv[process.argv.indexOf('--outputFile') + 1], JSON.stringify({ numPassedTests: 1 }));\n";
+  const { root, id } = planned(t, ['pass.test.cjs'], { runner: 'vitest', files: { [VITEST]: body } });
+  isolationEnv(t);
+  const { ok, results: [result] } = delivery.check(root, id);
+  assert.deepEqual([ok, result.simulated], [true, true]);
+  assert.deepEqual(fs.readFileSync(result.log, 'utf8').trim().split(/\r?\n/), ['uscita', 'errore']);
+});
