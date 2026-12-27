@@ -1,0 +1,4838 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      12.65,
+      11.34,
+      8.08
+    ]
+  },
+  "stage": "04_ricevuta",
+  "createdAt": "2026-12-27T01:37:10.369Z",
+  "startedAt": "2026-12-27T01:22:06.195Z",
+  "finishedAt": "2026-12-27T01:37:10.369Z",
+  "testCommand": "node --test tests/quality-receipt-runners.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/quality-receipt.cjs",
+      "test": false,
+      "sha256": "a32eca59221fa545881051afb0df44d566708881adf80a4a30722e4469a8908a",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "a32eca59221fa545881051afb0df44d566708881adf80a4a30722e4469a8908a",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/quality-receipt-runners.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/quality-receipt-runners.test.cjs": {
+              "size": 17446,
+              "sha256": "7b5284089f671cc54ca632cada85792225eae5317014f46132c6b27d47dcfd20"
+            }
+          },
+          "deps": "f909176b3fd672dc6d32002647d73be09808d838e51341d1a9f8e715a23806bb"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/qualita-typescript/04_ricevuta/output/logs/mutator-1.log",
+          "sha256": "438bc87e0860149434e901c691ae989bc7a464a7f4f8a6c8f44bfd8318ce9dfb"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/quality-receipt-runners.test.cjs",
+        "sites": 400,
+        "killed": 166,
+        "survived": 112,
+        "uncovered": 122,
+        "executed": 278,
+        "forms": [
+          {
+            "id": "defn/normEol",
+            "line": 23,
+            "endLine": 23,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toPosix",
+            "line": 24,
+            "endLine": 24,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rawSha",
+            "line": 25,
+            "endLine": 25,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sha256Text",
+            "line": 27,
+            "endLine": 29,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readOpt",
+            "line": 31,
+            "endLine": 37,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJson",
+            "line": 39,
+            "endLine": 45,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeAtomic",
+            "line": 47,
+            "endLine": 52,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stageOf",
+            "line": 54,
+            "endLine": 60,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/codeOutputs",
+            "line": 62,
+            "endLine": 64,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gitText",
+            "line": 66,
+            "endLine": 69,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseHunks",
+            "line": 71,
+            "endLine": 77,
+            "sites": 10,
+            "killed": 0,
+            "survived": 10,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diffNoIndex",
+            "line": 79,
+            "endLine": 83,
+            "sites": 6,
+            "killed": 3,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diffTexts",
+            "line": 85,
+            "endLine": 96,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/changedRanges",
+            "line": 98,
+            "endLine": 102,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/differs",
+            "line": 104,
+            "endLine": 107,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/revParse",
+            "line": 109,
+            "endLine": 113,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reviewEntry",
+            "line": 115,
+            "endLine": 118,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diffDigest",
+            "line": 120,
+            "endLine": 120,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validId",
+            "line": 122,
+            "endLine": 125,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/workDir",
+            "line": 127,
+            "endLine": 131,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/loadPlanOf",
+            "line": 133,
+            "endLine": 140,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planTests",
+            "line": 142,
+            "endLine": 152,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planBaseline",
+            "line": 154,
+            "endLine": 159,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/lightRefBase",
+            "line": 163,
+            "endLine": 170,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planBase",
+            "line": 172,
+            "endLine": 177,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/planOutputs",
+            "line": 179,
+            "endLine": 184,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/planTarget",
+            "line": 186,
+            "endLine": 201,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/checkTransferred",
+            "line": 203,
+            "endLine": 207,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/lightBase",
+            "line": 209,
+            "endLine": 215,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/phaseTarget",
+            "line": 217,
+            "endLine": 230,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/targetOf",
+            "line": 232,
+            "endLine": 232,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/outDirOf",
+            "line": 233,
+            "endLine": 233,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/review",
+            "line": 235,
+            "endLine": 255,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spanOf",
+            "line": 258,
+            "endLine": 258,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/innermost",
+            "line": 260,
+            "endLine": 264,
+            "sites": 7,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/touchedEntries",
+            "line": 266,
+            "endLine": 271,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/findEntry",
+            "line": 273,
+            "endLine": 273,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rangesOf",
+            "line": 274,
+            "endLine": 274,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sourceFiles",
+            "line": 275,
+            "endLine": 275,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/missingReceipt",
+            "line": 277,
+            "endLine": 281,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadReceipt",
+            "line": 283,
+            "endLine": 294,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkTestList",
+            "line": 296,
+            "endLine": 301,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runnerOf",
+            "line": 304,
+            "endLine": 307,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTests",
+            "line": 309,
+            "endLine": 317,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/shaReason",
+            "line": 319,
+            "endLine": 322,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkOutput",
+            "line": 324,
+            "endLine": 331,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rangeReasons",
+            "line": 333,
+            "endLine": 339,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/logReason",
+            "line": 341,
+            "endLine": 344,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkCoverage",
+            "line": 346,
+            "endLine": 352,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkTool",
+            "line": 354,
+            "endLine": 357,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkToolLogs",
+            "line": 359,
+            "endLine": 362,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/crapReasons",
+            "line": 364,
+            "endLine": 370,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkCrap",
+            "line": 372,
+            "endLine": 374,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formTouched",
+            "line": 377,
+            "endLine": 382,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/itemReason",
+            "line": 384,
+            "endLine": 388,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/checkForms",
+            "line": 390,
+            "endLine": 395,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/staleReasons",
+            "line": 397,
+            "endLine": 400,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/isObj",
+            "line": 416,
+            "endLine": 416,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isStr",
+            "line": 417,
+            "endLine": 417,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isNum",
+            "line": 418,
+            "endLine": 418,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hits",
+            "line": 419,
+            "endLine": 419,
+            "sites": 5,
+            "killed": 0,
+            "survived": 5,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/defaultToolsDir",
+            "line": 420,
+            "endLine": 420,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/differing",
+            "line": 421,
+            "endLine": 421,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutatorDigest",
+            "line": 424,
+            "endLine": 435,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isExcludedDep",
+            "line": 437,
+            "endLine": 437,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/depsDigest",
+            "line": 439,
+            "endLine": 449,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/testsMap",
+            "line": 451,
+            "endLine": 455,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fingerprint",
+            "line": 459,
+            "endLine": 466,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runnerPrint",
+            "line": 469,
+            "endLine": 472,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutationShape",
+            "line": 474,
+            "endLine": 480,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/timeoutReasons",
+            "line": 482,
+            "endLine": 485,
+            "sites": 5,
+            "killed": 2,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/selectedOf",
+            "line": 487,
+            "endLine": 489,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/commandTests",
+            "line": 491,
+            "endLine": 491,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/coverageReasons",
+            "line": 493,
+            "endLine": 501,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/testListReasons",
+            "line": 503,
+            "endLine": 513,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutationLogReasons",
+            "line": 515,
+            "endLine": 518,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formIsTouched",
+            "line": 520,
+            "endLine": 520,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/normLines",
+            "line": 522,
+            "endLine": 526,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/covers",
+            "line": 529,
+            "endLine": 536,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/linesEnforced",
+            "line": 538,
+            "endLine": 538,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/linesReasons",
+            "line": 540,
+            "endLine": 547,
+            "sites": 5,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/isCount",
+            "line": 549,
+            "endLine": 549,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/countReasons",
+            "line": 552,
+            "endLine": 553,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formCountReasons",
+            "line": 555,
+            "endLine": 555,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formReasons",
+            "line": 557,
+            "endLine": 560,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sumReasons",
+            "line": 562,
+            "endLine": 562,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formsReasons",
+            "line": 564,
+            "endLine": 569,
+            "sites": 6,
+            "killed": 3,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/newFileReasons",
+            "line": 571,
+            "endLine": 571,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diffFingerprint",
+            "line": 573,
+            "endLine": 580,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fingerprintReasons",
+            "line": 582,
+            "endLine": 586,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/samePrintReasons",
+            "line": 588,
+            "endLine": 591,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prefixReason",
+            "line": 593,
+            "endLine": 600,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 9
+          },
+          {
+            "id": "defn/prefixReasons",
+            "line": 602,
+            "endLine": 607,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/reuseReasons",
+            "line": 609,
+            "endLine": 616,
+            "sites": 8,
+            "killed": 1,
+            "survived": 5,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/mutationReasons",
+            "line": 618,
+            "endLine": 634,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cmp",
+            "line": 637,
+            "endLine": 637,
+            "sites": 6,
+            "killed": 0,
+            "survived": 6,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sideHash",
+            "line": 638,
+            "endLine": 638,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryPairId",
+            "line": 641,
+            "endLine": 644,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/dryOriginalPath",
+            "line": 647,
+            "endLine": 650,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/ednAtom",
+            "line": 652,
+            "endLine": 656,
+            "sites": 7,
+            "killed": 3,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednString",
+            "line": 659,
+            "endLine": 659,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednTokens",
+            "line": 661,
+            "endLine": 664,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednMap",
+            "line": 666,
+            "endLine": 669,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isClose",
+            "line": 671,
+            "endLine": 671,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednCollect",
+            "line": 673,
+            "endLine": 680,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednValue",
+            "line": 682,
+            "endLine": 690,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readEdn",
+            "line": 692,
+            "endLine": 692,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ednSide",
+            "line": 694,
+            "endLine": 697,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/ednCandidate",
+            "line": 699,
+            "endLine": 702,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/parseDryEdn",
+            "line": 706,
+            "endLine": 710,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/analyzedOk",
+            "line": 712,
+            "endLine": 712,
+            "sites": 7,
+            "killed": 2,
+            "survived": 5,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sideOk",
+            "line": 713,
+            "endLine": 713,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pairOk",
+            "line": 714,
+            "endLine": 714,
+            "sites": 7,
+            "killed": 0,
+            "survived": 7,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryShape",
+            "line": 726,
+            "endLine": 726,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryLimits",
+            "line": 727,
+            "endLine": 727,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryerExit",
+            "line": 728,
+            "endLine": 728,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/analyzedReason",
+            "line": 730,
+            "endLine": 739,
+            "sites": 8,
+            "killed": 7,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryAnalyzedReasons",
+            "line": 742,
+            "endLine": 742,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/countLines",
+            "line": 744,
+            "endLine": 744,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canarySide",
+            "line": 746,
+            "endLine": 750,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/sideText",
+            "line": 753,
+            "endLine": 756,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/expectedPairs",
+            "line": 758,
+            "endLine": 765,
+            "sites": 7,
+            "killed": 0,
+            "survived": 7,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pairSetReasons",
+            "line": 767,
+            "endLine": 774,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pairSideReasons",
+            "line": 776,
+            "endLine": 784,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/motivatedIds",
+            "line": 786,
+            "endLine": 786,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryEdnReasons",
+            "line": 788,
+            "endLine": 804,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/handoffReasons",
+            "line": 806,
+            "endLine": 820,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryReasons",
+            "line": 822,
+            "endLine": 836,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/v2Reasons",
+            "line": 838,
+            "endLine": 838,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/skippedReasons",
+            "line": 844,
+            "endLine": 847,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/typecheckShape",
+            "line": 849,
+            "endLine": 853,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/typecheckFullReasons",
+            "line": 855,
+            "endLine": 860,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/typecheckReasons",
+            "line": 862,
+            "endLine": 871,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/collectReasons",
+            "line": 873,
+            "endLine": 894,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/check",
+            "line": 896,
+            "endLine": 905,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseEquivalent",
+            "line": 907,
+            "endLine": 911,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/parseReviewArgs",
+            "line": 913,
+            "endLine": 923,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/parsePlanCheck",
+            "line": 925,
+            "endLine": 929,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/parseCheckArgs",
+            "line": 931,
+            "endLine": 935,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/cmdReview",
+            "line": 937,
+            "endLine": 941,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/cmdCheck",
+            "line": 943,
+            "endLine": 950,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/main",
+            "line": 954,
+            "endLine": 967,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "0fa600c90656",
+            "outcome": "survived"
+          },
+          {
+            "id": "686568293766",
+            "outcome": "survived"
+          },
+          {
+            "id": "410af0dc5401",
+            "outcome": "survived"
+          },
+          {
+            "id": "5c221e950450",
+            "outcome": "killed"
+          },
+          {
+            "id": "d4059e3aad96",
+            "outcome": "survived"
+          },
+          {
+            "id": "435a61b519d5",
+            "outcome": "survived"
+          },
+          {
+            "id": "3d5b3a867b4b",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ad8c26c01e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "2f69059f8b7c",
+            "outcome": "survived"
+          },
+          {
+            "id": "9571c002169b",
+            "outcome": "killed"
+          },
+          {
+            "id": "cc427f195be3",
+            "outcome": "killed"
+          },
+          {
+            "id": "db67f28a1230",
+            "outcome": "killed"
+          },
+          {
+            "id": "9411f79bf6d7",
+            "outcome": "killed"
+          },
+          {
+            "id": "5e09a8403554",
+            "outcome": "killed"
+          },
+          {
+            "id": "80dbdecae9cb",
+            "outcome": "killed"
+          },
+          {
+            "id": "d7be47a8acad",
+            "outcome": "killed"
+          },
+          {
+            "id": "0cf51f0c19a1",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe823cc2f787",
+            "outcome": "killed"
+          },
+          {
+            "id": "71b02f12039f",
+            "outcome": "killed"
+          },
+          {
+            "id": "f7bc38e8d631",
+            "outcome": "killed"
+          },
+          {
+            "id": "c34cb9076a12",
+            "outcome": "killed"
+          },
+          {
+            "id": "74675781b4ad",
+            "outcome": "survived"
+          },
+          {
+            "id": "074c6da9c8ff",
+            "outcome": "survived"
+          },
+          {
+            "id": "5a9e2117d132",
+            "outcome": "killed"
+          },
+          {
+            "id": "28df64f25da3",
+            "outcome": "killed"
+          },
+          {
+            "id": "25a5b26ab948",
+            "outcome": "killed"
+          },
+          {
+            "id": "defa16169dab",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb03b8926e5d",
+            "outcome": "killed"
+          },
+          {
+            "id": "55cd53505d16",
+            "outcome": "killed"
+          },
+          {
+            "id": "b763b20f1f63",
+            "outcome": "survived"
+          },
+          {
+            "id": "9cf02ddc53e3",
+            "outcome": "survived"
+          },
+          {
+            "id": "81ee082030e2",
+            "outcome": "survived"
+          },
+          {
+            "id": "08638649c269",
+            "outcome": "survived"
+          },
+          {
+            "id": "f24e65296fc8",
+            "outcome": "survived"
+          },
+          {
+            "id": "c4209bcde59f",
+            "outcome": "survived"
+          },
+          {
+            "id": "545572115962",
+            "outcome": "survived"
+          },
+          {
+            "id": "fc251cad569a",
+            "outcome": "killed"
+          },
+          {
+            "id": "391e9012806b",
+            "outcome": "survived"
+          },
+          {
+            "id": "c555b9dd67d5",
+            "outcome": "killed"
+          },
+          {
+            "id": "76cb533fa242",
+            "outcome": "killed"
+          },
+          {
+            "id": "b74ca30e98c0",
+            "outcome": "killed"
+          },
+          {
+            "id": "c88aded5190a",
+            "outcome": "killed"
+          },
+          {
+            "id": "02a68628fbe1",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1514565c1f3",
+            "outcome": "killed"
+          },
+          {
+            "id": "8ccb0b2758b9",
+            "outcome": "killed"
+          },
+          {
+            "id": "2a48d53d5717",
+            "outcome": "killed"
+          },
+          {
+            "id": "0070a6d8547d",
+            "outcome": "killed"
+          },
+          {
+            "id": "3ad96507b814",
+            "outcome": "killed"
+          },
+          {
+            "id": "56e3ec08fed1",
+            "outcome": "killed"
+          },
+          {
+            "id": "594962d95c3b",
+            "outcome": "killed"
+          },
+          {
+            "id": "d9716c0ed8ad",
+            "outcome": "survived"
+          },
+          {
+            "id": "ed5acf045deb",
+            "outcome": "killed"
+          },
+          {
+            "id": "8c430f13106c",
+            "outcome": "killed"
+          },
+          {
+            "id": "169bbe86d8e8",
+            "outcome": "survived"
+          },
+          {
+            "id": "5e35a1ecc46e",
+            "outcome": "killed"
+          },
+          {
+            "id": "4a8927c7b1e3",
+            "outcome": "killed"
+          },
+          {
+            "id": "1c0557f837b6",
+            "outcome": "survived"
+          },
+          {
+            "id": "fe6661e096c2",
+            "outcome": "killed"
+          },
+          {
+            "id": "f7167e2fbfc3",
+            "outcome": "killed"
+          },
+          {
+            "id": "08aacb3f33db",
+            "outcome": "survived"
+          },
+          {
+            "id": "cb0dc69d2240",
+            "outcome": "survived"
+          },
+          {
+            "id": "32152f9b2ab3",
+            "outcome": "survived"
+          },
+          {
+            "id": "1fee97c1741c",
+            "outcome": "killed"
+          },
+          {
+            "id": "91f6747b4119",
+            "outcome": "killed"
+          },
+          {
+            "id": "50dade0ffd00",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8c3d8242be2",
+            "outcome": "killed"
+          },
+          {
+            "id": "32be6f61ec1c",
+            "outcome": "survived"
+          },
+          {
+            "id": "5f5e39bfdd64",
+            "outcome": "killed"
+          },
+          {
+            "id": "3eb1b6e7dabf",
+            "outcome": "killed"
+          },
+          {
+            "id": "332aa949899a",
+            "outcome": "killed"
+          },
+          {
+            "id": "528f0f7f339c",
+            "outcome": "survived"
+          },
+          {
+            "id": "dbe7dabb56cd",
+            "outcome": "killed"
+          },
+          {
+            "id": "d8da1bbe7b8d",
+            "outcome": "killed"
+          },
+          {
+            "id": "2cab703849f2",
+            "outcome": "killed"
+          },
+          {
+            "id": "5abbce992738",
+            "outcome": "killed"
+          },
+          {
+            "id": "6409e5124dd5",
+            "outcome": "killed"
+          },
+          {
+            "id": "b6c83dc4e02b",
+            "outcome": "killed"
+          },
+          {
+            "id": "a8a85ae13626",
+            "outcome": "killed"
+          },
+          {
+            "id": "0b515a9a7f0d",
+            "outcome": "killed"
+          },
+          {
+            "id": "39c57b24ba9c",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c8bed9560df",
+            "outcome": "survived"
+          },
+          {
+            "id": "e9fa4a043a49",
+            "outcome": "killed"
+          },
+          {
+            "id": "250019cea8b1",
+            "outcome": "survived"
+          },
+          {
+            "id": "f6b0c71e52ea",
+            "outcome": "survived"
+          },
+          {
+            "id": "a79827600285",
+            "outcome": "survived"
+          },
+          {
+            "id": "3da12cac61f0",
+            "outcome": "killed"
+          },
+          {
+            "id": "7c5d631ce943",
+            "outcome": "killed"
+          },
+          {
+            "id": "b7fd6fd8a72e",
+            "outcome": "killed"
+          },
+          {
+            "id": "db9d6038afbf",
+            "outcome": "killed"
+          },
+          {
+            "id": "cb02b894dc67",
+            "outcome": "killed"
+          },
+          {
+            "id": "15490ac20778",
+            "outcome": "killed"
+          },
+          {
+            "id": "361a257ff5a1",
+            "outcome": "survived"
+          },
+          {
+            "id": "5fa92ad158dc",
+            "outcome": "killed"
+          },
+          {
+            "id": "6080324bad13",
+            "outcome": "killed"
+          },
+          {
+            "id": "38846a87d2b9",
+            "outcome": "killed"
+          },
+          {
+            "id": "24220b4ecc1b",
+            "outcome": "killed"
+          },
+          {
+            "id": "0452e626fb81",
+            "outcome": "killed"
+          },
+          {
+            "id": "19a172877f1b",
+            "outcome": "survived"
+          },
+          {
+            "id": "4770d035ce06",
+            "outcome": "survived"
+          },
+          {
+            "id": "56a958c169b8",
+            "outcome": "survived"
+          },
+          {
+            "id": "406ee02efde3",
+            "outcome": "survived"
+          },
+          {
+            "id": "b0f3d70974e5",
+            "outcome": "survived"
+          },
+          {
+            "id": "06b871b13830",
+            "outcome": "survived"
+          },
+          {
+            "id": "c690d0ba5fb9",
+            "outcome": "survived"
+          },
+          {
+            "id": "b7132fcadb21",
+            "outcome": "killed"
+          },
+          {
+            "id": "a2f1790163cb",
+            "outcome": "killed"
+          },
+          {
+            "id": "870f2232ecbc",
+            "outcome": "killed"
+          },
+          {
+            "id": "ca4a5d7c0f66",
+            "outcome": "killed"
+          },
+          {
+            "id": "9688b127c9c5",
+            "outcome": "survived"
+          },
+          {
+            "id": "3ffc2908fab3",
+            "outcome": "survived"
+          },
+          {
+            "id": "d46d67f9260f",
+            "outcome": "survived"
+          },
+          {
+            "id": "0278a4e7b462",
+            "outcome": "killed"
+          },
+          {
+            "id": "ac16ebf63242",
+            "outcome": "survived"
+          },
+          {
+            "id": "f432f1b7dd57",
+            "outcome": "survived"
+          },
+          {
+            "id": "8e87dee041f6",
+            "outcome": "killed"
+          },
+          {
+            "id": "f877905a8619",
+            "outcome": "killed"
+          },
+          {
+            "id": "0a0bfa27805a",
+            "outcome": "survived"
+          },
+          {
+            "id": "5900961516d0",
+            "outcome": "survived"
+          },
+          {
+            "id": "547073c98ada",
+            "outcome": "killed"
+          },
+          {
+            "id": "be4c961fb056",
+            "outcome": "killed"
+          },
+          {
+            "id": "a78f633c9660",
+            "outcome": "survived"
+          },
+          {
+            "id": "ca866bb9efd9",
+            "outcome": "killed"
+          },
+          {
+            "id": "819e026383c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "69fbee09d5e7",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae2ab39c2c04",
+            "outcome": "survived"
+          },
+          {
+            "id": "23274316f9f2",
+            "outcome": "survived"
+          },
+          {
+            "id": "576b650197a3",
+            "outcome": "survived"
+          },
+          {
+            "id": "eaf842ff803b",
+            "outcome": "survived"
+          },
+          {
+            "id": "1874d8c837d4",
+            "outcome": "survived"
+          },
+          {
+            "id": "ce51840b79d5",
+            "outcome": "survived"
+          },
+          {
+            "id": "dc73cfccda3c",
+            "outcome": "survived"
+          },
+          {
+            "id": "20c699723b13",
+            "outcome": "survived"
+          },
+          {
+            "id": "5b7851d6c382",
+            "outcome": "survived"
+          },
+          {
+            "id": "de9ff88b1412",
+            "outcome": "survived"
+          },
+          {
+            "id": "57294902e5a1",
+            "outcome": "killed"
+          },
+          {
+            "id": "33343b2cb573",
+            "outcome": "killed"
+          },
+          {
+            "id": "ca4d087397f8",
+            "outcome": "killed"
+          },
+          {
+            "id": "971732e878fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "911a4f0c973f",
+            "outcome": "survived"
+          },
+          {
+            "id": "c94f6a1ee070",
+            "outcome": "killed"
+          },
+          {
+            "id": "0be33aca88a4",
+            "outcome": "killed"
+          },
+          {
+            "id": "6c8ad5dffbae",
+            "outcome": "killed"
+          },
+          {
+            "id": "5573d9d4364c",
+            "outcome": "killed"
+          },
+          {
+            "id": "92404e3e9a0e",
+            "outcome": "survived"
+          },
+          {
+            "id": "79f380e03051",
+            "outcome": "killed"
+          },
+          {
+            "id": "fa010d5b141a",
+            "outcome": "killed"
+          },
+          {
+            "id": "ee5f21718b96",
+            "outcome": "killed"
+          },
+          {
+            "id": "f6233f4cc0d0",
+            "outcome": "killed"
+          },
+          {
+            "id": "29ec72200ab9",
+            "outcome": "killed"
+          },
+          {
+            "id": "fd4b756de279",
+            "outcome": "killed"
+          },
+          {
+            "id": "40e477b22bef",
+            "outcome": "killed"
+          },
+          {
+            "id": "df5311ca1c5c",
+            "outcome": "survived"
+          },
+          {
+            "id": "4c92304ccc2c",
+            "outcome": "survived"
+          },
+          {
+            "id": "40b901162ac7",
+            "outcome": "killed"
+          },
+          {
+            "id": "da5ec1e2f0f2",
+            "outcome": "killed"
+          },
+          {
+            "id": "0505658eff36",
+            "outcome": "killed"
+          },
+          {
+            "id": "5bcbbc265b8f",
+            "outcome": "killed"
+          },
+          {
+            "id": "0ee4a127134e",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc5883eecf69",
+            "outcome": "killed"
+          },
+          {
+            "id": "001a2acdc409",
+            "outcome": "killed"
+          },
+          {
+            "id": "a1df7d6b5b87",
+            "outcome": "killed"
+          },
+          {
+            "id": "b5c68af326a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb09164d60c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "85f01d4e29ed",
+            "outcome": "survived"
+          },
+          {
+            "id": "51d10a5c7cd5",
+            "outcome": "survived"
+          },
+          {
+            "id": "999e080a51e1",
+            "outcome": "survived"
+          },
+          {
+            "id": "faac12ffb1f9",
+            "outcome": "killed"
+          },
+          {
+            "id": "73bd2952a52f",
+            "outcome": "survived"
+          },
+          {
+            "id": "5fe53ba666cd",
+            "outcome": "killed"
+          },
+          {
+            "id": "f8746069864e",
+            "outcome": "killed"
+          },
+          {
+            "id": "de49c43c135e",
+            "outcome": "killed"
+          },
+          {
+            "id": "0f5efe40cd79",
+            "outcome": "survived"
+          },
+          {
+            "id": "e97d60782bb6",
+            "outcome": "killed"
+          },
+          {
+            "id": "764a274b5bc9",
+            "outcome": "survived"
+          },
+          {
+            "id": "32e3dc6fdc28",
+            "outcome": "survived"
+          },
+          {
+            "id": "9c056d033f1d",
+            "outcome": "survived"
+          },
+          {
+            "id": "21e470b2dc21",
+            "outcome": "survived"
+          },
+          {
+            "id": "5cd431f662a7",
+            "outcome": "survived"
+          },
+          {
+            "id": "76387e591d26",
+            "outcome": "survived"
+          },
+          {
+            "id": "754ae0c706d7",
+            "outcome": "survived"
+          },
+          {
+            "id": "5d807729187d",
+            "outcome": "survived"
+          },
+          {
+            "id": "d311795b2246",
+            "outcome": "survived"
+          },
+          {
+            "id": "0fcc0792eac9",
+            "outcome": "killed"
+          },
+          {
+            "id": "7e0ff95e0044",
+            "outcome": "survived"
+          },
+          {
+            "id": "25831b97bc39",
+            "outcome": "killed"
+          },
+          {
+            "id": "eaf014ae22ab",
+            "outcome": "survived"
+          },
+          {
+            "id": "e7daa7ce8878",
+            "outcome": "survived"
+          },
+          {
+            "id": "0cf868ed87fc",
+            "outcome": "survived"
+          },
+          {
+            "id": "00db916d0aae",
+            "outcome": "survived"
+          },
+          {
+            "id": "b51b33bf0ddb",
+            "outcome": "survived"
+          },
+          {
+            "id": "03b1cda76dee",
+            "outcome": "survived"
+          },
+          {
+            "id": "58c7a2fd614d",
+            "outcome": "survived"
+          },
+          {
+            "id": "a7c8dacec13d",
+            "outcome": "survived"
+          },
+          {
+            "id": "9a7aa8cecc88",
+            "outcome": "survived"
+          },
+          {
+            "id": "98d468cd565e",
+            "outcome": "survived"
+          },
+          {
+            "id": "7196df4d4fd2",
+            "outcome": "killed"
+          },
+          {
+            "id": "2bd82c3e4561",
+            "outcome": "killed"
+          },
+          {
+            "id": "7453f9eeab6d",
+            "outcome": "killed"
+          },
+          {
+            "id": "c1349eb0efa5",
+            "outcome": "killed"
+          },
+          {
+            "id": "55fe8ee94618",
+            "outcome": "killed"
+          },
+          {
+            "id": "f481209e5955",
+            "outcome": "killed"
+          },
+          {
+            "id": "65da075167e1",
+            "outcome": "killed"
+          },
+          {
+            "id": "97c9236a91e1",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a1c65c5d535",
+            "outcome": "killed"
+          },
+          {
+            "id": "8bf747e1f113",
+            "outcome": "killed"
+          },
+          {
+            "id": "61eacf99dfd0",
+            "outcome": "killed"
+          },
+          {
+            "id": "5b25d692c507",
+            "outcome": "survived"
+          },
+          {
+            "id": "639de0f57e0a",
+            "outcome": "killed"
+          },
+          {
+            "id": "1236d4234d39",
+            "outcome": "killed"
+          },
+          {
+            "id": "dcef9477450c",
+            "outcome": "killed"
+          },
+          {
+            "id": "09dfd73dde2b",
+            "outcome": "killed"
+          },
+          {
+            "id": "c285c1178ed8",
+            "outcome": "killed"
+          },
+          {
+            "id": "52ef2a71241f",
+            "outcome": "killed"
+          },
+          {
+            "id": "9bd8abf58bad",
+            "outcome": "survived"
+          },
+          {
+            "id": "9dc7b402ee0f",
+            "outcome": "survived"
+          },
+          {
+            "id": "3966aedd6c0a",
+            "outcome": "survived"
+          },
+          {
+            "id": "7a06ca8476ed",
+            "outcome": "survived"
+          },
+          {
+            "id": "e498105a3cd8",
+            "outcome": "survived"
+          },
+          {
+            "id": "33eca0bbf2a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "db959eadd47d",
+            "outcome": "survived"
+          },
+          {
+            "id": "a1cb751d96c4",
+            "outcome": "killed"
+          },
+          {
+            "id": "b2a8ecf77686",
+            "outcome": "survived"
+          },
+          {
+            "id": "26cd57544fe5",
+            "outcome": "survived"
+          },
+          {
+            "id": "b234694a3df7",
+            "outcome": "survived"
+          },
+          {
+            "id": "17ba10e74da8",
+            "outcome": "killed"
+          },
+          {
+            "id": "e15fb478969a",
+            "outcome": "killed"
+          },
+          {
+            "id": "c4f61c32b76c",
+            "outcome": "killed"
+          },
+          {
+            "id": "48fb9351e200",
+            "outcome": "killed"
+          },
+          {
+            "id": "0be3a906f7a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "11d4a4d44c08",
+            "outcome": "killed"
+          },
+          {
+            "id": "79d8b04354ee",
+            "outcome": "killed"
+          },
+          {
+            "id": "f6979612a399",
+            "outcome": "killed"
+          },
+          {
+            "id": "411e1c475508",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe4408e5d8d0",
+            "outcome": "survived"
+          },
+          {
+            "id": "8814f48c9192",
+            "outcome": "killed"
+          },
+          {
+            "id": "b74fbd3eac88",
+            "outcome": "killed"
+          },
+          {
+            "id": "19bbe56a6cc4",
+            "outcome": "survived"
+          },
+          {
+            "id": "821924811407",
+            "outcome": "survived"
+          },
+          {
+            "id": "cdfdd30bb8d4",
+            "outcome": "survived"
+          },
+          {
+            "id": "9971f70e4325",
+            "outcome": "survived"
+          },
+          {
+            "id": "c77d54bcd6d7",
+            "outcome": "survived"
+          },
+          {
+            "id": "2b5e1581fb44",
+            "outcome": "killed"
+          },
+          {
+            "id": "add979a226e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "7dec95ae5c92",
+            "outcome": "survived"
+          },
+          {
+            "id": "bb6694b7f293",
+            "outcome": "killed"
+          },
+          {
+            "id": "6c9b59d47e84",
+            "outcome": "killed"
+          },
+          {
+            "id": "76ffadde8ca0",
+            "outcome": "survived"
+          },
+          {
+            "id": "7f456658239d",
+            "outcome": "survived"
+          },
+          {
+            "id": "519d4f3f9ddb",
+            "outcome": "survived"
+          },
+          {
+            "id": "d5dc092b9be3",
+            "outcome": "killed"
+          },
+          {
+            "id": "df2414bbb662",
+            "outcome": "survived"
+          },
+          {
+            "id": "b3f3cb8812e9",
+            "outcome": "killed"
+          },
+          {
+            "id": "6c4d61ec9c88",
+            "outcome": "survived"
+          },
+          {
+            "id": "9f24b08aab49",
+            "outcome": "killed"
+          },
+          {
+            "id": "b9cf2a68fe97",
+            "outcome": "killed"
+          },
+          {
+            "id": "7026e0e2fcd8",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea593f082165",
+            "outcome": "killed"
+          },
+          {
+            "id": "d8534f6a6136",
+            "outcome": "survived"
+          },
+          {
+            "id": "c4925bc56069",
+            "outcome": "survived"
+          },
+          {
+            "id": "23328b443536",
+            "outcome": "survived"
+          },
+          {
+            "id": "cbd9dbd3e25b",
+            "outcome": "survived"
+          },
+          {
+            "id": "0721bf9bbccb",
+            "outcome": "survived"
+          },
+          {
+            "id": "3e6ba66c57f3",
+            "outcome": "survived"
+          },
+          {
+            "id": "e6cee7c3750d",
+            "outcome": "survived"
+          },
+          {
+            "id": "382d400a766c",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b4688524789",
+            "outcome": "killed"
+          },
+          {
+            "id": "03e1e7ca5381",
+            "outcome": "killed"
+          },
+          {
+            "id": "8fe1c0408800",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b25358527b4",
+            "outcome": "killed"
+          },
+          {
+            "id": "01d3c88ff2cc",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea9f1a80ebb1",
+            "outcome": "killed"
+          },
+          {
+            "id": "d878b527a4e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "f7304c32285f",
+            "outcome": "killed"
+          },
+          {
+            "id": "4b3e883c6685",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8f8009dff46",
+            "outcome": "killed"
+          },
+          {
+            "id": "e59b050f316b",
+            "outcome": "killed"
+          },
+          {
+            "id": "bf3efa079207",
+            "outcome": "killed"
+          },
+          {
+            "id": "169d9223be41",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/quality-receipt-runners.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "5b3cb429a0f0484a0f6d253a66f5231e42bb9f988beb098805c19d9f82ff9b79",
+          "after": "76c22eed72cc842e4bfa55c699cf89bfebdc1bcd8356938c899b7d5385027b52"
+        }
+      }
+    },
+    {
+      "path": "tests/quality-receipt-runners.test.cjs",
+      "test": true,
+      "sha256": "7b5284089f671cc54ca632cada85792225eae5317014f46132c6b27d47dcfd20"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/qualita-typescript/04_ricevuta/output/logs/lcov.info",
+    "sha256": "e2d633af4ccd9e416a226df69061152e69cab6cc6779d0d951610843dd80062f"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/qualita-typescript/04_ricevuta/output/logs/crapper.log",
+      "logSha256": "79e4ddccc691c80878c7aeff0a875fb964adb696be3897f1564b3eb3a6dda7ca"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/qualita-typescript/04_ricevuta/output/logs/dryer.log",
+      "logSha256": "265f3ce3c36c04f40fde9179d82261d92ce987ad11087f9b99c2ffbd2ac14aed"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/qualita-typescript/04_ricevuta/output/logs/mutator.log",
+      "logSha256": "438bc87e0860149434e901c691ae989bc7a464a7f4f8a6c8f44bfd8318ce9dfb"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/qualita-typescript/04_ricevuta/output/logs/dry.edn",
+      "sha256": "daa6c98ea819e69c4c72621b45eead1c34663c927dff78e87998fc70a9a5943a"
+    },
+    "corpus": {
+      "count": 210,
+      "sha256": "303cfb0a74913d6de3f1665cf9ada87c4d5f9755ebbd2a468619518198a4f8a8"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/quality-receipt.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/quality-receipt-runners.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "c31f9fcd5259",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": "tests/quality-receipt-runners.test.cjs",
+          "start": 26,
+          "end": 29,
+          "sha256": "eb75a75965764200231b14236eae8b96b3ffc4e6a0c4eb7337be461da2689d81"
+        },
+        "right": {
+          "file": "tests/quality-receipt.test.cjs",
+          "start": 32,
+          "end": 35,
+          "sha256": "eb75a75965764200231b14236eae8b96b3ffc4e6a0c4eb7337be461da2689d81"
+        }
+      },
+      {
+        "id": "b2b2f72916e1",
+        "score": 0.833333333333,
+        "touched": true,
+        "left": {
+          "file": "tests/architect-profile.test.cjs",
+          "start": 21,
+          "end": 25,
+          "sha256": "038ac441fad6ffc74f5c01fa559c79ce638a0238a8923366182eee69ebafd910"
+        },
+        "right": {
+          "file": "tests/quality-receipt-runners.test.cjs",
+          "start": 35,
+          "end": 40,
+          "sha256": "16f068c4671deddd6b5f57dfd1c473e68a61f06d763b3745185a5eef8b05d44a"
+        }
+      },
+      {
+        "id": "d62296e9074c",
+        "score": 0.833333333333,
+        "touched": true,
+        "left": {
+          "file": "tests/chain-profile.test.cjs",
+          "start": 18,
+          "end": 22,
+          "sha256": "fa79650b80006fe0ebd7c6cfca81e7bc675b138e21b1b416e8f2006927feb655"
+        },
+        "right": {
+          "file": "tests/quality-receipt-runners.test.cjs",
+          "start": 35,
+          "end": 40,
+          "sha256": "16f068c4671deddd6b5f57dfd1c473e68a61f06d763b3745185a5eef8b05d44a"
+        }
+      }
+    ],
+    "untouched": 116
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "parseReviewArgs",
+      "line": 913,
+      "endLine": 923,
+      "crap": 56
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "prefixReason",
+      "line": 593,
+      "endLine": 600,
+      "crap": 56
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "normLines",
+      "line": 522,
+      "endLine": 526,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "parsePlanCheck",
+      "line": 925,
+      "endLine": 929,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednSide",
+      "line": 694,
+      "endLine": 697,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "main",
+      "line": 954,
+      "endLine": 967,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "reuseReasons",
+      "line": 609,
+      "endLine": 616,
+      "crap": 27.6719
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednAtom",
+      "line": 652,
+      "endLine": 656,
+      "crap": 24.432
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkTransferred",
+      "line": 203,
+      "endLine": 207,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "cmdCheck",
+      "line": 943,
+      "endLine": 950,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "covers",
+      "line": 529,
+      "endLine": 536,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "formTouched",
+      "line": 377,
+      "endLine": 382,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "itemReason",
+      "line": 384,
+      "endLine": 388,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "pairSideReasons",
+      "line": 776,
+      "endLine": 784,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "parseCheckArgs",
+      "line": 931,
+      "endLine": 935,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "analyzedReason",
+      "line": 730,
+      "endLine": 739,
+      "crap": 16.6667
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "mutationShape",
+      "line": 474,
+      "endLine": 480,
+      "crap": 15.5469
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "handoffReasons",
+      "line": 806,
+      "endLine": 820,
+      "crap": 12.4074
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "testListReasons",
+      "line": 503,
+      "endLine": 513,
+      "crap": 12.4074
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "canarySide",
+      "line": 746,
+      "endLine": 750,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednCandidate",
+      "line": 699,
+      "endLine": 702,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "lightBase",
+      "line": 209,
+      "endLine": 215,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "planBase",
+      "line": 172,
+      "endLine": 177,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "planBaseline",
+      "line": 154,
+      "endLine": 159,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "planTarget",
+      "line": 186,
+      "endLine": 201,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "prefixReasons",
+      "line": 602,
+      "endLine": 607,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryEdnReasons",
+      "line": 788,
+      "endLine": 804,
+      "crap": 10.75
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "loadReceipt",
+      "line": 283,
+      "endLine": 294,
+      "crap": 10.75
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "rangeReasons",
+      "line": 333,
+      "endLine": 339,
+      "crap": 10.75
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednValue",
+      "line": 682,
+      "endLine": 690,
+      "crap": 8.8338
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "formsReasons",
+      "line": 564,
+      "endLine": 569,
+      "crap": 8.7407
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "collectReasons",
+      "line": 873,
+      "endLine": 894,
+      "crap": 8.323
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "review",
+      "line": 235,
+      "endLine": 255,
+      "crap": 8.125
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "typecheckShape",
+      "line": 849,
+      "endLine": 853,
+      "crap": 8
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "typecheckReasons",
+      "line": 862,
+      "endLine": 871,
+      "crap": 7
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "timeoutReasons",
+      "line": 482,
+      "endLine": 485,
+      "crap": 6.9679
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "analyzedOk",
+      "line": 712,
+      "endLine": 712,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "cmdReview",
+      "line": 937,
+      "endLine": 941,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "differs",
+      "line": 104,
+      "endLine": 107,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryOriginalPath",
+      "line": 647,
+      "endLine": 650,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryPairId",
+      "line": 641,
+      "endLine": 644,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryerExit",
+      "line": 728,
+      "endLine": 728,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "formReasons",
+      "line": 557,
+      "endLine": 560,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "lightRefBase",
+      "line": 163,
+      "endLine": 170,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "linesReasons",
+      "line": 540,
+      "endLine": 547,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "loadPlanOf",
+      "line": 133,
+      "endLine": 140,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "pairOk",
+      "line": 714,
+      "endLine": 714,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "parseEquivalent",
+      "line": 907,
+      "endLine": 911,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "planOutputs",
+      "line": 179,
+      "endLine": 184,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "planTests",
+      "line": 142,
+      "endLine": 152,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "sideText",
+      "line": 753,
+      "endLine": 756,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "validId",
+      "line": 122,
+      "endLine": 125,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "workDir",
+      "line": 127,
+      "endLine": 131,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "innermost",
+      "line": 260,
+      "endLine": 264,
+      "crap": 5.9259
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "phaseTarget",
+      "line": 217,
+      "endLine": 230,
+      "crap": 5.675
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "check",
+      "line": 896,
+      "endLine": 905,
+      "crap": 5.6667
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "newFileReasons",
+      "line": 571,
+      "endLine": 571,
+      "crap": 5.6667
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "runTests",
+      "line": 309,
+      "endLine": 317,
+      "crap": 5.0488
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "diffFingerprint",
+      "line": 573,
+      "endLine": 580,
+      "crap": 5.024
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "expectedPairs",
+      "line": 758,
+      "endLine": 765,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "sideOk",
+      "line": 713,
+      "endLine": 713,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "depsDigest",
+      "line": 439,
+      "endLine": 449,
+      "crap": 4.5926
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "mutatorDigest",
+      "line": 424,
+      "endLine": 435,
+      "crap": 4.3732
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "diffNoIndex",
+      "line": 79,
+      "endLine": 83,
+      "crap": 4.125
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "parseDryEdn",
+      "line": 706,
+      "endLine": 710,
+      "crap": 4.125
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "parseHunks",
+      "line": 71,
+      "endLine": 77,
+      "crap": 4.125
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "revParse",
+      "line": 109,
+      "endLine": 113,
+      "crap": 4.125
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "selectedOf",
+      "line": 487,
+      "endLine": 489,
+      "crap": 4.125
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "mutationReasons",
+      "line": 618,
+      "endLine": 634,
+      "crap": 3.1406
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "shaReason",
+      "line": 319,
+      "endLine": 322,
+      "crap": 3.1406
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryReasons",
+      "line": 822,
+      "endLine": 836,
+      "crap": 3.072
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednMap",
+      "line": 666,
+      "endLine": 669,
+      "crap": 3.072
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednTokens",
+      "line": 661,
+      "endLine": 664,
+      "crap": 3.072
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "fingerprintReasons",
+      "line": 582,
+      "endLine": 586,
+      "crap": 3.072
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "touchedEntries",
+      "line": 266,
+      "endLine": 271,
+      "crap": 3.072
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "coverageReasons",
+      "line": 493,
+      "endLine": 501,
+      "crap": 3.0417
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkTool",
+      "line": 354,
+      "endLine": 357,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkToolLogs",
+      "line": 359,
+      "endLine": 362,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "cmp",
+      "line": 637,
+      "endLine": 637,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "hits",
+      "line": 419,
+      "endLine": 419,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "isClose",
+      "line": 671,
+      "endLine": 671,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "isObj",
+      "line": 416,
+      "endLine": 416,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "linesEnforced",
+      "line": 538,
+      "endLine": 538,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "logReason",
+      "line": 341,
+      "endLine": 344,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "runnerPrint",
+      "line": 469,
+      "endLine": 472,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "skippedReasons",
+      "line": 844,
+      "endLine": 847,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "typecheckFullReasons",
+      "line": 855,
+      "endLine": 860,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "changedRanges",
+      "line": 98,
+      "endLine": 102,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkOutput",
+      "line": 324,
+      "endLine": 331,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "gitText",
+      "line": 66,
+      "endLine": 69,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "motivatedIds",
+      "line": 786,
+      "endLine": 786,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "mutationLogReasons",
+      "line": 515,
+      "endLine": 518,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "outDirOf",
+      "line": 233,
+      "endLine": 233,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "rangesOf",
+      "line": 274,
+      "endLine": 274,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "readJson",
+      "line": 39,
+      "endLine": 45,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "targetOf",
+      "line": 232,
+      "endLine": 232,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "fingerprint",
+      "line": 459,
+      "endLine": 466,
+      "crap": 2.1481
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "stageOf",
+      "line": 54,
+      "endLine": 60,
+      "crap": 2.1481
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "crapReasons",
+      "line": 364,
+      "endLine": 370,
+      "crap": 2.0625
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkCoverage",
+      "line": 346,
+      "endLine": 352,
+      "crap": 2.032
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "testsMap",
+      "line": 451,
+      "endLine": 455,
+      "crap": 2.032
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkTestList",
+      "line": 296,
+      "endLine": 301,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "codeOutputs",
+      "line": 62,
+      "endLine": 64,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "commandTests",
+      "line": 491,
+      "endLine": 491,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "defaultToolsDir",
+      "line": 420,
+      "endLine": 420,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednCollect",
+      "line": 673,
+      "endLine": 680,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "ednString",
+      "line": 659,
+      "endLine": 659,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "formIsTouched",
+      "line": 520,
+      "endLine": 520,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "isCount",
+      "line": 549,
+      "endLine": 549,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "isExcludedDep",
+      "line": 437,
+      "endLine": 437,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "isNum",
+      "line": 418,
+      "endLine": 418,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "readOpt",
+      "line": 31,
+      "endLine": 37,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "runnerOf",
+      "line": 304,
+      "endLine": 307,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "samePrintReasons",
+      "line": 588,
+      "endLine": 591,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "sideHash",
+      "line": 638,
+      "endLine": 638,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "staleReasons",
+      "line": 397,
+      "endLine": 400,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "sumReasons",
+      "line": 562,
+      "endLine": 562,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkCrap",
+      "line": 372,
+      "endLine": 374,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "checkForms",
+      "line": 390,
+      "endLine": 395,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "countLines",
+      "line": 744,
+      "endLine": 744,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "countReasons",
+      "line": 552,
+      "endLine": 553,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "diffDigest",
+      "line": 120,
+      "endLine": 120,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "diffTexts",
+      "line": 85,
+      "endLine": 96,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "differing",
+      "line": 421,
+      "endLine": 421,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryAnalyzedReasons",
+      "line": 742,
+      "endLine": 742,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryLimits",
+      "line": 727,
+      "endLine": 727,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "dryShape",
+      "line": 726,
+      "endLine": 726,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "findEntry",
+      "line": 273,
+      "endLine": 273,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "formCountReasons",
+      "line": 555,
+      "endLine": 555,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "isStr",
+      "line": 417,
+      "endLine": 417,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "missingReceipt",
+      "line": 277,
+      "endLine": 281,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "normEol",
+      "line": 23,
+      "endLine": 23,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "pairSetReasons",
+      "line": 767,
+      "endLine": 774,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "rawSha",
+      "line": 25,
+      "endLine": 25,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "readEdn",
+      "line": 692,
+      "endLine": 692,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "reviewEntry",
+      "line": 115,
+      "endLine": 118,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "sha256Text",
+      "line": 27,
+      "endLine": 29,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "sourceFiles",
+      "line": 275,
+      "endLine": 275,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "spanOf",
+      "line": 258,
+      "endLine": 258,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "toPosix",
+      "line": 24,
+      "endLine": 24,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "v2Reasons",
+      "line": 838,
+      "endLine": 838,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/quality-receipt.cjs",
+      "name": "writeAtomic",
+      "line": 47,
+      "endLine": 52,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "0fa600c90656",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/analyzedOk",
+      "start": 30559,
+      "end": 30561,
+      "line": 712,
+      "endLine": 712
+    },
+    {
+      "id": "686568293766",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/analyzedOk",
+      "start": 30576,
+      "end": 30578,
+      "line": 712,
+      "endLine": 712
+    },
+    {
+      "id": "410af0dc5401",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/analyzedOk",
+      "start": 30592,
+      "end": 30594,
+      "line": 712,
+      "endLine": 712
+    },
+    {
+      "id": "d4059e3aad96",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/analyzedOk",
+      "start": 30625,
+      "end": 30627,
+      "line": 712,
+      "endLine": 712
+    },
+    {
+      "id": "435a61b519d5",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/analyzedOk",
+      "start": 30641,
+      "end": 30644,
+      "line": 712,
+      "endLine": 712
+    },
+    {
+      "id": "2f69059f8b7c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/analyzedReason",
+      "start": 31856,
+      "end": 31859,
+      "line": 730,
+      "endLine": 739
+    },
+    {
+      "id": "74675781b4ad",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/checkForms",
+      "start": 15941,
+      "end": 15942,
+      "line": 390,
+      "endLine": 395
+    },
+    {
+      "id": "074c6da9c8ff",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/checkForms",
+      "start": 15943,
+      "end": 15944,
+      "line": 390,
+      "endLine": 395
+    },
+    {
+      "id": "b763b20f1f63",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/checkToolLogs",
+      "start": 14340,
+      "end": 14342,
+      "line": 359,
+      "endLine": 362
+    },
+    {
+      "id": "9cf02ddc53e3",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmp",
+      "start": 27404,
+      "end": 27405,
+      "line": 637,
+      "endLine": 637
+    },
+    {
+      "id": "81ee082030e2",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmp",
+      "start": 27410,
+      "end": 27411,
+      "line": 637,
+      "endLine": 637
+    },
+    {
+      "id": "08638649c269",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmp",
+      "start": 27411,
+      "end": 27412,
+      "line": 637,
+      "endLine": 637
+    },
+    {
+      "id": "f24e65296fc8",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmp",
+      "start": 27417,
+      "end": 27418,
+      "line": 637,
+      "endLine": 637
+    },
+    {
+      "id": "c4209bcde59f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmp",
+      "start": 27423,
+      "end": 27424,
+      "line": 637,
+      "endLine": 637
+    },
+    {
+      "id": "545572115962",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmp",
+      "start": 27427,
+      "end": 27428,
+      "line": 637,
+      "endLine": 637
+    },
+    {
+      "id": "391e9012806b",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/codeOutputs",
+      "start": 2375,
+      "end": 2377,
+      "line": 62,
+      "endLine": 64
+    },
+    {
+      "id": "d9716c0ed8ad",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/crapReasons",
+      "start": 14697,
+      "end": 14699,
+      "line": 364,
+      "endLine": 370
+    },
+    {
+      "id": "169bbe86d8e8",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/depsDigest",
+      "start": 18480,
+      "end": 18483,
+      "line": 439,
+      "endLine": 449
+    },
+    {
+      "id": "1c0557f837b6",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/depsDigest",
+      "start": 18611,
+      "end": 18614,
+      "line": 439,
+      "endLine": 449
+    },
+    {
+      "id": "08aacb3f33db",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/diffNoIndex",
+      "start": 3016,
+      "end": 3017,
+      "line": 79,
+      "endLine": 83
+    },
+    {
+      "id": "cb0dc69d2240",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/diffNoIndex",
+      "start": 3043,
+      "end": 3046,
+      "line": 79,
+      "endLine": 83
+    },
+    {
+      "id": "32152f9b2ab3",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/diffNoIndex",
+      "start": 3047,
+      "end": 3048,
+      "line": 79,
+      "endLine": 83
+    },
+    {
+      "id": "32be6f61ec1c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/diffTexts",
+      "start": 3535,
+      "end": 3539,
+      "line": 85,
+      "endLine": 96
+    },
+    {
+      "id": "528f0f7f339c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/dryEdnReasons",
+      "start": 35380,
+      "end": 35381,
+      "line": 788,
+      "endLine": 804
+    },
+    {
+      "id": "4c8bed9560df",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednAtom",
+      "start": 28135,
+      "end": 28137,
+      "line": 652,
+      "endLine": 656
+    },
+    {
+      "id": "250019cea8b1",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednAtom",
+      "start": 28162,
+      "end": 28165,
+      "line": 652,
+      "endLine": 656
+    },
+    {
+      "id": "f6b0c71e52ea",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednAtom",
+      "start": 28202,
+      "end": 28204,
+      "line": 652,
+      "endLine": 656
+    },
+    {
+      "id": "a79827600285",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednAtom",
+      "start": 28205,
+      "end": 28206,
+      "line": 652,
+      "endLine": 656
+    },
+    {
+      "id": "361a257ff5a1",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednTokens",
+      "start": 28607,
+      "end": 28608,
+      "line": 661,
+      "endLine": 664
+    },
+    {
+      "id": "19a172877f1b",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33078,
+      "end": 33080,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "4770d035ce06",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33311,
+      "end": 33313,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "56a958c169b8",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33324,
+      "end": 33326,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "406ee02efde3",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33327,
+      "end": 33328,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "b0f3d70974e5",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33357,
+      "end": 33359,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "06b871b13830",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33360,
+      "end": 33361,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "c690d0ba5fb9",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/expectedPairs",
+      "start": 33427,
+      "end": 33429,
+      "line": 758,
+      "endLine": 765
+    },
+    {
+      "id": "9688b127c9c5",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formCountReasons",
+      "start": 23503,
+      "end": 23504,
+      "line": 555,
+      "endLine": 555
+    },
+    {
+      "id": "3ffc2908fab3",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formIsTouched",
+      "start": 22103,
+      "end": 22105,
+      "line": 520,
+      "endLine": 520
+    },
+    {
+      "id": "d46d67f9260f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formIsTouched",
+      "start": 22111,
+      "end": 22113,
+      "line": 520,
+      "endLine": 520
+    },
+    {
+      "id": "ac16ebf63242",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formsReasons",
+      "start": 24066,
+      "end": 24069,
+      "line": 564,
+      "endLine": 569
+    },
+    {
+      "id": "f432f1b7dd57",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formsReasons",
+      "start": 24070,
+      "end": 24071,
+      "line": 564,
+      "endLine": 569
+    },
+    {
+      "id": "0a0bfa27805a",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formsReasons",
+      "start": 24085,
+      "end": 24086,
+      "line": 564,
+      "endLine": 569
+    },
+    {
+      "id": "5900961516d0",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/gitText",
+      "start": 2525,
+      "end": 2526,
+      "line": 66,
+      "endLine": 69
+    },
+    {
+      "id": "a78f633c9660",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/handoffReasons",
+      "start": 35543,
+      "end": 35544,
+      "line": 806,
+      "endLine": 820
+    },
+    {
+      "id": "ae2ab39c2c04",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/handoffReasons",
+      "start": 36200,
+      "end": 36201,
+      "line": 806,
+      "endLine": 820
+    },
+    {
+      "id": "23274316f9f2",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/hits",
+      "start": 17277,
+      "end": 17280,
+      "line": 419,
+      "endLine": 419
+    },
+    {
+      "id": "576b650197a3",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/hits",
+      "start": 17287,
+      "end": 17289,
+      "line": 419,
+      "endLine": 419
+    },
+    {
+      "id": "eaf842ff803b",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/hits",
+      "start": 17316,
+      "end": 17318,
+      "line": 419,
+      "endLine": 419
+    },
+    {
+      "id": "1874d8c837d4",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/hits",
+      "start": 17321,
+      "end": 17323,
+      "line": 419,
+      "endLine": 419
+    },
+    {
+      "id": "ce51840b79d5",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/hits",
+      "start": 17326,
+      "end": 17328,
+      "line": 419,
+      "endLine": 419
+    },
+    {
+      "id": "dc73cfccda3c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/innermost",
+      "start": 10018,
+      "end": 10020,
+      "line": 260,
+      "endLine": 264
+    },
+    {
+      "id": "20c699723b13",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/innermost",
+      "start": 10027,
+      "end": 10029,
+      "line": 260,
+      "endLine": 264
+    },
+    {
+      "id": "5b7851d6c382",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/innermost",
+      "start": 10040,
+      "end": 10042,
+      "line": 260,
+      "endLine": 264
+    },
+    {
+      "id": "de9ff88b1412",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/innermost",
+      "start": 10113,
+      "end": 10114,
+      "line": 260,
+      "endLine": 264
+    },
+    {
+      "id": "911a4f0c973f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/isCount",
+      "start": 23189,
+      "end": 23191,
+      "line": 549,
+      "endLine": 549
+    },
+    {
+      "id": "92404e3e9a0e",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/isNum",
+      "start": 17216,
+      "end": 17218,
+      "line": 418,
+      "endLine": 418
+    },
+    {
+      "id": "df5311ca1c5c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/linesEnforced",
+      "start": 22704,
+      "end": 22706,
+      "line": 538,
+      "endLine": 538
+    },
+    {
+      "id": "4c92304ccc2c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/linesEnforced",
+      "start": 22715,
+      "end": 22718,
+      "line": 538,
+      "endLine": 538
+    },
+    {
+      "id": "85f01d4e29ed",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/mutationShape",
+      "start": 20151,
+      "end": 20153,
+      "line": 474,
+      "endLine": 480
+    },
+    {
+      "id": "51d10a5c7cd5",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/mutationShape",
+      "start": 20164,
+      "end": 20166,
+      "line": 474,
+      "endLine": 480
+    },
+    {
+      "id": "999e080a51e1",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/mutationShape",
+      "start": 20167,
+      "end": 20168,
+      "line": 474,
+      "endLine": 480
+    },
+    {
+      "id": "73bd2952a52f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/mutatorDigest",
+      "start": 17957,
+      "end": 17959,
+      "line": 424,
+      "endLine": 435
+    },
+    {
+      "id": "0f5efe40cd79",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/newFileReasons",
+      "start": 24344,
+      "end": 24347,
+      "line": 571,
+      "endLine": 571
+    },
+    {
+      "id": "764a274b5bc9",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30807,
+      "end": 30809,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "32e3dc6fdc28",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30822,
+      "end": 30824,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "9c056d033f1d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30840,
+      "end": 30842,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "21e470b2dc21",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30853,
+      "end": 30856,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "5cd431f662a7",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30857,
+      "end": 30861,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "76387e591d26",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30862,
+      "end": 30864,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "754ae0c706d7",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairOk",
+      "start": 30880,
+      "end": 30882,
+      "line": 714,
+      "endLine": 714
+    },
+    {
+      "id": "5d807729187d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairSetReasons",
+      "start": 33792,
+      "end": 33793,
+      "line": 767,
+      "endLine": 774
+    },
+    {
+      "id": "d311795b2246",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairSetReasons",
+      "start": 33930,
+      "end": 33931,
+      "line": 767,
+      "endLine": 774
+    },
+    {
+      "id": "7e0ff95e0044",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseDryEdn",
+      "start": 30400,
+      "end": 30402,
+      "line": 706,
+      "endLine": 710
+    },
+    {
+      "id": "eaf014ae22ab",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2724,
+      "end": 2725,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "e7daa7ce8878",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2752,
+      "end": 2755,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "0cf868ed87fc",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2768,
+      "end": 2769,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "00db916d0aae",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2803,
+      "end": 2804,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "b51b33bf0ddb",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2805,
+      "end": 2806,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "03b1cda76dee",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2823,
+      "end": 2824,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "58c7a2fd614d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2831,
+      "end": 2832,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "a7c8dacec13d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2833,
+      "end": 2834,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "9a7aa8cecc88",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2852,
+      "end": 2853,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "98d468cd565e",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseHunks",
+      "start": 2854,
+      "end": 2855,
+      "line": 71,
+      "endLine": 77
+    },
+    {
+      "id": "5b25d692c507",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/rangeReasons",
+      "start": 13108,
+      "end": 13109,
+      "line": 333,
+      "endLine": 339
+    },
+    {
+      "id": "9bd8abf58bad",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/reuseReasons",
+      "start": 26396,
+      "end": 26397,
+      "line": 609,
+      "endLine": 616
+    },
+    {
+      "id": "9dc7b402ee0f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/reuseReasons",
+      "start": 26406,
+      "end": 26408,
+      "line": 609,
+      "endLine": 616
+    },
+    {
+      "id": "3966aedd6c0a",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/reuseReasons",
+      "start": 26409,
+      "end": 26410,
+      "line": 609,
+      "endLine": 616
+    },
+    {
+      "id": "7a06ca8476ed",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/reuseReasons",
+      "start": 26428,
+      "end": 26430,
+      "line": 609,
+      "endLine": 616
+    },
+    {
+      "id": "e498105a3cd8",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/reuseReasons",
+      "start": 26431,
+      "end": 26432,
+      "line": 609,
+      "endLine": 616
+    },
+    {
+      "id": "db959eadd47d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/revParse",
+      "start": 4081,
+      "end": 4083,
+      "line": 109,
+      "endLine": 113
+    },
+    {
+      "id": "b2a8ecf77686",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/review",
+      "start": 9187,
+      "end": 9189,
+      "line": 235,
+      "endLine": 255
+    },
+    {
+      "id": "26cd57544fe5",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/review",
+      "start": 9451,
+      "end": 9452,
+      "line": 235,
+      "endLine": 255
+    },
+    {
+      "id": "b234694a3df7",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/review",
+      "start": 9504,
+      "end": 9506,
+      "line": 235,
+      "endLine": 255
+    },
+    {
+      "id": "fe4408e5d8d0",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/selectedOf",
+      "start": 20681,
+      "end": 20683,
+      "line": 487,
+      "endLine": 489
+    },
+    {
+      "id": "19bbe56a6cc4",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sideHash",
+      "start": 27465,
+      "end": 27468,
+      "line": 638,
+      "endLine": 638
+    },
+    {
+      "id": "821924811407",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sideOk",
+      "start": 30705,
+      "end": 30707,
+      "line": 713,
+      "endLine": 713
+    },
+    {
+      "id": "cdfdd30bb8d4",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sideOk",
+      "start": 30722,
+      "end": 30724,
+      "line": 713,
+      "endLine": 713
+    },
+    {
+      "id": "9971f70e4325",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sideOk",
+      "start": 30740,
+      "end": 30742,
+      "line": 713,
+      "endLine": 713
+    },
+    {
+      "id": "c77d54bcd6d7",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sideOk",
+      "start": 30756,
+      "end": 30758,
+      "line": 713,
+      "endLine": 713
+    },
+    {
+      "id": "7dec95ae5c92",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/spanOf",
+      "start": 9917,
+      "end": 9918,
+      "line": 258,
+      "endLine": 258
+    },
+    {
+      "id": "76ffadde8ca0",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sumReasons",
+      "start": 23741,
+      "end": 23742,
+      "line": 562,
+      "endLine": 562
+    },
+    {
+      "id": "7f456658239d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sumReasons",
+      "start": 23754,
+      "end": 23755,
+      "line": 562,
+      "endLine": 562
+    },
+    {
+      "id": "519d4f3f9ddb",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sumReasons",
+      "start": 23768,
+      "end": 23771,
+      "line": 562,
+      "endLine": 562
+    },
+    {
+      "id": "df2414bbb662",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/testListReasons",
+      "start": 21381,
+      "end": 21383,
+      "line": 503,
+      "endLine": 513
+    },
+    {
+      "id": "6c4d61ec9c88",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/testListReasons",
+      "start": 21411,
+      "end": 21413,
+      "line": 503,
+      "endLine": 513
+    },
+    {
+      "id": "d8534f6a6136",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/timeoutReasons",
+      "start": 20518,
+      "end": 20520,
+      "line": 482,
+      "endLine": 485
+    },
+    {
+      "id": "c4925bc56069",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/timeoutReasons",
+      "start": 20532,
+      "end": 20534,
+      "line": 482,
+      "endLine": 485
+    },
+    {
+      "id": "23328b443536",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/timeoutReasons",
+      "start": 20535,
+      "end": 20536,
+      "line": 482,
+      "endLine": 485
+    },
+    {
+      "id": "cbd9dbd3e25b",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/touchedEntries",
+      "start": 10265,
+      "end": 10268,
+      "line": 266,
+      "endLine": 271
+    },
+    {
+      "id": "0721bf9bbccb",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/touchedEntries",
+      "start": 10339,
+      "end": 10342,
+      "line": 266,
+      "endLine": 271
+    },
+    {
+      "id": "3e6ba66c57f3",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/touchedEntries",
+      "start": 10448,
+      "end": 10451,
+      "line": 266,
+      "endLine": 271
+    },
+    {
+      "id": "e6cee7c3750d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/touchedEntries",
+      "start": 10457,
+      "end": 10459,
+      "line": 266,
+      "endLine": 271
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "fb9bc55b60ec",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/differs",
+      "line": 104,
+      "endLine": 107,
+      "count": 4
+    },
+    {
+      "id": "d3f18da6787f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/validId",
+      "line": 122,
+      "endLine": 125,
+      "count": 1
+    },
+    {
+      "id": "80560adc077f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/workDir",
+      "line": 127,
+      "endLine": 131,
+      "count": 1
+    },
+    {
+      "id": "bc25930f5cd9",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/planBaseline",
+      "line": 154,
+      "endLine": 159,
+      "count": 1
+    },
+    {
+      "id": "8a33b2123729",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/planBase",
+      "line": 172,
+      "endLine": 177,
+      "count": 3
+    },
+    {
+      "id": "d1910ff2c621",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/planOutputs",
+      "line": 179,
+      "endLine": 184,
+      "count": 1
+    },
+    {
+      "id": "e27301bf0b81",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/planTarget",
+      "line": 186,
+      "endLine": 201,
+      "count": 2
+    },
+    {
+      "id": "64998c51b7a8",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/checkTransferred",
+      "line": 203,
+      "endLine": 207,
+      "count": 3
+    },
+    {
+      "id": "c16de3fd5fb1",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/lightBase",
+      "line": 209,
+      "endLine": 215,
+      "count": 2
+    },
+    {
+      "id": "ae39fda720eb",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/innermost",
+      "line": 260,
+      "endLine": 264,
+      "count": 3
+    },
+    {
+      "id": "65fb71a3395a",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/formTouched",
+      "line": 377,
+      "endLine": 382,
+      "count": 8
+    },
+    {
+      "id": "3f8e514c6706",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/itemReason",
+      "line": 384,
+      "endLine": 388,
+      "count": 3
+    },
+    {
+      "id": "24f927c120bb",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/staleReasons",
+      "line": 397,
+      "endLine": 400,
+      "count": 1
+    },
+    {
+      "id": "5c67d7cc7fb0",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/normLines",
+      "line": 522,
+      "endLine": 526,
+      "count": 4
+    },
+    {
+      "id": "fbfcd112cdbf",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/covers",
+      "line": 529,
+      "endLine": 536,
+      "count": 8
+    },
+    {
+      "id": "f197cb35bbfd",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/linesReasons",
+      "line": 540,
+      "endLine": 547,
+      "count": 4
+    },
+    {
+      "id": "8c6ef7e3f937",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/prefixReason",
+      "line": 593,
+      "endLine": 600,
+      "count": 9
+    },
+    {
+      "id": "d93cb85bd33c",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/prefixReasons",
+      "line": 602,
+      "endLine": 607,
+      "count": 1
+    },
+    {
+      "id": "c1eb9f123731",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/reuseReasons",
+      "line": 609,
+      "endLine": 616,
+      "count": 2
+    },
+    {
+      "id": "008b237ca5ca",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/dryPairId",
+      "line": 641,
+      "endLine": 644,
+      "count": 6
+    },
+    {
+      "id": "b6aad1c4aa8f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/dryOriginalPath",
+      "line": 647,
+      "endLine": 650,
+      "count": 1
+    },
+    {
+      "id": "7e3e20af4bb9",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednSide",
+      "line": 694,
+      "endLine": 697,
+      "count": 7
+    },
+    {
+      "id": "06379e071688",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/ednCandidate",
+      "line": 699,
+      "endLine": 702,
+      "count": 3
+    },
+    {
+      "id": "3fc96cfa78e0",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/canarySide",
+      "line": 746,
+      "endLine": 750,
+      "count": 5
+    },
+    {
+      "id": "acdff597abb0",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/sideText",
+      "line": 753,
+      "endLine": 756,
+      "count": 3
+    },
+    {
+      "id": "dfa1e0ec5c27",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/pairSideReasons",
+      "line": 776,
+      "endLine": 784,
+      "count": 3
+    },
+    {
+      "id": "fc78503a094f",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseEquivalent",
+      "line": 907,
+      "endLine": 911,
+      "count": 2
+    },
+    {
+      "id": "9a9517985500",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseReviewArgs",
+      "line": 913,
+      "endLine": 923,
+      "count": 8
+    },
+    {
+      "id": "4b9682afbe5e",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parsePlanCheck",
+      "line": 925,
+      "endLine": 929,
+      "count": 10
+    },
+    {
+      "id": "a654912e399d",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/parseCheckArgs",
+      "line": 931,
+      "endLine": 935,
+      "count": 7
+    },
+    {
+      "id": "91fe1e0de11e",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmdReview",
+      "line": 937,
+      "endLine": 941,
+      "count": 1
+    },
+    {
+      "id": "ee3472724ff6",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/cmdCheck",
+      "line": 943,
+      "endLine": 950,
+      "count": 2
+    },
+    {
+      "id": "8fae050355e9",
+      "file": ".claude/routing/quality-receipt.cjs",
+      "form": "defn/main",
+      "line": 954,
+      "endLine": 967,
+      "count": 3
+    }
+  ]
+}

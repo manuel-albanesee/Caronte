@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "runId": "qualita-typescript-001",
+  "objective": "Controllo qualita per TypeScript (node, vitest, jest) con registro dei runner, scelta prudente dei test, tipi con il tsc del progetto e modelli TLA+ e Z3 in una suite propria, base 573104e, secondo .icm/qualita-typescript/input/decisione.md (il punto 12 prevale).",
+  "stages": [
+    {
+      "id": "01_modelli",
+      "objective": "Modelli prima del codice: rules.cjs, gate --suite, suite ts-quality con T01 (TLA+) e T02 (Z3, C9); gate predefinito invariato (punti 1, 4, 7, 11.1, 12; caso 21).",
+      "contract": ".icm/qualita-typescript/01_modelli/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-typescript/input/decisione.md",
+        "formal/properties.json",
+        "formal/z3/smt.cjs",
+        "formal/lib/judge.cjs",
+        "tests/formal-models.test.cjs",
+        "tests/formal-z3-queries.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/rules.cjs",
+        "formal/gate.cjs",
+        "formal/suites/ts-quality.json",
+        "formal/ts-quality/properties.json",
+        "formal/ts-quality/findings.json",
+        "formal/ts-quality/cases.json",
+        "formal/ts-quality/expected.json",
+        "formal/ts-quality/queries.cjs",
+        "formal/ts-quality/tla/QualityReceipt.tla",
+        "formal/ts-quality/tla/QR_SAFE.cfg",
+        "formal/ts-quality/tla/QR_M1.cfg",
+        "formal/ts-quality/tla/QR_M2.cfg",
+        "formal/ts-quality/tla/QR_M3.cfg",
+        "formal/ts-quality/tla/QR_M4.cfg",
+        "formal/ts-quality/tla/QR_PROBE_NeverVitestAccepted.cfg",
+        "tests/formal-ts-quality.test.cjs",
+        ".icm/qualita-typescript/01_modelli/output/quality.json",
+        ".icm/qualita-typescript/01_modelli/output/review.json",
+        ".icm/qualita-typescript/01_modelli/output/qualita-typescript-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');\nconst S='01_modelli',B='573104e',R='.icm/qualita-typescript',D=R+'/'+S+'/output',H=D+'/qualita-typescript-001/handoff.md';\nconst OUT=['.claude/routing/rules.cjs','formal/gate.cjs','formal/suites/ts-quality.json','formal/ts-quality/properties.json','formal/ts-quality/findings.json','formal/ts-quality/cases.json','formal/ts-quality/expected.json','formal/ts-quality/queries.cjs','formal/ts-quality/tla/QualityReceipt.tla','formal/ts-quality/tla/QR_SAFE.cfg','formal/ts-quality/tla/QR_M1.cfg','formal/ts-quality/tla/QR_M2.cfg','formal/ts-quality/tla/QR_M3.cfg','formal/ts-quality/tla/QR_M4.cfg','formal/ts-quality/tla/QR_PROBE_NeverVitestAccepted.cfg'],CHG=['formal/gate.cjs'],TESTS=['tests/formal-ts-quality.test.cjs'],RT=['tests/formal-ts-quality.test.cjs'],NEW=['tests/formal-ts-quality.test.cjs'];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--','install.cjs','.claude/hooks/validate-agent-brief.cjs','.claude/routing/icm.cjs','.claude/routing/delivery.cjs','formal/properties.json','formal/tla','formal/z3','tests/formal-models.test.cjs','tests/formal-z3-queries.test.cjs','CLAUDE.md'])!==0)fail('file Non toccati del punto 1 modificati rispetto a '+B);\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst J=path.join(os.tmpdir(),'icm-ts-quality-'+S+'-'+process.pid+'.json');\nnode(['formal/gate.cjs','--suite','formal/suites/ts-quality.json','--json',J],'suite ts-quality fallita');\nconst P=JSON.parse(fs.readFileSync(J,'utf8')).properties||[];fs.rmSync(J,{force:true});\nfor(const id of ['T01','T02']){const p=P.find(x=>x.id===id);if(!p||!p.modello.ok||!p.mutanti.ok)fail(id+': assente, modello che non regge o mutante non violato')}\nconst n=k=>P.reduce((s,x)=>s+x.modello[k].length+x.mutanti[k].length,0);\nif(n('casi')!==6||n('query')!==8)fail('attesi 6 casi TLC e 8 query, trovati '+n('casi')+' e '+n('query'));\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_runner",
+      "objective": "Registro dei runner (runners.cjs) e bail-runner con --runner (punti 2, 3, 7 grammatica, 12 C1 C4 C7; casi 8, 17, 18 per runArgs, coverageArgs e bail-runner).",
+      "contract": ".icm/qualita-typescript/02_runner/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-typescript/input/decisione.md",
+        ".icm/qualita-typescript/01_modelli/output/qualita-typescript-001/handoff.md",
+        ".claude/routing/rules.cjs",
+        ".claude/routing/delivery.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/runners.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        "tests/ub-runners.test.cjs",
+        "tests/ub-runners-grammar.test.cjs",
+        ".icm/qualita-typescript/02_runner/output/quality.json",
+        ".icm/qualita-typescript/02_runner/output/review.json",
+        ".icm/qualita-typescript/02_runner/output/qualita-typescript-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_modelli"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');\nconst S='02_runner',B='573104e',R='.icm/qualita-typescript',D=R+'/'+S+'/output',H=D+'/qualita-typescript-001/handoff.md';\nconst OUT=['.claude/routing/runners.cjs','tools/ub-quality/bail-runner.cjs'],CHG=['tools/ub-quality/bail-runner.cjs'],TESTS=['tests/ub-runners.test.cjs','tests/ub-runners-grammar.test.cjs'],RT=['tests/ub-runners.test.cjs','tests/ub-runners-grammar.test.cjs'],NEW=['tests/ub-runners.test.cjs','tests/ub-runners-grammar.test.cjs'];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--','install.cjs','.claude/hooks/validate-agent-brief.cjs','.claude/routing/icm.cjs','.claude/routing/delivery.cjs','formal/properties.json','formal/tla','formal/z3','tests/formal-models.test.cjs','tests/formal-z3-queries.test.cjs','CLAUDE.md'])!==0)fail('file Non toccati del punto 1 modificati rispetto a '+B);\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst M=require(path.resolve('.claude/routing/runners.cjs'));\nfor(const k of ['parseTestCommand','formatTestCommand','runArgs','coverageArgs','missingPrereqs','runnerVersion','bailCommand'])if(typeof M[k]!=='function')fail('export mancante in runners.cjs: '+k);\nconst pc=M.parseTestCommand('node --test a.test.cjs')||{};eq([pc.runner,pc.tests],['node',['a.test.cjs']],'parseTestCommand node');\neq(M.runArgs('node',['a.test.cjs'],'22.24.0'),['--test','a.test.cjs'],'runArgs node con soli file JS');\neq(M.bailCommand('node',['a.test.cjs']),'node tools/ub-quality/bail-runner.cjs a.test.cjs','bailCommand node identico a oggi');\nif(run(['tools/ub-quality/bail-runner.cjs','--runner=x','a.test.cjs'],{stdio:'ignore'}).status!==2)fail('bail-runner --runner=x: atteso exit 2');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_ub_quality",
+      "objective": "ub-quality: registro, scelta prudente dei test, copertura per runner, tipi con tsc (punti 3, 4, 6, 12 C2 C3 C4 C7 C8; casi 1-7, 9-11, 18 copertura, 19); T02 verificata.",
+      "contract": ".icm/qualita-typescript/03_ub_quality/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-typescript/input/decisione.md",
+        ".icm/qualita-typescript/02_runner/output/qualita-typescript-001/handoff.md",
+        ".claude/routing/rules.cjs",
+        ".claude/routing/runners.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        ".claude/routing/delivery.cjs",
+        "formal/suites/ts-quality.json",
+        "formal/ts-quality/properties.json"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        "tests/ub-quality-select-ts.test.cjs",
+        "tests/ub-quality.test.cjs",
+        ".icm/qualita-typescript/03_ub_quality/output/quality.json",
+        ".icm/qualita-typescript/03_ub_quality/output/review.json",
+        ".icm/qualita-typescript/03_ub_quality/output/qualita-typescript-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_runner"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');\nconst S='03_ub_quality',B='573104e',R='.icm/qualita-typescript',D=R+'/'+S+'/output',H=D+'/qualita-typescript-001/handoff.md';\nconst OUT=['tools/ub-quality/ub-quality.cjs'],CHG=['tools/ub-quality/ub-quality.cjs','tests/ub-quality.test.cjs'],TESTS=['tests/ub-quality-select-ts.test.cjs','tests/ub-quality.test.cjs'],RT=['tests/ub-quality-select-ts.test.cjs','tests/ub-quality.test.cjs'],NEW=['tests/ub-quality-select-ts.test.cjs'];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--','install.cjs','.claude/hooks/validate-agent-brief.cjs','.claude/routing/icm.cjs','.claude/routing/delivery.cjs','formal/properties.json','formal/tla','formal/z3','tests/formal-models.test.cjs','tests/formal-z3-queries.test.cjs','CLAUDE.md'])!==0)fail('file Non toccati del punto 1 modificati rispetto a '+B);\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst J=path.join(os.tmpdir(),'icm-ts-quality-'+S+'-'+process.pid+'.json');\nnode(['formal/gate.cjs','--suite','formal/suites/ts-quality.json','--json',J],'suite ts-quality fallita');\nconst T2=(JSON.parse(fs.readFileSync(J,'utf8')).properties||[]).find(x=>x.id==='T02');fs.rmSync(J,{force:true});\nif(!T2||T2.stato!=='verificata')fail('T02 non verificata: '+(T2?T2.stato+' '+(T2.motivi||[]).join('; '):'assente'));\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "04_ricevuta",
+      "objective": "quality-receipt: check e impronta per runner, .mts/.cts, typecheck (punti 3, 6, 12 C6 C7; casi 12, 12b, 13-16, 18 check); suite --strict verde.",
+      "contract": ".icm/qualita-typescript/04_ricevuta/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-typescript/input/decisione.md",
+        ".icm/qualita-typescript/03_ub_quality/output/qualita-typescript-001/handoff.md",
+        ".claude/routing/rules.cjs",
+        ".claude/routing/runners.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        ".claude/routing/delivery.cjs",
+        "formal/suites/ts-quality.json",
+        "formal/ts-quality/properties.json"
+      ],
+      "outputs": [
+        ".claude/routing/quality-receipt.cjs",
+        "tests/quality-receipt-runners.test.cjs",
+        ".icm/qualita-typescript/04_ricevuta/output/quality.json",
+        ".icm/qualita-typescript/04_ricevuta/output/review.json",
+        ".icm/qualita-typescript/04_ricevuta/output/qualita-typescript-001/handoff.md"
+      ],
+      "dependsOn": [
+        "03_ub_quality"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');\nconst S='04_ricevuta',B='573104e',R='.icm/qualita-typescript',D=R+'/'+S+'/output',H=D+'/qualita-typescript-001/handoff.md';\nconst OUT=['.claude/routing/quality-receipt.cjs'],CHG=['.claude/routing/quality-receipt.cjs'],TESTS=['tests/quality-receipt-runners.test.cjs'],RT=['tests/quality-receipt-runners.test.cjs'],NEW=['tests/quality-receipt-runners.test.cjs'];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--','install.cjs','.claude/hooks/validate-agent-brief.cjs','.claude/routing/icm.cjs','.claude/routing/delivery.cjs','formal/properties.json','formal/tla','formal/z3','tests/formal-models.test.cjs','tests/formal-z3-queries.test.cjs','CLAUDE.md'])!==0)fail('file Non toccati del punto 1 modificati rispetto a '+B);\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nnode(['formal/gate.cjs','--suite','formal/suites/ts-quality.json','--strict'],'suite ts-quality --strict fallita');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "05_integrazione",
+      "objective": "Integrazione: percorso leggero, policy, CI, testi del punto 10, decisione registrata, previous-files (C5), registro del confronto con i tempi; caso 20 e prova reale vitest e jest (punti 5, 8, 10, 11.5, 12 C5).",
+      "contract": ".icm/qualita-typescript/05_integrazione/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-typescript/input/decisione.md",
+        ".icm/qualita-typescript/04_ricevuta/output/qualita-typescript-001/handoff.md",
+        ".claude/routing/rules.cjs",
+        ".claude/routing/runners.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        "install.cjs",
+        "tests/kit-extra-assets.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/light-path.cjs",
+        ".claude/routing/policy.json",
+        ".github/workflows/tests.yml",
+        "CHANGELOG.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".claude/routing/CONSEGNA.md",
+        "GUIDA.md",
+        "docs/decisioni/controllo-qualita-typescript-registro-runner.md",
+        "docs/confronto-formale.md",
+        "previous-files.json",
+        "tests/light-path.test.cjs",
+        ".icm/qualita-typescript/05_integrazione/output/quality.json",
+        ".icm/qualita-typescript/05_integrazione/output/review.json",
+        ".icm/qualita-typescript/05_integrazione/output/qualita-typescript-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_ricevuta"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');\nconst S='05_integrazione',B='573104e',R='.icm/qualita-typescript',D=R+'/'+S+'/output',H=D+'/qualita-typescript-001/handoff.md';\nconst OUT=['.claude/routing/light-path.cjs','.claude/routing/policy.json','tests/light-path.test.cjs','.github/workflows/tests.yml','CHANGELOG.md','.claude/skills/ub-mode/SKILL.md','.claude/routing/CONSEGNA.md','GUIDA.md','docs/decisioni/controllo-qualita-typescript-registro-runner.md','docs/confronto-formale.md','previous-files.json'],CHG=['.claude/routing/light-path.cjs','.claude/routing/policy.json','tests/light-path.test.cjs','.github/workflows/tests.yml','CHANGELOG.md','.claude/skills/ub-mode/SKILL.md','.claude/routing/CONSEGNA.md','GUIDA.md','previous-files.json'],TESTS=['tests/light-path.test.cjs','tests/kit-extra-assets.test.cjs'],RT=['tests/light-path.test.cjs'],NEW=[];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--','install.cjs','.claude/hooks/validate-agent-brief.cjs','.claude/routing/icm.cjs','.claude/routing/delivery.cjs','formal/properties.json','formal/tla','formal/z3','tests/formal-models.test.cjs','tests/formal-z3-queries.test.cjs','CLAUDE.md'])!==0)fail('file Non toccati del punto 1 modificati rispetto a '+B);\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst LP=JSON.parse(fs.readFileSync('.claude/routing/policy.json','utf8')).lightPath||{};\neq(LP.qualityRunners,['node','vitest','jest'],'policy.json lightPath.qualityRunners');eq(LP.qualityExt,['.js','.cjs','.mjs','.jsx','.ts','.tsx','.mts','.cts'],'policy.json lightPath.qualityExt');\nif(!fs.readFileSync('.github/workflows/tests.yml','utf8').includes('node formal/gate.cjs --suite formal/suites/ts-quality.json'))fail('tests.yml senza il passo della suite ts-quality');\nconst CF=fs.readFileSync('docs/confronto-formale.md','utf8');for(const id of ['D5','D-check'])if(!new RegExp('^\\\\|\\\\s*'+id+'\\\\s*\\\\|','m').test(CF))fail('riga '+id+' assente in docs/confronto-formale.md');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');\n"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
