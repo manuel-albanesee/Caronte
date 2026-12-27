@@ -1,5 +1,11 @@
 # Changelog
 
+## RIUSO: scelta di riuso scritta nelle deleghe di scrittura
+
+- Ogni delega di scrittura dichiara in INPUT `RIUSO: <percorso>#<simbolo>` oppure `RIUSO: nessuno: <motivo>`. Se manca o è malformato, la delega è negata con `brief_invalid`.
+- Il validatore controlla solo forma, esistenza del file e simbolo. Non valuta la scelta e `nessuno: <motivo>` è sempre accettato. Per correzioni meccaniche, test e documenti: `RIUSO: nessuno: nessuna funzione nuova`.
+- Nuova decisione `dec-20261227-riuso-scelta-scritta`, che supera `dec-20261226-riuso-suggerimento`.
+
 ## Analisi statica: avviso, /correggi-lint e controllo in CI
 
 - A inizio sessione Caronte avvisa solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Altrimenti resta in silenzio.
