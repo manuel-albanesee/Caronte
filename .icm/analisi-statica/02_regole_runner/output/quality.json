@@ -1,0 +1,538 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      9.31,
+      7.74,
+      4.22
+    ]
+  },
+  "stage": "02_regole_runner",
+  "createdAt": "2026-12-27T03:12:16.328Z",
+  "startedAt": "2026-12-27T03:11:25.005Z",
+  "finishedAt": "2026-12-27T03:12:16.328Z",
+  "testCommand": "node --test tests/eslint-rules.test.cjs tests/eslint-runner.test.cjs",
+  "files": [
+    {
+      "path": "tools/static-analysis/eslint-rules.cjs",
+      "test": false,
+      "sha256": "f3156ef1b9a42fda2214776584fd8c6dc22f75792d1fe79db9ca8bfadb41fb2c",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "f3156ef1b9a42fda2214776584fd8c6dc22f75792d1fe79db9ca8bfadb41fb2c",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/eslint-rules.test.cjs tests/eslint-runner.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/eslint-rules.test.cjs": {
+              "size": 5606,
+              "sha256": "9975a61a6e04844abc47296ff4692e38dfab546ca5d28ab7718a25c60067bee3"
+            },
+            "tests/eslint-runner.test.cjs": {
+              "size": 5587,
+              "sha256": "f4cd4cd8458323f1203b600b14e636d26cb779615abdc2ffe24c58066434a942"
+            }
+          },
+          "deps": "789e56438421823ced1e589e475e80bd46fb95e53abf745e007d245772e1c6c7"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/analisi-statica/02_regole_runner/output/logs/mutator-1.log",
+          "sha256": "b48376f041bebaf17beceea31ca06aa9903b9e92d13cda160e04678f8faf75a2"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/eslint-rules.test.cjs tests/eslint-runner.test.cjs",
+        "sites": 3,
+        "killed": 3,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 3,
+        "forms": [
+          {
+            "id": "defn/sonar",
+            "line": 6,
+            "endLine": 6,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canonical",
+            "line": 43,
+            "endLine": 47,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rulesSha256",
+            "line": 49,
+            "endLine": 52,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "f48e1586ee08",
+            "outcome": "killed"
+          },
+          {
+            "id": "e3cfa1807b14",
+            "outcome": "killed"
+          },
+          {
+            "id": "f4aeb7bf4480",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/eslint-rules.test.cjs",
+            "tests/eslint-runner.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "b2dc8fd08158b066efc138aaeaba39ec725863349d06a6491bb0b642a603a461",
+          "after": "727d2810e71fdd2652be68eed599d5f841c977d9a9790562c07b204aac16db7f"
+        }
+      }
+    },
+    {
+      "path": "tools/static-analysis/eslint-runner.cjs",
+      "test": false,
+      "sha256": "58575a2afff2b25a943736a2dab4d3d7098098da7be1fe44c8ae48fa6c140b0c",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "58575a2afff2b25a943736a2dab4d3d7098098da7be1fe44c8ae48fa6c140b0c",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/eslint-runner.test.cjs tests/eslint-rules.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/eslint-rules.test.cjs": {
+              "size": 5606,
+              "sha256": "9975a61a6e04844abc47296ff4692e38dfab546ca5d28ab7718a25c60067bee3"
+            },
+            "tests/eslint-runner.test.cjs": {
+              "size": 5587,
+              "sha256": "f4cd4cd8458323f1203b600b14e636d26cb779615abdc2ffe24c58066434a942"
+            }
+          },
+          "deps": "d3750451b612fa87610d0bc69d9b73e5def2786dc0d7c8c226028ae8ba82f31a"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/analisi-statica/02_regole_runner/output/logs/mutator-2.log",
+          "sha256": "9eff36230d4421deb6cb583f436779b25a496ef2f289fa2bd6c764fb09b0c74d"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/eslint-runner.test.cjs tests/eslint-rules.test.cjs",
+        "sites": 9,
+        "killed": 8,
+        "survived": 1,
+        "uncovered": 0,
+        "executed": 9,
+        "forms": [
+          {
+            "id": "defn/ruleLevels",
+            "line": 16,
+            "endLine": 18,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/testOffLevels",
+            "line": 20,
+            "endLine": 22,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/language",
+            "line": 24,
+            "endLine": 26,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildConfig",
+            "line": 28,
+            "endLine": 36,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toFindings",
+            "line": 38,
+            "endLine": 46,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadTools",
+            "line": 48,
+            "endLine": 53,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lintAll",
+            "line": 55,
+            "endLine": 70,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readStdin",
+            "line": 72,
+            "endLine": 79,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 81,
+            "endLine": 85,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "1d2159a0bf67",
+            "outcome": "killed"
+          },
+          {
+            "id": "d0e9448e3f9c",
+            "outcome": "killed"
+          },
+          {
+            "id": "1d28d7469ebb",
+            "outcome": "survived"
+          },
+          {
+            "id": "13f50fd36fec",
+            "outcome": "killed"
+          },
+          {
+            "id": "71707653de88",
+            "outcome": "killed"
+          },
+          {
+            "id": "c1b9ddb68b70",
+            "outcome": "killed"
+          },
+          {
+            "id": "82532bdd5fd2",
+            "outcome": "killed"
+          },
+          {
+            "id": "fe68c72a5c0c",
+            "outcome": "killed"
+          },
+          {
+            "id": "b915f2eed1b7",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/eslint-runner.test.cjs",
+            "tests/eslint-rules.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "7b1ede21c914a60272515391a53d09fa3b28e6f1a632d8ff8ddfa49b543f1963",
+          "after": "f2ec34a75614cfc2177dc73bce4d02cf5937a6a72cba08ec472bb97de475b89c"
+        }
+      }
+    },
+    {
+      "path": "tools/static-analysis/analyzers.cjs",
+      "test": false,
+      "sha256": "15b1013c1d1877d33be7ec523c57a7deb8e7b36ae225ab3a314d00ab0a6cf8f4",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "15b1013c1d1877d33be7ec523c57a7deb8e7b36ae225ab3a314d00ab0a6cf8f4",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/eslint-runner.test.cjs tests/eslint-rules.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/eslint-rules.test.cjs": {
+              "size": 5606,
+              "sha256": "9975a61a6e04844abc47296ff4692e38dfab546ca5d28ab7718a25c60067bee3"
+            },
+            "tests/eslint-runner.test.cjs": {
+              "size": 5587,
+              "sha256": "f4cd4cd8458323f1203b600b14e636d26cb779615abdc2ffe24c58066434a942"
+            }
+          },
+          "deps": "37b5d6ce5d8bfc4f2b4b3f8c48f35ec8e00819f09972f5f7866f3ee6fcbc3e00"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/analisi-statica/02_regole_runner/output/logs/mutator-3.log",
+          "sha256": "b0f5ddd94813f5aa19458dfd6a7fd7a9b79f084b9c204260944c591d43156e35"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/eslint-runner.test.cjs tests/eslint-rules.test.cjs",
+        "sites": 1,
+        "killed": 1,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 1,
+        "forms": [
+          {
+            "id": "defn/analyzerFor",
+            "line": 7,
+            "endLine": 9,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "2db5fc89b289",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/eslint-runner.test.cjs",
+            "tests/eslint-rules.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "13d8674766bfce42bdfbe68b54edeb13e3148fc9ecd5078d463f81adee12c7fc",
+          "after": "f3a5d280c40ef704679fabab295d7cd85cbe0d655fd0e7979f1038b347f57241"
+        }
+      }
+    },
+    {
+      "path": "tests/eslint-rules.test.cjs",
+      "test": true,
+      "sha256": "9975a61a6e04844abc47296ff4692e38dfab546ca5d28ab7718a25c60067bee3"
+    },
+    {
+      "path": "tests/eslint-runner.test.cjs",
+      "test": true,
+      "sha256": "f4cd4cd8458323f1203b600b14e636d26cb779615abdc2ffe24c58066434a942"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/analisi-statica/02_regole_runner/output/logs/lcov.info",
+    "sha256": "40a0e0b50581b3c526d40616cf56b89feb9c64eb315bc6b20657a3f136d3bacf"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/analisi-statica/02_regole_runner/output/logs/crapper.log",
+      "logSha256": "be2ea9ef4b674193fdad78f0eab86c3514533963cb57c241ba1c4a182d739748"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/analisi-statica/02_regole_runner/output/logs/dryer.log",
+      "logSha256": "a4e448a70e289453160b6c62da47c782e915662e02d567274786cb33269de218"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/analisi-statica/02_regole_runner/output/logs/mutator.log",
+      "logSha256": "6e4c970f6890902a122b2e64577192487e765b75fe3a99a8834502223c069f12"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/analisi-statica/02_regole_runner/output/logs/dry.edn",
+      "sha256": "f2c990dec64171aa72221ff37018134efe0a8167a8e3d2e9f7516d24f5430100"
+    },
+    "corpus": {
+      "count": 217,
+      "sha256": "38e5dbceb506556aba5b92750ed937f246e77f09f670de8e666ef9a2ed6482b0"
+    },
+    "analyzed": [
+      {
+        "file": "tools/static-analysis/eslint-rules.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tools/static-analysis/eslint-runner.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tools/static-analysis/analyzers.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/eslint-rules.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/eslint-runner.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 123
+  },
+  "crap": [
+    {
+      "file": "tools/static-analysis/eslint-rules.cjs",
+      "name": "canonical",
+      "line": 43,
+      "endLine": 47,
+      "crap": 4
+    },
+    {
+      "file": "tools/static-analysis/eslint-rules.cjs",
+      "name": "rulesSha256",
+      "line": 49,
+      "endLine": 52,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-rules.cjs",
+      "name": "sonar",
+      "line": 6,
+      "endLine": 6,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "toFindings",
+      "line": 38,
+      "endLine": 46,
+      "crap": 5
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "lintAll",
+      "line": 55,
+      "endLine": 70,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "ruleLevels",
+      "line": 16,
+      "endLine": 18,
+      "crap": 2
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "buildConfig",
+      "line": 28,
+      "endLine": 36,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "language",
+      "line": 24,
+      "endLine": 26,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "loadTools",
+      "line": 48,
+      "endLine": 53,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "main",
+      "line": 81,
+      "endLine": 85,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "readStdin",
+      "line": 72,
+      "endLine": 79,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "name": "testOffLevels",
+      "line": 20,
+      "endLine": 22,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/analyzers.cjs",
+      "name": "analyzerFor",
+      "line": 7,
+      "endLine": 9,
+      "crap": 2
+    }
+  ],
+  "survivors": [
+    {
+      "id": "1d28d7469ebb",
+      "file": "tools/static-analysis/eslint-runner.cjs",
+      "form": "defn/lintAll",
+      "start": 2245,
+      "end": 2250,
+      "line": 55,
+      "endLine": 70
+    }
+  ],
+  "uncovered": []
+}
