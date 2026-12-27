@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "runId": "formale-autopilota-001",
+  "objective": "PR 14 (P06b, R7; T27, T28, T29, T32; F10): autopilota con stato transazionale v2: scritture sotto state.withLock con commitIf su revision e stopEpoch, impronta con policy e worktree pulito, transizioni deterministiche, migrazione da v1, errore dell'hook Stop che non continua mai.",
+  "stages": [
+    {
+      "id": "01_autopilota",
+      "objective": "autopilot.cjs: stato v2, withLock (250 ms Stop, 1000 ms prompt e CLI), commitIf, impronta con policy e file non tracciati, transizioni, migrazione v1, errore interno dell'hook Stop; test in tests/autopilot-v2.test.cjs; docs/Caronte_Autopilota.md aggiornato.",
+      "contract": ".icm/formale-autopilota/01_autopilota/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-autopilota/input/decisione.md"
+      ],
+      "outputs": [
+        ".claude/routing/autopilot.cjs",
+        "tests/autopilot-v2.test.cjs",
+        "tests/autopilot.test.cjs",
+        "tests/autopilot-hook.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "tests/formal-baseline-tools.test.cjs",
+        "docs/Caronte_Autopilota.md",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-autopilota/01_autopilota/output/quality.json",
+        ".icm/formale-autopilota/01_autopilota/output/review.json",
+        ".icm/formale-autopilota/01_autopilota/output/formale-autopilota-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-autopilota/01_autopilota",
+          "--tests",
+          "tests/autopilot-v2.test.cjs",
+          "tests/autopilot.test.cjs",
+          "tests/formal-baseline-tools.test.cjs",
+          "tests/autopilot-hook.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
