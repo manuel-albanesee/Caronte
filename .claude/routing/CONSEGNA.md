@@ -88,6 +88,10 @@ Se dopo il lavoro un file di codice differisce dalla baseline della radice, nasc
 
 Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via ICM restano disponibili.
 
+### Problemi vecchi dell'analisi statica
+
+Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo.
+
 ### Stop dopo due correzioni fallite
 
 Una correzione fallita è un piano revisionato che cambia almeno un file di codice e in cui un test mirato fallisce davvero (codice di uscita diverso da 0, senza errore di avvio). La causa è il test: runner e file, il selettore non conta. Dopo due correzioni fallite consecutive sullo stesso test, senza un suo pass in un piano di codice in mezzo, è negata la delega di scrittura che tocca quel test o i file di codice di quelle correzioni. Non contano timeout, errori di avvio, processi uccisi, ricevute obsolete o non eseguite, diff vuoto e piani di soli test (prova o fase rossa TDD).
