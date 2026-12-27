@@ -285,6 +285,7 @@ function tscRun({ tsc, withTsc = true, tsconfig = true, files = ['src/a.ts', 'te
   const calls = [];
   const lines = [];
   const spawn = (cmd, args, opts) => {
+    if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: '' }; // il passo lint e' provato in tests/ub-quality-lint.test.cjs
     calls.push({ cmd, args, opts });
     if (args && args[0] === TSC_FILE) return tsc ? tsc(root) : { status: 0, stdout: '' };
     if (cmd === process.execPath) {
