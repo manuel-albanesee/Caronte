@@ -12,6 +12,9 @@ fase 03 riporta nel rapporto. Il giro completo e l'elenco dei sopravvissuti li f
 - implementazione-haiku: `tests/ptc-handles.test.cjs`, `tests/ptc-run-desc.test.cjs` (nuovi casi, casi esistenti
   invariati), handoff `output/formale-finale-001/handoff.md` con tabella mutante, file:riga, esito (ucciso dal test X
   oppure motivo), riga `Dryer: ...` e log azioni e motivi.
+- implementazione-haiku: `tests/ptc-local.test.cjs`, solo il test «scadenza su regex bloccata via worker_thread»: la
+  scadenza di 100 ms era più corta dell'avvio del worker su un runner Windows lento (CI fallita con calls 0 invece di 1);
+  passa a 2000 ms con le stesse asserzioni.
 - Orchestratore: rilancia mutator sui file di codice colpiti con i test della fase e confronta con la tabella.
 
 ## Ricevuta di qualita
@@ -23,12 +26,12 @@ Solo gli outputs del manifest. Se a fine giro completo servono altri file di tes
 outputs tramite architetto-icm prima della delega: non scriverli senza quel passaggio.
 
 ## Test mirati
-`node --test tests/ptc-handles.test.cjs tests/ptc-run-desc.test.cjs`
+`node --test tests/ptc-handles.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-local.test.cjs`
 
 ## Criteri
 Ogni sopravvissuto del giro completo ucciso da un test oppure motivato nell'handoff; test esistenti invariati e verdi;
 nessun test saltato o todo.
-Verify: `node --test tests/ptc-handles.test.cjs tests/ptc-run-desc.test.cjs`.
+Verify: `node --test tests/ptc-handles.test.cjs tests/ptc-run-desc.test.cjs tests/ptc-local.test.cjs`.
 
 ## Arresto
 Fermarsi quando i test mirati passano e la tabella copre tutti i sopravvissuti; per modificare codice, un input o un file

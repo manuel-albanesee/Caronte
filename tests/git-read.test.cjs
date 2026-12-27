@@ -55,15 +55,15 @@ function withMuteGit(t, mute, body) {
   t.after(() => fs.rmSync(repo, { recursive: true, force: true, maxRetries: 5 }));
   execFileSync('git', ['init', '-q'], { cwd: repo });
   const script = `
-    const cp = require('node:child_process'); const real = cp.spawnSync; let left = ${mute}, reads = 0;
+    const cp = require('node:child_process'); const real = cp.spawnSync; let left = ${mute}, reads = 0, room;
     cp.spawnSync = (command, args, options) => {
       if (!args.includes('rev-parse')) return real(command, args, options);
-      reads++;
+      reads++; room = options.maxBuffer;
       return left-- > 0 ? { status: 1, signal: null, stdout: options.encoding ? '' : Buffer.alloc(0), stderr: options.encoding ? '' : Buffer.alloc(0) } : real(command, args, options);
     };
     const load = file => require(require('node:path').join(${JSON.stringify(ROOT)}, file)); const repo = ${JSON.stringify(repo)};
     let value; try { value = (() => { ${body} })(); } catch (error) { value = { error: error.message }; }
-    process.stdout.write(JSON.stringify({ value, reads }));`;
+    process.stdout.write(JSON.stringify({ value, reads, room }));`;
   const run = spawnSync(process.execPath, ['-e', script], { cwd: repo, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   return { repo, ...JSON.parse(run.stdout) };
@@ -88,8 +88,9 @@ test('la consegna riporta comando e stato quando Git resta muto due volte', t =>
 });
 
 test('la consegna prosegue se Git resta muto una volta sola', t => {
-  const { value } = withMuteGit(t, 1, "return load('.claude/routing/delivery.cjs').check(repo, 'x');");
+  const { value, room } = withMuteGit(t, 1, "return load('.claude/routing/delivery.cjs').check(repo, 'x');");
   assert.equal(value.error, 'REVIEW_ID non valido.');
+  assert.equal(room, 24 * 1024 * 1024, 'un diff grande non deve essere tagliato');
 });
 
 test('la consegna riporta il motivo scritto da Git', t => {
