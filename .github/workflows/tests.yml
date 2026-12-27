@@ -60,6 +60,8 @@ jobs:
       - run: node formal/gate.cjs --suite formal/suites/ts-quality.json
       - run: node formal/gate.cjs --suite formal/suites/py-quality.json
       - run: node formal/gate.cjs --suite formal/suites/criteria.json
+      - run: node formal/gate.cjs --suite formal/suites/requirements.json
+      - run: node --test tests/formal-requirements.test.cjs tests/requirements.test.cjs tests/requirements-plan.test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

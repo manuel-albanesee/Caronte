@@ -1,0 +1,2175 @@
+TAP version 13
+# Subtest: F06 T14: patch scambiata dopo il congelamento
+ok 1 - F06 T14: patch scambiata dopo il congelamento
+  ---
+  duration_ms: 1407.943082
+  type: 'test'
+  ...
+# Subtest: F06 T14: ricevuta di un altro tentativo
+ok 2 - F06 T14: ricevuta di un altro tentativo
+  ---
+  duration_ms: 1736.788467
+  type: 'test'
+  ...
+# Subtest: F06 T14: report con receiptDigest o tentativo diverso
+ok 3 - F06 T14: report con receiptDigest o tentativo diverso
+  ---
+  duration_ms: 2125.703164
+  type: 'test'
+  ...
+# Subtest: F06 T14: criteri cambiati dopo la review
+ok 4 - F06 T14: criteri cambiati dopo la review
+  ---
+  duration_ms: 1235.102654
+  type: 'test'
+  ...
+# Subtest: F06 T14: policy cambiata durante l'attesa del lock
+ok 5 - F06 T14: policy cambiata durante l'attesa del lock
+  ---
+  duration_ms: 1297.08336
+  type: 'test'
+  ...
+# Subtest: F06 T14: policy invariata dopo il lock, apply riuscito
+ok 6 - F06 T14: policy invariata dopo il lock, apply riuscito
+  ---
+  duration_ms: 1335.10577
+  type: 'test'
+  ...
+# Subtest: F06 T15: crash dopo started, il secondo apply applica una volta sola
+ok 7 - F06 T15: crash dopo started, il secondo apply applica una volta sola
+  ---
+  duration_ms: 1456.108359
+  type: 'test'
+  ...
+# Subtest: F06 T15: crash dopo git apply, RECOVERED e poi NOOP storico che non soddisfa ICM
+ok 8 - F06 T15: crash dopo git apply, RECOVERED e poi NOOP storico che non soddisfa ICM
+  ---
+  duration_ms: 1460.613355
+  type: 'test'
+  ...
+# Subtest: F06 T15: tree misto dopo il crash, stato-ambiguo
+ok 9 - F06 T15: tree misto dopo il crash, stato-ambiguo
+  ---
+  duration_ms: 2575.128668
+  type: 'test'
+  ...
+# Subtest: F06 T15: crash e poi prove diverse, stato-ambiguo
+ok 10 - F06 T15: crash e poi prove diverse, stato-ambiguo
+  ---
+  duration_ms: 1737.972101
+  type: 'test'
+  ...
+# Subtest: F06 T16: conferma omessa
+ok 11 - F06 T16: conferma omessa
+  ---
+  duration_ms: 2320.595749
+  type: 'test'
+  ...
+# Subtest: F06 T16: revisore uguale al produttore
+ok 12 - F06 T16: revisore uguale al produttore
+  ---
+  duration_ms: 1859.11548
+  type: 'test'
+  ...
+# Subtest: F06 T16: ricevuta simulata in enforce anche con allowSimulated
+ok 13 - F06 T16: ricevuta simulata in enforce anche con allowSimulated
+  ---
+  duration_ms: 2615.215106
+  type: 'test'
+  ...
+# Subtest: F06 T31: ricevuta con policyDigest precedente
+ok 14 - F06 T31: ricevuta con policyDigest precedente
+  ---
+  duration_ms: 995.806238
+  type: 'test'
+  ...
+# Subtest: F06 T31: ricevuta di un tentativo precedente
+ok 15 - F06 T31: ricevuta di un tentativo precedente
+  ---
+  duration_ms: 955.230294
+  type: 'test'
+  ...
+# Subtest: F06 T31: replay dopo una modifica successiva, stato-divergente
+ok 16 - F06 T31: replay dopo una modifica successiva, stato-divergente
+  ---
+  duration_ms: 1225.759566
+  type: 'test'
+  ...
+# Subtest: F06 T31: prove diverse con journal applicato, journal-evidenza-diversa
+ok 17 - F06 T31: prove diverse con journal applicato, journal-evidenza-diversa
+  ---
+  duration_ms: 1887.218317
+  type: 'test'
+  ...
+# Subtest: F06 T31: NOOP storico con la policy precedente nella ricevuta
+ok 18 - F06 T31: NOOP storico con la policy precedente nella ricevuta
+  ---
+  duration_ms: 2268.167753
+  type: 'test'
+  ...
+# Subtest: F06 T31: un journal vecchio senza criteriaDigest vale NOOP
+ok 19 - F06 T31: un journal vecchio senza criteriaDigest vale NOOP
+  ---
+  duration_ms: 935.764365
+  type: 'test'
+  ...
+# Subtest: F06 T31: campi mancanti, avvisi in osservazione ed errori in enforce
+ok 20 - F06 T31: campi mancanti, avvisi in osservazione ed errori in enforce
+  ---
+  duration_ms: 654.21349
+  type: 'test'
+  ...
+# Subtest: F06 T31: apply con campi mancanti, osservazione con avvisi ed enforce negato
+ok 21 - F06 T31: apply con campi mancanti, osservazione con avvisi ed enforce negato
+  ---
+  duration_ms: 3368.147077
+  type: 'test'
+  ...
+# Subtest: F06 T31: ricevuta senza test con noTestsReason
+ok 22 - F06 T31: ricevuta senza test con noTestsReason
+  ---
+  duration_ms: 5156.441684
+  type: 'test'
+  ...
+# Subtest: F06 T31: insieme dei test del piano
+ok 23 - F06 T31: insieme dei test del piano
+  ---
+  duration_ms: 5420.932887
+  type: 'test'
+  ...
+# Subtest: F06 T31: criteriaDigestOf non dipende dall'ordine ne altera l'ingresso
+ok 24 - F06 T31: criteriaDigestOf non dipende dall'ordine ne altera l'ingresso
+  ---
+  duration_ms: 0.234484
+  type: 'test'
+  ...
+# Subtest: F06 T31: le attese non fornite non vengono controllate
+ok 25 - F06 T31: le attese non fornite non vengono controllate
+  ---
+  duration_ms: 1162.936723
+  type: 'test'
+  ...
+# Subtest: F06 T31: CLI review restituisce il binding a cinque campi e apply con report che lo riporta riesce
+ok 26 - F06 T31: CLI review restituisce il binding a cinque campi e apply con report che lo riporta riesce
+  ---
+  duration_ms: 3393.379434
+  type: 'test'
+  ...
+# Subtest: F06 T14: CLI apply con receiptDigest sbagliato nel report e bloccato
+ok 27 - F06 T14: CLI apply con receiptDigest sbagliato nel report e bloccato
+  ---
+  duration_ms: 3250.257739
+  type: 'test'
+  ...
+# Subtest: F06 T14: ricevuta non scritta con identificativi, digest o test non validi
+ok 28 - F06 T14: ricevuta non scritta con identificativi, digest o test non validi
+  ---
+  duration_ms: 611.559086
+  type: 'test'
+  ...
+# Subtest: F06 T31: noTestsReason resta solo se e un testo non vuoto
+ok 29 - F06 T31: noTestsReason resta solo se e un testo non vuoto
+  ---
+  duration_ms: 594.058618
+  type: 'test'
+  ...
+# Subtest: F06 T15: il ripristino dopo un crash si dichiara replay e la copia privata della patch sparisce
+ok 30 - F06 T15: il ripristino dopo un crash si dichiara replay e la copia privata della patch sparisce
+  ---
+  duration_ms: 960.395086
+  type: 'test'
+  ...
+# Subtest: F06 T16: verdetto respinto, il motivo riporta il verdetto
+ok 31 - F06 T16: verdetto respinto, il motivo riporta il verdetto
+  ---
+  duration_ms: 1120.935555
+  type: 'test'
+  ...
+# Subtest: F06 T31: senza attese o senza rilettura della policy, apply riesce e il journal registra revisore e policy
+ok 32 - F06 T31: senza attese o senza rilettura della policy, apply riesce e il journal registra revisore e policy
+  ---
+  duration_ms: 1683.697652
+  type: 'test'
+  ...
+# Subtest: F08 T07: check, progetto: esito di ogni test, log numerati, ricevuta ed evento
+ok 33 - F08 T07: check, progetto: esito di ogni test, log numerati, ricevuta ed evento
+  ---
+  duration_ms: 637.149764
+  type: 'test'
+  ...
+# Subtest: F08 T07: check, progetto: tutti passati, poi un fallimento con la coda del log
+ok 34 - F08 T07: check, progetto: tutti passati, poi un fallimento con la coda del log
+  ---
+  duration_ms: 797.713104
+  type: 'test'
+  ...
+# Subtest: F08 T07: check, copia isolata: esito di ogni test, log numerati, ricevuta ed evento
+ok 35 - F08 T07: check, copia isolata: esito di ogni test, log numerati, ricevuta ed evento
+  ---
+  duration_ms: 1574.567935
+  type: 'test'
+  ...
+# Subtest: F08 T07: check, copia isolata: tutti passati, poi un fallimento con la coda del log
+ok 36 - F08 T07: check, copia isolata: tutti passati, poi un fallimento con la coda del log
+  ---
+  duration_ms: 2904.235797
+  type: 'test'
+  ...
+# Subtest: F08 T07: check nel progetto con backend simulato lo dichiara nella ricevuta
+ok 37 - F08 T07: check nel progetto con backend simulato lo dichiara nella ricevuta
+  ---
+  duration_ms: 385.422109
+  type: 'test'
+  ...
+# Subtest: F08 T07: un file del piano cambiato durante i test rende il check superato
+ok 38 - F08 T07: un file del piano cambiato durante i test rende il check superato
+  ---
+  duration_ms: 442.176248
+  type: 'test'
+  ...
+# Subtest: F08 T07: il report di Vitest decide se qualche test è girato davvero
+ok 39 - F08 T07: il report di Vitest decide se qualche test è girato davvero
+  ---
+  duration_ms: 815.199795
+  type: 'test'
+  ...
+# Subtest: F08 T07: check rifiuta delega assente, di altro piano, senza worker o senza test
+ok 40 - F08 T07: check rifiuta delega assente, di altro piano, senza worker o senza test
+  ---
+  duration_ms: 852.843455
+  type: 'test'
+  ...
+# Subtest: F06 T31: revisione isolata senza check: nessuna prova e nessun legame
+ok 41 - F06 T31: revisione isolata senza check: nessuna prova e nessun legame
+  ---
+  duration_ms: 1916.978973
+  type: 'test'
+  ...
+# Subtest: F06 T31: revisione isolata dopo il check: esito, prove di ogni test e legame alla ricevuta
+ok 42 - F06 T31: revisione isolata dopo il check: esito, prove di ogni test e legame alla ricevuta
+  ---
+  duration_ms: 6672.565885
+  type: 'test'
+  ...
+# Subtest: F06 T14: candidato cambiato dopo il check, le prove sono superate
+ok 43 - F06 T14: candidato cambiato dopo il check, le prove sono superate
+  ---
+  duration_ms: 7050.524473
+  type: 'test'
+  ...
+# Subtest: F06 T14: ricevuta assente o alterata, la revisione non è mai superata
+ok 44 - F06 T14: ricevuta assente o alterata, la revisione non è mai superata
+  ---
+  duration_ms: 4318.501042
+  type: 'test'
+  ...
+# Subtest: F06 T14: file fuori dal piano nella copia candidata, revisione respinta con la cartella da ispezionare
+ok 45 - F06 T14: file fuori dal piano nella copia candidata, revisione respinta con la cartella da ispezionare
+  ---
+  duration_ms: 2579.726375
+  type: 'test'
+  ...
+# Subtest: F06 T16: apply rifiuta la ricevuta simulata se non ammessa, poi applica e toglie la copia candidata
+ok 46 - F06 T16: apply rifiuta la ricevuta simulata se non ammessa, poi applica e toglie la copia candidata
+  ---
+  duration_ms: 2990.009273
+  type: 'test'
+  ...
+# Subtest: F06 T16: apply rifiuta il worker come revisore, un congelamento illeggibile e una ricevuta di altro piano
+ok 47 - F06 T16: apply rifiuta il worker come revisore, un congelamento illeggibile e una ricevuta di altro piano
+  ---
+  duration_ms: 11322.030611
+  type: 'test'
+  ...
+# Subtest: F08 T07: ogni check ha il suo identificativo e la revisione registra un evento solo se chiude una delega con modifiche
+ok 48 - F08 T07: ogni check ha il suo identificativo e la revisione registra un evento solo se chiude una delega con modifiche
+  ---
+  duration_ms: 2829.760715
+  type: 'test'
+  ...
+# Subtest: F08 T07: un runner senza controllo dei test corrispondenti decide con il solo codice di uscita
+ok 49 - F08 T07: un runner senza controllo dei test corrispondenti decide con il solo codice di uscita
+  ---
+  duration_ms: 347.217194
+  type: 'test'
+  ...
+# Subtest: isolato: cancellazione, tutti i rami di checkRemoveCommand
+ok 50 - isolato: cancellazione, tutti i rami di checkRemoveCommand
+  ---
+  duration_ms: 248.321921
+  type: 'test'
+  ...
+# Subtest: isolato: cwd assente nel comando remove con processo in altra cartella
+ok 51 - isolato: cwd assente nel comando remove con processo in altra cartella
+  ---
+  duration_ms: 107.235065
+  type: 'test'
+  ...
+# Subtest: isolato: Bash senza tool_input, mai TypeError
+ok 52 - isolato: Bash senza tool_input, mai TypeError
+  ---
+  duration_ms: 122.401059
+  type: 'test'
+  ...
+# Subtest: isolato: comando di test mirato, rami cwd e background
+ok 53 - isolato: comando di test mirato, rami cwd e background
+  ---
+  duration_ms: 152.830142
+  type: 'test'
+  ...
+# Subtest: isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path
+ok 54 - isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path
+  ---
+  duration_ms: 193.544546
+  type: 'test'
+  ...
+# Subtest: isolato: checkIsolatedEdit, messaggi con percorso e cwd assente
+ok 55 - isolato: checkIsolatedEdit, messaggi con percorso e cwd assente
+  ---
+  duration_ms: 265.143256
+  type: 'test'
+  ...
+# Subtest: isolato: symlink nella copia verso un altro file del piano
+ok 56 - isolato: symlink nella copia verso un altro file del piano
+  ---
+  duration_ms: 69.880208
+  type: 'test'
+  ...
+# Subtest: isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato
+ok 57 - isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato
+  ---
+  duration_ms: 159.241639
+  type: 'test'
+  ...
+# Subtest: isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato
+ok 58 - isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato
+  ---
+  duration_ms: 152.944425
+  type: 'test'
+  ...
+# Subtest: diretto: cwd assente = radice del piano, tool_input assente
+ok 59 - diretto: cwd assente = radice del piano, tool_input assente
+  ---
+  duration_ms: 173.227769
+  type: 'test'
+  ...
+# Subtest: la fixture copre esattamente la matrice, senza righe doppie
+ok 60 - la fixture copre esattamente la matrice, senza righe doppie
+  ---
+  duration_ms: 1.363062
+  type: 'test'
+  ...
+# Subtest: enforce: esito, messaggio e stato invariati
+ok 61 - enforce: esito, messaggio e stato invariati
+  ---
+  duration_ms: 8797.38592
+  type: 'test'
+  ...
+# Subtest: review: esito, messaggio e stato invariati
+ok 62 - review: esito, messaggio e stato invariati
+  ---
+  duration_ms: 11379.729987
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un subagent
+ok 63 - F02 T05: authorize rifiuta un subagent
+  ---
+  duration_ms: 123.172181
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un evento senza sessione
+ok 64 - F02 T05: authorize rifiuta un evento senza sessione
+  ---
+  duration_ms: 131.321013
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un worktree separato
+ok 65 - F02 T05: authorize rifiuta un worktree separato
+  ---
+  duration_ms: 130.252622
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un profilo diverso
+ok 66 - F02 T05: authorize rifiuta un profilo diverso
+  ---
+  duration_ms: 113.336093
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un evento senza input del tool
+ok 67 - F02 T05: authorize rifiuta un evento senza input del tool
+  ---
+  duration_ms: 124.575789
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta una baseline superata
+ok 68 - F02 T05: authorize rifiuta una baseline superata
+  ---
+  duration_ms: 172.604911
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un piano già revisionato
+ok 69 - F02 T05: authorize rifiuta un piano già revisionato
+  ---
+  duration_ms: 385.286725
+  type: 'test'
+  ...
+# Subtest: F02 T05: discard rifiuta un piano non isolato e non chiude la delega
+ok 70 - F02 T05: discard rifiuta un piano non isolato e non chiude la delega
+  ---
+  duration_ms: 189.669305
+  type: 'test'
+  ...
+# Subtest: F02 T05: una copia isolata cambiata prima della delega viene rifiutata
+ok 71 - F02 T05: una copia isolata cambiata prima della delega viene rifiutata
+  ---
+  duration_ms: 641.101885
+  type: 'test'
+  ...
+# Subtest: F02 T05: con un worker già legato la copia può essere cambiata e una nuova delega ha il motivo giusto
+ok 72 - F02 T05: con un worker già legato la copia può essere cambiata e una nuova delega ha il motivo giusto
+  ---
+  duration_ms: 761.882167
+  type: 'test'
+  ...
+# Subtest: F02 T05: discard toglie la copia isolata e chiude la delega
+ok 73 - F02 T05: discard toglie la copia isolata e chiude la delega
+  ---
+  duration_ms: 654.798657
+  type: 'test'
+  ...
+# Subtest: F02 T05: review isolata riporta le modifiche e chiude la delega
+ok 74 - F02 T05: review isolata riporta le modifiche e chiude la delega
+  ---
+  duration_ms: 1067.371195
+  type: 'test'
+  ...
+# Subtest: F02 T05: review isolata respinta (file fuori dal piano) salva il rifiuto e chiude la delega
+ok 75 - F02 T05: review isolata respinta (file fuori dal piano) salva il rifiuto e chiude la delega
+  ---
+  duration_ms: 893.192083
+  type: 'test'
+  ...
+# Subtest: F02 T05: enforceWorker non limita il coordinatore e nega la delega non ancora aperta
+ok 76 - F02 T05: enforceWorker non limita il coordinatore e nega la delega non ancora aperta
+  ---
+  duration_ms: 82.216161
+  type: 'test'
+  ...
+# Subtest: F02 T05: enforceWorker isolato: scrive solo nella copia, legge ma non i segreti
+ok 77 - F02 T05: enforceWorker isolato: scrive solo nella copia, legge ma non i segreti
+  ---
+  duration_ms: 677.515983
+  type: 'test'
+  ...
+# Subtest: la suite ha 4 casi TLC, nessuna query Z3; la proprieta T01 ha 2 mutanti e una raggiungibilita
+ok 78 - la suite ha 4 casi TLC, nessuna query Z3; la proprieta T01 ha 2 mutanti e una raggiungibilita
+  ---
+  duration_ms: 3.433935
+  type: 'test'
+  ...
+# Subtest: i test collegati in properties.json esistono davvero
+ok 79 - i test collegati in properties.json esistono davvero
+  ---
+  duration_ms: 0.44918
+  type: 'test'
+  ...
+# Subtest: main sulla suite: exit 0 con modello e mutanti attesi, exit 1 se manca un test citato
+ok 80 - main sulla suite: exit 0 con modello e mutanti attesi, exit 1 se manca un test citato
+  ---
+  duration_ms: 56.114531
+  type: 'test'
+  ...
+# Subtest: C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted
+ok 81 - C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted
+  ---
+  duration_ms: 7642.264802
+  type: 'test'
+  ...
+# Subtest: withLock: ritorna il valore, rilascia anche dopo eccezione
+ok 82 - withLock: ritorna il valore, rilascia anche dopo eccezione
+  ---
+  duration_ms: 11.684852
+  type: 'test'
+  ...
+# Subtest: withLock: lock vivo con data vecchia non rubato, FV_BUSY entro il limite
+ok 83 - withLock: lock vivo con data vecchia non rubato, FV_BUSY entro il limite
+  ---
+  duration_ms: 63.806506
+  type: 'test'
+  ...
+# Subtest: withLock: pid morto recuperato, nessun residuo
+ok 84 - withLock: pid morto recuperato, nessun residuo
+  ---
+  duration_ms: 0.897271
+  type: 'test'
+  ...
+# Subtest: withLock: stesso pid con startId diverso recuperato (Linux)
+ok 85 - withLock: stesso pid con startId diverso recuperato (Linux)
+  ---
+  duration_ms: 7.082011
+  type: 'test'
+  ...
+# Subtest: withLock: startId assente o uguale vale come vivo
+ok 86 - withLock: startId assente o uguale vale come vivo
+  ---
+  duration_ms: 92.244171
+  type: 'test'
+  ...
+# Subtest: withLock: altro host con pid inesistente non rubato
+ok 87 - withLock: altro host con pid inesistente non rubato
+  ---
+  duration_ms: 32.500501
+  type: 'test'
+  ...
+# Subtest: withLock: EPERM e altri errori di process.kill valgono come vivo, ESRCH come morto
+ok 88 - withLock: EPERM e altri errori di process.kill valgono come vivo, ESRCH come morto
+  ---
+  duration_ms: 95.338948
+  type: 'test'
+  ...
+# Subtest: withLock: proprietario illeggibile o non valido non rubato
+ok 89 - withLock: proprietario illeggibile o non valido non rubato
+  ---
+  duration_ms: 307.299934
+  type: 'test'
+  ...
+# Subtest: withLock: .break orfano dà FV_BUSY col file nel messaggio
+ok 90 - withLock: .break orfano dà FV_BUSY col file nel messaggio
+  ---
+  duration_ms: 58.489542
+  type: 'test'
+  ...
+# Subtest: withLock: recupero lascia il lock nuovo se è cambiato prima della rilettura
+ok 91 - withLock: recupero lascia il lock nuovo se è cambiato prima della rilettura
+  ---
+  duration_ms: 42.336747
+  type: 'test'
+  ...
+# Subtest: withLock: link non supportato dà FV_LOCK_UNSUPPORTED senza residui
+ok 92 - withLock: link non supportato dà FV_LOCK_UNSUPPORTED senza residui
+  ---
+  duration_ms: 3.030186
+  type: 'test'
+  ...
+# Subtest: withLock: errore passeggero di link ritentato; se permanente FV_LOCK_UNSUPPORTED allo scadere
+ok 93 - withLock: errore passeggero di link ritentato; se permanente FV_LOCK_UNSUPPORTED allo scadere
+  ---
+  duration_ms: 102.359409
+  type: 'test'
+  ...
+# Subtest: withLock: errori di lettura non ENOENT si propagano, EACCES è ritentato 8 volte
+ok 94 - withLock: errori di lettura non ENOENT si propagano, EACCES è ritentato 8 volte
+  ---
+  duration_ms: 200.975432
+  type: 'test'
+  ...
+# Subtest: withLock: lock sostituito durante la scrittura dà FV_UNCERTAIN e non cancella il lock altrui
+ok 95 - withLock: lock sostituito durante la scrittura dà FV_UNCERTAIN e non cancella il lock altrui
+  ---
+  duration_ms: 0.773747
+  type: 'test'
+  ...
+# Subtest: transition: lock perso prima del rename non scrive active.json né cancella il lock altrui
+ok 96 - transition: lock perso prima del rename non scrive active.json né cancella il lock altrui
+  ---
+  duration_ms: 10.957493
+  type: 'test'
+  ...
+# Subtest: scrittura: rename con EPERM passeggero ritentato
+ok 97 - scrittura: rename con EPERM passeggero ritentato
+  ---
+  duration_ms: 84.765706
+  type: 'test'
+  ...
+# Subtest: scrittura: rename con EBUSY passeggero ritentato
+ok 98 - scrittura: rename con EBUSY passeggero ritentato
+  ---
+  duration_ms: 97.573018
+  type: 'test'
+  ...
+# Subtest: scrittura: rename con EACCES passeggero ritentato
+ok 99 - scrittura: rename con EACCES passeggero ritentato
+  ---
+  duration_ms: 94.416671
+  type: 'test'
+  ...
+# Subtest: scrittura: rename permanente fallisce dopo 8 tentativi, senza residui
+ok 100 - scrittura: rename permanente fallisce dopo 8 tentativi, senza residui
+  ---
+  duration_ms: 185.525944
+  type: 'test'
+  ...
+# Subtest: scrittura: ENOSPC non ritentato
+ok 101 - scrittura: ENOSPC non ritentato
+  ---
+  duration_ms: 4.438465
+  type: 'test'
+  ...
+# Subtest: readGrant: assente
+ok 102 - readGrant: assente
+  ---
+  duration_ms: 2.16606
+  type: 'test'
+  ...
+# Subtest: readGrant: v1 con e senza agent
+ok 103 - readGrant: v1 con e senza agent
+  ---
+  duration_ms: 1.072293
+  type: 'test'
+  ...
+# Subtest: readGrant: v1 con campo in più o vuoto è FV_UNCERTAIN
+ok 104 - readGrant: v1 con campo in più o vuoto è FV_UNCERTAIN
+  ---
+  duration_ms: 7.488532
+  type: 'test'
+  ...
+# Subtest: readGrant: v2 canonico, anche legato
+ok 105 - readGrant: v2 canonico, anche legato
+  ---
+  duration_ms: 1.433701
+  type: 'test'
+  ...
+# Subtest: readGrant: v2 non canonico, versione 3, campi non validi
+ok 106 - readGrant: v2 non canonico, versione 3, campi non validi
+  ---
+  duration_ms: 8.531727
+  type: 'test'
+  ...
+# Subtest: readGrant: chiave ripetuta, JSON corrotto, array e null
+ok 107 - readGrant: chiave ripetuta, JSON corrotto, array e null
+  ---
+  duration_ms: 6.688859
+  type: 'test'
+  ...
+# Subtest: readRegistry: assente, valido, non valido
+ok 108 - readRegistry: assente, valido, non valido
+  ---
+  duration_ms: 12.240458
+  type: 'test'
+  ...
+# Subtest: authorize: primo permesso, oggetto esatto e file su disco
+ok 109 - authorize: primo permesso, oggetto esatto e file su disco
+  ---
+  duration_ms: 13.585008
+  type: 'test'
+  ...
+# Subtest: authorize: retry identico non scrive
+ok 110 - authorize: retry identico non scrive
+  ---
+  duration_ms: 8.89664
+  type: 'test'
+  ...
+# Subtest: authorize: conflitti e rifiuti
+ok 111 - authorize: conflitti e rifiuti
+  ---
+  duration_ms: 6.532227
+  type: 'test'
+  ...
+# Subtest: authorize: delega legata, nuova richiesta rifiutata
+ok 112 - authorize: delega legata, nuova richiesta rifiutata
+  ---
+  duration_ms: 3.111035
+  type: 'test'
+  ...
+# Subtest: authorize: validate che lancia non scrive nulla
+ok 113 - authorize: validate che lancia non scrive nulla
+  ---
+  duration_ms: 10.744087
+  type: 'test'
+  ...
+# Subtest: authorize: generazione crescente dopo release
+ok 114 - authorize: generazione crescente dopo release
+  ---
+  duration_ms: 26.93854
+  type: 'test'
+  ...
+# Subtest: bind: esatto, su disco e nel journal
+ok 115 - bind: esatto, su disco e nel journal
+  ---
+  duration_ms: 12.47062
+  type: 'test'
+  ...
+# Subtest: bind: già suo senza lock e senza scrittura
+ok 116 - bind: già suo senza lock e senza scrittura
+  ---
+  duration_ms: 24.904785
+  type: 'test'
+  ...
+# Subtest: bind: altro worker, id/sessione/generazione cambiati, delega assente
+ok 117 - bind: altro worker, id/sessione/generazione cambiati, delega assente
+  ---
+  duration_ms: 16.071258
+  type: 'test'
+  ...
+# Subtest: bind: worker ritirato (FV_RETIRED)
+ok 118 - bind: worker ritirato (FV_RETIRED)
+  ---
+  duration_ms: 37.380362
+  type: 'test'
+  ...
+# Subtest: bind: migrazione v1
+ok 119 - bind: migrazione v1
+  ---
+  duration_ms: 5.281523
+  type: 'test'
+  ...
+# Subtest: bind: v1 già legato ad altro worker
+ok 120 - bind: v1 già legato ad altro worker
+  ---
+  duration_ms: 1.241372
+  type: 'test'
+  ...
+# Subtest: release: persist prima della cancellazione, ritorna la delega, ritira l'agent
+ok 121 - release: persist prima della cancellazione, ritorna la delega, ritira l'agent
+  ---
+  duration_ms: 18.004136
+  type: 'test'
+  ...
+# Subtest: release: id diverso o nessuna delega ritorna null ma persist è chiamata
+ok 122 - release: id diverso o nessuna delega ritorna null ma persist è chiamata
+  ---
+  duration_ms: 12.74187
+  type: 'test'
+  ...
+# Subtest: release: persist che lancia lascia la delega
+ok 123 - release: persist che lancia lascia la delega
+  ---
+  duration_ms: 12.100768
+  type: 'test'
+  ...
+# Subtest: release: delega v1 con agent e senza
+ok 124 - release: delega v1 con agent e senza
+  ---
+  duration_ms: 16.825159
+  type: 'test'
+  ...
+# Subtest: release: al massimo 512 ritirati, il più vecchio esce
+ok 125 - release: al massimo 512 ritirati, il più vecchio esce
+  ---
+  duration_ms: 14.718085
+  type: 'test'
+  ...
+# Subtest: release: il ritirato più vecchio per generazione esce, non il primo in ordine alfabetico
+ok 126 - release: il ritirato più vecchio per generazione esce, non il primo in ordine alfabetico
+  ---
+  duration_ms: 12.592442
+  type: 'test'
+  ...
+# Subtest: recupero: intent con stato uguale a before è aborted
+ok 127 - recupero: intent con stato uguale a before è aborted
+  ---
+  duration_ms: 11.792055
+  type: 'test'
+  ...
+# Subtest: recupero: intent con stato uguale a after è committed
+ok 128 - recupero: intent con stato uguale a after è committed
+  ---
+  duration_ms: 5.02855
+  type: 'test'
+  ...
+# Subtest: recupero: intent senza esito e stato diverso sospende, resume sblocca
+ok 129 - recupero: intent senza esito e stato diverso sospende, resume sblocca
+  ---
+  duration_ms: 20.856629
+  type: 'test'
+  ...
+# Subtest: recupero: active.json illeggibile sospeso e messo da parte da resume
+ok 130 - recupero: active.json illeggibile sospeso e messo da parte da resume
+  ---
+  duration_ms: 15.130725
+  type: 'test'
+  ...
+# Subtest: recupero: riga finale troncata ignorata e non fusa con la nuova
+ok 131 - recupero: riga finale troncata ignorata e non fusa con la nuova
+  ---
+  duration_ms: 5.961956
+  type: 'test'
+  ...
+# Subtest: recupero: kill reale tra intent e rename
+ok 132 - recupero: kill reale tra intent e rename
+  ---
+  duration_ms: 138.896588
+  type: 'test'
+  ...
+# Subtest: journal: oltre 256 KB compattato a 200 righe
+ok 133 - journal: oltre 256 KB compattato a 200 righe
+  ---
+  duration_ms: 13.64559
+  type: 'test'
+  ...
+# Subtest: journal: sotto il limite non è compattato
+ok 134 - journal: sotto il limite non è compattato
+  ---
+  duration_ms: 11.138284
+  type: 'test'
+  ...
+# Subtest: status: vuoto, con delega, sospeso
+ok 135 - status: vuoto, con delega, sospeso
+  ---
+  duration_ms: 8.778946
+  type: 'test'
+  ...
+# Subtest: main: status, resume e uso errato
+ok 136 - main: status, resume e uso errato
+  ---
+  duration_ms: 73.338672
+  type: 'test'
+  ...
+# Subtest: CLI: processo in un repository Git temporaneo
+ok 137 - CLI: processo in un repository Git temporaneo
+  ---
+  duration_ms: 382.222693
+  type: 'test'
+  ...
+# Subtest: temporanei: lock e scritture atomiche nascono accanto alla destinazione
+ok 138 - temporanei: lock e scritture atomiche nascono accanto alla destinazione
+  ---
+  duration_ms: 15.397159
+  type: 'test'
+  ...
+# Subtest: withLock: lock di un processo morto recuperato subito con timeout 0
+ok 139 - withLock: lock di un processo morto recuperato subito con timeout 0
+  ---
+  duration_ms: 1.326366
+  type: 'test'
+  ...
+# Subtest: withLock: pid 1 con startId diverso è un pid riusato e il lock è recuperato
+ok 140 - withLock: pid 1 con startId diverso è un pid riusato e il lock è recuperato
+  ---
+  duration_ms: 0.488211
+  type: 'test'
+  ...
+# Subtest: release oltre RETIRED_LIMIT: esce la generazione più bassa in ordine numerico
+ok 141 - release oltre RETIRED_LIMIT: esce la generazione più bassa in ordine numerico
+  ---
+  duration_ms: 14.949358
+  type: 'test'
+  ...
+# Subtest: release oltre RETIRED_LIMIT: legacy esce per primo anche se inserito in mezzo
+ok 142 - release oltre RETIRED_LIMIT: legacy esce per primo anche se inserito in mezzo
+  ---
+  duration_ms: 9.523781
+  type: 'test'
+  ...
+# Subtest: release di una delega della forma vecchia: requestId legacy nel journal
+ok 143 - release di una delega della forma vecchia: requestId legacy nel journal
+  ---
+  duration_ms: 6.324381
+  type: 'test'
+  ...
+# Subtest: withLock: temporaneo occupato per un attimo tolto al tentativo dopo
+ok 144 - withLock: temporaneo occupato per un attimo tolto al tentativo dopo
+  ---
+  duration_ms: 35.732088
+  type: 'test'
+  ...
+# Subtest: withLock: temporaneo sempre occupato: il lock resta usabile e viene rilasciato
+ok 145 - withLock: temporaneo sempre occupato: il lock resta usabile e viene rilasciato
+  ---
+  duration_ms: 182.07971
+  type: 'test'
+  ...
+# Subtest: withLock: errore non passeggero sul temporaneo si propaga subito
+ok 146 - withLock: errore non passeggero sul temporaneo si propaga subito
+  ---
+  duration_ms: 0.716359
+  type: 'test'
+  ...
+# Subtest: withLock: .break occupato per un attimo non resta dopo il recupero
+ok 147 - withLock: .break occupato per un attimo non resta dopo il recupero
+  ---
+  duration_ms: 31.065736
+  type: 'test'
+  ...
+# Subtest: withLock: lock morto sparito prima della rilettura: si prende subito, senza residui
+ok 148 - withLock: lock morto sparito prima della rilettura: si prende subito, senza residui
+  ---
+  duration_ms: 0.757717
+  type: 'test'
+  ...
+# Subtest: revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi
+ok 149 - revisione: apply con allowedWrite vuoto e BLOCCATO parametri-non-validi
+  ---
+  duration_ms: 609.110236
+  type: 'test'
+  ...
+# Subtest: revisione: validateReceipt con expectedRunId diverso e non valida
+ok 150 - revisione: validateReceipt con expectedRunId diverso e non valida
+  ---
+  duration_ms: 550.41284
+  type: 'test'
+  ...
+# Subtest: revisione: lock scaduto sostituito senza file stale residui
+ok 151 - revisione: lock scaduto sostituito senza file stale residui
+  ---
+  duration_ms: 3.330469
+  type: 'test'
+  ...
+# Subtest: V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+ok 152 - V11 freezeCandidate: patch deterministica con aggiunte, modifiche, cancellazioni
+  ---
+  duration_ms: 674.167049
+  type: 'test'
+  ...
+# Subtest: V11 freezeCandidate: scope, limiti e symlink
+ok 153 - V11 freezeCandidate: scope, limiti e symlink
+  ---
+  duration_ms: 594.975274
+  type: 'test'
+  ...
+# Subtest: V11 freezeCandidate: bit eseguibile nella patch
+ok 154 - V11 freezeCandidate: bit eseguibile nella patch
+  ---
+  duration_ms: 608.417668
+  type: 'test'
+  ...
+# Subtest: V11 deriveVerifyCopy: stesso digest del candidato
+ok 155 - V11 deriveVerifyCopy: stesso digest del candidato
+  ---
+  duration_ms: 594.798275
+  type: 'test'
+  ...
+# Subtest: V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
+ok 156 - V11 ricevuta: positiva, zero match, candidato alterato, esito non ok, ricevuta manomessa
+  ---
+  duration_ms: 589.627538
+  type: 'test'
+  ...
+# Subtest: V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
+ok 157 - V15 ricevuta forgiata (producer host, digest ricalcolato) e bloccata, nessun file fuori dal journal
+  ---
+  duration_ms: 618.186421
+  type: 'test'
+  ...
+# Subtest: V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
+ok 158 - V15 runId con path traversal: bloccato, nessun file creato fuori dal journal
+  ---
+  duration_ms: 630.689532
+  type: 'test'
+  ...
+# Subtest: V12 validateReviewReport: report completo e casi non validi
+ok 159 - V12 validateReviewReport: report completo e casi non validi
+  ---
+  duration_ms: 592.01583
+  type: 'test'
+  ...
+# Subtest: V12 solo candidato verificato e approvato arriva all'apply
+ok 160 - V12 solo candidato verificato e approvato arriva all'apply
+  ---
+  duration_ms: 767.835966
+  type: 'test'
+  ...
+# Subtest: V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
+ok 161 - V13 apply: modifiche estranee e staging preesistente conservati, replay no-op
+  ---
+  duration_ms: 1062.046726
+  type: 'test'
+  ...
+# Subtest: V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
+ok 162 - V13 apply: conflitto su file in scope e cambio HEAD bloccano senza modificare
+  ---
+  duration_ms: 1640.38136
+  type: 'test'
+  ...
+# Subtest: V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
+ok 163 - V13 apply: file nuovo gia presente in scope e patch fuori scope sono bloccati
+  ---
+  duration_ms: 1408.350641
+  type: 'test'
+  ...
+# Subtest: V14 apply concorrenti: il secondo e bloccato dal lock
+ok 164 - V14 apply concorrenti: il secondo e bloccato dal lock
+  ---
+  duration_ms: 851.338319
+  type: 'test'
+  ...
+# Subtest: V14 lock stantio di un processo morto viene recuperato
+ok 165 - V14 lock stantio di un processo morto viene recuperato
+  ---
+  duration_ms: 765.883813
+  type: 'test'
+  ...
+# Subtest: G lock con PID morto ma recente o senza timestamp valido non viene rubato
+ok 166 - G lock con PID morto ma recente o senza timestamp valido non viene rubato
+  ---
+  duration_ms: 2061.400475
+  type: 'test'
+  ...
+# Subtest: V14 interruzione prima di git apply: journal started, ripartenza consentita
+ok 167 - V14 interruzione prima di git apply: journal started, ripartenza consentita
+  ---
+  duration_ms: 936.573395
+  type: 'test'
+  ...
+# Subtest: V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
+ok 168 - V14 interruzione dopo git apply: confronto contenuti, RECOVERED senza riapplicare
+  ---
+  duration_ms: 842.6174
+  type: 'test'
+  ...
+# Subtest: V14 interruzione con stato ambiguo: blocco con decisione esplicita
+ok 169 - V14 interruzione con stato ambiguo: blocco con decisione esplicita
+  ---
+  duration_ms: 872.152002
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: backend assente => errore, nessuna esecuzione
+ok 170 - confinedSpawnSync: backend assente => errore, nessuna esecuzione
+  ---
+  duration_ms: 0.817036
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
+ok 171 - confinedSpawnSync: fake senza ALLOW_FAKE, backend sconosciuto e reali non attestati => BLOCCATO (sandlock solo se non usabile)
+  ---
+  duration_ms: 119.872292
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata
+ok 172 - confinedSpawnSync: sandlock utilizzabile => eseguito confinato, scrittura fuori dalla cwd negata # SKIP sandlock non utilizzabile su questo host
+  ---
+  duration_ms: 2.155654
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
+ok 173 - confinedSpawnSync: fake con ALLOW_FAKE=1 esegue con ambiente minimo
+  ---
+  duration_ms: 199.506353
+  type: 'test'
+  ...
+# Subtest: fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
+ok 174 - fix3: fake con ALLOW_FAKE solo da env (senza settings/opts) => rifiutato, nessuna esecuzione
+  ---
+  duration_ms: 101.424393
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: timeout => status null, ETIMEDOUT
+ok 175 - confinedSpawnSync: timeout => status null, ETIMEDOUT
+  ---
+  duration_ms: 691.948848
+  type: 'test'
+  ...
+# Subtest: V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
+ok 176 - V16 patch sostituita dopo la verifica: nessun effetto fuori scope, esito controllato
+  ---
+  duration_ms: 920.207652
+  type: 'test'
+  ...
+# Subtest: V16 postimage diverso dopo apply: FALLITO con rollback verificato
+ok 177 - V16 postimage diverso dopo apply: FALLITO con rollback verificato
+  ---
+  duration_ms: 1998.780609
+  type: 'test'
+  ...
+# Subtest: V16 candidato modificato durante il congelamento: bloccato
+ok 178 - V16 candidato modificato durante il congelamento: bloccato
+  ---
+  duration_ms: 743.014923
+  type: 'test'
+  ...
+# Subtest: V16 GIT_DIR ereditato ignorato da gitRaw
+ok 179 - V16 GIT_DIR ereditato ignorato da gitRaw
+  ---
+  duration_ms: 809.967947
+  type: 'test'
+  ...
+# Subtest: V16 hardlink nel candidato rifiutato
+ok 180 - V16 hardlink nel candidato rifiutato
+  ---
+  duration_ms: 579.165548
+  type: 'test'
+  ...
+# Subtest: V16 solo cambio di modo registrato
+ok 181 - V16 solo cambio di modo registrato
+  ---
+  duration_ms: 638.41261
+  type: 'test'
+  ...
+# Subtest: V16 cambio di modo fuori perimetro rifiutato
+ok 182 - V16 cambio di modo fuori perimetro rifiutato
+  ---
+  duration_ms: 422.070769
+  type: 'test'
+  ...
+# Subtest: V16 .gitattributes fuori perimetro salvo concessione esplicita
+ok 183 - V16 .gitattributes fuori perimetro salvo concessione esplicita
+  ---
+  duration_ms: 769.475117
+  type: 'test'
+  ...
+# Subtest: A settings del worker in cwd non abilitano il backend fake
+ok 184 - A settings del worker in cwd non abilitano il backend fake
+  ---
+  duration_ms: 0.411228
+  type: 'test'
+  ...
+# Subtest: A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
+ok 185 - A settings del progetto (projectDir o CLAUDE_PROJECT_DIR) abilitano il fake, mai cwd
+  ---
+  duration_ms: 195.025827
+  type: 'test'
+  ...
+# Subtest: B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
+ok 186 - B freezeCandidate: file protetti bloccati salvo allowedWrite e allowProtected esatti
+  ---
+  duration_ms: 4036.457195
+  type: 'test'
+  ...
+# Subtest: B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
+ok 187 - B applyCandidate: percorso protetto bloccato anche con patch costruita a mano
+  ---
+  duration_ms: 607.566074
+  type: 'test'
+  ...
+# Subtest: C ricevuta simulata respinta salvo allowSimulated, e firmata
+ok 188 - C ricevuta simulata respinta salvo allowSimulated, e firmata
+  ---
+  duration_ms: 878.549505
+  type: 'test'
+  ...
+# Subtest: D validateReviewReport: key e digest HEX64 obbligatori
+ok 189 - D validateReviewReport: key e digest HEX64 obbligatori
+  ---
+  duration_ms: 522.026033
+  type: 'test'
+  ...
+# Subtest: F23 isSecretPath: denylist su qualunque profondita, case-insensitive
+ok 190 - F23 isSecretPath: denylist su qualunque profondita, case-insensitive
+  ---
+  duration_ms: 0.169751
+  type: 'test'
+  ...
+# Subtest: F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
+ok 191 - F23 coerenza con SECRET_PATH di .claude/routing/delivery.cjs
+  ---
+  duration_ms: 1.274823
+  type: 'test'
+  ...
+# Subtest: F23 exportCommit salta i segreti e li elenca in skippedSecrets
+ok 192 - F23 exportCommit salta i segreti e li elenca in skippedSecrets
+  ---
+  duration_ms: 347.039128
+  type: 'test'
+  ...
+# Subtest: F23 freezeCandidate rifiuta un candidato che contiene un segreto
+ok 193 - F23 freezeCandidate rifiuta un candidato che contiene un segreto
+  ---
+  duration_ms: 475.858436
+  type: 'test'
+  ...
+# Subtest: F23 deriveVerifyCopy non copia segreti e il digest resta coerente
+ok 194 - F23 deriveVerifyCopy non copia segreti e il digest resta coerente
+  ---
+  duration_ms: 581.906393
+  type: 'test'
+  ...
+# Subtest: confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
+ok 195 - confinedSpawnSync: opts.netAllow inoltrato nella spec, fake => rete-non-supportata
+  ---
+  duration_ms: 45.768439
+  type: 'test'
+  ...
+# Subtest: backend sandlock senza chiavi fissate: BLOCCATO sandlock-non-fissato
+ok 196 - backend sandlock senza chiavi fissate: BLOCCATO sandlock-non-fissato
+  ---
+  duration_ms: 0.905067
+  type: 'test'
+  ...
+# Subtest: C1 pin sandlock in env ignorato: conta solo settings.local.json
+ok 197 - C1 pin sandlock in env ignorato: conta solo settings.local.json
+  ---
+  duration_ms: 695.82826
+  type: 'test'
+  ...
+# Subtest: 15 classify: parola chiave, percorsi, lunghezza, normale
+ok 198 - 15 classify: parola chiave, percorsi, lunghezza, normale
+  ---
+  duration_ms: 9.377545
+  type: 'test'
+  ...
+# Subtest: 15 gate: OBIETTIVO con migrazione o di 1200 caratteri negato
+ok 199 - 15 gate: OBIETTIVO con migrazione o di 1200 caratteri negato
+  ---
+  duration_ms: 154.097356
+  type: 'test'
+  ...
+# Subtest: 1 gate: lavoro piccolo ammesso, light.json scritto
+ok 200 - 1 gate: lavoro piccolo ammesso, light.json scritto
+  ---
+  duration_ms: 78.684572
+  type: 'test'
+  ...
+# Subtest: 2 gate: motivo di 19 caratteri negato, 20 ammesso
+ok 201 - 2 gate: motivo di 19 caratteri negato, 20 ammesso
+  ---
+  duration_ms: 86.253433
+  type: 'test'
+  ...
+# Subtest: 3 gate: LAVORO_LEGGERO insieme a ICM_RUN negato
+ok 202 - 3 gate: LAVORO_LEGGERO insieme a ICM_RUN negato
+  ---
+  duration_ms: 70.940261
+  type: 'test'
+  ...
+# Subtest: 3 gate: senza ICM e senza marcatore negato con elenco dei run attivi
+ok 203 - 3 gate: senza ICM e senza marcatore negato con elenco dei run attivi
+  ---
+  duration_ms: 16.611222
+  type: 'test'
+  ...
+# Subtest: 3 gate: ICM senza debiti ammesso
+ok 204 - 3 gate: ICM senza debiti ammesso
+  ---
+  duration_ms: 15.561773
+  type: 'test'
+  ...
+# Subtest: 4 gate: soglie balanced con i numeri nel messaggio
+ok 205 - 4 gate: soglie balanced con i numeri nel messaggio
+  ---
+  duration_ms: 215.818894
+  type: 'test'
+  ...
+# Subtest: 4 gate: soglie strict, modo da ctx o da CARONTE_DELEGATION
+ok 206 - 4 gate: soglie strict, modo da ctx o da CARONTE_DELEGATION
+  ---
+  duration_ms: 928.751247
+  type: 'test'
+  ...
+# Subtest: 5 gate: percorso sensibile negato
+ok 207 - 5 gate: percorso sensibile negato
+  ---
+  duration_ms: 81.431518
+  type: 'test'
+  ...
+# Subtest: 6 gate: senza test mirati o con noTestsReason negato
+ok 208 - 6 gate: senza test mirati o con noTestsReason negato
+  ---
+  duration_ms: 131.098608
+  type: 'test'
+  ...
+# Subtest: 6 gate: piano senza criteri di accettazione negato
+ok 209 - 6 gate: piano senza criteri di accettazione negato
+  ---
+  duration_ms: 71.085191
+  type: 'test'
+  ...
+# Subtest: 7 gate: CARONTE_LIGHT=off e enabled=false negano; on non riabilita
+ok 210 - 7 gate: CARONTE_LIGHT=off e enabled=false negano; on non riabilita
+  ---
+  duration_ms: 97.087084
+  type: 'test'
+  ...
+# Subtest: 17 gate: piano mancante negato con reason icm_gate
+ok 211 - 17 gate: piano mancante negato con reason icm_gate
+  ---
+  duration_ms: 25.08887
+  type: 'test'
+  ...
+# Subtest: 8 debt: checks fail o acceptance blocked nega la delega successiva
+ok 212 - 8 debt: checks fail o acceptance blocked nega la delega successiva
+  ---
+  duration_ms: 2709.708834
+  type: 'test'
+  ...
+# Subtest: 8 debt: diff empty o rejected non crea debito
+ok 213 - 8 debt: diff empty o rejected non crea debito
+  ---
+  duration_ms: 289.298133
+  type: 'test'
+  ...
+# Subtest: 8 debt: senza file di codice cambiati non crea debito
+ok 214 - 8 debt: senza file di codice cambiati non crea debito
+  ---
+  duration_ms: 79.843683
+  type: 'test'
+  ...
+# Subtest: 10 debt: il rimedio leggero unisce i file e sostituisce X
+ok 215 - 10 debt: il rimedio leggero unisce i file e sostituisce X
+  ---
+  duration_ms: 1440.429372
+  type: 'test'
+  ...
+# Subtest: 10 debt: con diff empty del rimedio il debito resta su X
+ok 216 - 10 debt: con diff empty del rimedio il debito resta su X
+  ---
+  duration_ms: 1048.724988
+  type: 'test'
+  ...
+# Subtest: 10 debt: il rimedio ICM Y unisce i file di X e porta il trasferimento
+ok 217 - 10 debt: il rimedio ICM Y unisce i file di X e porta il trasferimento
+  ---
+  duration_ms: 3415.480737
+  type: 'test'
+  ...
+# Subtest: 11 close: dopo il successo nessuna riapertura
+ok 218 - 11 close: dopo il successo nessuna riapertura
+  ---
+  duration_ms: 1917.584841
+  type: 'test'
+  ...
+# Subtest: 13 close: test not-run, stale, fail rifiutati
+ok 219 - 13 close: test not-run, stale, fail rifiutati
+  ---
+  duration_ms: 1476.486243
+  type: 'test'
+  ...
+# Subtest: 13 close: test pass ma qualità assente rifiutata col secondo testo
+ok 220 - 13 close: test pass ma qualità assente rifiutata col secondo testo
+  ---
+  duration_ms: 953.313252
+  type: 'test'
+  ...
+# Subtest: 13 close: successo scrive quality-ok.json esito ok con la sha dei file di codice
+ok 221 - 13 close: successo scrive quality-ok.json esito ok con la sha dei file di codice
+  ---
+  duration_ms: 1583.561448
+  type: 'test'
+  ...
+# Subtest: 13 close: id non valido o senza debito aperto
+ok 222 - 13 close: id non valido o senza debito aperto
+  ---
+  duration_ms: 64.332866
+  type: 'test'
+  ...
+# Subtest: 13 CLI main: close con --tests exit 2, argomenti errati exit 2
+ok 223 - 13 CLI main: close con --tests exit 2, argomenti errati exit 2
+  ---
+  duration_ms: 52.720271
+  type: 'test'
+  ...
+# Subtest: 13 CLI main: status, close rifiutato exit 1, close riuscito exit 0
+ok 224 - 13 CLI main: status, close rifiutato exit 1, close riuscito exit 0
+  ---
+  duration_ms: 2376.224127
+  type: 'test'
+  ...
+# Subtest: CLI processo: status, uso errato e stato corrotto
+ok 225 - CLI processo: status, uso errato e stato corrotto
+  ---
+  duration_ms: 239.242613
+  type: 'test'
+  ...
+# Subtest: 9 rimedio leggero: due test nuovi e solo codice di X ammessi, oltre maxFiles
+ok 226 - 9 rimedio leggero: due test nuovi e solo codice di X ammessi, oltre maxFiles
+  ---
+  duration_ms: 1797.420796
+  type: 'test'
+  ...
+# Subtest: 9 rimedio leggero: un sorgente nuovo in balanced ammesso, tre negati con indicazione ICM
+ok 227 - 9 rimedio leggero: un sorgente nuovo in balanced ammesso, tre negati con indicazione ICM
+  ---
+  duration_ms: 3784.173813
+  type: 'test'
+  ...
+# Subtest: 9 rimedio leggero: in strict un solo sorgente nuovo
+ok 228 - 9 rimedio leggero: in strict un solo sorgente nuovo
+  ---
+  duration_ms: 1750.33214
+  type: 'test'
+  ...
+# Subtest: 26 rimedio leggero con vitest negato con il messaggio c2
+ok 229 - 26 rimedio leggero con vitest negato con il messaggio c2
+  ---
+  duration_ms: 1557.663008
+  type: 'test'
+  ...
+# Subtest: 16 interruttore spento con debito: close funziona, rimedio leggero negato
+ok 230 - 16 interruttore spento con debito: close funziona, rimedio leggero negato
+  ---
+  duration_ms: 1863.860419
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: oltre soglia e con interruttore spento ammesso
+ok 231 - 9b rimedio ICM: oltre soglia e con interruttore spento ammesso
+  ---
+  duration_ms: 4038.373025
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: stesso run ammesso, altro run negato
+ok 232 - 9b rimedio ICM: stesso run ammesso, altro run negato
+  ---
+  duration_ms: 3831.343885
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: la fase deve dichiarare tutti i file di codice di X
+ok 233 - 9b rimedio ICM: la fase deve dichiarare tutti i file di codice di X
+  ---
+  duration_ms: 1656.202436
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: X inesistente negato
+ok 234 - 9b rimedio ICM: X inesistente negato
+  ---
+  duration_ms: 8.629045
+  type: 'test'
+  ...
+# Subtest: 18 trasferimento: commit senza genitore sulla baseline, ref e transferred.json
+ok 235 - 18 trasferimento: commit senza genitore sulla baseline, ref e transferred.json
+  ---
+  duration_ms: 1609.442648
+  type: 'test'
+  ...
+# Subtest: 18 trasferimento: quality-receipt review --base light:X dà ranges non vuoti
+ok 236 - 18 trasferimento: quality-receipt review --base light:X dà ranges non vuoti
+  ---
+  duration_ms: 2078.517315
+  type: 'test'
+  ...
+# Subtest: 18 trasferimento: X non UUID rifiutato senza creare file né ref
+ok 237 - 18 trasferimento: X non UUID rifiutato senza creare file né ref
+  ---
+  duration_ms: 71.813035
+  type: 'test'
+  ...
+# Subtest: 22 qualityReady: .js con vitest e piano misto negati senza qualityRunners
+ok 238 - 22 qualityReady: .js con vitest e piano misto negati senza qualityRunners
+  ---
+  duration_ms: 148.855465
+  type: 'test'
+  ...
+# Subtest: 23 qualityReady: .cs e .rb negati, .ts ammesso, pytest su .py ammesso, mvn negato, senza qualityRunners solo node
+ok 239 - 23 qualityReady: .cs e .rb negati, .ts ammesso, pytest su .py ammesso, mvn negato, senza qualityRunners solo node
+  ---
+  duration_ms: 144.05267
+  type: 'test'
+  ...
+# Subtest: 22 qualityReady: vitest ammesso, piano misto negato, .tsx con node negato
+ok 240 - 22 qualityReady: vitest ammesso, piano misto negato, .tsx con node negato
+  ---
+  duration_ms: 104.762391
+  type: 'test'
+  ...
+# Subtest: 24 qualityReady: solo documentazione con vitest ammesso, nessun debito
+ok 241 - 24 qualityReady: solo documentazione con vitest ammesso, nessun debito
+  ---
+  duration_ms: 46.168831
+  type: 'test'
+  ...
+# Subtest: 25 qualityReady: UB_TOOLS_DIR vuoto con codice negato
+ok 242 - 25 qualityReady: UB_TOOLS_DIR vuoto con codice negato
+  ---
+  duration_ms: 47.705596
+  type: 'test'
+  ...
+# Subtest: 25 qualityReady: più motivi separati da punto e virgola
+ok 243 - 25 qualityReady: più motivi separati da punto e virgola
+  ---
+  duration_ms: 59.412373
+  type: 'test'
+  ...
+# Subtest: 27 nessun esito non-applicabile nel modulo né in quality-ok.json
+ok 244 - 27 nessun esito non-applicabile nel modulo né in quality-ok.json
+  ---
+  duration_ms: 949.711631
+  type: 'test'
+  ...
+# Subtest: 18 lightRef: id non valido lancia senza creare file né ref; commit riproducibile
+ok 245 - 18 lightRef: id non valido lancia senza creare file né ref; commit riproducibile
+  ---
+  duration_ms: 189.395834
+  type: 'test'
+  ...
+# Subtest: 18b lightRef: errore di git commit-tree con stderr non vuoto e senza a capo finale
+ok 246 - 18b lightRef: errore di git commit-tree con stderr non vuoto e senza a capo finale
+  ---
+  duration_ms: 62.27296
+  type: 'test'
+  ...
+# Subtest: 18c save: scrittura atomica di light.json con tmp light.json.<uuid>.tmp nella stessa cartella
+ok 247 - 18c save: scrittura atomica di light.json con tmp light.json.<uuid>.tmp nella stessa cartella
+  ---
+  duration_ms: 53.454584
+  type: 'test'
+  ...
+# Subtest: T1a debito dal contenuto: nasce, decade con review e baseline, non rinasce dopo void
+ok 248 - T1a debito dal contenuto: nasce, decade con review e baseline, non rinasce dopo void
+  ---
+  duration_ms: 1114.21295
+  type: 'test'
+  ...
+# Subtest: T1b file cancellati: senza review nessuna scrittura, con review void deleted o debito su b.js
+ok 249 - T1b file cancellati: senza review nessuna scrittura, con review void deleted o debito su b.js
+  ---
+  duration_ms: 379.114831
+  type: 'test'
+  ...
+# Subtest: T1c solo EOL: nessun debito; con review void baseline
+ok 250 - T1c solo EOL: nessun debito; con review void baseline
+  ---
+  duration_ms: 276.829889
+  type: 'test'
+  ...
+# Subtest: T1d letture ripetute dopo void non riscrivono nulla
+ok 251 - T1d letture ripetute dopo void non riscrivono nulla
+  ---
+  duration_ms: 177.367583
+  type: 'test'
+  ...
+# Subtest: T2b rimedio con review present sostituisce X con superseded
+ok 252 - T2b rimedio con review present sostituisce X con superseded
+  ---
+  duration_ms: 675.737149
+  type: 'test'
+  ...
+# Subtest: T2c rimedio con review empty: debito resta su X, nuovo rimedio ammesso
+ok 253 - T2c rimedio con review empty: debito resta su X, nuovo rimedio ammesso
+  ---
+  duration_ms: 867.64428
+  type: 'test'
+  ...
+# Subtest: T2d rimedio senza review che ripristina la baseline: X decade, poi il rimedio e il debito
+ok 254 - T2d rimedio senza review che ripristina la baseline: X decade, poi il rimedio e il debito
+  ---
+  duration_ms: 570.843592
+  type: 'test'
+  ...
+# Subtest: 30 rimedio senza i file e i test del debito negato con RIMEDIO
+ok 255 - 30 rimedio senza i file e i test del debito negato con RIMEDIO
+  ---
+  duration_ms: 1161.47385
+  type: 'test'
+  ...
+# Subtest: 13 close reale: ricevuta di qualità valida chiude il debito e scrive quality-ok.json
+ok 256 - 13 close reale: ricevuta di qualità valida chiude il debito e scrive quality-ok.json
+  ---
+  duration_ms: 1023.104126
+  type: 'test'
+  ...
+# Subtest: 40 close reale: b.js modificato dopo la review, assente da review.json
+ok 257 - 40 close reale: b.js modificato dopo la review, assente da review.json
+  ---
+  duration_ms: 1992.453457
+  type: 'test'
+  ...
+# Subtest: 42 close reale: il file torna alla base dopo la review, check lo rifiuta con rigenera review
+ok 258 - 42 close reale: il file torna alla base dopo la review, check lo rifiuta con rigenera review
+  ---
+  duration_ms: 2316.033727
+  type: 'test'
+  ...
+# Subtest: 32 close reale di un rimedio: review senza baseRef light:<radice> rifiutata con il testo QUALITÀ
+ok 259 - 32 close reale di un rimedio: review senza baseRef light:<radice> rifiutata con il testo QUALITÀ
+  ---
+  duration_ms: 2269.83037
+  type: 'test'
+  ...
+# Subtest: 18 close reale di un rimedio: review --plan --base light:<radice> accettata e debito chiuso
+ok 260 - 18 close reale di un rimedio: review --plan --base light:<radice> accettata e debito chiuso
+  ---
+  duration_ms: 2503.781893
+  type: 'test'
+  ...
+# Subtest: 28 rimedio leggero: review --base light:<X> misura un file cambiato solo da X
+ok 261 - 28 rimedio leggero: review --base light:<X> misura un file cambiato solo da X
+  ---
+  duration_ms: 1963.970071
+  type: 'test'
+  ...
+# Subtest: 31 rimedio di soli test con review present: X superseded, close Y su light:<X>
+ok 262 - 31 rimedio di soli test con review present: X superseded, close Y su light:<X>
+  ---
+  duration_ms: 1813.727097
+  type: 'test'
+  ...
+# Subtest: 33 consegna senza review: debito, ripristino senza void, rimodifica riapre, con review void baseline
+ok 263 - 33 consegna senza review: debito, ripristino senza void, rimodifica riapre, con review void baseline
+  ---
+  duration_ms: 1011.521607
+  type: 'test'
+  ...
+# Subtest: 34 piano isolato non applicato: nessun debito e nessuna scrittura
+ok 264 - 34 piano isolato non applicato: nessun debito e nessuna scrittura
+  ---
+  duration_ms: 498.633142
+  type: 'test'
+  ...
+# Subtest: 35 file eliminato e uno modificato: review e check non lanciano, misurano il rimasto
+ok 265 - 35 file eliminato e uno modificato: review e check non lanciano, misurano il rimasto
+  ---
+  duration_ms: 1420.900634
+  type: 'test'
+  ...
+# Subtest: 36 un file di codice resta: nessun void, i test del piano devono passare (T1b per i void)
+ok 266 - 36 un file di codice resta: nessun void, i test del piano devono passare (T1b per i void)
+  ---
+  duration_ms: 1316.343713
+  type: 'test'
+  ...
+# Subtest: 37 rimedio ICM: nessun light.json per il piano della fase, nessuna seconda catena
+ok 267 - 37 rimedio ICM: nessun light.json per il piano della fase, nessuna seconda catena
+  ---
+  duration_ms: 2547.900912
+  type: 'test'
+  ...
+# Subtest: 38 catena X, Y, Z: ref di X, Z include X e Y, close Z misura le righe di X e di Y
+ok 268 - 38 catena X, Y, Z: ref di X, Z include X e Y, close Z misura le righe di X e di Y
+  ---
+  duration_ms: 5907.719403
+  type: 'test'
+  ...
+# Subtest: 39 X dichiara a.js e b.js e modifica solo a.js: codeFiles [a.js], check e close riescono
+ok 269 - 39 X dichiara a.js e b.js e modifica solo a.js: codeFiles [a.js], check e close riescono
+  ---
+  duration_ms: 2614.465852
+  type: 'test'
+  ...
+# Subtest: 41 nessun file differisce: nessuna scrittura; con review decade senza chiamare review --plan
+ok 270 - 41 nessun file differisce: nessuna scrittura; con review decade senza chiamare review --plan
+  ---
+  duration_ms: 263.904558
+  type: 'test'
+  ...
+# Subtest: 43 baseCommit di review.json alterato: close rifiutato con non corrisponde alla base ammessa
+ok 271 - 43 baseCommit di review.json alterato: close rifiutato con non corrisponde alla base ammessa
+  ---
+  duration_ms: 554.451485
+  type: 'test'
+  ...
+# Subtest: 44 solo cambi di fine riga: file escluso da codeFiles (T1c per il void)
+ok 272 - 44 solo cambi di fine riga: file escluso da codeFiles (T1c per il void)
+  ---
+  duration_ms: 841.334395
+  type: 'test'
+  ...
+# Subtest: T2a X chiuso mentre Y e aperto e senza review: resta Y con a.js e c.js, close Y su light:<X>
+ok 273 - T2a X chiuso mentre Y e aperto e senza review: resta Y con a.js e c.js, close Y su light:<X>
+  ---
+  duration_ms: 2795.500446
+  type: 'test'
+  ...
+# Subtest: c7 radice non UUID: settle, lightRef e trasferimento non creano file né ref
+ok 274 - c7 radice non UUID: settle, lightRef e trasferimento non creano file né ref
+  ---
+  duration_ms: 93.048147
+  type: 'test'
+  ...
+# Subtest: 22 rimedio di un debito con test vitest deve includerli
+ok 275 - 22 rimedio di un debito con test vitest deve includerli
+  ---
+  duration_ms: 511.52853
+  type: 'test'
+  ...
+# Subtest: 22 settle di un debito con piano vitest controlla quei test
+ok 276 - 22 settle di un debito con piano vitest controlla quei test
+  ---
+  duration_ms: 1570.573
+  type: 'test'
+  ...
+# Subtest: c8 settle senza trasferimento: messaggio esatto e nessun settled.json
+ok 277 - c8 settle senza trasferimento: messaggio esatto e nessun settled.json
+  ---
+  duration_ms: 47.2644
+  type: 'test'
+  ...
+# Subtest: c8 settle con prova di qualità non valida: motivi uniti con punto e virgola
+ok 278 - c8 settle con prova di qualità non valida: motivi uniti con punto e virgola
+  ---
+  duration_ms: 1617.153353
+  type: 'test'
+  ...
+# Subtest: c8 settle con prova incompleta: motivo esatto tra parentesi
+ok 279 - c8 settle con prova incompleta: motivo esatto tra parentesi
+  ---
+  duration_ms: 1668.112771
+  type: 'test'
+  ...
+# (node:15349) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati
+ok 280 - regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati
+  ---
+  duration_ms: 12.768403
+  type: 'test'
+  ...
+# Subtest: brief corretto e CRLF
+ok 281 - brief corretto e CRLF
+  ---
+  duration_ms: 1.353733
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder TODO
+ok 282 - rifiuta placeholder TODO
+  ---
+  duration_ms: 0.394959
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder TBD
+ok 283 - rifiuta placeholder TBD
+  ---
+  duration_ms: 0.214439
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder ...
+ok 284 - rifiuta placeholder ...
+  ---
+  duration_ms: 0.198022
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder <da compilare>
+ok 285 - rifiuta placeholder <da compilare>
+  ---
+  duration_ms: 0.140452
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder N/A
+ok 286 - rifiuta placeholder N/A
+  ---
+  duration_ms: 0.101502
+  type: 'test'
+  ...
+# Subtest: rifiuta campo mancante
+ok 287 - rifiuta campo mancante
+  ---
+  duration_ms: 0.146307
+  type: 'test'
+  ...
+# Subtest: rifiuta duplicato reale
+ok 288 - rifiuta duplicato reale
+  ---
+  duration_ms: 0.275409
+  type: 'test'
+  ...
+# Subtest: rifiuta ordine errato
+ok 289 - rifiuta ordine errato
+  ---
+  duration_ms: 1.629264
+  type: 'test'
+  ...
+# Subtest: rifiuta vuoto e nessuno obbligatorio
+ok 290 - rifiuta vuoto e nessuno obbligatorio
+  ---
+  duration_ms: 0.224301
+  type: 'test'
+  ...
+# Subtest: etichette dentro fence conservate
+ok 291 - etichette dentro fence conservate
+  ---
+  duration_ms: 1.420565
+  type: 'test'
+  ...
+# Subtest: fence annidati con lunghezza diversa
+ok 292 - fence annidati con lunghezza diversa
+  ---
+  duration_ms: 3.099951
+  type: 'test'
+  ...
+# Subtest: fence tilde e righe indentate
+ok 293 - fence tilde e righe indentate
+  ---
+  duration_ms: 0.21532
+  type: 'test'
+  ...
+# Subtest: fence aperto rifiutato
+ok 294 - fence aperto rifiutato
+  ---
+  duration_ms: 0.080403
+  type: 'test'
+  ...
+# Subtest: metadata citati non attivi
+ok 295 - metadata citati non attivi
+  ---
+  duration_ms: 0.597197
+  type: 'test'
+  ...
+# Subtest: metadata duplicati rifiutati
+ok 296 - metadata duplicati rifiutati
+  ---
+  duration_ms: 2.409039
+  type: 'test'
+  ...
+# Subtest: file esistente con spazi e unicode
+ok 297 - file esistente con spazi e unicode
+  ---
+  duration_ms: 34.069835
+  type: 'test'
+  ...
+# Subtest: file assente e path esterno rifiutati
+ok 298 - file assente e path esterno rifiutati
+  ---
+  duration_ms: 3.705809
+  type: 'test'
+  ...
+# Subtest: INPUT_FILES schema errato rifiutato
+ok 299 - INPUT_FILES schema errato rifiutato
+  ---
+  duration_ms: 2.418465
+  type: 'test'
+  ...
+# Subtest: stesso controllo ogni modello e depth
+ok 300 - stesso controllo ogni modello e depth
+  ---
+  duration_ms: 11.561062
+  type: 'test'
+  ...
+# Subtest: Task validato, altri tool fuori scope
+ok 301 - Task validato, altri tool fuori scope
+  ---
+  duration_ms: 5.227542
+  type: 'test'
+  ...
+# Subtest: worker lettore non riceve capability write
+ok 302 - worker lettore non riceve capability write
+  ---
+  duration_ms: 3.176904
+  type: 'test'
+  ...
+# Subtest: stdin malformato negato con JSON valido
+ok 303 - stdin malformato negato con JSON valido
+  ---
+  duration_ms: 81.620298
+  type: 'test'
+  ...
+# Subtest: SubagentStart propaga la procedura
+ok 304 - SubagentStart propaga la procedura
+  ---
+  duration_ms: 104.537823
+  type: 'test'
+  ...
+# Subtest: ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill
+ok 305 - ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill
+  ---
+  duration_ms: 1075.179992
+  type: 'test'
+  ...
+# Subtest: ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin
+ok 306 - ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin
+  ---
+  duration_ms: 1049.008632
+  type: 'test'
+  ...
+# Subtest: l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo
+ok 307 - l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo
+  ---
+  duration_ms: 93.400021
+  type: 'test'
+  ...
+# Subtest: install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration
+ok 308 - install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration
+  ---
+  duration_ms: 1489.145695
+  type: 'test'
+  ...
+# Subtest: a working Headroom environment is reused even if its version differs from the fresh install
+ok 309 - a working Headroom environment is reused even if its version differs from the fresh install
+  ---
+  duration_ms: 19.556244
+  type: 'test'
+  ...
+# Subtest: install-project skips the Headroom checkout when the CLI is already on PATH
+ok 310 - install-project skips the Headroom checkout when the CLI is already on PATH
+  ---
+  duration_ms: 1310.605663
+  type: 'test'
+  ...
+# Subtest: Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download
+ok 311 - Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download
+  ---
+  duration_ms: 170.44836
+  type: 'test'
+  ...
+# Subtest: caronte start launches Headroom directly and forwards Claude options
+ok 312 - caronte start launches Headroom directly and forwards Claude options
+  ---
+  duration_ms: 919.220424
+  type: 'test'
+  ...
+# Subtest: l’aggiornamento ignora i settings locali del clone di Caronte
+ok 313 - l’aggiornamento ignora i settings locali del clone di Caronte
+  ---
+  duration_ms: 124.970197
+  type: 'test'
+  ...
+# Subtest: la copia del kit non segue i symlink annidati verso il file reale
+ok 314 - la copia del kit non segue i symlink annidati verso il file reale
+  ---
+  duration_ms: 7.489119
+  type: 'test'
+  ...
+# Subtest: fase successiva bloccata prima del check
+ok 315 - fase successiva bloccata prima del check
+  ---
+  duration_ms: 2.179879
+  type: 'test'
+  ...
+# Subtest: ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa
+ok 316 - ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa
+  ---
+  duration_ms: 292.663329
+  type: 'test'
+  ...
+# Subtest: due fasi e ripresa in nuovo processo
+ok 317 - due fasi e ripresa in nuovo processo
+  ---
+  duration_ms: 638.034759
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output input.txt
+ok 318 - invalida input/contratto/output input.txt
+  ---
+  duration_ms: 575.248954
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output contract-a.md
+ok 319 - invalida input/contratto/output contract-a.md
+  ---
+  duration_ms: 531.209361
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output out-a.txt
+ok 320 - invalida input/contratto/output out-a.txt
+  ---
+  duration_ms: 525.062959
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output verify.cjs
+ok 321 - invalida input/contratto/output verify.cjs
+  ---
+  duration_ms: 483.422357
+  type: 'test'
+  ...
+# Subtest: cambio comando invalida
+ok 322 - cambio comando invalida
+  ---
+  duration_ms: 271.354435
+  type: 'test'
+  ...
+# Subtest: test fallito elimina vecchio pass
+ok 323 - test fallito elimina vecchio pass
+  ---
+  duration_ms: 430.920483
+  type: 'test'
+  ...
+# Subtest: output mancante non puo passare
+ok 324 - output mancante non puo passare
+  ---
+  duration_ms: 268.947683
+  type: 'test'
+  ...
+# Subtest: input assente blocca gate
+ok 325 - input assente blocca gate
+  ---
+  duration_ms: 127.706573
+  type: 'test'
+  ...
+# Subtest: input cambiato dal verificatore rifiutato
+ok 326 - input cambiato dal verificatore rifiutato
+  ---
+  duration_ms: 255.109609
+  type: 'test'
+  ...
+# Subtest: timeout registrato come fallimento
+ok 327 - timeout registrato come fallimento
+  ---
+  duration_ms: 137.679599
+  type: 'test'
+  ...
+# Subtest: dipendenze cicliche rifiutate
+ok 328 - dipendenze cicliche rifiutate
+  ---
+  duration_ms: 3.016521
+  type: 'test'
+  ...
+# Subtest: ricevuta corrotta non accettata
+ok 329 - ricevuta corrotta non accettata
+  ---
+  duration_ms: 292.469218
+  type: 'test'
+  ...
+# Subtest: hook ICM blocca dipendenza obsoleta
+ok 330 - hook ICM blocca dipendenza obsoleta
+  ---
+  duration_ms: 425.78384
+  type: 'test'
+  ...
+# Subtest: metadata ICM incompleti rifiutati
+ok 331 - metadata ICM incompleti rifiutati
+  ---
+  duration_ms: 1.282816
+  type: 'test'
+  ...
+# Subtest: installazione conserva proxy e hook, ripetibile
+ok 332 - installazione conserva proxy e hook, ripetibile
+  ---
+  duration_ms: 52.987634
+  type: 'test'
+  ...
+# Subtest: startup distingue configurazione GateGuard→RTK, opt-out, conflitti e stato indeterminato
+ok 333 - startup distingue configurazione GateGuard→RTK, opt-out, conflitti e stato indeterminato
+  ---
+  duration_ms: 8.709299
+  type: 'test'
+  ...
+# Subtest: dry run senza modifiche
+ok 334 - dry run senza modifiche
+  ---
+  duration_ms: 8.220308
+  type: 'test'
+  ...
+# Subtest: conflitto personalizzato non sovrascritto
+ok 335 - conflitto personalizzato non sovrascritto
+  ---
+  duration_ms: 9.970498
+  type: 'test'
+  ...
+# Subtest: comandi utente restano nel coordinatore
+ok 336 - comandi utente restano nel coordinatore
+  ---
+  duration_ms: 0.247879
+  type: 'test'
+  ...
+# Subtest: worker di sviluppo ha scrittura e test
+ok 337 - worker di sviluppo ha scrittura e test
+  ---
+  duration_ms: 0.121708
+  type: 'test'
+  ...
+# Subtest: CAPABILITY citata in codice non cambia il tipo
+ok 338 - CAPABILITY citata in codice non cambia il tipo
+  ---
+  duration_ms: 15.529864
+  type: 'test'
+  ...
+# Subtest: upgrade kit precedente e deduplica scope hook
+ok 339 - upgrade kit precedente e deduplica scope hook
+  ---
+  duration_ms: 85.915625
+  type: 'test'
+  ...
+# Subtest: an enabled ECC plugin registered for this project is reused without another checkout
+ok 340 - an enabled ECC plugin registered for this project is reused without another checkout
+  ---
+  duration_ms: 701.240595
+  type: 'test'
+  ...
+# Subtest: ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce
+ok 341 - ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce
+  ---
+  duration_ms: 19.446457
+  type: 'test'
+  ...
+# Subtest: RTK outside PATH is reused from a known Windows install location
+ok 342 - RTK outside PATH is reused from a known Windows install location
+  ---
+  duration_ms: 1.970023
+  type: 'test'
+  ...
+# Subtest: installer migra i file gestiti della versione precedente
+ok 343 - installer migra i file gestiti della versione precedente # SKIP Revisione di partenza assente dal clone
+  ---
+  duration_ms: 146.48111
+  type: 'test'
+  ...
+# Subtest: lock impedisce verifiche concorrenti
+ok 344 - lock impedisce verifiche concorrenti
+  ---
+  duration_ms: 14.465501
+  type: 'test'
+  ...
+# Subtest: routing CLAUDE personalizzato non duplicato
+ok 345 - routing CLAUDE personalizzato non duplicato
+  ---
+  duration_ms: 21.82076
+  type: 'test'
+  ...
+# Subtest: installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli
+ok 346 - installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli
+  ---
+  duration_ms: 80.994719
+  type: 'test'
+  ...
+# Subtest: installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati
+ok 347 - installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati
+  ---
+  duration_ms: 89.002096
+  type: 'test'
+  ...
+# Subtest: installer segnala un override del wrapper senza cancellarlo
+ok 348 - installer segnala un override del wrapper senza cancellarlo
+  ---
+  duration_ms: 78.939305
+  type: 'test'
+  ...
+# Subtest: install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore
+ok 349 - install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore
+  ---
+  duration_ms: 53.009329
+  type: 'test'
+  ...
+# Subtest: un hook RTK autonomo utente impedisce la configurazione predefinita
+ok 350 - un hook RTK autonomo utente impedisce la configurazione predefinita
+  ---
+  duration_ms: 5.484683
+  type: 'test'
+  ...
+# Subtest: RTK mancante usa WinGet soltanto dopo il dry-run e configura il progetto una volta
+ok 351 - RTK mancante usa WinGet soltanto dopo il dry-run e configura il progetto una volta
+  ---
+  duration_ms: 34.701817
+  type: 'test'
+  ...
+# Subtest: installazione RTK fallita mantiene il routing e non aggiunge un hook inutilizzabile
+ok 352 - installazione RTK fallita mantiene il routing e non aggiunge un hook inutilizzabile
+  ---
+  duration_ms: 30.389251
+  type: 'test'
+  ...
+# Subtest: delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging
+ok 353 - delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging
+  ---
+  duration_ms: 1772.56904
+  type: 'test'
+  ...
+# Subtest: recezione senza match e test divenuti obsoleti non validano il diff
+ok 354 - recezione senza match e test divenuti obsoleti non validano il diff
+  ---
+  duration_ms: 1159.131447
+  type: 'test'
+  ...
+# Subtest: piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti
+ok 355 - piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti
+  ---
+  duration_ms: 282.930729
+  type: 'test'
+  ...
+# Subtest: handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti
+ok 356 - handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti
+  ---
+  duration_ms: 706.778953
+  type: 'test'
+  ...
+# Subtest: avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cambiare le regole locali
+ok 357 - avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cambiare le regole locali
+  ---
+  duration_ms: 390.969907
+  type: 'test'
+  ...
+# Subtest: GateGuard runs before RTK and preserves the original denial
+ok 358 - GateGuard runs before RTK and preserves the original denial
+  ---
+  duration_ms: 1.279014
+  type: 'test'
+  ...
+# Subtest: ordered RTK replaces the old local hook and survives an installer rerun
+ok 359 - ordered RTK replaces the old local hook and survives an installer rerun
+  ---
+  duration_ms: 83.942353
+  type: 'test'
+  ...
+# Subtest: la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows)
+ok 360 - la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) # SKIP Solo Windows.
+  ---
+  duration_ms: 0.065357
+  type: 'test'
+  ...
+1..360
+# tests 360
+# suites 0
+# pass 357
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 140239.812287
+T01 verificata
+gate formale: 1/1 verificate, exit 0
+verify 01_modello ok

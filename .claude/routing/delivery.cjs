@@ -7,6 +7,7 @@ const { deliveryEvent } = require('./telemetry.cjs');
 const { filePath } = require('./icm.cjs');
 const state = require('./state.cjs');
 const budget = require('./formal/budget.cjs');
+const { planRequirement } = require('./requirements.cjs');
 const { superviseSync, stopSync } = require('./supervise.cjs');
 const { digestOf, loadPolicy } = require('./formal/config.cjs');
 const { validateCriteria, proveRed, contentTree, hasLinked, coversRequired, linkedCriteria, acceptanceOf, redDigestOf } = require('./criteria-proof.cjs');
@@ -233,6 +234,12 @@ function candidateFor(repo, spec, files, id) {
   const mod = isolationModule(repo.root);
   return mod ? prepareCandidate(repo, mod, spec, files, id) : null;
 }
+// Il riferimento al requisito lo calcola Caronte: quello scritto da chi delega si scarta.
+function withoutRef(spec) {
+  const rest = { ...spec };
+  delete rest.requirementRef;
+  return rest;
+}
 function plan(root, spec) {
   const repo = locate(root);
   checkPlanShape(spec);
@@ -242,6 +249,7 @@ function plan(root, spec) {
   checkPlanInputs(spec);
   checkPlanCriteria(spec);
   validateCriteria(spec, test => ({ id: testId(test), runner: test.runner }));
+  const requirementRef = planRequirement(repo.root, spec);
   const files = [...new Set(spec.files)];
   const inputs = planInputs(spec, files);
   const id = randomUUID();
@@ -249,7 +257,7 @@ function plan(root, spec) {
   for (const input of inputs) relativeFile(repo.root, input);
   const isolation = candidateFor(repo, spec, files, id);
   fs.mkdirSync(path.join(repo.state, id), { recursive: true, mode: 0o700 });
-  save(path.join(repo.state, id, 'plan.json'), { ...spec, id, files, inputs, baseline, ...(isolation ? { isolation } : {}) });
+  save(path.join(repo.state, id, 'plan.json'), { ...withoutRef(spec), id, files, inputs, baseline, ...(isolation ? { isolation } : {}), ...(requirementRef ? { requirementRef } : {}) });
   return { id, files, tests: spec.tests, command: runner + ' check ' + id, ...(isolation ? { candidateDir: isolation.candidateDir } : {}) };
 }
 // Vincolo aperto: null, undefined o testo non vuoto.
@@ -278,6 +286,10 @@ function handoff(root, id, report) {
   const file = path.join(repo.state, id, 'worker-handoff.json');
   save(file, { criteria, reportedAt: new Date().toISOString() });
   return { file, criteria };
+}
+function loadReview(root, id) {
+  if (!idPattern.test(id || '')) throw Error('REVIEW_ID non valido.');
+  return readOrNull(path.join(locate(root).state, id, 'review.json'));
 }
 function load(repo, id) {
   if (!idPattern.test(id || '')) throw Error('REVIEW_ID non valido.');
@@ -986,5 +998,5 @@ if (require.main === module) {
 }
 module.exports = {
   plan, authorize, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
-  eccFull, isKitProfile, isManagedWorker, loadPlan, nodeTypeScriptFlags, testCommand,
+  eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };

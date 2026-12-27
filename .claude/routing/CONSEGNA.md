@@ -46,6 +46,10 @@ Lo stato dei criteri legati lo calcola Caronte. Il resoconto del worker resta co
 
 Limite: con pacchetti in modalità modificabile (pip -e) o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
 
+Un piano può citare un requisito con versione: `requirement: "docs/requisiti/x.md"`. In `criteria` vanno gli ID attivi di quel file. Caronte salva `requirementRef` (file, id, revisione e digest dei criteri); quello scritto da chi delega si scarta. Rifiuti: `requirement deve essere un file .md di docs/requisiti.`, `Requisito non trovato: <file>.`, `Requisito superato: <file>.`, `Criterio <id> assente o ritirato nel requisito <file>.`, `Un piano con requirement deve citare almeno un criterio.`
+
+Dopo la review, `node .claude/routing/requirements.cjs accept <REVIEW_ID>` non scrive nulla: stampa le righe da incollare sotto `## Accettazioni`, e le incolla una delega. Hanno la riga solo i criteri con `tests` e soddisfatti. Rifiuti: `Il piano non cita un requisito.`, `La review non è provata: nessuna accettazione.`, `Requisito cambiato dopo il piano: <id>; prepara un nuovo piano.` L'accettazione non è firmata: rileva l'incoerenza, non la frode. Formato e `requirements.cjs status`: `docs/requisiti/README.md`.
+
 ## Test del worker
 
 | Runner | Destinazione esplicita |

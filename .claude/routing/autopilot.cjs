@@ -429,7 +429,7 @@ function continuationReason(run, stageId, root, manifest) {
   const lines = [
     `Autopilota: prosegui la catena ICM con la fase [ICM:${manifest}/${stageId}], profilo ${s.profile || 'da scegliere con FSR'}, classe ${s.class || 'da stabilire'}.`,
     `1. Esegui node .claude/routing/icm.cjs gate ${manifest} ${stageId}.`,
-    '2. Prepara il brief con le sei sezioni OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA, con ROUTING, ICM_RUN e ICM_STAGE.',
+    '2. Prepara il brief con le sei sezioni OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA, con ROUTING, ICM_RUN e ICM_STAGE e, per una delega di scrittura, RIUSO.',
     '3. Delega in foreground (run_in_background false) allo specialista adatto.',
     `4. Dopo la consegna esegui node .claude/routing/icm.cjs check ${manifest} ${stageId}.`,
   ];

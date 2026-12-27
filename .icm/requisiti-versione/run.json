@@ -1,0 +1,205 @@
+{
+ "version": 1,
+ "runId": "requisiti-versione-001",
+ "objective": "Requisiti versionati in Markdown (docs/requisiti) con criteri a digest che scadono quando il testo cambia: modello TLA+, formato e status, aggancio al piano e accept, documenti, secondo input/decisione.md.",
+ "stages": [
+  {
+   "id": "01_modello",
+   "objective": "Modello TLA+ RequirementAcceptance prima del codice: RQ_SAFE regge, i mutanti RQ_M1 e RQ_M2 lo violano, RQ_PROBE_NeverAccepted raggiunge l'accettazione; suite formal/suites/requirements.json verde senza Z3.",
+   "contract": ".icm/requisiti-versione/01_modello/CONTEXT.md",
+   "inputs": [
+    ".icm/requisiti-versione/input/base.txt",
+    ".icm/requisiti-versione/input/decisione.md",
+    "formal/gate.cjs",
+    "formal/suites/criteria.json",
+    "formal/criteria/properties.json",
+    "formal/criteria/cases.json",
+    "formal/criteria/tla/CriteriaRed.tla",
+    "tests/formal-criteria.test.cjs",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    "formal/requirements/properties.json",
+    "formal/requirements/findings.json",
+    "formal/requirements/cases.json",
+    "formal/requirements/expected.json",
+    "formal/requirements/queries.cjs",
+    "formal/requirements/tla/RequirementAcceptance.tla",
+    "formal/requirements/tla/RQ_SAFE.cfg",
+    "formal/requirements/tla/RQ_M1.cfg",
+    "formal/requirements/tla/RQ_M2.cfg",
+    "formal/requirements/tla/RQ_PROBE_NeverAccepted.cfg",
+    "formal/suites/requirements.json",
+    "tests/formal-requirements.test.cjs",
+    ".icm/requisiti-versione/01_modello/output/requisiti-versione-001/handoff.md"
+   ],
+   "dependsOn": [],
+   "profile": "ecc-tdd-guide",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,C.Q?[D+'/quality.json',D+'/review.json',H]:[H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(C.Q&&!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of uniq(C.OUT.concat(C.TESTS)).filter(f=>/\\.test\\.cjs$/.test(f))){const old=new Set((atBase(f)||'').split(/\\r?\\n/));read(f).split(/\\r?\\n/).forEach((l,i)=>{if(!old.has(l)&&/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal|tlc|z3/i.test(l)))fail('skip, todo o only nuovo rispetto alla base in '+f+':'+(i+1))})}\nfunction uniq(a){return [...new Set(a)]}\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nif(C.RC){const RT=C.RT.filter(f=>!C.RTL.includes(f)||fs.existsSync(f));node(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.RS,'--tests',...RT],'ricevuta di qualita non valida per '+C.RS+' (test: '+RT.join(' ')+')')}\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"01_modello\",\"RS\":\"01_modello\",\"Q\":false,\"RC\":false,\"R\":\".icm/requisiti-versione\",\"RUN\":\"requisiti-versione-001\",\"OUT\":[\"formal/requirements/properties.json\",\"formal/requirements/findings.json\",\"formal/requirements/cases.json\",\"formal/requirements/expected.json\",\"formal/requirements/queries.cjs\",\"formal/requirements/tla/RequirementAcceptance.tla\",\"formal/requirements/tla/RQ_SAFE.cfg\",\"formal/requirements/tla/RQ_M1.cfg\",\"formal/requirements/tla/RQ_M2.cfg\",\"formal/requirements/tla/RQ_PROBE_NeverAccepted.cfg\",\"formal/suites/requirements.json\",\"tests/formal-requirements.test.cjs\"],\"NEW\":[\"formal/requirements/properties.json\",\"formal/requirements/findings.json\",\"formal/requirements/cases.json\",\"formal/requirements/expected.json\",\"formal/requirements/queries.cjs\",\"formal/requirements/tla/RequirementAcceptance.tla\",\"formal/requirements/tla/RQ_SAFE.cfg\",\"formal/requirements/tla/RQ_M1.cfg\",\"formal/requirements/tla/RQ_M2.cfg\",\"formal/requirements/tla/RQ_PROBE_NeverAccepted.cfg\",\"formal/suites/requirements.json\",\"tests/formal-requirements.test.cjs\"],\"TESTS\":[\"tests/formal-requirements.test.cjs\",\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"RT\":[\"tests/formal-requirements.test.cjs\"],\"RTL\":[],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\".claude/routing/criteria-proof.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"]},function x01(X){\nconst {fail,eq,read,fs}=X;\nconst J=f=>{if(!fs.existsSync(f))fail('file mancante: '+f);try{return JSON.parse(read(f))}catch(e){fail(f+' non è JSON valido: '+e.message)}};\nconst S=J('formal/suites/requirements.json'),FR='formal/requirements/';\neq(Object.keys(S).filter(k=>k!=='version').sort(),['cases','expected','findings','properties','queries','tlaDir'],'chiavi di formal/suites/requirements.json');\neq([S.properties,S.findings,S.cases,S.queries,S.expected,S.tlaDir],[FR+'properties.json',FR+'findings.json',FR+'cases.json',FR+'queries.cjs',FR+'expected.json',FR+'tla'],'percorsi della suite');\neq(J(S.findings),{version:1,findings:[]},'findings.json');\neq(J(S.expected),[],'expected.json (niente Z3)');\nconst Q=X.mod(S.queries);if(typeof Q.queries!=='function')fail('queries.cjs non esporta queries()');eq(Q.queries(),[],'queries() senza Z3');\nconst P=J(S.properties),props=Object.values(P.properties||{});if(!props.length)fail('properties.json senza proprietà');\nfor(const p of props)if(p.z3!==false)fail('ogni proprietà deve avere z3:false');\nconst tlc=props.flatMap(p=>{const t=p.tlc||{};return [].concat(t.regge||[],t.mutanti||[],t.raggiungibilita||[])});\nfor(const id of ['RQ_SAFE','RQ_M1','RQ_M2','RQ_PROBE_NeverAccepted'])if(!tlc.includes(id))fail('properties.json non cita '+id);\nfor(const p of props)for(const arr of Object.values(p.casi||{}))for(const c of [].concat(arr))if(!c||!fs.existsSync(c.file))fail('properties.json cita un file di test inesistente: '+JSON.stringify(c));\nconst M='RequirementAcceptance.tla';\neq((J(S.cases).cases||[]).map(c=>[c.id,c.module,c.exit,c.tipo]).sort(),[['RQ_M1',M,12,'mutante'],['RQ_M2',M,12,'mutante'],['RQ_PROBE_NeverAccepted',M,12,'raggiungibilita'],['RQ_SAFE',M,0,'regge']],'cases.json');\nfor(const f of [M,'RQ_SAFE.cfg','RQ_M1.cfg','RQ_M2.cfg','RQ_PROBE_NeverAccepted.cfg'])if(!fs.existsSync(FR+'tla/'+f))fail('file TLA+ mancante: '+FR+'tla/'+f);\nX.node(['formal/gate.cjs','--suite','formal/suites/requirements.json'],'node formal/gate.cjs --suite formal/suites/requirements.json fallito');\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  },
+  {
+   "id": "02_formato",
+   "objective": "Formato dei requisiti in docs/requisiti: requirements.cjs con normalizeText, criterionDigest, parseRequirement, checkRequirement, statusOf e CLI status con righe, errori e codici di uscita esatti.",
+   "contract": ".icm/requisiti-versione/02_formato/CONTEXT.md",
+   "inputs": [
+    ".icm/requisiti-versione/input/base.txt",
+    ".icm/requisiti-versione/input/decisione.md",
+    ".icm/requisiti-versione/01_modello/output/requisiti-versione-001/handoff.md",
+    "formal/requirements/properties.json",
+    "tests/formal-requirements.test.cjs",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    ".claude/routing/requirements.cjs",
+    "tests/requirements.test.cjs",
+    ".icm/requisiti-versione/02_formato/output/quality.json",
+    ".icm/requisiti-versione/02_formato/output/review.json",
+    ".icm/requisiti-versione/02_formato/output/requisiti-versione-001/handoff.md"
+   ],
+   "dependsOn": [
+    "01_modello"
+   ],
+   "profile": "ecc-tdd-guide",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,C.Q?[D+'/quality.json',D+'/review.json',H]:[H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(C.Q&&!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of uniq(C.OUT.concat(C.TESTS)).filter(f=>/\\.test\\.cjs$/.test(f))){const old=new Set((atBase(f)||'').split(/\\r?\\n/));read(f).split(/\\r?\\n/).forEach((l,i)=>{if(!old.has(l)&&/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal|tlc|z3/i.test(l)))fail('skip, todo o only nuovo rispetto alla base in '+f+':'+(i+1))})}\nfunction uniq(a){return [...new Set(a)]}\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nif(C.RC){const RT=C.RT.filter(f=>!C.RTL.includes(f)||fs.existsSync(f));node(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.RS,'--tests',...RT],'ricevuta di qualita non valida per '+C.RS+' (test: '+RT.join(' ')+')')}\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"02_formato\",\"RS\":\"02_formato\",\"Q\":true,\"RC\":true,\"R\":\".icm/requisiti-versione\",\"RUN\":\"requisiti-versione-001\",\"OUT\":[\".claude/routing/requirements.cjs\",\"tests/requirements.test.cjs\"],\"NEW\":[\".claude/routing/requirements.cjs\",\"tests/requirements.test.cjs\"],\"TESTS\":[\"tests/requirements.test.cjs\",\"tests/formal-requirements.test.cjs\",\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"RT\":[\"tests/requirements.test.cjs\",\"tests/requirements-plan.test.cjs\"],\"RTL\":[\"tests/requirements-plan.test.cjs\"],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\".claude/routing/criteria-proof.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"]},function x02(X){\nconst {fail,eq,fs,path,cp}=X,RQ=X.mod('.claude/routing/requirements.cjs'),os=require('os'),crypto=require('crypto');\nfor(const n of ['normalizeText','criterionDigest','parseRequirement','checkRequirement','statusOf','main'])if(typeof RQ[n]!=='function')fail('requirements.cjs non esporta '+n);\nconst dg=(id,t)=>crypto.createHash('sha256').update(id+'\\n'+t).digest('hex').slice(0,12);\neq(RQ.normalizeText('  Il  piano   cita e\\u0301  '),'Il piano cita \\u00e9','normalizeText (NFC, spazi compressi, trim)');\neq(RQ.criterionDigest('AC-01','  Il  piano   cita e\\u0301  '),dg('AC-01','Il piano cita \\u00e9'),'criterionDigest');\nconst T1='Il piano cita il requisito.',T2='Lo stato mostra le accettazioni.',T3='Criterio vecchio.',T4='Mai accettato finora.';\nconst doc=(rev,crit,acc)=>['---','id: req-20261227-esempio','type: Requirement','description: Esempio di requisito','status: attivo','revision: '+rev,'validFrom: 2026-12-27','validTo:','supersedes:','sourceRef: docs/decisioni/esempio.md','---','# Esempio','','## Criteri','',...crit,'','## Accettazioni','',...acc,''].join('\\n');\nconst okText=doc(2,['- AC-01: '+T1,'- AC-03 (ritirato): '+T3,'- AC-04: '+T4],['- AC-01 r2 '+dg('AC-01',T1)+' 2026-12-27 review=0123abcd']);\nconst r=RQ.parseRequirement(okText,'docs/requisiti/ok.md')||{};\neq([r.meta&&r.meta.id,r.meta&&Number(r.meta.revision)],['req-20261227-esempio',2],'parseRequirement: meta.id e meta.revision');\neq((r.criteria||[]).map(c=>[c.id,c.text,c.retired]),[['AC-01',T1,false],['AC-03',T3,true],['AC-04',T4,false]],'parseRequirement: criteria');\neq((r.acceptances||[]).map(a=>[a.id,Number(a.revision),a.digest,a.date,a.review]),[['AC-01',2,dg('AC-01',T1),'2026-12-27','0123abcd']],'parseRequirement: acceptances');\neq(r.errors,[],'parseRequirement: errors sul file valido');\nconst rc=RQ.parseRequirement(okText.replace(/\\n/g,'\\r\\n'),'docs/requisiti/ok.md')||{};\neq((rc.criteria||[]).map(c=>RQ.criterionDigest(c.id,c.text)),(r.criteria||[]).map(c=>RQ.criterionDigest(c.id,c.text)),'stesso digest con CRLF e LF');\neq((RQ.statusOf(r)||[]).map(s=>[s.id,s.line]),[['AC-01','AC-01 accettato (r2)'],['AC-03','AC-03 ritirato'],['AC-04','AC-04 mai accettato']],'statusOf');\nconst files={\n 'ok.md':okText,\n 'crlf.md':okText.replace(/\\n/g,'\\r\\n'),\n 'stale.md':doc(2,['- AC-02: '+T2],['- AC-02 r1 '+dg('AC-02','Testo di prima.')+' 2026-12-20 review=89abcdef']),\n 'bad.md':doc(2,['- AC-01: '+T1,'- AC-01: '+T2,'- AC-04: '+T4],['- AC-04 r2 '+dg('AC-04','Testo di prima.')+' 2026-12-20 review=89abcdef','- AC-09 r1 '+dg('AC-09',T1)+' 2026-12-20 review=89abcdef']),\n 'inv.md':doc(1,['- AC-1: corto'],[])};\nconst tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rq-verify-')),cli=path.resolve('.claude/routing/requirements.cjs');\ntry{\n fs.mkdirSync(path.join(tmp,'docs/requisiti'),{recursive:true});\n for(const [n,t] of Object.entries(files))fs.writeFileSync(path.join(tmp,'docs/requisiti',n),t);\n const run=a=>{const o=cp.spawnSync(process.execPath,[cli,...a],{cwd:tmp,encoding:'utf8',timeout:60000});return [o.status,(o.stdout+o.stderr).split(/\\r?\\n/).filter(Boolean)]};\n const has=(a,code,lines,m)=>{const [s,out]=run(a);if(s!==code)fail(m+': exit atteso '+code+', trovato '+s+' ('+out.join(' | ')+')');for(const l of lines)if(!out.includes(l))fail(m+': riga attesa '+JSON.stringify(l)+' assente in '+JSON.stringify(out))};\n has(['status','docs/requisiti/ok.md'],0,['AC-01 accettato (r2)','AC-03 ritirato','AC-04 mai accettato'],'status ok.md');\n has(['status','docs/requisiti/crlf.md'],0,['AC-01 accettato (r2)'],'status crlf.md');\n has(['status','docs/requisiti/stale.md'],1,[\"AC-02 da rivalutare: testo cambiato dopo l'accettazione r1\"],'status stale.md');\n has(['status','docs/requisiti/bad.md'],1,['Errore: AC-04 cambiato senza aumentare revision (accettato a r2, file a r2).','Errore: accettazione di AC-09 senza criterio corrispondente.','Errore: ID ripetuto AC-01 in docs/requisiti/bad.md.'],'status bad.md');\n has(['status','docs/requisiti/inv.md'],1,['Errore: riga non valida in docs/requisiti/inv.md: - AC-1: corto.'],'status inv.md');\n has(['boh'],2,[],'comando sconosciuto');\n for(const n of ['crlf.md','stale.md','bad.md','inv.md'])fs.unlinkSync(path.join(tmp,'docs/requisiti',n));\n fs.writeFileSync(path.join(tmp,'docs/requisiti/README.md'),'# Requisiti\\n\\n- questa riga non è un criterio\\n');\n has(['status'],0,['AC-01 accettato (r2)'],'status senza file (README escluso)');\n}finally{fs.rmSync(tmp,{recursive:true,force:true})}\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  },
+  {
+   "id": "03_piano-accettazione",
+   "objective": "Aggancio del requisito al piano (planRequirement e requirementRef in plan di delivery.cjs), requirements.cjs accept con acceptanceLines, RIUSO nel brief dell'autopilota, casi della suite formale legati ai test.",
+   "contract": ".icm/requisiti-versione/03_piano-accettazione/CONTEXT.md",
+   "inputs": [
+    ".icm/requisiti-versione/input/base.txt",
+    ".icm/requisiti-versione/input/decisione.md",
+    ".icm/requisiti-versione/02_formato/output/requisiti-versione-001/handoff.md",
+    ".claude/routing/requirements.cjs",
+    ".claude/routing/delivery.cjs",
+    ".claude/routing/autopilot.cjs",
+    "tests/requirements.test.cjs",
+    "tests/autopilot.test.cjs",
+    "tests/criteria-proof.test.cjs",
+    "formal/requirements/properties.json",
+    "tests/formal-requirements.test.cjs",
+    "formal/gate.cjs",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    ".claude/routing/requirements.cjs",
+    ".claude/routing/delivery.cjs",
+    ".claude/routing/autopilot.cjs",
+    "tests/requirements-plan.test.cjs",
+    "tests/autopilot.test.cjs",
+    "formal/requirements/properties.json",
+    ".icm/requisiti-versione/03_piano-accettazione/output/quality.json",
+    ".icm/requisiti-versione/03_piano-accettazione/output/review.json",
+    ".icm/requisiti-versione/03_piano-accettazione/output/requisiti-versione-001/handoff.md"
+   ],
+   "dependsOn": [
+    "02_formato"
+   ],
+   "profile": "ecc-tdd-guide",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,C.Q?[D+'/quality.json',D+'/review.json',H]:[H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(C.Q&&!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of uniq(C.OUT.concat(C.TESTS)).filter(f=>/\\.test\\.cjs$/.test(f))){const old=new Set((atBase(f)||'').split(/\\r?\\n/));read(f).split(/\\r?\\n/).forEach((l,i)=>{if(!old.has(l)&&/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal|tlc|z3/i.test(l)))fail('skip, todo o only nuovo rispetto alla base in '+f+':'+(i+1))})}\nfunction uniq(a){return [...new Set(a)]}\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nif(C.RC){const RT=C.RT.filter(f=>!C.RTL.includes(f)||fs.existsSync(f));node(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.RS,'--tests',...RT],'ricevuta di qualita non valida per '+C.RS+' (test: '+RT.join(' ')+')')}\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"03_piano-accettazione\",\"RS\":\"03_piano-accettazione\",\"Q\":true,\"RC\":true,\"R\":\".icm/requisiti-versione\",\"RUN\":\"requisiti-versione-001\",\"OUT\":[\".claude/routing/requirements.cjs\",\".claude/routing/delivery.cjs\",\".claude/routing/autopilot.cjs\",\"tests/requirements-plan.test.cjs\",\"tests/autopilot.test.cjs\",\"formal/requirements/properties.json\"],\"NEW\":[\".claude/routing/requirements.cjs\",\"tests/requirements-plan.test.cjs\",\"formal/requirements/properties.json\"],\"TESTS\":[\"tests/requirements-plan.test.cjs\",\"tests/requirements.test.cjs\",\"tests/autopilot.test.cjs\",\"tests/criteria-proof.test.cjs\",\"tests/formal-requirements.test.cjs\",\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"RT\":[\"tests/requirements-plan.test.cjs\",\"tests/requirements.test.cjs\",\"tests/autopilot.test.cjs\",\"tests/criteria-proof.test.cjs\"],\"RTL\":[],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\".claude/routing/criteria-proof.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"]},function x03(X){\nconst {fail,eq,fs,path,cp,read}=X,RQ=X.mod('.claude/routing/requirements.cjs'),os=require('os'),crypto=require('crypto');\nfor(const n of ['normalizeText','criterionDigest','parseRequirement','checkRequirement','statusOf','planRequirement','acceptanceLines','main'])if(typeof RQ[n]!=='function')fail('requirements.cjs non esporta '+n);\nif(!/require\\([^)]*requirements(\\.cjs)?['\"]/.test(read('.claude/routing/delivery.cjs')))fail('delivery.cjs non richiede requirements.cjs');\nif(!read('.claude/routing/autopilot.cjs').includes('ICM_STAGE e, per una delega di scrittura, RIUSO.'))fail('autopilot.cjs: manca «e, per una delega di scrittura, RIUSO» nel passo 2 del brief');\nconst dg=(id,t)=>crypto.createHash('sha256').update(id+'\\n'+t).digest('hex').slice(0,12);\nconst T1='Il piano cita il requisito.',T2='Criterio vecchio.';\nconst doc=(acc,t1)=>['---','id: req-20261227-esempio','type: Requirement','description: Esempio','status: attivo','revision: 1','validFrom: 2026-12-27','validTo:','supersedes:','sourceRef: docs/decisioni/esempio.md','---','# Esempio','','## Criteri','','- AC-01: '+(t1||T1),'- AC-02 (ritirato): '+T2,'','## Accettazioni','',...acc,''].join('\\n');\nconst tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rq-plan-verify-'));\nconst msg=s=>{try{RQ.planRequirement(tmp,s)}catch(e){return e instanceof Error?e.message:'lanciato un non Error: '+String(e)}return null};\nconst spec=(req,ids)=>{const s={files:['src/a.cjs'],tests:[],criteria:ids.map(id=>({id,description:'criterio '+id}))};if(req!==undefined)s.requirement=req;return s};\ntry{\n fs.mkdirSync(path.join(tmp,'docs/requisiti'),{recursive:true});\n const F='docs/requisiti/x.md';fs.writeFileSync(path.join(tmp,F),doc([]));\n eq(RQ.planRequirement(tmp,spec(undefined,['AC-01'])),undefined,'planRequirement senza requirement');\n eq(RQ.planRequirement(tmp,spec(F,['AC-01'])),{file:F,id:'req-20261227-esempio',revision:1,digests:{'AC-01':dg('AC-01',T1)}},'planRequirement: requirementRef');\n eq([msg(spec('docs/altro/x.md',['AC-01'])),msg(spec('docs/requisiti/x.txt',['AC-01'])),msg(spec('docs/requisiti/manca.md',['AC-01'])),msg(spec(F,['AC-02'])),msg(spec(F,['AC-07']))],\n  ['requirement deve essere un file .md di docs/requisiti.','requirement deve essere un file .md di docs/requisiti.','Requisito non trovato: docs/requisiti/manca.md.','Criterio AC-02 assente o ritirato nel requisito '+F+'.','Criterio AC-07 assente o ritirato nel requisito '+F+'.'],'planRequirement: messaggi esatti');\n fs.writeFileSync(path.join(tmp,F),doc(['- AC-01 r1 '+dg('AC-01',T1)+' 2026-12-27 review=0123abcd'],'Testo cambiato senza revision.'));\n const m=msg(spec(F,['AC-01']))||'';if(!m.includes('AC-01 cambiato senza aumentare revision (accettato a r1, file a r1).'))fail('planRequirement: testo cambiato senza revision non rifiutato con il messaggio di status (trovato '+JSON.stringify(m)+')');\n let threw=false;try{RQ.acceptanceLines(tmp,'deadbeef','2026-12-27')}catch(e){threw=true}if(!threw)fail('acceptanceLines deve rifiutare una REVIEW_ID sconosciuta');\n const o=cp.spawnSync(process.execPath,[path.resolve('.claude/routing/requirements.cjs'),'accept'],{cwd:tmp,encoding:'utf8',timeout:60000});if(o.status!==2)fail('requirements.cjs accept senza REVIEW_ID: exit atteso 2, trovato '+o.status);\n}finally{fs.rmSync(tmp,{recursive:true,force:true})}\nconst t=read('tests/requirements-plan.test.cjs');for(const k of ['proven-pending-coordinator-review','acceptanceLines','\\\\r\\\\n','untestable'])if(!t.includes(k))fail('tests/requirements-plan.test.cjs non copre '+k+' (prova end-to-end della decisione, punto 9)');\nconst P=JSON.parse(read('formal/requirements/properties.json'));for(const p of Object.values(P.properties||{}))for(const arr of Object.values(p.casi||{}))for(const c of [].concat(arr))if(!c||!fs.existsSync(c.file))fail('properties.json cita un file di test inesistente: '+JSON.stringify(c));\nif(!JSON.stringify(P).includes('tests/requirements'))fail('properties.json non lega la tabella di statusOf ai test di tests/requirements*.test.cjs');\nX.node(['formal/gate.cjs','--suite','formal/suites/requirements.json'],'node formal/gate.cjs --suite formal/suites/requirements.json fallito');\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  },
+  {
+   "id": "04_documenti",
+   "objective": "Documenti del formato dei requisiti: CONSEGNA, GUIDA, CHANGELOG, docs/requisiti/README.md, un file di requisito vero, CI, confronto-formale e la decisione registrata.",
+   "contract": ".icm/requisiti-versione/04_documenti/CONTEXT.md",
+   "inputs": [
+    ".icm/requisiti-versione/input/base.txt",
+    ".icm/requisiti-versione/input/decisione.md",
+    ".icm/requisiti-versione/03_piano-accettazione/output/requisiti-versione-001/handoff.md",
+    ".claude/routing/requirements.cjs",
+    "formal/suites/requirements.json",
+    "docs/decisioni/README.md",
+    "docs/decisioni/criteri-legati-a-test-rosso-prima-verde-dopo.md",
+    ".claude/routing/CONSEGNA.md",
+    "GUIDA.md",
+    "CHANGELOG.md",
+    "docs/requisiti/README.md",
+    "docs/requisiti/criteri-legati-ai-test.md",
+    "docs/decisioni/requisiti-versione-file-markdown-digest.md",
+    ".github/workflows/tests.yml",
+    "docs/confronto-formale.md",
+    "previous-files.json",
+    ".claude/skills/sviluppo-icm/SKILL.md",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    ".claude/routing/CONSEGNA.md",
+    "GUIDA.md",
+    "CHANGELOG.md",
+    "docs/requisiti/README.md",
+    "docs/requisiti/criteri-legati-ai-test.md",
+    "docs/decisioni/requisiti-versione-file-markdown-digest.md",
+    ".github/workflows/tests.yml",
+    "docs/confronto-formale.md",
+    "previous-files.json",
+    ".claude/skills/sviluppo-icm/SKILL.md",
+    ".icm/requisiti-versione/04_documenti/output/requisiti-versione-001/handoff.md"
+   ],
+   "dependsOn": [
+    "03_piano-accettazione"
+   ],
+   "profile": "implementazione-sonnet",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,C.Q?[D+'/quality.json',D+'/review.json',H]:[H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(C.Q&&!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of uniq(C.OUT.concat(C.TESTS)).filter(f=>/\\.test\\.cjs$/.test(f))){const old=new Set((atBase(f)||'').split(/\\r?\\n/));read(f).split(/\\r?\\n/).forEach((l,i)=>{if(!old.has(l)&&/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal|tlc|z3/i.test(l)))fail('skip, todo o only nuovo rispetto alla base in '+f+':'+(i+1))})}\nfunction uniq(a){return [...new Set(a)]}\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nif(C.RC){const RT=C.RT.filter(f=>!C.RTL.includes(f)||fs.existsSync(f));node(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.RS,'--tests',...RT],'ricevuta di qualita non valida per '+C.RS+' (test: '+RT.join(' ')+')')}\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"04_documenti\",\"RS\":\"03_piano-accettazione\",\"Q\":false,\"RC\":true,\"R\":\".icm/requisiti-versione\",\"RUN\":\"requisiti-versione-001\",\"OUT\":[\".claude/routing/CONSEGNA.md\",\"GUIDA.md\",\"CHANGELOG.md\",\"docs/requisiti/README.md\",\"docs/requisiti/criteri-legati-ai-test.md\",\"docs/decisioni/requisiti-versione-file-markdown-digest.md\",\".github/workflows/tests.yml\",\"docs/confronto-formale.md\",\"previous-files.json\",\".claude/skills/sviluppo-icm/SKILL.md\"],\"NEW\":[\"docs/requisiti/README.md\",\"docs/requisiti/criteri-legati-ai-test.md\",\"docs/decisioni/requisiti-versione-file-markdown-digest.md\"],\"TESTS\":[\"tests/requirements-plan.test.cjs\",\"tests/requirements.test.cjs\",\"tests/autopilot.test.cjs\",\"tests/formal-requirements.test.cjs\"],\"RT\":[\"tests/requirements-plan.test.cjs\",\"tests/requirements.test.cjs\",\"tests/autopilot.test.cjs\"],\"RTL\":[],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\".claude/routing/criteria-proof.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"]},function x04(X){\nconst {fail,read,cp,fs}=X;\nconst st=a=>cp.spawnSync(process.execPath,['.claude/routing/requirements.cjs','status',...a],{encoding:'utf8',timeout:60000});\nconst E='docs/requisiti/criteri-legati-ai-test.md';\nfor(const a of [[E],[]]){const r=st(a);if(r.status!==0)fail('requirements.cjs status '+a.join(' ')+': exit '+r.status+' ('+(r.stdout+r.stderr).trim()+')')}\nconst RQ=X.mod('.claude/routing/requirements.cjs'),req=RQ.parseRequirement(read(E),E);\nif(req.meta.type!=='Requirement'||!/^req-\\d{8}-[a-z0-9-]+$/.test(req.meta.id))fail(E+': type Requirement e id req-<data>-<nome> richiesti');\nif(req.criteria.filter(c=>!c.retired).length<2)fail(E+': servono almeno due criteri attivi');\nif(req.errors.length||RQ.checkRequirement(req).length)fail(E+': errori di formato');\nconst need=[['docs/requisiti/README.md',['## Criteri','## Accettazioni','(ritirato)','requirements.cjs accept','requirements.cjs status']],\n ['.claude/routing/CONSEGNA.md',['requirement','requirementRef','requirements.cjs accept']],\n ['GUIDA.md',['docs/requisiti','requirements.cjs status']],\n ['CHANGELOG.md',['docs/requisiti']],\n ['.github/workflows/tests.yml',['formal/suites/requirements.json']],\n ['docs/confronto-formale.md',['RequirementAcceptance']],\n ['docs/decisioni/requisiti-versione-file-markdown-digest.md',['type: Decision','status: attiva','sourceRef:']]];\nfor(const [f,ks] of need){const t=read(f);for(const k of ks)if(!t.includes(k))fail(f+' non contiene '+JSON.stringify(k))}\nconst SK='.claude/skills/sviluppo-icm/SKILL.md';if(!read(SK).includes('RIUSO'))fail(SK+' non contiene \"RIUSO\"');\nlet pf;try{pf=JSON.parse(read('previous-files.json'))}catch(e){fail('previous-files.json non è JSON valido: '+e.message)}\nif(!pf||typeof pf!=='object'||Array.isArray(pf))fail('previous-files.json deve essere un oggetto JSON');\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  }
+ ]
+}

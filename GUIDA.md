@@ -408,6 +408,16 @@ Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade d
 
 Un criterio del piano può nominare i test che lo provano: `tests:["file#nome"]` con `expect` `red-green`, `green-green` o `green`. In alternativa `untestable` con il motivo. Quando i test sono verdi, `check` li esegue una volta su una copia del progetto con i file del piano come all'inizio. Un test già verde alla baseline non prova un difetto: il criterio risulta non soddisfatto e `review` dà `blocked`. Per questi criteri conta lo stato calcolato da Caronte, non il resoconto del worker. Dettaglio in `.claude/routing/CONSEGNA.md`.
 
+## Requisiti con versione
+
+Un requisito è un file in `docs/requisiti/` con i criteri a riga singola (`- AC-01: ...`). Ogni criterio accettato ha un digest: se il testo cambia, l'accettazione non vale più. Formato completo: `docs/requisiti/README.md`.
+
+Esempio:
+
+1. Il piano cita il file e gli ID: `delivery.cjs plan` con `requirement: "docs/requisiti/criteri-legati-ai-test.md"` e `criteria` con `AC-01`.
+2. Dopo una review provata: `node .claude/routing/requirements.cjs accept <REVIEW_ID>`. Stampa le righe da incollare sotto `## Accettazioni`; le incolla una delega.
+3. Controllo: `node .claude/routing/requirements.cjs status`. Esce 0 se è tutto a posto, 1 con errori o criteri da rivalutare. Se cambi il testo di un criterio, aumenta `revision`.
+
 ## Percorso leggero
 
 Nei progetti installati è attivo per default. Si spegne con `CARONTE_LIGHT=off` o con `lightPath.enabled=false`; nel repository sorgente di Caronte lo spegne `.claude/settings.json`, che non viene distribuito. La catena ICM resta sempre ammessa.
