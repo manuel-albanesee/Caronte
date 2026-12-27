@@ -319,147 +319,168 @@ test('F09 T21: il testo di prompt, file e risposte non finisce nei registri', ()
 });
 
 // ---------------------------------------------------------------- T22 scenario completo
-test('T22: A, B, C con errore in B, correzione, revisione e riavvio a ogni passo', async t => {
-  const p = consumer('scenario');
-  const isolated = { CARONTE_ISOLATION: '1', CARONTE_ISOLATION_BACKEND: 'fake', CARONTE_ISOLATION_MODULE: path.join(KIT, 'isolated-delivery.cjs'),
-    CARONTE_ISOLATION_MODULE_SHA256: require('../.claude/routing/isolation-guard.cjs').moduleDigest(KIT) };
-  let first;
+// A, B, C con errore in B, correzione, revisione e riavvio a ogni passo. I passi sono test di primo livello, in ordine sullo stesso
+// progetto: il gate formale riconosce soltanto i test di primo livello.
+const shared = {};
+const scenario = () => (shared.project ??= consumer('scenario'));
+const isolated = { CARONTE_ISOLATION: '1', CARONTE_ISOLATION_BACKEND: 'fake', CARONTE_ISOLATION_MODULE: path.join(KIT, 'isolated-delivery.cjs'),
+  CARONTE_ISOLATION_MODULE_SHA256: require('../.claude/routing/isolation-guard.cjs').moduleDigest(KIT) };
 
-  await t.test('F01 T22: A aperta: un secondo piano è negato e un secondo worker non scrive', () => {
-    first = plan(p, 'a').id;
-    assert.equal(brief(p, 'a', first), null);
-    assert.equal(edit(p, 'worker-a', 'src/a.cjs', good('a')), null);
-    assert.ok(edit(p, 'intruso', 'src/a.cjs', 'x'));
-    assert.match(brief(p, 'a', plan(p, 'a').id), /Chiudi la delega scrivibile precedente/);
-    assert.equal(read(p.root, 'src/a.cjs'), good('a'));
-    assert.equal(grantOf(p).id, first);
-  });
-  await t.test('F03 T22: il worker di A resta nel perimetro del suo piano', () => {
-    assert.match(edit(p, 'worker-a', 'src/b.cjs', 'x'), /fuori dal perimetro/);
-    assert.ok(denial(hook(p, 'enforce-worker', worker('worker-a', 'Bash', { command: 'npm test' }))));
-    assert.equal(read(p.root, 'src/b.cjs'), 'module.exports = null;\n');
-  });
-  await t.test('F02 T22: dopo la chiusura di A il suo worker e un\'altra sessione restano fuori', () => {
-    finish(p, 'worker-a', 100);
-    assert.equal(delivery(p, 'check', first).ok, true);
-    assert.equal(delivery(p, 'review', first).checks, 'pass');
-    ok(routing(p, 'icm', ['check', RUN, 'a']));
-    assert.ok(edit(p, 'worker-a', 'src/a.cjs', 'x'));
-    const second = plan(p, 'b').id;
-    assert.equal(brief(p, 'b', second), null);
-    assert.ok(edit(p, 'worker-a', 'src/b.cjs', 'x'));
-    assert.ok(edit(p, 'worker-b', 'src/b.cjs', 'x', { session_id: 's2' }));
-    finish(p, 'worker-b', 100);
-    hook(p, 'record-telemetry', { hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'delega-' + p.calls, tool_response: { agentId: 'worker-b' } });
-    delivery(p, 'review', second);
-    assert.equal(grantOf(p), null);
-  });
-  await t.test('F05 T22: B sbagliata: la fase non si chiude e C resta ferma; corretta e verificata, C parte', () => {
-    const wrong = deliver(p, 'b', 'worker-b1', "module.exports = () => 'sbagliato';\n");
-    assert.deepEqual([wrong.passed, wrong.result.checks], [false, 'fail']);
-    assert.notEqual(routing(p, 'icm', ['check', RUN, 'b']).status, 0);
-    assert.notEqual(gate(p, 'c').status, 0);
-    const right = deliver(p, 'b', 'worker-b2', good('b'));
-    assert.deepEqual([right.passed, right.result.checks], [true, 'pass']);
-    assert.notEqual(gate(p, 'c').status, 0, 'la revisione non basta: serve il check della fase');
-    ok(routing(p, 'icm', ['check', RUN, 'b']));
-    assert.equal(ok(gate(p, 'c')).ready, true);
-    write(p.root, 'src/a.cjs', good('altro'));
-    assert.notEqual(gate(p, 'c').status, 0, 'un output cambiato toglie la prova');
-    write(p.root, 'src/a.cjs', good('a'));
-    assert.equal(ok(gate(p, 'c')).ready, true);
-  });
-  await t.test('F10 T22: senza prova di qualità o approvazione l\'autopilota non continua; con l\'impronta giusta sì', () => {
-    git(p.root, 'add', '-A');
-    git(p.root, 'commit', '-qm', 'A e B');
-    const code = routing(p, 'autopilot', ['fingerprint', RUN]);
-    assert.equal(code.status, 1);
-    assert.match(code.stderr, /fase rifiutata c: output quality\.json/);
-    const line = /^autopilota approva .+$/m.exec(routing(p, 'autopilot', ['fingerprint', DOCS]).stdout)[0];
-    const transcript = path.join(p.base, 'chat.jsonl');
-    fs.writeFileSync(transcript, [{ type: 'user', message: { role: 'user', content: line } }, { type: 'assistant', uuid: 'c1', message: { role: 'assistant', content: [] } }].map(row => JSON.stringify(row)).join('\n') + '\n');
-    const say = prompt => hook(p, 'coordinator-stop', { hook_event_name: 'UserPromptSubmit', prompt, transcript_path: transcript });
-    const stop = () => hook(p, 'coordinator-stop', { hook_event_name: 'Stop', transcript_path: transcript });
-    say('continua');
-    assert.equal(stop(), null);
-    say('autopilota approva ' + DOCS + ' 00000000');
-    assert.equal(stop(), null);
-    say(line);
-    const go = stop();
-    assert.equal(go.decision, 'block');
-    assert.match(go.reason, /guida/);
-    say('autopilota stop');
-    assert.notEqual(stop()?.decision, 'block');
-  });
-  await t.test('F06 T22: C in una copia isolata: si applica solo il candidato revisionato', () => {
-    write(p.root, '.claude/settings.local.json', JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }));
-    const { id, candidateDir } = plan(p, 'c', isolated), file = path.join(candidateDir, 'src', 'c.cjs');
-    assert.equal(brief(p, 'c', id, { env: isolated }), null);
-    assert.equal(edit(p, 'worker-c', 'src/c.cjs', good('c'), { file, env: isolated }), null);
-    finish(p, 'worker-c', 100, isolated);
-    assert.equal(delivery(p, 'check', id, isolated).ok, true);
-    const review = delivery(p, 'review', id, isolated);
-    assert.equal(read(p.root, 'src/c.cjs'), 'module.exports = null;\n');
-    const apply = digest => {
-      const report = path.join(p.base, 'report.json');
-      fs.writeFileSync(report, JSON.stringify({ patchDigest: review.patchDigest, candidateDigest: digest, verdict: 'APPROVATO', criteria: [{ id: 'c1', outcome: 'APPROVATO' }] }));
-      return routing(p, 'delivery', ['apply', id, report, '--confirm', '--allow-simulated'], { env: isolated });
-    };
-    assert.notEqual(apply('0'.repeat(64)).status, 0);
-    assert.equal(read(p.root, 'src/c.cjs'), 'module.exports = null;\n');
-    const applied = apply(review.candidateDigest);
-    assert.equal(applied.status, 0, applied.stderr + applied.stdout);
-    assert.equal(read(p.root, 'src/c.cjs'), good('c'));
-    ok(routing(p, 'icm', ['check', RUN, 'c']));
-    assert.equal(ok(routing(p, 'icm', ['status', RUN])).next, null);
-  });
-  await t.test('F04 T22: la PTC installata legge e non modifica il progetto; un worker che scrive non può usarla', () => {
-    const before = git(p.root, 'status', '--porcelain'), file = path.join(p.base, 'letture.json');
-    fs.writeFileSync(file, JSON.stringify({ recipe: 'grep_rank', pattern: 'module', glob: 'src/**/*.cjs' }));
-    const found = node(p, 'tools/ptc-local/ptc-local.cjs', [file]);
-    assert.equal(found.status, 0, found.stderr + found.stdout);
-    assert.match(found.stdout, /src\/a\.cjs/);
-    assert.equal(git(p.root, 'status', '--porcelain'), before);
-    assert.ok(denial(hook(p, 'enforce-worker', worker('worker-c', 'mcp__ptc__ptc_run', { plan: {} }))));
-  });
-  await t.test('F09 T22: l\'osservazione non concede: una delega negata resta negata anche con i controlli nuovi in observe', () => {
-    write(p.root, 'src/b.cjs', "module.exports = () => 'sbagliato';\n");
-    assert.match(brief(p, 'c', plan(p, 'c').id), /fase|dipendenz|ICM/i);
-    write(p.root, 'src/b.cjs', good('b'));
-    assert.ok(denial(hook(p, 'validate-agent-brief', { hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'x', tool_input: { subagent_type: PROFILE, prompt: 'scrivi src/c.cjs' } })));
-    assert.equal(grantOf(p), null);
-  });
-  await t.test('F07 T22: consumi e prenotazioni entro il limite; oltre, la delega non nasce', () => {
-    const before = ledger(p);
-    assert.ok(before.consumed > 0 && before.consumed + before.reserved <= LIMIT);
-    finish(p, 'lettore', LIMIT);
-    assert.match(brief(p, 'a', plan(p, 'a').id), /Ammissioni sospese/);
-    assert.equal(grantOf(p), null);
-  });
-  await t.test('F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il riavvio', () => {
-    const { id } = plan(p, 'a'), other = { session_id: 's3' };
-    const env = { UB_TOOLS_DIR: path.join(p.base, 'ub') };
-    fs.mkdirSync(env.UB_TOOLS_DIR);
-    for (const name of ['crapper', 'dryer', 'mutator']) fs.writeFileSync(path.join(env.UB_TOOLS_DIR, name), '');
-    const prompt = ['OBIETTIVO: correggi src/a.cjs', 'INPUT: nessuno', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'LAVORO_LEGGERO: correzione puntuale di un modulo', 'FATTI: nessuno', 'VINCOLI: solo il file del piano',
-      'ROUTING: sviluppo', 'CAPABILITY: write', 'REVIEW_ID: ' + id, 'USCITA: esito', 'VERIFICA: test mirato'].join('\n');
-    assert.equal(denial(hook(p, 'validate-agent-brief', { hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'leggera', ...other, tool_input: { subagent_type: PROFILE, prompt } }, env)), null);
-    assert.equal(edit(p, 'worker-d', 'src/a.cjs', good('a') + '// nota\n', other), null);
-    delivery(p, 'check', id);
-    delivery(p, 'review', id);
-    assert.notEqual(routing(p, 'light-path', ['close', id]).status, 0);
-    assert.notEqual(routing(p, 'light-path', ['settle', id]).status, 0);
-    assert.deepEqual(ok(routing(p, 'light-path', ['status'])).debts.map(debt => debt.id), [id]);
-  });
-  await t.test('F08 T22: ogni delega del percorso è arrivata a un esito e non resta nulla di aperto', () => {
-    assert.deepEqual(ok(routing(p, 'state', ['status'])).suspended, null);
-    // La continuazione dell'autopilota fermata a metà diventa «incerta» a fine sessione: la sua quota non si libera da sola.
-    hook(p, 'record-telemetry', { hook_event_name: 'SessionEnd', transcript_path: path.join(p.base, 'chat.jsonl') });
-    const rows = fs.readFileSync(path.join(p.work, 'journal.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
-    const count = outcome => rows.filter(row => row.outcome === outcome).length;
-    assert.ok(count('intent') >= 10);
-    assert.equal(count('intent'), count('committed'));
-    assert.equal(rows.at(-1).kind, 'release');
-    assert.deepEqual([...new Set(Object.values(ledger(p).records).map(record => record.phase))].filter(phase => !['settled', 'cancelled', 'unknown'].includes(phase)), []);
-  });
+test('F01 T22: A aperta: un secondo piano è negato e un secondo worker non scrive', () => {
+  const p = scenario();
+  shared.first = plan(p, 'a').id;
+  assert.equal(brief(p, 'a', shared.first), null);
+  assert.equal(edit(p, 'worker-a', 'src/a.cjs', good('a')), null);
+  assert.ok(edit(p, 'intruso', 'src/a.cjs', 'x'));
+  assert.match(brief(p, 'a', plan(p, 'a').id), /Chiudi la delega scrivibile precedente/);
+  assert.equal(read(p.root, 'src/a.cjs'), good('a'));
+  assert.equal(grantOf(p).id, shared.first);
+});
+
+test('F03 T22: il worker di A resta nel perimetro del suo piano', () => {
+  const p = scenario();
+  assert.match(edit(p, 'worker-a', 'src/b.cjs', 'x'), /fuori dal perimetro/);
+  assert.ok(denial(hook(p, 'enforce-worker', worker('worker-a', 'Bash', { command: 'npm test' }))));
+  assert.equal(read(p.root, 'src/b.cjs'), 'module.exports = null;\n');
+});
+
+test('F02 T22: dopo la chiusura di A il suo worker e un\'altra sessione restano fuori', () => {
+  const p = scenario();
+  finish(p, 'worker-a', 100);
+  assert.equal(delivery(p, 'check', shared.first).ok, true);
+  assert.equal(delivery(p, 'review', shared.first).checks, 'pass');
+  ok(routing(p, 'icm', ['check', RUN, 'a']));
+  assert.ok(edit(p, 'worker-a', 'src/a.cjs', 'x'));
+  const second = plan(p, 'b').id;
+  assert.equal(brief(p, 'b', second), null);
+  assert.ok(edit(p, 'worker-a', 'src/b.cjs', 'x'));
+  assert.ok(edit(p, 'worker-b', 'src/b.cjs', 'x', { session_id: 's2' }));
+  finish(p, 'worker-b', 100);
+  hook(p, 'record-telemetry', { hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'delega-' + p.calls, tool_response: { agentId: 'worker-b' } });
+  delivery(p, 'review', second);
+  assert.equal(grantOf(p), null);
+});
+
+test('F05 T22: B sbagliata: la fase non si chiude e C resta ferma; corretta e verificata, C parte', () => {
+  const p = scenario();
+  const wrong = deliver(p, 'b', 'worker-b1', "module.exports = () => 'sbagliato';\n");
+  assert.deepEqual([wrong.passed, wrong.result.checks], [false, 'fail']);
+  assert.notEqual(routing(p, 'icm', ['check', RUN, 'b']).status, 0);
+  assert.notEqual(gate(p, 'c').status, 0);
+  const right = deliver(p, 'b', 'worker-b2', good('b'));
+  assert.deepEqual([right.passed, right.result.checks], [true, 'pass']);
+  assert.notEqual(gate(p, 'c').status, 0, 'la revisione non basta: serve il check della fase');
+  ok(routing(p, 'icm', ['check', RUN, 'b']));
+  assert.equal(ok(gate(p, 'c')).ready, true);
+  write(p.root, 'src/a.cjs', good('altro'));
+  assert.notEqual(gate(p, 'c').status, 0, 'un output cambiato toglie la prova');
+  write(p.root, 'src/a.cjs', good('a'));
+  assert.equal(ok(gate(p, 'c')).ready, true);
+});
+
+test('F10 T22: senza prova di qualità o approvazione l\'autopilota non continua; con l\'impronta giusta sì', () => {
+  const p = scenario();
+  git(p.root, 'add', '-A');
+  git(p.root, 'commit', '-qm', 'A e B');
+  const code = routing(p, 'autopilot', ['fingerprint', RUN]);
+  assert.equal(code.status, 1);
+  assert.match(code.stderr, /fase rifiutata c: output quality\.json/);
+  const line = /^autopilota approva .+$/m.exec(routing(p, 'autopilot', ['fingerprint', DOCS]).stdout)[0];
+  const transcript = path.join(p.base, 'chat.jsonl');
+  fs.writeFileSync(transcript, [{ type: 'user', message: { role: 'user', content: line } }, { type: 'assistant', uuid: 'c1', message: { role: 'assistant', content: [] } }].map(row => JSON.stringify(row)).join('\n') + '\n');
+  const say = prompt => hook(p, 'coordinator-stop', { hook_event_name: 'UserPromptSubmit', prompt, transcript_path: transcript });
+  const stop = () => hook(p, 'coordinator-stop', { hook_event_name: 'Stop', transcript_path: transcript });
+  say('continua');
+  assert.equal(stop(), null);
+  say('autopilota approva ' + DOCS + ' 00000000');
+  assert.equal(stop(), null);
+  say(line);
+  const go = stop();
+  assert.equal(go.decision, 'block');
+  assert.match(go.reason, /guida/);
+  say('autopilota stop');
+  assert.notEqual(stop()?.decision, 'block');
+});
+
+test('F06 T22: C in una copia isolata: si applica solo il candidato revisionato', () => {
+  const p = scenario();
+  write(p.root, '.claude/settings.local.json', JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }));
+  const { id, candidateDir } = plan(p, 'c', isolated), file = path.join(candidateDir, 'src', 'c.cjs');
+  assert.equal(brief(p, 'c', id, { env: isolated }), null);
+  assert.equal(edit(p, 'worker-c', 'src/c.cjs', good('c'), { file, env: isolated }), null);
+  finish(p, 'worker-c', 100, isolated);
+  assert.equal(delivery(p, 'check', id, isolated).ok, true);
+  const review = delivery(p, 'review', id, isolated);
+  assert.equal(read(p.root, 'src/c.cjs'), 'module.exports = null;\n');
+  const apply = digest => {
+    const report = path.join(p.base, 'report.json');
+    fs.writeFileSync(report, JSON.stringify({ patchDigest: review.patchDigest, candidateDigest: digest, verdict: 'APPROVATO', criteria: [{ id: 'c1', outcome: 'APPROVATO' }] }));
+    return routing(p, 'delivery', ['apply', id, report, '--confirm', '--allow-simulated'], { env: isolated });
+  };
+  assert.notEqual(apply('0'.repeat(64)).status, 0);
+  assert.equal(read(p.root, 'src/c.cjs'), 'module.exports = null;\n');
+  const applied = apply(review.candidateDigest);
+  assert.equal(applied.status, 0, applied.stderr + applied.stdout);
+  assert.equal(read(p.root, 'src/c.cjs'), good('c'));
+  ok(routing(p, 'icm', ['check', RUN, 'c']));
+  assert.equal(ok(routing(p, 'icm', ['status', RUN])).next, null);
+});
+
+test('F04 T22: la PTC installata legge e non modifica il progetto; un worker che scrive non può usarla', () => {
+  const p = scenario();
+  const before = git(p.root, 'status', '--porcelain'), file = path.join(p.base, 'letture.json');
+  fs.writeFileSync(file, JSON.stringify({ recipe: 'grep_rank', pattern: 'module', glob: 'src/**/*.cjs' }));
+  const found = node(p, 'tools/ptc-local/ptc-local.cjs', [file]);
+  assert.equal(found.status, 0, found.stderr + found.stdout);
+  assert.match(found.stdout, /src\/a\.cjs/);
+  assert.equal(git(p.root, 'status', '--porcelain'), before);
+  assert.ok(denial(hook(p, 'enforce-worker', worker('worker-c', 'mcp__ptc__ptc_run', { plan: {} }))));
+});
+
+test('F09 T22: l\'osservazione non concede: una delega negata resta negata anche con i controlli nuovi in observe', () => {
+  const p = scenario();
+  write(p.root, 'src/b.cjs', "module.exports = () => 'sbagliato';\n");
+  assert.match(brief(p, 'c', plan(p, 'c').id), /fase|dipendenz|ICM/i);
+  write(p.root, 'src/b.cjs', good('b'));
+  assert.ok(denial(hook(p, 'validate-agent-brief', { hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'x', tool_input: { subagent_type: PROFILE, prompt: 'scrivi src/c.cjs' } })));
+  assert.equal(grantOf(p), null);
+});
+
+test('F07 T22: consumi e prenotazioni entro il limite; oltre, la delega non nasce', () => {
+  const p = scenario();
+  const before = ledger(p);
+  assert.ok(before.consumed > 0 && before.consumed + before.reserved <= LIMIT);
+  finish(p, 'lettore', LIMIT);
+  assert.match(brief(p, 'a', plan(p, 'a').id), /Ammissioni sospese/);
+  assert.equal(grantOf(p), null);
+});
+
+test('F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il riavvio', () => {
+  const p = scenario();
+  const { id } = plan(p, 'a'), other = { session_id: 's3' };
+  const env = { UB_TOOLS_DIR: path.join(p.base, 'ub') };
+  fs.mkdirSync(env.UB_TOOLS_DIR);
+  for (const name of ['crapper', 'dryer', 'mutator']) fs.writeFileSync(path.join(env.UB_TOOLS_DIR, name), '');
+  const prompt = ['OBIETTIVO: correggi src/a.cjs', 'INPUT: nessuno', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'LAVORO_LEGGERO: correzione puntuale di un modulo', 'FATTI: nessuno', 'VINCOLI: solo il file del piano',
+    'ROUTING: sviluppo', 'CAPABILITY: write', 'REVIEW_ID: ' + id, 'USCITA: esito', 'VERIFICA: test mirato'].join('\n');
+  assert.equal(denial(hook(p, 'validate-agent-brief', { hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'leggera', ...other, tool_input: { subagent_type: PROFILE, prompt } }, env)), null);
+  assert.equal(edit(p, 'worker-d', 'src/a.cjs', good('a') + '// nota\n', other), null);
+  delivery(p, 'check', id);
+  delivery(p, 'review', id);
+  assert.notEqual(routing(p, 'light-path', ['close', id]).status, 0);
+  assert.notEqual(routing(p, 'light-path', ['settle', id]).status, 0);
+  assert.deepEqual(ok(routing(p, 'light-path', ['status'])).debts.map(debt => debt.id), [id]);
+});
+
+test('F08 T22: ogni delega del percorso è arrivata a un esito e non resta nulla di aperto', () => {
+  const p = scenario();
+  assert.deepEqual(ok(routing(p, 'state', ['status'])).suspended, null);
+  // La continuazione dell'autopilota fermata a metà diventa «incerta» a fine sessione: la sua quota non si libera da sola.
+  hook(p, 'record-telemetry', { hook_event_name: 'SessionEnd', transcript_path: path.join(p.base, 'chat.jsonl') });
+  const rows = fs.readFileSync(path.join(p.work, 'journal.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  const count = outcome => rows.filter(row => row.outcome === outcome).length;
+  assert.ok(count('intent') >= 10);
+  assert.equal(count('intent'), count('committed'));
+  assert.equal(rows.at(-1).kind, 'release');
+  assert.deepEqual([...new Set(Object.values(ledger(p).records).map(record => record.phase))].filter(phase => !['settled', 'cancelled', 'unknown'].includes(phase)), []);
 });
