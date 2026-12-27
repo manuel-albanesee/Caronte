@@ -30,9 +30,9 @@ function checkoutRevision() {
   return revision;
 }
 
-function snapshotAt(revision) {
-  const names = ['CLAUDE.md', 'previous-files.json'];
-  const tree = git(['ls-tree', '-rz', revision, '--', '.claude', 'tools/ptc-local', ...extraAssets, ...names]).stdout.toString('utf8');
+const snapshotNames = ['CLAUDE.md', 'previous-files.json'];
+
+function treeEntries(tree, names) {
   const entries = [];
   for (const row of tree.split('\0').filter(Boolean)) {
     const [mode, type, object] = row.slice(0, row.indexOf('\t')).split(' ');
@@ -41,7 +41,14 @@ function snapshotAt(revision) {
     if (type !== 'blob' || !['100644', '100755'].includes(mode)) throw Error('File Caronte non regolare: ' + name);
     entries.push({ name, object });
   }
-  const { stdout } = git(['cat-file', '--batch'], { input: entries.map(entry => entry.object + '\n').join('') });
+  return entries;
+}
+
+function blobRequest(entries) {
+  return entries.map(entry => entry.object + '\n').join('');
+}
+
+function readBlobs(entries, stdout) {
   const files = new Map();
   let offset = 0;
   for (const { name, object } of entries) {
@@ -54,7 +61,15 @@ function snapshotAt(revision) {
     files.set(name, stdout.subarray(start, start + length));
     offset = start + length + 1;
   }
-  return { revision, files };
+  return files;
+}
+
+function snapshotAt(revision) {
+  const paths = ['.claude', 'tools/ptc-local', 'tools/static-analysis', ...extraAssets, ...snapshotNames];
+  const tree = git(['ls-tree', '-rz', revision, '--', ...paths]).stdout.toString('utf8');
+  const entries = treeEntries(tree, snapshotNames);
+  const { stdout } = git(['cat-file', '--batch'], { input: blobRequest(entries) });
+  return { revision, files: readBlobs(entries, stdout) };
 }
 
 function readJson(file) {
@@ -199,4 +214,4 @@ if (require.main === module && process.argv[2] === '--caronte-session-start') {
   }
 }
 
-module.exports = { snapshotAt, checkoutRevision, configureAutoUpdate, hasInstallation, installedRevision, installFromCheckout, updateMessage, updateProject, withInstallLock };
+module.exports = { snapshotAt, treeEntries, blobRequest, readBlobs, checkoutRevision, configureAutoUpdate, hasInstallation, installedRevision, installFromCheckout, updateMessage, updateProject, withInstallLock };

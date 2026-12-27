@@ -21,3 +21,7 @@ TLA+ e Z3 non hanno trovato errori che non avessimo già visto leggendo il codic
 Z3 ha chiarito una cosa utile: la protezione vera è la regola «quello che non si risolve si tiene». La sola corrispondenza da `.js` a `.ts` non basta e non serve da sola alla sicurezza.
 
 Limite: provano il modello, non il codice. Il legame sono i test citati in `formal/ts-quality/properties.json`.
+
+## Analisi statica
+
+TLA+ e Z3 non sono usati qui: i confronti sono differenze tra insiemi finiti e non c'è concorrenza. ESLint ha trovato problemi veri che test, crapper e mutator non avevano segnalato: argomenti di troppo in `tools/caronte-bench/bench.cjs:152` e `tools/ptc-local/compile-recipe.cjs:103` e `105`, un `delete` senza effetto in `tests/quality-receipt.test.cjs` (corretto) e, durante lo sviluppo, tre ternari annidati appena scritti.

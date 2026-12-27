@@ -1,0 +1,2073 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      6.34,
+      5.57,
+      4.84
+    ]
+  },
+  "stage": "01_distribuzione",
+  "createdAt": "2026-12-27T04:37:08.888Z",
+  "startedAt": "2026-12-27T04:35:52.515Z",
+  "finishedAt": "2026-12-27T04:37:08.888Z",
+  "testCommand": "node --test tests/kit-static-analysis.test.cjs",
+  "files": [
+    {
+      "path": "install.cjs",
+      "test": false,
+      "sha256": "30ac4eeefd41feea90505d85fbf21908ffc3ed491bd0d8a306d5f55dad267623",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "30ac4eeefd41feea90505d85fbf21908ffc3ed491bd0d8a306d5f55dad267623",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/kit-static-analysis.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/kit-static-analysis.test.cjs": {
+              "size": 7404,
+              "sha256": "bdb8cb593b19917ede08a2a68ba5e4b4e279cf856f7555e9ac00946282c32258"
+            }
+          },
+          "deps": "d1c95dae94788f015d0e7b6090f60432ca982d78f6c89a0bb8af332cfe27b1ee"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/mutator-1.log",
+          "sha256": "d47ba27aa66427020a72b46bf89e058ee4c544be4e6716247494908b001d434e"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/kit-static-analysis.test.cjs",
+        "sites": 257,
+        "killed": 57,
+        "survived": 72,
+        "uncovered": 128,
+        "executed": 129,
+        "forms": [
+          {
+            "id": "defn/hash",
+            "line": 13,
+            "endLine": 13,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitAsset",
+            "line": 25,
+            "endLine": 34,
+            "sites": 14,
+            "killed": 14,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/atomicWrite",
+            "line": 36,
+            "endLine": 44,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mcpSteps",
+            "line": 48,
+            "endLine": 57,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/planMcp",
+            "line": 58,
+            "endLine": 68,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/knownHashes",
+            "line": 74,
+            "endLine": 76,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/staticAnalysisFiles",
+            "line": 78,
+            "endLine": 88,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/presentExtraAssets",
+            "line": 90,
+            "endLine": 92,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/syncRtkPermissions",
+            "line": 95,
+            "endLine": 99,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/install",
+            "line": 101,
+            "endLine": 312,
+            "sites": 169,
+            "killed": 35,
+            "survived": 63,
+            "uncovered": 71
+          },
+          {
+            "id": "defn/cli",
+            "line": 313,
+            "endLine": 364,
+            "sites": 54,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 54
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "e32f0efe8689",
+            "outcome": "survived"
+          },
+          {
+            "id": "bb570a94a6b0",
+            "outcome": "survived"
+          },
+          {
+            "id": "7cae18b068f6",
+            "outcome": "killed"
+          },
+          {
+            "id": "ee0318ee3c49",
+            "outcome": "killed"
+          },
+          {
+            "id": "4f6d55dd9ce8",
+            "outcome": "killed"
+          },
+          {
+            "id": "4d8fc23964e4",
+            "outcome": "survived"
+          },
+          {
+            "id": "79cc6748da01",
+            "outcome": "survived"
+          },
+          {
+            "id": "c45d4f13c197",
+            "outcome": "survived"
+          },
+          {
+            "id": "44590213d8ac",
+            "outcome": "survived"
+          },
+          {
+            "id": "15a9e05daddf",
+            "outcome": "killed"
+          },
+          {
+            "id": "4abb56dbfb72",
+            "outcome": "survived"
+          },
+          {
+            "id": "e2bfad42e901",
+            "outcome": "survived"
+          },
+          {
+            "id": "c16a558d6b68",
+            "outcome": "survived"
+          },
+          {
+            "id": "50d3a7970a6f",
+            "outcome": "survived"
+          },
+          {
+            "id": "ed24d5e4535c",
+            "outcome": "survived"
+          },
+          {
+            "id": "feabfb97587d",
+            "outcome": "killed"
+          },
+          {
+            "id": "77de1c866962",
+            "outcome": "survived"
+          },
+          {
+            "id": "a15032ebd264",
+            "outcome": "survived"
+          },
+          {
+            "id": "36d0152bf222",
+            "outcome": "killed"
+          },
+          {
+            "id": "70593c6926a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "f8357c0ecb54",
+            "outcome": "killed"
+          },
+          {
+            "id": "88ae4b49e7ff",
+            "outcome": "survived"
+          },
+          {
+            "id": "ec441885f983",
+            "outcome": "survived"
+          },
+          {
+            "id": "8a74563880f2",
+            "outcome": "survived"
+          },
+          {
+            "id": "4f1ba3a59bd2",
+            "outcome": "survived"
+          },
+          {
+            "id": "398e9b2c8b2e",
+            "outcome": "survived"
+          },
+          {
+            "id": "1de0af6f7b20",
+            "outcome": "survived"
+          },
+          {
+            "id": "ee5e50b35ca6",
+            "outcome": "survived"
+          },
+          {
+            "id": "ecff691d78f5",
+            "outcome": "survived"
+          },
+          {
+            "id": "e5f0be42f750",
+            "outcome": "killed"
+          },
+          {
+            "id": "6d1f6ce23f02",
+            "outcome": "killed"
+          },
+          {
+            "id": "8382b4b29876",
+            "outcome": "survived"
+          },
+          {
+            "id": "10ec35c79339",
+            "outcome": "survived"
+          },
+          {
+            "id": "d79e28e5192b",
+            "outcome": "survived"
+          },
+          {
+            "id": "a7343a1a8bf9",
+            "outcome": "survived"
+          },
+          {
+            "id": "9c92cf661c7c",
+            "outcome": "survived"
+          },
+          {
+            "id": "531441e734f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "d3186917b5ab",
+            "outcome": "survived"
+          },
+          {
+            "id": "d8aa9928ccdd",
+            "outcome": "survived"
+          },
+          {
+            "id": "9f92b9290bc5",
+            "outcome": "survived"
+          },
+          {
+            "id": "4719435ec918",
+            "outcome": "killed"
+          },
+          {
+            "id": "4a530c763a35",
+            "outcome": "survived"
+          },
+          {
+            "id": "3e927e8630b6",
+            "outcome": "survived"
+          },
+          {
+            "id": "064eefe9c631",
+            "outcome": "survived"
+          },
+          {
+            "id": "08c8364f3da2",
+            "outcome": "killed"
+          },
+          {
+            "id": "928f2397eb30",
+            "outcome": "killed"
+          },
+          {
+            "id": "86d55893b00e",
+            "outcome": "survived"
+          },
+          {
+            "id": "6eeba5d2fcec",
+            "outcome": "killed"
+          },
+          {
+            "id": "640e6d981e27",
+            "outcome": "killed"
+          },
+          {
+            "id": "b37d8bef986f",
+            "outcome": "killed"
+          },
+          {
+            "id": "f03c92894564",
+            "outcome": "survived"
+          },
+          {
+            "id": "006d09929445",
+            "outcome": "survived"
+          },
+          {
+            "id": "c36f05df1235",
+            "outcome": "survived"
+          },
+          {
+            "id": "47682b8f024e",
+            "outcome": "killed"
+          },
+          {
+            "id": "0f51f6892842",
+            "outcome": "killed"
+          },
+          {
+            "id": "53b516a00525",
+            "outcome": "killed"
+          },
+          {
+            "id": "e8412517d57c",
+            "outcome": "killed"
+          },
+          {
+            "id": "169d10dc3d18",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ebcccab2e64",
+            "outcome": "survived"
+          },
+          {
+            "id": "32d1565c9952",
+            "outcome": "killed"
+          },
+          {
+            "id": "619480cb6c8c",
+            "outcome": "killed"
+          },
+          {
+            "id": "3d1a5913eaaf",
+            "outcome": "survived"
+          },
+          {
+            "id": "b389cbb7969d",
+            "outcome": "survived"
+          },
+          {
+            "id": "c9d294b00dfe",
+            "outcome": "survived"
+          },
+          {
+            "id": "3198a292b275",
+            "outcome": "killed"
+          },
+          {
+            "id": "518873306f88",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b1be7cdc0ff",
+            "outcome": "killed"
+          },
+          {
+            "id": "fa0596fe0636",
+            "outcome": "killed"
+          },
+          {
+            "id": "17ced0392aad",
+            "outcome": "survived"
+          },
+          {
+            "id": "903f711ce0a2",
+            "outcome": "survived"
+          },
+          {
+            "id": "ca85cdaf9c5d",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b49356c4655",
+            "outcome": "killed"
+          },
+          {
+            "id": "506ee5178408",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c2f3454e44a",
+            "outcome": "survived"
+          },
+          {
+            "id": "ad4141b6fb65",
+            "outcome": "survived"
+          },
+          {
+            "id": "a0d09e1841ba",
+            "outcome": "survived"
+          },
+          {
+            "id": "2656cdf8f3d4",
+            "outcome": "survived"
+          },
+          {
+            "id": "f56969a2bda4",
+            "outcome": "survived"
+          },
+          {
+            "id": "5152a15efabf",
+            "outcome": "survived"
+          },
+          {
+            "id": "5a43fb751971",
+            "outcome": "survived"
+          },
+          {
+            "id": "34763fa185e2",
+            "outcome": "survived"
+          },
+          {
+            "id": "8ffe0e9df34d",
+            "outcome": "survived"
+          },
+          {
+            "id": "16c2c32b5a86",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1ce0b287c1d",
+            "outcome": "survived"
+          },
+          {
+            "id": "41012b4126f3",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0200ce4f4fe",
+            "outcome": "survived"
+          },
+          {
+            "id": "7331ac4d9bdc",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a898bb514bb",
+            "outcome": "survived"
+          },
+          {
+            "id": "14b8949fd2b9",
+            "outcome": "survived"
+          },
+          {
+            "id": "8bfa8141737e",
+            "outcome": "survived"
+          },
+          {
+            "id": "d0b44442ccbf",
+            "outcome": "survived"
+          },
+          {
+            "id": "915fab923215",
+            "outcome": "survived"
+          },
+          {
+            "id": "66efa5ff8334",
+            "outcome": "survived"
+          },
+          {
+            "id": "62a8f0bd0510",
+            "outcome": "survived"
+          },
+          {
+            "id": "f716571089e2",
+            "outcome": "survived"
+          },
+          {
+            "id": "25716674f3fd",
+            "outcome": "survived"
+          },
+          {
+            "id": "221f32057fa8",
+            "outcome": "survived"
+          },
+          {
+            "id": "e3f2f9a78ec2",
+            "outcome": "killed"
+          },
+          {
+            "id": "7e7df910ed55",
+            "outcome": "killed"
+          },
+          {
+            "id": "5a849c27b48d",
+            "outcome": "survived"
+          },
+          {
+            "id": "22e3379d4654",
+            "outcome": "survived"
+          },
+          {
+            "id": "71379d039376",
+            "outcome": "killed"
+          },
+          {
+            "id": "fcf3a748a53d",
+            "outcome": "killed"
+          },
+          {
+            "id": "03eb65ead9ec",
+            "outcome": "killed"
+          },
+          {
+            "id": "a5eea7487cc2",
+            "outcome": "killed"
+          },
+          {
+            "id": "a33b390068e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "2193629706a9",
+            "outcome": "killed"
+          },
+          {
+            "id": "e03224b2ce49",
+            "outcome": "killed"
+          },
+          {
+            "id": "be64cb3fff75",
+            "outcome": "killed"
+          },
+          {
+            "id": "1cb5ac3bb12e",
+            "outcome": "killed"
+          },
+          {
+            "id": "c1aeaaa53899",
+            "outcome": "killed"
+          },
+          {
+            "id": "1c72b2571ffe",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0b628055ed0",
+            "outcome": "killed"
+          },
+          {
+            "id": "35f31abd5338",
+            "outcome": "killed"
+          },
+          {
+            "id": "c5525684d244",
+            "outcome": "killed"
+          },
+          {
+            "id": "219aad354f9d",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b2b824165ae",
+            "outcome": "survived"
+          },
+          {
+            "id": "0be69f1d2c79",
+            "outcome": "survived"
+          },
+          {
+            "id": "9dbcdb37643b",
+            "outcome": "survived"
+          },
+          {
+            "id": "4e2b196d96f8",
+            "outcome": "killed"
+          },
+          {
+            "id": "52198a4f236d",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c7a495d8a15",
+            "outcome": "killed"
+          },
+          {
+            "id": "3857051fb89c",
+            "outcome": "killed"
+          },
+          {
+            "id": "d8b4c5377a22",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0feeb397e45",
+            "outcome": "killed"
+          },
+          {
+            "id": "7132012f9925",
+            "outcome": "survived"
+          },
+          {
+            "id": "544c8883a019",
+            "outcome": "survived"
+          },
+          {
+            "id": "a32b4f0c888d",
+            "outcome": "survived"
+          },
+          {
+            "id": "e8f6a9d7f7ab",
+            "outcome": "survived"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/kit-static-analysis.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 1,
+        "snapshot": {
+          "before": "1db4cae70104509c4775c2bd4af51f21123dc03056c46ed10f2f59aa10695a8c",
+          "after": "a4d00f66d6710783c3f9c7337578f446b7aa892d3d9229606e34ea9c99fe4f7d"
+        }
+      }
+    },
+    {
+      "path": "auto-update.cjs",
+      "test": false,
+      "sha256": "c543a8086ff0777ba9dd513f1560a064414de18fb2f55bbc146732af400d0d12",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "c543a8086ff0777ba9dd513f1560a064414de18fb2f55bbc146732af400d0d12",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/kit-static-analysis.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/kit-static-analysis.test.cjs": {
+              "size": 7404,
+              "sha256": "bdb8cb593b19917ede08a2a68ba5e4b4e279cf856f7555e9ac00946282c32258"
+            }
+          },
+          "deps": "d764eefcda48728dd2e6b2edf006aad7f6d3116af47362643be7b6b3b3d4a494"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/mutator-2.log",
+          "sha256": "3c434e7987547006988ea26ba7a4c0fd438ab35906298efb427b93fe9be2cc17"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/kit-static-analysis.test.cjs",
+        "sites": 152,
+        "killed": 30,
+        "survived": 0,
+        "uncovered": 122,
+        "executed": 30,
+        "forms": [
+          {
+            "id": "defn/git",
+            "line": 14,
+            "endLine": 23,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/checkoutRevision",
+            "line": 25,
+            "endLine": 31,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/treeEntries",
+            "line": 35,
+            "endLine": 45,
+            "sites": 10,
+            "killed": 10,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/blobRequest",
+            "line": 47,
+            "endLine": 49,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readBlobs",
+            "line": 51,
+            "endLine": 65,
+            "sites": 19,
+            "killed": 19,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/snapshotAt",
+            "line": 67,
+            "endLine": 73,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJson",
+            "line": 75,
+            "endLine": 82,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/installedRevision",
+            "line": 84,
+            "endLine": 91,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/withInstallLock",
+            "line": 93,
+            "endLine": 109,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/hasRevision",
+            "line": 111,
+            "endLine": 113,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/applyCheckout",
+            "line": 115,
+            "endLine": 122,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/installFromCheckout",
+            "line": 124,
+            "endLine": 133,
+            "sites": 12,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 12
+          },
+          {
+            "id": "defn/hasInstallation",
+            "line": 135,
+            "endLine": 142,
+            "sites": 15,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 15
+          },
+          {
+            "id": "defn/ancestor",
+            "line": 144,
+            "endLine": 146,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/updateProject",
+            "line": 148,
+            "endLine": 165,
+            "sites": 14,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 14
+          },
+          {
+            "id": "defn/updateMessage",
+            "line": 167,
+            "endLine": 170,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/configureAutoUpdate",
+            "line": 172,
+            "endLine": 203,
+            "sites": 41,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 41
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "d7e62edb0b5d",
+            "outcome": "killed"
+          },
+          {
+            "id": "03813393b975",
+            "outcome": "killed"
+          },
+          {
+            "id": "300a1a6a9388",
+            "outcome": "killed"
+          },
+          {
+            "id": "5d54111110dc",
+            "outcome": "killed"
+          },
+          {
+            "id": "57269abd057c",
+            "outcome": "killed"
+          },
+          {
+            "id": "e57170aeb687",
+            "outcome": "killed"
+          },
+          {
+            "id": "4f4cb916c35c",
+            "outcome": "killed"
+          },
+          {
+            "id": "3de6e51ab518",
+            "outcome": "killed"
+          },
+          {
+            "id": "312d547d3932",
+            "outcome": "killed"
+          },
+          {
+            "id": "fb2d8bea408e",
+            "outcome": "killed"
+          },
+          {
+            "id": "5450537a04d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "4574be0ef45a",
+            "outcome": "killed"
+          },
+          {
+            "id": "b97bd51ec76c",
+            "outcome": "killed"
+          },
+          {
+            "id": "cf1bd19ae08f",
+            "outcome": "killed"
+          },
+          {
+            "id": "72c2b4dd4185",
+            "outcome": "killed"
+          },
+          {
+            "id": "434f3277ad4e",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e6b78271d99",
+            "outcome": "killed"
+          },
+          {
+            "id": "75a002b0ad60",
+            "outcome": "killed"
+          },
+          {
+            "id": "55863c17d72a",
+            "outcome": "killed"
+          },
+          {
+            "id": "a72cecc32e90",
+            "outcome": "killed"
+          },
+          {
+            "id": "f004e603b4af",
+            "outcome": "killed"
+          },
+          {
+            "id": "6d9fcc5628cf",
+            "outcome": "killed"
+          },
+          {
+            "id": "9407b68f1989",
+            "outcome": "killed"
+          },
+          {
+            "id": "52bf5dc349e3",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0097b8d08b3",
+            "outcome": "killed"
+          },
+          {
+            "id": "c528934c96b6",
+            "outcome": "killed"
+          },
+          {
+            "id": "85deb2d46445",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ef53fda83eb",
+            "outcome": "killed"
+          },
+          {
+            "id": "83ec2e3cb5ac",
+            "outcome": "killed"
+          },
+          {
+            "id": "89458c9695f4",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/kit-static-analysis.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "0e6ec75a74febc921c45e6234176b4cc750f7bee8eb3534f057383178bc7c505",
+          "after": "3d1ea101d043f5d2bffe4336b49c77f63035bda5e2ffcd83904f9153bf01f6f8"
+        }
+      }
+    },
+    {
+      "path": "tests/kit-static-analysis.test.cjs",
+      "test": true,
+      "sha256": "bdb8cb593b19917ede08a2a68ba5e4b4e279cf856f7555e9ac00946282c32258"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/lcov.info",
+    "sha256": "1a82250612728f2b54901b1e7d7a645fe4fcb09f57ff9c1de98ec04c5a73a77b"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/crapper.log",
+      "logSha256": "7e0380143876e6bc509920b0dad513405f6e9b0f93c17cd9359fae9265544b3a"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/dryer.log",
+      "logSha256": "6c9b4782b49b84b78bfbaeeb74345b01b44e51e835547246ecd3797e44c572bb"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/mutator.log",
+      "logSha256": "52e4ca810c17d15a3818e1b1020fdb20a6c720aa21cf4ea4acf2305c22c9a2a7"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/analisi-statica-blocco/01_distribuzione/output/logs/dry.edn",
+      "sha256": "08efe785344778daedd3611ceff567b33f154d153f8166d55e8f4a21ee6ebdfb"
+    },
+    "corpus": {
+      "count": 238,
+      "sha256": "df4312c2061dfdd956eaa0126eb425b957e6b790fd47e647da785a8c33e5e9cf"
+    },
+    "analyzed": [
+      {
+        "file": "install.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "auto-update.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/kit-static-analysis.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "ddfb34c36014",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": "tests/kit-extra-assets.test.cjs",
+          "start": 25,
+          "end": 30,
+          "sha256": "259e2f3e321167dfce02df110c906fac2faa5e53c08826bc974dd6b8d7d80c28"
+        },
+        "right": {
+          "file": "tests/kit-static-analysis.test.cjs",
+          "start": 29,
+          "end": 34,
+          "sha256": "259e2f3e321167dfce02df110c906fac2faa5e53c08826bc974dd6b8d7d80c28"
+        }
+      }
+    ],
+    "untouched": 133
+  },
+  "crap": [
+    {
+      "file": "install.cjs",
+      "name": "install",
+      "line": 101,
+      "endLine": 312,
+      "crap": 8051.8199
+    },
+    {
+      "file": "install.cjs",
+      "name": "cli",
+      "line": 313,
+      "endLine": 364,
+      "crap": 1806
+    },
+    {
+      "file": "install.cjs",
+      "name": "syncRtkPermissions",
+      "line": 95,
+      "endLine": 99,
+      "crap": 32.088
+    },
+    {
+      "file": "install.cjs",
+      "name": "planMcp",
+      "line": 58,
+      "endLine": 68,
+      "crap": 27.6719
+    },
+    {
+      "file": "install.cjs",
+      "name": "knownHashes",
+      "line": 74,
+      "endLine": 76,
+      "crap": 12
+    },
+    {
+      "file": "install.cjs",
+      "name": "kitAsset",
+      "line": 25,
+      "endLine": 34,
+      "crap": 9
+    },
+    {
+      "file": "install.cjs",
+      "name": "staticAnalysisFiles",
+      "line": 78,
+      "endLine": 88,
+      "crap": 5.025
+    },
+    {
+      "file": "install.cjs",
+      "name": "mcpSteps",
+      "line": 48,
+      "endLine": 57,
+      "crap": 2.5
+    },
+    {
+      "file": "install.cjs",
+      "name": "atomicWrite",
+      "line": 36,
+      "endLine": 44,
+      "crap": 1
+    },
+    {
+      "file": "install.cjs",
+      "name": "hash",
+      "line": 13,
+      "endLine": 13,
+      "crap": 1
+    },
+    {
+      "file": "install.cjs",
+      "name": "presentExtraAssets",
+      "line": 90,
+      "endLine": 92,
+      "crap": 1
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "configureAutoUpdate",
+      "line": 172,
+      "endLine": 203,
+      "crap": 870
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "updateProject",
+      "line": 148,
+      "endLine": 165,
+      "crap": 156
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "hasInstallation",
+      "line": 135,
+      "endLine": 142,
+      "crap": 72
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "installFromCheckout",
+      "line": 124,
+      "endLine": 133,
+      "crap": 72
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "installedRevision",
+      "line": 84,
+      "endLine": 91,
+      "crap": 30
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "applyCheckout",
+      "line": 115,
+      "endLine": 122,
+      "crap": 20
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "checkoutRevision",
+      "line": 25,
+      "endLine": 31,
+      "crap": 20
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "git",
+      "line": 14,
+      "endLine": 23,
+      "crap": 12
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "readJson",
+      "line": 75,
+      "endLine": 82,
+      "crap": 12
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "withInstallLock",
+      "line": 93,
+      "endLine": 109,
+      "crap": 12
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "readBlobs",
+      "line": 51,
+      "endLine": 65,
+      "crap": 7
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "treeEntries",
+      "line": 35,
+      "endLine": 45,
+      "crap": 6
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "updateMessage",
+      "line": 167,
+      "endLine": 170,
+      "crap": 6
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "ancestor",
+      "line": 144,
+      "endLine": 146,
+      "crap": 2
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "hasRevision",
+      "line": 111,
+      "endLine": 113,
+      "crap": 2
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "snapshotAt",
+      "line": 67,
+      "endLine": 73,
+      "crap": 2
+    },
+    {
+      "file": "auto-update.cjs",
+      "name": "blobRequest",
+      "line": 47,
+      "endLine": 49,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "e32f0efe8689",
+      "file": "install.cjs",
+      "form": "defn/atomicWrite",
+      "start": 2526,
+      "end": 2527,
+      "line": 36,
+      "endLine": 44
+    },
+    {
+      "id": "bb570a94a6b0",
+      "file": "install.cjs",
+      "form": "defn/atomicWrite",
+      "start": 2532,
+      "end": 2533,
+      "line": 36,
+      "endLine": 44
+    },
+    {
+      "id": "4d8fc23964e4",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11605,
+      "end": 11607,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "79cc6748da01",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11659,
+      "end": 11660,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "c45d4f13c197",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11676,
+      "end": 11677,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "44590213d8ac",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11706,
+      "end": 11707,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "4abb56dbfb72",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12179,
+      "end": 12181,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "e2bfad42e901",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12277,
+      "end": 12279,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "c16a558d6b68",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12296,
+      "end": 12298,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "50d3a7970a6f",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12310,
+      "end": 12312,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "ed24d5e4535c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12330,
+      "end": 12333,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "77de1c866962",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12895,
+      "end": 12899,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "a15032ebd264",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 13905,
+      "end": 13907,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "88ae4b49e7ff",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14157,
+      "end": 14158,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "ec441885f983",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14238,
+      "end": 14240,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "8a74563880f2",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14347,
+      "end": 14349,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "4f1ba3a59bd2",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14366,
+      "end": 14367,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "398e9b2c8b2e",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14394,
+      "end": 14396,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "1de0af6f7b20",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14448,
+      "end": 14449,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "ee5e50b35ca6",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14573,
+      "end": 14575,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "ecff691d78f5",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14578,
+      "end": 14580,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "8382b4b29876",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14637,
+      "end": 14638,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "10ec35c79339",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14659,
+      "end": 14661,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "d79e28e5192b",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14698,
+      "end": 14700,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "a7343a1a8bf9",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14729,
+      "end": 14732,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "9c92cf661c7c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14858,
+      "end": 14860,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "d3186917b5ab",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15019,
+      "end": 15020,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "d8aa9928ccdd",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15673,
+      "end": 15674,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "9f92b9290bc5",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15674,
+      "end": 15675,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "4a530c763a35",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15868,
+      "end": 15869,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "3e927e8630b6",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16234,
+      "end": 16235,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "064eefe9c631",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16274,
+      "end": 16276,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "86d55893b00e",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16675,
+      "end": 16676,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "f03c92894564",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16945,
+      "end": 16946,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "006d09929445",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16946,
+      "end": 16947,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "c36f05df1235",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 17094,
+      "end": 17098,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "7ebcccab2e64",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 17914,
+      "end": 17919,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "3d1a5913eaaf",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5422,
+      "end": 5427,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "b389cbb7969d",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5466,
+      "end": 5471,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "c9d294b00dfe",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5515,
+      "end": 5520,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "17ced0392aad",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6134,
+      "end": 6135,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "903f711ce0a2",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6205,
+      "end": 6206,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "4c2f3454e44a",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6560,
+      "end": 6562,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "ad4141b6fb65",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6607,
+      "end": 6609,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "a0d09e1841ba",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6610,
+      "end": 6611,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "2656cdf8f3d4",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6612,
+      "end": 6614,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "f56969a2bda4",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6633,
+      "end": 6634,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "5152a15efabf",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6655,
+      "end": 6657,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "5a43fb751971",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6699,
+      "end": 6702,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "34763fa185e2",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6708,
+      "end": 6710,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "8ffe0e9df34d",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6768,
+      "end": 6771,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "b1ce0b287c1d",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6909,
+      "end": 6910,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "f0200ce4f4fe",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7744,
+      "end": 7745,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "6a898bb514bb",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7774,
+      "end": 7775,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "14b8949fd2b9",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7789,
+      "end": 7791,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "8bfa8141737e",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7796,
+      "end": 7799,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "d0b44442ccbf",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8255,
+      "end": 8256,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "915fab923215",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8262,
+      "end": 8263,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "66efa5ff8334",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8312,
+      "end": 8313,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "62a8f0bd0510",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8319,
+      "end": 8320,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "f716571089e2",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8353,
+      "end": 8355,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "25716674f3fd",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8943,
+      "end": 8944,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "221f32057fa8",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8973,
+      "end": 8974,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "5a849c27b48d",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 9243,
+      "end": 9245,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "22e3379d4654",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 9270,
+      "end": 9272,
+      "line": 101,
+      "endLine": 312
+    },
+    {
+      "id": "7b2b824165ae",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "start": 3370,
+      "end": 3372,
+      "line": 58,
+      "endLine": 68
+    },
+    {
+      "id": "0be69f1d2c79",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "start": 3391,
+      "end": 3394,
+      "line": 58,
+      "endLine": 68
+    },
+    {
+      "id": "9dbcdb37643b",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "start": 3847,
+      "end": 3850,
+      "line": 58,
+      "endLine": 68
+    },
+    {
+      "id": "7132012f9925",
+      "file": "install.cjs",
+      "form": "defn/syncRtkPermissions",
+      "start": 5214,
+      "end": 5216,
+      "line": 95,
+      "endLine": 99
+    },
+    {
+      "id": "544c8883a019",
+      "file": "install.cjs",
+      "form": "defn/syncRtkPermissions",
+      "start": 5217,
+      "end": 5218,
+      "line": 95,
+      "endLine": 99
+    },
+    {
+      "id": "a32b4f0c888d",
+      "file": "install.cjs",
+      "form": "defn/syncRtkPermissions",
+      "start": 5244,
+      "end": 5246,
+      "line": 95,
+      "endLine": 99
+    },
+    {
+      "id": "e8f6a9d7f7ab",
+      "file": "install.cjs",
+      "form": "defn/syncRtkPermissions",
+      "start": 5342,
+      "end": 5344,
+      "line": 95,
+      "endLine": 99
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "edc3fa2abe81",
+      "file": "install.cjs",
+      "form": "defn/mcpSteps",
+      "line": 48,
+      "endLine": 57,
+      "count": 1
+    },
+    {
+      "id": "4de3e6a62063",
+      "file": "install.cjs",
+      "form": "defn/knownHashes",
+      "line": 74,
+      "endLine": 76,
+      "count": 2
+    },
+    {
+      "id": "212c7302012c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "line": 101,
+      "endLine": 312,
+      "count": 71
+    },
+    {
+      "id": "82479b1c28e8",
+      "file": "install.cjs",
+      "form": "defn/cli",
+      "line": 313,
+      "endLine": 364,
+      "count": 54
+    },
+    {
+      "id": "48bebc1e2cbc",
+      "file": "auto-update.cjs",
+      "form": "defn/git",
+      "line": 14,
+      "endLine": 23,
+      "count": 7
+    },
+    {
+      "id": "592a381f66ac",
+      "file": "auto-update.cjs",
+      "form": "defn/checkoutRevision",
+      "line": 25,
+      "endLine": 31,
+      "count": 6
+    },
+    {
+      "id": "8160738cd18c",
+      "file": "auto-update.cjs",
+      "form": "defn/readJson",
+      "line": 75,
+      "endLine": 82,
+      "count": 1
+    },
+    {
+      "id": "c61201ef9fe3",
+      "file": "auto-update.cjs",
+      "form": "defn/installedRevision",
+      "line": 84,
+      "endLine": 91,
+      "count": 5
+    },
+    {
+      "id": "37efd4b62dc4",
+      "file": "auto-update.cjs",
+      "form": "defn/withInstallLock",
+      "line": 93,
+      "endLine": 109,
+      "count": 4
+    },
+    {
+      "id": "23f66a8fc6c9",
+      "file": "auto-update.cjs",
+      "form": "defn/hasRevision",
+      "line": 111,
+      "endLine": 113,
+      "count": 5
+    },
+    {
+      "id": "467e4ac8d765",
+      "file": "auto-update.cjs",
+      "form": "defn/applyCheckout",
+      "line": 115,
+      "endLine": 122,
+      "count": 2
+    },
+    {
+      "id": "bab53dc3645a",
+      "file": "auto-update.cjs",
+      "form": "defn/installFromCheckout",
+      "line": 124,
+      "endLine": 133,
+      "count": 12
+    },
+    {
+      "id": "b09cebc786d4",
+      "file": "auto-update.cjs",
+      "form": "defn/hasInstallation",
+      "line": 135,
+      "endLine": 142,
+      "count": 15
+    },
+    {
+      "id": "91e1ea1c5e0f",
+      "file": "auto-update.cjs",
+      "form": "defn/ancestor",
+      "line": 144,
+      "endLine": 146,
+      "count": 4
+    },
+    {
+      "id": "d3936d6a089e",
+      "file": "auto-update.cjs",
+      "form": "defn/updateProject",
+      "line": 148,
+      "endLine": 165,
+      "count": 14
+    },
+    {
+      "id": "1a81a7180b8f",
+      "file": "auto-update.cjs",
+      "form": "defn/updateMessage",
+      "line": 167,
+      "endLine": 170,
+      "count": 6
+    },
+    {
+      "id": "a6a2151a113b",
+      "file": "auto-update.cjs",
+      "form": "defn/configureAutoUpdate",
+      "line": 172,
+      "endLine": 203,
+      "count": 41
+    }
+  ]
+}

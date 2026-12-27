@@ -418,7 +418,7 @@ Debito di qualità: un lavoro leggero che lascia un file di codice diverso dalla
 
 TypeScript: con `node --test` serve Node 22.6 o successivo e i file `.tsx` non sono eseguibili. Con vitest o jest usa il comando esatto della skill ub-mode. Se c'è `tsconfig.json` la ricevuta controlla anche i tipi con il `tsc` del progetto.
 
-Analisi statica: `node tools/static-analysis/lint-tools.cjs install` installa ESLint fuori dal repository, `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti, `node tools/static-analysis/lint.cjs check <file>` segnala solo quelli nuovi. Sono avvisi: non cambiano l'esito né la ricevuta.
+Analisi statica: `node tools/static-analysis/lint-tools.cjs install` installa ESLint fuori dal repository, `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti, `node tools/static-analysis/lint.cjs check <file>` segnala solo quelli nuovi. Con `ub-quality --receipt` un problema nuovo nei file del piano blocca il giro prima di copertura e mutator; i vecchi non bloccano ma vanno corretti nella stessa fase o citati nell'handoff. Eccezioni motivate in `.caronte/lint/eslint-exceptions.json`. Se lo strumento manca il giro si ferma: lancia il comando di installazione.
 
 In alternativa apri un rimedio con `RIMEDIO: <id>` in INPUT. Dopo il check di una fase ICM di rimedio lancia `node .claude/routing/light-path.cjs settle <id>`. La procedura completa è in [.claude/routing/CONSEGNA.md](.claude/routing/CONSEGNA.md).
 
