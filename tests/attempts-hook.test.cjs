@@ -8,8 +8,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { makeIndex } = require('./helpers/fsr-index.cjs');
-const { inputMetadata, validate } = require('../.claude/hooks/validate-agent-brief.cjs');
+const { inputMetadata, validate, hookOutput } = require('../.claude/hooks/validate-agent-brief.cjs');
 const delivery = require('../.claude/routing/delivery.cjs');
+const state = require('../.claude/routing/state.cjs');
 
 const kit = path.resolve(__dirname, '..');
 const saved = {};
@@ -82,7 +83,7 @@ const proof = (r, at, o = {}) => history(r, { files: [TEST_FILE], at, review: {
 
 function delegate(r, meta = '', profile = 'ecc-tdd-guide') {
   const planned = delivery.plan(r.root, { profile, files: ['src.js', TEST_FILE], tests: [{ runner: 'node', file: TEST_FILE, because: 'regressione' }] });
-  const prompt = ['OBIETTIVO: correggi src.js', 'INPUT: nessuno', 'ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', meta,
+  const prompt = ['OBIETTIVO: correggi src.js', 'INPUT: nessuno', 'ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'RIUSO: nessuno: nessuna funzione nuova', meta,
     'FATTI: due correzioni precedenti hanno fallito', 'VINCOLI: modifica src.js', 'ROUTING: regressione', 'CAPABILITY: write', 'REVIEW_ID: ' + planned.id,
     'USCITA: esito', 'VERIFICA: test mirato'].filter(Boolean).join('\n');
   return { id: planned.id, event: { tool_name: 'Agent', session_id: 's1', tool_input: { subagent_type: profile, prompt } } };
@@ -212,4 +213,28 @@ test('lint: stessa chiave di lint in due piani revisionati nega la delega di scr
     return true;
   });
   assert.equal(active(r), false);
+});
+// ---------------------------------------------------------------- hookOutput
+test('hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido', (t) => {
+  const r = repo(t);
+  assert.equal(hookOutput('\uFEFF' + JSON.stringify({ tool_name: 'Bash', cwd: r.root, tool_input: { command: 'ls' } }), {}), null);
+  const rotto = hookOutput('{', { CLAUDE_PROJECT_DIR: r.root }).hookSpecificOutput;
+  assert.deepEqual([rotto.hookEventName, rotto.permissionDecision], ['PreToolUse', 'deny']);
+  const event = { tool_name: 'Agent', session_id: 's1', cwd: path.join(r.root, 'assente'), tool_input: { subagent_type: 'ricerca-haiku', prompt: 'TODO' } };
+  const negato = hookOutput(JSON.stringify(event), { CLAUDE_PROJECT_DIR: r.root }).hookSpecificOutput;
+  assert.equal(negato.permissionDecision, 'deny');
+  assert.match(negato.permissionDecisionReason, /Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA\. Conserva i letterali/);
+});
+test('hookOutput: l\'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa', (t) => {
+  const r = repo(t), policy = path.join(temporary(t), 'policy.json'), saved = process.env.CARONTE_FORMAL_POLICY;
+  t.after(() => { if (saved === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = saved; });
+  fs.writeFileSync(policy, JSON.stringify({ schemaVersion: 1, budgetMode: 'report', budgetLimitTokens: 10000, budgetSlots: 1 }));
+  process.env.CARONTE_FORMAL_POLICY = policy;
+  const run = (n) => { const d = delegate(r); return { id: d.id, out: hookOutput(JSON.stringify({ ...d.event, tool_use_id: 'u' + n, cwd: r.root }), {}) }; };
+  const first = run(1);
+  assert.equal(first.out, null);
+  state.release(r.state, first.id);
+  const second = run(2);
+  assert.deepEqual(Object.keys(second.out), ['systemMessage']);
+  assert.match(second.out.systemMessage, /^Budget \(report\)[^\n]*$/);
 });

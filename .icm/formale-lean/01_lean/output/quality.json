@@ -1,0 +1,311 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      11.54,
+      10.72,
+      7.33
+    ]
+  },
+  "stage": "01_lean",
+  "createdAt": "2026-12-27T00:03:51.742Z",
+  "startedAt": "2026-12-27T00:03:14.175Z",
+  "finishedAt": "2026-12-27T00:03:51.742Z",
+  "testCommand": "node --test tests/budget-lean.test.cjs",
+  "files": [
+    {
+      "path": "formal/lean/check.cjs",
+      "test": false,
+      "sha256": "619ac4a22ae0df3e47c026efa7f8d4bdd56e42a78e1f8050d9c54b3ee902eaf0",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "619ac4a22ae0df3e47c026efa7f8d4bdd56e42a78e1f8050d9c54b3ee902eaf0",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/budget-lean.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/budget-lean.test.cjs": {
+              "size": 7773,
+              "sha256": "2289983d761349a85e77f6609a99cf8e2cbde77e3337f50efe2f6b515354824c"
+            }
+          },
+          "deps": "6f9324e64a2163d7ef3d29d5ff5105044d0c3e64ec61bf0fea243804a003e360"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-lean/01_lean/output/logs/mutator-1.log",
+          "sha256": "82b7d35965591b64532684b45e037244dbc0e6edda6973ebd9b3b930c73bf821"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/budget-lean.test.cjs",
+        "sites": 21,
+        "killed": 19,
+        "survived": 2,
+        "uncovered": 0,
+        "executed": 21,
+        "forms": [
+          {
+            "id": "defn/lake",
+            "line": 9,
+            "endLine": 9,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lines",
+            "line": 10,
+            "endLine": 10,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/axiomProblems",
+            "line": 13,
+            "endLine": 22,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/check",
+            "line": 23,
+            "endLine": 37,
+            "sites": 11,
+            "killed": 11,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 38,
+            "endLine": 43,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "d2a0e73a81d1",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb0784a742f8",
+            "outcome": "killed"
+          },
+          {
+            "id": "eed4c1d12ae5",
+            "outcome": "killed"
+          },
+          {
+            "id": "99579f114789",
+            "outcome": "killed"
+          },
+          {
+            "id": "2a715f26e00b",
+            "outcome": "killed"
+          },
+          {
+            "id": "3a7c9e5705d1",
+            "outcome": "killed"
+          },
+          {
+            "id": "8041ca903309",
+            "outcome": "killed"
+          },
+          {
+            "id": "15a725b26b1d",
+            "outcome": "killed"
+          },
+          {
+            "id": "0fedb6bb781d",
+            "outcome": "killed"
+          },
+          {
+            "id": "6adfafabb530",
+            "outcome": "killed"
+          },
+          {
+            "id": "e586329c76cb",
+            "outcome": "killed"
+          },
+          {
+            "id": "3452d32c0f20",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f653f5160db",
+            "outcome": "killed"
+          },
+          {
+            "id": "77e7f440d018",
+            "outcome": "killed"
+          },
+          {
+            "id": "768c3e226369",
+            "outcome": "killed"
+          },
+          {
+            "id": "b9906bd8c437",
+            "outcome": "killed"
+          },
+          {
+            "id": "d55ee86d901d",
+            "outcome": "survived"
+          },
+          {
+            "id": "b95e34fe1ac5",
+            "outcome": "survived"
+          },
+          {
+            "id": "837cf481cbe4",
+            "outcome": "killed"
+          },
+          {
+            "id": "5901e944f2fe",
+            "outcome": "killed"
+          },
+          {
+            "id": "8ec406f1505b",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/budget-lean.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "38b070e694273fc7eac9ed30210a3226f3d2fb1290b015a27c88542ce57f86d7"
+        }
+      }
+    },
+    {
+      "path": "tests/budget-lean.test.cjs",
+      "test": true,
+      "sha256": "2289983d761349a85e77f6609a99cf8e2cbde77e3337f50efe2f6b515354824c"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/formale-lean/01_lean/output/logs/lcov.info",
+    "sha256": "f2eb65b418169b7c0f70a6c6c87d7953593fb37c442e1e1a6faa99b078d34fda"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/formale-lean/01_lean/output/logs/crapper.log",
+      "logSha256": "4d914e42773aa659598853d103aa3765658781ab85563f5320c074445df6d329"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/formale-lean/01_lean/output/logs/dryer.log",
+      "logSha256": "8ff25e49452813d35f38cb6f14e72cbce856233efbf77d4e44c99ccea3298f31"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/formale-lean/01_lean/output/logs/mutator.log",
+      "logSha256": "82b7d35965591b64532684b45e037244dbc0e6edda6973ebd9b3b930c73bf821"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/formale-lean/01_lean/output/logs/dry.edn",
+      "sha256": "806fad45c0da133bec11b1d4e71f7cb82701f0292c2e39fcda0f031533b3dc42"
+    },
+    "corpus": {
+      "count": 243,
+      "sha256": "80988631d2419ec56e82abfc19e121c0f395cce05449c3da8fdf057c8683691a"
+    },
+    "analyzed": [
+      {
+        "file": "formal/lean/check.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/budget-lean.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 134
+  },
+  "crap": [
+    {
+      "file": "formal/lean/check.cjs",
+      "name": "check",
+      "line": 23,
+      "endLine": 37,
+      "crap": 7
+    },
+    {
+      "file": "formal/lean/check.cjs",
+      "name": "axiomProblems",
+      "line": 13,
+      "endLine": 22,
+      "crap": 4
+    },
+    {
+      "file": "formal/lean/check.cjs",
+      "name": "main",
+      "line": 38,
+      "endLine": 43,
+      "crap": 3
+    },
+    {
+      "file": "formal/lean/check.cjs",
+      "name": "lake",
+      "line": 9,
+      "endLine": 9,
+      "crap": 1
+    },
+    {
+      "file": "formal/lean/check.cjs",
+      "name": "lines",
+      "line": 10,
+      "endLine": 10,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "d55ee86d901d",
+      "file": "formal/lean/check.cjs",
+      "form": "defn/lake",
+      "start": 525,
+      "end": 526,
+      "line": 9,
+      "endLine": 9
+    },
+    {
+      "id": "b95e34fe1ac5",
+      "file": "formal/lean/check.cjs",
+      "form": "defn/lake",
+      "start": 547,
+      "end": 551,
+      "line": 9,
+      "endLine": 9
+    }
+  ],
+  "uncovered": []
+}

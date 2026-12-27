@@ -12,7 +12,8 @@ process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'kit extra
 test.after(() => fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, force: true }));
 
 const real = path.resolve(__dirname, '..');
-const extra = ['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md'];
+const extra = ['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md',
+  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md'];
 const delivery = '.claude/routing/delivery.cjs';
 const sha = buffer => crypto.createHash('sha256').update(buffer).digest('hex');
 
@@ -49,7 +50,7 @@ test('A10 asset extra installati identici al kit e ub-quality si avvia nel proge
   assert.doesNotMatch(run.stdout + run.stderr, /Cannot find module/);
 });
 
-test('A10b extraAssets esportato con i tre asset', () => {
+test('A10b extraAssets esportato con i soli asset previsti', () => {
   const { extraAssets, kitAsset } = require('../install.cjs');
   assert.deepEqual([...extraAssets].sort(), [...extra].sort());
   assert.equal(kitAsset('tools/ub-quality/ub-quality.cjs'), true);
@@ -125,9 +126,9 @@ test('A13 require relativi degli asset extra risolti in file distribuiti', t => 
   assert.deepEqual(undistributedRequires(kit), ['tools/ub-quality/ub-quality.cjs richiede tools/ub-quality/non-distribuito.cjs, non distribuito']);
 });
 
-test('D1 strumenti formali fuori dalla distribuzione del kit', () => {
+test('D1 modelli formali fuori dalla distribuzione del kit, strumenti dentro', () => {
   const { kitAsset } = require('../install.cjs');
-  for (const rel of ['formal/gate.cjs', 'formal/properties.json', 'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs']) {
+  for (const rel of ['formal/gate.cjs', 'formal/properties.json', 'tools/formal-tools/altro.cjs']) {
     assert.equal(kitAsset(rel), false, rel);
   }
 });

@@ -1,6 +1,7 @@
 'use strict';
 // Stato della delega scrivibile: active.json, active.lock, journal.jsonl e grant-registry.json nella directory di
 // stato del worktree (<git-dir>/claude-routing-work). Ogni cambiamento avviene sotto lock ed è registrato prima e dopo.
+const { spawnSync } = require('node:child_process');
 const { createHash, randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -16,6 +17,9 @@ const RETIRED_LIMIT = 512;
 const IN_FLIGHT_LIMIT = 64;
 // Gli hook che chiudono un'operazione hanno 5 secondi: attendono più di chi la apre.
 const COMPLETE_WAIT_MS = 3000;
+const DRAIN_POLL_MS = 200;
+// Dopo l'arresto dei processi, tempo lasciato agli hook per registrare la conclusione.
+const SETTLE_WAIT_MS = 5000;
 const LEGACY = 'legacy';
 const TRANSIENT = new Set(['EPERM', 'EBUSY', 'EACCES']);
 const RESUME = 'node .claude/routing/state.cjs resume --confirm ';
@@ -29,6 +33,7 @@ const pause = () => sleep(10 + Math.floor(Math.random() * 31));
 const files = dir => ({
   active: path.join(dir, 'active.json'), lock: path.join(dir, 'active.lock'),
   journal: path.join(dir, 'journal.jsonl'), registry: path.join(dir, 'grant-registry.json'),
+  admission: path.join(dir, 'admission.json'),
 });
 // Su Windows un file in uso da un altro processo dà errori passeggeri: si riprova poche volte.
 function retrying(action) {
@@ -38,6 +43,10 @@ function retrying(action) {
       pause();
     }
   }
+}
+// Un temporaneo che resta non fa danni; un errore qui, invece, lascerebbe il lock preso senza nessuno che lo rilasci.
+function discard(file) {
+  try { retrying(() => fs.rmSync(file, { force: true })); } catch (error) { if (!TRANSIENT.has(error.code)) throw error; }
 }
 function readText(file) {
   try { return retrying(() => fs.readFileSync(file, 'utf8')); } catch (error) {
@@ -55,7 +64,7 @@ function writeAtomic(file, text, stillMine) {
   try {
     writeSynced(temp, text, 'wx');
     retrying(() => { stillMine(); fs.renameSync(temp, file); });
-  } finally { fs.rmSync(temp, { force: true }); }
+  } finally { discard(temp); }
 }
 
 // ---- Lock ----
@@ -96,7 +105,7 @@ function breakOrphan(lock, temp, dead) {
   try {
     if (readOwner(lock)?.token === dead.token) retrying(() => fs.unlinkSync(lock));
     return true;
-  } finally { fs.unlinkSync(guard); }
+  } finally { retrying(() => fs.unlinkSync(guard)); }
 }
 function lockFailure(lock, code) {
   if (code !== 'EEXIST') return new StateError('FV_LOCK_UNSUPPORTED', 'Il file system non permette il lock della delega: ' + code + '.');
@@ -115,7 +124,7 @@ function acquire(lock, timeoutMs) {
       if (Date.now() >= deadline || (code !== 'EEXIST' && !TRANSIENT.has(code))) throw lockFailure(lock, code);
       pause();
     }
-  } finally { fs.rmSync(temp, { force: true }); }
+  } finally { discard(temp); }
 }
 function withLock(lock, action, { timeoutMs = LOCK_WAIT_MS } = {}) {
   fs.mkdirSync(path.dirname(lock), { recursive: true, mode: 0o700 });
@@ -202,28 +211,107 @@ function settleIntent(dir, stillMine) {
   if (outcome === 'suspended' || now === 'illeggibile') suspendRegistry(dir, stillMine, now);
   if (outcome) appendRecord(journal, { ...last, kind: 'recover', outcome });
 }
+
+// ---- Ammissione: effetti sul debito di qualità che nascono solo insieme alla delega ----
+// admission.json è l'intenzione: elenca file e ref da scrivere e il loro contenuto precedente. Dopo un arresto la delega
+// su disco decide: se è nata si completa, altrimenti si annulla. Nessun recupero apre una delega.
+const PLAN = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}';
+const EFFECT_FILE = new RegExp('^' + PLAN + '/(?:light|transferred)\\.json$');
+const EFFECT_REF = new RegExp('^refs/caronte/light/' + PLAN + '$');
+const OBJECT = /^[0-9a-f]{40,64}$/;
+const orNull = valid => value => value === null || valid(value);
+const isObject = value => typeof value === 'string' && OBJECT.test(value);
+const isText = value => typeof value === 'string';
+const EFFECT_SHAPE = {
+  file: effect => EFFECT_FILE.test(effect.name) && isText(effect.value) && orNull(isText)(effect.prior),
+  ref: effect => EFFECT_REF.test(effect.name) && isObject(effect.value) && orNull(isObject)(effect.prior),
+};
+const validEffect = effect => Object.hasOwn(EFFECT_SHAPE, String(effect?.type)) && EFFECT_SHAPE[effect.type](effect);
+// La directory di stato sta dentro la directory Git del worktree.
+function gitRef(dir, args) {
+  const result = spawnSync('git', ['--git-dir', path.dirname(dir), ...args], { cwd: dir, encoding: 'utf8', windowsHide: true });
+  return { ok: result.status === 0, out: String(result.stdout).trim() };
+}
+function updateRef(dir, args) {
+  if (!gitRef(dir, ['update-ref', ...args]).ok) throw uncertain('Il riferimento Git del debito non si può aggiornare.');
+}
+const TARGET = {
+  file: {
+    read: (dir, name) => readText(path.join(dir, name)),
+    write: (dir, name, value, stillMine) => { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); writeAtomic(path.join(dir, name), value, stillMine); },
+    remove: (dir, name, stillMine) => { stillMine(); retrying(() => fs.unlinkSync(path.join(dir, name))); },
+  },
+  ref: {
+    read: (dir, name) => { const found = gitRef(dir, ['rev-parse', '--verify', '--quiet', name]); return found.ok ? found.out : null; },
+    write: (dir, name, value) => updateRef(dir, [name, value]),
+    remove: (dir, name) => updateRef(dir, ['-d', name]),
+  },
+};
+function applyEffect(dir, { type, name, value }, stillMine) {
+  if (TARGET[type].read(dir, name) !== value) TARGET[type].write(dir, name, value, stillMine);
+}
+// Si annulla solo ciò che porta ancora il valore dell'intenzione: un contenuto cambiato da altri non si tocca.
+function undoEffect(dir, { type, name, value, prior }, stillMine) {
+  if (TARGET[type].read(dir, name) !== value || value === prior) return;
+  if (prior === null) TARGET[type].remove(dir, name, stillMine); else TARGET[type].write(dir, name, prior, stillMine);
+}
+function openAdmission(dir, stillMine, { requestId, next }, effects) {
+  const planned = effects.map(effect => ({ ...effect, prior: TARGET[effect.type].read(dir, effect.name) }));
+  if (!planned.every(validEffect)) throw uncertain('Effetti della delega non riconosciuti.');
+  writeAtomic(files(dir).admission, canonicalize({ schemaVersion: 1, requestId, generation: next.generation, effects: planned }), stillMine);
+  for (const effect of planned) applyEffect(dir, effect, stillMine);
+}
+const closeAdmission = dir => retrying(() => fs.rmSync(files(dir).admission, { force: true }));
+// Ritorna l'intenzione, null se non c'è, undefined se il file non è riconoscibile.
+function readAdmission(dir) {
+  const raw = readText(files(dir).admission);
+  if (raw === null) return null;
+  const { ok, value } = parseStrictJson(raw);
+  return ok && value?.schemaVersion === 1 && Array.isArray(value.effects) && value.effects.every(validEffect) ? value : undefined;
+}
+function finishAdmission(dir, stillMine, admission) {
+  const grant = readGrant(dir);
+  const born = grant?.requestId === admission.requestId && grant.generation === admission.generation;
+  if (born) for (const effect of admission.effects) applyEffect(dir, effect, stillMine);
+  else for (const effect of [...admission.effects].reverse()) undoEffect(dir, effect, stillMine);
+  closeAdmission(dir);
+}
+function recoverAdmission(dir, stillMine) {
+  const admission = readAdmission(dir);
+  if (admission === undefined) return suspendRegistry(dir, stillMine, 'ammissione');
+  if (admission && !readRegistry(dir).suspended) finishAdmission(dir, stillMine, admission);
+}
+// Nella ripresa voluta da una persona un'intenzione illeggibile si mette da parte: i file restano come sono.
+function resumeAdmission(dir, stillMine) {
+  const { admission: file } = files(dir), admission = readAdmission(dir);
+  if (admission === undefined) return fs.renameSync(file, file + '.' + randomUUID() + '.scartato');
+  if (admission) finishAdmission(dir, stillMine, admission);
+}
 function requireActive(registry) {
   if (!registry.suspended) return;
   const { generation } = registry.suspended;
   throw uncertain('Lo stato della delega è incerto dopo un arresto: controlla i file del piano, poi esegui ' + RESUME + generation + '.');
 }
 // Scrive prima il registro e poi active.json: un arresto in mezzo salta un numero di generazione, non lo riusa.
-function commit(dir, stillMine, before, { kind, requestId, next, registry }) {
-  const target = files(dir);
+function commit(dir, stillMine, before, change) {
+  const target = files(dir), { kind, requestId, next, registry, effects = [] } = change;
   // Solo operazioni in volo: generazione, revisione e registro non cambiano e basta una scrittura atomica.
   if (kind === 'operation') return writeAtomic(target.active, canonicalize(next), stillMine);
+  if (effects.length) openAdmission(dir, stillMine, change, effects);
   const record = { kind, id: (next || before).id, requestId, before: stampOf(before), after: stampOf(next) };
   appendRecord(target.journal, { ...record, outcome: 'intent' });
   writeAtomic(target.registry, canonicalize(registry), stillMine);
   if (next) writeAtomic(target.active, canonicalize(next), stillMine);
   else { stillMine(); retrying(() => fs.unlinkSync(target.active)); }
   appendRecord(target.journal, { ...record, outcome: 'committed' });
+  if (effects.length) closeAdmission(dir);
   compact(target.journal, stillMine);
 }
 // Transizione: decide(grant, registry) ritorna {kind, requestId, next, registry} oppure null se non c'è nulla da scrivere.
 function transition(dir, decide, options) {
   return withLock(files(dir).lock, stillMine => {
     settleIntent(dir, stillMine);
+    recoverAdmission(dir, stillMine);
     const registry = readRegistry(dir);
     requireActive(registry);
     const grant = readGrant(dir);
@@ -242,10 +330,11 @@ function sameRequest(grant, request) {
     throw new StateError('FV_CONFLICT', 'Conflitto: la stessa richiesta (' + request.requestId + ') è arrivata con un contenuto diverso; prepara una nuova delega.');
   }
 }
-// Apre la delega. validate(grant) ripete sotto lock i controlli sul piano; può lanciare.
+// Apre la delega. validate(grant) ripete sotto lock i controlli sul piano; può lanciare. Ritorna gli effetti sul debito
+// ({type, name, value}) da scrivere insieme alla delega: un diniego o una richiesta già ammessa non ne scrive.
 function authorize(dir, request, validate) {
   return transition(dir, (grant, registry) => {
-    validate(grant);
+    const effects = validate(grant) ?? [];
     if (grant) {
       const mine = grant.id === request.id && grant.session === request.session && !grant.agent;
       if (!mine) throw Error('Chiudi la delega scrivibile precedente con review ' + grant.id + '.');
@@ -254,7 +343,7 @@ function authorize(dir, request, validate) {
     }
     const generation = nextGeneration(registry);
     const next = { schemaVersion: 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest };
-    return { kind: 'authorize', requestId: request.requestId, next, registry: { ...registry, lastGeneration: generation } };
+    return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
   });
 }
 function upgraded(grant, registry) {
@@ -274,6 +363,9 @@ function bindChange(grant, registry, agent) {
   const next = { ...current, agent, phase: 'BOUND', revision: current.revision + 1 };
   return { kind: 'bind', requestId: current.requestId, next, registry: { ...registry, lastGeneration: next.generation } };
 }
+function requireNotClosing(grant) {
+  if (grant.phase === 'DRAINING') throw new StateError('FV_STALE', 'La delega ' + grant.id + ' è in chiusura: nessuna nuova operazione è ammessa.');
+}
 // Aggiunge l'operazione alla delega già legata o alla modifica che la lega: legame e operazione nascono insieme.
 function withOperation(change, op) {
   const inFlight = change.next.inFlight ?? {};
@@ -287,6 +379,7 @@ function begin(dir, seen, agent, op = null) {
   if (!op && seen.agent === agent) return seen;
   return transition(dir, (grant, registry) => {
     requireSameGrant(grant, seen);
+    requireNotClosing(grant);
     const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
     return op ? withOperation(change, op) : change;
   });
@@ -315,6 +408,52 @@ function reconcile(dir, { agent, session }) {
   const owns = grant => Boolean(grant) && (grant.agent === agent || grant.session === session);
   return removeOperations(dir, grant => (owns(grant) ? Object.keys(operationsOf(grant)) : []));
 }
+// ---- Processi dei test mirati e chiusura ordinata ----
+const processIdentity = pid => ({ pid, host: hostId(), startId: startIdOf(pid), at: new Date().toISOString() });
+// Vero solo se il pid è ancora il processo registrato: prima di fermarlo si esclude un pid riusato da altri.
+const sameProcess = proc => proc.host === hostId() && proc.startId !== null && startIdOf(proc.pid) === proc.startId;
+function updateProcesses(dir, id, change) {
+  return transition(dir, grant => {
+    if (grant?.id !== id || grant.generation === LEGACY) return null;
+    const { procs, ...rest } = grant;
+    const next = change({ ...procs });
+    return { kind: 'operation', next: Object.keys(next).length ? { ...rest, procs: next } : rest };
+  }, { timeoutMs: COMPLETE_WAIT_MS });
+}
+const trackProcess = (dir, id, runId, pid) => updateProcesses(dir, id, procs => ({ ...procs, [runId]: processIdentity(pid) }));
+const untrackProcess = (dir, id, runId) => updateProcesses(dir, id, ({ [runId]: ended, ...procs }) => procs);
+const pendingOf = grant => (grant ? [...Object.keys(operationsOf(grant)), ...Object.keys(grant.procs ?? {})] : []);
+function closing(dir, id) {
+  return transition(dir, grant => {
+    if (grant?.id !== id || grant.phase === 'DRAINING') return null;
+    if (grant.generation === LEGACY) throw uncertain('Delega di una versione precedente: chiudila in modalità osservazione.');
+    return { kind: 'drain', requestId: grant.requestId, next: { ...grant, phase: 'DRAINING', revision: grant.revision + 1 }, registry: readRegistry(dir) };
+  });
+}
+function waitIdle(dir, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (pendingOf(readGrant(dir)).length) {
+    if (Date.now() >= deadline) return false;
+    sleep(DRAIN_POLL_MS);
+  }
+  return true;
+}
+function suspend(dir) {
+  const target = files(dir);
+  return withLock(target.lock, stillMine => {
+    const registry = readRegistry(dir);
+    writeAtomic(target.registry, canonicalize({ ...registry, suspended: { generation: registry.lastGeneration, stamp: currentStamp(dir), reason: 'drain' } }), stillMine);
+    return registry.lastGeneration;
+  });
+}
+// Attende la fine di operazioni e processi della delega. stop(proc) ferma un gruppo e ritorna 'cessato' solo con la prova.
+// Senza prova la delega resta sospesa: nessun rilascio anticipato.
+function drain(dir, id, { timeoutMs, stop, settleMs = SETTLE_WAIT_MS }) {
+  if (closing(dir, id)?.id !== id || waitIdle(dir, timeoutMs)) return { drained: true };
+  for (const [runId, proc] of Object.entries(readGrant(dir).procs ?? {})) if (stop(proc) === 'cessato') untrackProcess(dir, id, runId);
+  if (waitIdle(dir, settleMs)) return { drained: true };
+  throw uncertain('Cessazione dei processi non dimostrata: la delega è sospesa; controlla i processi, poi esegui ' + RESUME + suspend(dir) + '.');
+}
 // Chiude la delega del piano dopo avere salvato l'esito con persist, nella stessa sezione. Ritorna la delega chiusa o null.
 function release(dir, id, persist = () => {}) {
   let closed = null;
@@ -326,6 +465,10 @@ function release(dir, id, persist = () => {}) {
   });
   return closed;
 }
+// Chi conferma la ripresa dichiara conclusi operazioni e processi rimasti in sospeso.
+function settled({ inFlight, procs, ...grant }) {
+  return { ...grant, phase: grant.agent ? 'BOUND' : 'OPEN' };
+}
 // Ripresa voluta da una persona: tiene la delega se è leggibile, altrimenti la mette da parte.
 function resume(dir, generation) {
   const target = files(dir);
@@ -336,6 +479,9 @@ function resume(dir, generation) {
     if (registry.suspended.generation !== generation) throw Error('Generazione sbagliata: quella sospesa è ' + registry.suspended.generation + '.');
     const stamp = currentStamp(dir);
     if (stamp === 'illeggibile') fs.renameSync(target.active, target.active + '.' + randomUUID() + '.scartato');
+    resumeAdmission(dir, stillMine);
+    const grant = readGrant(dir);
+    if (grant && grant.generation !== LEGACY) writeAtomic(target.active, canonicalize(settled(grant)), stillMine);
     writeAtomic(target.registry, canonicalize({ ...registry, suspended: null }), stillMine);
     appendRecord(target.journal, { kind: 'resume', before: stamp, after: stamp, outcome: 'committed' });
     return { resumed: true, grant: readGrant(dir) };
@@ -344,7 +490,6 @@ function resume(dir, generation) {
 const status = dir => ({ grant: currentStamp(dir) === 'illeggibile' ? 'illeggibile' : readGrant(dir), suspended: readRegistry(dir).suspended, lastGeneration: readRegistry(dir).lastGeneration });
 
 function stateDir(root) {
-  const { spawnSync } = require('node:child_process');
   const result = spawnSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: root, encoding: 'utf8', windowsHide: true });
   if (result.status !== 0) throw Error('Repository Git non trovato.');
   return path.join(result.stdout.trim(), 'claude-routing-work');
@@ -358,4 +503,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, release, resume, status, main };
+module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };

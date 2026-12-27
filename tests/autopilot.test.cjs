@@ -61,7 +61,8 @@ function trans(t, records) {
 }
 
 const human = (content, extra = {}) => ({ type: 'user', message: { role: 'user', content }, ...extra });
-const asst = (usage) => ({ type: 'assistant', message: { role: 'assistant', content: [], ...(usage ? { usage } : {}) } });
+let uuidSeq = 0;
+const asst = (usage) => ({ type: 'assistant', uuid: 'u' + (++uuidSeq), message: { role: 'assistant', content: [], ...(usage ? { usage } : {}) } });
 const many = (k) => Array.from({ length: k }, () => asst());
 const launch = (id, result = { isAsync: true, status: 'async_launched', agentId: 'a1' }) => ({
   type: 'user', message: { role: 'user', content: [{ tool_use_id: id, type: 'tool_result', content: [] }] }, toolUseResult: result,
@@ -79,7 +80,9 @@ function seed(root, over = {}) {
   const st = {
     session: 's1', manifest: M, fingerprint: fp, status: 'on', reason: null, prompt: 'p', promptAt: iso(T0), pendingExpiresAt: iso(T0 + 10 * MIN),
     approvedAt: iso(T0), expiresAt: iso(T0 + DAY), continuations: 0, maxContinuations: 8, tokenBase: 0, maxTokens: 3000000,
-    attempts: {}, lastNext: null, lastAt: null, stalls: 0, lastBlock: null, ...over,
+    attempts: {}, lastNext: null, lastAt: null, stalls: 0, lastBlock: null,
+    version: 2, revision: 0, stopEpoch: 0, policyDigest: fpOf(root).policyDigest,
+    worktree: fs.realpathSync.native(root).replace(/\\/g, '/'), lastEventId: null, ...over,
   };
   A.writeState(root, 's1', st);
   return st;
@@ -229,7 +232,7 @@ test('openBackgroundDelegations: apre dal risultato del tool, chiude con la noti
   assert.deepEqual(open([{ type: 'user', message: { role: 'user', content: [{ type: 'text', text: 'x' }] }, toolUseResult: { status: 'async_launched' } }]), []);
   assert.deepEqual(open([{ type: 'user', toolUseResult: { status: 'async_launched' } }]), []);
   // l'input non e' affidabile: un tool_use con run_in_background true non apre nulla
-  const use = { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'toolu_5', name: 'Agent', input: { run_in_background: true } }] } };
+  const use = { type: 'assistant', uuid: 'u-use', message: { content: [{ type: 'tool_use', id: 'toolu_5', name: 'Agent', input: { run_in_background: true } }] } };
   assert.deepEqual(open([use]), []);
   // notifiche che non chiudono
   assert.deepEqual(open([launch('toolu_1'), { type: 'queue-operation', content: notifText('toolu_1') }]), ['toolu_1']);
@@ -298,6 +301,8 @@ test('approve: scrive solo pending, con prompt, scadenza e messaggio esatti', (t
     session: 's1', manifest: M, fingerprint: fpOf(root).fingerprint, status: 'pending', reason: null, prompt, promptAt: iso(T0),
     pendingExpiresAt: iso(T0 + 10 * MIN), approvedAt: null, expiresAt: null, continuations: 0, maxContinuations: 0, tokenBase: 0,
     maxTokens: 3000000, attempts: {}, lastNext: null, lastAt: null, stalls: 0, lastBlock: null,
+    version: 2, revision: 1, stopEpoch: 0, lastEventId: null, policyDigest: fpOf(root).policyDigest,
+    worktree: fs.realpathSync.native(root).replace(/\\/g, '/'),
   });
 });
 
@@ -337,7 +342,7 @@ test('doppia prova: onPrompt non attiva mai, il primo Stop conferma e blocca con
   assert.equal(st.maxContinuations, 8);
   assert.equal(st.tokenBase, 15);
   assert.equal(st.continuations, 1);
-  assert.deepEqual(st.lastBlock, { at: iso(now), assistantCount: 1 });
+  assert.deepEqual(st.lastBlock, { at: iso(now), assistantCount: 1, request: 'continuazione:0:1' });
 });
 
 test('doppia prova: prompt con spazi, messaggi non umani dopo il prompt e origine umana restano validi', (t) => {
@@ -414,7 +419,10 @@ test('conferma con banner insieme a pausa umana, a done e ad attesa', (t) => {
     session: 's1', manifest: M, fingerprint: fpOf(hum).fingerprint, status: 'paused', reason: 'fase umana', prompt: p, promptAt: iso(T0),
     pendingExpiresAt: iso(T0 + 10 * MIN), approvedAt: iso(T0), expiresAt: iso(T0 + DAY), continuations: 0, maxContinuations: 8, tokenBase: 0,
     maxTokens: 3000000, attempts: {}, lastNext: null, lastAt: null, stalls: 0, lastBlock: null,
+    version: 2, revision: 2, stopEpoch: 0, lastEventId: stateOf(hum).lastEventId, policyDigest: fpOf(hum).policyDigest,
+    worktree: fs.realpathSync.native(hum).replace(/\\/g, '/'),
   });
+  assert.match(stateOf(hum).lastEventId, /^[0-9a-f]{64}$/);
 
   const done = repo(t, (d) => { d.stages = d.stages.slice(0, 1); });
   passReceipt(done, '01_doc');
@@ -520,13 +528,15 @@ test('onStop: nessuna azione per sotto-agenti, stato assente o non attivo, stato
   assert.equal(stopWith(t, root, recs, T0), null);
 });
 
-test('onStop: un errore interno restituisce null senza toccare lo stato', (t) => {
+test('onStop: un errore interno mette in pausa e non continua', (t) => {
   const root = repo(t);
   failReceipt(root, '01_doc', '2026-06-01T09:00:00.000Z');
-  const fp = fpOf(root).fingerprint;
-  A.writeState(root, 's1', { status: 'on', manifest: M, fingerprint: fp, expiresAt: iso(T0 + DAY) });
-  assert.equal(stopWith(t, root, [asst()], T0), null);
-  assert.deepEqual(stateOf(root), { status: 'on', manifest: M, fingerprint: fp, expiresAt: iso(T0 + DAY) });
+  const base = seed(root);
+  delete base.attempts;
+  A.writeState(root, 's1', base);
+  assert.deepEqual(stopWith(t, root, [asst()], T0), { systemMessage: 'Autopilota in pausa: errore interno.' });
+  assert.equal(stateOf(root).status, 'paused');
+  assert.equal(stateOf(root).reason, 'errore interno');
 });
 
 test('onStop: blocco con motivazione e stato salvato', (t) => {
@@ -548,7 +558,7 @@ test('onStop: blocco con motivazione e stato salvato', (t) => {
   assert.equal(st.continuations, 1);
   assert.equal(st.lastNext, '01_doc');
   assert.equal(st.lastAt, null);
-  assert.deepEqual(st.lastBlock, { at: iso(T0 + 5), assistantCount: 2 });
+  assert.deepEqual(st.lastBlock, { at: iso(T0 + 5), assistantCount: 2, request: 'continuazione:0:0' });
 });
 
 test('onStop: scadenza esatta a 24 ore ok, un millisecondo oltre ferma', (t) => {
@@ -733,7 +743,7 @@ test('onStop: continuazione interrotta da Claude Code, nessun nuovo lavoro assis
   const grown = repo(t);
   seed(grown, { lastBlock: { at: iso(T0), assistantCount: 3 } });
   assert.equal(stopWith(t, grown, many(4), T0 + MIN).decision, 'block');
-  assert.deepEqual(stateOf(grown).lastBlock, { at: iso(T0 + MIN), assistantCount: 4 });
+  assert.deepEqual(stateOf(grown).lastBlock, { at: iso(T0 + MIN), assistantCount: 4, request: 'continuazione:0:0' });
 });
 
 // ---------- motivazione di continuazione ----------
@@ -890,7 +900,7 @@ test('C4: un record agent-message non e umano', () => {
 test('punto 6, campo background: l input false non conta, vale il risultato async_launched', (t) => {
   const root = repo(t);
   seed(root);
-  const use = { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'toolu_1', name: 'Agent', input: { run_in_background: false } }] } };
+  const use = { type: 'assistant', uuid: 'u-use', message: { content: [{ type: 'tool_use', id: 'toolu_1', name: 'Agent', input: { run_in_background: false } }] } };
   assert.equal(stopWith(t, root, [human('x'), use, launch('toolu_1')], T0), null);
   assert.equal(stateOf(root).status, 'waiting');
   const sync = repo(t);

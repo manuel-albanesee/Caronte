@@ -14,14 +14,14 @@ const MAX_TEXT = 2048;
 
 // Funzioni accettate: nome -> file in cui la dichiarazione e valida.
 const REQUESTS = [
-  { id: 'T1', set: 'taratura', query: 'leggi un file JSON', accepted: { readJson: ['.claude/routing/attempts.cjs', '.claude/routing/light-path.cjs', '.claude/routing/quality-receipt.cjs', 'auto-update.cjs', 'tools/ptc-bench/live-v3.cjs', 'tools/ptc-bench/ptc-bench.cjs', 'tools/caronte-bench/bench.cjs'] } },
+  { id: 'T1', set: 'taratura', query: 'leggi un file JSON', accepted: { readJson: ['.claude/routing/attempts.cjs', '.claude/routing/light-path.cjs', '.claude/routing/quality-receipt.cjs', 'auto-update.cjs', 'tools/ptc-bench/live-v3.cjs', 'tools/ptc-bench/ptc-bench.cjs', 'tools/caronte-bench/bench.cjs', 'tools/static-analysis/lint-backlog.cjs'] } },
   { id: 'T2', set: 'taratura', query: 'write a file atomically', accepted: { atomicWrite: ['install.cjs', 'tools/ptc-bench/live-v3.cjs', 'tools/ptc-bench/ptc-bench.cjs'] } },
   { id: 'T3', set: 'da parte', query: "calcola l'hash sha256 di un buffer", accepted: { sha256: ['isolation.cjs', 'isolated-delivery.cjs', '.claude/routing/light-path.cjs', 'tools/caronte-bench/bench.cjs'], hash: ['.claude/routing/icm.cjs', 'install.cjs'], sha: ['tools/ptc-local/ptc-local.cjs', 'tools/ptc-local/ptc-mcp-server.cjs'] } },
   { id: 'T4', set: 'taratura', query: 'run a git command and return stdout', accepted: { git: ['.claude/routing/delivery.cjs', '.claude/routing/light-path.cjs', 'isolation.cjs', 'isolated-delivery.cjs', 'repository-setup.cjs', 'auto-update.cjs', 'tools/ptc-bench/ptc-bench.cjs'], gitOut: ['tools/caronte-bench/bench.cjs'] } },
   { id: 'T5', set: 'taratura', query: 'percorso reale seguendo i symlink anche se il file non esiste', accepted: { realResolve: ['.claude/routing/delivery.cjs'], realOf: ['tools/ptc-local/ptc-mcp-server.cjs'] } },
   { id: 'T6', set: 'taratura', query: 'tokenize JavaScript source', accepted: { tokenize: ['tools/ptc-local/js-deps.cjs'] } },
   { id: 'T7', set: 'taratura', query: 'estrai le dipendenze require e import', accepted: { extractDeps: ['tools/ptc-local/js-deps.cjs'] } },
-  { id: 'T8', set: 'da parte', query: 'canonical JSON serialization with sorted keys', accepted: { canonical: ['tools/ptc-local/ptc-local.cjs', 'tools/ptc-local/recipe-index.cjs'] } },
+  { id: 'T8', set: 'da parte', query: 'canonical JSON serialization with sorted keys', accepted: { canonical: ['tools/ptc-local/ptc-local.cjs', 'tools/ptc-local/recipe-index.cjs'], canonicalJson: ['isolation.cjs'] } },
   { id: 'T9', set: 'taratura', query: 'valida un piano PTC', accepted: { validatePlan: ['tools/ptc-local/ptc-local.cjs'] } },
   { id: 'T10', set: 'da parte', query: 'find the git directory of a repository', accepted: { resolveGitDir: ['tools/ptc-local/ptc-local.cjs'] } },
   { id: 'T11', set: 'da parte', query: 'crea una cache con limite di voci e byte', accepted: { createCache: ['tools/ptc-local/cache.cjs'] } },

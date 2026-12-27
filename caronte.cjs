@@ -6,7 +6,8 @@ const usage = 'Usage: caronte install-project [--dry-run | --verify] [--ecc-full
   '       caronte start [--headroom-python[=<absolute-path>]] [Claude Code options]\n' +
   '       caronte update\n' +
   '       caronte isolate status|probe|enable|disable|run   (isolamento opt-in, mai attivo di default)\n' +
-  '       caronte formal doctor [--json]   (controlli formali: modalità, policy e strumenti)\n' +
+  '       caronte rollback [<backup>] [--dry-run]   (riporta i file del kit a prima dell\'ultima installazione)\n' +
+  '       caronte formal doctor|budget|plan [--json]   (controlli formali: strumenti, budget e piani)\n' +
   'Installs Caronte, ECC, Headroom, RTK, and FastSkillRetrieval for the current project.\n' +
   'update applies the local Caronte clone to the current project, then updates ECC, RTK,\n' +
   'FastSkillRetrieval, and the project Headroom runtime from their official repositories.\n' +
@@ -75,35 +76,7 @@ async function start(args) {
   });
 }
 
-const labels = { ecc: 'ECC', rtk: 'RTK', fsr: 'FastSkillRetrieval', headroom: 'Headroom', headroomCli: 'Headroom (uv)' };
-function describe(name, status) {
-  const label = labels[name] || name;
-  if (status.changed) return label + ' aggiornato a ' + status.version + '.';
-  if (status.error) return label + ': aggiornamento non riuscito (' + status.error + '). Resta in uso ' + (status.version ? 'la ' + status.version : 'la copia precedente') + '.';
-  if (!status.version) return label + ': non gestito dal kit qui (assente o installato esternamente).';
-  if (status.pending) return label + ' ' + status.version + ': ' + status.pending + ' disponibile ma non installato dal gestore pacchetti.';
-  return label + ' ' + status.version + ': già all’ultima versione compatibile.';
-}
-
-async function update(args) {
-  if (args.length) throw Error('caronte update non accetta opzioni.');
-  const fs = require('node:fs');
-  const root = fs.realpathSync(process.cwd());
-  const { hasInstallation, installedRevision, updateMessage, updateProject } = require('./auto-update.cjs');
-  if (!hasInstallation(root)) throw Error('Caronte non è installato in ' + root + '. Esegui prima caronte install-project nella root del progetto.');
-  const kit = updateProject(root);
-  console.log('Caronte | ' + (kit ? updateMessage(kit) : 'Kit già alla revisione ' + String(installedRevision(root) || 'sconosciuta').slice(0, 12) + ' del clone locale.'));
-  try {
-    if (require('./ecc-setup.cjs').repairManagedEccRuntime(root)) console.log('Caronte | Ripristinate le dipendenze Node di ECC.');
-  } catch (error) {
-    console.error('Caronte | ' + error.message);
-    process.exitCode = 1;
-  }
-  const { sync } = require('./.claude/routing/dependencies.cjs');
-  const results = await sync(root, { apply: Object.keys(labels) });
-  for (const [name, status] of Object.entries(results)) console.log('Caronte | ' + describe(name, status));
-  if (Object.values(results).some(status => status.error)) process.exitCode = 1;
-}
+const describe = (name, status) => require('./update-cli.cjs').describe(name, status);
 
 const helpFlags = ['--help', '-h'];
 function wantsHelp() {
@@ -126,8 +99,9 @@ function validInstall() {
 // Chiavi proprie: nomi ereditati come 'constructor' o '__proto__' non sono comandi.
 const commands = new Map([
   ['start', () => start(flags)],
-  ['update', () => update(flags)],
+  ['update', () => require('./update-cli.cjs').main(flags)],
   ['isolate', () => { process.exitCode = require('./isolate-cli.cjs').main(flags); }],
+  ['rollback', () => { process.exitCode = require('./rollback.cjs').main(flags); }],
   ['formal', () => { process.exitCode = require('./formal-cli.cjs').main(flags); }],
 ]);
 

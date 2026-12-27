@@ -406,7 +406,7 @@ test('27 nessun esito non-applicabile nel modulo né in quality-ok.json', () => 
   realReceipt(r, plan);
   L().close(r.root, x);
   assert.equal(getState(r, x, 'quality-ok.json').esito, 'ok');
-  assert.deepEqual(Object.keys(L()).sort(), ['_deps', 'classify', 'close', 'debt', 'debts', 'gate', 'lightRef', 'main', 'proofCurrent', 'qualityReady', 'settle', 'void']);
+  assert.deepEqual(Object.keys(L()).sort(), ['_deps', 'classify', 'close', 'debt', 'debts', 'evaluate', 'gate', 'lightRef', 'main', 'proofCurrent', 'qualityReady', 'settle', 'void']);
 });
 
 // ---------------------------------------------------------------- pass 1 aggiunte
@@ -776,4 +776,42 @@ test('22 settle di un debito con piano vitest controlla quei test', () => {
   deps.check = (...a) => { calls.push(a); return { ok: true, reasons: [] }; };
   try { L().settle(r.root, x); } finally { deps.check = old; }
   assert.deepEqual(calls, [[r.root, run.dir, ['tests/n1.test.cjs']]]);
+});
+
+// ---------------------------------------------------------------- settle: testo esatto degli errori
+function settleReady(r) {
+  const x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] })), run = mkRun(r);
+  G(r, null, { meta: { remedy: x }, ctx: { run: run.run, stage: run.stage } });
+  put(r.root, run.dir + '/output/quality.json', JSON.stringify({ files: [{ path: 'src/a.js' }, { path: 'src/b.js' }] }));
+  put(r.root, run.dir + '/output/review.json', JSON.stringify({ baseRef: 'light:' + x }));
+  put(r.root, '.claude/routing/policy.json', JSON.stringify(POLICY));
+  icm.check(icm.loadRun(r.root, run.run), run.stage);
+  return { x, run };
+}
+function settleWith(r, x, fake) {
+  const deps = L()._deps, old = deps.check;
+  deps.check = fake;
+  try { return L().settle(r.root, x); } finally { deps.check = old; }
+}
+test('c8 settle senza trasferimento: messaggio esatto e nessun settled.json', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js'] }));
+  assert.throws(() => L().settle(r.root, x), { message: 'settle ' + x + ': nessun debito trasferito.' });
+  assert.equal(hasState(r, x, 'settled.json'), false);
+});
+test('c8 settle con prova di qualità non valida: motivi uniti con punto e virgola', () => {
+  const r = repo(), { x, run } = settleReady(r);
+  assert.throws(
+    () => settleWith(r, x, () => ({ ok: false, reasons: ['uno', 'due'] })),
+    { message: 'settle ' + x + ': prova di qualità non valida (quality-receipt.cjs check ' + run.dir + '): uno; due; il debito resta aperto.' },
+  );
+  assert.equal(hasState(r, x, 'settled.json'), false);
+});
+test('c8 settle con prova incompleta: motivo esatto tra parentesi', () => {
+  const r = repo(), { x } = settleReady(r);
+  const policy = path.join(r.root, '.claude/routing/policy.json');
+  assert.throws(
+    () => settleWith(r, x, () => { fs.rmSync(policy); return { ok: true, reasons: [] }; }),
+    { message: 'settle ' + x + ': prova incompleta (campo artifacts.policy mancante o di tipo errato); il debito resta aperto.' },
+  );
+  assert.equal(hasState(r, x, 'settled.json'), false);
 });

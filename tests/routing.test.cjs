@@ -71,6 +71,7 @@ function ready(prompt, cls = 'ricerca') {
   let out = prompt;
   if (!/^ECC_QUERY:/m.test(out)) out = out.replace(/^INPUT:.*$/m, line => line + '\nECC_QUERY: zzqq wwvv');
   if (!/^ECC_TOOLS:/m.test(out)) out = out.replace(/^INPUT:.*$/m, line => line + '\nECC_TOOLS: []');
+  if (/^(CAPABILITY: write|REVIEW_ID:)/m.test(out) && !/^RIUSO:/m.test(out)) out = out.replace(/^INPUT:.*$/m, line => line + '\nRIUSO: nessuno: nessuna funzione nuova');
   if (!/^ROUTING:/m.test(out)) out = out.replace(/^VINCOLI:.*$/m, line => line + '\nROUTING: ' + cls);
   return out;
 }
@@ -175,7 +176,7 @@ test('ECC completo conserva i limiti di un piano Caronte anche con un profilo de
   const { plan } = require('../.claude/routing/delivery.cjs');
   const type = 'ecc:tdd-guide';
   const planned = plan(root, { profile: type, files: ['app.txt'], tests: [], noTestsReason: 'Modifica di testo.' });
-  const prompt = brief.replace('INPUT: nessuno', 'INPUT: nessuno\nECC_QUERY: zzqq wwvv\nECC_TOOLS: []' + icmInput).replace('VINCOLI: sola lettura', 'VINCOLI: solo app.txt\nROUTING: regressione\nCAPABILITY: write\nREVIEW_ID: ' + planned.id);
+  const prompt = brief.replace('INPUT: nessuno', 'INPUT: nessuno\nECC_QUERY: zzqq wwvv\nECC_TOOLS: []\nRIUSO: nessuno: nessuna funzione nuova' + icmInput).replace('VINCOLI: sola lettura', 'VINCOLI: solo app.txt\nROUTING: regressione\nCAPABILITY: write\nREVIEW_ID: ' + planned.id);
   const decision = fullEccHook(root, 'validate-agent-brief', {
     tool_name: 'Agent', tool_input: { subagent_type: type, model: 'sonnet', prompt }, session_id: 'session',
   });
@@ -547,7 +548,7 @@ test('RTK outside PATH is reused from a known Windows install location', t => {
   const result = prepareRtk({ dry: false, settings: { hooks: {} }, project: {}, gateGuard: gate }, {
     platform: 'win32', home: root, env: { PATH: '' }, userSettings: {},
     lookup: (name, directories) => name === 'rtk' && directories.includes(location) ? executable : null,
-    run: (name, args) => {
+    run: (name) => {
       assert.equal(name, executable);
       return { status: 0, stdout: 'rtk 1.2.0' };
     },
@@ -760,7 +761,7 @@ test('delegato esegue un solo test impattato, orchestratore verifica il delta Gi
     tests: [{ runner: 'node', file: 'test parser.cjs', selector: 'parser (A)', because: 'Regressione del parser' }],
   });
   const base = { cwd: root, session_id: 'parent', agent_id: 'worker', agent_type: profile };
-  const parent = event(brief.replace('VINCOLI: sola lettura', 'VINCOLI: modifica i due file\nROUTING: regressione\nCAPABILITY: write\nREVIEW_ID: ' + planned.id).replace('INPUT: nessuno', 'INPUT: nessuno' + icmInput));
+  const parent = event(brief.replace('VINCOLI: sola lettura', 'VINCOLI: modifica i due file\nROUTING: regressione\nCAPABILITY: write\nREVIEW_ID: ' + planned.id).replace('INPUT: nessuno', 'INPUT: nessuno\nRIUSO: nessuno: nessuna funzione nuova' + icmInput));
   parent.session_id = 'parent';
   parent.tool_input.subagent_type = profile;
   validate(parent, root);

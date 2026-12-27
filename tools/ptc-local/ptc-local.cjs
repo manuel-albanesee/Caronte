@@ -15,10 +15,7 @@ const cov = require('./coverage.cjs');
 // Registra una causa di incompletezza nel collettore della chiamata (no-op senza collettore).
 const note = (ctx, cause, n = 1) => { if (ctx && ctx.cov) cov.add(ctx.cov, cause, n); };
 
-class PtcError extends Error {
-  constructor(code, message, step = null) { super(message); this.code = code; this.step = step; }
-}
-const fail = (code, message, step = null) => { throw new PtcError(code, message, step); };
+const { PtcError, fail, DENIED, isDeniedName, secure, trySecure, fingerprintStrongOf, authorizedFingerprint } = require(path.join(__dirname, 'authorize.cjs'));
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -224,38 +221,6 @@ function validatePlan(plan, extraIds = []) {
 }
 
 // ---------- sicurezza dei percorsi ----------
-const DENY_NAMES = new Set(['.git', 'node_modules', '.npmrc', '.netrc', '.pypirc', '.git-credentials', '.docker', '.aws', '.ssh', '.gnupg',
-  'caronte-routing', 'caronte-telemetry', 'claude-routing-work']);
-const DENY_RES = [/^\.env(\..*)?$/, /\.(pem|key|p12|pfx|kdbx)$/, /^id_(rsa|dsa|ecdsa|ed25519)/, /^credentials/, /^secrets/];
-function isDeniedName(name) {
-  const n = name.toLowerCase();
-  return DENY_NAMES.has(n) || DENY_RES.some((re) => re.test(n));
-}
-const isDenied = (segs) => segs.some(isDeniedName);
-const denied = (msg) => fail('E_PATH_DENIED', msg);
-function inside(root, target) {
-  const rel = path.relative(root, target);
-  return rel === '' || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel));
-}
-function normalizeInput(input) {
-  if (typeof input !== 'string' || input === '') fail('E_TOOL', 'percorso non valido');
-  if (input.includes('\0') || path.isAbsolute(input) || path.win32.isAbsolute(input)) denied('percorso assoluto o con byte nulli');
-  const segs = input.split(/[\\/]/).filter((s) => s && s !== '.');
-  if (segs.includes('..')) denied('segmento ".." non ammesso');
-  if (isDenied(segs)) denied('percorso in denylist: ' + segs.join('/'));
-  return segs;
-}
-function secure(ctx, input) {
-  const segs = normalizeInput(input);
-  const abs = path.join(ctx.root, ...segs);
-  let existing = abs;
-  while (!fs.existsSync(existing)) existing = path.dirname(existing);
-  const full = path.join(fs.realpathSync(existing), path.relative(existing, abs));
-  if (!inside(ctx.root, full)) denied('percorso fuori dalla root: ' + segs.join('/'));
-  if (isDenied(path.relative(ctx.root, full).split(path.sep))) denied('percorso in denylist: ' + segs.join('/'));
-  return { rel: segs.join('/'), abs: full };
-}
-const trySecure = (ctx, rel) => { try { return secure(ctx, rel); } catch (e) { if (e.code === 'E_PATH_DENIED') return null; throw e; } };
 
 // ---------- tool ----------
 const normText = (s) => s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -748,7 +713,7 @@ function parsePlanText(text) {
 function executeInWorker(plan, opts, deadlineMs, recipe) {
   return new Promise((resolve) => {
     const counter = new Int32Array(new SharedArrayBuffer(4));
-    const w = new Worker(__filename, { workerData: { ptcLocal: true, plan, recipe: recipe || null, root: opts.root, counter } });
+    const w = new Worker(__filename, { resourceLimits: { maxOldGenerationSizeMb: 256 }, workerData: { ptcLocal: true, plan, recipe: recipe || null, root: opts.root, counter } });
     let done = false, timer = null;
     const finish = (r) => { if (done) return; done = true; clearTimeout(timer); w.terminate(); resolve(r); };
     timer = setTimeout(() => finish({ ok: false, error: { code: 'E_DEADLINE', message: `superato deadlineMs (${deadlineMs})`, step: null }, calls: [], count: Atomics.load(counter, 0) }), deadlineMs + 250);
@@ -828,9 +793,13 @@ function checkRequest(raw) {
   if (!c.ok) return fail('E_SCHEMA', c.message);
   return { plan: c.plan, recipe: { id: c.id, revision: c.revision, args: c.args }, store: c.store === true, checked: validatePlan(c.plan) };
 }
+// Ogni input ha un'impronta e nessuno e' stato negato.
+const allVerified = (paths, fp) => paths.every((p) => typeof fp[p] === 'string' && fp[p] !== DENIED);
 // store:true: solo con handle di sessione attivi e risultato completo; altrimenti nessun handle.
 function storeResult(opts, c, r, res) {
-  const put = opts.handles.put(r.text, fingerprintOf(opts.root, r.inputs || []));
+  const inputs = authorizedFingerprint(opts.root, r.inputs || []);
+  if (!allVerified(r.inputs || [], inputs)) return finalResult({ code: 'E_INCOMPLETE', message: 'store rifiutato: input non verificabili', step: null });
+  const put = opts.handles.put(r.text, inputs);
   if (!put.ok) return finalResult({ code: put.code, message: put.reason, step: null });
   return { stdout: canonical({ handle: put.id, bytes: put.bytes, outputHash: res.outputHash, ttlMs: put.ttlMs }) + '\n', exitCode: 0, outputHash: res.outputHash };
 }
@@ -936,19 +905,6 @@ function runResultAttempt(planText, started, c, r, status, res) {
   return ev;
 }
 // ---------- cache dei risultati (fase 10) ----------
-// Impronta forte per la cache: contenuto e percorso risolto (un link ripuntato invalida). Un file illeggibile non compare.
-function fingerprintStrongOf(root, paths) {
-  const out = {};
-  let base = root;
-  try { base = fs.realpathSync(root); } catch { /* radice come data */ }
-  for (const p of paths) {
-    try {
-      const real = fs.realpathSync(path.resolve(root, p));
-      out[p] = crypto.createHash('sha256').update(path.relative(base, real).split(path.sep).join('/') + '\0').update(fs.readFileSync(real)).digest('hex');
-    } catch { /* assente: la voce risultera' non valida */ }
-  }
-  return out;
-}
 const hrMs = () => Number(process.hrtime.bigint()) / 1e6;
 function cacheKeyOf(opts, c) {
   const d = opts.cacheDomain || {};
@@ -960,7 +916,7 @@ function cacheKeyOf(opts, c) {
 function cacheCheck(opts, entry) {
   if (entry.runnerRevision !== PTC_REVISION) return false;
   const t0 = hrMs();
-  const changed = require('./handles.cjs').inputsChanged(entry.inputs, (ps) => fingerprintStrongOf(opts.root, ps));
+  const changed = require('./handles.cjs').inputsChanged(entry.inputs, (ps) => authorizedFingerprint(opts.root, ps));
   const t1 = hrMs();
   const same = !changed && entry.enums.every((e) => { try { return enumerateAgain(opts.root, e); } catch { return false; } });
   return { ok: same, verifyMs: t1 - t0, scanMs: hrMs() - t1 };
@@ -969,8 +925,8 @@ const cacheable = (c, r) => r.ok && c.recipe && cov.isComplete(r.cov) && !r.vola
 function cacheStore(opts, c, r) {
   try {
     if (!cacheable(c, r)) return;
-    const inputs = fingerprintStrongOf(opts.root, r.inputs);
-    if (Object.keys(inputs).length !== r.inputs.length) return;
+    const inputs = authorizedFingerprint(opts.root, r.inputs);
+    if (!allVerified(r.inputs, inputs)) return;
     opts.cache.put(cacheKeyOf(opts, c), { value: r, inputs, enums: r.enums, runnerRevision: PTC_REVISION, bytes: Buffer.byteLength(r.text) });
   } catch { /* in dubbio non si memorizza: la cache resta invariata */ }
 }
@@ -1041,4 +997,5 @@ function workerMain() {
 if (!isMainThread && workerData && workerData.ptcLocal) workerMain();
 else if (require.main === module) main(process.argv.slice(2));
 
+// solo chiamanti fidati: root e opzioni dal processo host (executePlan, applyOp, fingerprintOf, fingerprintStrongOf, enumerateAgain, resolveGitDir, learnCandidates)
 module.exports = { learnCandidates, fingerprintStrongOf, enumerateAgain, PTC_REVISION, fingerprintOf, EXIT, validatePlan, executePlan, runPlan, applyOp, canonical, hashOf, resolveGitDir, PtcError, TOOLS, MAX_BRACE_ALTERNATIVES };
