@@ -16,6 +16,7 @@ Completata. `caronte install-project` e `caronte update` installano TLA+ e Z3 ne
 - La ricevuta di qualità è prodotta in un clone dello stesso contenuto, per lavorare in parallelo.
 - `install.cjs` diviso in funzioni piccole e `caronte update` spostato in `update-cli.cjs`, per restare sotto il limite di complessità; `install()` resta com'era.
 - Il primo giro del mutator ha mostrato quattro casi non provati (versione di Node, backup mancante, nome del backup, avanzamento assente): aggiunti quattro test.
+- La CI ha trovato una fixture incompleta in `tests/auto-update.test.cjs`: copia un elenco fisso di moduli e mancavano i tre nuovi. Aggiunti all'elenco, asserzioni invariate. Il test sta fuori dagli output della fase. In locale era saltato perché la copia del repository non aveva la storia completa; rifatto su un clone completo: 4 su 4.
 
 ## Mutator: sopravvissuti equivalenti
 - `df1a555a76de`: il valore è un percorso non vuoto oppure manca.
