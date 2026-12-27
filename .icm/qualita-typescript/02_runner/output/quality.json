@@ -3,15 +3,15 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      2.68,
-      1.43,
-      0.76
+      11.45,
+      10.84,
+      8.58
     ]
   },
   "stage": "02_runner",
-  "createdAt": "2026-12-26T23:53:36.961Z",
-  "startedAt": "2026-12-26T23:52:28.947Z",
-  "finishedAt": "2026-12-26T23:53:36.961Z",
+  "createdAt": "2026-12-27T01:41:08.318Z",
+  "startedAt": "2026-12-27T01:38:58.164Z",
+  "finishedAt": "2026-12-27T01:41:08.318Z",
   "testCommand": "node --test tests/ub-runners.test.cjs tests/ub-runners-grammar.test.cjs",
   "files": [
     {
@@ -37,13 +37,13 @@
               "sha256": "536c781630ef3b542a1102bd226a475698478f1424a525f9aad84d4468b5e3f2"
             }
           },
-          "deps": "e6eea7311cbb9ec7a1b00a75735e0b9577509630c5c8f7490737dc6c8decb012"
+          "deps": "0b7db6a677941482e798b3aec0079d90a09e3e8f8a890869e7deb47e0882c4e1"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/qualita-typescript/02_runner/output/logs/mutator-1.log",
-          "sha256": "20b657a91404a656d69dd1da732f2487ccf0b317425f89ae4ad9cc1d9335e31f"
+          "sha256": "ce5dac1de901356ef694cf4aa24ee4fed57fa368802f0e1974ec55702a2bae80"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/ub-runners-grammar.test.cjs tests/ub-runners.test.cjs",
         "sites": 42,
@@ -539,8 +539,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "75bd7eb6a19c9329ae2c0586c5b9e63fcc5a61f97176105a173b1fb0a6a3edfa",
-          "after": "a7b52949341b93aed5155f35874d4225df2b974dcd52a34d78c3c018a577f052"
+          "before": "ce0c04a04bc3b989e95d0ce10857a7074972f287ef6384fd1e7c275ff914f672",
+          "after": "69836def8f29b9b981c9647fba776d1b78b1bc9b19e464eaa973740690840b82"
         }
       }
     },
@@ -549,67 +549,8 @@
       "test": false,
       "sha256": "a493306d3f92980272fa612b3bbd8e5875d79f594290a304dd8f870204547f23",
       "mutation": {
-        "mode": "lines",
-        "lines": [
-          45,
-          48,
-          49,
-          50,
-          51,
-          53,
-          54,
-          55,
-          56,
-          57,
-          58,
-          59,
-          60,
-          61,
-          62,
-          63,
-          64,
-          65,
-          67,
-          68,
-          69,
-          70,
-          71,
-          73,
-          74,
-          75,
-          76,
-          77,
-          78,
-          79,
-          80,
-          81,
-          83,
-          84,
-          85,
-          86,
-          87,
-          88,
-          89,
-          90,
-          91,
-          92,
-          93,
-          94,
-          95,
-          96,
-          97,
-          98,
-          99,
-          100,
-          101,
-          102,
-          103,
-          104,
-          105,
-          106,
-          107,
-          108
-        ],
+        "mode": "full",
+        "lines": null,
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
           "source": "a493306d3f92980272fa612b3bbd8e5875d79f594290a304dd8f870204547f23",
@@ -626,20 +567,20 @@
               "sha256": "536c781630ef3b542a1102bd226a475698478f1424a525f9aad84d4468b5e3f2"
             }
           },
-          "deps": "93ec8919908b56ba9ce5f5caaeeb9b054d87548519c7bb90a0583f3631c1ae7a"
+          "deps": "f8e24c614edfe47ca92f6c7288d7611b6d608cf48466ee07f811be56e492b9c1"
         },
         "workers": 3,
         "exit": 3,
         "log": {
           "path": ".icm/qualita-typescript/02_runner/output/logs/mutator-2.log",
-          "sha256": "786a1a7525054e58458fc50c2093b0eb91363ecb3a464043c55e75fdf657d24d"
+          "sha256": "e3fc99a57abc8bda2bd537c6deebd19065b06bfd29157a1644831667c98dcf12"
         },
         "command": "node --test tests/ub-runners.test.cjs tests/ub-runners-grammar.test.cjs",
         "sites": 34,
-        "killed": 21,
+        "killed": 22,
         "survived": 1,
         "uncovered": 11,
-        "executed": 22,
+        "executed": 23,
         "forms": [
           {
             "id": "defn/pidAlive",
@@ -682,7 +623,7 @@
             "line": 35,
             "endLine": 40,
             "sites": 1,
-            "killed": 0,
+            "killed": 1,
             "survived": 0,
             "uncovered": 0
           },
@@ -742,6 +683,10 @@
           }
         ],
         "outcomes": [
+          {
+            "id": "16761fd63c81",
+            "outcome": "killed"
+          },
           {
             "id": "341f81bfd3c2",
             "outcome": "killed"
@@ -841,8 +786,8 @@
         },
         "timeouts": null,
         "snapshot": {
-          "before": "ba0f580c8f4964be7d0bed8e0f6a9149be3bb61d1f63af2b29c195f95008a6cc",
-          "after": "2371dc47ce5b7739d98021a771cbb2ad8bb9789255f2b484db9a39aac358c8b4"
+          "before": "3ac686be6a7bdf729abcd587e492dbbcc8e78b1e3fdd6c88fd5de895fe8ea87d",
+          "after": "55f8b942d69b57bcaef8c54095cfb949f2ad1d84c89bab136249bb17bb5d18ba"
         }
       }
     },
@@ -859,23 +804,23 @@
   ],
   "coverage": {
     "log": ".icm/qualita-typescript/02_runner/output/logs/lcov.info",
-    "sha256": "1839f7db774445a61f9f884a5a7ec6d35b4b9f903736b6279335f945372e92dd"
+    "sha256": "f38a9e2039c10104886aa047bf92a72203fd1184ee0c1d3252878c71c74e9f1d"
   },
   "tools": {
     "crapper": {
       "exit": 0,
       "log": ".icm/qualita-typescript/02_runner/output/logs/crapper.log",
-      "logSha256": "9c68c04b5a72bd4b220d19ef3fab2f45953c9f5589b971635e6f95118c13757b"
+      "logSha256": "304355938b5a3295dce1c2183f058f6ddb3c595819ca5ca6d750eb20e6ce5ffa"
     },
     "dryer": {
       "exit": 0,
       "log": ".icm/qualita-typescript/02_runner/output/logs/dryer.log",
-      "logSha256": "85f59e33e1de52fd9d47be893274ac01740d9d693b80e21d0794f3c9bb8e95a0"
+      "logSha256": "1ce57462101f911ee1185e30f40bd18e030a9651d603fcfb515ca202ca16c96f"
     },
     "mutator": {
       "exit": 3,
       "log": ".icm/qualita-typescript/02_runner/output/logs/mutator.log",
-      "logSha256": "92c53a0116c5886f6f0ee898dfdc1c47f67ea7b50910c0aff46364a991ca8402"
+      "logSha256": "ef1fc97411a724953833aef97e41c7230fac448122c49d814f83abc7de31e7d2"
     }
   },
   "dry": {
@@ -884,11 +829,11 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/qualita-typescript/02_runner/output/logs/dry.edn",
-      "sha256": "10a056f61e8e293131ae63696c9c72637b294c2e24ef77b20f3c78f911565c6d"
+      "sha256": "393dacb5c8e474b8e08dba36f2e026d1ed0ba0862edeff2cd6102269fa437114"
     },
     "corpus": {
-      "count": 208,
-      "sha256": "7f2f8bbf4538283b1dbd43024d4868c77edc0b5d3faecf78e7d425e5a7f9f6e9"
+      "count": 210,
+      "sha256": "303cfb0a74913d6de3f1665cf9ada87c4d5f9755ebbd2a468619518198a4f8a8"
     },
     "analyzed": [
       {
@@ -917,7 +862,7 @@
       }
     ],
     "pairs": [],
-    "untouched": 112
+    "untouched": 119
   },
   "crap": [
     {

@@ -13,12 +13,12 @@ const TS_MAP = { '.js': ['.ts', '.tsx'], '.jsx': ['.tsx'], '.mjs': ['.mts'], '.c
 // Parole nel testo di un test che lo rendono non analizzabile: il test si tiene
 const OPAQUE = [
   'child_process', 'worker_threads', 'require(', 'import(', 'vi.mock', 'vi.doMock',
-  'jest.mock', 'jest.doMock', 'requireActual', 'importActual', 'mock.module(',
+  'jest.mock', 'jest.doMock', 'requireActual', 'importActual', 'mock.module(', 'import.meta.glob',
 ];
 
 // Config che possono rimappare gli import: nomi dei file (prefisso, qualunque estensione) e parole cercate nel testo
 const REMAP_CONFIG = ['vitest.config', 'vite.config', 'vitest.workspace', 'jest.config'];
-const REMAP_WORDS = ['alias', 'moduleNameMapper', 'resolver', 'resolveId', 'preset'];
+const REMAP_WORDS = ['alias', 'moduleNameMapper', 'resolver', 'resolveId', 'preset', 'setupFiles', 'globalSetup', 'projects'];
 // Flag di node che cambiano la risoluzione dei moduli
 const REMAP_FLAGS = ['--import=', '--require=', '-r=', '--loader=', '--experimental-loader='];
 

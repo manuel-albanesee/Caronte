@@ -71,7 +71,7 @@ Le soglie valgono per balanced e strict; i file di test contano nel totale dei f
 
 Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi sensibili, ampiezza dell'OBIETTIVO), non la difficoltà. Per un lavoro difficile ma piccolo, chi delega sceglie la catena ICM, che è sempre ammessa.
 
-Il piano deve poter produrre la ricevuta di qualità. Se non può, il gate nega con «crapper e mutator non si possono eseguire» e indica i motivi: test con runner diverso da node, codice fuori da `qualityExt`, tool mancanti in `UB_TOOLS_DIR`. Si passa a una catena ICM. crapper e mutator sono sempre obbligatori sul codice consegnato.
+Il piano deve poter produrre la ricevuta di qualità. Se non può, il gate nega con «crapper e mutator non si possono eseguire» e indica i motivi: test con runner fuori da `qualityRunners`, runner diversi nello stesso piano, codice fuori da `qualityExt`, tool mancanti in `UB_TOOLS_DIR`. Si passa a una catena ICM. crapper e mutator sono sempre obbligatori sul codice consegnato. La ricevuta di qualità richiede test con runner in `lightPath.qualityRunners` (node, vitest, jest) e codice con estensione in `lightPath.qualityExt` (.js .cjs .mjs .jsx .ts .tsx .mts .cts).
 
 L'esito del dryer si riporta sempre nel resoconto (handoff) di fase con la riga `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <12 hex>`, e ogni duplicazione nel codice modificato va motivata: il controllo della ricevuta rifiuta le coppie toccate senza motivo.
 

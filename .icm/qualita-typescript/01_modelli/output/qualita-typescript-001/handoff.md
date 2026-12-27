@@ -30,4 +30,8 @@
 - Il mutante no_ts_ext riproduce D5.
 - Scoperta: la sola mancanza della mappa .js verso .ts è innocua se un import non risolto tiene il test, quindi la regola «non risolto si tiene» è la vera protezione.
 
-Dryer: 0 coppie toccate, 0 motivate, 112 non toccate, log f7b439df1fff
+## Duplicazioni motivate
+
+- 1a99d9662c0c: lettore SMT dei test, simile a quello di `tests/formal-z3-queries.test.cjs`; ogni file di test si legge da solo, senza moduli condivisi.
+
+Dryer: 1 coppie toccate, 1 motivate, 118 non toccate, log ffc123a91a04

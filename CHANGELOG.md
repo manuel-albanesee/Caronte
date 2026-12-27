@@ -1,5 +1,16 @@
 # Changelog
 
+## Controllo qualità per TypeScript
+
+- La ricevuta di qualità accetta anche i test vitest e jest, oltre a `node --test`. Il registro dei runner è in `.claude/routing/runners.cjs`. Le ricevute con `node --test` restano identiche e valide.
+- Corretto: con un progetto TypeScript la scelta dei test per il mutator poteva escludere il test giusto. Ora segue `.ts`, `.tsx`, `.mts` e `.cts`, gli import `.js` che indicano un `.ts` e i file `index`; quello che non si può provare tiene il test.
+- Se nella radice c'è `tsconfig.json`, il `tsc` del progetto controlla i tipi. Bloccano solo gli errori nei file del piano.
+- Il percorso leggero vale anche per codice TypeScript con test node, vitest o jest.
+- Il percorso leggero e la chiusura del debito leggono i test di tutti e tre i runner; un piano con runner diversi è negato, perché la ricevuta ha un solo comando di test.
+- Modelli in `formal/ts-quality/` (TLA+ per il ciclo della ricevuta, Z3 per la scelta dei test), con `node formal/gate.cjs --suite formal/suites/ts-quality.json`. `docs/confronto-formale.md` riporta che cosa hanno trovato TLA+ e Z3 rispetto a test, crapper e mutator.
+- La prova dall'inizio alla fine con vitest 5.1.2, jest 30.5.2 e `node --test` su un piccolo progetto TypeScript dà una ricevuta valida.
+- Limiti: vitest, jest, il plugin di copertura e typescript sono dipendenze del progetto; Caronte non li installa e si ferma con un messaggio se mancano. `node --test` non esegue `.tsx`.
+
 ## Registro delle decisioni
 
 - `docs/decisioni/`: un file `.md` per decisione, con un nome che dice che cosa è stato deciso. Contiene le prime 12 decisioni di Caronte e non viene distribuita.

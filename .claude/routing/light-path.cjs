@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const qr = require('./quality-receipt.cjs');
 const icm = require('./icm.cjs');
+const { RUNNER_NAMES } = require('./runners.cjs');
 
 const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TOOLS = ['crapper', 'dryer', 'mutator'];
@@ -264,7 +265,7 @@ function settle(root, id) {
   const t = state(root, id, 'transferred.json');
   if (!t) throw new Error('settle ' + id + ': nessun debito trasferito.');
   const ctx = stageOf(root, id, t);
-  const files = requireCovered(root, id, ctx), base = requireBase(root, id, ctx), tests = nodeTests(root, id);
+  const files = requireCovered(root, id, ctx), base = requireBase(root, id, ctx), tests = receiptTests(root, id);
   const res = _deps.check(root, ctx.dir, tests);
   if (!res.ok) throw settleError(id, 'prova di qualità non valida (quality-receipt.cjs check ' + ctx.dir + '): ' + res.reasons.join('; '));
   const artifacts = artifactShas(root, ctx.dir, ctx.receipt);
@@ -341,11 +342,20 @@ function close(root, id) {
 }
 
 // ---- qualita del piano (c2)
+const allowedRunners = (lp) => lp.qualityRunners || ['node'];
+function runnerMotivi(plan, lp) {
+  const allowed = allowedRunners(lp);
+  const motivi = plan.tests.filter((t) => !allowed.includes(t.runner)).map((t) => 'test ' + t.file + ' con runner ' + t.runner);
+  const used = [...new Set(plan.tests.map((t) => t.runner).filter((r) => allowed.includes(r)))];
+  if (used.length > 1) motivi.push('runner diversi nello stesso piano: ' + used.join(', '));
+  if (plan.tests.some((t) => t.runner === 'node' && extOf(t.file) === '.tsx')) motivi.push('node --test non esegue .tsx: usa vitest o jest');
+  return motivi;
+}
 function qualityReady(plan, lp, toolsDir) {
   const nonTest = plan.files.filter((f) => !isTest(f));
   if (!nonTest.some((f) => !lp.docExt.includes(extOf(f)))) return { ok: true, motivi: [] };
   const motivi = [
-    ...plan.tests.filter((t) => t.runner !== 'node').map((t) => 'test ' + t.file + ' con runner ' + t.runner),
+    ...runnerMotivi(plan, lp),
     ...nonTest.filter((f) => !lp.docExt.includes(extOf(f)) && !lp.qualityExt.includes(extOf(f)))
       .map((f) => f + ': estensione ' + extOf(f) + ' senza ricevuta di qualità'),
   ];
@@ -419,11 +429,11 @@ function remedyOpen(root, id, x) {
   const light = state(root, id, 'light.json');
   return Boolean(light) && light.remediates === x && !isClosed(root, id) && !hasReview(root, id);
 }
-const nodeTests = (root, id) => ((state(root, id, 'plan.json') || {}).tests || []).filter((t) => t.runner === 'node').map((t) => t.file);
+const receiptTests = (root, id) => ((state(root, id, 'plan.json') || {}).tests || []).filter((t) => RUNNER_NAMES.includes(t.runner)).map((t) => t.file);
 function requireIncluded(root, plan, d) {
   const files = d.codeFiles.filter((f) => !plan.files.includes(f));
   const own = new Set(plan.tests.map((t) => t.file));
-  const tests = nodeTests(root, d.id).filter((f) => !own.has(f));
+  const tests = receiptTests(root, d.id).filter((f) => !own.has(f));
   if (!files.length && !tests.length) return;
   throw deny('RIMEDIO: ' + plan.id + ' deve includere tra i file ' + (files.join(', ') || 'nessuno') + ' e tra i test ' + (tests.join(', ') || 'nessuno') + '.');
 }
@@ -444,7 +454,7 @@ function requireRemedy(root, lp, mode, meta, plan, codeFiles, debts) {
 function requireQuality(lp, plan, env) {
   const q = qualityReady(plan, lp, defaultToolsDir(env));
   if (q.ok) return;
-  throw deny('Lavoro non leggero: crapper e mutator non si possono eseguire sul piano ' + plan.id + ' (' + q.motivi.join('; ') + '). La ricevuta di qualità oggi richiede test node e codice ' + lp.qualityExt.join(', ') + '. Senza ricevuta il debito non si chiuderebbe. Usa una catena ICM: la fase di codice si chiude solo con una ricevuta di qualità valida.');
+  throw deny('Lavoro non leggero: crapper e mutator non si possono eseguire sul piano ' + plan.id + ' (' + q.motivi.join('; ') + '). La ricevuta di qualità oggi richiede test ' + allowedRunners(lp).join(', ') + ' e codice ' + lp.qualityExt.join(', ') + '. Senza ricevuta il debito non si chiuderebbe. Usa una catena ICM: la fase di codice si chiude solo con una ricevuta di qualità valida.');
 }
 function lightGate(policy, root, meta, plan, ctx, env, debts) {
   const lp = policy.lightPath, mode = modeOf(ctx, env);

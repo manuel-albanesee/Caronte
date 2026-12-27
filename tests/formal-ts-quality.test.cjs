@@ -44,7 +44,25 @@ function fakeChild(out, code) {
   return c;
 }
 
-async function runMain(argv, loadSpy) {
+// Una riga di esito «pass» per ogni voce {file,test} citata, senza duplicati e senza i titoli che iniziano con omit; «skip» per i titoli che iniziano con skip
+function citedLines(props, omit, skip) {
+  const seen = new Set();
+  const out = [];
+  for (const p of Object.values(props.properties)) {
+    for (const list of Object.values(p.casi)) {
+      for (const e of list) {
+        const k = JSON.stringify([e.file, e.test]);
+        if (seen.has(k) || (omit && e.test.startsWith(omit))) continue;
+        seen.add(k);
+        const status = skip && e.test.startsWith(skip) ? 'skip' : 'pass';
+        out.push(JSON.stringify({ file: e.file, name: e.test, status }));
+      }
+    }
+  }
+  return out;
+}
+
+async function runMain(argv, loadSpy, omit, skip) {
   const tlcCwd = [];
   const data = {};
   const spawn = (cmd, args, opts) => {
@@ -59,13 +77,14 @@ async function runMain(argv, loadSpy) {
     const d = loadData(...a);
     data.cases = d.cases;
     data.q = d.queries;
+    data.props = d.props;
     return d;
   };
   const exit = await main(argv, {
     load: wrapped,
     spawn,
     tools: () => ({ java: 'java-finto', jar: 'tla.jar', z3: 'z3-finto' }),
-    tests: async () => [],
+    tests: async () => citedLines(data.props, omit, skip),
     cwd: ROOT, out: () => {}, err: () => {}, write: () => {},
   });
   return { exit, tlcCwd };
@@ -78,8 +97,14 @@ test('main con --suite passa la suite al caricamento e lancia TLC nella cartella
   assert.deepEqual(spy, [[ROOT, SUITE]]);
   assert.equal(r.tlcCwd.length, 6);
   for (const c of r.tlcCwd) assert.equal(c, path.join(ROOT, 'formal', 'ts-quality', 'tla'));
-  const strict = await runMain(['--suite', SUITE, '--strict'], []);
-  assert.equal(strict.exit, 1);
+  const strict = await runMain(['--suite', SUITE, '--strict', '--property', 'T02'], []);
+  assert.equal(strict.exit, 0);
+  const senzaD6 = await runMain(['--suite', SUITE, '--property', 'T02'], [], 'D6: ');
+  assert.equal(senzaD6.exit, 1);
+  const saltato = await runMain(['--suite', SUITE, '--property', 'T02'], [], undefined, 'C02: ');
+  assert.equal(saltato.exit, 0);
+  const saltatoStrict = await runMain(['--suite', SUITE, '--strict', '--property', 'T02'], [], undefined, 'C02: ');
+  assert.equal(saltatoStrict.exit, 1);
   const lento = await runMain(['--suite', SUITE, '--timeout-tlc', '0.12'], []);
   assert.equal(lento.exit, 0);
 });

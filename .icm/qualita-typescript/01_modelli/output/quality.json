@@ -3,43 +3,43 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      0.85,
-      0.65,
-      0.32
+      9.88,
+      10.72,
+      8.19
     ]
   },
   "stage": "01_modelli",
-  "createdAt": "2026-12-26T23:45:28.865Z",
-  "startedAt": "2026-12-26T23:44:44.460Z",
-  "finishedAt": "2026-12-26T23:45:28.865Z",
+  "createdAt": "2026-12-27T01:38:52.018Z",
+  "startedAt": "2026-12-27T01:37:29.961Z",
+  "finishedAt": "2026-12-27T01:38:52.018Z",
   "testCommand": "node --test tests/formal-ts-quality.test.cjs",
   "files": [
     {
       "path": ".claude/routing/rules.cjs",
       "test": false,
-      "sha256": "d060f2d4d72181bc8fdeac943099a8937ac0635d6f85888babfb905a6c4ff664",
+      "sha256": "9642ff1bce652e88887198eb49aa4948f622bbb9943e0bed4269bc90db5d2366",
       "mutation": {
         "mode": "full",
         "lines": null,
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-          "source": "d060f2d4d72181bc8fdeac943099a8937ac0635d6f85888babfb905a6c4ff664",
+          "source": "9642ff1bce652e88887198eb49aa4948f622bbb9943e0bed4269bc90db5d2366",
           "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
           "node": "v22.24.0",
           "timeoutFactor": 10,
           "tests": {
             "tests/formal-ts-quality.test.cjs": {
-              "size": 10783,
-              "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+              "size": 11987,
+              "sha256": "37c287e5d0b78ef9ccde0599494d350159c40be2fa564dd6999ac3e56ec04325"
             }
           },
-          "deps": "92bf84725747ca12e1ecc56c5a1f208022afff0a7da5c29a316e523e7a2016c6"
+          "deps": "6b990ad362f92c7ca99d9ce128260ad2bad4d0862cc6348b555929a5aef87ef3"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/qualita-typescript/01_modelli/output/logs/mutator-1.log",
-          "sha256": "6a3109a1535857d0a5e8d186ceff1881f9cd99bf9aec91420144dd69e0825496"
+          "sha256": "c860b72a32f62a76976b2f46392b24cedc2576c12519e1235c1d86cfc16cd98f"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
         "sites": 2,
@@ -77,8 +77,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "76b6a42ea1268280a026da2cb4a565cd08a97e0f7d33b4d00a35980aa1ba103c",
-          "after": "d60ac46047f9db5ddf45b795bb517a194a506928491028e4dc397ea4b155ceed"
+          "before": "9e5b1ac705f90eacc06f22c05e0276330f7815e5bee7496112cc44bf5cdb5cf5",
+          "after": "573e6d558609cf5ad23ca965189e79ecfe5ded9301f7c2cb3eb3d03185526663"
         }
       }
     },
@@ -87,7 +87,7 @@
       "test": false,
       "sha256": "c0c0d3f5defe0120691d041c2e8b2c5ae39601a8866da9f629cb1295e259a48c",
       "mutation": {
-        "mode": "incremental",
+        "mode": "lines",
         "lines": [
           37,
           38,
@@ -179,24 +179,24 @@
           "timeoutFactor": 10,
           "tests": {
             "tests/formal-ts-quality.test.cjs": {
-              "size": 10783,
-              "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+              "size": 11987,
+              "sha256": "37c287e5d0b78ef9ccde0599494d350159c40be2fa564dd6999ac3e56ec04325"
             }
           },
-          "deps": "0feb9d791262268d21ba0d9412ec5fda5f039649e75297b3eab46d6b94c386ad"
+          "deps": "a93ebb3416230b37087a19dccd2aa9c14850aa499739a53de8ff5825be5d3459"
         },
         "workers": 3,
         "exit": 3,
         "log": {
           "path": ".icm/qualita-typescript/01_modelli/output/logs/mutator-2.log",
-          "sha256": "7c4b10327c615be136e206f57d2bc211caad9d78ff5cb4fcac39a8a6d02d90bf"
+          "sha256": "47199dcd6118a3bee104af9dc0f69472a44ec52b04813316c779d51536fcdd22"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
         "sites": 66,
         "killed": 17,
         "survived": 1,
         "uncovered": 3,
-        "executed": 1,
+        "executed": 18,
         "forms": [
           {
             "id": "defn/sha256",
@@ -544,23 +544,6 @@
           }
         ],
         "timeoutFactor": 10,
-        "reuse": {
-          "kind": "same",
-          "previous": {
-            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-            "source": "c0c0d3f5defe0120691d041c2e8b2c5ae39601a8866da9f629cb1295e259a48c",
-            "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
-            "node": "v22.24.0",
-            "timeoutFactor": 10,
-            "tests": {
-              "tests/formal-ts-quality.test.cjs": {
-                "size": 10783,
-                "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
-              }
-            },
-            "deps": "0feb9d791262268d21ba0d9412ec5fda5f039649e75297b3eab46d6b94c386ad"
-          }
-        },
         "tests": {
           "selected": [
             "tests/formal-ts-quality.test.cjs"
@@ -569,8 +552,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "67204ef2c82f0fa018f614437719bdc42bf70b90e7de45cb90b06bd231fba621",
-          "after": "6346da9c5d41a547c8327f2a19650a0dc84fa813c0a02c240f897be0fdd231fa"
+          "before": "a85bdd5d9efa7a2c3999fa22237f971f22f856e0c38f6cba829cc10098ee31c6",
+          "after": "50d935c0d1643a7f397a332680c8c0377d063b95722d7093e030bccda3fc0288"
         }
       }
     },
@@ -589,17 +572,17 @@
           "timeoutFactor": 10,
           "tests": {
             "tests/formal-ts-quality.test.cjs": {
-              "size": 10783,
-              "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+              "size": 11987,
+              "sha256": "37c287e5d0b78ef9ccde0599494d350159c40be2fa564dd6999ac3e56ec04325"
             }
           },
-          "deps": "8ba962783fd0da91142a59c0da16ea539468f57760d9cb7245985ada9ab00c9d"
+          "deps": "aedb73954c6b659fd73fb268ea502dd7fd93017fb78effb64a3bb2e8cd4dbc60"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/qualita-typescript/01_modelli/output/logs/mutator-3.log",
-          "sha256": "40e052325c78d322c34593fceea6e4f1a029d946eb1cc44691acb8f479aff43b"
+          "sha256": "beb3788b9647efebed76dc3ae5f6b9602428ce0e7638a0003faae2c64255043f"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/formal-ts-quality.test.cjs",
         "sites": 9,
@@ -755,36 +738,36 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "96916834af6738b29beb04c60f6c17de7af7ada5019accce662864122084cd87",
-          "after": "8dadcbe27af970cca9b5bd9a859d2178316d2fa06d26f95e079fb05fbca789a4"
+          "before": "081518c09c458cd106e59bac15da626ee1285350246edb3e175460f11b34229c",
+          "after": "937cfd56d9526576c1b162cb5a6ee567a542f76b553f0a1fbc62cfd300e50fe9"
         }
       }
     },
     {
       "path": "tests/formal-ts-quality.test.cjs",
       "test": true,
-      "sha256": "88b8bbaf8d6e57e5a395eb184f1754290c172143a97dbf28fdbbac402df07df6"
+      "sha256": "37c287e5d0b78ef9ccde0599494d350159c40be2fa564dd6999ac3e56ec04325"
     }
   ],
   "coverage": {
     "log": ".icm/qualita-typescript/01_modelli/output/logs/lcov.info",
-    "sha256": "6860498cdaad1b6decf8dbdd7587dc2f625f4e6fd3446b3eeb21e94de704aca8"
+    "sha256": "ded4ac92ebe5b6cc90e112e6b6f9d18e6c19b6e73fbc2a8ca3bbe0b97b0dfac2"
   },
   "tools": {
     "crapper": {
       "exit": 0,
       "log": ".icm/qualita-typescript/01_modelli/output/logs/crapper.log",
-      "logSha256": "90351cab19e1ed0e7d0c5afa5dbd7f38bee2a5e0d8e3de24158b214ce40348ac"
+      "logSha256": "6d4ecb1f6210a72b97da0c297017015dd7a34e60de002a7ca6890dacd7ba812e"
     },
     "dryer": {
       "exit": 0,
       "log": ".icm/qualita-typescript/01_modelli/output/logs/dryer.log",
-      "logSha256": "7165ec8572d38f17b2469679cbce7f9f1097acf64e71d5dee851f71171078321"
+      "logSha256": "7cd1135d9533f344c34affe742a74cf7609fd3beb43266b7358125d5b00dc905"
     },
     "mutator": {
       "exit": 3,
       "log": ".icm/qualita-typescript/01_modelli/output/logs/mutator.log",
-      "logSha256": "ab9a71b7b59715678a4cfa65949e49ce58acc68e7ed797f71891725a7cf97c81"
+      "logSha256": "6e9c42b82a5b23df6e390b69c0ffece9d0ac5a0ba3bdb7fe5eb07cd796be3660"
     }
   },
   "dry": {
@@ -793,11 +776,11 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/qualita-typescript/01_modelli/output/logs/dry.edn",
-      "sha256": "f7b439df1fffef5d6a455597834cfa5bf01e1eb28d5d2a9ef7df40370b1de851"
+      "sha256": "ffc123a91a049a7400da27e6ea3ce8723b5c3133a99a3b5e9c96a3297326777b"
     },
     "corpus": {
-      "count": 205,
-      "sha256": "8f552e8d9c7c69e74ae16aa61a8a7f6be9be76908b4f25b2501171992c4a346b"
+      "count": 210,
+      "sha256": "303cfb0a74913d6de3f1665cf9ada87c4d5f9755ebbd2a468619518198a4f8a8"
     },
     "analyzed": [
       {
@@ -825,8 +808,26 @@
         "nodeCheck": 0
       }
     ],
-    "pairs": [],
-    "untouched": 112
+    "pairs": [
+      {
+        "id": "1a99d9662c0c",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": "tests/formal-ts-quality.test.cjs",
+          "start": 201,
+          "end": 213,
+          "sha256": "7e64c1300f7088573669328cbd9fa6d03d541b2d22510be4daaabb98cc8ebce3"
+        },
+        "right": {
+          "file": "tests/ub-quality-select-ts.test.cjs",
+          "start": 176,
+          "end": 188,
+          "sha256": "c51c888d79dfe857cbb099f0fad45aa6e41b86cfb0512e8a4163a8d433b143b2"
+        }
+      }
+    ],
+    "untouched": 118
   },
   "crap": [
     {
@@ -918,7 +919,7 @@
       "name": "collect",
       "line": 226,
       "endLine": 238,
-      "crap": 3.0068
+      "crap": 3.072
     },
     {
       "file": "formal/gate.cjs",
@@ -953,7 +954,7 @@
       "name": "lineOf",
       "line": 247,
       "endLine": 247,
-      "crap": 2.5
+      "crap": 2
     },
     {
       "file": "formal/gate.cjs",

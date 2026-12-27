@@ -22,4 +22,4 @@
 ## Difetti trovati dalla prova
 Nessuno nel codice. Due errori nei miei test (finto vitest in ESM senza `require`, chiamata `coverageArgs` senza root), corretti.
 
-Dryer: 0 coppie toccate, 0 motivate, 112 non toccate, log 10a056f61e8e
+Dryer: 0 coppie toccate, 0 motivate, 119 non toccate, log 393dacb5c8e4
