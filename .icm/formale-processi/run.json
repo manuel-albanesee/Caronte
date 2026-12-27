@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "runId": "formale-processi-001",
+  "objective": "Niente più comandi git che escono con errore e stderr vuoto nella CI Windows: i test fermano i figli con child.kill() invece di process.kill(pid) su numeri riassegnati, e due limiti di tempo troppo stretti per runner lenti vengono allargati, con asserzioni invariate.",
+  "stages": [
+    {
+      "id": "01_test",
+      "objective": "tests/drain.test.cjs e l'helper di tests/supervise.test.cjs usano child.kill(); tests/ptc-local.test.cjs scadenza 100 -> 2000 ms; tests/auto-update.test.cjs limite per comando 15 -> 60 s; i quattro test verdi.",
+      "contract": ".icm/formale-processi/01_test/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-processi/input/decisione.md"
+      ],
+      "outputs": [
+        "tests/drain.test.cjs",
+        "tests/supervise.test.cjs",
+        "tests/ptc-local.test.cjs",
+        "tests/auto-update.test.cjs",
+        ".icm/formale-processi/01_test/output/formale-processi-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/drain.test.cjs",
+          "tests/supervise.test.cjs",
+          "tests/ptc-local.test.cjs",
+          "tests/auto-update.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
