@@ -21,3 +21,19 @@ c1 tests/rtk-allow passa. c2 tests/routing passa senza modifiche. c3 migrazione 
 
 ## Documenti
 CHANGELOG.md (nuova prima sezione dopo il titolo): effetto misurato, migrazione, messaggio con il file. Limiti: PowerShell non provato; l'avviso d'avvio di sync-dependencies non dice ancora il file. README: nessun cambio, il conto di 20 regole resta giusto.
+
+## Emendamento D7 (decisione-opus, 27/12/2026)
+D7 sostituisce D5. Riconosciuto anche l'hook che lancia rtk tramite una variabile (hook A di fatti.md), con una sola funzione al posto delle due copie. In `.claude/hooks/gateguard-rtk.cjs`, esportata:
+```js
+const DIRECT_RTK_HOOK = /(?:^|[\s/"'])rtk(?:\.exe)?["']?\s+hook\s+claude(?=[\s;&|)"']|$)/i;
+const RTK_REWRITE = /(?:^|[\s/"'])rtk-rewrite\.sh(?:["'\s]|$)/i;
+const RTK_WORD = /(?:^|[^\w.-])rtk(?:\.exe)?(?![\w.-])/i;
+const VARIABLE_HOOK = /(?:^|[\s;&|(])["']?\$\{?\w+\}?["']?\s+hook\s+claude(?=[\s;&|)"']|$)/i;
+```
+- `isArgsRtkHook(command, args)`, `isTextRtkHook(command)` (diretto, oppure rewrite, oppure parola rtk più variabile) e `isAutonomousRtkHook(hook)`: false se `hook?.type` non è `command`; barre rovesciate normalizzate; con `args` usa la prima, altrimenti la seconda.
+- `rtk-setup.cjs`: `hasBashHook` usa `group.hooks?.some?.(isAutonomousRtkHook)`. `.claude/hooks/sync-dependencies.cjs`: `const autonomous = hooks.some(isAutonomousRtkHook)`. Il messaggio d'avvio non cambia. `gateRtkStatus` si spezza (`readBashHooks`) solo se crapper la dà a 10 o più.
+- Impronte precedenti (base e992ff9) di `gateguard-rtk.cjs` e `sync-dependencies.cjs` in fondo a `sidebarHashes`.
+- T6 (tests/rtk-allow.test.cjs), veri: testo esatto di A; `rtk hook claude`; `rtk hook claude; exit 0`; `rtk hook claude && true`; `sh -c "rtk hook claude"`; `RTK=$(command -v rtk); "${RTK}" hook claude`; `bash ~/.claude/hooks/rtk-rewrite.sh`; `C:\bin\rtk.exe` con args hook, claude. Falsi: hook del kit; `R=$(command -v rtk); "$R" hook --help`; `"$X" hook claude`; `node rtk-setup.cjs; "$R" hook claude`; `rtk hook claudex`; `rtk hook claude-code`; `rtk gain`; A con type prompt; null.
+- T7: `prepareRtk` con il solo A nei settings utente nomina quel file; `gateRtkStatus` con il solo A e l'hook del kit dà «conflitto».
+- Limite accettato: una variabile che non cita rtk (`"$RTK_BIN" hook claude` senza altro) non è riconosciuta, perché RTK_BIN non è la parola rtk.
+- Changelog: anche questo punto.

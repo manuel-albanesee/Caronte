@@ -45,3 +45,14 @@ Le regole con percorso esatto e `:*` funzionano e non cambiano. `Bash(git *--ou*
 ## Regole del repository
 - Codice con CRAP<10, solo CommonJS, nessuna dipendenza nuova, messaggi in italiano. Nessun test saltato o indebolito. Mutator solo sulle funzioni toccate.
 - Delibera di manuel: modifica in una sola PR, piccola.
+
+## Aggiunta: secondo hook RTK di manuel (27/12/2026, 23:51)
+Nei settings utente di manuel ci sono due hook, matcher Bash, type command, senza args:
+- A: `R=$(command -v rtk 2>/dev/null || echo "$HOME/.headroom/bin/rtk"); if "$R" hook --help >/dev/null 2>&1; then exec "$R" hook claude; fi; exit 0`
+- B: `rtk hook claude`
+Provato: `hasBashHook` riconosce B e non riconosce A. Tolto solo B, l'installazione passerebbe e A farebbe riscrivere i comandi due volte.
+- La stessa coppia di espressioni è copiata in `.claude/hooks/sync-dependencies.cjs` (`autonomous`, in `gateRtkStatus`), che quindi ha lo stesso buco. I due file non condividono codice: il secondo viene distribuito nei progetti, `rtk-setup.cjs` no.
+- `sync-dependencies.cjs` richiede già `./gateguard-rtk.cjs`, distribuito, senza effetti quando è richiesto come modulo (`require.main`). Anche `install.cjs` richiede moduli da `.claude/`.
+- `gateguard-rtk.cjs` e `sync-dependencies.cjs` sono distribuiti: cambiarli richiede l'impronta precedente in `sidebarHashes`.
+- L'hook coordinatore del kit usa `args`, con `command: "node"`: non passa dalle espressioni sul testo.
+- Headroom 0.46.0 (ultima su PyPI): non registra più hook RTK e il suo codice di pulizia (`context_tool_cleanup.py`) dice che le versioni vecchie lo facevano. La sua funzione `_references_managed_bin` dà False sul testo di A: non lo toglie e non lo riscrive. Il testo di A non è stato trovato nelle versioni 0.21.8, 0.25.0, 0.34.0, 0.36.4, 0.44.0, 0.46.0: chi lo ha scritto resta non provato.
