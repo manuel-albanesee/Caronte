@@ -9,6 +9,7 @@ const state = require('./state.cjs');
 const budget = require('./formal/budget.cjs');
 const { superviseSync, stopSync } = require('./supervise.cjs');
 const { digestOf, loadPolicy } = require('./formal/config.cjs');
+const { validateCriteria, proveRed, contentTree, hasLinked, coversRequired, linkedCriteria, acceptanceOf, redDigestOf } = require('./criteria-proof.cjs');
 
 const runner = 'node .claude/routing/delivery.cjs';
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -196,52 +197,84 @@ function verifyCandidate(root, spec, fresh = true) {
   }
 }
 
-function plan(root, spec) {
-  const repo = locate(root);
-  if (!spec || typeof spec.profile !== 'string' || !/^[\w:.-]+$/.test(spec.profile) || readingProfiles.has(spec.profile)) throw Error('Profilo di scrittura mancante.');
+// Profilo scrivibile: stringa ammessa e non di sola lettura.
+function validPlanProfile(spec) {
+  return !!spec && typeof spec.profile === 'string' && /^[\w:.-]+$/.test(spec.profile) && !readingProfiles.has(spec.profile);
+}
+function checkPlanShape(spec) {
+  if (!validPlanProfile(spec)) throw Error('Profilo di scrittura mancante.');
   if (!Array.isArray(spec.files) || !spec.files.length || !Array.isArray(spec.tests)) throw Error('Indica i file scrivibili e il piano dei test.');
-  for (const name of spec.files) relativeFile(repo.root, name, true);
-  for (const test of spec.tests) testCommand(repo.root, test);
+}
+function checkNoTestsReason(spec) {
   if (!spec.tests.length && (typeof spec.noTestsReason !== 'string' || !spec.noTestsReason.trim())) {
     throw Error('Indica un motivo se la modifica non ha test applicativi pertinenti.');
   }
+}
+function checkPlanInputs(spec) {
   if (spec.inputs !== undefined && !Array.isArray(spec.inputs)) throw Error('inputs deve essere un array di file.');
-  if (spec.criteria !== undefined && (!Array.isArray(spec.criteria) || spec.criteria.some(c =>
-    !c || typeof c.id !== 'string' || !/^[\w.-]{1,80}$/.test(c.id) ||
-    typeof c.description !== 'string' || !c.description.trim()) ||
-    new Set(spec.criteria.map(c => c.id)).size !== spec.criteria.length)) {
+}
+// Un criterio valido ha ID ammesso (1-80 caratteri) e descrizione non vuota.
+function validCriterionShape(c) {
+  return !!c && typeof c.id === 'string' && /^[\w.-]{1,80}$/.test(c.id) && typeof c.description === 'string' && !!c.description.trim();
+}
+function hasDuplicateIds(criteria) {
+  return new Set(criteria.map(c => c.id)).size !== criteria.length;
+}
+function checkPlanCriteria(spec) {
+  if (spec.criteria === undefined) return;
+  if (!Array.isArray(spec.criteria) || !spec.criteria.every(validCriterionShape) || hasDuplicateIds(spec.criteria)) {
     throw Error('criteria deve contenere ID univoci e descrizioni non vuote.');
   }
+}
+function planInputs(spec, files) {
+  return [...new Set([...files, ...spec.tests.map(t => t.file), ...(spec.inputs || [])])];
+}
+function candidateFor(repo, spec, files, id) {
+  const mod = isolationModule(repo.root);
+  return mod ? prepareCandidate(repo, mod, spec, files, id) : null;
+}
+function plan(root, spec) {
+  const repo = locate(root);
+  checkPlanShape(spec);
+  for (const name of spec.files) relativeFile(repo.root, name, true);
+  for (const test of spec.tests) testCommand(repo.root, test);
+  checkNoTestsReason(spec);
+  checkPlanInputs(spec);
+  checkPlanCriteria(spec);
+  validateCriteria(spec, test => ({ id: testId(test), runner: test.runner }));
   const files = [...new Set(spec.files)];
-  const inputs = [...new Set([...files, ...spec.tests.map(t => t.file), ...(spec.inputs || [])])];
+  const inputs = planInputs(spec, files);
   const id = randomUUID();
   const baseline = tree(repo.root, files);
   for (const input of inputs) relativeFile(repo.root, input);
-  const mod = isolationModule(repo.root);
-  const isolation = mod ? prepareCandidate(repo, mod, spec, files, id) : null;
+  const isolation = candidateFor(repo, spec, files, id);
   fs.mkdirSync(path.join(repo.state, id), { recursive: true, mode: 0o700 });
   save(path.join(repo.state, id, 'plan.json'), { ...spec, id, files, inputs, baseline, ...(isolation ? { isolation } : {}) });
   return { id, files, tests: spec.tests, command: runner + ' check ' + id, ...(isolation ? { candidateDir: isolation.candidateDir } : {}) };
+}
+// Vincolo aperto: null, undefined o testo non vuoto.
+function validConstraint(value) {
+  return value === null || value === undefined || (typeof value === 'string' && !!value.trim());
+}
+function validClaim(item) {
+  return ['soddisfatto', 'non soddisfatto', 'non verificato'].includes(item.outcome) &&
+    typeof item.evidence === 'string' && !!item.evidence.trim() && validConstraint(item.openConstraint);
+}
+function handoffEntry(item, expected, seen) {
+  if (!item || !expected.has(item.id) || seen.has(item.id)) throw Error('Criterio sconosciuto o duplicato: ' + item?.id);
+  seen.add(item.id);
+  if (!validClaim(item)) throw Error('Ogni criterio richiede outcome, prova e vincolo aperto (testo o null): ' + item.id);
+  return { id: item.id, description: expected.get(item.id).description, outcome: item.outcome,
+    evidence: item.evidence.trim(), openConstraint: item.openConstraint ?? null };
 }
 function handoff(root, id, report) {
   const repo = locate(root), spec = load(repo, id);
   if (!Array.isArray(spec.criteria) || !spec.criteria.length) throw Error('Il piano non dichiara criteri di accettazione.');
   if (!report || !Array.isArray(report.criteria)) throw Error('Il resoconto deve contenere l’esito di ogni criterio.');
   const expected = new Map(spec.criteria.map(item => [item.id, item]));
-  if (report.criteria.length !== expected.size) throw Error('Il resoconto deve coprire tutti i criteri, senza duplicati.');
+  if (!coversRequired(spec, report.criteria)) throw Error('Il resoconto deve coprire tutti i criteri, senza duplicati.');
   const seen = new Set();
-  const criteria = report.criteria.map(item => {
-    if (!item || !expected.has(item.id) || seen.has(item.id)) throw Error('Criterio sconosciuto o duplicato: ' + item?.id);
-    seen.add(item.id);
-    if (!['soddisfatto', 'non soddisfatto', 'non verificato'].includes(item.outcome) ||
-        typeof item.evidence !== 'string' || !item.evidence.trim() ||
-        !(item.openConstraint === null || item.openConstraint === undefined ||
-          (typeof item.openConstraint === 'string' && item.openConstraint.trim()))) {
-      throw Error('Ogni criterio richiede outcome, prova e vincolo aperto (testo o null): ' + item.id);
-    }
-    return { id: item.id, description: expected.get(item.id).description, outcome: item.outcome,
-      evidence: item.evidence.trim(), openConstraint: item.openConstraint ?? null };
-  });
+  const criteria = report.criteria.map(item => handoffEntry(item, expected, seen));
   const file = path.join(repo.state, id, 'worker-handoff.json');
   save(file, { criteria, reportedAt: new Date().toISOString() });
   return { file, criteria };
@@ -704,6 +737,7 @@ function checkIsolated(repo, spec, grant, mod, started) {
   save(receipt, { isolated: true, attemptId, producerId: grant.agent, candidateDigest, patchDigest, receiptFile, ok, simulated, results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
     id: spec.id, inputTree: candidateDigest, outcome: ok ? 'pass' : 'fail', durationMs: Date.now() - started, checks: results.length });
+  if (ok) proveRed(repo, spec, { runTest, git, tree: contentTree, sourceRoot: spec.isolation.candidateDir, tmpRoot: dir });
   return { ok, unchanged: true, isolated: true, candidateDigest, results, receipt };
 }
 // Review di una consegna isolata: congelamento definitivo, patch e ricevuta firmata; mai il diff dell'albero reale.
@@ -739,7 +773,7 @@ function receiptOutcome(repo, spec, mod, frozen, receipt) {
   if (!receipt) return { checks: 'fail', simulated: false, binding: null };
   const verdict = mod.validateReceipt(receipt, { expectedCandidateDigest: frozen.candidateDigest,
     expectedPatchDigest: frozen.patchDigest, key: mod.loadHostKey(hostStateDir(repo)), allowSimulated: true });
-  return { checks: verdict.valid ? 'pass' : 'fail', simulated: receipt.simulated === true, binding: reviewBinding(mod, spec, receipt) };
+  return { checks: verdict.valid ? 'pass' : 'fail', simulated: receipt.simulated === true, binding: reviewBinding(repo, mod, spec, receipt) };
 }
 // Valori attesi dall'orchestratore: vengono da piano, registro del check e policy correnti, mai da ricevuta o report.
 function expectedEvidence(repo, spec, record) {
@@ -748,9 +782,10 @@ function expectedEvidence(repo, spec, record) {
     producerId: record.producerId, mode: effective.mode };
 }
 // Campi che il revisore riporta nel report: legano l'approvazione a queste prove e a nessun'altra.
-function reviewBinding(mod, spec, receipt) {
+const redFileOf = (repo, spec) => path.join(repo.state, spec.id, 'red.json');
+function reviewBinding(repo, mod, spec, receipt) {
   return { runId: receipt.runId, attemptId: receipt.attemptId, receiptDigest: receipt.receiptDigest, policyDigest: receipt.policyDigest,
-    criteriaDigest: mod.criteriaDigestOf(spec.criteria.map(item => item.id)) };
+    criteriaDigest: mod.criteriaDigestOf(spec.criteria.map(item => item.id)), ...redDigestOf(redFileOf(repo, spec)) };
 }
 // Il report firmato deve provenire dal revisore, mai da un percorso scrivibile dal worker.
 function reviewerReport(repo, reportFile) {
@@ -814,6 +849,11 @@ function testGrant(repo, spec) {
   if (grant?.id !== spec.id || !grant.agent || !spec.tests.length) throw Error('Nessun test mirato autorizzato per questo piano.');
   return grant;
 }
+// Esito dell'evento di test: albero cambiato, poi riuscito o no.
+function testOutcome(unchanged, ok) {
+  if (!unchanged) return 'stale';
+  return ok ? 'pass' : 'fail';
+}
 function check(root, id) {
   const started = Date.now();
   const repo = locate(root), spec = load(repo, id);
@@ -829,8 +869,9 @@ function check(root, id) {
   const ok = unchanged && results.every(passed);
   save(receipt, { tree: before, ok, ...(results.some(r => r.simulated) ? { simulated: true } : {}), results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
-    id, inputTree: before, outcome: !unchanged ? 'stale' : ok ? 'pass' : 'fail',
+    id, inputTree: before, outcome: testOutcome(unchanged, ok),
     durationMs: Date.now() - started, checks: results.length });
+  if (ok) proveRed(repo, spec, { runTest, git, tree });
   return { ok, unchanged, results, receipt };
 }
 // Prove dei test nella forma usata dalla revisione: runner, file, selettore, esito e log.
@@ -880,15 +921,16 @@ function reportedCriteria(report) {
     .filter(item => item && typeof item.id === 'string').map(item => [item.id, item]));
 }
 const isMet = item => item.outcome === 'soddisfatto' && item.evidence && !item.openConstraint;
-function attachCriteria(result, spec, dir, checks) {
+function attachCriteria(result, spec, dir, checks, repo) {
   if (!Array.isArray(spec.criteria) || !spec.criteria.length) return;
   const report = readHandoff(dir);
   const reported = reportedCriteria(report);
-  result.criteria = spec.criteria.map(item => reported.get(item.id) || {
+  const fallback = item => reported.get(item.id) || {
     ...item, outcome: 'non verificato', evidence: null, openConstraint: 'handoff del worker non registrato',
-  });
+  };
+  result.criteria = hasLinked(spec) ? linkedCriteria(repo, spec, dir, { result, reported, fallback, tree }) : spec.criteria.map(fallback);
   const met = result.criteria.every(isMet);
-  result.acceptance = met ? 'worker-reported-met-pending-coordinator-review' : 'blocked';
+  result.acceptance = acceptanceOf(spec, result.criteria, isMet);
   if (!met && ['pass', 'not-applicable'].includes(checks)) {
     result.nextCheck = 'chiarire o verificare i criteri di accettazione aperti prima di accettare il lavoro';
   }
@@ -910,7 +952,7 @@ function review(root, id) {
     nextCheck: nextCheckFor(checks, spec), ...extra, ...drain,
     ...(fs.existsSync(receipt) ? { receipt } : {}), noTestsReason: spec.noTestsReason,
   };
-  attachCriteria(result, spec, dir, checks);
+  attachCriteria(result, spec, dir, checks, repo);
   // Prima la revisione su disco, poi il rilascio, sotto lo stesso lock: un arresto a metà non lascia una delega chiusa senza esito.
   const grant = state.release(repo.state, id, () => save(path.join(dir, 'review.json'), result));
   if (grant && changed.length) deliveryEvent(repo.root, { type: 'review', session: grant.session, id, inputTree: current, outcome: checks });

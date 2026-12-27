@@ -404,6 +404,10 @@ I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (imp
 
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.
 
+## Criteri legati ai test
+
+Un criterio del piano può nominare i test che lo provano: `tests:["file#nome"]` con `expect` `red-green`, `green-green` o `green`. In alternativa `untestable` con il motivo. Quando i test sono verdi, `check` li esegue una volta su una copia del progetto con i file del piano come all'inizio. Un test già verde alla baseline non prova un difetto: il criterio risulta non soddisfatto e `review` dà `blocked`. Per questi criteri conta lo stato calcolato da Caronte, non il resoconto del worker. Dettaglio in `.claude/routing/CONSEGNA.md`.
+
 ## Percorso leggero
 
 Nei progetti installati è attivo per default. Si spegne con `CARONTE_LIGHT=off` o con `lightPath.enabled=false`; nel repository sorgente di Caronte lo spegne `.claude/settings.json`, che non viene distribuito. La catena ICM resta sempre ammessa.

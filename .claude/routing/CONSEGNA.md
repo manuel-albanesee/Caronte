@@ -32,6 +32,20 @@ node .claude/routing/delivery.cjs plan -
 
 Il comando salva la baseline del contenuto corrente dei soli file dichiarati, anche se già modificati o nuovi. Un indice Git temporaneo mantiene intatto lo staging dell’utente. Il risultato include un ID e il comando di verifica. In VINCOLI inserisci `CAPABILITY: write`, `REVIEW_ID: <id>` e i percorsi. In VERIFICA includi il comando restituito dal piano e cosa dimostra. L’hook controlla che il piano corrisponda al profilo e che i file siano ancora alla baseline quando autorizza Agent. Se il task ha criteri espliciti, aggiungili al JSON di piano come `criteria: [{"id":"c1","description":"..."}]`; chiedi al worker di restituire per ciascuno esito (`soddisfatto`, `non soddisfatto` o `non verificato`), prova osservabile e vincolo aperto. Il coordinatore registra il resoconto worker prima della review con `node .claude/routing/delivery.cjs handoff <id> <file.json>`. La review espone i criteri uno per uno; un criterio senza prova o con stato non soddisfatto impedisce l’accettazione.
 
+## Criteri legati ai test
+
+Un criterio può nominare i suoi test: `{id, description, tests:["tests/x.test.cjs#nome"], expect:"red-green"|"green-green"|"green"}`. I test devono essere già nel piano. In alternativa: `{id, description, untestable:"motivo"}`. Senza `tests` né `untestable` il criterio resta come prima.
+
+- `red-green`: comportamento nuovo o difetto. Il test deve fallire alla baseline e passare dopo.
+- `green-green`: refactoring. Il test passa prima e dopo.
+- `green`: per i runner senza prova rossa (dotnet, maven, gradle). Conta solo il verde.
+
+Quando i test sono verdi, `check` li esegue una volta su una copia temporanea del progetto: file del piano com'erano all'inizio, test attuali. Il risultato sta in `red.json` e vale finché i test non cambiano. Rosso valido: asserzione fallita, oppure errore di caricamento che nomina un file del piano. Limite totale 600 s (`CARONTE_RED_BUDGET_MS`).
+
+Lo stato dei criteri legati lo calcola Caronte. Il resoconto del worker resta come `workerClaim` e non conta. `review` dà `blocked` se un criterio non è soddisfatto (per esempio «test già verde alla baseline») e `proven-pending-coordinator-review` se tutti sono legati e provati.
+
+Limite: con pacchetti in modalità modificabile (pip -e) o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
+
 ## Test del worker
 
 | Runner | Destinazione esplicita |

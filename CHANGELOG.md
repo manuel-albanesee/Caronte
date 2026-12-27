@@ -1,5 +1,13 @@
 # Changelog
 
+## Criteri di accettazione legati a test
+
+- Un criterio può nominare i suoi test (`tests`, `expect`) oppure dichiarare `untestable` con il motivo. Senza nessuno dei due resta come prima.
+- `check` esegue una volta i test legati su una copia del progetto con i file del piano com'erano all'inizio. Il risultato sta in `red.json`.
+- `review` calcola lo stato dei criteri legati: `blocked` se uno non è soddisfatto, `proven-pending-coordinator-review` se tutti sono provati. Il resoconto del worker resta come `workerClaim`.
+- Limite: con pip -e o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
+- La CI esegue anche la suite formale `formal/suites/criteria.json`.
+
 ## Non rilasciato: qualità per Python
 
 - La ricevuta di qualità accetta i test pytest (`python -m pytest -p no:cacheprovider <file>`) con copertura, crapper, dryer e mutator. Pytest e coverage sono dipendenze del progetto; Caronte non li installa e usa `.venv` o `venv` se c'è. Il percorso leggero ammette pytest e `.py`.
