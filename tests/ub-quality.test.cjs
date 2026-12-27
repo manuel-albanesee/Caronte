@@ -1995,7 +1995,7 @@ test('criterio 8/11: ricevuta v2 completa accettata da qr.check, poi somma degli
 });
 
 // ---- sopravvissuti del mutator sul wrapper (fase 02_wrapper-veloce) ----
-const { testsArePrefix, relInTmp, hasNestedGit, resolveRequire, measure, noteMin, gitList, abortRun, syncParts, nodeCheck } = require(cli);
+const { testsArePrefix, relInTmp, hasNestedGit, resolveAll, measure, noteMin, gitList, abortRun, syncParts, nodeCheck } = require(cli);
 const mqSha = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
 const mqOk = { status: 0, stdout: '' };
 // .metrics non resta nella root: lo stato vive nella cache sotto la git-common-dir
@@ -2178,14 +2178,14 @@ test('syncParts: una parte che e un link simbolico e copiata come cartella vera'
   assert.equal(fs.readFileSync(path.join(to, 'mutate', 'e.edn'), 'utf8'), 'dato');
 });
 
-test('resolveRequire: estensioni e index risolti, assente -> null', () => {
+test('resolveAll: estensioni e index risolti, assente -> lista vuota', () => {
   const dir = tmp();
   for (const f of ['lib.js', 'c.cjs', 'm.mjs', 'j.json', 'd/index.js', 'e/index.cjs', 'g/index.mjs']) putFile(dir, f, 'x');
   const from = path.join(dir, 'from.cjs');
   for (const [spec, want] of [['./lib', 'lib.js'], ['./c', 'c.cjs'], ['./m', 'm.mjs'], ['./j', 'j.json'], ['./d', 'd/index.js'], ['./e', 'e/index.cjs'], ['./g', 'g/index.mjs'], ['./lib.js', 'lib.js']]) {
-    assert.equal(resolveRequire(from, spec), path.join(dir, ...want.split('/')), spec);
+    assert.equal(resolveAll(from, spec)[0], path.join(dir, ...want.split('/')), spec);
   }
-  assert.equal(resolveRequire(from, './nope'), null);
+  assert.deepEqual(resolveAll(from, './nope'), []);
 });
 
 test('hasNestedGit: controlla tutte le cartelle sopra il file, non il file stesso', () => {
