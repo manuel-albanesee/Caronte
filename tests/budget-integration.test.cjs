@@ -187,7 +187,7 @@ test('F07 T29: caronte formal budget mostra limite, consumo, impegni, scostament
   const r = repo();
   const a = open(r, 1);
   close(r, a.plan);
-  fs.cpSync(path.join(ROOT, ".claude", "routing"), path.join(r.root, ".claude", "routing"), { recursive: true }); // il laboratorio non include il kit formale e i moduli collegati
+  fs.cpSync(path.join(ROOT, ".claude", "routing"), path.join(r.root, ".claude", "routing"), { recursive: true, dereference: true }); // il laboratorio non include il kit formale e i moduli collegati
   const cli = require(path.join(ROOT, 'formal-cli.cjs'));
   const righe = [];
   const io = { root: r.root, out: x => righe.push(x), err: x => righe.push(x) };
