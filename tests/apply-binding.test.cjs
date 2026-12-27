@@ -544,3 +544,45 @@ test('F06 T14: CLI apply con receiptDigest sbagliato nel report e bloccato', (t)
   assert.equal(cliGit(ctx.fx.repo, ['diff', '--cached']), '');
   assert.equal(fs.readFileSync(path.join(ctx.fx.repo, 'other.txt'), 'utf8'), 'other\n');
 });
+
+test('F06 T14: ricevuta non scritta con identificativi, digest o test non validi', () => {
+  const s = setup();
+  const refused = (over, message) => assert.throws(() => receiptFor(s, over), { message });
+  refused({ runId: '../x' }, 'runId/attemptId non validi');
+  refused({ attemptId: '../x' }, 'runId/attemptId non validi');
+  refused({ candidateDigest: 'zz' }, 'ricevuta: candidateDigest non valido');
+  refused({ patchDigest: undefined }, 'ricevuta: patchDigest non valido');
+  refused({ tests: 'nessuno' }, 'ricevuta: tests deve essere un array');
+  assert.equal(fs.existsSync(path.join(s.state, 'host.key')), false);
+  fs.writeFileSync(path.join(s.state, 'host.key'), 'corta');
+  refused({}, 'chiave host non valida');
+});
+
+test('F06 T31: noTestsReason resta solo se e un testo non vuoto', () => {
+  const s = setup();
+  for (const [given, kept] of [['solo documenti', 'solo documenti'], ['', null], [7, null], [undefined, null]]) {
+    assert.equal(receiptFor(s, { noTestsReason: given }).noTestsReason, kept);
+  }
+});
+
+test('F06 T15: il ripristino dopo un crash si dichiara replay e la copia privata della patch sparisce', () => {
+  const s = make();
+  assert.throws(() => d.applyCandidate({ ...s.args, hooks: { afterGitApply: throwsOnce('crash') } }), /crash/);
+  const { status, replay } = d.applyCandidate(s.args);
+  assert.deepEqual([status, replay], ['RECOVERED', true]);
+});
+
+test('F06 T16: verdetto respinto, il motivo riporta il verdetto', () => {
+  const s = make({ report: { verdict: 'DA_CORREGGERE', criteria: CRITERIA.map((id) => ({ id, outcome: 'DA_CORREGGERE' })) } });
+  denied(s, {}, 'report-non-approvato', /^verdict DA_CORREGGERE$/);
+});
+
+test('F06 T31: senza attese o senza rilettura della policy, apply riesce e il journal registra revisore e policy', () => {
+  const seen = ({ policyDigest, reviewerId }) => [policyDigest, reviewerId];
+  const full = make();
+  applied(full, { readPolicy: undefined });
+  assert.deepEqual(seen(journalOf(full)), ['pol1', 'rev']);
+  const free = make({ report: { reviewerId: 7 } });
+  applied(free, { expected: undefined, readPolicy: () => ({ digest: 'altra' }) });
+  assert.deepEqual(seen(journalOf(free)), [null, null]);
+});
