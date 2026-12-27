@@ -11,6 +11,8 @@ const { spawnSync } = require('node:child_process');
 const { SUPPORTED, TEST_PATTERN, sha256Text, stageOf, fingerprint, parseDryEdn, dryPairId } = require('../../.claude/routing/quality-receipt.cjs');
 
 const { cleanStale } = require('./bail-runner.cjs');
+const rules = require('../../.claude/routing/rules.cjs');
+const runners = require('../../.claude/routing/runners.cjs');
 
 const TOOLS = ['crapper', 'dryer', 'mutator'];
 const DRYER_EXT = new Set(['.clj', '.cljc', '.cljs', '.cljd', '.bb', '.java', '.go', '.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.rs', '.py', '.swift']);
@@ -308,7 +310,7 @@ function stageIdOf(root, dir) {
   }
 }
 
-function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null }) {
+function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null }) {
   const base = `${toPosix(dir)}/output`;
   const rels = files.map(toPosix);
   const docs = loadMutateDocs(root).filter((d) => mutations[d.source]);
@@ -327,30 +329,50 @@ function buildReceipt(root, dir, { files, testCommand, results, startedAt, finis
     coverage: { log: lcovLog, sha256: rawSha(fs.readFileSync(path.resolve(root, lcovLog))) },
     tools: Object.fromEntries(Object.entries(results).map(([tool, exit]) => [tool, toolEntry(root, base, tool, exit)])),
     ...(dry ? { dry } : {}),
+    ...(typecheck ? { typecheck } : {}),
     crap: per.flatMap((p) => p.crap),
     survivors: per.flatMap((p) => p.survivors),
     uncovered: per.flatMap((p) => p.uncovered),
   };
 }
 
-function testFilesOf(testCommand) {
-  const tokens = String(testCommand || '').trim().split(/\s+/);
-  return tokens[0] === 'node' && tokens[1] === '--test' && tokens.length > 2 ? tokens.slice(2) : null;
+const isWinRoot = (root) => /^[A-Za-z]:/.test(toPosix(root));
+
+// Percorso relativo alla root, con "/" e senza "./" iniziale; resta com'e' se sta fuori.
+// Righe SF: stessa forma per ogni runner.
+function relToRoot(root, p) {
+  const f = toPosix(p).replace(/^(?:\.\/)+/, '');
+  const head = `${toPosix(root)}/`;
+  const same = isWinRoot(root) ? f.slice(0, head.length).toLowerCase() === head.toLowerCase() : f.startsWith(head);
+  return (same ? f.slice(head.length) : f).replace(/^(?:\.\/)+/, '');
 }
 
-function coverageArgs(tests) {
-  return ['--test', '--experimental-test-coverage', '--test-reporter=lcov', '--test-reporter-destination=coverage/lcov.info', ...tests];
+function normalizeLcov(root, text) {
+  return String(text).replace(/^SF:([^\r\n]*)/gm, (_, file) => `SF:${relToRoot(root, file)}`);
 }
 
-function generateLcov(root, tests, ctx) {
+function normalizeLcovFile(root, lcov) {
+  const text = fs.readFileSync(lcov, 'utf8');
+  const fixed = normalizeLcov(root, text);
+  if (fixed !== text) fs.writeFileSync(lcov, fixed);
+}
+
+function generateLcov(root, o, tests, ctx) {
   const lcov = path.join(root, 'coverage', 'lcov.info');
   fs.rmSync(lcov, { force: true });
   fs.mkdirSync(path.dirname(lcov), { recursive: true });
   const { NODE_TEST_CONTEXT: _ignorato, ...base } = ctx.env;
   const env = { ...base, NODE_OPTIONS: NODE_OPTIONS_MUTATOR };
-  const res = ctx.spawn(process.execPath, coverageArgs(tests), { cwd: root, stdio: 'inherit', env });
-  return res.status === 0 && fs.existsSync(lcov) && fs.statSync(lcov).size > 0;
+  const args = runners.coverageArgs(o.runner, tests, sourcesOf(o.files, tests), root, nodeVersionOf(ctx));
+  const res = ctx.spawn(process.execPath, args, { cwd: root, stdio: 'inherit', env });
+  const ok = res.status === 0 && fs.existsSync(lcov) && fs.statSync(lcov).size > 0;
+  if (ok) normalizeLcovFile(root, lcov);
+  return ok;
 }
+
+const nodeVersionOf = (ctx) => ctx.nodeVersion || process.versions.node;
+// Sorgenti del piano: i file che non sono tra i test.
+const sourcesOf = (files, tests) => files.map(toPosix).filter((f) => !tests.includes(f));
 
 function withCoverageDir(root, fn) {
   const covDir = path.join(root, 'coverage');
@@ -380,27 +402,86 @@ function writeAtomic(file, text) {
 const UB_TIMEOUT_FACTOR = 10;
 const LINES_MAX = 8000;
 const BAIL_RUNNER_REL = 'tools/ub-quality/bail-runner.cjs';
-const BAIL_COMMAND = 'node tools/ub-quality/bail-runner.cjs';
 const CACHE_PARTS = ['mutate', 'ub-fp'];
-const JS_SOURCE = /\.(?:js|cjs|mjs)$/;
-const REQUIRE_RE = /\brequire\(\s*(['"])([^'"]+)\1\s*\)|\bfrom\s+(['"])([^'"]+)\3|\bimport\s+(['"])([^'"]+)\5/g;
-// Un test e' escluso solo se provato estraneo: processi figli o require dinamici lo mantengono.
-const OPAQUE_RE = /child_process|worker_threads|\brequire\s*\(\s*[^'"\s]|\bimport\s*\(/;
+const FOLLOWED = new Set(rules.FOLLOWED);
+const LEAVES = new Set(rules.LEAVES);
+const REQUIRE_RE = /\brequire\s*\(\s*(['"])([^'"]+)\1\s*\)|\bfrom\s+(['"])([^'"]+)\3|\bimport\s+(['"])([^'"]+)\5/g;
+const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// require( e import( valgono come promemoria: solo l'argomento non letterale e ogni import dinamico.
+const OPAQUE_TEXT = rules.OPAQUE.filter((w) => w !== 'require(' && w !== 'import(').map(escapeRe);
+// Un test e' escluso solo se provato estraneo: processi figli, mock o require dinamici lo mantengono.
+const OPAQUE_RE = new RegExp([...OPAQUE_TEXT, '\\brequire\\s*\\((?!\\s*([\'"])[^\'"]+\\1\\s*\\))', '\\bimport\\s*\\('].join('|'));
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const readBuf = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
+const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
 
-function resolveRequire(from, spec) {
-  const base = path.resolve(path.dirname(from), spec);
-  const names = [base, ...['.js', '.cjs', '.mjs', '.json'].map((x) => base + x), ...['.js', '.cjs', '.mjs'].map((x) => path.join(base, `index${x}`))];
-  return names.find((f) => fs.existsSync(f) && fs.statSync(f).isFile()) || null;
+// Nomi candidati per uno specificatore relativo o assoluto.
+function candidateNames(base) {
+  const ext = path.extname(base);
+  const stem = base.slice(0, base.length - ext.length);
+  const mapped = (rules.TS_MAP[ext] || []).map((x) => stem + x);
+  const exts = [...rules.FOLLOWED, '.json'];
+  return [base, ...mapped, ...exts.map((x) => base + x), ...exts.map((x) => path.join(base, `index${x}`))];
 }
 
-function requiresOf(text) {
-  return [...text.matchAll(REQUIRE_RE)].map((m) => m[2] || m[4] || m[6]).filter((s) => s.startsWith('.') || path.isAbsolute(s));
+// Tutti i file esistenti che lo specificatore puo' indicare.
+function resolveAll(from, spec) {
+  const base = path.resolve(path.dirname(from), spec);
+  return [...new Set(candidateNames(base))].filter(isFile);
+}
+
+function specsOf(text) {
+  return [...text.matchAll(REQUIRE_RE)].map((m) => m[2] || m[4] || m[6]);
+}
+
+function packageName(spec) {
+  const parts = spec.split('/');
+  return spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+}
+
+// Un pacchetto e' provato estraneo solo se e' una cartella reale (non un link) in node_modules della root.
+function isRealPackage(root, spec) {
+  if (spec.startsWith('@') && !spec.includes('/')) return false;
+  try {
+    return fs.lstatSync(path.join(root, 'node_modules', ...packageName(spec).split('/'))).isDirectory();
+  } catch { return false; }
+}
+
+const isBuiltin = (spec) => require('node:module').isBuiltin(spec);
+const isPathSpec = (spec) => spec.startsWith('.') || path.isAbsolute(spec);
+
+// true se lo specificatore non porta al sorgente ne' a un file da seguire.
+function provenIrrelevant(ctx, spec) {
+  return isBuiltin(spec) || isRealPackage(ctx.root, spec);
+}
+
+// Non e' file seguito: foglia nota (ignorata) o estensione sconosciuta (si tiene il test).
+function unfollowedKeeps(file) {
+  return !LEAVES.has(path.extname(file).toLowerCase());
+}
+
+// Candidati di uno specificatore: null se non provabile (si tiene il test), altrimenti i file da visitare.
+function nextFiles(ctx, file, spec) {
+  if (!isPathSpec(spec)) return provenIrrelevant(ctx, spec) ? [] : null;
+  const found = resolveAll(file, spec);
+  return found.length ? found : null;
+}
+
+function followedFile(file) { return FOLLOWED.has(path.extname(file).toLowerCase()); }
+
+// Esito della lettura di un file seguito: {keep} oppure {next}.
+function scanFile(ctx, file) {
+  const buf = readBuf(file);
+  if (buf === null) return { keep: true };
+  const text = buf.toString('utf8');
+  if (OPAQUE_RE.test(text)) return { keep: true };
+  const lists = specsOf(text).map((s) => nextFiles(ctx, file, s));
+  if (lists.includes(null)) return { keep: true };
+  return { next: lists.flat() };
 }
 
 // true se il test puo' raggiungere il sorgente o non si puo' provare il contrario.
-function mayReach(test, target) {
+function mayReach(test, target, ctx = { root: path.dirname(test) }) {
   const seen = new Set();
   const todo = [test];
   while (todo.length) {
@@ -408,19 +489,56 @@ function mayReach(test, target) {
     if (file === target) return true;
     if (seen.has(file)) continue;
     seen.add(file);
-    if (!JS_SOURCE.test(file)) continue;
-    const buf = readBuf(file);
-    if (buf === null || OPAQUE_RE.test(buf.toString('utf8'))) return true;
-    const next = requiresOf(buf.toString('utf8')).map((s) => resolveRequire(file, s));
-    if (next.includes(null)) return true;
-    todo.push(...next);
+    if (!followedFile(file)) { if (unfollowedKeeps(file)) return true; continue; }
+    const r = scanFile(ctx, file);
+    if (r.keep) return true;
+    todo.push(...r.next);
   }
   return false;
 }
 
-function selectTests(root, source, tests) {
+const hasRemapWord = (text) => rules.REMAP_WORDS.some((w) => text.includes(w));
+const hasRelativeImport = (text) => specsOf(text).some((s) => s.startsWith('.'));
+const readUtf8 = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
+
+function remapConfigNames(root) {
+  let names = [];
+  try { names = fs.readdirSync(root); } catch { return []; }
+  return names.filter((n) => rules.REMAP_CONFIG.some((c) => n === c || n.startsWith(`${c}.`)));
+}
+
+function packageJestRemaps(root) {
+  const text = readUtf8(path.join(root, 'package.json'));
+  if (text === null) return false;
+  try {
+    const jest = JSON.parse(text).jest;
+    return jest !== undefined && hasRemapWord(JSON.stringify(jest));
+  } catch { return text.includes('"jest"') && hasRemapWord(text); }
+}
+
+// Un file vitest.workspace.* elenca progetti con config proprie: la sola presenza tiene tutti i test.
+const isWorkspaceConfig = (n) => n === 'vitest.workspace' || n.startsWith('vitest.workspace.');
+
+function configRemaps(root) {
+  const fromFiles = remapConfigNames(root).some((n) => {
+    if (isWorkspaceConfig(n)) return true;
+    const text = readUtf8(path.join(root, n));
+    return text === null || hasRemapWord(text) || hasRelativeImport(text);
+  });
+  return fromFiles || packageJestRemaps(root);
+}
+
+// Il runner puo' caricare file che gli import non nominano: si tengono tutti i test.
+function mayRemap(root, runner, flags) {
+  if (runner === 'node') return (flags || []).some((f) => rules.REMAP_FLAGS.some((r) => f.startsWith(r)));
+  return configRemaps(root);
+}
+
+function selectTests(root, source, tests, opts = {}) {
+  const runner = opts.runner || 'node';
+  if (mayRemap(root, runner, opts.flags)) return { selected: tests, excluded: [] };
   const target = path.resolve(root, source);
-  const picked = tests.filter((t) => mayReach(path.resolve(root, t), target));
+  const picked = tests.filter((t) => mayReach(path.resolve(root, t), target, { root }));
   const selected = picked.length ? picked : tests;
   return { selected, excluded: tests.filter((t) => !selected.includes(t)) };
 }
@@ -618,10 +736,10 @@ function mutationOf(k, rel, n, x) {
 
 function testsFor(k, rel) {
   if (k.ctx.allTests) return { selected: k.tests, excluded: [], command: k.o.testCommand };
-  const sel = selectTests(k.root, rel, k.tests);
+  const sel = selectTests(k.root, rel, k.tests, { runner: k.o.runner, flags: k.o.flags });
   if (toPosix(rel) === BAIL_RUNNER_REL) return { ...sel, selected: k.tests, excluded: [], command: k.o.testCommand };
   const selected = orderTests(k.root, rel, sel.selected);
-  return { ...sel, selected, command: `${BAIL_COMMAND} ${selected.join(' ')}` };
+  return { ...sel, selected, command: runners.bailCommand(k.o.runner, selected) };
 }
 
 function touchedUncovered(k, rel, plan) {
@@ -660,7 +778,7 @@ function firstPlan(k, rel, { forms, fp, saved, canonical }) {
 
 function mutateFile(c, rel, n, k) {
   const sel = testsFor(k, rel);
-  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
+  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, runner: k.o.runner, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
   const saved = readState(k.root, rel);
   let forms = docsOf(k.root, rel).flatMap((d) => d.forms);
   if (needsProbe({ ctx: k.ctx, review: k.review, rel, forms, saved, fp })) {
@@ -698,7 +816,10 @@ function runMutators(c, ctx, o, tests) {
 
 function collectReceipt(plan, ctx, o, tests) {
   const startedAt = Date.now();
-  if (!generateLcov(o.root, tests, ctx)) {
+  const tc = typecheckStep(ctx, o, tests);
+  if (tc.code) return tc.code;
+  ctx.typecheck = tc.entry;
+  if (!generateLcov(o.root, o, tests, ctx)) {
     ctx.out('copertura lcov non generata: test falliti o lcov assente');
     return 1;
   }
@@ -711,18 +832,107 @@ function collectReceipt(plan, ctx, o, tests) {
   });
   if (ctx.aborted || Object.values(ctx.results).includes(null)) return 1;
   fs.copyFileSync(path.join(o.root, 'coverage', 'lcov.info'), path.join(ctx.logDir, 'lcov.info'));
-  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry });
+  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck });
   writeAtomic(path.resolve(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
   ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
   return 0;
 }
 
-function runReceipt(plan, ctx, o) {
-  const tests = testFilesOf(o.testCommand);
-  if (!tests) {
-    ctx.out('--receipt richiede --test-command "node --test <file...>"');
+const RECEIPT_USAGE = [
+  '--receipt richiede --test-command "node --test <file...>"',
+  'oppure: node node_modules/vitest/vitest.mjs run <file...> | node node_modules/jest/bin/jest.js --runInBand --runTestsByPath <file...>',
+];
+
+// Messaggi dei prerequisiti mancanti del runner, prima di qualsiasi esecuzione.
+function prereqErrors(ctx, o, parsed) {
+  const files = [...parsed.tests, ...o.files.map(toPosix)];
+  return [...runners.missingPrereqs(o.root, parsed.runner, { coverage: true, files, nodeVersion: nodeVersionOf(ctx) }), ...tscPrereqs(o.root, files)];
+}
+
+// ---- controllo dei tipi con il tsc del progetto, prima della copertura ----
+
+const TS_EXT = /\.(?:ts|tsx|mts|cts)$/i;
+const TSC_REL = 'node_modules/typescript/bin/tsc';
+const TSC_ARGS = [TSC_REL, '--noEmit', '--pretty', 'false', '--listFiles', '-p', 'tsconfig.json'];
+const TSC_COMMAND = `node ${TSC_ARGS.join(' ')}`;
+const TSC_ERROR = /^(?:(.+?)\((\d+),\d+\): )?error (TS\d+):/;
+const TSC_LISTED = /^(?:[A-Za-z]:)?\//;
+// Analisi pura dell'uscita di tsc: errori (file|null, riga, codice) e file elencati da --listFiles.
+function parseTsc(root, text) {
+  const errors = [];
+  const listed = [];
+  for (const line of String(text).split(/\r?\n/)) {
+    const e = TSC_ERROR.exec(line);
+    if (e) errors.push({ file: e[1] ? relToRoot(root, e[1]) : null, line: e[2] ? Number(e[2]) : null, code: e[3] });
+    else if (TSC_LISTED.test(line)) listed.push(relToRoot(root, line.trim()));
+  }
+  return { errors, listed };
+}
+
+const planPaths = (files) => files.map(toPosix).map((f) => f.replace(/^(?:\.\/)+/, ''));
+const needsTypecheck = (files) => planPaths(files).some((f) => TS_EXT.test(f));
+
+function tscPrereqs(root, files) {
+  const present = fs.existsSync(path.join(root, 'tsconfig.json'));
+  if (!needsTypecheck(files) || !present || fs.existsSync(path.join(root, TSC_REL))) return [];
+  return ['controllo dei tipi impossibile: manca node_modules/typescript/bin/tsc nel progetto (Caronte non installa dipendenze)'];
+}
+
+function runTsc(ctx, root) {
+  const res = ctx.spawn(process.execPath, TSC_ARGS, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }) || {};
+  const text = `${res.stdout || ''}${res.stderr || ''}`;
+  return { text, exit: typeof res.status === 'number' ? res.status : null };
+}
+
+const tscBroken = (parsed, exit) => exit === null || parsed.errors.some((e) => e.file === null) || (exit !== 0 && !parsed.errors.length);
+
+// Esito del controllo: messaggi, esito bloccante e conteggi; senza errori nei file del piano passa.
+function judgeTsc(root, plan, parsed, exit, log) {
+  const generic = `controllo dei tipi non riuscito: vedi ${log}`;
+  if (tscBroken(parsed, exit)) return { fail: generic };
+  const fold = (f) => (isWinRoot(root) ? f.toLowerCase() : f);
+  const inPlan = new Set(plan.map(fold));
+  const listed = new Set(parsed.listed.map(fold));
+  const out = plan.find((f) => TS_EXT.test(f) && !listed.has(fold(f)));
+  if (out) return { fail: `controllo dei tipi non riuscito: ${out} fuori da tsconfig.json` };
+  const mine = parsed.errors.filter((e) => inPlan.has(fold(e.file))).length;
+  if (mine) return { fail: `errori di tipo nei file del piano: ${mine}, vedi ${log}` };
+  const counts = { plan: 0, other: parsed.errors.length };
+  return { counts, note: counts.other ? `errori di tipo in altri file: ${counts.other}, vedi ${log}` : null };
+}
+
+function typecheckStep(ctx, o, tests) {
+  const plan = planPaths([...tests, ...o.files]);
+  if (!needsTypecheck(plan)) return { code: 0, entry: null };
+  if (!fs.existsSync(path.join(o.root, 'tsconfig.json'))) {
+    ctx.out('tipi non controllati: tsconfig.json assente');
+    return { code: 0, entry: { skipped: 'tsconfig.json assente' } };
+  }
+  const log = `${toPosix(o.receipt)}/output/logs/tsc.log`;
+  const { text, exit } = runTsc(ctx, o.root);
+  fs.writeFileSync(path.resolve(o.root, log), text);
+  const verdict = judgeTsc(o.root, plan, parseTsc(o.root, text), exit, log);
+  if (verdict.fail) {
+    ctx.out(verdict.fail);
+    return { code: 1, entry: null };
+  }
+  if (verdict.note) ctx.out(verdict.note);
+  return { code: 0, entry: { command: TSC_COMMAND, exit, errors: verdict.counts, log, logSha256: rawSha(text) } };
+}
+
+function runReceipt(plan, ctx, o0) {
+  const parsed = runners.parseTestCommand(o0.testCommand);
+  if (!parsed) {
+    RECEIPT_USAGE.forEach((line) => ctx.out(line));
     return 2;
   }
+  const missing = prereqErrors(ctx, o0, parsed);
+  if (missing.length) {
+    missing.forEach((line) => ctx.out(line));
+    return 2;
+  }
+  const o = { ...o0, runner: parsed.runner, flags: parsed.flags || [] };
+  const tests = parsed.tests;
   const logDir = path.resolve(o.root, o.receipt, 'output', 'logs');
   fs.mkdirSync(logDir, { recursive: true });
   const rctx = { ...ctx, logDir, results: {}, mutations: {} };
@@ -1162,7 +1372,7 @@ function cmdRun(files, toolsDir, out, { testCommand, receipt, workers: flag, all
   const receiptFile = receiptFileOf(root, receipt);
   return withScratch(root, { out, receiptFile }, (scratch) => {
     const childEnv = { ...env, TMPDIR: scratch, TMP: scratch, TEMP: scratch };
-    const ctx = { out, spawn: deps.spawn, platform: deps.platform, shell, testCommand, env: childEnv, workers: w.workers, statfs: deps.statfs || fs.statfsSync, measurePaths: [scratch, root], scratch, receiptFile, toolsDir, allTests, full };
+    const ctx = { out, spawn: deps.spawn, platform: deps.platform, shell, testCommand, env: childEnv, workers: w.workers, statfs: deps.statfs || fs.statfsSync, measurePaths: [scratch, root], scratch, receiptFile, toolsDir, allTests, full, nodeVersion: deps.nodeVersion };
     const run = () => (receipt
       ? runReceipt(plan, ctx, { receipt, files, testCommand, root })
       : plan.commands.reduce((worst, c) => Math.max(worst, runGuarded(c, ctx)), 0));
@@ -1311,4 +1521,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, resolveRequire, measure, noteMin, gitList, abortRun, syncParts, nodeCheck };
+module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc };
