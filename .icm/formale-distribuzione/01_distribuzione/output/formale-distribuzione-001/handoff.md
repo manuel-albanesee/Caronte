@@ -22,4 +22,8 @@ Completata. `caronte install-project` e `caronte update` installano TLA+ e Z3 ne
 - `874c1637b967`: nasconde soltanto la finestra su Windows.
 - `c449cddd0e37`: il messaggio di errore non è mai vuoto.
 
+## Lint: problemi precedenti rimasti
+- `9cc6cc92161a3d15` (`auto-update.cjs`), `b92f771bcf35b88f` (`caronte.cjs`), `7f5db1369df70f82` (`install.cjs`): condizioni annidate in funzioni non cambiate da questa fase.
+- `c3e4e1ef1453a1b6` (`tests/formal-tools.test.cjs`): parametro non usato in un sostituto di prova, senza effetto.
+
 Dryer: 0 coppie toccate, 0 motivate, 157 non toccate, log a06ccfa394a3
