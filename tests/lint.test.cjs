@@ -188,7 +188,7 @@ test('cli: uscita predefinita con a capo', () => {
     process.stdout.write = o;
     process.stderr.write = e;
   }
-  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>\n']);
+  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice\n']);
   assert.deepEqual(outs, ['Analisi statica: 0 nuovi, 0 vecchi.\n']);
 });
 
@@ -305,7 +305,7 @@ test('cli scan: riepilogo con conteggi, uso errato ed esito 1', () => {
   for (const argv of [[], ['altro'], ['scan', 'x'], ['check']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, opts), 2);
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice']);
   }
   const m = project({ 'a.js': 'x' });
   const miss = collect();
@@ -420,7 +420,7 @@ test('cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per
     ['check', '--base', 'zz', '--json', 'a.js'], ['check', '--base', HASH, '--json'], ['check', '--base']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, { root, spawn: compareSpawn({}, []), check: OK }), 2, argv.join(' '));
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice']);
   }
 });
 
@@ -466,4 +466,31 @@ test('check semplice: i vecchi vengono dall elenco e nessun file viene scritto',
   const c = collect();
   assert.equal(lint.cli(['check', 'a.js'], c.io, opts), 0);
   assert.ok(!fs.existsSync(path.join(root, '.caronte')));
+});
+
+test('cli prune: toglie le voci sparite, esce 3 senza strumento e 2 con argomenti', () => {
+  const root = project({ 'a.js': 'var x;', '.caronte/lint/eslint-baseline.json': JSON.stringify({ version: 1, tool: 't', rulesSha256: 'r', entries: [{ id: 'gone', rule: 'r', severity: 'media', path: 'a.js', line: 1, message: 'm' }] }) });
+  const file = path.join(root, '.caronte/lint/eslint-baseline.json');
+  const lines = { out: [], err: [] };
+  const io = { out: s => lines.out.push(s), err: s => lines.err.push(s) };
+  assert.equal(lint.cli(['prune'], io, { root, check: () => ({ ok: false, errors: ['manca'] }) }), 3);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).entries.length, 1);
+  assert.equal(lint.cli(['prune'], io, { root, check: OK, spawn: fakeSpawn(json([])) }), 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).entries, []);
+  assert.deepEqual(lines.out, ['Analisi statica: 1 voci tolte, 0 restano.']);
+  assert.equal(lint.cli(['prune', 'x'], io, { root }), 2);
+});
+
+test('cli prune: analisi non valida esce 1, scrive il motivo e lascia invariato l elenco', () => {
+  const root = project({ 'a.js': 'var x;', '.caronte/lint/eslint-baseline.json': JSON.stringify({ version: 1, tool: 't', rulesSha256: 'r', entries: [{ id: 'kept', rule: 'r', severity: 'media', path: 'a.js', line: 1, message: 'm' }] }) });
+  const file = path.join(root, '.caronte/lint/eslint-baseline.json');
+  const before = fs.readFileSync(file, 'utf8');
+  const lines = { out: [], err: [] };
+  const io = { out: s => lines.out.push(s), err: s => lines.err.push(s) };
+  const spawn = fakeSpawn({ status: 0, stdout: '{"non": "un elenco"}' });
+  assert.equal(lint.cli(['prune'], io, { root, check: OK, spawn }), 1);
+  assert.equal(lines.err.length, 1);
+  assert.match(lines.err[0], /uscita del runner non valida/);
+  assert.deepEqual(lines.out, []);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
 });

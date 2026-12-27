@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "stage": "01_elenco",
+  "baseCommit": "27b1a51f02b1c5868e73de6a33230539c70bbd8a",
+  "baseRef": "27b1a51f02b1c5868e73de6a33230539c70bbd8a",
+  "reviewedAt": "2026-12-27T07:08:16.970Z",
+  "files": [
+    {
+      "path": "tests/lint-backlog.test.cjs",
+      "sha256": "a4fffb362ccadcea6c4578c59b8a5ed0531e00496cb70109d9447db20a58e0cf",
+      "ranges": "new"
+    },
+    {
+      "path": "tests/lint.test.cjs",
+      "sha256": "f4a163fca481e3dcb657b2137209e916e0098186a1c06b20b35aab9b801aefbe",
+      "ranges": [
+        [
+          191,
+          191
+        ],
+        [
+          308,
+          308
+        ],
+        [
+          423,
+          423
+        ],
+        [
+          470,
+          496
+        ]
+      ]
+    },
+    {
+      "path": "tools/static-analysis/lint-backlog.cjs",
+      "sha256": "9402af9007835136f226ac03b5feeae0b9e7c1997e34bf0d517116bed051664f",
+      "ranges": "new"
+    },
+    {
+      "path": "tools/static-analysis/lint.cjs",
+      "sha256": "36c7779fb6e0c8e3d2655d2cda0a435fa89a9d0bf6de7d1076db30f87acb1f2e",
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          123,
+          123
+        ],
+        [
+          169,
+          169
+        ],
+        [
+          197,
+          197
+        ],
+        [
+          200,
+          207
+        ],
+        [
+          234,
+          234
+        ],
+        [
+          247,
+          260
+        ],
+        [
+          266,
+          268
+        ],
+        [
+          275,
+          275
+        ]
+      ]
+    }
+  ],
+  "diffSha256": "bbedea6ff15d5b2f886d56e9ae820f6308fa44c3df6c9e12d395db0ec45657dc",
+  "equivalent": [
+    {
+      "id": "6a997b4b4ffc",
+      "reason": "tools/static-analysis non dipende dal routing: scrittura atomica tenuta separata"
+    },
+    {
+      "id": "86b8c513dd76",
+      "reason": "nel confronto tra percorsi diversi il risultato positivo o zero tiene lo stesso ordine con sort stabile"
+    },
+    {
+      "id": "495211bcc3a4",
+      "reason": "i percorsi vengono da una Map, non sono mai uguali"
+    },
+    {
+      "id": "fa0a6b7d3607",
+      "reason": "remember riscrive sempre version 1, quella del valore predefinito non si legge"
+    }
+  ],
+  "lintRequired": true
+}

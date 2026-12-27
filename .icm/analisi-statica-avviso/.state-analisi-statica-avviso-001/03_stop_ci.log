@@ -1,0 +1,230 @@
+TAP version 13
+# (node:13920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+ok 1 - inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+  ---
+  duration_ms: 1.785742
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+ok 2 - inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+  ---
+  duration_ms: 0.337457
+  type: 'test'
+  ...
+# Subtest: inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+ok 3 - inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+  ---
+  duration_ms: 0.310724
+  type: 'test'
+  ...
+# Subtest: validate ignora tool diversi da Agent e Task e accetta Task
+ok 4 - validate ignora tool diversi da Agent e Task e accetta Task
+  ---
+  duration_ms: 42.003985
+  type: 'test'
+  ...
+# Subtest: delega di sola lettura ammessa senza guardia, anche con catena fallita
+ok 5 - delega di sola lettura ammessa senza guardia, anche con catena fallita
+  ---
+  duration_ms: 38.548026
+  type: 'test'
+  ...
+# Subtest: delega di scrittura con una sola correzione fallita passa e apre active.json
+ok 6 - delega di scrittura con una sola correzione fallita passa e apre active.json
+  ---
+  duration_ms: 114.634114
+  type: 'test'
+  ...
+# Subtest: due correzioni fallite: delega negata con Blocco e senza active.json
+ok 7 - due correzioni fallite: delega negata con Blocco e senza active.json
+  ---
+  duration_ms: 97.87379
+  type: 'test'
+  ...
+# Subtest: PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+ok 8 - PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+  ---
+  duration_ms: 103.636825
+  type: 'test'
+  ...
+# Subtest: PREMESSA non valida, incerta o con prova inadatta resta negata
+ok 9 - PREMESSA non valida, incerta o con prova inadatta resta negata
+  ---
+  duration_ms: 257.787151
+  type: 'test'
+  ...
+# Subtest: coesistenza ECC completo: la delega nativa salta il brief Caronte
+ok 10 - coesistenza ECC completo: la delega nativa salta il brief Caronte
+  ---
+  duration_ms: 43.378798
+  type: 'test'
+  ...
+# Subtest: lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+ok 11 - lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+  ---
+  duration_ms: 83.417792
+  type: 'test'
+  ...
+# Subtest: costanti ed export
+ok 12 - costanti ed export
+  ---
+  duration_ms: 2.074076
+  type: 'test'
+  ...
+# Subtest: 1 due fail reali: messaggio di blocco esatto
+ok 13 - 1 due fail reali: messaggio di blocco esatto
+  ---
+  duration_ms: 1.863904
+  type: 'test'
+  ...
+# Subtest: 2 un solo fail: ammesso
+ok 14 - 2 un solo fail: ammesso
+  ---
+  duration_ms: 0.535702
+  type: 'test'
+  ...
+# Subtest: 3 fail, pass, fail: ammesso; pass con codice dopo lo stesso
+ok 15 - 3 fail, pass, fail: ammesso; pass con codice dopo lo stesso
+  ---
+  duration_ms: 0.964687
+  type: 'test'
+  ...
+# Subtest: 4 selettore diverso: negato
+ok 16 - 4 selettore diverso: negato
+  ---
+  duration_ms: 0.611098
+  type: 'test'
+  ...
+# Subtest: 5 test assente ma codice in comune: negato; 6 piano estraneo: ammesso
+ok 17 - 5 test assente ma codice in comune: negato; 6 piano estraneo: ammesso
+  ---
+  duration_ms: 0.961224
+  type: 'test'
+  ...
+# Subtest: 7 errori di avvio e exitCode null non contano
+ok 18 - 7 errori di avvio e exitCode null non contano
+  ---
+  duration_ms: 2.301189
+  type: 'test'
+  ...
+# Subtest: 8 stale, not-run, diff vuoto, rejected e simulated non contano
+ok 19 - 8 stale, not-run, diff vuoto, rejected e simulated non contano
+  ---
+  duration_ms: 8.316356
+  type: 'test'
+  ...
+# Subtest: 9 TDD: piani di soli test rossi poi codice ammesso; un piano di soli test non azzera
+ok 20 - 9 TDD: piani di soli test rossi poi codice ammesso; un piano di soli test non azzera
+  ---
+  duration_ms: 1.457937
+  type: 'test'
+  ...
+# Subtest: 10 ordine: conta l'mtime, a parità l'id
+ok 21 - 10 ordine: conta l'mtime, a parità l'id
+  ---
+  duration_ms: 4.279874
+  type: 'test'
+  ...
+# Subtest: 11 PREMESSA: ogni errore ha il suo messaggio, le prove valide sbloccano
+ok 22 - 11 PREMESSA: ogni errore ha il suo messaggio, le prove valide sbloccano
+  ---
+  duration_ms: 12.131585
+  type: 'test'
+  ...
+# Subtest: 12 terzo fail dopo lo sblocco: negato con la stessa prova
+ok 23 - 12 terzo fail dopo lo sblocco: negato con la stessa prova
+  ---
+  duration_ms: 2.215437
+  type: 'test'
+  ...
+# Subtest: 13 file illeggibili o estranei ignorati in silenzio
+ok 24 - 13 file illeggibili o estranei ignorati in silenzio
+  ---
+  duration_ms: 3.41315
+  type: 'test'
+  ...
+# Subtest: 14 finestra: 41 piani escludono il più vecchio, 40 lo includono
+ok 25 - 14 finestra: 41 piani escludono il più vecchio, 40 lo includono
+  ---
+  duration_ms: 17.440118
+  type: 'test'
+  ...
+# Subtest: 15 testKey su win32 e linux
+ok 26 - 15 testKey su win32 e linux
+  ---
+  duration_ms: 0.184923
+  type: 'test'
+  ...
+# Subtest: 16 plan null o Git assente: undefined; stateDir su repository Git vero
+ok 27 - 16 plan null o Git assente: undefined; stateDir su repository Git vero
+  ---
+  duration_ms: 24.496676
+  type: 'test'
+  ...
+# Subtest: 17 il piano corrente è escluso dalla storia
+ok 28 - 17 il piano corrente è escluso dalla storia
+  ---
+  duration_ms: 0.561932
+  type: 'test'
+  ...
+# Subtest: 18 due selettori falliti nello stesso piano contano uno
+ok 29 - 18 due selettori falliti nello stesso piano contano uno
+  ---
+  duration_ms: 0.717819
+  type: 'test'
+  ...
+# Subtest: codeFiles, realFailure e blocking: casi limite
+ok 30 - codeFiles, realFailure e blocking: casi limite
+  ---
+  duration_ms: 0.325654
+  type: 'test'
+  ...
+# Subtest: cmp via probeError: at e id, anche con mtime inversi rispetto agli id
+ok 31 - cmp via probeError: at e id, anche con mtime inversi rispetto agli id
+  ---
+  duration_ms: 0.535055
+  type: 'test'
+  ...
+# Subtest: review.json con null o numero: piano ignorato
+ok 32 - review.json con null o numero: piano ignorato
+  ---
+  duration_ms: 0.576989
+  type: 'test'
+  ...
+# Subtest: 37 la stessa chiave di lint in due piani blocca; una sola no
+ok 33 - 37 la stessa chiave di lint in due piani blocca; una sola no
+  ---
+  duration_ms: 0.928831
+  type: 'test'
+  ...
+# Subtest: 38 la lint completa senza la chiave azzera; incompleta o senza files no
+ok 34 - 38 la lint completa senza la chiave azzera; incompleta o senza files no
+  ---
+  duration_ms: 1.190138
+  type: 'test'
+  ...
+# Subtest: lint: piano senza codice modificato non conta e lint completa con la chiave non azzera
+ok 35 - lint: piano senza codice modificato non conta e lint completa con la chiave non azzera
+  ---
+  duration_ms: 0.777312
+  type: 'test'
+  ...
+# Subtest: lint: la chiave usa il percorso esatto del file di lint
+ok 36 - lint: la chiave usa il percorso esatto del file di lint
+  ---
+  duration_ms: 0.523134
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 896.479213
+OK .icm/analisi-statica-avviso/03_stop_ci
+verify 03_stop_ci ok
