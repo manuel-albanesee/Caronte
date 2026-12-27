@@ -37,3 +37,9 @@ const VARIABLE_HOOK = /(?:^|[\s;&|(])["']?\$\{?\w+\}?["']?\s+hook\s+claude(?=[\s
 - T7: `prepareRtk` con il solo A nei settings utente nomina quel file; `gateRtkStatus` con il solo A e l'hook del kit dà «conflitto».
 - Limite accettato: una variabile che non cita rtk (`"$RTK_BIN" hook claude` senza altro) non è riconosciuta, perché RTK_BIN non è la parola rtk.
 - Changelog: anche questo punto.
+
+## Emendamento D8 (decisione-opus, 27/12/2026)
+Motivo: la ricevuta rifiuta ogni funzione toccata con CRAP di 10 o più. `prepareRtk` (170 righe) e `gateRtkStatus` non passano; rifare `prepareRtk` è fuori da questa PR.
+- D8a. `prepareRtk` torna identica alla base e992ff9: nessuna riga del corpo cambia; il suo controllo generico e quello sui settings illeggibili restano. Davanti c'è `prepareCheckedRtk(config, options = {})`: prende env, home e userSettings (passato, anche null, oppure letto), chiama `removeStandaloneRtk(config.settings)`, lancia l'errore di D4 con i file, poi `prepareRtk(config, { ...options, env, home, userSettings })`. Export: `prepareRtk: prepareCheckedRtk`. Chiamanti e test esistenti non cambiano.
+- D8b. `gateRtkStatus` si divide, con gli stessi testi: `readBashHooks(files)` dà `{ hooks }` o `{ error }`; `rtkConflictStatus(hooks)` dà `{ status }` o `{ coordinator }`; `coordinatorStatus(coordinator, env)` dà il testo finale.
+- D8c. Nuovo `tests/rtk-autonomo.test.cjs`, senza `install`: contiene T2, T4, T5, T6, T7, una prova di `syncRtkPermissions` e i casi di copertura delle funzioni toccate. T1 e T3 restano in `tests/rtk-allow.test.cjs`. Ricevuta, crapper e mutator usano il file nuovo, perché con `rtk-allow` il mutator non prepara il worker per i file in `.claude/hooks`. Entrambi i file girano nei test mirati.
