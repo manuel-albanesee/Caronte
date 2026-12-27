@@ -336,6 +336,12 @@ test('riga del reporter non valida: errore fatale nel JSON', async () => {
   const r = await run(['--json', 'o.json'], { tests: passing(['non json']) });
   assert.equal(r.exit, 1);
   assert.equal(JSON.parse(r.writes['o.json']).esito.errori.length, 1);
+  assert.ok(r.out.includes('risultati dei test non validi: riga non JSON: non json'));
+});
+
+test('riga del reporter lunga: nel log se ne vedono 300 caratteri', async () => {
+  const r = await run([], { tests: passing(['x'.repeat(400)]) });
+  assert.equal(r.out.find((l) => l.startsWith('risultati')), 'risultati dei test non validi: riga non JSON: ' + 'x'.repeat(300 - 'riga non JSON: '.length));
 });
 
 test('F99: exit 2 con proprietà ignota', async () => {

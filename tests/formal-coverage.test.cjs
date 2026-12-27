@@ -231,3 +231,20 @@ test('reporter reale: pass, skip, todo, fail e sottotest su un file minuscolo', 
   const status = Object.fromEntries([...index.values()].map((r) => [r.name, r.status]));
   assert.deepEqual(status, { p: 'pass', s: 'skip', d: 'todo', f: 'fail', sub: 'pass' });
 });
+
+test('toRecord: un test fallito porta la prima riga del suo errore, gli altri no', () => {
+  const event = (type, error) => ({ type, data: { nesting: 0, file: '/r/tests/a.cjs', name: 'n', details: { error } } });
+  const errorOf = (...args) => reporter.toRecord(event(...args), '/r').error;
+  assert.equal(errorOf('test:fail', { message: 'fuori', cause: { message: 'causa\nseconda riga' } }), 'causa');
+  assert.equal(errorOf('test:fail', { message: 'solo messaggio' }), 'solo messaggio');
+  assert.equal(errorOf('test:fail', { message: 'x'.repeat(400) }).length, 300);
+  for (const error of [undefined, { message: 7 }, { message: '' }]) assert.deepEqual(reporter.toRecord(event('test:fail', error), '/r'), { file: 'tests/a.cjs', name: 'n', status: 'fail' });
+  assert.equal(reporter.toRecord({ type: 'test:fail', data: { nesting: 0, file: '/r/tests/a.cjs', name: 'n' } }, '/r').status, 'fail');
+  assert.equal(errorOf('test:pass', { message: 'ignorato' }), undefined);
+});
+
+test('judgeCode: il motivo del test fallito compare tra parentesi', () => {
+  const p = mkProp({ T1: [{ file: 'a', test: 'f' }, { file: 'a', test: 'm' }] });
+  const j = cov.judgeCode(p, idx(JSON.stringify({ file: 'a', name: 'f', status: 'fail', error: 'causa' })), reg);
+  assert.deepEqual([j.falliti, j.assenti], [['a :: f (causa)'], ['a :: m']]);
+});
