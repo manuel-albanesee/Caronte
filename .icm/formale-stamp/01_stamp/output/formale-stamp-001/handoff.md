@@ -20,4 +20,4 @@ Completata. R5 è corretto: la ricevuta di una fase vale solo se input, contratt
 - `ca5d3739de40`: aiuto di poche righe per cartelle temporanee, in suite indipendenti.
 - `e5d74dae4d4f`: aiuto di poche righe per cartelle temporanee, in suite indipendenti.
 
-Dryer: 2 coppie toccate, 2 motivate, 119 non toccate, log 7f2fdbc874a2
+Dryer: 2 coppie toccate, 2 motivate, 119 non toccate, log 9cee595b66f8
