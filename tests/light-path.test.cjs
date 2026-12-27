@@ -385,7 +385,7 @@ test('27 nessun esito non-applicabile nel modulo né in quality-ok.json', () => 
   realReceipt(r, plan);
   L().close(r.root, x);
   assert.equal(getState(r, x, 'quality-ok.json').esito, 'ok');
-  assert.deepEqual(Object.keys(L()).sort(), ['_deps', 'classify', 'close', 'debt', 'debts', 'gate', 'lightRef', 'main', 'proofCurrent', 'qualityReady', 'settle', 'void']);
+  assert.deepEqual(Object.keys(L()).sort(), ['_deps', 'classify', 'close', 'debt', 'debts', 'evaluate', 'gate', 'lightRef', 'main', 'proofCurrent', 'qualityReady', 'settle', 'void']);
 });
 
 // ---------------------------------------------------------------- pass 1 aggiunte

@@ -282,14 +282,17 @@ function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_
   if (input.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
   if (spec.profile !== input.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
 }
-function authorize(root, id, event) {
+// admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
+function authorize(root, id, event, admission = () => ({})) {
   const repo = locate(root), spec = load(repo, id);
   requireOrchestrator(spec, event);
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   state.authorize(repo.state, requestOf(id, event), grant => {
+    const { effects } = admission();
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
+    return effects;
   });
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.

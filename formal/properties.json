@@ -144,8 +144,30 @@
           }
         ],
         "T22": [],
-        "T25": [],
-        "T32": []
+        "T25": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T25: authorize negato per delega attiva lascia il debito invariato"
+          }
+        ],
+        "T32": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato"
+          }
+        ]
       }
     },
     "F03": {
@@ -731,7 +753,16 @@
           }
         ],
         "T22": [],
-        "T32": []
+        "T32": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte"
+          }
+        ]
       }
     },
     "F09": {
@@ -871,7 +902,20 @@
             "test": "F11 T24: proofCurrent senza settled o malformato non è mai attuale"
           }
         ],
-        "T25": [],
+        "T25": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T25: la stessa richiesta ripetuta non cambia il debito"
+          }
+        ],
         "T26": [
           {
             "file": "tests/light-path-settle.test.cjs",
@@ -890,7 +934,16 @@
             "test": "F11 T26: un debito con trasferimento già chiuso non ha più un proprietario del trasferimento"
           }
         ],
-        "T32": []
+        "T32": [
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T32: effetto cambiato da altri dopo l'arresto: il recupero non lo tocca"
+          },
+          {
+            "file": "tests/light-admission.test.cjs",
+            "test": "F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto"
+          }
+        ]
       }
     }
   }
