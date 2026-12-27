@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "runId": "formale-diagnosi-001",
+  "objective": "Il gate formale stampa nel log il motivo di ogni fallimento: errore dei test falliti accanto al nome e errori di indicizzazione dei risultati dei test, con esiti ed exit code invariati.",
+  "stages": [
+    {
+      "id": "01_motivi",
+      "objective": "formal/test-reporter.cjs aggiunge error ai soli test falliti; formal/lib/coverage.cjs lo mostra tra parentesi accanto al nome; formal/gate.cjs stampa 'risultati dei test non validi: ...' prima della riga finale; test in tests/formal-gate.test.cjs e tests/formal-coverage.test.cjs.",
+      "contract": ".icm/formale-diagnosi/01_motivi/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-diagnosi/input/decisione.md",
+        "tests/formal-judge.test.cjs",
+        "formal/lib/judge.cjs",
+        "formal/lib/pool.cjs"
+      ],
+      "outputs": [
+        "formal/gate.cjs",
+        "formal/lib/coverage.cjs",
+        "formal/test-reporter.cjs",
+        "tests/formal-gate.test.cjs",
+        "tests/formal-coverage.test.cjs",
+        ".icm/formale-diagnosi/01_motivi/output/quality.json",
+        ".icm/formale-diagnosi/01_motivi/output/review.json",
+        ".icm/formale-diagnosi/01_motivi/output/formale-diagnosi-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-diagnosi/01_motivi",
+          "--tests",
+          "tests/formal-gate.test.cjs",
+          "tests/formal-coverage.test.cjs",
+          "tests/formal-judge.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
