@@ -11,8 +11,20 @@ const RTK_ASK = Object.freeze([
   'Bash(rtk git *--ou*)',
   'Bash(git *--ou*)',
   'Bash(rtk node .claude/routing/delivery.cjs apply:*)',
-  'Bash(rtk node *delivery.cjs apply:*)',
+  'Bash(rtk node *delivery.cjs apply*)',
   'Bash(rtk proxy node .claude/routing/delivery.cjs apply:*)',
+  'Bash(rtk proxy node *delivery.cjs apply*)',
+]);
+
+// Regole ask con `*` interno e suffisso `:*`: per Claude Code il `*` è letterale, non chiedevano mai conferma.
+const OBSOLETE_ASK = Object.freeze([
+  'Bash(node *delivery.cjs apply:*)',
+  'PowerShell(node *delivery.cjs apply:*)',
+  'Bash(node *caronte.cjs isolate enable:*)',
+  'Bash(node *caronte.cjs isolate disable:*)',
+  'PowerShell(node *caronte.cjs isolate enable:*)',
+  'PowerShell(node *caronte.cjs isolate disable:*)',
+  'Bash(rtk node *delivery.cjs apply:*)',
   'Bash(rtk proxy node *delivery.cjs apply:*)',
 ]);
 
@@ -39,6 +51,12 @@ function removeRtkPermissions(settings) {
   return settings;
 }
 
+function removeObsoleteAsk(settings) {
+  const list = ruleList(settings, 'ask', false);
+  if (list) settings.permissions.ask = list.filter(rule => !OBSOLETE_ASK.includes(rule));
+  return settings;
+}
+
 // L'hook coordinatore è valido se l'eseguibile rtk coincide con quello salvato nell'env.
 function isRtkHook(hook, executable) {
   const args = hook?.args;
@@ -51,4 +69,4 @@ function rtkConfigured(settings) {
   return Array.isArray(groups) && groups.some(group => (group?.hooks ?? []).some(hook => isRtkHook(hook, executable)));
 }
 
-module.exports = { RTK_ALLOW, RTK_ASK, applyRtkPermissions, removeRtkPermissions, rtkConfigured };
+module.exports = { RTK_ALLOW, RTK_ASK, OBSOLETE_ASK, applyRtkPermissions, removeRtkPermissions, removeObsoleteAsk, rtkConfigured };
