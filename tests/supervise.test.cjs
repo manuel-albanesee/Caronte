@@ -150,7 +150,7 @@ const { spawn } = require('node:child_process');
 const c = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { detached: true, stdio: 'ignore' });
 console.log(c.pid);
 c.once('exit', () => process.exit(0));`], { stdio: ['ignore', 'pipe', 'ignore'] });
-  t.after(() => { killQuiet(helper.pid); });
+  t.after(() => { helper.kill('SIGKILL'); });
   return new Promise(resolve => helper.stdout.once('data', data => resolve({ pid: Number(String(data).trim()), helper })));
 }
 
