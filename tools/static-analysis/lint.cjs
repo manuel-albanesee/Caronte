@@ -8,12 +8,15 @@ const { spawnSync } = require('node:child_process');
 const lintTools = require('./lint-tools.cjs');
 const rules = require('./eslint-rules.cjs');
 const { analyzerFor } = require('./analyzers.cjs');
+const lintCompare = require('./lint-compare.cjs');
 
 const RUNNER = path.join(__dirname, 'eslint-runner.cjs');
 const BASELINE = path.join('.caronte', 'lint', 'eslint-baseline.json');
 const MAX_BUFFER = 256 * 1024 * 1024;
 const EXCLUDED = /(^|\/)(node_modules|dist|build|coverage|vendor)\/|\.min\.js$/;
-const USAGE = 'uso: lint.cjs scan|check <file...>';
+const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>';
+const BASE_HASH = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
+const EXIT_TOOL_MISSING = 3;
 const NOTICE = 'Si correggono quando uno sviluppo tocca quei file.';
 const DEFAULT_SEVERITY = 'media';
 
@@ -99,18 +102,24 @@ function parseOutput(r) {
   }
 }
 
-function runAnalyzer(root, files, opts = {}) {
-  const { env = process.env, home = os.homedir(), spawn = spawnSync, check = lintTools.check, timeoutMs = 120000 } = opts;
+function analyzeSent(root, sent, opts = {}) {
+  const { env = process.env, home = os.homedir(), spawn = spawnSync, check = lintTools.check, timeoutMs = 120000, fatal = [] } = opts;
   const tool = check({ env, home });
   if (!tool.ok) return notRun(tool.errors.join('\n'));
-  const { sent, fatal } = readFiles(root, files);
   const input = JSON.stringify({ toolsDir: tool.dir, root, files: sent });
   const r = spawn(process.execPath, [RUNNER], { input, encoding: 'utf8', timeout: timeoutMs, maxBuffer: MAX_BUFFER });
   const out = parseOutput(r);
   if (out.reason) return notRun(out.reason);
   const texts = Object.fromEntries(sent.map(s => [s.path, s.text]));
-  return { status: 'ok', findings: fingerprint([...out.list, ...fatal], texts), analyzed: files.length };
+  return { status: 'ok', findings: fingerprint([...out.list, ...fatal], texts), analyzed: sent.length + fatal.length };
 }
+
+function runAnalyzer(root, files, opts = {}) {
+  const { sent, fatal } = readFiles(root, files);
+  return analyzeSent(root, sent, { ...opts, fatal });
+}
+
+const analyzerHeader = () => ({ analyzer: 'eslint', tool: `eslint@${lintTools.PINNED.eslint}`, rulesSha256: rules.rulesSha256() });
 
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
@@ -132,7 +141,7 @@ function analyzeAll(root, opts) {
 function scan(root, opts = {}) {
   const run = analyzeAll(root, opts);
   if (run.status !== 'ok') return { written: false, count: 0, entries: [], status: run.status, reason: run.reason };
-  const header = { version: 1, analyzer: 'eslint', tool: `eslint@${lintTools.PINNED.eslint}`, rulesSha256: rules.rulesSha256() };
+  const header = { version: 1, ...analyzerHeader() };
   const file = path.join(root, BASELINE);
   const existing = readJson(file);
   if (isCurrent(existing, header) && Array.isArray(existing.entries)) {
@@ -187,17 +196,77 @@ function runCheck(root, files, io, opts) {
   return 0;
 }
 
+function compareFiles(root, files, base, opts = {}) {
+  const wanted = [...new Set(files.map(toPosix))].filter(f => analyzerFor(f));
+  return lintCompare.compare(root, wanted, base, { ...opts, analyzeSent, readFiles });
+}
+
+function runCompare(root, base, files, io, opts) {
+  const { env = process.env, home = os.homedir(), check = lintTools.check } = opts;
+  const tool = check({ env, home });
+  if (!tool.ok) {
+    io.err(tool.errors.join('\n'));
+    return EXIT_TOOL_MISSING;
+  }
+  const r = compareFiles(root, files, base, opts);
+  if (r.status !== 'ok') {
+    io.err(r.reason);
+    return 1;
+  }
+  io.out(JSON.stringify({ version: 1, ...analyzerHeader(), base, ...r.result }));
+  return 0;
+}
+
+function parseCheckArgs(args) {
+  const i = args.indexOf('--base');
+  if (i < 0) return args.includes('--json') ? null : { base: null, files: args };
+  const base = args[i + 1];
+  const rest = args.filter((a, j) => j !== i && j !== i + 1);
+  if (!BASE_HASH.test(base || '') || !rest.includes('--json')) return null;
+  return { base, files: rest.filter(a => a !== '--json') };
+}
+
+function runCheckArgs(root, args, io, opts) {
+  const p = parseCheckArgs(args);
+  if (!p || p.files.length === 0) return null;
+  return p.base ? runCompare(root, p.base, p.files, io, opts) : runCheck(root, p.files, io, opts);
+}
+
+function runExpected(args, io) {
+  if (args.length > 0) return null;
+  const { tool } = analyzerHeader();
+  io.out(JSON.stringify({ tool, rulesSha256: rules.rulesSha256(), since: rules.RULES_SINCE }));
+  return 0;
+}
+
+function runOld(root, args, io) {
+  if (args.length === 0) return null;
+  const wanted = new Set(args.map(toPosix));
+  const base = readJson(path.join(root, BASELINE));
+  const entries = base && Array.isArray(base.entries) ? base.entries : [];
+  for (const e of entries.filter(x => wanted.has(x.path))) io.out(`${e.path}:${e.line} ${e.rule} [${e.severity}] ${e.message} (${e.id})`);
+  return 0;
+}
+
+const COMMANDS = {
+  scan: (root, args, io, opts) => (args.length === 0 ? runScan(root, io, opts) : null),
+  check: runCheckArgs,
+  expected: (root, args, io) => runExpected(args, io),
+  old: (root, args, io) => runOld(root, args, io),
+};
+
 function cli(argv, io = {}, opts = {}) {
   const out = io.out || (s => process.stdout.write(s + '\n'));
   const err = io.err || (s => process.stderr.write(s + '\n'));
-  const [command, ...files] = argv;
+  const [command, ...args] = argv;
   const root = opts.root || process.cwd();
-  if (command === 'scan' && files.length === 0) return runScan(root, { out, err }, opts);
-  if (command === 'check' && files.length > 0) return runCheck(root, files, { out, err }, opts);
+  const handler = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : null;
+  const code = handler ? handler(root, args, { out, err }, opts) : null;
+  if (code !== null) return code;
   err(USAGE);
   return 2;
 }
 
-module.exports = { normalizeLine, fingerprint, listFiles, runAnalyzer, scan, checkFiles, cli };
+module.exports = { normalizeLine, fingerprint, listFiles, readFiles, analyzeSent, runAnalyzer, scan, checkFiles, compareFiles, cli };
 
 if (require.main === module) process.exitCode = cli(process.argv.slice(2));
