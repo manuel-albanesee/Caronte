@@ -20,7 +20,79 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
       - run: git config --global user.name ci && git config --global user.email ci@example.invalid
+      # I test con Maven vero lavorano offline: le dipendenze devono essere già in ~/.m2
+      - name: Dipendenze Maven in ~/.m2
+        shell: bash
+        run: |
+          set -e
+          dir="$RUNNER_TEMP/maven-artefatti"
+          mkdir -p "$dir/src/main/java/ci" "$dir/src/test/java/ci"
+          cat > "$dir/pom.xml" <<'POM'
+          <project xmlns="http://maven.apache.org/POM/4.0.0">
+            <modelVersion>4.0.0</modelVersion>
+            <groupId>ci</groupId>
+            <artifactId>artefatti</artifactId>
+            <version>1</version>
+            <properties>
+              <maven.compiler.release>17</maven.compiler.release>
+              <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+            </properties>
+            <dependencies>
+              <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.4</version>
+                <scope>test</scope>
+              </dependency>
+            </dependencies>
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-surefire-plugin</artifactId>
+                  <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                  <groupId>org.jacoco</groupId>
+                  <artifactId>jacoco-maven-plugin</artifactId>
+                  <version>0.8.12</version>
+                </plugin>
+              </plugins>
+            </build>
+          </project>
+          POM
+          cat > "$dir/src/main/java/ci/Somma.java" <<'JAVA'
+          package ci;
+          public class Somma {
+            public static int somma(int a, int b) { return a + b; }
+          }
+          JAVA
+          cat > "$dir/src/test/java/ci/SommaTest.java" <<'JAVA'
+          package ci;
+          import static org.junit.jupiter.api.Assertions.assertEquals;
+          import org.junit.jupiter.api.Test;
+          class SommaTest {
+            @Test void somma() { assertEquals(3, Somma.somma(1, 2)); }
+          }
+          JAVA
+          cd "$dir"
+          mvn -q -B org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report
+      - name: Zip di SpotBugs e installazione
+        shell: bash
+        run: |
+          set -e
+          zip="$RUNNER_TEMP/spotbugs-4.10.5.zip"
+          curl --fail --location --silent --show-error --output "$zip" https://github.com/spotbugs/spotbugs/releases/download/4.10.5/spotbugs-4.10.5.zip
+          if command -v cygpath >/dev/null 2>&1; then
+            zip=$(cygpath -w "$zip")
+          fi
+          echo "CARONTE_SPOTBUGS_ZIP=$zip" >> "$GITHUB_ENV"
+          CARONTE_SPOTBUGS_ZIP="$zip" node tools/static-analysis/lint-tools.cjs install spotbugs
       - run: node --test tests/*.test.cjs
   formal:
     strategy:
@@ -50,6 +122,7 @@ jobs:
       - run: node formal/gate.cjs --json formal-report.json
       - run: node formal/gate.cjs --suite formal/suites/ts-quality.json
       - run: node formal/gate.cjs --suite formal/suites/py-quality.json
+      - run: node formal/gate.cjs --suite formal/suites/java-quality.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -82,7 +155,9 @@ jobs:
         run: |
           base=$(git merge-base "$BASE_SHA" HEAD)
           changed=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD)
-          # JS/TS e Python vanno in chiamate separate: mescolarli dà uscita 2
+          # JS/TS e Python vanno in chiamate separate: mescolarli dà uscita 2.
+          # Anche i .java si controllano in chiamata separata, ma solo se il repository ha codice Java:
+          # Caronte non ne ha, quindi qui non c'è nessun passo per i .java.
           check_group() {
             files=$(printf '%s\n' "$changed" | grep -E "$1" || true)
             if [ -z "$files" ]; then

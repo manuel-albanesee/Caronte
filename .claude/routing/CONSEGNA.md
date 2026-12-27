@@ -40,12 +40,14 @@ Il comando salva la baseline del contenuto corrente dei soli file dichiarati, an
 | `vitest`, `jest` | `file` di test e runner installato nel `node_modules` della root |
 | `pytest` | `file` Python, con pytest disponibile nell’interprete corrente |
 | `dotnet` | `file` del progetto test e `selector` con nome test pienamente qualificato, tramite filtro VSTest |
-| `maven` | `file` del POM del modulo e `selector` della classe o del metodo `Classe#metodo` |
+| `maven` | `file` del POM del modulo e `selector` della classe o del metodo `Classe#metodo`; con la ricevuta di qualità si usa `--test-command "mvn test <file src/test/java/...>"` |
 | `gradle` | `file` wrapper e `task` preciso come `:modulo:test`, più `selector` pienamente qualificato |
 
 Per Node, Vitest, Jest e pytest aggiungi `selector` quando solo alcuni test nel file sono impattati. Usa il nome esatto oppure, per pytest, il nodo del test come `TestParser::test_case`. Il singolo file basta se tutti i test in quel file sono pertinenti.
 
 Test Python: il comando è `python -m pytest -p no:cacheprovider <file>`. Pytest e coverage servono nel progetto, Caronte non li installa; usa `.venv` o `venv` se c'è. Con pytest si tengono sempre tutti i test del piano. Il percorso leggero ammette pytest e i file `.py`. Nella ricevuta di qualità i dati stanno in `lintPython` e `python`.
+
+Test Java: nel piano il test Maven ha `file` = `pom.xml` del modulo e `selector` = classe (con o senza package, anche `Classe#metodo`); la ricevuta lo traduce nel file `src/test/java/...` (un nome senza package deve essere unico nel modulo, altrimenti indica il nome completo). A ub-quality si passa `--test-command "mvn test <file src/test/java/...>"`: Caronte lo traduce nel comando Maven vero con `-Dtest`, con il wrapper `mvnw` se la radice lo contiene. Maven lavora offline: le dipendenze devono essere già in `~/.m2` (una volta `mvn -B test` nel progetto). La copertura è di JaCoCo 0.8.12 e non cambia il `pom.xml`. Prima di modificare il codice lancia `node tools/static-analysis/lint.cjs scan` con le classi compilate (`mvn -B -o test-compile`), dopo `node tools/static-analysis/lint-tools.cjs install spotbugs`. Il percorso leggero ammette i file `.java` di un solo modulo Maven. Una modifica a `pom.xml` o a più moduli richiede la catena ICM, con il messaggio `Modifica a pom.xml o a più moduli Maven: serve la catena ICM`. Il controllo verifica che i test siano davvero eseguiti: un report Surefire nuovo, altrimenti un nome di classe inesistente darebbe un verde falso. Nella ricevuta di qualità i dati stanno in `lintJava` e `java`.
 
 Il worker esegue soltanto `node .claude/routing/delivery.cjs check <id>`. Per TDD ripete il comando mirato prima e dopo il fix. Le chiamate dirette a Bash e PowerShell dei subagent vengono bloccate fuori da quel comando. I profili in sola lettura usano Read, Grep e Glob. Per una diagnostica aggiuntiva, l’orchestratore può fornire un log circoscritto.
 
@@ -92,7 +94,7 @@ Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via I
 
 ### Problemi vecchi dell'analisi statica
 
-Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo. Per i file `.py` vale Ruff 0.16.9 (`node tools/static-analysis/lint-tools.cjs install ruff`), con elenchi separati `ruff-baseline.json` e `ruff-exceptions.json`.
+Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo. Per i file `.py` vale Ruff 0.16.9 (`node tools/static-analysis/lint-tools.cjs install ruff`), con elenchi separati `ruff-baseline.json` e `ruff-exceptions.json`. Per i file `.java` vale SpotBugs 4.10.5 (`node tools/static-analysis/lint-tools.cjs install spotbugs`), con `spotbugs-baseline.json` e `spotbugs-exceptions.json`; servono le classi compilate.
 
 ### Stop dopo due correzioni fallite
 

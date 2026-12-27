@@ -17,18 +17,38 @@ function findException(entry, exceptions) {
   return exceptions.find(x => x.id === entry.id && x.rule === entry.rule && x.path === entry.path);
 }
 
-function bucketOf(entry, baseIds, exceptions) {
+function countIds(list) {
+  const counts = new Map();
+  for (const e of list) counts.set(e.id, (counts.get(e.id) || 0) + 1);
+  return counts;
+}
+
+// Una voce corrente non fatale e non eccepita consuma una unita' della base con lo stesso id.
+function bucketOf(entry, left, exceptions) {
   if (entry.rule === 'fatal') return 'new';
   if (findException(entry, exceptions)) return 'excepted';
-  return baseIds.has(entry.id) ? 'old' : 'new';
+  const n = left.get(entry.id) || 0;
+  if (n <= 0) return 'new';
+  left.set(entry.id, n - 1);
+  return 'old';
+}
+
+// Voci della base in eccesso rispetto alle correnti con lo stesso id.
+function fixedOf(current, base) {
+  const now = countIds(current);
+  const seen = new Map();
+  return base.filter(e => {
+    const k = seen.get(e.id) || 0;
+    seen.set(e.id, k + 1);
+    return k >= (now.get(e.id) || 0);
+  });
 }
 
 function classify(current, base, exceptions = []) {
-  const baseIds = new Set(base.map(e => e.id));
-  const nowIds = new Set(current.map(e => e.id));
-  const out = { new: [], old: [], fixed: base.filter(e => !nowIds.has(e.id)), excepted: [] };
+  const left = countIds(base);
+  const out = { new: [], old: [], fixed: fixedOf(current, base), excepted: [] };
   for (const e of current) {
-    const bucket = bucketOf(e, baseIds, exceptions);
+    const bucket = bucketOf(e, left, exceptions);
     out[bucket].push(bucket === 'excepted' ? { ...e, reason: findException(e, exceptions).reason } : e);
   }
   return out;
@@ -104,16 +124,71 @@ function notRun(reason) {
   return { status: 'non eseguito', reason };
 }
 
+const BASELINE_MISSING = 'elenco SpotBugs assente: esegui node tools/static-analysis/lint.cjs scan prima di modificare il codice';
+const BASELINE_INVALID = 'elenco SpotBugs non valido o di un\'altra versione: esegui node tools/static-analysis/lint.cjs scan';
+
+// Controlla che la base git esista; la stessa verifica di baseTexts.
+function checkBase(root, base, spawn) {
+  const diff = git(root, ['diff', '-M', '--name-status', '-z', base, '--'], spawn);
+  if (diff.error) return `git non disponibile: ${diff.error.code || diff.error.message}`;
+  return diff.status === 0 ? null : `base ${base} non trovata nel repository; esegui git fetch`;
+}
+
+// Testo dell'elenco: prima la revisione base, poi il worktree.
+function baselineText(root, base, file, spawn) {
+  const shown = git(root, ['show', `${base}:${file}`], spawn);
+  if (shown.status === 0) return String(shown.stdout);
+  try {
+    return fs.readFileSync(path.join(root, file), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function parseBaseline(text, analyzer) {
+  try {
+    const data = JSON.parse(text);
+    const same = data && data.tool === analyzer.toolId() && data.rulesSha256 === analyzer.rules.rulesSha256();
+    return same && Array.isArray(data.entries) ? data.entries : null;
+  } catch {
+    return null;
+  }
+}
+
+// Voci vecchie dall'elenco esistente, limitate ai file richiesti: nessuna ricompilazione della base.
+function listedBase(root, base, files, opts) {
+  const missing = checkBase(root, base, opts.spawn || spawnSync);
+  if (missing) return { reason: missing };
+  const text = baselineText(root, base, opts.analyzer.baseline, opts.spawn || spawnSync);
+  if (text === null) return { reason: BASELINE_MISSING };
+  const entries = parseBaseline(text, opts.analyzer);
+  if (entries === null) return { reason: BASELINE_INVALID };
+  const wanted = new Set(files);
+  return { findings: entries.filter(e => wanted.has(e.path)) };
+}
+
+// Prepara la base: testi da analizzare, oppure (analizzatori con build) l'elenco gia' scritto.
+function prepareBase(root, files, base, opts) {
+  if (opts.analyzer && opts.analyzer.needsBuild) return listedBase(root, base, files, opts);
+  return baseTexts(root, base, files, opts.spawn || spawnSync);
+}
+
+function oldFindings(root, before, opts) {
+  if (before.findings) return { findings: before.findings };
+  const old = opts.analyzeSent(root, before, { ...opts, fatal: [] });
+  return old.status === 'ok' ? { findings: old.findings } : { reason: old.reason };
+}
+
 function compare(root, files, base, opts) {
   const exceptions = readExceptions(root, opts.exceptions);
   if (exceptions.errors.length) return notRun(exceptions.errors.join('\n'));
-  const before = baseTexts(root, base, files, opts.spawn || spawnSync);
+  const before = prepareBase(root, files, base, opts);
   if (before.reason) return notRun(before.reason);
   const now = opts.readFiles(root, files);
   const current = opts.analyzeSent(root, now.sent, { ...opts, fatal: now.fatal });
   if (current.status !== 'ok') return notRun(current.reason);
-  const old = opts.analyzeSent(root, before, { ...opts, fatal: [] });
-  if (old.status !== 'ok') return notRun(old.reason);
+  const old = oldFindings(root, before, opts);
+  if (old.reason) return notRun(old.reason);
   const texts = Object.fromEntries(now.sent.map(s => [s.path, sha256(s.text)]));
   return { status: 'ok', result: { files, texts, ...classify(current.findings, old.findings, exceptions.entries) } };
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## Non rilasciato: qualità per Java
+
+- La ricevuta di qualità accetta i test Maven (`--test-command "mvn test <file src/test/java/...>"`, tradotto nel comando Maven vero con `-Dtest` e con il wrapper `mvnw` se c'è) con copertura JaCoCo 0.8.12, crapper, dryer e mutator. Maven lavora offline: le dipendenze devono essere già in `~/.m2`. Il `pom.xml` non cambia. Il percorso leggero ammette i `.java` di un solo modulo; `pom.xml`, `.mvn` e più moduli passano dalla catena ICM.
+- Analisi statica con SpotBugs 4.10.5, da `node tools/static-analysis/lint-tools.cjs install spotbugs`. Legge le classi compilate, quindi serve `mvn -B -o test-compile`. Elenchi separati `spotbugs-baseline.json` e `spotbugs-exceptions.json`; blocca solo i problemi nuovi. Nella ricevuta compaiono `lintJava` e `java`.
+- Corretto: un nome di classe inesistente in `-Dtest` dava un verde falso, perché Maven esce con 0 e lascia i report vecchi. Ora si pretende un report Surefire nuovo.
+- Corretto: Dryer non accettava i file `.java` (difetto trovato solo dalla prova vera).
+- Limite: il mutator è più lento (circa 5 secondi per mutante) e usa al massimo 2 worker. Vale solo Maven, non Gradle.
+- La CI esegue la suite formale `java-quality` e il lavoro `test` installa Java 21 (Temurin), le dipendenze Maven e SpotBugs.
+
 ## Non rilasciato: qualità per Python
 
 - La ricevuta di qualità accetta i test pytest (`python -m pytest -p no:cacheprovider <file>`) con copertura, crapper, dryer e mutator. Pytest e coverage sono dipendenze del progetto; Caronte non li installa e usa `.venv` o `venv` se c'è. Il percorso leggero ammette pytest e `.py`.

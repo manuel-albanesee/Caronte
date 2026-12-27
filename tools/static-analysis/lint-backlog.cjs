@@ -197,13 +197,24 @@ function runAnalysis(root, files, opts, analyzer) {
   return opts.analyze(root, files, analyzer);
 }
 
+// Multinsieme: per ogni id si tengono al massimo tante voci quante sono oggi le occorrenze.
+function keepByCount(entries, findings) {
+  const left = new Map();
+  for (const f of findings) left.set(f.id, (left.get(f.id) || 0) + 1);
+  return entries.filter(e => {
+    const n = left.get(e.id) || 0;
+    left.set(e.id, n - 1);
+    return n > 0;
+  });
+}
+
 function pruneOne(root, src, opts) {
   const { analyzer, baseline, exceptions } = src;
   const entries = entriesOf(baseline);
   const run = runAnalysis(root, existingFiles(root, baseline, exceptions), opts, analyzer);
   if (run.status !== 'ok') return { status: run.status, reason: run.reason, removed: 0, entries, unused: [] };
   const ids = new Set(run.findings.map(f => f.id));
-  const kept = entries.filter(e => ids.has(e.id));
+  const kept = keepByCount(entries, run.findings);
   const removed = entries.length - kept.length;
   if (removed > 0) writeAtomic(path.join(root, analyzer.baseline), JSON.stringify({ ...baseline, entries: kept }, null, 2) + '\n');
   return { status: 'ok', removed, entries: kept, unused: unusedMessages(exceptions, ids) };

@@ -12,9 +12,10 @@ const backlog = require('./lint-backlog.cjs');
 const MAX_BUFFER = 256 * 1024 * 1024;
 const EXCLUDED = /(^|\/)(node_modules|dist|build|coverage|vendor)\/|\.min\.js$/;
 const PY_EXCLUDED = /(^|\/)(venv|\.venv|__pycache__|site-packages)\//;
-const MIXED = 'un analizzatore per volta: separa i file JS/TS dai file Python';
+const JAVA_EXCLUDED = /(^|\/)target\//;
+const MIXED = 'un analizzatore per volta: separa i file JS/TS, Python e Java';
 const EXIT_USAGE = 2;
-const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice';
+const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff|spotbugs] | old <file...> | prune | groups [--max N] | notice';
 const BASE_HASH = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
 const EXIT_TOOL_MISSING = 3;
 const NOTICE = 'Si correggono quando uno sviluppo tocca quei file.';
@@ -54,9 +55,17 @@ function withOrdinals(findings, textsByPath) {
   });
 }
 
-function toEntry(analyzer, { f, text, k }) {
+// Identita' per membro (SpotBugs): classe e metodo al posto di riga e ordinale.
+function entryId(analyzer, { f, text, k }) {
+  if (f.ruleId === 'fatal') return `fatal:${f.path}`;
+  const parts = analyzer.identity === 'member' ? [analyzer.id, f.ruleId, f.path, f.className, f.methodName] : [analyzer.id, f.ruleId, f.path, text, k];
+  return sha256(parts.join('\0')).slice(0, 16);
+}
+
+function toEntry(analyzer, w) {
+  const { f } = w;
   const fatal = f.ruleId === 'fatal';
-  const id = fatal ? `fatal:${f.path}` : sha256([analyzer.id, f.ruleId, f.path, text, k].join('\0')).slice(0, 16);
+  const id = entryId(analyzer, w);
   return { id, rule: f.ruleId, severity: fatal ? 'alta' : severityOf(analyzer, f.ruleId), path: f.path, line: f.line, message: f.message };
 }
 
@@ -77,7 +86,8 @@ function trackedNames(root, spawn) {
   return String(r.stdout || '').split('\0').filter(Boolean).map(toPosix);
 }
 
-const isExcluded = (analyzer, name) => EXCLUDED.test(name) || (analyzer.id === 'ruff' && PY_EXCLUDED.test(name));
+const EXTRA_EXCLUDED = { ruff: PY_EXCLUDED, spotbugs: JAVA_EXCLUDED };
+const isExcluded = (analyzer, name) => EXCLUDED.test(name) || Boolean(EXTRA_EXCLUDED[analyzer.id] && EXTRA_EXCLUDED[analyzer.id].test(name));
 const filterFiles = (names, analyzer) => names.filter(n => analyzer.matches(n) && !isExcluded(analyzer, n)).sort(compare);
 
 function listFiles(root, spawn = spawnSync, analyzer = eslint) {
@@ -101,9 +111,16 @@ function notRun(reason, findings = []) {
   return { status: 'non eseguito', reason, findings };
 }
 
-function parseOutput(r) {
+// Per SpotBugs il motivo porta la prima riga utile di stderr.
+function exitReason(r, analyzer) {
+  const base = `runner terminato con uscita ${r.status}`;
+  const line = String(r.stderr || '').split(/\r?\n/).map(l => l.trim()).find(l => l !== '');
+  return analyzer && analyzer.id === 'spotbugs' && line ? `${base}: ${line}` : base;
+}
+
+function parseOutput(r, analyzer) {
   if (r.error) return { reason: `runner non completato: ${r.error.code || r.error.message}` };
-  if (r.status !== 0) return { reason: `runner terminato con uscita ${r.status}` };
+  if (r.status !== 0) return { reason: exitReason(r, analyzer) };
   try {
     const list = JSON.parse(r.stdout);
     return Array.isArray(list) ? { list } : { reason: 'uscita del runner non valida: atteso un elenco' };
@@ -113,12 +130,12 @@ function parseOutput(r) {
 }
 
 function analyzeSent(root, sent, opts = {}) {
-  const { env = process.env, home = os.homedir(), spawn = spawnSync, analyzer = eslint, check = analyzer.check, timeoutMs = 120000, fatal = [] } = opts;
+  const { env = process.env, home = os.homedir(), spawn = spawnSync, analyzer = eslint, check = analyzer.check, timeoutMs = analyzer.timeoutMs || 120000, fatal = [] } = opts;
   const tool = check({ env, home });
   if (!tool.ok) return notRun(tool.errors.join('\n'));
   const input = JSON.stringify({ toolsDir: tool.dir, root, files: sent });
   const r = spawn(process.execPath, [analyzer.runner], { input, encoding: 'utf8', timeout: timeoutMs, maxBuffer: MAX_BUFFER });
-  const out = parseOutput(r);
+  const out = parseOutput(r, analyzer);
   if (out.reason) return notRun(out.reason);
   const texts = Object.fromEntries(sent.map(s => [s.path, s.text]));
   return { status: 'ok', findings: fingerprint([...out.list, ...fatal], texts, analyzer), analyzed: sent.length + fatal.length };
@@ -178,9 +195,9 @@ function scanAll(root, opts = {}) {
   return scanTargets(names).map(t => ({ analyzer: t.analyzer.id, ...scanFiles(root, t.files, { ...opts, spawn }, t.analyzer) }));
 }
 
-function baselineIds(root, analyzer) {
+function baselineEntries(root, analyzer) {
   const base = readJson(path.join(root, analyzer.baseline));
-  return new Set(base && Array.isArray(base.entries) ? base.entries.map(e => e.id) : []);
+  return base && Array.isArray(base.entries) ? base.entries : [];
 }
 
 function groupByAnalyzer(files) {
@@ -195,8 +212,8 @@ function groupByAnalyzer(files) {
 function checkOne(root, analyzer, files, opts) {
   const run = runAnalyzer(root, files, { ...opts, analyzer });
   if (run.status !== 'ok') return run;
-  const ids = baselineIds(root, analyzer);
-  return { status: 'ok', findings: run.findings, old: run.findings.filter(f => ids.has(f.id)), new: run.findings.filter(f => !ids.has(f.id)) };
+  const split = lintCompare.classify(run.findings, baselineEntries(root, analyzer));
+  return { status: 'ok', findings: run.findings, old: split.old, new: split.new };
 }
 
 function checkFiles(root, files, opts = {}) {

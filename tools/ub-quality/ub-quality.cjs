@@ -331,7 +331,7 @@ function stageIdOf(root, dir) {
   }
 }
 
-function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null, lint = null, lintPython = null, python = null }) {
+function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null, lint = null, lintPython = null, lintJava = null, python = null, java = null, coverage = null }) {
   const base = `${toPosix(dir)}/output`;
   const rels = files.map(toPosix);
   const docs = loadMutateDocs(root).filter((d) => mutations[d.source]);
@@ -347,13 +347,15 @@ function buildReceipt(root, dir, { files, testCommand, results, startedAt, finis
     finishedAt: new Date(finishedAt).toISOString(),
     testCommand,
     files: fileEntries(root, rels, mutations),
-    coverage: { log: lcovLog, sha256: rawSha(fs.readFileSync(path.resolve(root, lcovLog))) },
+    coverage: coverage || { log: lcovLog, sha256: rawSha(fs.readFileSync(path.resolve(root, lcovLog))) },
     tools: Object.fromEntries(Object.entries(results).map(([tool, exit]) => [tool, toolEntry(root, base, tool, exit)])),
     ...(dry ? { dry } : {}),
     ...(typecheck ? { typecheck } : {}),
     ...(lint ? { lint } : {}),
     ...(lintPython ? { lintPython } : {}),
+    ...(lintJava ? { lintJava } : {}),
     ...(python ? { python } : {}),
+    ...(java ? { java } : {}),
     crap: per.flatMap((p) => p.crap),
     survivors: per.flatMap((p) => p.survivors),
     uncovered: per.flatMap((p) => p.uncovered),
@@ -421,6 +423,82 @@ function pytestCoverageRun(root, o, tests, ctx) {
   }
 }
 
+// ---- copertura Maven: JaCoCo ----
+
+const JAVA_COVERAGE_PARTS = [['target', 'jacoco.exec'], ['target', 'site', 'jacoco'], ['target', 'mutation-workers']];
+const JACOCO_REPORT = 'target/site/jacoco/jacoco.xml';
+const JAVA_MODULE = /^(?:(.*)\/)?src\/(?:main|test)\/java\//;
+
+const moduleList = (modules) => (modules && modules.length ? modules : ['']);
+
+// Toglie solo i prodotti di copertura dei moduli e i report surefire delle classi.
+function cleanJavaCoverage(root, modules, classes) {
+  moduleList(modules).forEach((m) => {
+    JAVA_COVERAGE_PARTS.forEach((parts) => fs.rmSync(path.join(root, m, ...parts), { recursive: true, force: true }));
+  });
+  runners.cleanSurefire(root, modules, classes);
+}
+
+function surefireErrors(root, modules, classes, startMs) {
+  return runners.surefireErrors(root, modules, classes, startMs);
+}
+
+function jacocoCoverage(root, modules) {
+  const files = moduleList(modules).map((m) => {
+    const rel = path.posix.join(toPosix(m), JACOCO_REPORT);
+    const abs = path.resolve(root, rel);
+    if (!fs.existsSync(abs)) throw new Error(`Report JaCoCo assente dopo il lancio: ${rel}`);
+    return { path: rel, sha256: rawSha(fs.readFileSync(abs)) };
+  });
+  return { format: 'jacoco', files };
+}
+
+// Moduli dei test e dei sorgenti, senza doppioni; '' e' la radice.
+function coverageModules(tests, files) {
+  const mods = [...tests, ...files].map((f) => JAVA_MODULE.exec(toPosix(f))).filter(Boolean).map((m) => m[1] || '');
+  return [...new Set(mods)].sort();
+}
+
+// Copia i report: target cambia ai giri successivi.
+function saveJacocoLogs(o, ctx, cov) {
+  const rel = `${toPosix(o.receipt)}/output/logs`;
+  const files = cov.files.map((f, i) => {
+    const log = `${rel}/jacoco-${i + 1}.xml`;
+    fs.copyFileSync(path.resolve(o.root, f.path), path.resolve(o.root, log));
+    return { ...f, log };
+  });
+  return { ...cov, files };
+}
+
+function mavenSpawn(root, tests, o, ctx) {
+  const args = runners.coverageArgs('maven', tests, sourcesOf(o.files, tests), root);
+  return ctx.spawn(runners.executable('maven', root), args, { cwd: root, stdio: 'inherit', env: ctx.env });
+}
+
+function mavenCoverageRun(root, o, tests, ctx) {
+  const startMs = Date.now();
+  const mods = coverageModules(tests, o.files.map(toPosix));
+  const sel = runners.javaTestSelector(tests, root);
+  cleanJavaCoverage(root, mods, sel.classes);
+  if (mavenSpawn(root, tests, o, ctx).status !== 0) return false;
+  const errors = surefireErrors(root, mods, sel.classes, startMs);
+  errors.forEach((e) => ctx.out(e));
+  if (errors.length) return false;
+  try {
+    ctx.coverage = saveJacocoLogs(o, ctx, jacocoCoverage(root, mods));
+  } catch (e) {
+    ctx.out(e.message);
+    return false;
+  }
+  return true;
+}
+
+const COVERAGE_FAILED = { maven: 'copertura JaCoCo non generata: test falliti o report assente' };
+
+function generateCoverage(root, o, tests, ctx) {
+  return o.runner === 'maven' ? mavenCoverageRun(root, o, tests, ctx) : generateLcov(root, o, tests, ctx);
+}
+
 function generateLcov(root, o, tests, ctx) {
   const lcov = lcovPath(root, o.runner);
   fs.rmSync(lcov, { force: true });
@@ -436,6 +514,7 @@ const nodeVersionOf = (ctx) => ctx.nodeVersion || process.versions.node;
 const sourcesOf = (files, tests) => files.map(toPosix).filter((f) => !tests.includes(f));
 
 function withCoverageDir(root, fn, runner = 'node') {
+  if (runner === 'maven') return fn();
   const created = coverageDirs(root, runner).filter((d) => !fs.existsSync(d));
   try {
     return fn();
@@ -590,7 +669,7 @@ function configRemaps(root) {
 
 // Il runner puo' caricare file che gli import non nominano: si tengono tutti i test.
 function mayRemap(root, runner, flags) {
-  if (runner === 'pytest') return true;
+  if (runner === 'pytest' || runner === 'maven') return true;
   if (runner === 'node') return (flags || []).some((f) => rules.REMAP_FLAGS.some((r) => f.startsWith(r)));
   return configRemaps(root);
 }
@@ -756,8 +835,13 @@ function canonicalPlan(plan, canonical) {
   return Array.isArray(plan.lines) ? { mode: 'lines', lines: plan.lines, reuse: null } : FULL;
 }
 
+// Maven non scrive righe start/end: il giro vale come canonico.
+function isCanonical(k, sel) {
+  return k.o.runner === 'maven' || sel.command === k.o.testCommand;
+}
+
 function executedFor(k, rel, x) {
-  const canonical = x.sel.command === k.o.testCommand;
+  const canonical = isCanonical(k, x.sel);
   const value = executedOf({ bail: x.run.bail, text: x.run.text, plan: x.plan, canonical });
   if (value === null) {
     const o = outcomeLinesOf(x.run.text, x.plan.lines);
@@ -790,7 +874,7 @@ function mutationOf(k, rel, n, x) {
     timeoutFactor: UB_TIMEOUT_FACTOR,
     ...(x.plan.reuse ? { reuse: x.plan.reuse } : {}),
     tests: { selected: x.sel.selected, excluded: x.sel.excluded },
-    timeouts: timeoutsOf(x.run.bail, x.sel.command === k.o.testCommand),
+    timeouts: timeoutsOf(x.run.bail, isCanonical(k, x.sel)),
     snapshot: { before: x.run.before, after: x.run.after },
   };
 }
@@ -800,7 +884,7 @@ function testsFor(k, rel) {
   const sel = selectTests(k.root, rel, k.tests, { runner: k.o.runner, flags: k.o.flags });
   if (toPosix(rel) === BAIL_RUNNER_REL) return { ...sel, selected: k.tests, excluded: [], command: k.o.testCommand };
   const selected = orderTests(k.root, rel, sel.selected);
-  return { ...sel, selected, command: runners.bailCommand(k.o.runner, selected) };
+  return { ...sel, selected, command: runners.bailCommand(k.o.runner, selected, k.root) };
 }
 
 function touchedUncovered(k, rel, plan) {
@@ -839,14 +923,14 @@ function firstPlan(k, rel, { forms, fp, saved, canonical }) {
 
 function mutateFile(c, rel, n, k) {
   const sel = testsFor(k, rel);
-  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, runner: k.o.runner, python: k.ctx.python, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
+  const fp = fingerprint({ root: k.root, source: rel, tests: sel.selected, command: sel.command, timeoutFactor: UB_TIMEOUT_FACTOR, runner: k.o.runner, python: k.ctx.python, java: k.ctx.java, toolsDir: k.ctx.toolsDir, spawn: k.ctx.spawn });
   const saved = readState(k.root, rel);
   let forms = docsOf(k.root, rel).flatMap((d) => d.forms);
   if (needsProbe({ ctx: k.ctx, review: k.review, rel, forms, saved, fp })) {
     forms = probeForms(c, rel, n, sel, k);
     if (k.ctx.aborted) return { exit: null };
   }
-  const first = firstPlan(k, rel, { forms, fp, saved, canonical: sel.command === k.o.testCommand });
+  const first = firstPlan(k, rel, { forms, fp, saved, canonical: isCanonical(k, sel) });
   const { plan, run } = invokeRetry(c, rel, n, first, { sel, k });
   if (fp && isDone(run.exit)) writeState(k.root, rel, { fingerprint: fp, lines: plan.lines });
   return run.exit === null ? { exit: null } : mutationOf(k, rel, n, { plan, run, fp, sel });
@@ -875,9 +959,31 @@ function runMutators(c, ctx, o, tests) {
   ctx.results.mutator = exits.includes(null) ? null : Math.max(...exits);
 }
 
-// Con pytest crapper legge la copertura gia' prodotta.
+// Con pytest e maven crapper legge la copertura gia' prodotta.
 function crapperCommand(c, o) {
-  return o.runner === 'pytest' && c.tool === 'crapper' ? { ...c, args: ['--use-existing-coverage', ...c.args] } : c;
+  return (o.runner === 'pytest' || o.runner === 'maven') && c.tool === 'crapper' ? { ...c, args: ['--use-existing-coverage', ...c.args] } : c;
+}
+
+function coverageStep(ctx, o, tests) {
+  if (generateCoverage(o.root, o, tests, ctx)) return 0;
+  ctx.out(COVERAGE_FAILED[o.runner] || 'copertura lcov non generata: test falliti o lcov assente');
+  return 1;
+}
+
+// Con maven la copertura compila le classi lette da SpotBugs: gira prima del lint.
+function lintAndCoverage(ctx, o, tests) {
+  const steps = o.runner === 'maven' ? [coverageStep, lintPhase] : [lintPhase, coverageStep];
+  for (const step of steps) {
+    const code = step(ctx, o, tests);
+    if (code) return code;
+  }
+  return 0;
+}
+
+function receiptCoverage(ctx, o) {
+  if (o.runner === 'maven') return { coverage: ctx.coverage };
+  fs.copyFileSync(lcovPath(o.root, o.runner), path.join(ctx.logDir, 'lcov.info'));
+  return {};
 }
 
 function collectReceipt(plan, ctx, o, tests) {
@@ -885,12 +991,8 @@ function collectReceipt(plan, ctx, o, tests) {
   const tc = typecheckStep(ctx, o, tests);
   if (tc.code) return tc.code;
   ctx.typecheck = tc.entry;
-  const lintCode = lintPhase(ctx, o, tests);
-  if (lintCode) return lintCode;
-  if (!generateLcov(o.root, o, tests, ctx)) {
-    ctx.out('copertura lcov non generata: test falliti o lcov assente');
-    return 1;
-  }
+  const early = lintAndCoverage(ctx, o, tests);
+  if (early) return early;
   removeStaleCrap(o.root);
   plan.commands.forEach((c) => {
     if (ctx.aborted) return;
@@ -899,8 +1001,8 @@ function collectReceipt(plan, ctx, o, tests) {
     else runGuarded(crapperCommand(c, o), ctx);
   });
   if (ctx.aborted || Object.values(ctx.results).includes(null)) return 1;
-  fs.copyFileSync(lcovPath(o.root, o.runner), path.join(ctx.logDir, 'lcov.info'));
-  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck, lint: ctx.lint, lintPython: ctx.lintPython, python: ctx.python });
+  const cov = receiptCoverage(ctx, o);
+  const receipt = buildReceipt(o.root, o.receipt, { ...cov, files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck, lint: ctx.lint, lintPython: ctx.lintPython, lintJava: ctx.lintJava, python: ctx.python, java: ctx.java });
   writeAtomic(path.resolve(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
   ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
   return 0;
@@ -940,11 +1042,51 @@ function pythonErrors(ctx, o, parsed) {
   return found.errors;
 }
 
+const JAVA_UNREADABLE = 'versioni di Maven o Java non leggibili';
+const SPOTBUGS_FALLBACK = '4.10.5';
+const lintToolsFile = () => path.join(__dirname, '..', 'static-analysis', 'lint-tools.cjs');
+
+function spotbugsVersion(ctx) {
+  const exists = ctx.exists || fs.existsSync;
+  if (!exists(lintToolsFile())) return SPOTBUGS_FALLBACK;
+  return require(lintToolsFile()).SPOTBUGS_VERSION || SPOTBUGS_FALLBACK;
+}
+
+function mavenVersions(res) {
+  const text = `${textOf(res.stdout)}\n${textOf(res.stderr)}`;
+  const maven = /Apache Maven (\S+)/.exec(text);
+  const java = /Java version: ([^,\r\n]+),/.exec(text);
+  return maven && java ? { maven: maven[1], version: java[1].trim() } : null;
+}
+
+// Un solo spawn di Maven con -v: versioni di Maven e Java.
+function javaProbe(ctx, root) {
+  let res;
+  try {
+    const launcher = runners.mavenLauncher(root);
+    res = ctx.spawn(launcher.command, [...launcher.prefix, '-v'], { cwd: root, encoding: 'utf8', env: ctx.env });
+  } catch (e) {
+    return { errors: [e.message] };
+  }
+  const found = res && !res.error && res.status === 0 ? mavenVersions(res) : null;
+  if (!found) return { errors: [JAVA_UNREADABLE] };
+  const jacoco = runners.JACOCO_VERSION || '0.8.12';
+  return { errors: [], java: { version: found.version, maven: found.maven, jacoco, spotbugs: spotbugsVersion(ctx) } };
+}
+
+function javaErrors(ctx, o, parsed) {
+  if (parsed.runner !== 'maven') return [];
+  const found = javaProbe(ctx, o.root);
+  ctx.java = found.java;
+  return found.errors;
+}
+
 // Messaggi dei prerequisiti mancanti del runner, prima di qualsiasi esecuzione.
 function prereqErrors(ctx, o, parsed) {
   const files = [...parsed.tests, ...o.files.map(toPosix)];
   const base = runners.missingPrereqs(o.root, parsed.runner, { coverage: true, files, nodeVersion: nodeVersionOf(ctx) });
-  return [...base, ...pythonErrors(ctx, o, parsed), ...tscPrereqs(o.root, files)];
+  if (parsed.runner === 'maven' && base.length) return base;
+  return [...base, ...pythonErrors(ctx, o, parsed), ...javaErrors(ctx, o, parsed), ...tscPrereqs(o.root, files)];
 }
 
 // ---- controllo dei tipi con il tsc del progetto, prima della copertura ----
@@ -1042,10 +1184,10 @@ function lintFailure(res) {
   return res.signal ? `terminato da ${res.signal}` : `uscita ${res.status}`;
 }
 
-function spawnLint(ctx, o, base, files) {
+function spawnLint(ctx, o, base, files, step = {}) {
   const args = [lintScript(), 'check', '--base', base, '--json', ...files];
   try {
-    return ctx.spawn(process.execPath, args, { cwd: o.root, encoding: 'utf8', timeout: LINT_TIMEOUT, maxBuffer: 1 << 28 }) || {};
+    return ctx.spawn(process.execPath, args, { cwd: o.root, encoding: 'utf8', timeout: step.timeout || LINT_TIMEOUT, maxBuffer: 1 << 28 }) || {};
   } catch (e) {
     return { error: e };
   }
@@ -1105,10 +1247,11 @@ function lintFinish(ctx, o, { files, base, res, json, step }) {
   return lintReport(ctx, step, lintEntry(json, command, log, res.stdout));
 }
 
-// Passi lint: ESLint (JS/TS, chiave lint) e Ruff (Python, chiave lintPython).
+// Passi lint: ESLint (JS/TS, chiave lint), Ruff (Python, lintPython) e SpotBugs (Java, lintJava).
 const LINT_STEPS = [
   { key: 'lint', ext: LINT_EXT, none: 'nessun file JS/TS', label: 'lint', log: 'lint.log', failed: 'lint-failed.json', install: LINT_INSTALL },
   { key: 'lintPython', ext: /\.py$/i, none: 'nessun file Python', label: 'lintPython', log: 'lint-python.log', install: 'node tools/static-analysis/lint-tools.cjs install ruff' },
+  { key: 'lintJava', ext: /\.java$/i, none: 'nessun file Java', label: 'lintJava', log: 'lint-java.log', install: 'node tools/static-analysis/lint-tools.cjs install spotbugs', timeout: 660000 },
 ];
 
 function lintStep(ctx, o, tests, step = LINT_STEPS[0]) {
@@ -1118,7 +1261,7 @@ function lintStep(ctx, o, tests, step = LINT_STEPS[0]) {
   if (!exists(lintScript())) return lintStop(ctx, `${step.label} non eseguito: tools/static-analysis assente; aggiorna il kit Caronte`);
   const b = readReviewBase(o.root, o.receipt);
   if (b.error) return lintStop(ctx, b.error);
-  const res = spawnLint(ctx, o, b.base, files);
+  const res = spawnLint(ctx, o, b.base, files, step);
   const v = res.error ? { reason: lintFailure(res) } : lintVerdict(res, step);
   if (v.reason) return lintStop(ctx, `${step.label} non eseguito: ${v.reason}`);
   return lintFinish(ctx, o, { files, base: b.base, res, json: v.json, step });
@@ -1148,6 +1291,11 @@ function lintPhase(ctx, o, tests) {
   return 0;
 }
 
+// Maven: al massimo 2 worker del mutator.
+function workersFor(runner, workers) {
+  return runner === 'maven' ? Math.min(2, workers) : workers;
+}
+
 function runReceipt(plan, ctx, o0) {
   const parsed = runners.parseTestCommand(o0.testCommand);
   if (!parsed) {
@@ -1163,7 +1311,7 @@ function runReceipt(plan, ctx, o0) {
   const tests = parsed.tests;
   const logDir = path.resolve(o.root, o.receipt, 'output', 'logs');
   fs.mkdirSync(logDir, { recursive: true });
-  const rctx = { ...ctx, logDir, results: {}, mutations: {} };
+  const rctx = { ...ctx, logDir, results: {}, mutations: {}, workers: workersFor(o.runner, ctx.workers) };
   try {
     return withCoverageDir(o.root, () => collectReceipt(plan, rctx, o, tests), o.runner);
   } finally {
@@ -1205,11 +1353,30 @@ const CANARIES = {
       '',
     ].join('\n'),
   },
+  java: {
+    file: '__caronte_canary__.java',
+    lead: '',
+    src: [
+      'class __CaronteDryCanary__ {',
+      '  static java.util.List<String> scan(java.util.List<String> items, int limit) {',
+      '    java.util.List<String> out = new java.util.ArrayList<>();',
+      '    for (String item : items) {',
+      '      if (item.length() > limit) {',
+      '        out.add(item.trim() + ":" + limit);',
+      '      }',
+      '    }',
+      '    return out;',
+      '  }',
+      '}',
+      '',
+    ].join('\n'),
+  },
 };
 const COPY_SUFFIX = { '.js': '.ts', '.cjs': '.ts', '.mjs': '.ts', '.jsx': '.tsx' };
 const FAMILY = new Map([
   ...['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'].map((ext) => [ext, 'ts']),
   ['.py', 'py'],
+  ['.java', 'java'],
 ]);
 const NODE_CHECKED = new Set(['.js', '.cjs', '.mjs']);
 const CORPUS_SKIP = /(^|\/)(\.icm|coverage|target|\.metrics|node_modules|\.?venv|__pycache__|site-packages)\//;
@@ -1786,4 +1953,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { probeFailure, pythonSources: runners.pythonSources, lcovPath, withCoverageDir, generateLcov, prereqErrors, crapperCommand, makeCopies, lintPhase, LINT_STEPS, buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep, readReviewBase };
+module.exports = { probeFailure, pythonSources: runners.pythonSources, lcovPath, withCoverageDir, generateLcov, prereqErrors, crapperCommand, makeCopies, lintPhase, LINT_STEPS, buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep, readReviewBase, cleanJavaCoverage, surefireErrors, jacocoCoverage, coverageModules, mavenCoverageRun, generateCoverage, javaProbe, isCanonical, workersFor, lintAndCoverage, collectReceipt, saveJacocoLogs };

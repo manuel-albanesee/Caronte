@@ -1,0 +1,1930 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      8.25,
+      6.28,
+      5.04
+    ]
+  },
+  "stage": "02_runner_maven",
+  "createdAt": "2026-12-27T15:27:59.417Z",
+  "startedAt": "2026-12-27T15:26:10.278Z",
+  "finishedAt": "2026-12-27T15:27:59.417Z",
+  "testCommand": "node --test tests/ub-runners-java.test.cjs tests/ub-runners.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/rules.cjs",
+      "test": false,
+      "sha256": "53bda2423f2185532c48d61bf8372237b8f44bad5b94665510d4fbfabfa49836",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "53bda2423f2185532c48d61bf8372237b8f44bad5b94665510d4fbfabfa49836",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/ub-runners.test.cjs tests/ub-runners-java.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/ub-runners-java.test.cjs": {
+              "size": 17546,
+              "sha256": "5e6512d61b316bcb5af580a94b6c148b6f10067853004ae7cc12e02a7c8981b9"
+            },
+            "tests/ub-runners.test.cjs": {
+              "size": 15788,
+              "sha256": "abf6944ca7ab9c21ca660d169e3817bd18a36a45da4e2746bfb0b69504f7425c"
+            }
+          },
+          "deps": "e9d6dec4f9044087ebc162d5e3409a31ac64e4d7f2bf28e9e65f0e59be96abf0"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/qualita-java/02_runner_maven/output/logs/mutator-1.log",
+          "sha256": "c88adb9f230db1b7b6f7c6fff55eee5fdfc59a7849730dfbffabc8783eb67fd4"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/ub-runners.test.cjs tests/ub-runners-java.test.cjs",
+        "sites": 3,
+        "killed": 3,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 3,
+        "forms": [
+          {
+            "id": "defn/freezeEach",
+            "line": 4,
+            "endLine": 6,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/freeze",
+            "line": 8,
+            "endLine": 11,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "4f8a3b795631",
+            "outcome": "killed"
+          },
+          {
+            "id": "9e292ca8c248",
+            "outcome": "killed"
+          },
+          {
+            "id": "f3345eabf99c",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/ub-runners.test.cjs",
+            "tests/ub-runners-java.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "c6d7a359b37fd7f3278b3ce629267af1e17dc76931a20a0739d018d25735625d",
+          "after": "e11a65de868bb83992387ea4145159d19c0f76b1125fe2d11a08ba7e64d80874"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/runners.cjs",
+      "test": false,
+      "sha256": "b06e78e2fd30e9d97d038a4fd4e6cadef6bc491e36e62f6f3cba1bf566005030",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "b06e78e2fd30e9d97d038a4fd4e6cadef6bc491e36e62f6f3cba1bf566005030",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/ub-runners.test.cjs tests/ub-runners-java.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/ub-runners-java.test.cjs": {
+              "size": 17546,
+              "sha256": "5e6512d61b316bcb5af580a94b6c148b6f10067853004ae7cc12e02a7c8981b9"
+            },
+            "tests/ub-runners.test.cjs": {
+              "size": 15788,
+              "sha256": "abf6944ca7ab9c21ca660d169e3817bd18a36a45da4e2746bfb0b69504f7425c"
+            }
+          },
+          "deps": "7fae80d8ed66ff1818066c7661968b5319232d04da542376004062912305b061"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/qualita-java/02_runner_maven/output/logs/mutator-2.log",
+          "sha256": "b3c3622a0c7bd7639e0e26b6f0d6e12a94ccdbc774a9b8f553f4424203c43a22"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/ub-runners.test.cjs tests/ub-runners-java.test.cjs",
+        "sites": 101,
+        "killed": 94,
+        "survived": 0,
+        "uncovered": 7,
+        "executed": 94,
+        "forms": [
+          {
+            "id": "defn/isDash",
+            "line": 13,
+            "endLine": 13,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/splitCommand",
+            "line": 15,
+            "endLine": 18,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parsePrefixed",
+            "line": 21,
+            "endLine": 26,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseNode",
+            "line": 28,
+            "endLine": 35,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prefixOf",
+            "line": 38,
+            "endLine": 38,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/argsPrefix",
+            "line": 39,
+            "endLine": 39,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseVitest",
+            "line": 41,
+            "endLine": 41,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseJest",
+            "line": 42,
+            "endLine": 42,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parsePytest",
+            "line": 44,
+            "endLine": 44,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseMaven",
+            "line": 45,
+            "endLine": 45,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parserList",
+            "line": 55,
+            "endLine": 55,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseTestCommand",
+            "line": 57,
+            "endLine": 66,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatNode",
+            "line": 68,
+            "endLine": 68,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatVitest",
+            "line": 69,
+            "endLine": 69,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatJest",
+            "line": 70,
+            "endLine": 70,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatPytest",
+            "line": 71,
+            "endLine": 71,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatMaven",
+            "line": 72,
+            "endLine": 72,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/versionParts",
+            "line": 74,
+            "endLine": 74,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nativeTypeScript",
+            "line": 76,
+            "endLine": 80,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tsFlags",
+            "line": 83,
+            "endLine": 89,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nodeRun",
+            "line": 91,
+            "endLine": 91,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/vitestRun",
+            "line": 92,
+            "endLine": 92,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/jestRun",
+            "line": 93,
+            "endLine": 93,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pytestRun",
+            "line": 94,
+            "endLine": 94,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isPythonTest",
+            "line": 99,
+            "endLine": 99,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/pythonTop",
+            "line": 102,
+            "endLine": 105,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/pythonSources",
+            "line": 107,
+            "endLine": 110,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/pythonFor",
+            "line": 115,
+            "endLine": 119,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/nodeCoverage",
+            "line": 121,
+            "endLine": 126,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pytestCoverage",
+            "line": 128,
+            "endLine": 133,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/installed",
+            "line": 135,
+            "endLine": 135,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/vitestProvider",
+            "line": 137,
+            "endLine": 140,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/vitestCoverage",
+            "line": 142,
+            "endLine": 147,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/jestCoverage",
+            "line": 149,
+            "endLine": 154,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nodeTooOld",
+            "line": 156,
+            "endLine": 159,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nodePrereqs",
+            "line": 161,
+            "endLine": 168,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/vitestPrereqs",
+            "line": 170,
+            "endLine": 181,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/jestPrereqs",
+            "line": 183,
+            "endLine": 187,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pytestPrereqs",
+            "line": 189,
+            "endLine": 189,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toPosixPath",
+            "line": 198,
+            "endLine": 198,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/relativeTo",
+            "line": 201,
+            "endLine": 205,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/javaTestParts",
+            "line": 207,
+            "endLine": 211,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/javaTestSelector",
+            "line": 214,
+            "endLine": 218,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isFile",
+            "line": 220,
+            "endLine": 222,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pathDirs",
+            "line": 224,
+            "endLine": 227,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mvnNames",
+            "line": 229,
+            "endLine": 229,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/onPath",
+            "line": 231,
+            "endLine": 234,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenLauncher",
+            "line": 237,
+            "endLine": 243,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/findClassFiles",
+            "line": 247,
+            "endLine": 254,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenClassFile",
+            "line": 256,
+            "endLine": 265,
+            "sites": 13,
+            "killed": 13,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/testFileOf",
+            "line": 268,
+            "endLine": 272,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkMavenArgs",
+            "line": 274,
+            "endLine": 278,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenSelection",
+            "line": 281,
+            "endLine": 285,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenRun",
+            "line": 289,
+            "endLine": 292,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenCoverage",
+            "line": 294,
+            "endLine": 299,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenPrereqs",
+            "line": 301,
+            "endLine": 311,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenExec",
+            "line": 313,
+            "endLine": 313,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenBail",
+            "line": 316,
+            "endLine": 323,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mavenHead",
+            "line": 325,
+            "endLine": 328,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/moduleList",
+            "line": 330,
+            "endLine": 330,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportFile",
+            "line": 332,
+            "endLine": 335,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cleanSurefire",
+            "line": 338,
+            "endLine": 342,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/suiteTag",
+            "line": 344,
+            "endLine": 347,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/suiteNumber",
+            "line": 349,
+            "endLine": 352,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/executedIn",
+            "line": 354,
+            "endLine": 360,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/classExecuted",
+            "line": 362,
+            "endLine": 364,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/noTestMessage",
+            "line": 366,
+            "endLine": 368,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/surefireErrors",
+            "line": 371,
+            "endLine": 374,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/entry",
+            "line": 386,
+            "endLine": 389,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatTestCommand",
+            "line": 391,
+            "endLine": 391,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runArgs",
+            "line": 392,
+            "endLine": 392,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/executable",
+            "line": 393,
+            "endLine": 396,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/coverageArgs",
+            "line": 397,
+            "endLine": 399,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/missingPrereqs",
+            "line": 400,
+            "endLine": 400,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runnerVersion",
+            "line": 402,
+            "endLine": 409,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/bailCommand",
+            "line": 411,
+            "endLine": 415,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "dbbfaa118dff",
+            "outcome": "killed"
+          },
+          {
+            "id": "40d2380c00d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "c888df9cdeac",
+            "outcome": "killed"
+          },
+          {
+            "id": "a57ddae2dc6f",
+            "outcome": "killed"
+          },
+          {
+            "id": "078cc7bab17e",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc673e229893",
+            "outcome": "killed"
+          },
+          {
+            "id": "80da02e02449",
+            "outcome": "killed"
+          },
+          {
+            "id": "50c452b9fd1a",
+            "outcome": "killed"
+          },
+          {
+            "id": "e0fd51ce18d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea06fa2153bc",
+            "outcome": "killed"
+          },
+          {
+            "id": "28055698e055",
+            "outcome": "killed"
+          },
+          {
+            "id": "d7731a5cc71b",
+            "outcome": "killed"
+          },
+          {
+            "id": "30a3c8a9ca6c",
+            "outcome": "killed"
+          },
+          {
+            "id": "aec4721cdde6",
+            "outcome": "killed"
+          },
+          {
+            "id": "8dc4675c58b9",
+            "outcome": "killed"
+          },
+          {
+            "id": "390026113b83",
+            "outcome": "killed"
+          },
+          {
+            "id": "cb4494a18695",
+            "outcome": "killed"
+          },
+          {
+            "id": "bbac513fcc10",
+            "outcome": "killed"
+          },
+          {
+            "id": "f230da2a8341",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea0117aac632",
+            "outcome": "killed"
+          },
+          {
+            "id": "2e5e9344e92a",
+            "outcome": "killed"
+          },
+          {
+            "id": "817d782bb008",
+            "outcome": "killed"
+          },
+          {
+            "id": "acc9ccd0d66d",
+            "outcome": "killed"
+          },
+          {
+            "id": "9e4c20562f15",
+            "outcome": "killed"
+          },
+          {
+            "id": "c0538a15b046",
+            "outcome": "killed"
+          },
+          {
+            "id": "9029a2c3ce55",
+            "outcome": "killed"
+          },
+          {
+            "id": "505e94c4e820",
+            "outcome": "killed"
+          },
+          {
+            "id": "773c86c11a35",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ba65f04e519",
+            "outcome": "killed"
+          },
+          {
+            "id": "82dcbb7deb55",
+            "outcome": "killed"
+          },
+          {
+            "id": "197ae94a1f86",
+            "outcome": "killed"
+          },
+          {
+            "id": "68aa66fdbbc4",
+            "outcome": "killed"
+          },
+          {
+            "id": "494cbbd0c0be",
+            "outcome": "killed"
+          },
+          {
+            "id": "f1669b5b282b",
+            "outcome": "killed"
+          },
+          {
+            "id": "699402d4fbf8",
+            "outcome": "killed"
+          },
+          {
+            "id": "03883ab5c857",
+            "outcome": "killed"
+          },
+          {
+            "id": "e5ff30dd2d96",
+            "outcome": "killed"
+          },
+          {
+            "id": "30e7f0d19ca9",
+            "outcome": "killed"
+          },
+          {
+            "id": "63947729ee2c",
+            "outcome": "killed"
+          },
+          {
+            "id": "68fa27dd1311",
+            "outcome": "killed"
+          },
+          {
+            "id": "b03ef5f42101",
+            "outcome": "killed"
+          },
+          {
+            "id": "4df70cc47545",
+            "outcome": "killed"
+          },
+          {
+            "id": "0038879c6b79",
+            "outcome": "killed"
+          },
+          {
+            "id": "1aa2d72e9a9e",
+            "outcome": "killed"
+          },
+          {
+            "id": "d110a42b1042",
+            "outcome": "killed"
+          },
+          {
+            "id": "dc88efed1b95",
+            "outcome": "killed"
+          },
+          {
+            "id": "916f79e2dcfb",
+            "outcome": "killed"
+          },
+          {
+            "id": "2433d127791f",
+            "outcome": "killed"
+          },
+          {
+            "id": "d9cfbac9f108",
+            "outcome": "killed"
+          },
+          {
+            "id": "36af7ea12941",
+            "outcome": "killed"
+          },
+          {
+            "id": "20e94236d1ce",
+            "outcome": "killed"
+          },
+          {
+            "id": "51590002eb25",
+            "outcome": "killed"
+          },
+          {
+            "id": "7a41be2a9662",
+            "outcome": "killed"
+          },
+          {
+            "id": "baae5d9f0f25",
+            "outcome": "killed"
+          },
+          {
+            "id": "d789efe088b5",
+            "outcome": "killed"
+          },
+          {
+            "id": "2feca155b632",
+            "outcome": "killed"
+          },
+          {
+            "id": "628e445c1e2f",
+            "outcome": "killed"
+          },
+          {
+            "id": "028e4a852165",
+            "outcome": "killed"
+          },
+          {
+            "id": "b533e7def1b0",
+            "outcome": "killed"
+          },
+          {
+            "id": "8eb04f1408ef",
+            "outcome": "killed"
+          },
+          {
+            "id": "53b8133da147",
+            "outcome": "killed"
+          },
+          {
+            "id": "84f03f1dcb56",
+            "outcome": "killed"
+          },
+          {
+            "id": "58d552f4123d",
+            "outcome": "killed"
+          },
+          {
+            "id": "1456e565654f",
+            "outcome": "killed"
+          },
+          {
+            "id": "0cc5dfd18015",
+            "outcome": "killed"
+          },
+          {
+            "id": "c88e7cd9e288",
+            "outcome": "killed"
+          },
+          {
+            "id": "b34ac5e69c03",
+            "outcome": "killed"
+          },
+          {
+            "id": "91debd869449",
+            "outcome": "killed"
+          },
+          {
+            "id": "67ef49179c86",
+            "outcome": "killed"
+          },
+          {
+            "id": "fcc1e6b6ef73",
+            "outcome": "killed"
+          },
+          {
+            "id": "ed097cc9c766",
+            "outcome": "killed"
+          },
+          {
+            "id": "d8fd59a4a554",
+            "outcome": "killed"
+          },
+          {
+            "id": "d3c8ac068ae0",
+            "outcome": "killed"
+          },
+          {
+            "id": "9df673dbef7c",
+            "outcome": "killed"
+          },
+          {
+            "id": "eec97b84f9e9",
+            "outcome": "killed"
+          },
+          {
+            "id": "fd6245bbf058",
+            "outcome": "killed"
+          },
+          {
+            "id": "43db3787f189",
+            "outcome": "killed"
+          },
+          {
+            "id": "3f71107f4387",
+            "outcome": "killed"
+          },
+          {
+            "id": "eb548a76ba36",
+            "outcome": "killed"
+          },
+          {
+            "id": "41ed79d8b059",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e9eb2387e58",
+            "outcome": "killed"
+          },
+          {
+            "id": "51036110fd49",
+            "outcome": "killed"
+          },
+          {
+            "id": "9b7af5cec59f",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0bbb667e987",
+            "outcome": "killed"
+          },
+          {
+            "id": "07b4d44ab8c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "245771aa7139",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e98db936c6b",
+            "outcome": "killed"
+          },
+          {
+            "id": "53ed086be263",
+            "outcome": "killed"
+          },
+          {
+            "id": "faceea64c57e",
+            "outcome": "killed"
+          },
+          {
+            "id": "27762840427a",
+            "outcome": "killed"
+          },
+          {
+            "id": "f66c294546da",
+            "outcome": "killed"
+          },
+          {
+            "id": "dfd2d4c0cd68",
+            "outcome": "killed"
+          },
+          {
+            "id": "ce9aa663f5aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1dee41b4c37",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/ub-runners.test.cjs",
+            "tests/ub-runners-java.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "1512aabf5a076bbb2a57121756301155776e24340ccbc3c6f9fea4cfb14df934",
+          "after": "50ab619904ad401d27323ba8ab730a98116231df810bb7fb26eb220c2fb2c722"
+        }
+      }
+    },
+    {
+      "path": "tests/ub-runners-java.test.cjs",
+      "test": true,
+      "sha256": "5e6512d61b316bcb5af580a94b6c148b6f10067853004ae7cc12e02a7c8981b9"
+    },
+    {
+      "path": "tests/ub-runners.test.cjs",
+      "test": true,
+      "sha256": "abf6944ca7ab9c21ca660d169e3817bd18a36a45da4e2746bfb0b69504f7425c"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/qualita-java/02_runner_maven/output/logs/lcov.info",
+    "sha256": "c26bac4a8213702d4aca4262adeb792541327d7b2cf4c64451f667e689f68a9b"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/qualita-java/02_runner_maven/output/logs/crapper.log",
+      "logSha256": "599c7313314214da1a15ffa3902a5ff7179392ab433abc4662208ec76e20ae06"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/qualita-java/02_runner_maven/output/logs/dryer.log",
+      "logSha256": "950fd24c080a25f98da2ebf56757f3fa2d6a3fd7631de29990eb8b33e285f4f4"
+    },
+    "mutator": {
+      "exit": 0,
+      "log": ".icm/qualita-java/02_runner_maven/output/logs/mutator.log",
+      "logSha256": "979474c4b3b88d53afdc452a934beec7111fa3bd58fc486e71c57806853fcd81"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/qualita-java/02_runner_maven/output/logs/dry.edn",
+      "sha256": "8947640c0bf4ba5da483304a76ad3002cadf46345dbd8ec1881c00137924d5eb"
+    },
+    "corpus": {
+      "count": 287,
+      "sha256": "f8d5f8be5343c9c983ada139e3ea1c7545942dcf5e593ad573d849d391b8c694"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/rules.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/runners.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ub-runners-java.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ub-runners.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "682c9f4a6c91",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": ".claude/routing/runners.cjs",
+          "start": 344,
+          "end": 347,
+          "sha256": "814f58198480929604793c92524a7876c9681a6b773dde0258eaaa52fc3a2ff9"
+        },
+        "right": {
+          "file": "tools/caronte-bench/review.cjs",
+          "start": 37,
+          "end": 40,
+          "sha256": "24cdc9b31750687d5c82c767248b8c8349ae9adc9a6b927fecd5de686e23182c"
+        }
+      },
+      {
+        "id": "726f1b1cb45b",
+        "score": 0.906976744186,
+        "touched": true,
+        "left": {
+          "file": ".claude/routing/runners.cjs",
+          "start": 349,
+          "end": 352,
+          "sha256": "fe514d6c031ff5911267c4d1949e790b8803e7f7637eb189e4e9c8b5a39684ea"
+        },
+        "right": {
+          "file": "tools/ub-quality/ub-quality.cjs",
+          "start": 208,
+          "end": 211,
+          "sha256": "388763b19d090446eb0d6a12a5ab4e8d3fbe03d7d769f7ce764c47b92e3970ea"
+        }
+      }
+    ],
+    "untouched": 171
+  },
+  "lint": {
+    "analyzer": "eslint",
+    "tool": "eslint@10.17.0",
+    "rulesSha256": "a787fe96c6209137a5e6cab685776a39e80611b1621bb86479986f0a1df3ccb0",
+    "command": "node tools/static-analysis/lint.cjs check --base 8bf6d3a2724fd27439f66c65c3f0e4d4b1524e01 --json tests/ub-runners-java.test.cjs tests/ub-runners.test.cjs .claude/routing/rules.cjs .claude/routing/runners.cjs",
+    "exit": 0,
+    "base": "8bf6d3a2724fd27439f66c65c3f0e4d4b1524e01",
+    "files": [
+      "tests/ub-runners-java.test.cjs",
+      "tests/ub-runners.test.cjs",
+      ".claude/routing/rules.cjs",
+      ".claude/routing/runners.cjs"
+    ],
+    "new": [],
+    "old": [],
+    "fixed": [],
+    "excepted": [],
+    "log": ".icm/qualita-java/02_runner_maven/output/logs/lint.log",
+    "logSha256": "4cfe8d51a31d9d7461242bf1adf0ccae83df933c74ac4b4360c1498017c220b9"
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/rules.cjs",
+      "name": "freeze",
+      "line": 8,
+      "endLine": 11,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/rules.cjs",
+      "name": "freezeEach",
+      "line": 4,
+      "endLine": 6,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pythonFor",
+      "line": 115,
+      "endLine": 119,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "nodePrereqs",
+      "line": 161,
+      "endLine": 168,
+      "crap": 6.0703
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "isPythonTest",
+      "line": 99,
+      "endLine": 99,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenLauncher",
+      "line": 237,
+      "endLine": 243,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenPrereqs",
+      "line": 301,
+      "endLine": 311,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pythonTop",
+      "line": 102,
+      "endLine": 105,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenClassFile",
+      "line": 256,
+      "endLine": 265,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "vitestPrereqs",
+      "line": 170,
+      "endLine": 181,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "findClassFiles",
+      "line": 247,
+      "endLine": 254,
+      "crap": 4.0741
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parseNode",
+      "line": 28,
+      "endLine": 35,
+      "crap": 4.0219
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "bailCommand",
+      "line": 411,
+      "endLine": 415,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "nativeTypeScript",
+      "line": 76,
+      "endLine": 80,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parsePrefixed",
+      "line": 21,
+      "endLine": 26,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parseTestCommand",
+      "line": 57,
+      "endLine": 66,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "runnerVersion",
+      "line": 402,
+      "endLine": 409,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "testFileOf",
+      "line": 268,
+      "endLine": 272,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "cleanSurefire",
+      "line": 338,
+      "endLine": 342,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "executedIn",
+      "line": 354,
+      "endLine": 360,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "javaTestParts",
+      "line": 207,
+      "endLine": 211,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "moduleList",
+      "line": 330,
+      "endLine": 330,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "nodeTooOld",
+      "line": 156,
+      "endLine": 159,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pathDirs",
+      "line": 224,
+      "endLine": 227,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "relativeTo",
+      "line": 201,
+      "endLine": 205,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "vitestProvider",
+      "line": 137,
+      "endLine": 140,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "checkMavenArgs",
+      "line": 274,
+      "endLine": 278,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "entry",
+      "line": 386,
+      "endLine": 389,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "executable",
+      "line": 393,
+      "endLine": 396,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "formatPytest",
+      "line": 71,
+      "endLine": 71,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "isFile",
+      "line": 220,
+      "endLine": 222,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "javaTestSelector",
+      "line": 214,
+      "endLine": 218,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "jestPrereqs",
+      "line": 183,
+      "endLine": 187,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenBail",
+      "line": 316,
+      "endLine": 323,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenSelection",
+      "line": 281,
+      "endLine": 285,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mvnNames",
+      "line": 229,
+      "endLine": 229,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parsePytest",
+      "line": 44,
+      "endLine": 44,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parserList",
+      "line": 55,
+      "endLine": 55,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pytestCoverage",
+      "line": 128,
+      "endLine": 133,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pytestPrereqs",
+      "line": 189,
+      "endLine": 189,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pythonSources",
+      "line": 107,
+      "endLine": 110,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "splitCommand",
+      "line": 15,
+      "endLine": 18,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "suiteNumber",
+      "line": 349,
+      "endLine": 352,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "suiteTag",
+      "line": 344,
+      "endLine": 347,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "tsFlags",
+      "line": 83,
+      "endLine": 89,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "argsPrefix",
+      "line": 39,
+      "endLine": 39,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "classExecuted",
+      "line": 362,
+      "endLine": 364,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "coverageArgs",
+      "line": 397,
+      "endLine": 399,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "formatJest",
+      "line": 70,
+      "endLine": 70,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "formatMaven",
+      "line": 72,
+      "endLine": 72,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "formatNode",
+      "line": 68,
+      "endLine": 68,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "formatTestCommand",
+      "line": 391,
+      "endLine": 391,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "formatVitest",
+      "line": 69,
+      "endLine": 69,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "installed",
+      "line": 135,
+      "endLine": 135,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "isDash",
+      "line": 13,
+      "endLine": 13,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "jestCoverage",
+      "line": 149,
+      "endLine": 154,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "jestRun",
+      "line": 93,
+      "endLine": 93,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenCoverage",
+      "line": 294,
+      "endLine": 299,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenExec",
+      "line": 313,
+      "endLine": 313,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenHead",
+      "line": 325,
+      "endLine": 328,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "mavenRun",
+      "line": 289,
+      "endLine": 292,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "missingPrereqs",
+      "line": 400,
+      "endLine": 400,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "noTestMessage",
+      "line": 366,
+      "endLine": 368,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "nodeCoverage",
+      "line": 121,
+      "endLine": 126,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "nodeRun",
+      "line": 91,
+      "endLine": 91,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "onPath",
+      "line": 231,
+      "endLine": 234,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parseJest",
+      "line": 42,
+      "endLine": 42,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parseMaven",
+      "line": 45,
+      "endLine": 45,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "parseVitest",
+      "line": 41,
+      "endLine": 41,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "prefixOf",
+      "line": 38,
+      "endLine": 38,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "pytestRun",
+      "line": 94,
+      "endLine": 94,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "reportFile",
+      "line": 332,
+      "endLine": 335,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "runArgs",
+      "line": 392,
+      "endLine": 392,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "surefireErrors",
+      "line": 371,
+      "endLine": 374,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "toPosixPath",
+      "line": 198,
+      "endLine": 198,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "versionParts",
+      "line": 74,
+      "endLine": 74,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "vitestCoverage",
+      "line": 142,
+      "endLine": 147,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/runners.cjs",
+      "name": "vitestRun",
+      "line": 92,
+      "endLine": 92,
+      "crap": 1
+    }
+  ],
+  "survivors": [],
+  "uncovered": [
+    {
+      "id": "5c188ec71de9",
+      "file": ".claude/routing/runners.cjs",
+      "form": "defn/isPythonTest",
+      "line": 99,
+      "endLine": 99,
+      "count": 1
+    },
+    {
+      "id": "df03e0198b18",
+      "file": ".claude/routing/runners.cjs",
+      "form": "defn/pythonTop",
+      "line": 102,
+      "endLine": 105,
+      "count": 4
+    },
+    {
+      "id": "5b793b3f81b6",
+      "file": ".claude/routing/runners.cjs",
+      "form": "defn/pythonSources",
+      "line": 107,
+      "endLine": 110,
+      "count": 1
+    },
+    {
+      "id": "f4de2a6f7ce7",
+      "file": ".claude/routing/runners.cjs",
+      "form": "defn/pythonFor",
+      "line": 115,
+      "endLine": 119,
+      "count": 1
+    }
+  ]
+}

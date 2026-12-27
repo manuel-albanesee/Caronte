@@ -3,6 +3,7 @@
 const path = require('node:path');
 const eslintRules = require('./eslint-rules.cjs');
 const ruffRules = require('./ruff-rules.cjs');
+const spotbugsRules = require('./spotbugs-rules.cjs');
 const lintTools = require('./lint-tools.cjs');
 
 const LINT_DIR = '.caronte/lint';
@@ -17,6 +18,7 @@ const ANALYZERS = [
     runner: path.join(__dirname, 'eslint-runner.cjs'),
     toolId: () => `eslint@${lintTools.PINNED.eslint}`,
     check: opts => lintTools.check(opts),
+    timeoutMs: 120000,
   },
   {
     id: 'ruff',
@@ -27,6 +29,20 @@ const ANALYZERS = [
     runner: path.join(__dirname, 'ruff-runner.cjs'),
     toolId: () => `ruff@${lintTools.RUFF_VERSION}`,
     check: opts => lintTools.checkRuff(opts),
+    timeoutMs: 120000,
+  },
+  {
+    id: 'spotbugs',
+    matches: relPath => spotbugsRules.LINT_FILE.test(relPath),
+    rules: spotbugsRules,
+    baseline: `${LINT_DIR}/spotbugs-baseline.json`,
+    exceptions: `${LINT_DIR}/spotbugs-exceptions.json`,
+    runner: path.join(__dirname, 'spotbugs-runner.cjs'),
+    toolId: () => `spotbugs@${lintTools.SPOTBUGS_VERSION}`,
+    check: opts => lintTools.checkSpotbugs(opts),
+    needsBuild: true,
+    identity: 'member',
+    timeoutMs: 600000,
   },
 ];
 

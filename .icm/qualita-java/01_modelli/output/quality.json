@@ -1,0 +1,270 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      1.74,
+      2.9,
+      3.68
+    ]
+  },
+  "stage": "01_modelli",
+  "createdAt": "2026-12-27T20:18:56.166Z",
+  "startedAt": "2026-12-27T20:17:58.572Z",
+  "finishedAt": "2026-12-27T20:18:56.166Z",
+  "testCommand": "node --test tests/formal-java-quality.test.cjs",
+  "files": [
+    {
+      "path": "formal/java-quality/queries.cjs",
+      "test": false,
+      "sha256": "11e0959b5be2f94b1b1e2841f077d687e411ad6a529976167136fbabf7f0105a",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "11e0959b5be2f94b1b1e2841f077d687e411ad6a529976167136fbabf7f0105a",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/formal-java-quality.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-java-quality.test.cjs": {
+              "size": 3257,
+              "sha256": "517de157fe26de35f18e0f1ad88761acbd14f58f05ba5aa89b2d3ede8d5c546a"
+            }
+          },
+          "deps": "b55a06da05636ce1181a509db5c85cbe756befe42c218e2b874e5cc3f5b9cdac"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/qualita-java/01_modelli/output/logs/mutator-1.log",
+          "sha256": "77c195a90fdb3302fe5982e1fd7aaf89d53e07bfd51b0512725ab8455c2a61bd"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/formal-java-quality.test.cjs",
+        "sites": 3,
+        "killed": 3,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 3,
+        "forms": [
+          {
+            "id": "defn/multiset",
+            "line": 12,
+            "endLine": 12,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/asSet",
+            "line": 14,
+            "endLine": 14,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withLine",
+            "line": 16,
+            "endLine": 16,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/moved",
+            "line": 18,
+            "endLine": 18,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/second",
+            "line": 19,
+            "endLine": 19,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spec",
+            "line": 21,
+            "endLine": 23,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/queries",
+            "line": 39,
+            "endLine": 41,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "5209fbfb2de8",
+            "outcome": "killed"
+          },
+          {
+            "id": "e61bd87347ed",
+            "outcome": "killed"
+          },
+          {
+            "id": "d2011934b1a9",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/formal-java-quality.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "c3ab5aee0e22354bc093e81856687a36e73110b978a572d79fd8fe60c61b708e"
+        }
+      }
+    },
+    {
+      "path": "tests/formal-java-quality.test.cjs",
+      "test": true,
+      "sha256": "517de157fe26de35f18e0f1ad88761acbd14f58f05ba5aa89b2d3ede8d5c546a"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/qualita-java/01_modelli/output/logs/lcov.info",
+    "sha256": "9dda6a6ad0810f70f2f68a7c54bbd70cd579f5404a1cf9f5e73a8faaa25f6f33"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/qualita-java/01_modelli/output/logs/crapper.log",
+      "logSha256": "776c1cd0a85a30c07c77043f7ee6531a9cd8581fccd0bf44ad9d81445704af3a"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/qualita-java/01_modelli/output/logs/dryer.log",
+      "logSha256": "cc9e36d97234dfa1cb7015c55a1bcef604871ba1e8185461ba4be2ed5879ea57"
+    },
+    "mutator": {
+      "exit": 0,
+      "log": ".icm/qualita-java/01_modelli/output/logs/mutator.log",
+      "logSha256": "77c195a90fdb3302fe5982e1fd7aaf89d53e07bfd51b0512725ab8455c2a61bd"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/qualita-java/01_modelli/output/logs/dry.edn",
+      "sha256": "dc2f6398c3bc254eb67bf2f125250cfe1618a0edd99c1095226b8b2a9b1e6eb7"
+    },
+    "corpus": {
+      "count": 288,
+      "sha256": "75a64c99c9750bc9dc277a9843bf82ec796fc68a20ec8921920679d7365f41ca"
+    },
+    "analyzed": [
+      {
+        "file": "formal/java-quality/queries.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-java-quality.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 180
+  },
+  "lint": {
+    "analyzer": "eslint",
+    "tool": "eslint@10.17.0",
+    "rulesSha256": "a787fe96c6209137a5e6cab685776a39e80611b1621bb86479986f0a1df3ccb0",
+    "command": "node tools/static-analysis/lint.cjs check --base 8bf6d3a2724fd27439f66c65c3f0e4d4b1524e01 --json tests/formal-java-quality.test.cjs formal/java-quality/queries.cjs",
+    "exit": 0,
+    "base": "8bf6d3a2724fd27439f66c65c3f0e4d4b1524e01",
+    "files": [
+      "tests/formal-java-quality.test.cjs",
+      "formal/java-quality/queries.cjs"
+    ],
+    "new": [],
+    "old": [],
+    "fixed": [],
+    "excepted": [],
+    "log": ".icm/qualita-java/01_modelli/output/logs/lint.log",
+    "logSha256": "5ad520f040ddb16a9c0ae2201a6df01c1b18d2139be1773fa50cf7ffbcd2c855"
+  },
+  "crap": [
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "asSet",
+      "line": 14,
+      "endLine": 14,
+      "crap": 1
+    },
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "moved",
+      "line": 18,
+      "endLine": 18,
+      "crap": 1
+    },
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "multiset",
+      "line": 12,
+      "endLine": 12,
+      "crap": 1
+    },
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "queries",
+      "line": 39,
+      "endLine": 41,
+      "crap": 1
+    },
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "second",
+      "line": 19,
+      "endLine": 19,
+      "crap": 1
+    },
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "spec",
+      "line": 21,
+      "endLine": 23,
+      "crap": 1
+    },
+    {
+      "file": "formal/java-quality/queries.cjs",
+      "name": "withLine",
+      "line": 16,
+      "endLine": 16,
+      "crap": 1
+    }
+  ],
+  "survivors": [],
+  "uncovered": []
+}

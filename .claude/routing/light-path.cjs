@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const qr = require('./quality-receipt.cjs');
 const icm = require('./icm.cjs');
-const { RUNNER_NAMES } = require('./runners.cjs');
+const { RUNNER_NAMES, testFileOf } = require('./runners.cjs');
 
 const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TOOLS = ['crapper', 'dryer', 'mutator'];
@@ -352,12 +352,34 @@ function runnerMotivi(plan, lp) {
   if (plan.tests.some((t) => t.runner === 'node' && extOf(t.file) === '.tsx')) motivi.push('node --test non esegue .tsx: usa vitest o jest');
   return motivi;
 }
+const MAVEN_MSG = 'Modifica a pom.xml o a più moduli Maven: serve la catena ICM';
+const isPom = (f) => path.posix.basename(f.replace(/\\/g, '/')) === 'pom.xml';
+const MAVEN_FILE = /(^|\/)(\.mvn\/|mvnw(\.cmd)?$)/;
+const JAVA_MODULE = /^(?:(.*)\/)?src\/(?:main|test)\/java\//;
+// Moduli toccati dai file Java e dai pom usati come test ('' e' la radice).
+function mavenModules(all, testPoms) {
+  return new Set([
+    ...all.map((f) => JAVA_MODULE.exec(f)).filter(Boolean).map((m) => m[1] || ''),
+    ...testPoms.map((d) => (d === '.' ? '' : d)),
+  ]);
+}
+// pom.xml, wrapper o piu moduli Maven: solo la catena ICM, perche la ricevuta copre un modulo.
+function mavenMotivi(plan) {
+  const norm = (f) => f.replace(/\\/g, '/');
+  const isTestPom = (t) => t.runner === 'maven' && isPom(t.file);
+  const testPoms = plan.tests.filter(isTestPom).map((t) => path.posix.dirname(norm(t.file)));
+  const all = [...plan.files, ...plan.tests.filter((t) => !isTestPom(t)).map((t) => t.file)].map(norm);
+  const maven = all.filter((f) => isPom(f) || MAVEN_FILE.test(f));
+  if (!maven.length && !testPoms.length && !all.some((f) => extOf(f) === '.java')) return [];
+  return maven.length || mavenModules(all, testPoms).size > 1 ? [MAVEN_MSG] : [];
+}
 function qualityReady(plan, lp, toolsDir) {
   const nonTest = plan.files.filter((f) => !isTest(f));
   if (!nonTest.some((f) => !lp.docExt.includes(extOf(f)))) return { ok: true, motivi: [] };
   const motivi = [
     ...runnerMotivi(plan, lp),
-    ...nonTest.filter((f) => !lp.docExt.includes(extOf(f)) && !lp.qualityExt.includes(extOf(f)))
+    ...mavenMotivi(plan),
+    ...nonTest.filter((f) => !isPom(f) && !lp.docExt.includes(extOf(f)) && !lp.qualityExt.includes(extOf(f)))
       .map((f) => f + ': estensione ' + extOf(f) + ' senza ricevuta di qualità'),
   ];
   const missing = TOOLS.filter((t) => !fs.existsSync(path.join(toolsDir, t)));
@@ -443,10 +465,13 @@ function remedyOpen(root, id, x) {
   const light = state(root, id, 'light.json');
   return Boolean(light) && light.remediates === x && !isClosed(root, id) && !hasReview(root, id);
 }
-const receiptTests = (root, id) => ((state(root, id, 'plan.json') || {}).tests || []).filter((t) => RUNNER_NAMES.includes(t.runner)).map((t) => t.file);
+const receiptTests = (root, id) => [...new Set(((state(root, id, 'plan.json') || {}).tests || []).filter((t) => RUNNER_NAMES.includes(t.runner)).map((t) => testFileOf(root, t)))];
+function ownTestFile(root, t) {
+  try { return testFileOf(root, t); } catch { return t.file; }
+}
 function requireIncluded(root, plan, d) {
   const files = d.codeFiles.filter((f) => !plan.files.includes(f));
-  const own = new Set(plan.tests.map((t) => t.file));
+  const own = new Set(plan.tests.flatMap((t) => [t.file, ownTestFile(root, t)]));
   const tests = receiptTests(root, d.id).filter((f) => !own.has(f));
   if (!files.length && !tests.length) return;
   throw deny('RIMEDIO: ' + plan.id + ' deve includere tra i file ' + (files.join(', ') || 'nessuno') + ' e tra i test ' + (tests.join(', ') || 'nessuno') + '.');

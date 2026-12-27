@@ -135,7 +135,7 @@ const RUFF = LINT_STEPS[1];
 const ok = (list) => ({ status: 0, stdout: (list.some(isPy) ? ruffJson : eslintJson)(list) });
 
 test('tabella dei passi: ESLint predefinito e Ruff', () => {
-  assert.deepEqual(LINT_STEPS.map((s) => s.key), ['lint', 'lintPython']);
+  assert.deepEqual(LINT_STEPS.map((s) => s.key), ['lint', 'lintPython', 'lintJava']);
   assert.equal(RUFF.install, RUFF_INSTALL);
   assert.equal(LINT_STEPS[0].install, ESLINT_INSTALL);
 });

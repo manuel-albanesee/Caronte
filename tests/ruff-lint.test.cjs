@@ -385,7 +385,7 @@ test('CLI: nome sconosciuto o doppio esce con 2 e uso', () => {
   for (const argv of [['check', 'x'], ['install', 'ruff', 'eslint'], ['x', 'ruff']]) {
     const r = runCli(argv, s.opts);
     assert.equal(r.code, 2);
-    assert.deepEqual(r.err, ['uso: lint-tools.cjs install|check [eslint|ruff] [--json]']);
+    assert.deepEqual(r.err, ['uso: lint-tools.cjs install|check [eslint|ruff|spotbugs] [--json]']);
   }
 });
 

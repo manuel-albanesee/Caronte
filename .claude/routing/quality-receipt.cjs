@@ -141,12 +141,12 @@ function loadPlanOf(root, id) {
   }
 }
 
-function planTests(plan, given) {
+function planTests(plan, given, root) {
   const admitted = (plan.tests || []).filter((t) => runners.RUNNER_NAMES.includes(t.runner));
   if (!admitted.length) throw new Error('nessun test con ricevuta di qualità nel piano');
   const names = [...new Set(admitted.map((t) => t.runner))];
   if (names.length > 1) throw new Error(`runner diversi nello stesso piano: ${names.join(', ')}`);
-  const own = admitted.map((t) => t.file);
+  const own = [...new Set(admitted.map((t) => runners.testFileOf(root, t)))];
   if (!given) return own;
   const extra = given.filter((t) => !own.includes(t));
   if (extra.length) throw new Error(`tests fuori piano: ${extra.join(' ')}`);
@@ -198,7 +198,7 @@ function planTarget(root, id, spawn) {
       if (base !== rev.baseCommit) throw new Error(`baseCommit di review.json non corrisponde alla base ammessa (${rev.baseRef || 'baseline del piano'})`);
       return base;
     },
-    tests: (given) => planTests(plan, given),
+    tests: (given) => planTests(plan, given, root),
   };
 }
 
@@ -314,9 +314,28 @@ function runTests(root, quality, tests, spawn) {
   if (!runner) return [];
   const missing = runners.missingPrereqs(root, runner, { coverage: false, files: tests });
   if (missing.length) return missing;
-  const args = runners.runArgs(runner, tests, process.versions.node);
+  const sel = runner === 'maven' ? runners.javaTestSelector(tests, root) : null;
+  const mods = sel ? reportModules(tests, root) : [];
+  if (sel) runners.cleanSurefire(root, mods, sel.classes);
+  const startMs = Date.now();
+  const args = runners.runArgs(runner, tests, process.versions.node, root);
   const r = spawn(runners.executable(runner, root), args, { cwd: root, encoding: 'utf8', env: childEnv(runner) });
-  return failReasons(runner, r.status, tests);
+  return [...failReasons(runner, r.status, tests), ...mavenGreenReasons(root, sel, r.status, startMs, mods)];
+}
+
+// Verde falso: uscita 0 ma nessun report surefire nuovo con test eseguiti.
+function mavenGreenReasons(root, sel, status, startMs, mods) {
+  if (!sel || status !== 0) return [];
+  return runners.surefireErrors(root, mods, sel.classes, startMs);
+}
+
+const JAVA_TEST_MODULE = /^(?:(.*?)\/)?src\/test\/java\//;
+
+// Moduli dove stanno i report dei test ('' e' la radice); sel.modules e' vuoto se un test sta nella radice.
+function reportModules(tests, root) {
+  const rel = (t) => toPosix(path.isAbsolute(t) ? path.relative(root, t) : t);
+  const found = tests.map((t) => JAVA_TEST_MODULE.exec(rel(t))).filter(Boolean).map((m) => m[1] || '');
+  return [...new Set(found)].sort();
 }
 
 // Ambiente del figlio: senza NODE_TEST_CONTEXT; pytest non scrive bytecode nel repository.
@@ -340,6 +359,16 @@ function pythonReasons(quality) {
   if (runnerOf(quality) !== 'pytest') return [];
   const p = quality.python;
   return isObj(p) && nonEmptyStr(p.version) && nonEmptyStr(p.pytest) ? [] : ['ricevuta Python incompleta: mancano le versioni di Python o pytest; rigenera la ricevuta'];
+}
+
+const JAVA_INCOMPLETE = 'ricevuta Java incompleta: mancano le versioni di Java, Maven, JaCoCo o SpotBugs; rigenera la ricevuta';
+
+// Con Maven la ricevuta deve dichiarare le versioni di Java, Maven, JaCoCo e SpotBugs.
+function javaReasons(quality) {
+  if (runnerOf(quality) !== 'maven') return [];
+  const j = quality.java;
+  const ok = isObj(j) && ['version', 'maven', 'jacoco', 'spotbugs'].every((k) => nonEmptyStr(j[k]));
+  return ok ? [] : [JAVA_INCOMPLETE];
 }
 
 function shaReason(name, rel, entry, current) {
@@ -369,12 +398,54 @@ function logReason(label, buf, expected) {
   return rawSha(buf) === expected ? [] : [`${label}: sha256 del log diverso dalla ricevuta`];
 }
 
-function checkCoverage(root, quality, outputs) {
+const JAVA_MAIN = /^(?:(.*?)\/)?src\/main\/java\/(?:(.+)\/)?([^/]+\.java)$/;
+
+// Sorgenti .java di produzione tra gli output, con modulo, package e nome del file.
+function javaSources(outputs) {
+  return sourceFiles(outputs).map((f) => ({ f, m: JAVA_MAIN.exec(toPosix(f)) })).filter((x) => x.m)
+    .map(({ f, m }) => ({ file: f, module: m[1] || '', pkg: m[2] || '', name: m[3] }));
+}
+
+const jacocoPathOf = (module) => (module ? `${module}/target/site/jacoco/jacoco.xml` : 'target/site/jacoco/jacoco.xml');
+
+// Il file e' elencato nel suo package del report JaCoCo.
+function inJacocoXml(xml, src) {
+  const head = `name="${src.pkg}"`;
+  return xml.split('<package ').slice(1).some((part) => part.startsWith(head) && part.includes(`<sourcefile name="${src.name}"`));
+}
+
+function jacocoXmlOf(root, files, module) {
+  const entry = files.find((e) => isObj(e) && toPosix(e.path) === jacocoPathOf(module));
+  const buf = entry && isStr(entry.log) ? readOpt(path.resolve(root, entry.log)) : null;
+  return buf === null ? '' : buf.toString('utf8');
+}
+
+function jacocoEntryReasons(root, e) {
+  if (!isObj(e) || !isStr(e.path) || !isStr(e.log)) return ['copertura jacoco: voce senza path o log'];
+  return logReason(`jacoco ${e.path}`, readOpt(path.resolve(root, e.log)), e.sha256);
+}
+
+function jacocoReasons(root, quality, outputs) {
+  const files = quality.coverage.files;
+  if (runnerOf(quality) !== 'maven') return ['copertura jacoco ammessa solo con il runner maven'];
+  if (!Array.isArray(files)) return ['copertura jacoco: files deve essere un array'];
+  const absent = javaSources(outputs).filter((s) => !inJacocoXml(jacocoXmlOf(root, files, s.module), s));
+  return [...files.flatMap((e) => jacocoEntryReasons(root, e)), ...absent.map((s) => `${s.file} assente dalla copertura JaCoCo`)];
+}
+
+function lcovReasons(root, quality, outputs) {
   const cov = quality.coverage;
   const buf = readOpt(path.resolve(root, cov.log));
   const sf = buf === null ? [] : toPosix(buf.toString('utf8')).split('\n').filter((l) => l.startsWith('SF:'));
   const absent = sourceFiles(outputs).filter((f) => !sf.some((l) => l.endsWith(f)));
   return [...logReason('coverage', buf, cov.sha256), ...absent.map((f) => `${f} assente dalla copertura lcov`)];
+}
+
+function checkCoverage(root, quality, outputs) {
+  const format = isObj(quality.coverage) ? quality.coverage.format : undefined;
+  if (format === 'jacoco') return jacocoReasons(root, quality, outputs);
+  if (runnerOf(quality) === 'maven') return ['copertura Maven: il formato deve essere jacoco'];
+  return lcovReasons(root, quality, outputs);
 }
 
 function checkTool(root, name, tool) {
@@ -428,13 +499,13 @@ function staleReasons(rev, outputs) {
 
 // ---- Ricevuta v2: mutation per file (D5, D6, I3, I4, I9, I11, I12) e dryer (DR3, DR5-DR10) ----
 const MODES = new Set(['full', 'incremental', 'lines']);
-const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps', 'runner', 'python'];
+const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps', 'runner', 'python', 'java', 'maven'];
 const DEPS_EXCLUDED = ['.icm/', 'docs/', 'doc/', 'coverage/', 'target/', '.metrics/'];
 const JS_NODE = new Set(['.js', '.cjs', '.mjs']);
-const DRY_EXT = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py']);
+const DRY_EXT = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py', '.java']);
 const DRY_MAX = { threshold: 0.8, minLines: 4, minNodes: 20 };
 const DRY_SCORE = 0.8;
-const CANARY_FILES = ['__caronte_canary__.ts', '__caronte_canary__.py'];
+const CANARY_FILES = ['__caronte_canary__.ts', '__caronte_canary__.py', '__caronte_canary__.java'];
 // Copie del dryer: .js/.cjs/.mjs -> +".ts", .jsx -> +".tsx" (DR1); .ts .tsx .mts .cts restano.
 const DRY_COPY = /\.(?:js|cjs|mjs)\.ts$|\.jsx\.tsx$/;
 
@@ -482,13 +553,47 @@ function testsMap(root, tests) {
 
 // Restituisce {mutator, source, command, node, timeoutFactor, tests, deps} oppure null se git non risponde,
 // se i sorgenti del mutator, il sorgente o un test non sono leggibili.
-function fingerprint({ root, source, tests = [], command, timeoutFactor, runner, python, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
+function fingerprint({ root, source, tests = [], command, timeoutFactor, runner, python, java, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
   const sourceBuf = readOpt(path.resolve(root, source));
   const mutator = mutatorDigest(toolsDir);
   const deps = depsDigest(root, spawn, source);
   const map = testsMap(root, tests);
   if ([sourceBuf, mutator, deps, map].some((v) => v === null)) return null;
-  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps, ...runnerPrint(root, runner), ...pythonPrint(python) };
+  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps, ...runnerPrint(root, runner), ...pythonPrint(python), ...mavenPrint(root, runner, java) };
+}
+
+// Solo con Maven entrano nell'impronta le versioni e i file di configurazione (pom, wrapper).
+function mavenPrint(root, runner, java) {
+  if (runner !== 'maven') return {};
+  const files = Object.fromEntries(mavenFiles(root).map((f) => [f, rawSha(readOpt(path.resolve(root, f)))]));
+  return { java, maven: files };
+}
+
+const MODULE_TAG = /<module>([^<]*)<\/module>/g;
+
+function modulesOf(pomText) {
+  const block = /<modules>([\s\S]*?)<\/modules>/.exec(pomText.replace(/<!--[\s\S]*?-->/g, ''));
+  return block ? [...block[1].matchAll(MODULE_TAG)].map((m) => m[1].trim()).filter(Boolean) : [];
+}
+
+const insideRoot = (rel) => rel !== '..' && !rel.startsWith('../') && !path.posix.isAbsolute(rel);
+
+// Pom dei moduli, letti ricorsivamente; chi esce dalla radice o non ha pom si ignora.
+function modulePoms(root, dir, seen) {
+  const pom = path.posix.join(dir, 'pom.xml');
+  const buf = seen.has(dir) ? null : readOpt(path.resolve(root, pom));
+  seen.add(dir);
+  if (buf === null) return [];
+  const subs = modulesOf(buf.toString('utf8')).map((m) => path.posix.normalize(path.posix.join(dir, toPosix(m)))).filter(insideRoot);
+  return [pom, ...subs.flatMap((d) => modulePoms(root, d, seen))];
+}
+
+// File di configurazione Maven esistenti, percorsi posix ordinati.
+function mavenFiles(root) {
+  const wrapper = '.mvn/wrapper/maven-wrapper.properties';
+  const poms = modulePoms(root, '.', new Set()).map((p) => p.replace(/^\.\//, ''));
+  const all = [wrapper, ...poms].filter((f) => readOpt(path.resolve(root, f)) !== null);
+  return [...new Set(all)].sort();
 }
 
 // La chiave python entra nell'impronta solo se presente: le ricevute esistenti restano uguali.
@@ -511,6 +616,7 @@ function mutationShape(rel, m) {
 }
 
 function timeoutReasons(rel, m, quality) {
+  if (runnerOf(quality) === 'maven') return m.timeouts === null ? [] : [`${rel}: timeouts deve essere null con Maven`];
   if (m.command === quality.testCommand) return m.timeouts === null ? [] : [`${rel}: timeouts deve essere null con il comando canonico`];
   return isInt(m.timeouts) && m.timeouts >= 0 ? [] : [`${rel}: timeouts deve essere un intero >= 0 con un comando diverso dal canonico`];
 }
@@ -612,7 +718,7 @@ function diffFingerprint(rel, stored, now) {
 
 function fingerprintReasons(ctx, rel, m) {
   if (m.mode !== 'incremental') return [];
-  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, runner: runnerOf(ctx.quality), python: ctx.quality.python, toolsDir: ctx.toolsDir, spawn: ctx.spawn });
+  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, runner: runnerOf(ctx.quality), python: ctx.quality.python, java: ctx.quality.java, toolsDir: ctx.toolsDir, spawn: ctx.spawn });
   return now === null ? [`${rel}: impronta non ricalcolabile, incremental non ammesso`] : diffFingerprint(rel, m.fingerprint, now);
 }
 
@@ -923,6 +1029,7 @@ function collectReasons(root, t, given, spawn, toolsDir) {
     // lintReasons controlla anche lintPython (Ruff), vedi lint-receipt.cjs.
     ...lintReasons(ctx, { logReason, readOpt }),
     ...pythonReasons(quality),
+    ...javaReasons(quality),
     ...(v2 ? v2Reasons(ctx) : []),
   ];
 }
@@ -1002,4 +1109,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), err = (s) =>
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { SUPPORTED, TEST_PATTERN, DRY_EXT, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main, fingerprint, diffFingerprint, samePrintReasons, dryPairId, parseDryEdn, dryOriginalPath, dryAnalyzedReasons, planTests, typecheckReasons };
+module.exports = { SUPPORTED, TEST_PATTERN, DRY_EXT, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main, fingerprint, diffFingerprint, samePrintReasons, dryPairId, parseDryEdn, dryOriginalPath, dryAnalyzedReasons, planTests, typecheckReasons, mavenFiles, javaReasons, javaSources, timeoutReasons, runTests };

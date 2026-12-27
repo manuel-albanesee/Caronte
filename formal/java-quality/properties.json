@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "registry": "formal/java-quality/findings.json",
+  "properties": {
+    "T01": {
+      "titolo": "la copertura Java e accettata solo se i report surefire e jacoco vengono dal lancio corrente (clean prima) e almeno un test e stato eseguito",
+      "tlc": { "regge": ["CF_SAFE"], "mutanti": ["CF_M1", "CF_M2"], "raggiungibilita": [] },
+      "z3": false,
+      "casi": {
+        "C01": [{ "file": "tests/formal-java-quality.test.cjs", "test": "C01: TLC regge su CoverageFreshness e viola i mutanti senza clean e con report surefire vecchio" }]
+      }
+    },
+    "T02": {
+      "titolo": "la baseline SpotBugs e un multinsieme con chiave path|ruleId|classe|metodo senza riga: spostare le righe non crea problemi nuovi, una seconda occorrenza nello stesso metodo si",
+      "tlc": { "regge": [], "mutanti": [], "raggiungibilita": [] },
+      "z3": true,
+      "casi": {
+        "C02": [{ "file": "tests/formal-java-quality.test.cjs", "test": "C02: z3 vero sulle 5 query, modello e mutanti della baseline" }]
+      }
+    }
+  }
+}
