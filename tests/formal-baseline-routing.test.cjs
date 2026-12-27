@@ -45,6 +45,7 @@ function permitted(root, event) {
     delivery.enforceWorker(root, event);
     return true;
   } catch (e) {
+    if (['FV_STALE', 'FV_RETIRED', 'FV_BUSY', 'FV_CONFLICT'].includes(e.code)) return false;
     if (/Nessun piano|assegnato a un altro|Chiudi la delega/.test(e.message)) return false;
     throw e;
   }

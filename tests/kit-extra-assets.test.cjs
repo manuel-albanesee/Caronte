@@ -131,3 +131,10 @@ test('D1 strumenti formali fuori dalla distribuzione del kit', () => {
     assert.equal(kitAsset(rel), false, rel);
   }
 });
+
+test('D2 configurazione formale locale fuori dalla distribuzione', () => {
+  const { kitAsset } = require('../install.cjs');
+  assert.equal(kitAsset('.claude/formal.local.json'), false);
+  assert.equal(kitAsset('.claude/Formal.Local.json'), false);
+  assert.equal(kitAsset('.claude/routing/formal/config.cjs'), true);
+});

@@ -66,7 +66,7 @@ test('difetto assente, diverso o fuori registro', () => {
 
 test('voci duplicate e voci malformate', () => {
   const p = clone();
-  const list = p.properties.F01.casi.T04;
+  const list = p.properties.F01.casi.T04 = [];
   list.push({ file: 'a.cjs', test: 'x' }, { file: 'a.cjs', test: 'x' }, { file: 1 });
   const errors = validate(p).join('\n');
   assert.match(errors, /F01\/T04\[1\]: voce duplicata/);
