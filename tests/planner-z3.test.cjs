@@ -263,3 +263,27 @@ test('F01 T18: inspect su file assente, JSON errato o piano non valido', t => {
   assert.deepEqual([good.planId, good.code], ['piano', SAT]);
   assert.equal(render({ ...good, witness: { z: { start: 4, profile: 'p' }, a: { start: 2, profile: 'q' } } }), 'FV_PLAN_SAT, piano eseguibile\n  2: a (q)\n  4: z (p)');
 });
+
+test('F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi', t => {
+  const run = runOf(t, [stageOf('fase_riservata')]), missing = { z3: { code: 'FV_Z3_MISSING' }, config: { auditRetentionDays: 2 } };
+  const gateOf = (mode, over = missing) => { try { return gateWith(run, 'fase_riservata', mode, { ...over, policy: { ...policy(mode, over.config), digest: 'd'.repeat(64) } }); } catch (error) { return error.code; } };
+  assert.equal(gateOf('observe').code, 'FV_Z3_MISSING', 'senza Git il gate risponde lo stesso');
+  assert.equal(require('node:child_process').spawnSync('git', ['init', '-q'], { cwd: run.root }).status, 0);
+  const dir = path.join(run.root, '.git', 'caronte', 'formal', 'audit'), day = offset => 'audit-' + new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10) + '.jsonl';
+  gateOf('observe', {});
+  assert.equal(fs.existsSync(dir), false, 'un piano dimostrato non scrive');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const old of [1, 5]) fs.writeFileSync(path.join(dir, day(old)), '');
+  gateOf('observe');
+  assert.equal(gateOf('enforce'), 'FV_Z3_MISSING');
+  assert.deepEqual(fs.readdirSync(dir).length, 2, 'i giorni oltre il limite spariscono');
+  assert.equal(fs.existsSync(path.join(dir, day(5))), false);
+  const text = fs.readdirSync(dir).map(name => fs.readFileSync(path.join(dir, name), 'utf8')).join('');
+  const rows = text.trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(rows.map(row => [row.kind, row.event, row.mode, row.historical, row.formal, row.final, row.divergence, row.ruleId, row.reasonCode]), [
+    ['planner', 'gate', 'observe', 'allow', 'deny', 'allow', true, 'R-PLAN-01', 'FV_Z3_MISSING'],
+    ['planner', 'gate', 'enforce', 'allow', 'deny', 'deny', true, 'R-PLAN-01', 'FV_Z3_MISSING'],
+  ]);
+  assert.equal(rows[0].policyDigest, 'd'.repeat(64));
+  assert.equal(text.includes('riservata'), false);
+});

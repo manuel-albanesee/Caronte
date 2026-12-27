@@ -7,7 +7,9 @@ const { parseStrictJson, canonicalize, digestOf, loadPolicy } = require('./confi
 const { validatePlan, derivePlan, compilePlan, witnessOf, validateWitness } = require('./plan.cjs');
 const { quotaFor } = require('./budget.cjs');
 const { locateZ3, runZ3 } = require('./z3.cjs');
-const { writeAtomic } = require('../state.cjs');
+const { writeAtomic, stateDir } = require('../state.cjs');
+const { compose } = require('./contracts.cjs');
+const audit = require('./audit.cjs');
 
 const SAT = 'FV_PLAN_SAT';
 
@@ -144,14 +146,25 @@ const MESSAGES = {
 };
 const explain = verdict => verdict.code + ', ' + MESSAGES[verdict.code](verdict);
 
+// Un piano non dimostrato lascia una riga nel registro di osservazione, anche quando il gate lascia passare.
+function recordRefusal(run, { mode, config, policyDigest, reasonCode }, { final, divergence }) {
+  try {
+    const dir = path.join(path.dirname(stateDir(run.root)), 'caronte', 'formal', 'audit'), now = new Date();
+    audit.emit(dir, audit.buildRecord('planner', { historical: 'allow', formal: 'deny', final, divergence, ruleId: 'R-PLAN-01', reasonCode }, { now, event: 'gate', mode, policyDigest }));
+    audit.prune(dir, config.auditRetentionDays, now);
+  } catch { /* osservare non deve fermare il lavoro */ }
+}
+
 // Controllo del gate ICM. Ritorna null con la modalità spenta; in enforce un piano non dimostrato è un errore.
 function gateCheck(run, id, deps) {
-  const { mode, ...config } = (deps.policy ?? loadPolicy({ root: run.root })).effective;
+  const policy = deps.policy ?? loadPolicy({ root: run.root }), { mode, ...config } = policy.effective;
   if (mode === 'off') return null;
   const verdict = judge(run, id, config, deps);
   saveState(stateFile(run, 'plan-result.json'), { schemaVersion: 1, ...verdict });
   if (verdict.code === SAT) return { code: SAT };
-  if (mode === 'enforce') throw Object.assign(Error(`ICM BLOCCATO ${id}: ${explain(verdict)}`), { code: verdict.code });
+  const decision = compose('allow', 'deny', mode);
+  recordRefusal(run, { mode, config, policyDigest: policy.digest, reasonCode: verdict.code }, decision);
+  if (decision.final === 'deny') throw Object.assign(Error(`ICM BLOCCATO ${id}: ${explain(verdict)}`), { code: verdict.code });
   return { code: verdict.code, warning: `Planner (osservazione): ${explain(verdict)}` };
 }
 
