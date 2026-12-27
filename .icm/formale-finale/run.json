@@ -5,7 +5,7 @@
   "stages": [
     {
       "id": "01_mutanti",
-      "objective": "Soli test che uccidono i mutanti sopravvissuti veri del giro completo di mutator (compresi i tre di .claude/routing/icm.cjs righe 245, 246, 249, uccisi da tests/icm-cli.test.cjs che esegue icm.cjs come processo); ogni sopravvissuto non ucciso e motivato (equivalente o fuori portata) nell'handoff, quelli su codice precedente al piano contati e dichiarati, per il rapporto della fase 02. In tests/grant-concurrency.test.cjs il figlio di F01 T03 riprova dopo FV_BUSY e arriva comunque a FV_CONFLICT, asserzioni invariate.",
+      "objective": "Soli test che uccidono i mutanti sopravvissuti veri del giro completo di mutator (compresi i tre di .claude/routing/icm.cjs righe 245, 246, 249, uccisi da tests/icm-cli.test.cjs che esegue icm.cjs come processo); ogni sopravvissuto non ucciso e motivato (equivalente o fuori portata) nell'handoff, quelli su codice precedente al piano contati e dichiarati, per il rapporto della fase 02. In tests/grant-concurrency.test.cjs il figlio di F01 T03 riprova dopo FV_BUSY e arriva comunque a FV_CONFLICT, asserzioni invariate. In tests/delivery-check.test.cjs un caso nuovo in coda (F08 T07, copia isolata con standard error del runner nel log e nella coda) uccide il mutante di .claude/routing/delivery.cjs riga 657.",
       "contract": ".icm/formale-finale/01_mutanti/CONTEXT.md",
       "inputs": [
         ".icm/formale-finale/input/decisione.md"
@@ -15,6 +15,7 @@
         "tests/ptc-run-desc.test.cjs",
         "tests/icm-cli.test.cjs",
         "tests/grant-concurrency.test.cjs",
+        "tests/delivery-check.test.cjs",
         ".icm/formale-finale/01_mutanti/output/formale-finale-001/handoff.md"
       ],
       "dependsOn": [],
@@ -27,7 +28,8 @@
           "tests/ptc-handles.test.cjs",
           "tests/ptc-run-desc.test.cjs",
           "tests/icm-cli.test.cjs",
-          "tests/grant-concurrency.test.cjs"
+          "tests/grant-concurrency.test.cjs",
+          "tests/delivery-check.test.cjs"
         ],
         "timeoutMs": 600000
       }
