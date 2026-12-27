@@ -295,6 +295,7 @@ function receiptRun({ dry, results = {}, writeLcov = true, covStatus = 0, mutate
     // B/D7: il vecchio snapshot con tested-at 2000 non e' piu' scartato per data (coperto da buildReceipt D7)
   };
   const spawn = (cmd, args, opts) => {
+    if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: '' }; // il passo lint e' provato in tests/ub-quality-lint.test.cjs
     calls.push({ cmd, args, opts });
     const early = onSpawn && onSpawn(cmd, args, opts);
     if (early) return early;
