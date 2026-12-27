@@ -50,12 +50,16 @@ const excessOf = ({ limit, consumed, reserved }) => (consumed + reserved > limit
 const withRecord = (ledger, id, record, change = {}) => ({ ...ledger, ...change, records: { ...ledger.records, [id]: record } });
 const unchanged = (ledger, outcome) => ({ ledger, outcome });
 
+function refusalOf(ledger, quota) {
+  if (ledger.suspended) return 'suspended';
+  return ledger.consumed + ledger.reserved + quota > ledger.limit ? 'denied' : null;
+}
 // Con enforce una quota eccedente è negata; altrimenti si registra a quota zero, così il consumo resta osservabile.
 function reserve(ledger, { id, digest, kind, quota, at }, { enforce }) {
   const known = ledger.records[id];
   if (known) return unchanged(ledger, known.digest === digest ? 'idempotent' : 'conflict');
   if (!isCount(quota)) return unchanged(ledger, 'denied');
-  const reason = ledger.suspended ? 'suspended' : ledger.consumed + ledger.reserved + quota > ledger.limit ? 'denied' : null;
+  const reason = refusalOf(ledger, quota);
   if (reason && enforce) return unchanged(ledger, reason);
   const held = reason ? 0 : quota;
   const record = { kind, digest, quota: held, phase: 'held', used: null, evidence: null, duplicates: 0, agent: null, at };
@@ -67,15 +71,18 @@ function measure(ledger, id, samples) {
   const mine = [...unique].filter(([key]) => (ledger.samples[key] ?? id) === id);
   return { tokens: total(mine, ([, tokens]) => tokens), keys: mine.map(([key]) => key), duplicates: samples.length - mine.length };
 }
+const usable = (evidence, samples) => EVIDENCE.includes(evidence) && samples.length > 0 && samples.every(sample => isCount(sample.tokens));
+// Chi ha una prenotazione sfora la sua quota; un consumo senza prenotazione sfora solo il limite totale.
+const overran = (record, used, committed, limit) => used > record.quota && (record.kind !== 'libero' || committed > limit);
 function settle(ledger, { id, evidence, samples }) {
   const record = ledger.records[id];
   if (!record || record.phase === 'cancelled') return unchanged(ledger, 'denied');
-  if (!EVIDENCE.includes(evidence) || !samples.length || !samples.every(sample => isCount(sample.tokens))) return unchanged(ledger, 'denied');
+  if (!usable(evidence, samples)) return unchanged(ledger, 'denied');
   const { tokens, keys, duplicates } = measure(ledger, id, samples);
   const used = evidence === 'stimato' ? Math.max(tokens, record.quota) : tokens;
   if (record.phase === 'settled') return unchanged(ledger, record.used === used ? 'idempotent' : 'conflict');
   const consumed = ledger.consumed + used, reserved = ledger.reserved - record.quota;
-  const over = used > record.quota && (record.kind !== 'libero' || consumed + reserved > ledger.limit);
+  const over = overran(record, used, consumed + reserved, ledger.limit);
   const suspended = ledger.suspended ?? (over ? { id, used, quota: record.quota } : null);
   const owned = Object.fromEntries(keys.map(key => [key, id]));
   const next = withRecord(ledger, id, { ...record, phase: 'settled', used, evidence, duplicates }, { consumed, reserved, suspended, samples: { ...ledger.samples, ...owned } });
