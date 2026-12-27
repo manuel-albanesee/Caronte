@@ -819,6 +819,7 @@ function collectReceipt(plan, ctx, o, tests) {
   const tc = typecheckStep(ctx, o, tests);
   if (tc.code) return tc.code;
   ctx.typecheck = tc.entry;
+  lintStep(ctx, o, tests);
   if (!generateLcov(o.root, o, tests, ctx)) {
     ctx.out('copertura lcov non generata: test falliti o lcov assente');
     return 1;
@@ -918,6 +919,48 @@ function typecheckStep(ctx, o, tests) {
   }
   if (verdict.note) ctx.out(verdict.note);
   return { code: 0, entry: { command: TSC_COMMAND, exit, errors: verdict.counts, log, logSha256: rawSha(text) } };
+}
+
+// ---- passo lint di solo avviso: lancia static-analysis/lint.cjs per percorso, senza require ----
+
+const LINT_EXT = /\.[cm]?[jt]sx?$/i;
+const LINT_TIMEOUT = 180000;
+const lintScript = () => path.join(__dirname, '..', 'static-analysis', 'lint.cjs'); // tools/static-analysis/lint.cjs
+
+function lintFailure(res) {
+  const first = String(res.stderr || '').split(/\r?\n/).find((l) => l.trim());
+  if (first) return first;
+  if (res.error) return res.error.message;
+  return res.signal ? `terminato da ${res.signal}` : `uscita ${res.status}`;
+}
+
+function runLint(ctx, o, files) {
+  try {
+    const res = ctx.spawn(process.execPath, [lintScript(), 'check', ...files], { cwd: o.root, encoding: 'utf8', timeout: LINT_TIMEOUT, maxBuffer: 1 << 28 }) || {};
+    const log = `${res.stdout || ''}${res.stderr || ''}`;
+    if (res.status === 0) return { log, lines: String(res.stdout || '').split(/\r?\n/).filter((l) => l.trim()).map((l) => `avviso lint: ${l}`) };
+    return { log, lines: [`lint non eseguito: ${lintFailure(res)}`] };
+  } catch (e) {
+    return { log: '', lines: [`lint non eseguito: ${e.message}`] };
+  }
+}
+
+function writeLintLog(ctx, o, text) {
+  try {
+    fs.writeFileSync(path.resolve(o.root, o.receipt, 'output', 'logs', 'lint.log'), text);
+  } catch (e) {
+    ctx.out(`lint non eseguito: ${e.message}`);
+  }
+}
+
+// Non cambia mai esito né ricevuta: stampa soltanto.
+function lintStep(ctx, o, tests) {
+  const files = planPaths([...tests, ...o.files]).filter((f) => LINT_EXT.test(f));
+  if (!files.length) return;
+  const exists = ctx.exists || fs.existsSync;
+  const result = exists(lintScript()) ? runLint(ctx, o, files) : { log: '', lines: ['lint non disponibile in questo progetto'] };
+  result.lines.forEach((l) => ctx.out(l));
+  writeLintLog(ctx, o, `${result.lines.join('\n')}\n${result.log}`);
 }
 
 function runReceipt(plan, ctx, o0) {
@@ -1521,4 +1564,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc };
+module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep };
