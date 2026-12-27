@@ -239,7 +239,7 @@ test('F01 T18: gate vero di icm.cjs e comando caronte formal plan', real, t => {
   const run = runOf(t, [stageOf('01'), stageOf('02', ['01'])]);
   assert.equal(gate(run, '01').id, '01');
   assert.equal(stored(run).code, SAT);
-  for (const part of ['.claude/routing', 'tools/formal-tools']) fs.cpSync(path.join(__dirname, '..', part), path.join(run.root, part), { recursive: true });
+  for (const part of ['.claude/routing', 'tools/formal-tools']) fs.cpSync(path.join(__dirname, '..', part), path.join(run.root, part), { recursive: true, dereference: true });
   const call = (...args) => { const lines = []; const code = main(['plan', ...args], { root: run.root, out: line => lines.push(line), err: line => lines.push(line) }); return [code, lines.join('\n')]; };
   assert.deepEqual(call('run.json'), [0, 'FV_PLAN_SAT, piano eseguibile\n  0: 01 (orchestratore)\n  1: 02 (orchestratore)']);
   fs.writeFileSync(path.join(run.root, 'plan.dag.json'), JSON.stringify(planOf([task('uno', { deadline: 1, duration: 2 })])));
