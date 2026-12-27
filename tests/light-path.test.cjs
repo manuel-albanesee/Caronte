@@ -352,7 +352,7 @@ test('22 qualityReady: .js con vitest e piano misto negati senza qualityRunners'
   assert.deepEqual(READY(mkPlan(r, { tests: [NODE_TEST, vitest] }), r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner vitest'] });
   denied(() => G(r, mkPlan(r, { tests: [NODE_TEST, vitest] })), /^Lavoro non leggero: crapper e mutator non si possono eseguire sul piano .* \(test tests\/n1\.test\.cjs con runner vitest\)\. La ricevuta di qualità oggi richiede test node e codice \.js, \.cjs, \.mjs\. Senza ricevuta il debito non si chiuderebbe\. Usa una catena ICM: la fase di codice si chiude solo con una ricevuta di qualità valida\.$/);
 });
-test('23 qualityReady: .cs e .rb negati, .ts ammesso, pytest negato, senza qualityRunners solo node', () => {
+test('23 qualityReady: .cs e .rb negati, .ts ammesso, pytest su .py ammesso, mvn negato, senza qualityRunners solo node', () => {
   const r = repo();
   for (const ext of ['.cs', '.rb']) {
     const plan = mkPlan(r, { files: ['src/x' + ext] });
@@ -362,8 +362,11 @@ test('23 qualityReady: .cs e .rb negati, .ts ammesso, pytest negato, senza quali
   const ts = mkPlan(r, { files: ['src/x.ts'], tests: [VITEST] });
   assert.deepEqual(READYX(ts, r.tools), { ok: true, motivi: [] });
   assert.deepEqual(READY(ts, r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner vitest', 'src/x.ts: estensione .ts senza ricevuta di qualità'] });
-  const py = { runner: 'pytest', file: 'tests/n1.test.cjs', because: 'copre' };
-  assert.deepEqual(READYX({ files: ['src/a.js'], tests: [py] }, r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner pytest'] });
+  const py = { runner: 'pytest', file: 'tests/test_a.py', because: 'copre' };
+  const mvn = { runner: 'mvn', file: 'tests/test_a.py', because: 'copre' };
+  const lpy = { ...LPX, qualityRunners: [...LPX.qualityRunners, 'pytest'], qualityExt: [...LPX.qualityExt, '.py'] };
+  assert.deepEqual(L().qualityReady({ files: ['src/a.py'], tests: [py] }, lpy, r.tools), { ok: true, motivi: [] });
+  assert.deepEqual(L().qualityReady({ files: ['src/a.py'], tests: [mvn] }, lpy, r.tools), { ok: false, motivi: ['test tests/test_a.py con runner mvn'] });
 });
 test('22 qualityReady: vitest ammesso, piano misto negato, .tsx con node negato', () => {
   const r = repo();

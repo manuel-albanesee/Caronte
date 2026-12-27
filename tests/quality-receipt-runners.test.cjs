@@ -336,9 +336,10 @@ test('M: toolsDir assente usa UB_TOOLS_DIR, quello passato ha la precedenza', ()
 test('planTests: node, vitest, misto, nessuno e given fuori piano', () => {
   const t = (runner, file) => ({ runner, file, because: 'x' });
   assert.deepEqual(qr.planTests({ tests: [t('node', 'a.cjs'), t('node', 'b.cjs')] }), ['a.cjs', 'b.cjs']);
-  assert.deepEqual(qr.planTests({ tests: [t('vitest', 'a.test.ts'), t('pytest', 't.py')] }), ['a.test.ts']);
+  assert.deepEqual(qr.planTests({ tests: [t('pytest', 't.py'), t('pytest', 'u.py')] }), ['t.py', 'u.py']);
+  assert.throws(() => qr.planTests({ tests: [t('vitest', 'a.test.ts'), t('pytest', 't.py')] }), /runner diversi nello stesso piano: vitest, pytest/);
   assert.throws(() => qr.planTests({ tests: [t('vitest', 'a.ts'), t('node', 'b.cjs'), t('jest', 'c.js')] }), /runner diversi nello stesso piano: vitest, node, jest/);
-  assert.throws(() => qr.planTests({ tests: [t('pytest', 't.py')] }), /nessun test con ricevuta di qualità nel piano/);
+  assert.throws(() => qr.planTests({ tests: [t('mocha', 't.js')] }), /nessun test con ricevuta di qualità nel piano/);
   assert.throws(() => qr.planTests({}), /nessun test con ricevuta di qualità nel piano/);
   assert.deepEqual(qr.planTests({ tests: [t('node', 'a.cjs'), t('node', 'b.cjs')] }, ['b.cjs']), ['b.cjs']);
   assert.throws(() => qr.planTests({ tests: [t('node', 'a.cjs')] }, ['a.cjs', 'z.cjs']), /tests fuori piano: z\.cjs/);

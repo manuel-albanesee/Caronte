@@ -188,7 +188,7 @@ test('cli: uscita predefinita con a capo', () => {
     process.stdout.write = o;
     process.stderr.write = e;
   }
-  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice\n']);
+  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice\n']);
   assert.deepEqual(outs, ['Analisi statica: 0 nuovi, 0 vecchi.\n']);
 });
 
@@ -305,7 +305,7 @@ test('cli scan: riepilogo con conteggi, uso errato ed esito 1', () => {
   for (const argv of [[], ['altro'], ['scan', 'x'], ['check']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, opts), 2);
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice']);
   }
   const m = project({ 'a.js': 'x' });
   const miss = collect();
@@ -420,7 +420,7 @@ test('cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per
     ['check', '--base', 'zz', '--json', 'a.js'], ['check', '--base', HASH, '--json'], ['check', '--base']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, { root, spawn: compareSpawn({}, []), check: OK }), 2, argv.join(' '));
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice']);
   }
 });
 
@@ -493,4 +493,79 @@ test('cli prune: analisi non valida esce 1, scrive il motivo e lascia invariato 
   assert.match(lines.err[0], /uscita del runner non valida/);
   assert.deepEqual(lines.out, []);
   assert.equal(fs.readFileSync(file, 'utf8'), before);
+});
+
+// ---- mutanti: scelta dell analizzatore ----
+
+const registry = require('../tools/static-analysis/analyzers.cjs');
+const emptyTools = () => ({ env: { CARONTE_LINT_TOOLS: tmp() }, home: '/nonexistent' });
+const USAGE_LINE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice';
+
+test('listFiles: venv e site-packages esclusi solo per Ruff', () => {
+  const names = ['venv/a.js', 'site-packages/a.js', 'venv/a.py', 'site-packages/a.py', '.venv/a.py', '__pycache__/a.py', 'pkg/a.py', 'pkg/venv/b.py'];
+  assert.deepEqual(lint.listFiles('/r', fakeSpawn(null, names.join('\0') + '\0')), ['site-packages/a.js', 'venv/a.js']);
+  const py = lint.listFiles('/r', fakeSpawn(null, names.join('\0') + '\0'), registry.analyzerById('ruff'));
+  assert.deepEqual(py, ['pkg/a.py']);
+});
+
+test('scanAll: un solo file Python usa solo Ruff, nessun file riconosciuto solo ESLint', () => {
+  const py = project({ 'pkg/a.py': 'x = 1\n' });
+  const r = lint.scanAll(py, { spawn: fakeSpawn(json([]), 'pkg/a.py\0'), check: OK });
+  assert.deepEqual(r.map(o => [o.analyzer, o.status]), [['ruff', 'ok']]);
+  const md = project({ 'README.md': 'x' });
+  const m = lint.scanAll(md, { spawn: fakeSpawn(json([]), 'README.md\0'), check: OK });
+  assert.deepEqual(m.map(o => [o.analyzer, o.status]), [['eslint', 'ok']]);
+});
+
+test('checkFiles: solo file non riconosciuti passano da ESLint', () => {
+  const spawn = fakeSpawn(json([]));
+  const r = lint.checkFiles('/r', ['README.md'], { spawn, check: OK });
+  assert.deepEqual([r.status, r.findings, r.old, r.new], ['ok', [], [], []]);
+  assert.equal(spawn.calls.length, 1);
+  const down = lint.checkFiles('/r', ['README.md'], { spawn: fakeSpawn(json([])), check: () => ({ ok: false, errors: ['manca eslint'] }) });
+  assert.deepEqual([down.status, down.reason], ['non eseguito', 'manca eslint']);
+});
+
+test('compareFiles senza analizzatore: Python usa Ruff, nessun file riconosciuto ESLint', () => {
+  const root = project({ 'pkg/a.py': 'x\n', 'README.md': 'x' });
+  const py = lint.compareFiles(root, ['pkg/a.py'], HASH, { spawn: compareSpawn({}, []), ...emptyTools() });
+  assert.equal(py.status, 'non eseguito');
+  assert.match(py.reason, /ruff/);
+  const md = lint.compareFiles(root, ['README.md'], HASH, { spawn: compareSpawn({}, []), ...emptyTools() });
+  assert.equal(md.status, 'non eseguito');
+  assert.match(md.reason, /eslint/);
+  const ok = lint.compareFiles(root, ['README.md'], HASH, { spawn: compareSpawn({}, []), check: OK });
+  assert.equal(ok.status, 'ok');
+});
+
+test('cli check --base: solo Python chiede Ruff, nessun file riconosciuto chiede ESLint', () => {
+  const root = project({ 'pkg/a.py': 'x\n', 'README.md': 'x' });
+  const py = collect();
+  assert.equal(lint.cli(['check', '--base', HASH, '--json', 'pkg/a.py'], py.io, { root, spawn: compareSpawn({}, []), ...emptyTools() }), 3);
+  assert.equal(py.lines.err.length, 1);
+  assert.match(py.lines.err[0], /ruff/);
+  assert.doesNotMatch(py.lines.err[0], /eslint/);
+  const md = collect();
+  assert.equal(lint.cli(['check', '--base', HASH, '--json', 'README.md'], md.io, { root, spawn: compareSpawn({}, []), ...emptyTools() }), 3);
+  assert.match(md.lines.err[0], /eslint/);
+  assert.doesNotMatch(md.lines.err[0], /ruff/);
+});
+
+test('cli expected: senza argomenti ESLint, ruff Ruff, due argomenti o nome ignoto uso', () => {
+  const none = collect();
+  assert.equal(lint.cli(['expected'], none.io, {}), 0);
+  assert.equal(JSON.parse(none.lines.out[0]).tool, `eslint@${lintTools.PINNED.eslint}`);
+  const ruff = collect();
+  assert.equal(lint.cli(['expected', 'ruff'], ruff.io, {}), 0);
+  assert.equal(ruff.lines.out.length, 1);
+  assert.equal(JSON.parse(ruff.lines.out[0]).tool, 'ruff@0.16.9');
+  const eslintNamed = collect();
+  assert.equal(lint.cli(['expected', 'eslint'], eslintNamed.io, {}), 0);
+  assert.equal(JSON.parse(eslintNamed.lines.out[0]).tool, `eslint@${lintTools.PINNED.eslint}`);
+  for (const argv of [['expected', 'ruff', 'eslint'], ['expected', 'nope']]) {
+    const u = collect();
+    assert.equal(lint.cli(argv, u.io, {}), 2, argv.join(' '));
+    assert.deepEqual(u.lines.err, [USAGE_LINE]);
+    assert.deepEqual(u.lines.out, []);
+  }
 });

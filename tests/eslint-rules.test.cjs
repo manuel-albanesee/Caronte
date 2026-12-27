@@ -96,11 +96,11 @@ test('rulesSha256: gli array tengono l\'ordine', () => {
 });
 
 test('analyzerFor: eslint per LINT_FILE, altrimenti null', () => {
-  assert.deepEqual(ANALYZERS.map(a => a.id), ['eslint']);
+  assert.deepEqual(ANALYZERS.map(a => a.id), ['eslint', 'ruff']);
   assert.equal(analyzerFor('a/b.cts').id, 'eslint');
   assert.equal(analyzerFor('a/b.jsx').id, 'eslint');
   assert.equal(analyzerFor('a/b.md'), null);
-  assert.equal(analyzerFor('a/b.py'), null);
+  assert.equal(analyzerFor('a/b.py').id, 'ruff');
 });
 
 // Chi cambia le regole, le opzioni o le versioni aggiorna insieme l'impronta e RULES_SINCE.

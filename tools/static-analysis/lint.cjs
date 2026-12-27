@@ -5,22 +5,22 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const lintTools = require('./lint-tools.cjs');
-const rules = require('./eslint-rules.cjs');
-const { analyzerFor } = require('./analyzers.cjs');
+const { ANALYZERS, analyzerFor, analyzerById } = require('./analyzers.cjs');
 const lintCompare = require('./lint-compare.cjs');
 const backlog = require('./lint-backlog.cjs');
 
-const RUNNER = path.join(__dirname, 'eslint-runner.cjs');
-const BASELINE = path.join('.caronte', 'lint', 'eslint-baseline.json');
 const MAX_BUFFER = 256 * 1024 * 1024;
 const EXCLUDED = /(^|\/)(node_modules|dist|build|coverage|vendor)\/|\.min\.js$/;
-const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice';
+const PY_EXCLUDED = /(^|\/)(venv|\.venv|__pycache__|site-packages)\//;
+const MIXED = 'un analizzatore per volta: separa i file JS/TS dai file Python';
+const EXIT_USAGE = 2;
+const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice';
 const BASE_HASH = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
 const EXIT_TOOL_MISSING = 3;
 const NOTICE = 'Si correggono quando uno sviluppo tocca quei file.';
 const DEFAULT_SEVERITY = 'media';
 
+const eslint = analyzerById('eslint');
 const { toPosix, readJson } = backlog;
 const normalizeLine = s => s.replace(/\r\n/g, '\n').trim().replace(/[ \t]+/g, ' ');
 function compare(a, b) {
@@ -29,7 +29,10 @@ function compare(a, b) {
   return 0;
 }
 const sha256 = text => crypto.createHash('sha256').update(text).digest('hex');
-const severityOf = ruleId => (rules.RULES[ruleId] && rules.RULES[ruleId].severity) || DEFAULT_SEVERITY;
+function severityOf(analyzer, ruleId) {
+  const rule = analyzer.rules.RULES[ruleId];
+  return (rule && rule.severity) || DEFAULT_SEVERITY;
+}
 
 function lineText(text, line) {
   return normalizeLine((text || '').split(/\r?\n/)[line - 1] || '');
@@ -51,28 +54,34 @@ function withOrdinals(findings, textsByPath) {
   });
 }
 
-function toEntry({ f, text, k }) {
+function toEntry(analyzer, { f, text, k }) {
   const fatal = f.ruleId === 'fatal';
-  const id = fatal ? `fatal:${f.path}` : sha256(['eslint', f.ruleId, f.path, text, k].join('\0')).slice(0, 16);
-  return { id, rule: f.ruleId, severity: fatal ? 'alta' : severityOf(f.ruleId), path: f.path, line: f.line, message: f.message };
+  const id = fatal ? `fatal:${f.path}` : sha256([analyzer.id, f.ruleId, f.path, text, k].join('\0')).slice(0, 16);
+  return { id, rule: f.ruleId, severity: fatal ? 'alta' : severityOf(analyzer, f.ruleId), path: f.path, line: f.line, message: f.message };
 }
 
 function byEntryOrder(a, b) {
   return compare(a.path, b.path) || a.line - b.line || compare(a.rule, b.rule) || compare(a.id, b.id);
 }
 
-function fingerprint(findings, textsByPath) {
-  return withOrdinals(findings, textsByPath).map(toEntry).sort(byEntryOrder);
+function fingerprint(findings, textsByPath, analyzer = eslint) {
+  return withOrdinals(findings, textsByPath).map(w => toEntry(analyzer, w)).sort(byEntryOrder);
 }
 
-function listFiles(root, spawn = spawnSync) {
+function trackedNames(root, spawn) {
   const r = spawn('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: MAX_BUFFER });
   if (r.error || r.status !== 0) {
     const why = r.error ? r.error.code || r.error.message : `uscita ${r.status}`;
     throw new Error(`elenco dei file non disponibile: git ls-files ${why}`);
   }
-  const names = String(r.stdout || '').split('\0').filter(Boolean).map(toPosix);
-  return names.filter(n => rules.LINT_FILE.test(n) && !EXCLUDED.test(n)).sort(compare);
+  return String(r.stdout || '').split('\0').filter(Boolean).map(toPosix);
+}
+
+const isExcluded = (analyzer, name) => EXCLUDED.test(name) || (analyzer.id === 'ruff' && PY_EXCLUDED.test(name));
+const filterFiles = (names, analyzer) => names.filter(n => analyzer.matches(n) && !isExcluded(analyzer, n)).sort(compare);
+
+function listFiles(root, spawn = spawnSync, analyzer = eslint) {
+  return filterFiles(trackedNames(root, spawn), analyzer);
 }
 
 function readFiles(root, files) {
@@ -104,15 +113,15 @@ function parseOutput(r) {
 }
 
 function analyzeSent(root, sent, opts = {}) {
-  const { env = process.env, home = os.homedir(), spawn = spawnSync, check = lintTools.check, timeoutMs = 120000, fatal = [] } = opts;
+  const { env = process.env, home = os.homedir(), spawn = spawnSync, analyzer = eslint, check = analyzer.check, timeoutMs = 120000, fatal = [] } = opts;
   const tool = check({ env, home });
   if (!tool.ok) return notRun(tool.errors.join('\n'));
   const input = JSON.stringify({ toolsDir: tool.dir, root, files: sent });
-  const r = spawn(process.execPath, [RUNNER], { input, encoding: 'utf8', timeout: timeoutMs, maxBuffer: MAX_BUFFER });
+  const r = spawn(process.execPath, [analyzer.runner], { input, encoding: 'utf8', timeout: timeoutMs, maxBuffer: MAX_BUFFER });
   const out = parseOutput(r);
   if (out.reason) return notRun(out.reason);
   const texts = Object.fromEntries(sent.map(s => [s.path, s.text]));
-  return { status: 'ok', findings: fingerprint([...out.list, ...fatal], texts), analyzed: sent.length + fatal.length };
+  return { status: 'ok', findings: fingerprint([...out.list, ...fatal], texts, analyzer), analyzed: sent.length + fatal.length };
 }
 
 function runAnalyzer(root, files, opts = {}) {
@@ -120,26 +129,19 @@ function runAnalyzer(root, files, opts = {}) {
   return analyzeSent(root, sent, { ...opts, fatal });
 }
 
-const analyzerHeader = () => ({ analyzer: 'eslint', tool: backlog.toolId(), rulesSha256: rules.rulesSha256() });
+const analyzerHeader = (analyzer = eslint) => ({ analyzer: analyzer.id, tool: analyzer.toolId(), rulesSha256: analyzer.rules.rulesSha256() });
 
 function isCurrent(existing, header) {
   return Boolean(existing) && existing.version === 1 && existing.tool === header.tool && existing.rulesSha256 === header.rulesSha256;
 }
 
-function analyzeAll(root, opts) {
-  const spawn = opts.spawn || spawnSync;
-  try {
-    return runAnalyzer(root, listFiles(root, spawn), { ...opts, spawn });
-  } catch (e) {
-    return notRun(e.message);
-  }
-}
+const failure = ({ status, reason }) => ({ written: false, count: 0, entries: [], status, reason });
 
-function scan(root, opts = {}) {
-  const run = analyzeAll(root, opts);
-  if (run.status !== 'ok') return { written: false, count: 0, entries: [], status: run.status, reason: run.reason };
-  const header = { version: 1, ...analyzerHeader() };
-  const file = path.join(root, BASELINE);
+function scanFiles(root, files, opts, analyzer) {
+  const run = runAnalyzer(root, files, { ...opts, analyzer });
+  if (run.status !== 'ok') return failure(run);
+  const header = { version: 1, ...analyzerHeader(analyzer) };
+  const file = path.join(root, analyzer.baseline);
   const existing = readJson(file);
   if (isCurrent(existing, header) && Array.isArray(existing.entries)) {
     return { written: false, count: existing.entries.length, entries: existing.entries, status: 'ok' };
@@ -149,33 +151,72 @@ function scan(root, opts = {}) {
   return { written: true, count: run.findings.length, entries: run.findings, status: 'ok' };
 }
 
-function baselineIds(root) {
-  const base = readJson(path.join(root, BASELINE));
+function scan(root, opts = {}) {
+  const spawn = opts.spawn || spawnSync;
+  try {
+    return scanFiles(root, listFiles(root, spawn, eslint), { ...opts, spawn }, eslint);
+  } catch (e) {
+    return failure(notRun(e.message));
+  }
+}
+
+// Gli analizzatori con almeno un file; se nessuno ne ha, ESLint come prima.
+function scanTargets(names) {
+  const lists = ANALYZERS.map(analyzer => ({ analyzer, files: filterFiles(names, analyzer) }));
+  const used = lists.filter(l => l.files.length > 0);
+  return used.length > 0 ? used : lists.filter(l => l.analyzer === eslint);
+}
+
+function scanAll(root, opts = {}) {
+  const spawn = opts.spawn || spawnSync;
+  let names;
+  try {
+    names = trackedNames(root, spawn);
+  } catch (e) {
+    return [{ analyzer: eslint.id, ...failure(notRun(e.message)) }];
+  }
+  return scanTargets(names).map(t => ({ analyzer: t.analyzer.id, ...scanFiles(root, t.files, { ...opts, spawn }, t.analyzer) }));
+}
+
+function baselineIds(root, analyzer) {
+  const base = readJson(path.join(root, analyzer.baseline));
   return new Set(base && Array.isArray(base.entries) ? base.entries.map(e => e.id) : []);
 }
 
-function checkFiles(root, files, opts = {}) {
-  const run = runAnalyzer(root, files.filter(f => analyzerFor(toPosix(f))), opts);
-  if (run.status !== 'ok') return { status: run.status, reason: run.reason, findings: [], old: [], new: [] };
-  const ids = baselineIds(root);
-  return {
-    status: 'ok',
-    findings: run.findings,
-    old: run.findings.filter(f => ids.has(f.id)),
-    new: run.findings.filter(f => !ids.has(f.id)),
-  };
+function groupByAnalyzer(files) {
+  const map = new Map();
+  for (const f of files) {
+    const analyzer = analyzerFor(toPosix(f));
+    if (analyzer) map.set(analyzer, [...(map.get(analyzer) || []), f]);
+  }
+  return map.size > 0 ? [...map] : [[eslint, []]];
 }
 
-const summary = entries => backlog.summaryLine(entries, NOTICE);
+function checkOne(root, analyzer, files, opts) {
+  const run = runAnalyzer(root, files, { ...opts, analyzer });
+  if (run.status !== 'ok') return run;
+  const ids = baselineIds(root, analyzer);
+  return { status: 'ok', findings: run.findings, old: run.findings.filter(f => ids.has(f.id)), new: run.findings.filter(f => !ids.has(f.id)) };
+}
+
+function checkFiles(root, files, opts = {}) {
+  const runs = groupByAnalyzer(files).map(([analyzer, list]) => checkOne(root, analyzer, list, opts));
+  const failed = runs.find(r => r.status !== 'ok');
+  if (failed) return { status: failed.status, reason: failed.reason, findings: [], old: [], new: [] };
+  return { status: 'ok', findings: runs.flatMap(r => r.findings), old: runs.flatMap(r => r.old), new: runs.flatMap(r => r.new) };
+}
+
+const summary = (entries, analyzer) => backlog.summaryLine(entries, NOTICE, analyzer);
+
+function report(io, outcome) {
+  if (outcome.status === 'ok') io.out(summary(outcome.entries, analyzerById(outcome.analyzer)));
+  else io.err(outcome.reason);
+}
 
 function runScan(root, io, opts) {
-  const r = scan(root, opts);
-  if (r.status !== 'ok') {
-    io.err(r.reason);
-    return 1;
-  }
-  io.out(summary(r.entries));
-  return 0;
+  const outcomes = scanAll(root, opts);
+  for (const o of outcomes) report(io, o);
+  return outcomes.every(o => o.status === 'ok') ? 0 : 1;
 }
 
 function runCheck(root, files, io, opts) {
@@ -189,13 +230,17 @@ function runCheck(root, files, io, opts) {
   return 0;
 }
 
+const recognised = files => [...new Set(files.map(toPosix))].filter(f => analyzerFor(f));
+const distinctAnalyzers = files => [...new Set(files.map(f => analyzerFor(f)))];
+
 function compareFiles(root, files, base, opts = {}) {
-  const wanted = [...new Set(files.map(toPosix))].filter(f => analyzerFor(f));
-  return lintCompare.compare(root, wanted, base, { ...opts, analyzeSent, readFiles });
+  const wanted = recognised(files);
+  const { analyzer = distinctAnalyzers(wanted)[0] || eslint } = opts;
+  return lintCompare.compare(root, wanted, base, { ...opts, analyzer, exceptions: analyzer.exceptions, analyzeSent, readFiles });
 }
 
-function toolMissing(io, opts) {
-  const { env = process.env, home = os.homedir(), check = lintTools.check } = opts;
+function toolMissing(io, opts, analyzer = eslint) {
+  const { env = process.env, home = os.homedir(), check = analyzer.check } = opts;
   const tool = check({ env, home });
   if (tool.ok) return null;
   io.err(tool.errors.join('\n'));
@@ -203,14 +248,21 @@ function toolMissing(io, opts) {
 }
 
 function runCompare(root, base, files, io, opts) {
-  const missing = toolMissing(io, opts);
+  const wanted = recognised(files);
+  const found = distinctAnalyzers(wanted);
+  if (found.length > 1) {
+    io.err(MIXED);
+    return EXIT_USAGE;
+  }
+  const analyzer = found[0] || eslint;
+  const missing = toolMissing(io, opts, analyzer);
   if (missing !== null) return missing;
-  const r = compareFiles(root, files, base, opts);
+  const r = compareFiles(root, wanted, base, { ...opts, analyzer });
   if (r.status !== 'ok') {
     io.err(r.reason);
     return 1;
   }
-  io.out(JSON.stringify({ version: 1, ...analyzerHeader(), base, ...r.result }));
+  io.out(JSON.stringify({ version: 1, ...analyzerHeader(analyzer), base, ...r.result }));
   return 0;
 }
 
@@ -230,25 +282,34 @@ function runCheckArgs(root, args, io, opts) {
 }
 
 function runExpected(args, io) {
-  if (args.length > 0) return null;
-  io.out(JSON.stringify(backlog.expectedHeader()));
+  if (args.length > 1) return null;
+  const analyzer = args.length === 0 ? eslint : analyzerById(args[0]);
+  if (!analyzer) return null;
+  io.out(JSON.stringify(backlog.expectedHeader(analyzer)));
   return 0;
 }
 
 function runOld(root, args, io) {
   if (args.length === 0) return null;
   const wanted = new Set(args.map(toPosix));
-  const base = readJson(path.join(root, BASELINE));
-  const entries = base && Array.isArray(base.entries) ? base.entries : [];
+  const entries = backlog.loadSources(root).flatMap(src => backlog.entriesOf(src.baseline));
   for (const e of entries.filter(x => wanted.has(x.path))) io.out(`${e.path}:${e.line} ${e.rule} [${e.severity}] ${e.message} (${e.id})`);
   return 0;
 }
 
+function missingTool(analyzers, io, opts) {
+  for (const analyzer of analyzers) {
+    const code = toolMissing(io, opts, analyzer);
+    if (code !== null) return code;
+  }
+  return null;
+}
+
 function runPrune(root, args, io, opts) {
   if (args.length > 0) return null;
-  const missing = toolMissing(io, opts);
+  const missing = missingTool(backlog.withEntries(backlog.loadSources(root)).map(src => src.analyzer), io, opts);
   if (missing !== null) return missing;
-  const r = backlog.prune(root, { analyze: (dir, files) => runAnalyzer(dir, files, opts) });
+  const r = backlog.prune(root, { analyze: (dir, files, analyzer) => runAnalyzer(dir, files, { ...opts, analyzer }) });
   if (r.status !== 'ok') {
     io.err(r.reason);
     return 1;
@@ -280,6 +341,6 @@ function cli(argv, io = {}, opts = {}) {
   return 2;
 }
 
-module.exports = { normalizeLine, fingerprint, listFiles, readFiles, analyzeSent, runAnalyzer, scan, checkFiles, compareFiles, cli };
+module.exports = { normalizeLine, fingerprint, listFiles, readFiles, analyzeSent, runAnalyzer, scan, scanAll, checkFiles, compareFiles, cli };
 
 if (require.main === module) process.exitCode = cli(process.argv.slice(2));

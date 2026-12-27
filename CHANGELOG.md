@@ -1,5 +1,13 @@
 # Changelog
 
+## Non rilasciato: qualità per Python
+
+- La ricevuta di qualità accetta i test pytest (`python -m pytest -p no:cacheprovider <file>`) con copertura, crapper, dryer e mutator. Pytest e coverage sono dipendenze del progetto; Caronte non li installa e usa `.venv` o `venv` se c'è. Il percorso leggero ammette pytest e `.py`.
+- Analisi statica con Ruff 0.16.9, da `node tools/static-analysis/lint-tools.cjs install ruff`. Elenchi separati `ruff-baseline.json` e `ruff-exceptions.json`; blocca solo i problemi nuovi. Nella ricevuta compaiono `lintPython` e `python`.
+- Corretto: l'installatore di ESLint e quello di Ruff non tolgono più la cartella finale se un altro installatore l'ha già completata (difetto trovato dal modello TLA+).
+- Limite: un test che aggiunge a `sys.path` un percorso con `Path(__file__).resolve()` dà sopravvissuti falsi nel mutator.
+- La CI esegue la suite formale `py-quality` e il lavoro `lint` controlla anche i file `.py`.
+
 ## Analisi statica: avviso, /correggi-lint e controllo in CI
 
 - A inizio sessione Caronte avvisa solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Altrimenti resta in silenzio.

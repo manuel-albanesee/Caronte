@@ -34,43 +34,43 @@ function classify(current, base, exceptions = []) {
   return out;
 }
 
-function entryProblem(v, n) {
-  if (!v || typeof v !== 'object') return `${EXCEPTIONS}: voce ${n} senza id, rule, path o reason`;
+function entryProblem(v, n, file) {
+  if (!v || typeof v !== 'object') return `${file}: voce ${n} senza id, rule, path o reason`;
   if (!FIELDS.every(k => typeof v[k] === 'string' && v[k].trim() !== '')) {
-    return `${EXCEPTIONS}: voce ${n} senza id, rule, path o reason`;
+    return `${file}: voce ${n} senza id, rule, path o reason`;
   }
-  if (v.reason.trim().length < MIN_REASON) return `${EXCEPTIONS}: motivo sotto ${MIN_REASON} caratteri: ${v.id}`;
+  if (v.reason.trim().length < MIN_REASON) return `${file}: motivo sotto ${MIN_REASON} caratteri: ${v.id}`;
   return null;
 }
 
-function validateEntries(list) {
+function validateEntries(list, file) {
   const entries = [];
   const errors = [];
   list.forEach((v, i) => {
-    const problem = entryProblem(v, i + 1);
+    const problem = entryProblem(v, i + 1, file);
     if (problem) errors.push(problem);
     else entries.push({ id: v.id, rule: v.rule, path: v.path, reason: v.reason.trim() });
   });
   return { entries, errors };
 }
 
-function readExceptions(root) {
+function readExceptions(root, file = EXCEPTIONS) {
   let raw;
   try {
-    raw = fs.readFileSync(path.join(root, EXCEPTIONS), 'utf8');
+    raw = fs.readFileSync(path.join(root, file), 'utf8');
   } catch (e) {
-    const errors = e.code === 'ENOENT' ? [] : [`${EXCEPTIONS}: non leggibile (${e.code || e.message})`];
+    const errors = e.code === 'ENOENT' ? [] : [`${file}: non leggibile (${e.code || e.message})`];
     return { entries: [], errors };
   }
   let data;
   try {
     data = JSON.parse(raw);
   } catch {
-    return { entries: [], errors: [`${EXCEPTIONS}: JSON non valido`] };
+    return { entries: [], errors: [`${file}: JSON non valido`] };
   }
   const list = Array.isArray(data) ? data : data && data.entries;
-  if (!Array.isArray(list)) return { entries: [], errors: [`${EXCEPTIONS}: atteso un elenco di voci`] };
-  return validateEntries(list);
+  if (!Array.isArray(list)) return { entries: [], errors: [`${file}: atteso un elenco di voci`] };
+  return validateEntries(list, file);
 }
 
 function git(root, args, spawn) {
@@ -105,7 +105,7 @@ function notRun(reason) {
 }
 
 function compare(root, files, base, opts) {
-  const exceptions = readExceptions(root);
+  const exceptions = readExceptions(root, opts.exceptions);
   if (exceptions.errors.length) return notRun(exceptions.errors.join('\n'));
   const before = baseTexts(root, base, files, opts.spawn || spawnSync);
   if (before.reason) return notRun(before.reason);

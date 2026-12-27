@@ -38,6 +38,7 @@ Ruff 0.16.9 come secondo analizzatore accanto a ESLint: installazione verificata
 - Adattabili se si rompono (FLOOR):
   - `tests/lint.test.cjs`, `lint-tools.test.cjs`, `lint-compare.test.cjs`, `lint-backlog.test.cjs`, `lint-receipt.test.cjs`
   - `tests/attempts.test.cjs`, `attempts-hook.test.cjs`, `eslint-runner.test.cjs`, `kit-static-analysis.test.cjs`
+- Solo da eseguire, non output: `tests/attempts-hook.test.cjs`, `tests/eslint-runner.test.cjs` e `tests/kit-static-analysis.test.cjs` non sono cambiati rispetto alla base. Restano tra gli input, in TESTS e in FLOOR del verify, ma non tra gli output della fase: quality-receipt rifiuta un output .cjs senza righe cambiate. Se una modifica futura li tocca davvero, tornano output con una nuova delega all'architetto.
 - `ruff-exceptions.json` si crea solo se serve; il verify non lo richiede.
 - `install.cjs` non cambia: distribuisce già tutto `tools/static-analysis/` tranne node_modules, compresi i .txt.
 
