@@ -129,6 +129,19 @@
             "timeout": 125
           }
         ]
+      },
+      {
+        "matcher": "^(startup|resume)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-notice.cjs"
+            ],
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
