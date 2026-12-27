@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { toolEvent } = require('../routing/telemetry.cjs');
-const { gate, loadRun, filePath } = require('../routing/icm.cjs');
+const { gate, loadRun, filePath, valid } = require('../routing/icm.cjs');
 const { authorize, writingProfiles, readingProfiles, eccFull, isKitProfile, isManagedWorker, loadPlan, ARCHITECT_PROFILE, registerArchitectRun } = require('../routing/delivery.cjs');
 const policyRules = require('../routing/policy.cjs');
 const attempts = require('../routing/attempts.cjs');
@@ -131,7 +131,17 @@ function checkArchitectCapability(architect, { CAPABILITY, REVIEW_ID }) {
   if (architect && (CAPABILITY !== 'icm' || REVIEW_ID !== undefined)) throw Error(ARCHITECT_PROFILE + ' richiede CAPABILITY: icm in VINCOLI, senza REVIEW_ID.');
   if (!architect && CAPABILITY === 'icm') throw Error('CAPABILITY: icm è riservata al profilo ' + ARCHITECT_PROFILE + '.');
 }
-function stageContext(meta, profile, root) {
+// Come gate, ma solo in lettura: stessa fase sconosciuta e stesso blocco sulle dipendenze, senza scrivere piano né audit.
+function readStage(run, id) {
+  const found = run.data.stages.find(s => s.id === id);
+  if (!found) throw Error(`Fase ICM sconosciuta: ${id}.`);
+  for (const d of found.dependsOn) {
+    const result = valid(run, d);
+    if (!result.ok) throw Error(`ICM BLOCCATO ${id}: ${d}, ${result.reason}`);
+  }
+  return found;
+}
+function stageContext(meta, profile, root, openStage = gate) {
   if (profile === ARCHITECT_PROFILE) {
     checkArchitectRun(meta);
     return { stage: null, run: null };
@@ -140,12 +150,12 @@ function stageContext(meta, profile, root) {
     // La catena si esegue per intero: basta il manifest (ICM_STAGE facoltativo, ammesso solo se pronto).
     if (!meta.ICM_RUN) throw Error('catena-icm richiede ICM_RUN: percorso/run.json.');
     const run = loadRun(root, meta.ICM_RUN);
-    return { stage: meta.ICM_STAGE ? gate(run, meta.ICM_STAGE) : null, run };
+    return { stage: meta.ICM_STAGE ? openStage(run, meta.ICM_STAGE) : null, run };
   }
   if (meta.ICM_RUN === undefined && meta.ICM_STAGE === undefined) return { stage: null, run: null };
   if (!meta.ICM_RUN || !meta.ICM_STAGE) throw Error('Specifica sia ICM_RUN sia ICM_STAGE.');
   const run = loadRun(root, meta.ICM_RUN);
-  return { stage: gate(run, meta.ICM_STAGE), run };
+  return { stage: openStage(run, meta.ICM_STAGE), run };
 }
 // Una delega leggera può non avere ancora REVIEW_ID: il gate risponde con il messaggio sul piano di consegna.
 function loadPlanOrNull(root, reviewId) {
@@ -331,7 +341,7 @@ function inputProblems(c) {
   const { errors, meta, sections, root } = c;
   const fsrAgents = attempt(errors, () => checkFsr(meta, sections, root));
   attempt(errors, () => checkInputFiles(meta, root));
-  const sc = attempt(errors, () => stageContext(meta, c.input.subagent_type, root));
+  const sc = attempt(errors, () => stageContext(meta, c.input.subagent_type, root, readStage));
   return { fsrAgents, sc };
 }
 function vincoliProblems(c) {
@@ -428,4 +438,4 @@ function main() {
   if (output) process.stdout.write(JSON.stringify(output));
 }
 if (require.main === module) main();
-module.exports = { parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, extraProblems, denyText, blockTelemetry, hookOutput };
+module.exports = { readStage, parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, extraProblems, denyText, blockTelemetry, hookOutput };
