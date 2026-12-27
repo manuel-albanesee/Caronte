@@ -86,3 +86,13 @@ test('la consegna riporta comando e stato quando Git resta muto due volte', t =>
   assert.equal(value.error, 'git rev-parse non riuscito: stato 1, stderr vuoto');
   assert.equal(reads, 2);
 });
+
+test('la consegna prosegue se Git resta muto una volta sola', t => {
+  const { value } = withMuteGit(t, 1, "return load('.claude/routing/delivery.cjs').check(repo, 'x');");
+  assert.equal(value.error, 'REVIEW_ID non valido.');
+});
+
+test('la consegna riporta il motivo scritto da Git', t => {
+  const { value } = withMuteGit(t, 0, "require('node:fs').rmSync(repo + '/.git', { recursive: true }); return load('.claude/routing/delivery.cjs').check(repo, 'x');");
+  assert.match(value.error, /^fatal: /);
+});
