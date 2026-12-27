@@ -8,6 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { makeIndex } = require('./helpers/fsr-index.cjs');
 const { validate, hookOutput, extraProblems, denyText, denyOutput, readStage } = require('../.claude/hooks/validate-agent-brief.cjs');
+const { tempDir } = require('./helpers/formal-lab.cjs');
 const { loadRun } = require('../.claude/routing/icm.cjs');
 
 const kit = path.resolve(__dirname, '..');
@@ -47,11 +48,6 @@ const MODEL_ERROR_REVIEW = 'ecc:python-reviewer: modello opus (modello ereditato
 const FSR = 'ECC_QUERY: zzqq wwvv\nECC_TOOLS: []';
 const STAGE_META = 'ICM_RUN: .icm/task/run.json\nICM_STAGE: a\n' + FSR;
 
-function temporary(t) {
-  const p = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'brief-errori-')));
-  t.after(() => fs.rmSync(p, { recursive: true, force: true }));
-  return p;
-}
 function write(root, name, text) { const p = path.join(root, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); }
 function git(root, ...args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
@@ -59,7 +55,7 @@ function git(root, ...args) {
   return r.stdout;
 }
 function repo(t) {
-  const root = temporary(t);
+  const root = tempDir(t);
   git(root, 'init', '-q');
   fs.cpSync(path.join(kit, '.claude', 'agents'), path.join(root, '.claude', 'agents'), { recursive: true, dereference: true });
   fs.mkdirSync(path.join(root, '.claude', 'routing'), { recursive: true });
@@ -107,6 +103,7 @@ test('T2 caso reale: ECC_QUERY, INPUT_FILES non JSON, ROUTING e modello ereditat
   const root = repo(t);
   const text = deny(root, event('ecc:python-reviewer', MANUEL));
   assert.equal(text, ECC_QUERY_ERROR + ' Correggi insieme anche: 1) ' + INPUT_FILES_ERROR + ' 2) ' + ROUTING_ERROR + ' Nota: ' + NOTE_ALL + TAIL);
+  assert.equal(text.includes('Unexpected token'), false);
   fs.writeFileSync(path.join(os.tmpdir(), 'brief-errori-t2.txt'), text);
 });
 
@@ -159,6 +156,11 @@ test('T5b blocchi di codice con marcatori ``` e ~~~, chiusura più corta, blocco
   assert.deepEqual(x('~~~~\nx\n~~~', 'k\n~~~~'), { problems: ['Mancano: FATTI, VINCOLI, USCITA, VERIFICA.'], notes: [] });
   assert.deepEqual(x('```\nx'), { problems: [], notes: [] });
   assert.deepEqual(x('~~~\nx\n```'), { problems: [], notes: [] });
+  // recinzione indentata (fino a 3 spazi) in apertura e in chiusura
+  assert.deepEqual(x('  ```\nECC_QUERY: x\n```'), base);
+  assert.deepEqual(x('```\nECC_QUERY: x\n  ```'), base);
+  // «  ```» (3 con gli spazi 5) non chiude un blocco di 4; FATTI resta dentro finché «````» chiude
+  assert.deepEqual(x('````\n  ```\nFATTI: y\n````'), base);
 });
 
 test('T6 metadato duplicato in INPUT: un solo problema e nessuna nota; in VINCOLI restano i problemi di INPUT', (t) => {
@@ -170,6 +172,37 @@ test('T6 metadato duplicato in INPUT: un solo problema e nessuna nota; in VINCOL
   const inVincoli = event('ricerca-haiku', { INPUT: 'ECC_QUERY: a b', VINCOLI: 'sola lettura\nROUTING: ricerca\nROUTING: build' });
   assert.deepEqual(x(inVincoli), { problems: ['Indica in INPUT ECC_TOOLS: ["nome"] con gli strumenti FSR pertinenti, oppure ECC_TOOLS: [] (nessun risultato per la query).', 'Metadato duplicato: ROUTING'], notes: [] });
   assert.deepEqual(x(event('ricerca-haiku', { INPUT: GOOD.INPUT + '\nECC_TOOLS: []', VINCOLI: 'sola lettura\nROUTING: ricerca\nROUTING: build' })), { problems: ['Metadato duplicato: ECC_TOOLS'], notes: [] });
+});
+
+test('T6b ICM_RUN o ICM_STAGE da soli, INPUT_FILES non valido o assente, fase sconosciuta e ICM_SKIP senza ROUTING', (t) => {
+  const root = repo(t);
+  const x = (input, vincoli = 'sola lettura\nROUTING: ricerca') => extraProblems(event('ricerca-haiku', { INPUT: input, VINCOLI: vincoli }), root, process.env, Error('x'));
+  const both = { problems: ['Specifica sia ICM_RUN sia ICM_STAGE.'], notes: [] };
+  assert.deepEqual(x(FSR + '\nICM_RUN: .icm/task/run.json'), both);
+  assert.deepEqual(x(FSR + '\nICM_STAGE: a'), both);
+  assert.deepEqual(x(FSR + '\nINPUT_FILES: {}'), { problems: ['INPUT_FILES deve essere un array JSON di percorsi.'], notes: [] });
+  assert.deepEqual(x(FSR + '\nINPUT_FILES: [1]'), { problems: ['INPUT_FILES deve essere un array JSON di percorsi.'], notes: [] });
+  assert.deepEqual(x(FSR + '\nINPUT_FILES: ["assente.txt"]'), { problems: ['File necessario assente: assente.txt'], notes: [] });
+  assert.deepEqual(x(FSR + '\nICM_RUN: .icm/task/run.json\nICM_STAGE: zz', 'sola lettura'), { problems: ['Fase ICM sconosciuta: zz.'], notes: [] });
+  assert.deepEqual(x(FSR + '\nICM_SKIP: motivo valido', 'sola lettura'), { problems: [], notes: [] });
+});
+
+test('T6c hookOutput: successo con radice da cwd o da CLAUDE_PROJECT_DIR, profilo di sola lettura, avviso di isolamento, testo non JSON', (t) => {
+  const root = repo(t);
+  const clean = { ...process.env };
+  delete clean.CLAUDE_PROJECT_DIR;
+  const withFiles = { INPUT: 'ECC_QUERY: zzqq wwvv\nECC_TOOLS: []\nINPUT_FILES: ["prova.py"]', VINCOLI: 'sola lettura\nROUTING: ricerca' };
+  const ev = { ...event('ricerca-haiku', withFiles), cwd: root };
+  assert.equal(hookOutput(JSON.stringify(ev), clean), null);
+  const empty = tempDir(t);
+  assert.equal(hookOutput(JSON.stringify({ ...ev, cwd: empty }), { ...clean, CLAUDE_PROJECT_DIR: root }), null);
+  const ecc = { ...event('ecc:python-reviewer', GOOD, { model: 'sonnet' }), cwd: root };
+  const out = hookOutput(JSON.stringify(ecc), { ...clean, CARONTE_ECC_FULL: '1' });
+  assert.deepEqual(Object.keys(out), ['systemMessage']);
+  assert.match(out.systemMessage, /^Caronte: il subagent "ecc:python-reviewer"/);
+  const bad = hookOutput('{', clean);
+  assert.equal(bad.hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal(bad.hookSpecificOutput.permissionDecisionReason.includes('Correggi insieme anche'), false);
 });
 
 test('T7 nessuna raccolta: evento, radice, strumento, profilo web, worker gestito, indice FSR, policy, eccezioni', (t) => {

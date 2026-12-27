@@ -9,7 +9,7 @@ const attempts = require('../routing/attempts.cjs');
 const fields = ['OBIETTIVO', 'INPUT', 'FATTI', 'VINCOLI', 'USCITA', 'VERIFICA'];
 const empty = /^(?:todo|tbd|n\/?a|da (?:definire|compilare)|placeholder|\.{3}|…|\?|<[^>]+>|\{[^}]+\})[.!]?$/i;
 const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
-const HEADING = /^(OBIETTIVO|INPUT|FATTI|VINCOLI|USCITA|VERIFICA):[ \t]*(.*)$/;
+const HEADING = /^(OBIETTIVO|INPUT|FATTI|VINCOLI|USCITA|VERIFICA):(.*)$/;
 function inFence(state, line, mark) {
   state.sections[state.current].push(line);
   const { char, length } = state.fence;

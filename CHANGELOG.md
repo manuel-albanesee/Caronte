@@ -1,5 +1,13 @@
 # Changelog
 
+## Un solo diniego con tutti i requisiti mancanti del brief
+
+- Un brief negato riceve un solo diniego. Il diniego si apre con il primo errore e aggiunge «Correggi insieme anche» con gli altri requisiti mancanti, per esempio `ECC_QUERY`, `INPUT_FILES` e `ROUTING`.
+- `INPUT_FILES` che non è JSON ora ha un messaggio comprensibile, che lo nomina.
+- Quando manca la classe, una nota indica per quali classi serve passare anche `model`.
+- Nessun controllo è allentato. La telemetria registra ancora un solo motivo.
+- Limite: l'obbligo di una fase ICM per scrivere e lo stop dopo due correzioni fallite sono ancora segnalati da soli. Con una fase ICM errata, i problemi di `ROUTING` e di modello compaiono dopo averla corretta.
+
 ## Regole di conferma e hook RTK autonomi
 
 - Le 8 regole ask con asterisco interno usavano il suffisso `:*`. Claude Code 2.1.358 lo tratta come testo letterale, quindi il comando `apply` di `delivery.cjs` partiva senza conferma se un'altra regola lo consentiva. Ora la forma è `apply*`.
