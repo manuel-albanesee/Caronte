@@ -543,3 +543,8 @@ test('F02 T20: processo registrato con pid riusato non viene fermato', async t =
   assert.equal(alive(stranger.pid), true);
   assert.equal(fs.existsSync(reviewJson(ctx.dir, ctx.id)), true);
 });
+
+test('F08 T07: il processo con pid 1 è valido, perché in un container può essere quello dei test', () => {
+  const good = v2({ phase: 'BOUND', agent: 'ag', procs: { r1: { pid: 1, startId: null, host: 'h', at: '2026-01-01T00:00:00.000Z' } } });
+  assert.deepEqual(validateGrant(good), { ok: true, grant: good });
+});
