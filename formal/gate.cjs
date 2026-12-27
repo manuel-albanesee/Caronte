@@ -95,6 +95,7 @@ function exec(spawn, cmd, args, o) {
 }
 
 const TAIL = 400;
+const REASON = 300;
 // Con ok falso la diagnosi: ultime battute dell'output
 const entry = (id, r, verdict) => ({
   id, ok: verdict.ok, exit: r.code, ms: r.ms, reason: verdict.reason,
@@ -223,6 +224,7 @@ async function execute(d, data, chosen) {
   const rep = report(d, d.tools, rows, got.index.errors, exit);
   rows.forEach((r) => d.out(lineOf(r)));
   rows.flatMap(failures).forEach((l) => d.out(l));
+  got.index.errors.forEach((e) => d.out('risultati dei test non validi: ' + e.slice(0, REASON)));
   d.out(`gate formale: ${rep.esito.verificate}/${rep.esito.totale} verificate, exit ${exit}`);
   if (d.opts.json) d.write(d.opts.json, JSON.stringify(rep, null, 2) + '\n');
   return exit;
