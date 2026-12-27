@@ -303,6 +303,14 @@ test('F11 T25: ogni via ammessa dichiara esito, modo ed effetti esatti', () => {
   assert.equal(author, 'caronte|caronte@localhost|946684800|caronte|caronte@localhost|946684800|baseline del debito ' + x);
 });
 
+test('F11 T25: gate scrive light.json con un file temporaneo accanto alla destinazione', (t) => {
+  const r = repo(), plan = mkPlan(r), renames = t.mock.method(fs, 'renameSync');
+  L().gate(POLICY, r.root, { light: 'correzione puntuale di un bug nel modulo' }, plan, { write: true, objective: OBJ, mode: 'balanced' }, { UB_TOOLS_DIR: r.tools });
+  const [from, to] = renames.mock.calls.map((c) => c.arguments.map(String)).find(([, target]) => path.basename(target) === 'light.json');
+  assert.match(from.slice(to.length), /^\.[0-9a-f-]{36}\.tmp$/);
+  assert.equal(from.startsWith(to), true);
+});
+
 test('F11 T25: una fase ICM passa solo se i debiti aperti sono trasferiti al suo run', () => {
   const { r, x, plan, run, meta, ctx } = icmSetup();
   const decide = (at) => evaluation(r, plan, {}, at)();
