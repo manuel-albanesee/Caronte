@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "runId": "regole-ask-001",
+  "objective": "Rendere efficaci le 8 regole ask con `*` interno e suffisso `:*` (letterale per Claude Code 2.1.358): `X:*)` diventa `X*)` nelle 6 di .claude/settings.routing.example.json e nelle 2 di RTK_ASK; migrazione dei progetti installati con OBSOLETE_ASK/removeObsoleteAsk chiamata da syncRtkPermissions; messaggio di prepareRtk che nomina i file con hook RTK autonomo; hash precedente dell'esempio in previous-files.json; CHANGELOG allineato. Base Git e992ff9, decisione in input/decisione.md (D1-D6, T1-T5, c1-c7), fatti in input/fatti.md. Una sola PR piccola; solo test mirati, crapper e mutator light.",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "D1-D6: regole ask `X*)` nell'esempio e in RTK_ASK; OBSOLETE_ASK (8 voci, congelato) e removeObsoleteAsk esportati da rtk-permissions.cjs; removeObsoleteAsk prima istruzione di syncRtkPermissions in install.cjs (corpo di install intatto); autonomousRtkHookFiles e userSettingsFile in rtk-setup.cjs con il nuovo messaggio di prepareRtk; hash dell'esempio a e992ff9 in fondo a sidebarHashes; test T1-T5 in tests/rtk-allow.test.cjs; tests/routing.test.cjs e sync-dependencies.cjs non toccati.",
+      "contract": ".icm/regole-ask/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/regole-ask/input/decisione.md",
+        ".icm/regole-ask/input/fatti.md",
+        "tests/routing.test.cjs"
+      ],
+      "outputs": [
+        "rtk-permissions.cjs",
+        "install.cjs",
+        "rtk-setup.cjs",
+        ".claude/settings.routing.example.json",
+        "previous-files.json",
+        "tests/rtk-allow.test.cjs",
+        ".icm/regole-ask/01_codice/output/quality.json",
+        ".icm/regole-ask/01_codice/output/review.json",
+        ".icm/regole-ask/01_codice/output/regole-ask-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),cr=require('crypto'),assert=require('assert');const B='e992ff9',EX='.claude/settings.routing.example.json',HO='.icm/regole-ask/01_codice/output/regole-ask-001/handoff.md';const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const d=cp.spawnSync('git',['diff','--quiet',B,'--','tests/routing.test.cjs','.claude/hooks/sync-dependencies.cjs']);if(d.status!==0)fail('tests/routing.test.cjs o .claude/hooks/sync-dependencies.cjs diversi da '+B+' (c2, D5)');const cur=JSON.parse(fs.readFileSync('previous-files.json','utf8')),base=JSON.parse(git(['show',B+':previous-files.json']).toString());const h=cr.createHash('sha256').update(git(['show',B+':'+EX])).digest('hex');const a=(cur.sidebarHashes||{})[EX];if(!Array.isArray(a)||a[a.length-1]!==h)fail('sidebarHashes['+EX+'] non termina con '+h+' (D6, c6)');a.pop();try{assert.deepStrictEqual(cur,base)}catch(e){fail('previous-files.json diverso dalla base oltre la nuova impronta (D6)')}const OLD=['Bash(node *delivery.cjs apply:*)','Bash(node *caronte.cjs isolate enable:*)','Bash(node *caronte.cjs isolate disable:*)','PowerShell(node *delivery.cjs apply:*)','PowerShell(node *caronte.cjs isolate enable:*)','PowerShell(node *caronte.cjs isolate disable:*)','Bash(rtk node *delivery.cjs apply:*)','Bash(rtk proxy node *delivery.cjs apply:*)'];const p=require(path.resolve('rtk-permissions.cjs')),s=require(path.resolve('rtk-setup.cjs'));const ex=JSON.parse(fs.readFileSync(EX,'utf8'));const ask=[...((ex.permissions||{}).ask||[]),...(p.RTK_ASK||[])];const inner=r=>r.slice(r.indexOf('(')+1,-1);const bad=ask.filter(r=>{const c=inner(r);return c.endsWith(':*')&&c.slice(0,-2).includes('*')});if(bad.length)fail('regole ask con * interno e suffisso :* -> '+bad.join(', ')+' (D1, c4)');const O=p.OBSOLETE_ASK;if(!Array.isArray(O)||!Object.isFrozen(O)||O.length!==8)fail('OBSOLETE_ASK deve essere un array congelato di 8 voci (D2)');try{assert.deepStrictEqual([...O].sort(),[...OLD].sort())}catch(e){fail('OBSOLETE_ASK non contiene esattamente le 8 regole vecchie (D2)')}for(const r of OLD){const n=r.slice(0,-3)+'*)';if(!ask.includes(n))fail('manca tra le regole distribuite la sostituta '+n+' (D1, c4)')}if(typeof p.removeObsoleteAsk!=='function')fail('rtk-permissions.cjs non esporta removeObsoleteAsk (D2)');const st={permissions:{ask:[...OLD,'Bash(utente:*)']}};if(p.removeObsoleteAsk(st)!==st)fail('removeObsoleteAsk non restituisce settings (D2)');try{assert.deepStrictEqual(st,{permissions:{ask:['Bash(utente:*)']}})}catch(e){fail('removeObsoleteAsk non toglie solo le 8 regole vecchie (D2)')}const em={};p.removeObsoleteAsk(em);if(Object.keys(em).length)fail('removeObsoleteAsk crea chiavi su settings vuoti (D2)');if(typeof s.autonomousRtkHookFiles!=='function')fail('rtk-setup.cjs non esporta autonomousRtkHookFiles (D4)');if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').includes('Dryer:'))fail('handoff assente o senza riga Dryer:');const t=cp.spawnSync(process.execPath,['--test','tests/rtk-allow.test.cjs','tests/routing.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti (rtk-allow, routing)');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/regole-ask/01_codice','--tests','tests/rtk-allow.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_documenti",
+      "objective": "Nuova prima sezione di CHANGELOG.md dopo il titolo: effetto misurato (forma `apply*`, `:*` con `*` interno letterale), migrazione automatica delle 8 regole vecchie lasciando intatte quelle dell'utente, messaggio di prepareRtk con i file (compreso `.claude/settings.local.json`); limiti: PowerShell non provato, avviso d'avvio di sync-dependencies ancora senza file. README invariato.",
+      "contract": ".icm/regole-ask/02_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/regole-ask/input/decisione.md",
+        ".icm/regole-ask/input/fatti.md",
+        ".icm/regole-ask/01_codice/output/regole-ask-001/handoff.md",
+        "tests/regole-sviluppo.test.cjs"
+      ],
+      "outputs": [
+        "CHANGELOG.md",
+        ".icm/regole-ask/02_documenti/output/regole-ask-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_codice"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const NL=String.fromCharCode(10),B='e992ff9',HO='.icm/regole-ask/02_documenti/output/regole-ask-001/handoff.md';const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const first=t=>t.split(NL+'## ')[1]||'';const txt=fs.readFileSync('CHANGELOG.md','utf8'),old=first(cp.execFileSync('git',['show',B+':CHANGELOG.md']).toString()),cur=first(txt);if(!cur||cur===old)fail('CHANGELOG.md senza una nuova prima sezione rispetto a '+B);if(!txt.includes(NL+'## '+old))fail('la vecchia prima sezione di CHANGELOG.md non e piu intatta');for(const x of ['apply*','PowerShell','settings.local.json'])if(!cur.includes(x))fail('prima sezione di CHANGELOG.md senza '+x);if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');const r=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('tests/regole-sviluppo.test.cjs fallito');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 300000
+      }
+    }
+  ]
+}

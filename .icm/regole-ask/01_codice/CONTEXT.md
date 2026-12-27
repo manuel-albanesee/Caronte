@@ -1,0 +1,71 @@
+# 01_codice - regole ask efficaci, migrazione e messaggio RTK con i file
+
+Run: `.icm/regole-ask/run.json`, base Git `e992ff9`. Precondizione: nessuna (prima fase).
+Comandi dalla root del progetto.
+
+## Obiettivo
+Implementare D1-D6 di [decisione.md](../input/decisione.md) sui fatti di [fatti.md](../input/fatti.md):
+un `*` interno insieme al suffisso `:*` è letterale per Claude Code, quindi le 8 regole ask colpite
+non chiedono mai conferma. Diventano `X*)`, i progetti già installati perdono le vecchie e il
+blocco di `prepareRtk` nomina i file con hook RTK autonomo.
+
+## Scelte confermate
+- D1: nelle 8 regole `X:*)` diventa `X*)`: 6 in `permissions.ask` di
+  `.claude/settings.routing.example.json` (Bash e PowerShell di `*delivery.cjs apply`,
+  `*caronte.cjs isolate enable`, `*caronte.cjs isolate disable`) e 2 in `RTK_ASK`
+  (`rtk node *delivery.cjs apply`, `rtk proxy node *delivery.cjs apply`). Le altre regole restano.
+- D2: `rtk-permissions.cjs` esporta `OBSOLETE_ASK` (`Object.freeze`, le 8 stringhe vecchie
+  esatte) e `removeObsoleteAsk(settings)`: usa `ruleList(settings, 'ask', false)`, toglie solo
+  quelle stringhe, non crea chiavi, restituisce `settings`.
+- D3: `install.cjs`: `removeObsoleteAsk(settings)` prima istruzione di `syncRtkPermissions`, fuori
+  dai rami, più l'import. Il corpo di `install` non si tocca (complessità già alta).
+- D4: `rtk-setup.cjs`: `autonomousRtkHookFiles(sources)` esportata (coppie `[file, settings|null]`,
+  file con hook nell'ordine dato) e `userSettingsFile(env, home)` riusata da `readUserSettings`.
+  In `prepareRtk` le coppie sono `.claude/settings.json` (project), `userSettingsFile(env, home)`
+  (userSettings), `.claude/settings.local.json` (settings). Messaggio esatto:
+  `Sequenza GateGuard → RTK impossibile: hook RTK autonomi in <file, file>. Rimuovili e rilancia l'installazione.`
+  Il ramo `userSettings === null` resta com'è.
+- D5: `.claude/hooks/sync-dependencies.cjs` non si tocca.
+- D6: in `previous-files.json` accoda in fondo a `sidebarHashes['.claude/settings.routing.example.json']`
+  lo sha256 del file a `e992ff9`; nient'altro cambia.
+
+## Chi scrive cosa
+Worker implementazione-sonnet (o ecc-tdd-guide), TDD: prima T1-T5, poi il codice. L'orchestratore
+prepara baseline e piano (`delivery.cjs plan`), rivede il diff, lancia crapper e mutator in
+modalità light sui soli file di codice del piano con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`
+e `--test-command "node --test tests/rtk-allow.test.cjs"`, poi il check. Niente suite completa in
+locale (delibera di manuel): solo test mirati, crapper e mutator light.
+
+## File esatti
+- `rtk-permissions.cjs`: `RTK_ASK` (2 voci), `OBSOLETE_ASK`, `removeObsoleteAsk`, export.
+- `install.cjs`: import e prima istruzione di `syncRtkPermissions`.
+- `rtk-setup.cjs`: `autonomousRtkHookFiles`, `userSettingsFile`, controllo e messaggio in `prepareRtk`, export.
+- `.claude/settings.routing.example.json`: le 6 regole ask.
+- `previous-files.json`: solo l'hash di D6.
+- `tests/rtk-allow.test.cjs`: T1-T5 (file usabile dal mutator; `tests/routing.test.cjs` non lo è).
+- Output di fase: `output/quality.json`, `output/review.json`,
+  `output/regole-ask-001/handoff.md` con log di azioni e motivi e riga
+  `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <12 hex>`.
+- Vietato toccare: `tests/routing.test.cjs`, `.claude/hooks/sync-dependencies.cjs`, README.
+
+## Criteri di accettazione
+c1-c7 di decisione.md. Il verify (in `run.json`) fallisce se: `tests/routing.test.cjs` o
+`sync-dependencies.cjs` differiscono da `e992ff9`; l'ultimo elemento di `sidebarHashes` per
+l'esempio non è l'hash a `e992ff9` o `previous-files.json` cambia altrove; una regola ask
+dell'esempio o di `RTK_ASK` ha `*` interno e suffisso `:*`; `OBSOLETE_ASK` non è un array congelato
+delle 8 stringhe vecchie, o manca una sostituta `X*)`; `removeObsoleteAsk` non toglie solo le
+vecchie, non restituisce `settings` o crea chiavi su `{}`; manca l'export `autonomousRtkHookFiles`;
+l'handoff manca della riga `Dryer:`; `node --test tests/rtk-allow.test.cjs tests/routing.test.cjs`
+fallisce; `node .claude/routing/quality-receipt.cjs check .icm/regole-ask/01_codice --tests tests/rtk-allow.test.cjs`
+fallisce.
+
+## Casi limite
+`permissions.ask` assente: nessuna chiave creata. `ask` non lista: errore di `ruleList`. Regola
+utente identica a una nuova `X*)`: resta una sola volta (unione esistente senza duplicati).
+`CLAUDE_CONFIG_DIR` impostato: il messaggio nomina quel percorso utente. Seconda installazione: nessun cambio.
+
+## Criterio di arresto
+Fermati quando i test mirati passano, CRAP<10 sulle funzioni toccate (salvo debito già presente),
+mutanti uccisi o motivati come equivalenti e handoff scritto. Se servisse cambiare
+`tests/routing.test.cjs` (per esempio l'asserzione `/hook RTK autonomi/` a :644) o il corpo di
+`install`, restituisci BLOCCATO.
