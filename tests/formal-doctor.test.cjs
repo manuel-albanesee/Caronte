@@ -29,7 +29,7 @@ const localPolicy = (root, value) => writeJson(path.join(root, '.claude', 'forma
 // Radice temporanea con il kit formale copiato e HOME separata.
 function workspace(t) {
   const root = temporary(t, 'formal-root-'), home = temporary(t, 'formal-home-');
-  fs.cpSync(path.join(real, '.claude', 'routing', 'formal'), path.join(root, '.claude', 'routing', 'formal'), { recursive: true });
+  fs.cpSync(path.join(real, '.claude', 'routing', 'formal'), path.join(root, '.claude', 'routing', 'formal'), { recursive: true, dereference: true });
   return { root, home };
 }
 function run(args, options) {
@@ -400,7 +400,7 @@ test('caronte.cjs main: comando o flag non validi stampano l\'uso su stderr con 
 function copyKit(target) {
   fs.mkdirSync(target, { recursive: true });
   for (const name of fs.readdirSync(real)) if (name.endsWith('.cjs')) fs.copyFileSync(path.join(real, name), path.join(target, name));
-  fs.cpSync(path.join(real, '.claude', 'routing'), path.join(target, '.claude', 'routing'), { recursive: true });
+  fs.cpSync(path.join(real, '.claude', 'routing'), path.join(target, '.claude', 'routing'), { recursive: true, dereference: true });
 }
 
 test('caronte.cjs main: una copia npm fuori da un clone Git è rifiutata, altrove no', t => {
