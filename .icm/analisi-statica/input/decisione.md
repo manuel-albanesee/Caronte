@@ -87,3 +87,5 @@ Passaggio al blocco, tutte vere: scansione completa entro 60 s e 10 file con la 
 - E4. In A anche `scan` termina con il riepilogo e la frase dell'avviso, senza il comando che nasce in B.
 - E5. La base della ricevuta è `base` in review.json, da confermare all'inizio di B.
 - E6. In CI lo strumento non si installa in A; in B si decide con la durata misurata. La prova A18 va comunque eseguita in locale e riportata.
+- E7. `lint-tools.cjs` non richiede `formal-tools.cjs`, che non è distribuito: ha una sua rinomina con pochi tentativi. In A il kit installato non riceve ancora `tools/static-analysis`: `ub-quality.cjs` prova a caricarlo e, se manca, scrive `lint non disponibile in questo progetto` e prosegue. La distribuzione (`install.cjs`, `kit-extra-assets`) è il primo passo della PR B, prima del blocco.
+- E8. Confermate le scelte dell'architetto: `k` parte da 0, `files` è un numero, `tool` è `eslint@<versione>`, `rulesSha256(rules, testOff, pinned)`, `.gitignore` lascia passare solo `.caronte/lint/`, nessuna voce nell'elenco per i file nuovi della PR A.
