@@ -13,6 +13,9 @@ const RENAME_TRIES = 8;
 const JOURNAL_LIMIT = 256 * 1024;
 const JOURNAL_KEEP = 200;
 const RETIRED_LIMIT = 512;
+const IN_FLIGHT_LIMIT = 64;
+// Gli hook che chiudono un'operazione hanno 5 secondi: attendono più di chi la apre.
+const COMPLETE_WAIT_MS = 3000;
 const LEGACY = 'legacy';
 const TRANSIENT = new Set(['EPERM', 'EBUSY', 'EACCES']);
 const RESUME = 'node .claude/routing/state.cjs resume --confirm ';
@@ -207,6 +210,8 @@ function requireActive(registry) {
 // Scrive prima il registro e poi active.json: un arresto in mezzo salta un numero di generazione, non lo riusa.
 function commit(dir, stillMine, before, { kind, requestId, next, registry }) {
   const target = files(dir);
+  // Solo operazioni in volo: generazione, revisione e registro non cambiano e basta una scrittura atomica.
+  if (kind === 'operation') return writeAtomic(target.active, canonicalize(next), stillMine);
   const record = { kind, id: (next || before).id, requestId, before: stampOf(before), after: stampOf(next) };
   appendRecord(target.journal, { ...record, outcome: 'intent' });
   writeAtomic(target.registry, canonicalize(registry), stillMine);
@@ -260,20 +265,55 @@ function requireSameGrant(grant, seen) {
   if (grant?.id === seen.id && grant.generation === seen.generation && grant.session === seen.session) return;
   throw new StateError('FV_STALE', 'La delega è cambiata durante il controllo (generazione ' + seen.generation + '): il permesso non è concesso.');
 }
-// Lega la delega vista durante i controlli (seen) al worker, solo se sotto lock è ancora la stessa.
-function bind(dir, seen, agent) {
-  if (seen.agent === agent) return seen;
+function bindChange(grant, registry, agent) {
+  if (grant.agent) throw Error('Il piano è assegnato a un altro worker.');
+  if (Object.hasOwn(registry.retired, agent)) {
+    throw new StateError('FV_RETIRED', 'Questo worker era legato alla delega chiusa (generazione ' + registry.retired[agent] + '): per un nuovo piano avvia un nuovo worker con il tool Agent; un worker ripreso con SendMessage non riceve un nuovo piano.');
+  }
+  const current = upgraded(grant, registry);
+  const next = { ...current, agent, phase: 'BOUND', revision: current.revision + 1 };
+  return { kind: 'bind', requestId: current.requestId, next, registry: { ...registry, lastGeneration: next.generation } };
+}
+// Aggiunge l'operazione alla delega già legata o alla modifica che la lega: legame e operazione nascono insieme.
+function withOperation(change, op) {
+  const inFlight = change.next.inFlight ?? {};
+  if (Object.hasOwn(inFlight, op.id)) return change;
+  if (Object.keys(inFlight).length >= IN_FLIGHT_LIMIT) throw new StateError('FV_LIMIT', 'Troppe operazioni in volo (' + IN_FLIGHT_LIMIT + ') per questo worker: attendi la loro conclusione.');
+  return { ...change, next: { ...change.next, inFlight: { ...inFlight, [op.id]: { tool: op.tool, kind: op.kind, at: new Date().toISOString() } } } };
+}
+// Lega la delega vista durante i controlli (seen) al worker, solo se sotto lock è ancora la stessa, e registra
+// l'operazione prima del permesso. Senza op, un worker già legato non prende il lock.
+function begin(dir, seen, agent, op = null) {
+  if (!op && seen.agent === agent) return seen;
   return transition(dir, (grant, registry) => {
     requireSameGrant(grant, seen);
-    if (grant.agent === agent) return null;
-    if (grant.agent) throw Error('Il piano è assegnato a un altro worker.');
-    if (Object.hasOwn(registry.retired, agent)) {
-      throw new StateError('FV_RETIRED', 'Questo worker era legato alla delega chiusa (generazione ' + registry.retired[agent] + '): per un nuovo piano avvia un nuovo worker con il tool Agent; un worker ripreso con SendMessage non riceve un nuovo piano.');
-    }
-    const current = upgraded(grant, registry);
-    const next = { ...current, agent, phase: 'BOUND', revision: current.revision + 1 };
-    return { kind: 'bind', requestId: current.requestId, next, registry: { ...registry, lastGeneration: next.generation } };
+    const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
+    return op ? withOperation(change, op) : change;
   });
+}
+const bind = (dir, seen, agent) => begin(dir, seen, agent);
+const operationsOf = grant => grant.inFlight ?? {};
+// Toglie le operazioni scelte. Ritorna quante ne ha tolte; una conclusione ripetuta o tardiva non scrive nulla.
+function removeOperations(dir, select) {
+  if (!select(readGrant(dir)).length) return 0;
+  let removed;
+  transition(dir, grant => {
+    const ids = select(grant);
+    removed = ids.length;
+    if (!removed) return null;
+    const { inFlight, ...rest } = grant;
+    const left = Object.entries(inFlight).filter(([id]) => !ids.includes(id));
+    return { kind: 'operation', next: left.length ? { ...rest, inFlight: Object.fromEntries(left) } : rest };
+  }, { timeoutMs: COMPLETE_WAIT_MS });
+  return removed;
+}
+function complete(dir, { agent, toolUseId }) {
+  return removeOperations(dir, grant => (grant?.agent === agent && Object.hasOwn(operationsOf(grant), toolUseId) ? [toolUseId] : [])) === 1;
+}
+// Worker o sessione terminati: nessun loro strumento è ancora in corso. La delega resta aperta per la ripresa e la revisione.
+function reconcile(dir, { agent, session }) {
+  const owns = grant => Boolean(grant) && (grant.agent === agent || grant.session === session);
+  return removeOperations(dir, grant => (owns(grant) ? Object.keys(operationsOf(grant)) : []));
 }
 // Chiude la delega del piano dopo avere salvato l'esito con persist, nella stessa sezione. Ritorna la delega chiusa o null.
 function release(dir, id, persist = () => {}) {
@@ -318,4 +358,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, readGrant, readRegistry, transition, authorize, bind, release, resume, status, main };
+module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, release, resume, status, main };

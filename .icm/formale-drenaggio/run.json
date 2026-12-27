@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "runId": "formale-drenaggio-001",
+  "objective": "PR 9: drenaggio delle operazioni in volo, scadenze, arresto dei processi supervisionati e confini di isolamento (P04; T07, T08, T09, T20).",
+  "stages": [
+    {
+      "id": "01_drenaggio",
+      "objective": "state.cjs: drain con fase DRAINING persistente; delivery.cjs: review e discard drenano prima del calcolo; supervise.cjs nuovo (superviseRun, gruppo POSIX, taskkill su Windows); test F08 T07, F03 T08, F03 T09, F02 T20 in drain, supervise e isolation-boundary.",
+      "contract": ".icm/formale-drenaggio/01_drenaggio/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-drenaggio/input/decisione.md",
+        "tests/grant-state.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/state.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/supervise.cjs",
+        ".claude/routing/formal/contracts.cjs",
+        "formal/properties.json",
+        "previous-files.json",
+        "tests/drain.test.cjs",
+        "tests/supervise.test.cjs",
+        "tests/isolation-boundary.test.cjs",
+        ".icm/formale-drenaggio/01_drenaggio/output/quality.json",
+        ".icm/formale-drenaggio/01_drenaggio/output/review.json",
+        ".icm/formale-drenaggio/01_drenaggio/output/formale-drenaggio-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-drenaggio/01_drenaggio",
+          "--tests",
+          "tests/drain.test.cjs",
+          "tests/supervise.test.cjs",
+          "tests/isolation-boundary.test.cjs",
+          "tests/grant-state.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

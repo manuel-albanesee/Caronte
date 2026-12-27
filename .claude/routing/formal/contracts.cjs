@@ -35,16 +35,21 @@ const GRANT_FIELDS = {
   requestId: text,
   requestDigest: value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value),
 };
+const date = value => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const operation = value => plain(value) && Object.keys(value).sort().join() === 'at,kind,tool' && date(value.at) && text(value.tool) && ['edit', 'shell'].includes(value.kind);
+// Campi facoltativi: inFlight elenca le operazioni ammesse e non ancora concluse, per tool_use_id.
+const OPTIONAL_FIELDS = { inFlight: value => plain(value) && Object.values(value).every(operation) };
 // Delega v2: campi esatti. agent esiste se e solo se la delega è legata (BOUND).
 // Il worker compare solo in una delega BOUND.
 function agentFits(value) {
   return value.phase === 'BOUND' ? text(value.agent) : !Object.hasOwn(value, 'agent');
 }
 function validateGrant(value) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return { ok: false, field: '' };
+  if (!plain(value)) return { ok: false, field: '' };
   const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
   if (wrong) return { ok: false, field: wrong[0] };
-  const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name));
+  const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
   if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };
