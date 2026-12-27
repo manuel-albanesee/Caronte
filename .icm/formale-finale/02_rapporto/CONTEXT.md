@@ -1,14 +1,15 @@
-# 03_rapporto - rapporto finale della verifica formale (PR 21)
+# 02_rapporto - rapporto finale della verifica formale (PR 21)
 
-Run `.icm/formale-finale/run.json` (runId `formale-finale-001`). Comandi dalla root. Dipende da `02_mutanti`.
-Input: `../input/decisione.md` (punto 5, criterio 03), `../02_mutanti/output/formale-finale-001/handoff.md` e
+Run `.icm/formale-finale/run.json` (runId `formale-finale-001`). Comandi dalla root. Dipende da `01_mutanti`.
+Input: `../input/decisione.md` (punto 3, criterio 02), `../01_mutanti/output/formale-finale-001/handoff.md` e
 `../../../formal/properties.json` (sola lettura, riferimento del confronto).
 
 ## Scopo
 `docs/Caronte_Verifica_formale_Rapporto.md` chiude il piano di verifica formale: elenca T01-T32 con i valori di
 `formal/properties.json`, dichiara le piattaforme non qualificate, dichiara il CRAP di `install()` come preesistente e
-riporta i sopravvissuti motivati della fase 02. `tests/formal-report.test.cjs` legge il rapporto e
-`formal/properties.json` e fallisce se un caso manca, risulta in piu o diverge.
+riporta i sopravvissuti motivati e il conteggio di quelli su codice precedente al piano dalla fase 01.
+`tests/formal-report.test.cjs` legge il rapporto e `formal/properties.json` e fallisce se un caso manca, risulta in piu
+o diverge.
 
 ## Chi scrive cosa
 - implementazione-haiku: `docs/Caronte_Verifica_formale_Rapporto.md`, `tests/formal-report.test.cjs`, handoff
@@ -28,7 +29,7 @@ un dato reale, fermarsi e chiedere invece di correggerlo.
 
 ## Criteri
 T01-T32 tutti presenti e uguali a `formal/properties.json`; piattaforme non qualificate dichiarate; CRAP di `install()`
-dichiarato preesistente; sopravvissuti della fase 02 riportati con motivo; il test fallisce su un caso tolto o alterato.
+dichiarato preesistente; sopravvissuti della fase 01 riportati con motivo; il test fallisce su un caso tolto o alterato.
 Verify: `node --test tests/formal-report.test.cjs`.
 
 ## Arresto

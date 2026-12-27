@@ -29,10 +29,10 @@ function save(file, data) {
   fs.renameSync(tmp, file);
 }
 function git(root, args, env = process.env) {
-  const result = state.gitRead(() => spawnSync('git', ['--literal-pathspecs', ...args], {
+  const result = spawnSync('git', ['--literal-pathspecs', ...args], {
     cwd: root, env, encoding: 'utf8', timeout: 20000, maxBuffer: 24 * 1024 * 1024, windowsHide: true,
-  }), args);
-  if (result.status !== 0) throw Error((result.stderr || result.error?.message || `git ${args[0]} non riuscito: stato ${result.status}, stderr vuoto`).trim());
+  });
+  if (result.status !== 0) throw Error((result.stderr || result.error?.message || 'Git non riuscito').trim());
   return result.stdout;
 }
 function locate(root) {

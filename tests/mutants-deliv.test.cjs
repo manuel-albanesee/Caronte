@@ -647,34 +647,3 @@ test('applyCandidate: rollback fallito con file gia alla preimmagine non e verif
   assert.equal(r.evidence.indexUnchanged, false);
   assert.equal(r.evidence.rollbackVerified, false);
 });
-
-// Ricarica isolated-delivery.cjs con un Git sostituito: `answer` restituisce null per usare quello vero.
-function applyWithGit(t, args, answer) {
-  const cp = require('node:child_process');
-  const file = require.resolve('../isolated-delivery.cjs');
-  const real = cp.spawnSync;
-  t.mock.method(cp, 'spawnSync', (command, argv, options) => answer(argv) || real(command, argv, options));
-  delete require.cache[file];
-  try { return require(file).applyCandidate(args); } finally { t.mock.restoreAll(); delete require.cache[file]; }
-}
-
-test('applyCandidate: Git muto una volta sola non blocca, due volte sì', (t) => {
-  const p = prepare();
-  const mute = (times) => (argv) => (argv.includes('--show-toplevel') && times-- > 0
-    ? { status: 1, signal: null, stdout: Buffer.alloc(0), stderr: Buffer.alloc(0) } : null);
-  assert.deepEqual(brief(applyWithGit(t, p.args, mute(2))), { status: 'BLOCCATO', category: 'repo-non-valido', detail: 'non e un repository git' });
-  assert.equal(applyWithGit(t, p.args, mute(1)).status, 'APPLIED');
-});
-
-test('applyCandidate: Git assente, non avviato o in errore blocca con il motivo', (t) => {
-  const p = prepare();
-  const invalid = { status: 'BLOCCATO', category: 'repo-non-valido', detail: 'non e un repository git' };
-  assert.deepEqual(brief(applyWithGit(t, p.args, () => ({ status: null, signal: null, error: new Error('ENOENT') }))), invalid);
-  const missing = t.mock.method(iso, 'hostTool', () => null);
-  assert.deepEqual(brief(d.applyCandidate(p.args)), invalid);
-  missing.mock.restore();
-  const fatal = (argv) => (argv.at(-1) === 'HEAD' && argv.at(-2) === 'rev-parse' ? { status: 128, signal: null, stdout: Buffer.alloc(0), stderr: Buffer.from('fatal: rotto\n') } : null);
-  let detail;
-  try { detail = JSON.stringify(applyWithGit(t, p.args, fatal)); } catch (error) { detail = error.message; }
-  assert.match(detail, /git rev-parse fallito: fatal: rotto/);
-});
