@@ -179,3 +179,19 @@ test('F03 T09: rete richiesta e non attestata negata senza ripiego', () => {
 test('nessuna cartella residua nella radice temporanea (boundary)', () => {
   assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
 });
+
+test('F03 T09: con un backend che restituisce i testi il log del check contiene anche gli errori', t => {
+  const fx = fixture(t);
+  const body = "import fs from 'node:fs';\nconsole.log('uscita');\nconsole.error('errore');\nfs.writeFileSync(process.argv[process.argv.indexOf('--outputFile') + 1], JSON.stringify({ numPassedTests: 1 }));\n";
+  fs.mkdirSync(path.join(fx.repo, 'node_modules', 'vitest'), { recursive: true });
+  fs.writeFileSync(path.join(fx.repo, 'node_modules', 'vitest', 'vitest.mjs'), body);
+  const spec = path.join(fx.base, 'vitest.json');
+  fs.writeFileSync(spec, JSON.stringify({ profile: 'implementazione-sonnet', files: fx.files, tests: [{ ...TESTS[0], runner: 'vitest' }] }));
+  const { id } = JSON.parse(cli(fx, ['plan', spec], envFor(fx)).stdout);
+  grant(fx, id, 'w1');
+  const r = cli(fx, ['check', id], envFor(fx, { isolated: true }));
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const { results: [result] } = JSON.parse(r.stdout);
+  assert.equal(result.simulated, true);
+  assert.deepEqual(fs.readFileSync(result.log, 'utf8').trim().split(/\r?\n/), ['uscita', 'errore']);
+});
