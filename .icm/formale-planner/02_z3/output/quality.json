@@ -1,0 +1,3091 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      9.02,
+      9.2,
+      6.55
+    ]
+  },
+  "stage": "02_z3",
+  "createdAt": "2026-12-27T04:09:55.541Z",
+  "startedAt": "2026-12-27T04:01:19.181Z",
+  "finishedAt": "2026-12-27T04:09:55.541Z",
+  "testCommand": "node --test tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/formal/planner.cjs",
+      "test": false,
+      "sha256": "4f86fb51c246b08dce2a05fa8d8c06d4318a93d2f30e5adcc27557d43cc5fa45",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "4f86fb51c246b08dce2a05fa8d8c06d4318a93d2f30e5adcc27557d43cc5fa45",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 25228,
+              "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+            },
+            "tests/planner-z3.test.cjs": {
+              "size": 22419,
+              "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+            }
+          },
+          "deps": "614aaef6f3ec9a6ca6d845b0219b17adb95eda1d9de22260e8a8f5e4b721d533"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-planner/02_z3/output/logs/mutator-1.log",
+          "sha256": "0bda432301fdefbe220b4ace38e2ec555555816762bbf71053d00d444cb02ee4"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+        "sites": 63,
+        "killed": 56,
+        "survived": 7,
+        "uncovered": 0,
+        "executed": 63,
+        "forms": [
+          {
+            "id": "defn/processProblem",
+            "line": 18,
+            "endLine": 22,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/valuesIn",
+            "line": 23,
+            "endLine": 23,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readSat",
+            "line": 24,
+            "endLine": 28,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readUnsat",
+            "line": 29,
+            "endLine": 33,
+            "sites": 6,
+            "killed": 5,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readAnswer",
+            "line": 40,
+            "endLine": 45,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/solvePlan",
+            "line": 47,
+            "endLine": 55,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readPlan",
+            "line": 58,
+            "endLine": 65,
+            "sites": 8,
+            "killed": 7,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hostOf",
+            "line": 66,
+            "endLine": 72,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dispatchProblem",
+            "line": 74,
+            "endLine": 82,
+            "sites": 10,
+            "killed": 10,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/frozenOf",
+            "line": 93,
+            "endLine": 93,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/replan",
+            "line": 95,
+            "endLine": 103,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stateFile",
+            "line": 104,
+            "endLine": 104,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readState",
+            "line": 105,
+            "endLine": 105,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/saveState",
+            "line": 107,
+            "endLine": 112,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkReplan",
+            "line": 113,
+            "endLine": 118,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/solveWith",
+            "line": 121,
+            "endLine": 121,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judge",
+            "line": 122,
+            "endLine": 130,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/explain",
+            "line": 147,
+            "endLine": 147,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/recordRefusal",
+            "line": 150,
+            "endLine": 156,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gateCheck",
+            "line": 159,
+            "endLine": 169,
+            "sites": 5,
+            "killed": 4,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inspect",
+            "line": 173,
+            "endLine": 179,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planIn",
+            "line": 180,
+            "endLine": 184,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/render",
+            "line": 185,
+            "endLine": 188,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "5bf6fc514e67",
+            "outcome": "killed"
+          },
+          {
+            "id": "8fda2b7b3d3a",
+            "outcome": "killed"
+          },
+          {
+            "id": "edb0734ecfa3",
+            "outcome": "killed"
+          },
+          {
+            "id": "32f2ab5fd27b",
+            "outcome": "killed"
+          },
+          {
+            "id": "14822f356bad",
+            "outcome": "killed"
+          },
+          {
+            "id": "3ef375c34676",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae9d2976517f",
+            "outcome": "killed"
+          },
+          {
+            "id": "6413b8cad497",
+            "outcome": "killed"
+          },
+          {
+            "id": "71b4a6589357",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae254ea0f6ae",
+            "outcome": "killed"
+          },
+          {
+            "id": "8eea5230b2bf",
+            "outcome": "killed"
+          },
+          {
+            "id": "d48f4df4abaf",
+            "outcome": "killed"
+          },
+          {
+            "id": "4896a2f9c08e",
+            "outcome": "killed"
+          },
+          {
+            "id": "9eb815e89d70",
+            "outcome": "survived"
+          },
+          {
+            "id": "a9ef3b2a4ea7",
+            "outcome": "killed"
+          },
+          {
+            "id": "db873327e0d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "48b19a26120c",
+            "outcome": "killed"
+          },
+          {
+            "id": "7a3dabd1fd8e",
+            "outcome": "killed"
+          },
+          {
+            "id": "cf8babf1f3a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "b2a7f1922e6f",
+            "outcome": "killed"
+          },
+          {
+            "id": "38bfe437b9ef",
+            "outcome": "killed"
+          },
+          {
+            "id": "a9244faf08bc",
+            "outcome": "killed"
+          },
+          {
+            "id": "61f2db9e6c27",
+            "outcome": "survived"
+          },
+          {
+            "id": "b7886e320e74",
+            "outcome": "survived"
+          },
+          {
+            "id": "13a2edb97472",
+            "outcome": "killed"
+          },
+          {
+            "id": "68e23d8065c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "f5be3297685b",
+            "outcome": "killed"
+          },
+          {
+            "id": "7e787f658ea1",
+            "outcome": "killed"
+          },
+          {
+            "id": "7d635b6cf752",
+            "outcome": "killed"
+          },
+          {
+            "id": "513753b60c1e",
+            "outcome": "survived"
+          },
+          {
+            "id": "9fe9faa5f727",
+            "outcome": "killed"
+          },
+          {
+            "id": "ea8824ec912b",
+            "outcome": "killed"
+          },
+          {
+            "id": "fda4d868080a",
+            "outcome": "killed"
+          },
+          {
+            "id": "5d67752be283",
+            "outcome": "survived"
+          },
+          {
+            "id": "2bad1c2c7a61",
+            "outcome": "killed"
+          },
+          {
+            "id": "038f1d8c297a",
+            "outcome": "killed"
+          },
+          {
+            "id": "bed5ff21df2f",
+            "outcome": "killed"
+          },
+          {
+            "id": "b7309e204867",
+            "outcome": "killed"
+          },
+          {
+            "id": "807e0c334214",
+            "outcome": "killed"
+          },
+          {
+            "id": "bee43050034d",
+            "outcome": "killed"
+          },
+          {
+            "id": "70a950bfd4ed",
+            "outcome": "killed"
+          },
+          {
+            "id": "156a06581d19",
+            "outcome": "killed"
+          },
+          {
+            "id": "2222465ee687",
+            "outcome": "killed"
+          },
+          {
+            "id": "71201925f7a4",
+            "outcome": "killed"
+          },
+          {
+            "id": "d91c12a87019",
+            "outcome": "survived"
+          },
+          {
+            "id": "a4f3e0a02c66",
+            "outcome": "killed"
+          },
+          {
+            "id": "77998dfceb9e",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ab6e91f1c7c",
+            "outcome": "killed"
+          },
+          {
+            "id": "0c69ea78e7ca",
+            "outcome": "survived"
+          },
+          {
+            "id": "40c05c82c0af",
+            "outcome": "killed"
+          },
+          {
+            "id": "d07888581c09",
+            "outcome": "killed"
+          },
+          {
+            "id": "3640856e0741",
+            "outcome": "killed"
+          },
+          {
+            "id": "fb2c9f5c967f",
+            "outcome": "killed"
+          },
+          {
+            "id": "0b342c65d310",
+            "outcome": "killed"
+          },
+          {
+            "id": "02b4d1eb6e69",
+            "outcome": "killed"
+          },
+          {
+            "id": "0dc0fbeeefaa",
+            "outcome": "killed"
+          },
+          {
+            "id": "74910fe3b047",
+            "outcome": "killed"
+          },
+          {
+            "id": "170d72d092b5",
+            "outcome": "killed"
+          },
+          {
+            "id": "39e400d254b6",
+            "outcome": "killed"
+          },
+          {
+            "id": "934a0b4ccee4",
+            "outcome": "killed"
+          },
+          {
+            "id": "c74e1fb92288",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec85a1835ab2",
+            "outcome": "killed"
+          },
+          {
+            "id": "b222fc174d2f",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/planner-z3.test.cjs",
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "2946acdf509ed3d7a46f5263897fa493c0ef01b0360b8e5fbb359dbe33a5e2ac"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/icm.cjs",
+      "test": false,
+      "sha256": "fd6b4b93863f90357e671d3ac3c4e7f8a71fd4bec2b04bfbbae522d11fbb217b",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "fd6b4b93863f90357e671d3ac3c4e7f8a71fd4bec2b04bfbbae522d11fbb217b",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 25228,
+              "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+            },
+            "tests/planner-z3.test.cjs": {
+              "size": 22419,
+              "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+            }
+          },
+          "deps": "05470a85ff2335bc17deaf24f5d5f7077ececc06671382f2cd1f1b53eb258a3d"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-planner/02_z3/output/logs/mutator-2.log",
+          "sha256": "753264e8690160cc566d9d9bd24c45c7d3e02bd99a52818c3883ea4c27917c6a"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+        "sites": 144,
+        "killed": 9,
+        "survived": 1,
+        "uncovered": 11,
+        "executed": 10,
+        "forms": [
+          {
+            "id": "defn/hash",
+            "line": 9,
+            "endLine": 9,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJSON",
+            "line": 10,
+            "endLine": 10,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inside",
+            "line": 11,
+            "endLine": 14,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/filePath",
+            "line": 15,
+            "endLine": 24,
+            "sites": 15,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validRules",
+            "line": 25,
+            "endLine": 26,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/text",
+            "line": 27,
+            "endLine": 27,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validTimeout",
+            "line": 28,
+            "endLine": 28,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validVerify",
+            "line": 29,
+            "endLine": 29,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/requireAll",
+            "line": 45,
+            "endLine": 48,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validManifest",
+            "line": 49,
+            "endLine": 49,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadRun",
+            "line": 50,
+            "endLine": 64,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stage",
+            "line": 65,
+            "endLine": 69,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stateFile",
+            "line": 70,
+            "endLine": 70,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/digestFiles",
+            "line": 71,
+            "endLine": 73,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stampBase",
+            "line": 75,
+            "endLine": 78,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stampV1",
+            "line": 80,
+            "endLine": 80,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ruleValue",
+            "line": 81,
+            "endLine": 81,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rulesSnapshot",
+            "line": 83,
+            "endLine": 88,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/verifyFiles",
+            "line": 90,
+            "endLine": 93,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inputSnapshot",
+            "line": 94,
+            "endLine": 97,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/changedInputFiles",
+            "line": 98,
+            "endLine": 106,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/valid",
+            "line": 109,
+            "endLine": 114,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/verdict",
+            "line": 116,
+            "endLine": 120,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/signatureOf",
+            "line": 121,
+            "endLine": 121,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/legacyVerdict",
+            "line": 123,
+            "endLine": 128,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/validUncached",
+            "line": 129,
+            "endLine": 139,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/status",
+            "line": 140,
+            "endLine": 176,
+            "sites": 19,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gated",
+            "line": 178,
+            "endLine": 187,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gate",
+            "line": 188,
+            "endLine": 188,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/save",
+            "line": 189,
+            "endLine": 195,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/verifySpawn",
+            "line": 197,
+            "endLine": 197,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runVerify",
+            "line": 199,
+            "endLine": 208,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/requireSuccess",
+            "line": 209,
+            "endLine": 212,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/check",
+            "line": 213,
+            "endLine": 235,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runAction",
+            "line": 244,
+            "endLine": 247,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 248,
+            "endLine": 250,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "2dbfdb8053f9",
+            "outcome": "killed"
+          },
+          {
+            "id": "d3f510d18298",
+            "outcome": "survived"
+          },
+          {
+            "id": "6bd3fa0169b2",
+            "outcome": "killed"
+          },
+          {
+            "id": "e0a9abaac3a8",
+            "outcome": "killed"
+          },
+          {
+            "id": "82ffe7015035",
+            "outcome": "killed"
+          },
+          {
+            "id": "670c85f32627",
+            "outcome": "killed"
+          },
+          {
+            "id": "2eb382c0e4e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "f979a4eb2041",
+            "outcome": "killed"
+          },
+          {
+            "id": "0818bb7defe8",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc0b6449132b",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/planner-z3.test.cjs",
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "5c7b4c122af708497ecbc5d7364a7f0406fb8b194f95e21b24421501805bd2bf",
+          "after": "8c692ae171eae3be53155beac0cc2635c032906d1f4236448de0e59cf2c33251"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/formal/doctor.cjs",
+      "test": false,
+      "sha256": "bcf0f97d1478c69e41198e9fe7a0b93a232331dd4c8bc815ab5d1e68e65e57c7",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "bcf0f97d1478c69e41198e9fe7a0b93a232331dd4c8bc815ab5d1e68e65e57c7",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 25228,
+              "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+            },
+            "tests/planner-z3.test.cjs": {
+              "size": 22419,
+              "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+            }
+          },
+          "deps": "43fcf5e93018a42aecc067067fbd482387880dfacd93ec34cf4d58b53b3dcdbf"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-planner/02_z3/output/logs/mutator-3.log",
+          "sha256": "f303dd3b7e85bac39a87a5425d0dd317f6ce56d986ab47e6432437ee6abc2ceb"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+        "sites": 40,
+        "killed": 25,
+        "survived": 1,
+        "uncovered": 0,
+        "executed": 26,
+        "forms": [
+          {
+            "id": "defn/toolsDir",
+            "line": 11,
+            "endLine": 11,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/capabilitiesOf",
+            "line": 14,
+            "endLine": 20,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/missingRequirements",
+            "line": 22,
+            "endLine": 30,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/diagnose",
+            "line": 31,
+            "endLine": 39,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/describe",
+            "line": 53,
+            "endLine": 57,
+            "sites": 13,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/render",
+            "line": 58,
+            "endLine": 70,
+            "sites": 17,
+            "killed": 17,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "39a1d6bd1855",
+            "outcome": "killed"
+          },
+          {
+            "id": "b543708c659f",
+            "outcome": "survived"
+          },
+          {
+            "id": "f2de9c667175",
+            "outcome": "killed"
+          },
+          {
+            "id": "237becbe7a04",
+            "outcome": "killed"
+          },
+          {
+            "id": "84264ae7700c",
+            "outcome": "killed"
+          },
+          {
+            "id": "e640f5ab7a24",
+            "outcome": "killed"
+          },
+          {
+            "id": "6f8957afed5e",
+            "outcome": "killed"
+          },
+          {
+            "id": "e554e223b0ac",
+            "outcome": "killed"
+          },
+          {
+            "id": "666add03172c",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ea5e3f5a18d",
+            "outcome": "killed"
+          },
+          {
+            "id": "626523f194ef",
+            "outcome": "killed"
+          },
+          {
+            "id": "c7e0a758079c",
+            "outcome": "killed"
+          },
+          {
+            "id": "d86c68d275b0",
+            "outcome": "killed"
+          },
+          {
+            "id": "32a525739850",
+            "outcome": "killed"
+          },
+          {
+            "id": "2e9b0893d262",
+            "outcome": "killed"
+          },
+          {
+            "id": "22f561430343",
+            "outcome": "killed"
+          },
+          {
+            "id": "99a04894071d",
+            "outcome": "killed"
+          },
+          {
+            "id": "f86843f4e23c",
+            "outcome": "killed"
+          },
+          {
+            "id": "4ab73a5189a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "8510ccac7cef",
+            "outcome": "killed"
+          },
+          {
+            "id": "5d05c1cd9425",
+            "outcome": "killed"
+          },
+          {
+            "id": "5cfc069a3a1c",
+            "outcome": "killed"
+          },
+          {
+            "id": "868a8c719dfd",
+            "outcome": "killed"
+          },
+          {
+            "id": "e4e4f42f204e",
+            "outcome": "killed"
+          },
+          {
+            "id": "772f22587a9c",
+            "outcome": "killed"
+          },
+          {
+            "id": "d814b0c35956",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/planner-z3.test.cjs",
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "39d8d1817ebab93105cc72f6f78d0ef8ad88b0306f662047734281f09590dfe8",
+          "after": "5b73c8f0537f62995862ca63a62ed62b9363a6613888bca56353f9a05fbb1e18"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/formal/z3.cjs",
+      "test": false,
+      "sha256": "f16bc74d6771abd9545be38104c0803dacb8b7be6c5f3dd0de05ccceaf1a00a5",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "f16bc74d6771abd9545be38104c0803dacb8b7be6c5f3dd0de05ccceaf1a00a5",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 25228,
+              "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+            },
+            "tests/planner-z3.test.cjs": {
+              "size": 22419,
+              "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+            }
+          },
+          "deps": "1d983fec2845e5d4a8ac6e7ee878330918b81031cf74e7b205e4444edd660aa4"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-planner/02_z3/output/logs/mutator-4.log",
+          "sha256": "0a0fe512727b22b68d6d861c0840d0adfffc93234ea7a4855d4b97d4f19f1a59"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+        "sites": 7,
+        "killed": 7,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 7,
+        "forms": [
+          {
+            "id": "defn/locateZ3",
+            "line": 12,
+            "endLine": 15,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/emptyEnv",
+            "line": 17,
+            "endLine": 17,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runZ3",
+            "line": 18,
+            "endLine": 23,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "b977e924ff97",
+            "outcome": "killed"
+          },
+          {
+            "id": "81222836af8b",
+            "outcome": "killed"
+          },
+          {
+            "id": "92e91ef4a63d",
+            "outcome": "killed"
+          },
+          {
+            "id": "fee1abc28b5b",
+            "outcome": "killed"
+          },
+          {
+            "id": "79cd2a4d2c58",
+            "outcome": "killed"
+          },
+          {
+            "id": "9311a84d5d10",
+            "outcome": "killed"
+          },
+          {
+            "id": "4ce3e6cfbb94",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/planner-z3.test.cjs",
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "56cc6630b37686a34c053b1dbdb58ff635abff74dd976ccd0b7ed17291320fe2"
+        }
+      }
+    },
+    {
+      "path": "formal-cli.cjs",
+      "test": false,
+      "sha256": "db8410c37bab34eaf8ee31723ca69fd40eb270ca4a09da3cf5bcc900f15558d5",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "db8410c37bab34eaf8ee31723ca69fd40eb270ca4a09da3cf5bcc900f15558d5",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 25228,
+              "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+            },
+            "tests/planner-z3.test.cjs": {
+              "size": 22419,
+              "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+            }
+          },
+          "deps": "5ff062b1f127c6a3994ba62ca0b34cc8b7cadd5a45864d521b08276ab8eac807"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-planner/02_z3/output/logs/mutator-5.log",
+          "sha256": "92886fc7d1d46a29a203c9c01056cb3b5a1c18e37c1cf35b7585bcca1a6b5f80"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+        "sites": 19,
+        "killed": 18,
+        "survived": 1,
+        "uncovered": 0,
+        "executed": 19,
+        "forms": [
+          {
+            "id": "defn/parseArgs",
+            "line": 18,
+            "endLine": 23,
+            "sites": 14,
+            "killed": 13,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/moduleFile",
+            "line": 24,
+            "endLine": 24,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/show",
+            "line": 25,
+            "endLine": 25,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/main",
+            "line": 27,
+            "endLine": 36,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "b170c711eccc",
+            "outcome": "killed"
+          },
+          {
+            "id": "6faeb9ff5235",
+            "outcome": "killed"
+          },
+          {
+            "id": "5fe0f51b18f2",
+            "outcome": "killed"
+          },
+          {
+            "id": "68500674d2f0",
+            "outcome": "killed"
+          },
+          {
+            "id": "d9aa2daa6df9",
+            "outcome": "killed"
+          },
+          {
+            "id": "9aa32d1a6854",
+            "outcome": "killed"
+          },
+          {
+            "id": "66782021a053",
+            "outcome": "survived"
+          },
+          {
+            "id": "7b08968ce6c4",
+            "outcome": "killed"
+          },
+          {
+            "id": "8d24bc01b430",
+            "outcome": "killed"
+          },
+          {
+            "id": "88f159b7b248",
+            "outcome": "killed"
+          },
+          {
+            "id": "7daea8aebcc0",
+            "outcome": "killed"
+          },
+          {
+            "id": "77aae2db8101",
+            "outcome": "killed"
+          },
+          {
+            "id": "9dded3d28cbc",
+            "outcome": "killed"
+          },
+          {
+            "id": "cc3e46e4356a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7382750d5c74",
+            "outcome": "killed"
+          },
+          {
+            "id": "27e407add622",
+            "outcome": "killed"
+          },
+          {
+            "id": "fcd2455060d2",
+            "outcome": "killed"
+          },
+          {
+            "id": "159f9dc1b28a",
+            "outcome": "killed"
+          },
+          {
+            "id": "be3c697161f4",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/planner-z3.test.cjs",
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "57fa47cdf894c2aa2df18025bb24192be85427501b67e675851f0d0faca02b61",
+          "after": "0db26c4a95164d0f150e21209ddc780a9c78e6609600ba76768f4022105d7744"
+        }
+      }
+    },
+    {
+      "path": "tools/formal-tools/formal-tools.cjs",
+      "test": false,
+      "sha256": "2f6f5478627fd6a895ac2ca2de8eb929d5bf809f3f88a3c72fb82781df826de2",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          230,
+          231,
+          232,
+          233,
+          234,
+          235
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "2f6f5478627fd6a895ac2ca2de8eb929d5bf809f3f88a3c72fb82781df826de2",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/formal-doctor.test.cjs": {
+              "size": 25228,
+              "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+            },
+            "tests/planner-z3.test.cjs": {
+              "size": 22419,
+              "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+            }
+          },
+          "deps": "13e4908ea51cb62e54638e8707b383425c8a5e80c4dfde86e060ecc025c4e1b4"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-planner/02_z3/output/logs/mutator-6.log",
+          "sha256": "842bb9fc534ec371e1e3d3632ceda37eaf3084081238c6a06ca667f3c455ba4e"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/planner-z3.test.cjs tests/formal-doctor.test.cjs",
+        "sites": 92,
+        "killed": 3,
+        "survived": 0,
+        "uncovered": 85,
+        "executed": 3,
+        "forms": [
+          {
+            "id": "defn/asset",
+            "line": 11,
+            "endLine": 11,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sha256",
+            "line": 34,
+            "endLine": 34,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toolsRoot",
+            "line": 36,
+            "endLine": 38,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/compareVersions",
+            "line": 41,
+            "endLine": 46,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/assetFor",
+            "line": 48,
+            "endLine": 55,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/parseJavaVersion",
+            "line": 57,
+            "endLine": 62,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/javaCommand",
+            "line": 64,
+            "endLine": 68,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/pickEntries",
+            "line": 71,
+            "endLine": 77,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/missingMessage",
+            "line": 79,
+            "endLine": 79,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/alteredMessage",
+            "line": 80,
+            "endLine": 80,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/detectGlibc",
+            "line": 84,
+            "endLine": 87,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/defaultDownload",
+            "line": 89,
+            "endLine": 94,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/defaultRun",
+            "line": 96,
+            "endLine": 98,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/isGiven",
+            "line": 101,
+            "endLine": 101,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/context",
+            "line": 103,
+            "endLine": 118,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/defaultSleep",
+            "line": 120,
+            "endLine": 120,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/renameRetry",
+            "line": 124,
+            "endLine": 131,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/writeAtomic",
+            "line": 133,
+            "endLine": 142,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/fetchVerified",
+            "line": 145,
+            "endLine": 157,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/fileSha",
+            "line": 159,
+            "endLine": 161,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readManifest",
+            "line": 163,
+            "endLine": 165,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rel",
+            "line": 167,
+            "endLine": 167,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/installTla",
+            "line": 169,
+            "endLine": 173,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/z3Binary",
+            "line": 175,
+            "endLine": 177,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/extractZ3",
+            "line": 179,
+            "endLine": 187,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/installZ3",
+            "line": 189,
+            "endLine": 197,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/install",
+            "line": 199,
+            "endLine": 209,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/checkJava",
+            "line": 211,
+            "endLine": 218,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/checkEntry",
+            "line": 221,
+            "endLine": 227,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/resolveZ3",
+            "line": 230,
+            "endLine": 235,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/check",
+            "line": 237,
+            "endLine": 244,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/checkedOrThrow",
+            "line": 246,
+            "endLine": 250,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/resolve",
+            "line": 252,
+            "endLine": 254,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runInstall",
+            "line": 258,
+            "endLine": 262,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runCheck",
+            "line": 264,
+            "endLine": 267,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runPath",
+            "line": 269,
+            "endLine": 272,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cli",
+            "line": 276,
+            "endLine": 291,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "7520e5179a5c",
+            "outcome": "killed"
+          },
+          {
+            "id": "61c0183df964",
+            "outcome": "killed"
+          },
+          {
+            "id": "0bf51851013b",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/planner-z3.test.cjs",
+            "tests/formal-doctor.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "d90b18056f31a7cd9cb49f2601484a8a197b3e46ebac357973989cbf3a57fa4a",
+          "after": "fa8a920812ead733884d93d723188ca6d4ce8f8fdd4e280023aec8df24a60dc7"
+        }
+      }
+    },
+    {
+      "path": "tests/planner-z3.test.cjs",
+      "test": true,
+      "sha256": "4c84814d1905c931477b065fee7943ebf8f01f9a66e4b38c1b1496a593d22413"
+    },
+    {
+      "path": "tests/formal-doctor.test.cjs",
+      "test": true,
+      "sha256": "66a14ba0a2762a49979ae522be46d59fe883345935e6fc97be85ee2317348ce0"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/formale-planner/02_z3/output/logs/lcov.info",
+    "sha256": "7517c1622d185999ead200e7f46e2a7879edda0eac95a9a6ce5efa8cacdc22a3"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/formale-planner/02_z3/output/logs/crapper.log",
+      "logSha256": "223dd9a79314bccef037eceda44f77e38ac54c6b662e5c23fc7ca26b757e0b7e"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/formale-planner/02_z3/output/logs/dryer.log",
+      "logSha256": "547f4f5da2a1248bd9409fd64c315121f685f7421d461eca784619b30897f6d8"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/formale-planner/02_z3/output/logs/mutator.log",
+      "logSha256": "71ec17b98b7857399b4c1a6094c03f26c91aef8f0a220b68df4d4f4f57c5a072"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/formale-planner/02_z3/output/logs/dry.edn",
+      "sha256": "be40eb6e475ab9197dc5fba87a08812bb3bfc3890e73968940fd04d197f8079c"
+    },
+    "corpus": {
+      "count": 239,
+      "sha256": "ea5389e00bbd63c53e1b934e74ad6d8748f65c78b20406decad347474d8b912a"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/formal/planner.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/icm.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/formal/doctor.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/formal/z3.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "formal-cli.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tools/formal-tools/formal-tools.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/planner-z3.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-doctor.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 134
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "dispatchProblem",
+      "line": 74,
+      "endLine": 82,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "judge",
+      "line": 122,
+      "endLine": 130,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "gateCheck",
+      "line": 159,
+      "endLine": 169,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "processProblem",
+      "line": 18,
+      "endLine": 22,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "readUnsat",
+      "line": 29,
+      "endLine": 33,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "replan",
+      "line": 95,
+      "endLine": 103,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "inspect",
+      "line": 173,
+      "endLine": 179,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "readPlan",
+      "line": 58,
+      "endLine": 65,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "solvePlan",
+      "line": 47,
+      "endLine": 55,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "planIn",
+      "line": 180,
+      "endLine": 184,
+      "crap": 3.3333
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "readAnswer",
+      "line": 40,
+      "endLine": 45,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "readSat",
+      "line": 24,
+      "endLine": 28,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "readState",
+      "line": 105,
+      "endLine": 105,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "saveState",
+      "line": 107,
+      "endLine": 112,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "render",
+      "line": 185,
+      "endLine": 188,
+      "crap": 2.0625
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "checkReplan",
+      "line": 113,
+      "endLine": 118,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "hostOf",
+      "line": 66,
+      "endLine": 72,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "recordRefusal",
+      "line": 150,
+      "endLine": 156,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "explain",
+      "line": 147,
+      "endLine": 147,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "frozenOf",
+      "line": 93,
+      "endLine": 93,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "solveWith",
+      "line": 121,
+      "endLine": 121,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "stateFile",
+      "line": 104,
+      "endLine": 104,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/planner.cjs",
+      "name": "valuesIn",
+      "line": 23,
+      "endLine": 23,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "status",
+      "line": 140,
+      "endLine": 176,
+      "crap": 226.1875
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "changedInputFiles",
+      "line": 98,
+      "endLine": 106,
+      "crap": 27.6719
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "validUncached",
+      "line": 129,
+      "endLine": 139,
+      "crap": 21.824
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "rulesSnapshot",
+      "line": 83,
+      "endLine": 88,
+      "crap": 15.5469
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "filePath",
+      "line": 15,
+      "endLine": 24,
+      "crap": 13.7037
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "legacyVerdict",
+      "line": 123,
+      "endLine": 128,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "check",
+      "line": 213,
+      "endLine": 235,
+      "crap": 10.75
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "runVerify",
+      "line": 199,
+      "endLine": 208,
+      "crap": 8.7407
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "verdict",
+      "line": 116,
+      "endLine": 120,
+      "crap": 8.7407
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "validTimeout",
+      "line": 28,
+      "endLine": 28,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "requireSuccess",
+      "line": 209,
+      "endLine": 212,
+      "crap": 5.6667
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "loadRun",
+      "line": 50,
+      "endLine": 64,
+      "crap": 5.2
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "validRules",
+      "line": 25,
+      "endLine": 26,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "ruleValue",
+      "line": 81,
+      "endLine": 81,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "runAction",
+      "line": 244,
+      "endLine": 247,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "valid",
+      "line": 109,
+      "endLine": 114,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "validManifest",
+      "line": 49,
+      "endLine": 49,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "validVerify",
+      "line": 29,
+      "endLine": 29,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "gated",
+      "line": 178,
+      "endLine": 187,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "inside",
+      "line": 11,
+      "endLine": 14,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "requireAll",
+      "line": 45,
+      "endLine": 48,
+      "crap": 2.1481
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "stage",
+      "line": 65,
+      "endLine": 69,
+      "crap": 2.1481
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "main",
+      "line": 248,
+      "endLine": 250,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "save",
+      "line": 189,
+      "endLine": 195,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "text",
+      "line": 27,
+      "endLine": 27,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "verifyFiles",
+      "line": 90,
+      "endLine": 93,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "digestFiles",
+      "line": 71,
+      "endLine": 73,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "gate",
+      "line": 188,
+      "endLine": 188,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "hash",
+      "line": 9,
+      "endLine": 9,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "inputSnapshot",
+      "line": 94,
+      "endLine": 97,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "readJSON",
+      "line": 10,
+      "endLine": 10,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "signatureOf",
+      "line": 121,
+      "endLine": 121,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "stampBase",
+      "line": 75,
+      "endLine": 78,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "stampV1",
+      "line": 80,
+      "endLine": 80,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "stateFile",
+      "line": 70,
+      "endLine": 70,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/icm.cjs",
+      "name": "verifySpawn",
+      "line": 197,
+      "endLine": 197,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "missingRequirements",
+      "line": 22,
+      "endLine": 30,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "render",
+      "line": 58,
+      "endLine": 70,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "describe",
+      "line": 53,
+      "endLine": 57,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "capabilitiesOf",
+      "line": 14,
+      "endLine": 20,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "toolsDir",
+      "line": 11,
+      "endLine": 11,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/doctor.cjs",
+      "name": "diagnose",
+      "line": 31,
+      "endLine": 39,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/z3.cjs",
+      "name": "locateZ3",
+      "line": 12,
+      "endLine": 15,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/formal/z3.cjs",
+      "name": "emptyEnv",
+      "line": 17,
+      "endLine": 17,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/z3.cjs",
+      "name": "runZ3",
+      "line": 18,
+      "endLine": 23,
+      "crap": 1
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "parseArgs",
+      "line": 18,
+      "endLine": 23,
+      "crap": 7
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "main",
+      "line": 27,
+      "endLine": 36,
+      "crap": 4
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "show",
+      "line": 25,
+      "endLine": 25,
+      "crap": 2
+    },
+    {
+      "file": "formal-cli.cjs",
+      "name": "moduleFile",
+      "line": 24,
+      "endLine": 24,
+      "crap": 1
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "checkJava",
+      "line": 211,
+      "endLine": 218,
+      "crap": 56
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "installZ3",
+      "line": 189,
+      "endLine": 197,
+      "crap": 42
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "assetFor",
+      "line": 48,
+      "endLine": 55,
+      "crap": 30
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "cli",
+      "line": 276,
+      "endLine": 291,
+      "crap": 30
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "defaultDownload",
+      "line": 89,
+      "endLine": 94,
+      "crap": 30
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "extractZ3",
+      "line": 179,
+      "endLine": 187,
+      "crap": 30
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "javaCommand",
+      "line": 64,
+      "endLine": 68,
+      "crap": 30
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "renameRetry",
+      "line": 124,
+      "endLine": 131,
+      "crap": 30
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "check",
+      "line": 237,
+      "endLine": 244,
+      "crap": 20
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "checkEntry",
+      "line": 221,
+      "endLine": 227,
+      "crap": 20
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "compareVersions",
+      "line": 41,
+      "endLine": 46,
+      "crap": 20
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "context",
+      "line": 103,
+      "endLine": 118,
+      "crap": 12
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "detectGlibc",
+      "line": 84,
+      "endLine": 87,
+      "crap": 12
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "install",
+      "line": 199,
+      "endLine": 209,
+      "crap": 12
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "parseJavaVersion",
+      "line": 57,
+      "endLine": 62,
+      "crap": 12
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "pickEntries",
+      "line": 71,
+      "endLine": 77,
+      "crap": 12
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "checkedOrThrow",
+      "line": 246,
+      "endLine": 250,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "fetchVerified",
+      "line": 145,
+      "endLine": 157,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "installTla",
+      "line": 169,
+      "endLine": 173,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "runCheck",
+      "line": 264,
+      "endLine": 267,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "runInstall",
+      "line": 258,
+      "endLine": 262,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "runPath",
+      "line": 269,
+      "endLine": 272,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "z3Binary",
+      "line": 175,
+      "endLine": 177,
+      "crap": 6
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "resolveZ3",
+      "line": 230,
+      "endLine": 235,
+      "crap": 5
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "asset",
+      "line": 11,
+      "endLine": 11,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "defaultRun",
+      "line": 96,
+      "endLine": 98,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "fileSha",
+      "line": 159,
+      "endLine": 161,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "readManifest",
+      "line": 163,
+      "endLine": 165,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "resolve",
+      "line": 252,
+      "endLine": 254,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "toolsRoot",
+      "line": 36,
+      "endLine": 38,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "writeAtomic",
+      "line": 133,
+      "endLine": 142,
+      "crap": 2
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "alteredMessage",
+      "line": 80,
+      "endLine": 80,
+      "crap": 1
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "defaultSleep",
+      "line": 120,
+      "endLine": 120,
+      "crap": 1
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "isGiven",
+      "line": 101,
+      "endLine": 101,
+      "crap": 1
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "missingMessage",
+      "line": 79,
+      "endLine": 79,
+      "crap": 1
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "rel",
+      "line": 167,
+      "endLine": 167,
+      "crap": 1
+    },
+    {
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "name": "sha256",
+      "line": 34,
+      "endLine": 34,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "9eb815e89d70",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/gateCheck",
+      "start": 9478,
+      "end": 9480,
+      "line": 159,
+      "endLine": 169
+    },
+    {
+      "id": "61f2db9e6c27",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/judge",
+      "start": 7310,
+      "end": 7312,
+      "line": 122,
+      "endLine": 130
+    },
+    {
+      "id": "b7886e320e74",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/judge",
+      "start": 7400,
+      "end": 7402,
+      "line": 122,
+      "endLine": 130
+    },
+    {
+      "id": "513753b60c1e",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/processProblem",
+      "start": 975,
+      "end": 977,
+      "line": 18,
+      "endLine": 22
+    },
+    {
+      "id": "5d67752be283",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/readPlan",
+      "start": 3299,
+      "end": 3303,
+      "line": 58,
+      "endLine": 65
+    },
+    {
+      "id": "d91c12a87019",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/readUnsat",
+      "start": 1656,
+      "end": 1658,
+      "line": 29,
+      "endLine": 33
+    },
+    {
+      "id": "0c69ea78e7ca",
+      "file": ".claude/routing/formal/planner.cjs",
+      "form": "defn/render",
+      "start": 11113,
+      "end": 11115,
+      "line": 185,
+      "endLine": 188
+    },
+    {
+      "id": "d3f510d18298",
+      "file": ".claude/routing/icm.cjs",
+      "form": "defn/loadRun",
+      "start": 3428,
+      "end": 3432,
+      "line": 50,
+      "endLine": 64
+    },
+    {
+      "id": "b543708c659f",
+      "file": ".claude/routing/formal/doctor.cjs",
+      "form": "defn/capabilitiesOf",
+      "start": 963,
+      "end": 965,
+      "line": 14,
+      "endLine": 20
+    },
+    {
+      "id": "66782021a053",
+      "file": "formal-cli.cjs",
+      "form": "defn/parseArgs",
+      "start": 1462,
+      "end": 1464,
+      "line": 18,
+      "endLine": 23
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "06d84c179928",
+      "file": ".claude/routing/icm.cjs",
+      "form": "defn/changedInputFiles",
+      "line": 98,
+      "endLine": 106,
+      "count": 6
+    },
+    {
+      "id": "093b3b110dcf",
+      "file": ".claude/routing/icm.cjs",
+      "form": "defn/legacyVerdict",
+      "line": 123,
+      "endLine": 128,
+      "count": 5
+    },
+    {
+      "id": "d8705908947b",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/compareVersions",
+      "line": 41,
+      "endLine": 46,
+      "count": 8
+    },
+    {
+      "id": "44cfe59dc847",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/assetFor",
+      "line": 48,
+      "endLine": 55,
+      "count": 5
+    },
+    {
+      "id": "1e32f94634a1",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/parseJavaVersion",
+      "line": 57,
+      "endLine": 62,
+      "count": 5
+    },
+    {
+      "id": "03e312d7e8a4",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/javaCommand",
+      "line": 64,
+      "endLine": 68,
+      "count": 3
+    },
+    {
+      "id": "c110f49fd1bf",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/pickEntries",
+      "line": 71,
+      "endLine": 77,
+      "count": 3
+    },
+    {
+      "id": "21f5530c4e58",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/detectGlibc",
+      "line": 84,
+      "endLine": 87,
+      "count": 2
+    },
+    {
+      "id": "d5cc349e0a1a",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/defaultDownload",
+      "line": 89,
+      "endLine": 94,
+      "count": 5
+    },
+    {
+      "id": "7d904d75b118",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/defaultRun",
+      "line": 96,
+      "endLine": 98,
+      "count": 1
+    },
+    {
+      "id": "ab4f11e1e0f7",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/context",
+      "line": 103,
+      "endLine": 118,
+      "count": 2
+    },
+    {
+      "id": "f2ddbcbc3c2e",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/renameRetry",
+      "line": 124,
+      "endLine": 131,
+      "count": 4
+    },
+    {
+      "id": "316feb8eee12",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/writeAtomic",
+      "line": 133,
+      "endLine": 142,
+      "count": 2
+    },
+    {
+      "id": "0db3c19dfe68",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/fetchVerified",
+      "line": 145,
+      "endLine": 157,
+      "count": 3
+    },
+    {
+      "id": "cf0de00abc2e",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/installTla",
+      "line": 169,
+      "endLine": 173,
+      "count": 1
+    },
+    {
+      "id": "c1fc3729b0f0",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/z3Binary",
+      "line": 175,
+      "endLine": 177,
+      "count": 1
+    },
+    {
+      "id": "6aae52d0bb04",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/extractZ3",
+      "line": 179,
+      "endLine": 187,
+      "count": 3
+    },
+    {
+      "id": "c2b57385e465",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/installZ3",
+      "line": 189,
+      "endLine": 197,
+      "count": 8
+    },
+    {
+      "id": "b97dc9ce022c",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/install",
+      "line": 199,
+      "endLine": 209,
+      "count": 6
+    },
+    {
+      "id": "6d71b043b712",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/checkJava",
+      "line": 211,
+      "endLine": 218,
+      "count": 7
+    },
+    {
+      "id": "44ddf52c2c21",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/checkEntry",
+      "line": 221,
+      "endLine": 227,
+      "count": 3
+    },
+    {
+      "id": "ccb290b94f4b",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/check",
+      "line": 237,
+      "endLine": 244,
+      "count": 5
+    },
+    {
+      "id": "cdb10faabe4c",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/checkedOrThrow",
+      "line": 246,
+      "endLine": 250,
+      "count": 1
+    },
+    {
+      "id": "bf341c480fb0",
+      "file": "tools/formal-tools/formal-tools.cjs",
+      "form": "defn/cli",
+      "line": 276,
+      "endLine": 291,
+      "count": 7
+    }
+  ]
+}

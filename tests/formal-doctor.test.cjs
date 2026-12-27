@@ -12,7 +12,8 @@ const audit = require('../.claude/routing/formal/audit.cjs');
 const { FIELDS, policyDigest } = require('../.claude/routing/formal/config.cjs');
 const { main } = require('../formal-cli.cjs');
 
-const USAGE = 'Uso: caronte formal doctor|budget [--json]';
+const USAGE = 'Uso: caronte formal doctor|budget [--json], oppure caronte formal plan <plan.dag.json|run.json> [--json]';
+const Z3_OK = { file: 'x', version: '1', sha256: 'a' };
 const INSTALL = 'node tools/formal-tools/formal-tools.cjs install';
 
 function temporary(t, prefix) {
@@ -46,13 +47,14 @@ test('F02 doctor: osservazione senza policy, render completo riga per riga', t =
   assert.equal(report.ok, true);
   assert.deepEqual(report.missing, []);
   assert.deepEqual(report.adapters, []);
-  assert.deepEqual(report.capabilities, { planner: false, strumenti: false });
+  assert.deepEqual(report.capabilities, { planner: false, strumenti: false, z3: 'mancante' });
   assert.equal(report.digest, policyDigest({ schemaVersion: 1, ...defaults() }, '1'));
   assert.deepEqual(render(report).split('\n'), [
     'Modalità effettiva: osservazione (host: assente, locale: assente)',
     'Digest della policy: ' + report.digest,
     'Planner TLA+/Z3: obbligatorio, non ancora disponibile in questa versione',
     'Strumenti formali: non installati; comando: ' + INSTALL,
+    'Z3: mancante, nessun piano può essere dimostrato',
     'Controlli collegati agli hook: nessuno',
     'Policy host assente: uso i valori predefiniti in osservazione',
   ]);
@@ -61,7 +63,7 @@ test('F02 doctor: osservazione senza policy, render completo riga per riga', t =
 test('F02 doctor: enforce con tutto presente è ok', t => {
   const { root, home } = workspace(t);
   hostPolicy(home, { schemaVersion: 1, mode: 'enforce' });
-  const report = diagnose({ root, env: {}, home, exists: () => true });
+  const report = diagnose({ root, env: {}, home, exists: () => true, z3: Z3_OK });
   assert.equal(report.ok, true);
   assert.equal(report.mode, 'enforce');
   assert.deepEqual(report.missing, []);
@@ -69,19 +71,20 @@ test('F02 doctor: enforce con tutto presente è ok', t => {
   assert.equal(lines[0], 'Modalità effettiva: blocco (host: valida, locale: assente)');
   assert.equal(lines[2], 'Planner TLA+/Z3: obbligatorio, disponibile');
   assert.equal(lines[3], 'Strumenti formali: installati');
-  assert.equal(lines.length, 5);
+  assert.equal(lines[4], 'Z3: verificato');
+  assert.equal(lines.length, 6);
 });
 
 test('F02 doctor: enforce senza planner o senza strumenti', t => {
   const { root, home } = workspace(t);
   hostPolicy(home, { schemaVersion: 1, mode: 'enforce' });
   const toolsFile = path.join(root, 'tools', 'formal-tools', 'formal-tools.cjs');
-  const noPlanner = diagnose({ root, env: {}, home, exists: file => file !== path.join(root, '.claude', 'routing', 'formal', 'planner.cjs') });
+  const noPlanner = diagnose({ root, env: {}, home, z3: Z3_OK, exists: file => file !== path.join(root, '.claude', 'routing', 'formal', 'planner.cjs') });
   assert.deepEqual(noPlanner.missing, ['planner']);
   assert.equal(noPlanner.ok, false);
-  const noTools = diagnose({ root, env: {}, home, exists: file => file !== toolsFile });
+  const noTools = diagnose({ root, env: {}, home, z3: Z3_OK, exists: file => file !== toolsFile });
   assert.deepEqual(noTools.missing, ['strumenti formali']);
-  const nothing = diagnose({ root, env: {}, home, exists: none });
+  const nothing = diagnose({ root, env: {}, home, z3: Z3_OK, exists: none });
   assert.deepEqual(nothing.missing, ['planner', 'strumenti formali']);
   assert.match(render(nothing), /\nRequisito attivo assente: planner \(modalità enforce\)\nRequisito attivo assente: strumenti formali \(modalità enforce\)$/);
 });
@@ -89,16 +92,38 @@ test('F02 doctor: enforce senza planner o senza strumenti', t => {
 test('F02 doctor: enforce con policy host assente', t => {
   const { root, home } = workspace(t);
   localPolicy(root, { schemaVersion: 1, mode: 'enforce' });
-  const report = diagnose({ root, env: {}, home, exists: () => true });
+  const report = diagnose({ root, env: {}, home, exists: () => true, z3: Z3_OK });
   assert.equal(report.ok, false);
   assert.equal(report.mode, 'enforce');
   assert.deepEqual(report.missing, ['policy host']);
   const lines = render(report).split('\n');
   assert.equal(lines[0], 'Modalità effettiva: blocco (host: assente, locale: valida)');
-  assert.equal(lines[5], 'Policy host assente: uso i valori predefiniti');
-  assert.equal(lines[6], 'Requisito attivo assente: policy host (modalità enforce)');
+  assert.equal(lines[6], 'Policy host assente: uso i valori predefiniti');
+  assert.equal(lines[7], 'Requisito attivo assente: policy host (modalità enforce)');
   const all = diagnose({ root, env: {}, home, exists: none });
-  assert.deepEqual(all.missing, ['planner', 'strumenti formali', 'policy host']);
+  assert.deepEqual(all.missing, ['planner', 'strumenti formali', 'Z3', 'policy host']);
+});
+
+test('F02 doctor: Z3 mancante o alterato blocca in enforce', t => {
+  const { root, home } = workspace(t);
+  hostPolicy(home, { schemaVersion: 1, mode: 'enforce' });
+  const states = [
+    [Z3_OK, 'verificato', [], 'Z3: verificato'],
+    [{ code: 'FV_Z3_MISSING' }, 'mancante', ['Z3'], 'Z3: mancante, nessun piano può essere dimostrato'],
+    [{ code: 'FV_Z3_ALTERED' }, 'alterato', ['Z3'], 'Z3: alterato, nessun piano può essere dimostrato'],
+  ];
+  for (const [z3, state, missing, line] of states) {
+    const report = diagnose({ root, env: {}, home, exists: () => true, z3 });
+    assert.equal(report.capabilities.z3, state);
+    assert.deepEqual(report.missing, missing);
+    assert.equal(report.ok, missing.length === 0);
+    const lines = render(report).split('\n');
+    assert.equal(lines[4], line);
+    if (missing.length) assert.equal(lines[lines.length - 1], 'Requisito attivo assente: Z3 (modalità enforce)');
+  }
+  const observe = diagnose({ root, env: {}, home: temporary(t, 'formal-home-'), exists: () => true, z3: { code: 'FV_Z3_ALTERED' } });
+  assert.deepEqual(observe.missing, []);
+  assert.equal(observe.ok, true);
 });
 
 test('F02 doctor: in osservazione i requisiti assenti non pesano', t => {
@@ -110,8 +135,8 @@ test('F02 doctor: in osservazione i requisiti assenti non pesano', t => {
 });
 
 test('F02 doctor: messaggi esatti per ogni codice in observe ed enforce', () => {
-  const base = { source: { host: 'valida', local: 'valida' }, digest: 'd', capabilities: { planner: true, strumenti: true }, adapters: [], missing: [] };
-  const line = (mode, item) => render({ ...base, mode, diagnostics: [item] }).split('\n')[5];
+  const base = { source: { host: 'valida', local: 'valida' }, digest: 'd', capabilities: { planner: true, strumenti: true, z3: 'verificato' }, adapters: [], missing: [] };
+  const line = (mode, item) => render({ ...base, mode, diagnostics: [item] }).split('\n')[6];
   const cases = [
     ['FV_CONFIG_PARSE', '', 'file illeggibile o JSON non valido'],
     ['FV_CONFIG_DUPLICATE', 'maxTasks', 'chiave ripetuta «maxTasks»'],
@@ -144,7 +169,7 @@ test('F02 doctor: diagnosi reali da file locale e host', t => {
   localPolicy(root, { schemaVersion: 1, planer: 'required', maxTasks: 50 });
   const report = diagnose({ root, env: {}, home, exists: none });
   assert.equal(report.effective.maxTasks, 10);
-  assert.deepEqual(render(report).split('\n').slice(5), [
+  assert.deepEqual(render(report).split('\n').slice(6), [
     'Configurazione locale: campo sconosciuto «planer» (FV_CONFIG_UNKNOWN_KEY), ignorato in osservazione',
     'Valore locale meno restrittivo dell\'host per maxTasks: uso 10',
   ]);
@@ -152,7 +177,7 @@ test('F02 doctor: diagnosi reali da file locale e host', t => {
 
 test('F02 doctor: render con adattatori, strumenti e planner disponibili', () => {
   const report = {
-    mode: 'enforce', source: { host: 'valida', local: 'assente' }, digest: 'abc', capabilities: { planner: true, strumenti: true },
+    mode: 'enforce', source: { host: 'valida', local: 'assente' }, digest: 'abc', capabilities: { planner: true, strumenti: true, z3: 'verificato' },
     adapters: ['a', 'b'], diagnostics: [], missing: ['planner'],
   };
   assert.deepEqual(render(report).split('\n'), [
@@ -160,6 +185,7 @@ test('F02 doctor: render con adattatori, strumenti e planner disponibili', () =>
     'Digest della policy: abc',
     'Planner TLA+/Z3: obbligatorio, disponibile',
     'Strumenti formali: installati',
+    'Z3: verificato',
     'Controlli collegati agli hook: a, b',
     'Requisito attivo assente: planner (modalità enforce)',
   ]);
@@ -200,24 +226,27 @@ test('F02 CLI: enforce con tutto presente esce 0, senza strumenti esce 1', t => 
   const { root, home } = workspace(t);
   hostPolicy(home, { schemaVersion: 1, mode: 'enforce' });
   const tools = temporary(t, 'formal-tools-');
-  fs.writeFileSync(path.join(root, '.claude', 'routing', 'formal', 'planner.cjs'), '');
-  fs.mkdirSync(path.join(root, 'tools', 'formal-tools'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'tools', 'formal-tools', 'formal-tools.cjs'), '');
+  fs.cpSync(path.join(real, 'tools', 'formal-tools'), path.join(root, 'tools', 'formal-tools'), { recursive: true, dereference: true });
+  const z3File = path.join(tools, 'z3');
+  fs.writeFileSync(z3File, 'finto');
+  const sha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(z3File)).digest('hex');
+  writeJson(path.join(tools, 'manifest.json'), { z3: { version: '1', path: 'z3', sha256 } });
   const present = run(['doctor'], { root, env: { CARONTE_FORMAL_TOOLS: tools }, home });
   assert.equal(present.code, 0);
   assert.equal(present.out.length, 1);
   const absent = run(['doctor'], { root, env: { CARONTE_FORMAL_TOOLS: path.join(tools, 'manca') }, home });
   assert.equal(absent.code, 1);
-  assert.match(absent.out[0], /Requisito attivo assente: strumenti formali \(modalità enforce\)$/);
+  assert.match(absent.out[0], /Requisito attivo assente: strumenti formali \(modalità enforce\)\nRequisito attivo assente: Z3 \(modalità enforce\)$/);
 });
 
 test('F02 CLI: enforce senza planner, strumenti e policy host esce 1', t => {
   const { root, home } = workspace(t);
   localPolicy(root, { schemaVersion: 1, mode: 'enforce' });
+  fs.rmSync(path.join(root, '.claude', 'routing', 'formal', 'planner.cjs'));
   const result = run(['doctor'], { root, env: { CARONTE_FORMAL_TOOLS: path.join(home, 'manca') }, home });
   assert.equal(result.code, 1);
   const report = JSON.parse(run(['doctor', '--json'], { root, env: { CARONTE_FORMAL_TOOLS: path.join(home, 'manca') }, home }).out[0]);
-  assert.deepEqual(report.missing, ['planner', 'strumenti formali', 'policy host']);
+  assert.deepEqual(report.missing, ['planner', 'strumenti formali', 'Z3', 'policy host']);
 });
 
 test('F02 CLI: --json stampa il report', t => {

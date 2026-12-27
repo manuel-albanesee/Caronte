@@ -84,7 +84,7 @@ caronte install-project
 caronte install-project --verify
 ```
 
-Cerca `"verified": true` nel riepilogo JSON. Se trovi `false`, controlla il campo `changed` e le voci relative a Headroom, FSR e RTK. Risolvi gli eventuali errori, poi ripeti installazione e verifica.
+Cerca `"verified": true` nel riepilogo JSON. Se trovi `false`, controlla il campo `changed` e le voci relative a Headroom, FSR, RTK, TLA+ e Z3 (`formal`). Risolvi gli eventuali errori, poi ripeti installazione e verifica.
 
 **3. Avvia Claude Code dallo stesso progetto.**
 
@@ -103,6 +103,8 @@ Durante la prima sessione Caronte costruisce in background l’indice di ricerca
 ## Aggiornamenti
 
 Esegui `git pull --ff-only` nel **clone di Caronte**. Al successivo `caronte start` il progetto installerà la nuova revisione. Per applicarla subito e aggiornare anche le dipendenze gestite, chiudi le sessioni attive ed esegui `caronte update` nel **progetto di lavoro**.
+
+Per tornare a com’erano i file prima dell’ultima installazione esegui `caronte rollback` nel progetto; con `--dry-run` vedi prima cosa cambierebbe. Codici e limiti sono in [Controlli formali](docs/Caronte_Formale.md).
 
 ## Documentazione
 
