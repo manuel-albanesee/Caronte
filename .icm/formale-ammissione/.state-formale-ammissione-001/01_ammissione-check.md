@@ -1,5 +1,5 @@
-fail: comando terminato con exit 1
+pass
 
 Run: formale-ammissione-001
 Verifica: 01_ammissione.log
-Data: 2026-12-27T08:10:50.696Z
+Data: 2026-12-27T09:01:18.688Z
