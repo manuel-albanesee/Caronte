@@ -454,3 +454,41 @@ test('NotebookEdit con file_path vuoto: non ricade su notebook_path', t => {
   const p = started(t);
   assert.equal(budget.run(ev(p, 'NotebookEdit', { file_path: '', notebook_path: 'src/n.ipynb', new_source: 'x' }), p.env), null);
 });
+
+test('policy.json illeggibile: letture e modifiche negate fuori da .claude/routing, per ogni forma del percorso', t => {
+  const p = project(t);
+  fs.writeFileSync(path.join(p.root, '.claude', 'routing', 'policy.json'), '{');
+  const seen = (tool, input, extra) => decision(budget.run(ev(p, tool, input, extra), p.env));
+  const inside = path.join('.claude', 'routing', 'policy.json');
+  assert.deepEqual([{ file_path: inside }, { notebook_path: inside }, { path: '.claude/routing' }].map(input => seen('Edit', input)), [null, null, null]);
+  assert.deepEqual([{ file_path: 'src/a.js' }, { file_path: '.claude/settings.json' }, { notebook_path: 'src/a.ipynb' }, { path: 'src' }, {}, undefined].map(input => seen('Grep', input)), Array(6).fill('deny'));
+  assert.equal(seen('Read', { file_path: 'policy.json' }, { cwd: path.join(p.root, '.claude', 'routing') }), null);
+  assert.equal(seen('Bash', { command: 'ls' }), null);
+  assert.equal(seen('Read', { file_path: 'src/a.js' }, { hook_event_name: 'PostToolUse' }), null);
+});
+
+test('senza evento o con un subagent il controllo non decide; senza CLAUDE_PROJECT_DIR vale la cartella dell\'evento', t => {
+  const p = project(t);
+  fs.writeFileSync(path.join(p.root, '.claude', 'routing', 'policy.json'), '{');
+  assert.equal(budget.run(null, p.env), null);
+  assert.equal(budget.run(read(p, 'a', { agent_id: 'w1' }), p.env), null);
+  assert.equal(decision(budget.run(read(p), {})), 'deny');
+  assert.equal(decision(budget.run(read(p, 'a', { cwd: os.tmpdir() }), p.env)), 'deny');
+});
+
+test('solo la delega del coordinatore azzera le letture; un nuovo turno riparte da zero', t => {
+  const p = started(t), post = (tool_name, extra) => budget.run({ ...ev(p, tool_name, {}, extra), hook_event_name: 'PostToolUse' }, p.env);
+  post('Read');
+  post('Agent', { agent_id: 'w1' });
+  assert.equal(state(p).reads, 1);
+  post('Agent');
+  assert.equal(state(p).reads, 0);
+  budget.run(read(p, 'b'), p.env);
+  const before = state(p);
+  assert.equal(before.reads, 1);
+  const file = path.join(p.gitDir, 'caronte-routing', fs.readdirSync(path.join(p.gitDir, 'caronte-routing')).find(name => name.startsWith('session-')));
+  fs.writeFileSync(file, JSON.stringify({ ...before, editLines: 5, editFiles: ['src/a.js'] }));
+  suggest.run({ hook_event_name: 'UserPromptSubmit', session_id: 's1', cwd: p.root, prompt: 'avanti' }, p.env);
+  const { turn, reads, editLines, editFiles } = state(p);
+  assert.deepEqual({ turn, reads, editLines, editFiles }, { turn: before.turn + 1, reads: 0, editLines: 0, editFiles: [] });
+});
