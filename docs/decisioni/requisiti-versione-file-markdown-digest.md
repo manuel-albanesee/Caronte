@@ -11,7 +11,7 @@ sourceRef: .icm/requisiti-versione/input/decisione.md
 ---
 
 ## Decisione
-Un file Markdown per funzionalità in `docs/requisiti/`, con criteri a riga singola e sezione `## Accettazioni` nello stesso file. Ogni accettazione ha il digest del testo del criterio e scade appena il testo cambia. Il modulo `.claude/routing/requirements.cjs` offre `status` e `accept`; il piano può avere `requirement` e Caronte salva `requirementRef`. `accept` non scrive: stampa le righe da incollare.
+Un file Markdown per funzionalità in `docs/requisiti/`, con criteri a riga singola e sezione `## Accettazioni` nello stesso file. Ogni accettazione ha il digest del testo del criterio e scade appena il testo cambia. Il comando `requirements.cjs` offre `status` e `accept`; il piano può avere `requirement` e Caronte salva `requirementRef`. `accept` non scrive: stampa le righe da incollare.
 
 ## Motivo (documentato)
 Il digest rileva un criterio cambiato dopo l'accettazione, cosa che la sola revision non garantisce. Un file Markdown si legge, si confronta in Git e non richiede database. Il modello TLA+ `RequirementAcceptance` ha generato 43606 stati (8127 distinti) senza trovare errori e ha violato i due mutanti. Z3 non è usato: la tabella dello stato è piccola e la copre un test esaustivo.
