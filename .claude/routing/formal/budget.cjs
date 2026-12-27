@@ -180,7 +180,8 @@ function summarize(ledger) {
 
 // ---- Disco ----
 function ledgerDir(root) {
-  const result = spawnSync('git', ['rev-parse', '--git-common-dir'], { cwd: root, encoding: 'utf8', windowsHide: true });
+  const args = ['rev-parse', '--git-common-dir'];
+  const result = state.gitRead(() => spawnSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true }), args);
   if (result.status !== 0) throw new BudgetError('BUDGET_UNCERTAIN', 'Repository Git non trovato: registro budget non disponibile.');
   return path.join(path.resolve(root, result.stdout.trim()), 'caronte-budget');
 }

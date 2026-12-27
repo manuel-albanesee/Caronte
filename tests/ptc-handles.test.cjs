@@ -176,3 +176,10 @@ test('clear svuota; ID di default casuali con prefisso h_', () => {
   s.clear();
   assert.deepStrictEqual(s.stats(), { count: 0, bytes: 0, ids: [] });
 });
+
+test('somma dei byte pari al limite: nessuna espulsione', () => {
+  const { store } = mk({ maxBytes: 10 });
+  store.put(B, 'aaaaaa', {});
+  store.put(B, 'bbbb', {});
+  assert.deepStrictEqual(store.stats(), { count: 2, bytes: 10, ids: ['h1', 'h2'] });
+});

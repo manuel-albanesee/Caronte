@@ -647,3 +647,20 @@ test('applyCandidate: rollback fallito con file gia alla preimmagine non e verif
   assert.equal(r.evidence.indexUnchanged, false);
   assert.equal(r.evidence.rollbackVerified, false);
 });
+
+test('applyCandidate: Git muto una volta sola non blocca, due volte sì', (t) => {
+  const p = prepare();
+  const cp = require('node:child_process');
+  const file = require.resolve('../isolated-delivery.cjs');
+  const real = cp.spawnSync;
+  const applyMute = (times) => {
+    let left = times;
+    t.mock.method(cp, 'spawnSync', (command, args, options) => (args.includes('--show-toplevel') && left-- > 0
+      ? { status: 1, signal: null, stdout: Buffer.alloc(0), stderr: Buffer.alloc(0) } : real(command, args, options)));
+    delete require.cache[file];
+    try { return require(file).applyCandidate(p.args); } finally { t.mock.restoreAll(); }
+  };
+  t.after(() => { delete require.cache[file]; });
+  assert.deepEqual(brief(applyMute(2)), { status: 'BLOCCATO', category: 'repo-non-valido', detail: 'non e un repository git' });
+  assert.equal(applyMute(1).status, 'APPLIED');
+});

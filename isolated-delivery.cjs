@@ -37,10 +37,17 @@ function cleanGitEnv() {
   return iso.cleanGitEnv(process.env);
 }
 
+// Come gitRead di state.cjs: questo modulo sta fuori dal progetto e non può dipendere dai suoi file.
+function gitRead(run, args) {
+  const first = run();
+  const silent = !first.error && !first.signal && first.status !== 0 && !String(first.stderr).trim();
+  return silent && args[0] === 'rev-parse' ? run() : first;
+}
+
 function gitRaw(cwd, args, { input, env } = {}) {
   const gitBin = iso.hostTool('git', { repoRoot: cwd });
   if (!gitBin) return { status: -1, stdout: Buffer.alloc(0), stderr: 'git non trovato nel PATH assoluto dell\'host', error: new Error('git non trovato') };
-  const r = spawnSync(gitBin, ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'core.quotepath=false',
+  const run = () => spawnSync(gitBin, ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'core.quotepath=false',
     '-c', 'core.fsmonitor=false', '-c', `core.attributesFile=${NULL_PATH}`, '-c', `core.hooksPath=${NULL_PATH}`, ...args], {
     cwd,
     input,
@@ -48,6 +55,7 @@ function gitRaw(cwd, args, { input, env } = {}) {
     windowsHide: true,
     env: { ...cleanGitEnv(), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyGitConfig(), LC_ALL: 'C', ...(env || {}) },
   });
+  const r = gitRead(run, args);
   return { status: r.error ? -1 : r.status, stdout: r.stdout || Buffer.alloc(0), stderr: String((r.stderr || '')).trim(), error: r.error };
 }
 
@@ -1071,6 +1079,7 @@ function rollbackApply({ p, root, patchArg, jfile, journal, indexBefore, after, 
 }
 
 module.exports = {
+  gitRead,
   DEFAULT_LIMITS,
   OUTCOMES,
   freezeCandidate,

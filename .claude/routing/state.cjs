@@ -489,8 +489,16 @@ function resume(dir, generation) {
 }
 const status = dir => ({ grant: currentStamp(dir) === 'illeggibile' ? 'illeggibile' : readGrant(dir), suspended: readRegistry(dir).suspended, lastGeneration: readRegistry(dir).lastGeneration });
 
+// Sui runner Windows `git rev-parse` a volte si chiude senza dire perché; un errore vero scrive sempre un messaggio.
+// Una sola ripetizione, e mai per i comandi che scrivono.
+function gitRead(run, args) {
+  const first = run();
+  const silent = !first.error && !first.signal && first.status !== 0 && !String(first.stderr).trim();
+  return silent && args[0] === 'rev-parse' ? run() : first;
+}
 function stateDir(root) {
-  const result = spawnSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: root, encoding: 'utf8', windowsHide: true });
+  const args = ['rev-parse', '--absolute-git-dir'];
+  const result = gitRead(() => spawnSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true }), args);
   if (result.status !== 0) throw Error('Repository Git non trovato.');
   return path.join(result.stdout.trim(), 'claude-routing-work');
 }
@@ -503,4 +511,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };
+module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, gitRead, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };
