@@ -226,7 +226,7 @@ test('F02 CLI: enforce con tutto presente esce 0, senza strumenti esce 1', t => 
   const { root, home } = workspace(t);
   hostPolicy(home, { schemaVersion: 1, mode: 'enforce' });
   const tools = temporary(t, 'formal-tools-');
-  fs.cpSync(path.join(real, 'tools', 'formal-tools'), path.join(root, 'tools', 'formal-tools'), { recursive: true });
+  fs.cpSync(path.join(real, 'tools', 'formal-tools'), path.join(root, 'tools', 'formal-tools'), { recursive: true, dereference: true });
   const z3File = path.join(tools, 'z3');
   fs.writeFileSync(z3File, 'finto');
   const sha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync(z3File)).digest('hex');
