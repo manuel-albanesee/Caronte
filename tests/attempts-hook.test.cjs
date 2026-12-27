@@ -83,7 +83,7 @@ const proof = (r, at, o = {}) => history(r, { files: [TEST_FILE], at, review: {
 
 function delegate(r, meta = '', profile = 'ecc-tdd-guide') {
   const planned = delivery.plan(r.root, { profile, files: ['src.js', TEST_FILE], tests: [{ runner: 'node', file: TEST_FILE, because: 'regressione' }] });
-  const prompt = ['OBIETTIVO: correggi src.js', 'INPUT: nessuno', 'ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', meta,
+  const prompt = ['OBIETTIVO: correggi src.js', 'INPUT: nessuno', 'ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'RIUSO: nessuno: nessuna funzione nuova', meta,
     'FATTI: due correzioni precedenti hanno fallito', 'VINCOLI: modifica src.js', 'ROUTING: regressione', 'CAPABILITY: write', 'REVIEW_ID: ' + planned.id,
     'USCITA: esito', 'VERIFICA: test mirato'].filter(Boolean).join('\n');
   return { id: planned.id, event: { tool_name: 'Agent', session_id: 's1', tool_input: { subagent_type: profile, prompt } } };
