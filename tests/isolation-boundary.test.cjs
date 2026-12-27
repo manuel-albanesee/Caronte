@@ -182,11 +182,11 @@ test('nessuna cartella residua nella radice temporanea (boundary)', () => {
 
 test('F03 T09: con un backend che restituisce i testi il log del check contiene anche gli errori', t => {
   const fx = fixture(t);
-  const body = "import fs from 'node:fs';\nconsole.log('uscita');\nconsole.error('errore');\nfs.writeFileSync(process.argv[process.argv.indexOf('--outputFile') + 1], JSON.stringify({ numPassedTests: 1 }));\n";
-  fs.mkdirSync(path.join(fx.repo, 'node_modules', 'vitest'), { recursive: true });
-  fs.writeFileSync(path.join(fx.repo, 'node_modules', 'vitest', 'vitest.mjs'), body);
-  const spec = path.join(fx.base, 'vitest.json');
-  fs.writeFileSync(spec, JSON.stringify({ profile: 'implementazione-sonnet', files: fx.files, tests: [{ ...TESTS[0], runner: 'vitest' }] }));
+  const body = "const fs = require('node:fs');\nconsole.log('uscita');\nconsole.error('errore');\nfs.writeFileSync(process.argv[process.argv.indexOf('--outputFile') + 1], JSON.stringify({ numPassedTests: 1 }));\n";
+  fs.mkdirSync(path.join(fx.repo, 'node_modules', 'jest', 'bin'), { recursive: true });
+  fs.writeFileSync(path.join(fx.repo, 'node_modules', 'jest', 'bin', 'jest.js'), body);
+  const spec = path.join(fx.base, 'jest.json');
+  fs.writeFileSync(spec, JSON.stringify({ profile: 'implementazione-sonnet', files: fx.files, tests: [{ ...TESTS[0], runner: 'jest' }] }));
   const { id } = JSON.parse(cli(fx, ['plan', spec], envFor(fx)).stdout);
   grant(fx, id, 'w1');
   const r = cli(fx, ['check', id], envFor(fx, { isolated: true }));
