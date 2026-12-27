@@ -119,9 +119,12 @@ test('F05 T13: modifica del file citato dal verify invalida la fase', t => {
   assert.deepEqual(ok(root, 's1'), { ok: false, reason: CHANGED });
 });
 test('F05 T13: il comando del verify che è un file del progetto entra nella verifica', t => {
+  // Il comando non viene eseguito: Windows non avvia uno script senza interprete.
+  const guard = require('../.claude/routing/isolation-guard.cjs'), before = guard.confinedOrPlain;
+  t.after(() => { guard.confinedOrPlain = before; });
+  guard.confinedOrPlain = () => () => ({ status: 0, stdout: '', stderr: '' });
   const root = fixture(t, [mk('s1', { rules: ['a.x'], verify: { command: './tool.cjs', args: [] } })]);
   write(root, 'tool.cjs', '#!/usr/bin/env node\nprocess.exit(0)\n');
-  fs.chmodSync(path.join(root, 'tool.cjs'), 0o755);
   check(load(root), 's1');
   assert.deepEqual(Object.keys(readReceipt(root, 's1').verifyFiles), ['./tool.cjs']);
   write(root, 'tool.cjs', '#!/usr/bin/env node\nprocess.exit(0) \n');
