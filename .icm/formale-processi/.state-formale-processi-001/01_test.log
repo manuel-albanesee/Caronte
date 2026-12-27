@@ -1,0 +1,424 @@
+TAP version 13
+# Subtest: legacy sidebar releases upgrade without a revision marker and still reject local edits
+ok 1 - legacy sidebar releases upgrade without a revision marker and still reject local edits # SKIP
+  ---
+  duration_ms: 0.683232
+  type: 'test'
+  ...
+# Subtest: caronte start updates the project from its checkout before opening Headroom
+ok 2 - caronte start updates the project from its checkout before opening Headroom # SKIP The legacy revision is unavailable in this checkout.
+  ---
+  duration_ms: 0.17666
+  type: 'test'
+  ...
+# Subtest: one user hook updates legacy projects and worktrees after pulling Caronte
+ok 3 - one user hook updates legacy projects and worktrees after pulling Caronte # SKIP The legacy revision is unavailable in this checkout.
+  ---
+  duration_ms: 0.082417
+  type: 'test'
+  ...
+# Subtest: a conflict is retryable and a checkout at an older commit cannot downgrade a project
+ok 4 - a conflict is retryable and a checkout at an older commit cannot downgrade a project # SKIP The legacy revision is unavailable in this checkout.
+  ---
+  duration_ms: 0.064799
+  type: 'test'
+  ...
+# Subtest: trackProcess e untrackProcess: oggetto esatto, begin e release conservano
+ok 5 - trackProcess e untrackProcess: oggetto esatto, begin e release conservano
+  ---
+  duration_ms: 33.403445
+  type: 'test'
+  ...
+# Subtest: trackProcess: begin conserva i processi registrati su delega aperta
+ok 6 - trackProcess: begin conserva i processi registrati su delega aperta
+  ---
+  duration_ms: 5.397945
+  type: 'test'
+  ...
+# Subtest: trackProcess e untrackProcess: delega di altro id o di versione 1 non cambia nulla
+ok 7 - trackProcess e untrackProcess: delega di altro id o di versione 1 non cambia nulla
+  ---
+  duration_ms: 11.811486
+  type: 'test'
+  ...
+# Subtest: sameProcess: stesso processo, startId diverso o nullo, altro host
+ok 8 - sameProcess: stesso processo, startId diverso o nullo, altro host
+  ---
+  duration_ms: 19.633018
+  type: 'test'
+  ...
+# Subtest: pendingOf: operazioni e processi, delega assente
+ok 9 - pendingOf: operazioni e processi, delega assente
+  ---
+  duration_ms: 12.116943
+  type: 'test'
+  ...
+# Subtest: drain: delega di altro id non scrive nulla
+ok 10 - drain: delega di altro id non scrive nulla
+  ---
+  duration_ms: 7.764945
+  type: 'test'
+  ...
+# Subtest: drain senza operazioni: fase DRAINING e journal con drain committed
+ok 11 - drain senza operazioni: fase DRAINING e journal con drain committed
+  ---
+  duration_ms: 15.599133
+  type: 'test'
+  ...
+# Subtest: drain: operazione conclusa durante l'attesa, nessun arresto
+ok 12 - drain: operazione conclusa durante l'attesa, nessun arresto
+  ---
+  duration_ms: 625.231182
+  type: 'test'
+  ...
+# Subtest: drain: stop una volta per processo solo dopo timeoutMs; cessato toglie il processo
+ok 13 - drain: stop una volta per processo solo dopo timeoutMs; cessato toglie il processo
+  ---
+  duration_ms: 627.664342
+  type: 'test'
+  ...
+# Subtest: drain: cessazione non provata sospende con reason drain e messaggio esatto
+ok 14 - drain: cessazione non provata sospende con reason drain e messaggio esatto
+  ---
+  duration_ms: 825.54814
+  type: 'test'
+  ...
+# Subtest: drain: processo fermato ma operazione ancora aperta sospende; settleMs è rispettato
+ok 15 - drain: processo fermato ma operazione ancora aperta sospende; settleMs è rispettato
+  ---
+  duration_ms: 1226.596589
+  type: 'test'
+  ...
+# Subtest: drain: delega di versione 1 viene rifiutata come incerta
+ok 16 - drain: delega di versione 1 viene rifiutata come incerta
+  ---
+  duration_ms: 1.085385
+  type: 'test'
+  ...
+# Subtest: begin in DRAINING è negato con messaggio esatto; complete, untrackProcess e release sono ammessi
+ok 17 - begin in DRAINING è negato con messaggio esatto; complete, untrackProcess e release sono ammessi
+  ---
+  duration_ms: 263.539905
+  type: 'test'
+  ...
+# Subtest: resume dopo la sospensione toglie inFlight e procs e riporta BOUND
+ok 18 - resume dopo la sospensione toglie inFlight e procs e riporta BOUND
+  ---
+  duration_ms: 431.410146
+  type: 'test'
+  ...
+# Subtest: resume di una delega aperta (senza agent) riporta OPEN
+ok 19 - resume di una delega aperta (senza agent) riporta OPEN
+  ---
+  duration_ms: 413.553024
+  type: 'test'
+  ...
+# Subtest: validateGrant: procs validi e ogni campo errato
+ok 20 - validateGrant: procs validi e ogni campo errato
+  ---
+  duration_ms: 0.551887
+  type: 'test'
+  ...
+# Subtest: validateGrant: DRAINING con e senza agent, agent non valido
+ok 21 - validateGrant: DRAINING con e senza agent, agent non valido
+  ---
+  duration_ms: 0.172472
+  type: 'test'
+  ...
+# Subtest: F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato
+ok 22 - F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato
+  ---
+  duration_ms: 591.748445
+  type: 'test'
+  ...
+# Subtest: F08 T07: conclusione tardiva dopo il drenaggio non riapre
+ok 23 - F08 T07: conclusione tardiva dopo il drenaggio non riapre
+  ---
+  duration_ms: 656.48743
+  type: 'test'
+  ...
+# Subtest: F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio
+ok 24 - F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio
+  ---
+  duration_ms: 3266.875488
+  type: 'test'
+  ...
+# Subtest: F08 T07: cessazione non provata sospende la delega
+ok 25 - F08 T07: cessazione non provata sospende la delega
+  ---
+  duration_ms: 1429.777852
+  type: 'test'
+  ...
+# Subtest: F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso
+ok 26 - F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso
+  ---
+  duration_ms: 6255.522489
+  type: 'test'
+  ...
+# Subtest: F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti
+ok 27 - F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti
+  ---
+  duration_ms: 418.355659
+  type: 'test'
+  ...
+# Subtest: F08 T07: senza operazioni pendenti il campo drain è assente, anche in off
+ok 28 - F08 T07: senza operazioni pendenti il campo drain è assente, anche in off
+  ---
+  duration_ms: 686.253284
+  type: 'test'
+  ...
+# Subtest: F08 T07: in off non segnala nemmeno con operazioni pendenti
+ok 29 - F08 T07: in off non segnala nemmeno con operazioni pendenti
+  ---
+  duration_ms: 361.10538
+  type: 'test'
+  ...
+# Subtest: F08 T07: nessuna nuova operazione durante la chiusura
+ok 30 - F08 T07: nessuna nuova operazione durante la chiusura
+  ---
+  duration_ms: 587.103654
+  type: 'test'
+  ...
+# Subtest: F02 T20: la chiusura sopravvive al riavvio e la review la riprende
+ok 31 - F02 T20: la chiusura sopravvive al riavvio e la review la riprende
+  ---
+  duration_ms: 990.471379
+  type: 'test'
+  ...
+# Subtest: F02 T20: processo registrato con pid riusato non viene fermato
+ok 32 - F02 T20: processo registrato con pid riusato non viene fermato
+  ---
+  duration_ms: 2172.518031
+  type: 'test'
+  ...
+# Subtest: F08 T07: il processo con pid 1 è valido, perché in un container può essere quello dei test
+ok 33 - F08 T07: il processo con pid 1 è valido, perché in un container può essere quello dei test
+  ---
+  duration_ms: 0.280738
+  type: 'test'
+  ...
+# Subtest: validazione: piano valido e piani non validi
+ok 34 - validazione: piano valido e piani non validi
+  ---
+  duration_ms: 2.375303
+  type: 'test'
+  ...
+# Subtest: tool: listDir, glob, stat, readFile
+ok 35 - tool: listDir, glob, stat, readFile
+  ---
+  duration_ms: 12.802996
+  type: 'test'
+  ...
+# Subtest: tool: readFile oltre il massimo senza intervallo e con intervallo
+ok 36 - tool: readFile oltre il massimo senza intervallo e con intervallo
+  ---
+  duration_ms: 7.139735
+  type: 'test'
+  ...
+# Subtest: tool: grep ordinato, maxPerFile, errori
+ok 37 - tool: grep ordinato, maxPerFile, errori
+  ---
+  duration_ms: 3.221227
+  type: 'test'
+  ...
+# Subtest: tool: icmStatus proietta runId, next e fasi
+ok 38 - tool: icmStatus proietta runId, next e fasi
+  ---
+  duration_ms: 4.276347
+  type: 'test'
+  ...
+# Subtest: operazioni chiuse
+ok 39 - operazioni chiuse
+  ---
+  duration_ms: 5.078011
+  type: 'test'
+  ...
+# Subtest: each, ref con percorso e from con percorso
+ok 40 - each, ref con percorso e from con percorso
+  ---
+  duration_ms: 2.252309
+  type: 'test'
+  ...
+# Subtest: determinismo: output identico byte per byte
+ok 41 - determinismo: output identico byte per byte
+  ---
+  duration_ms: 1.815739
+  type: 'test'
+  ...
+# Subtest: E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+ok 42 - E_PATH_DENIED: fuori root, assoluti, symlink, denylist
+  ---
+  duration_ms: 4.102619
+  type: 'test'
+  ...
+# Subtest: limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+ok 43 - limiti: maxCalls, deadlineMs (orologio), maxOutputBytes
+  ---
+  duration_ms: 10.39481
+  type: 'test'
+  ...
+# Subtest: scadenza su regex bloccata via worker_thread
+ok 44 - scadenza su regex bloccata via worker_thread
+  ---
+  duration_ms: 2258.359861
+  type: 'test'
+  ...
+# Subtest: runPlan: --expect, errori, exit code, validate
+ok 45 - runPlan: --expect, errori, exit code, validate
+  ---
+  duration_ms: 5.678561
+  type: 'test'
+  ...
+# Subtest: log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+ok 46 - log: calls.jsonl una riga per esecuzione, append; runs.jsonl senza contenuti
+  ---
+  duration_ms: 7.678159
+  type: 'test'
+  ...
+# Subtest: resolveGitDir: cartella, file gitdir, assente
+ok 47 - resolveGitDir: cartella, file gitdir, assente
+  ---
+  duration_ms: 1.455777
+  type: 'test'
+  ...
+# Subtest: CLI: piano da stdin, --validate, --expect, exit code
+ok 48 - CLI: piano da stdin, --validate, --expect, exit code
+  ---
+  duration_ms: 353.384386
+  type: 'test'
+  ...
+# Subtest: sorgente: niente eval, new Function, vm, processi figli, rete
+ok 49 - sorgente: niente eval, new Function, vm, processi figli, rete
+  ---
+  duration_ms: 1.183191
+  type: 'test'
+  ...
+# Subtest: sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY
+ok 50 - sorgente: la deroga env ammette solo CARONTE_PTC_TELEMETRY
+  ---
+  duration_ms: 0.339514
+  type: 'test'
+  ...
+# Subtest: validazione: where, sort, aggregati e piano (rami di errore)
+ok 51 - validazione: where, sort, aggregati e piano (rami di errore)
+  ---
+  duration_ms: 1.436942
+  type: 'test'
+  ...
+# Subtest: log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+ok 52 - log: logDir esplicito senza git, nessuna git-dir, HEAD packed e commondir
+  ---
+  duration_ms: 11.057559
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato, --expect senza valore, file inesistente, piano da file
+ok 53 - CLI: uso errato, --expect senza valore, file inesistente, piano da file
+  ---
+  duration_ms: 263.315069
+  type: 'test'
+  ...
+# Subtest: superviseRun: uscita 0 e 3 con output nel log
+ok 54 - superviseRun: uscita 0 e 3 con output nel log
+  ---
+  duration_ms: 73.8575
+  type: 'test'
+  ...
+# Subtest: superviseRun: comando inesistente ENOENT, albero terminato
+ok 55 - superviseRun: comando inesistente ENOENT, albero terminato
+  ---
+  duration_ms: 6.060895
+  type: 'test'
+  ...
+# Subtest: superviseRun: scadenza con nipote vivo ferma tutto il gruppo
+ok 56 - superviseRun: scadenza con nipote vivo ferma tutto il gruppo
+  ---
+  duration_ms: 2484.67558
+  type: 'test'
+  ...
+# Subtest: superviseRun: chi ignora SIGTERM riceve SIGKILL e il gruppo cessa
+ok 57 - superviseRun: chi ignora SIGTERM riceve SIGKILL e il gruppo cessa
+  ---
+  duration_ms: 5011.494655
+  type: 'test'
+  ...
+# Subtest: superviseRun: onStart che lancia ferma il figlio e propaga l'errore
+ok 58 - superviseRun: onStart che lancia ferma il figlio e propaga l'errore
+  ---
+  duration_ms: 52.729687
+  type: 'test'
+  ...
+# Subtest: stopTree: win32 con run finto usa taskkill con argomenti esatti e non prova
+ok 59 - stopTree: win32 con run finto usa taskkill con argomenti esatti e non prova
+  ---
+  duration_ms: 3.693292
+  type: 'test'
+  ...
+# Subtest: stopTree POSIX: gruppo già finito è cessato; gruppo vivo viene fermato
+ok 60 - stopTree POSIX: gruppo già finito è cessato; gruppo vivo viene fermato
+  ---
+  duration_ms: 89.259889
+  type: 'test'
+  ...
+# Subtest: groupGone: ESRCH vero, EPERM falso, gruppo vivo falso
+ok 61 - groupGone: ESRCH vero, EPERM falso, gruppo vivo falso
+  ---
+  duration_ms: 0.482858
+  type: 'test'
+  ...
+# Subtest: stopSync: ferma un processo vero e su pid inesistente è cessato
+ok 62 - stopSync: ferma un processo vero e su pid inesistente è cessato
+  ---
+  duration_ms: 212.363672
+  type: 'test'
+  ...
+# Subtest: superviseSync: uscita 0 e 3, output nel log e file di richiesta rimossi
+ok 63 - superviseSync: uscita 0 e 3, output nel log e file di richiesta rimossi
+  ---
+  duration_ms: 131.145896
+  type: 'test'
+  ...
+# Subtest: superviseSync: comando inesistente ENOENT
+ok 64 - superviseSync: comando inesistente ENOENT
+  ---
+  duration_ms: 33.665575
+  type: 'test'
+  ...
+# Subtest: superviseSync: scadenza con nipote vivo, ETIMEDOUT, albero cessato e nipote morto
+ok 65 - superviseSync: scadenza con nipote vivo, ETIMEDOUT, albero cessato e nipote morto
+  ---
+  duration_ms: 2460.180881
+  type: 'test'
+  ...
+# Subtest: superviseSync: supervisore che non parte dà ESUPERVISOR senza esito e senza file residui
+ok 66 - superviseSync: supervisore che non parte dà ESUPERVISOR senza esito e senza file residui
+  ---
+  duration_ms: 6.695794
+  type: 'test'
+  ...
+# Subtest: supervise.cjs da riga di comando: richiesta illeggibile e azione sconosciuta falliscono
+ok 67 - supervise.cjs da riga di comando: richiesta illeggibile e azione sconosciuta falliscono
+  ---
+  duration_ms: 81.230038
+  type: 'test'
+  ...
+# Subtest: superviseSync: supervisore ucciso a metà lascia ESUPERVISOR
+ok 68 - superviseSync: supervisore ucciso a metà lascia ESUPERVISOR
+  ---
+  duration_ms: 68.850814
+  type: 'test'
+  ...
+# Subtest: superviseSync track: il gruppo è registrato durante il test e tolto alla fine
+ok 69 - superviseSync track: il gruppo è registrato durante il test e tolto alla fine
+  ---
+  duration_ms: 112.186872
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 22083.678193
