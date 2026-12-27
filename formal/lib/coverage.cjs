@@ -162,6 +162,9 @@ function classify(e, index) {
   return NOT_RUN.has(rec.status) ? 'saltati' : 'falliti';
 }
 
+// Motivo riportato dal test fallito, se c'è
+const cause = (rec) => (rec?.error ? ` (${rec.error})` : '');
+
 // Id dei difetti aperti che toccano la proprietà
 function openDefects(prop, findings) {
   const cited = new Set();
@@ -181,7 +184,7 @@ function judgeCode(prop, index, findings) {
     for (const e of list) {
       const kind = classify(e, index);
       if (kind === 'ok') covered = covered || countsAsCover(e, byId);
-      else out[kind].push(label(e));
+      else out[kind].push(label(e) + cause(index.get(keyOf(e.file, e.test))));
     }
     out[covered ? 'coperti' : 'mancanti'].push(caso);
   }
