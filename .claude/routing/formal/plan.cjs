@@ -157,12 +157,16 @@ function slotsOf(plan, witness) {
     return { task, start, profile, end: start + task.duration };
   });
 }
-function slotProblem({ task, start, profile, end }, horizon, host, ends) {
-  const name = task.taskId;
-  if (!Number.isSafeInteger(start) || start < 0) return `${name}: inizio non valido`;
-  if (end > horizon) return `${name}: fine oltre l'orizzonte`;
-  if (task.deadline !== undefined && end > task.deadline) return `${name}: fine oltre la scadenza`;
-  if (!task.allowedProfiles.includes(profile) || (host.costs && !Object.hasOwn(host.costs, profile))) return `${name}: profilo non ammesso`;
+function timeProblem({ task, start, end }, horizon) {
+  if (!Number.isSafeInteger(start) || start < 0) return 'inizio non valido';
+  if (end > horizon) return "fine oltre l'orizzonte";
+  return task.deadline !== undefined && end > task.deadline ? 'fine oltre la scadenza' : null;
+}
+const usableProfile = (task, profile, { costs }) => task.allowedProfiles.includes(profile) && (!costs || Object.hasOwn(costs, profile));
+function slotProblem(slot, horizon, host, ends) {
+  const { task, start, profile } = slot, name = task.taskId, late = timeProblem(slot, horizon);
+  if (late) return `${name}: ${late}`;
+  if (!usableProfile(task, profile, host)) return `${name}: profilo non ammesso`;
   const early = task.dependsOn.find(id => ends.get(id) > start);
   return early === undefined ? null : `${name}: parte prima della fine di ${early}`;
 }
