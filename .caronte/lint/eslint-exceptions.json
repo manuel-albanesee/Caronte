@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "8a1ab7eb5c37fdc6",
+      "rule": "sonarjs/no-element-overwrite",
+      "path": ".claude/routing/light-path.cjs",
+      "reason": "La prima memo.set(id, 'none') è un segnaposto voluto: segna il nodo come in calcolo per fermare i cicli, la seconda scrittura salva il verdetto vero di computeVerdict."
+    },
+    {
+      "id": "073f6b3f76e7d9c8",
+      "rule": "sonarjs/hashing",
+      "path": ".claude/routing/dependencies.cjs",
+      "reason": "Git identifica i blob con SHA-1: la riga ricalcola l'impronta del blob per confrontarla con quella dichiarata dall'API, non protegge un segreto e non si può usare un altro algoritmo."
+    },
+    {
+      "id": "59f1d049e27b1621",
+      "rule": "sonarjs/hashing",
+      "path": "tests/dependencies.test.cjs",
+      "reason": "Il test costruisce una risposta finta dell'API con l'impronta SHA-1 del blob Git, quella che dependencies.cjs verifica; l'algoritmo è imposto da Git e non ha uso di sicurezza."
+    },
+    {
+      "id": "9345e15043ca9a99",
+      "rule": "sonarjs/hashing",
+      "path": "tests/routing.test.cjs",
+      "reason": "Il test costruisce un blob finto con l'impronta SHA-1 che Git assegna ai contenuti, per far passare la verifica di coerenza; l'algoritmo è imposto da Git e non protegge nulla."
+    },
+    {
+      "id": "cba273146607a449",
+      "rule": "sonarjs/code-eval",
+      "path": "tests/isolated-delivery.test.cjs",
+      "reason": "Il test valuta con new Function solo il letterale della regex SECRET_PATH estratto dal sorgente del repository, per confrontarla con isSecretPath; nessun input esterno raggiunge l'esecuzione."
+    }
+  ]
+}

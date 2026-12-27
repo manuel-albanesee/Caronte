@@ -10,6 +10,9 @@ const cli = path.join(__dirname, '..', 'tools', 'ub-quality', 'ub-quality.cjs');
 const { main } = require(cli);
 const { ensureCaronteDir } = require(path.join(__dirname, '..', '.claude', 'routing', 'caronte-home.cjs'));
 
+const { checkOutput } = require('./helpers/lint-fixture.cjs');
+const BASE_COMMIT = 'a'.repeat(40);
+
 const MARK = '# Dati locali di Caronte: non versionare.\n*\n';
 const posix = { skip: process.platform === 'win32' ? 'tool finti POSIX e git reale' : false };
 const EDN = '{:entries []}';
@@ -56,7 +59,9 @@ function scenario({ root = tmp(), caronte = false, pre, onTool, deps = {}, recei
   if (pre) pre(root);
   const lines = [];
   const spawn = (cmd, args) => {
+    if (args && String(args[0]).endsWith('lint.cjs')) return { status: 0, stdout: `${checkOutput(root, args[args.indexOf('--base') + 1], args.slice(args.indexOf('--json') + 1))}\n` };
     if (path.basename(cmd) === 'dryer') {
+      if (!args.includes('--root')) return { status: 0, stdout: '' }; // passo senza --root: nessuna scrittura (prima creava a.cjs/ nella cwd)
       // C: dry.edn valido con la coppia canarino-copia per ogni copia ricevuta
       const dir = args[args.indexOf('--root') + 1];
       const cands = args.slice(args.indexOf('--format') + 2).filter((n) => n !== '__caronte_canary__.ts').map((n) => {
@@ -76,6 +81,7 @@ function scenario({ root = tmp(), caronte = false, pre, onTool, deps = {}, recei
   };
   const argv = ['--run', ...(receipt ? ['--receipt', 'phase', '--test-command', 'node --test t.cjs'] : []), 'a.cjs'];
   if (receipt) put(root, 'phase/.keep', '');
+  if (receipt) put(root, 'phase/output/review.json', JSON.stringify({ baseCommit: BASE_COMMIT }));
   if (receipt) put(root, 'run.json', JSON.stringify({ stages: [{ id: 'phase', contract: 'phase/CONTEXT.md', inputs: [], outputs: [] }] }));
   const status = main(argv, { UB_TOOLS_DIR: toolsDir() }, (s) => lines.push(s), { spawn, platform: 'linux', exists: () => true, root, ...deps });
   const q = path.join(root, 'phase', 'output', 'quality.json');

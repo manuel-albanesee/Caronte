@@ -41,6 +41,8 @@ const TEST_OFF = {
 };
 
 const TEST_FILE = /(^|\/)(test|tests|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$/;
+// Data da cui valgono le regole attuali: chi cambia RULES, TEST_OFF o le versioni la aggiorna con tests/eslint-rules.test.cjs.
+const RULES_SINCE = '2026-12-27T00:00:00.000Z';
 const LINT_FILE = /\.(js|mjs|cjs|jsx|ts|tsx|mts|cts)$/;
 
 function canonical(value) {
@@ -54,4 +56,4 @@ function rulesSha256(rules = RULES, testOff = TEST_OFF, pinned = lintTools.PINNE
   return crypto.createHash('sha256').update(text).digest('hex');
 }
 
-module.exports = { RULES, OFF, TEST_OFF, TEST_FILE, LINT_FILE, rulesSha256 };
+module.exports = { RULES, OFF, TEST_OFF, TEST_FILE, LINT_FILE, RULES_SINCE, rulesSha256 };
