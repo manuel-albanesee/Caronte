@@ -50,7 +50,8 @@ const opened = () => { const dir = fresh(); state.authorize(dir, req(), none); r
 const boundDir = () => { const dir = opened(); state.begin(dir, v2(), 'ag'); return dir; };
 const withOp = (dir, id = 'u1') => state.begin(dir, active(dir), 'ag', { id, tool: 'Write', kind: 'edit' });
 const spawned = [];
-test.after(() => { for (const c of spawned) killQuiet(c.pid); });
+// child.kill() e non il pid: un figlio già finito ha liberato il suo numero, che Windows riassegna subito a un altro processo.
+test.after(() => { for (const c of spawned) c.kill('SIGKILL'); });
 const sleeper = () => { const c = spawn(NODE, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' }); spawned.push(c); return c; };
 const RESUME = gen => 'node .claude/routing/state.cjs resume --confirm ' + gen;
 const UNCERTAIN = gen => 'Cessazione dei processi non dimostrata: la delega è sospesa; controlla i processi, poi esegui ' + RESUME(gen) + '. (FV_UNCERTAIN)';
@@ -174,7 +175,7 @@ test('drain: operazione conclusa durante l\'attesa, nessun arresto', async t => 
 setTimeout(() => { s.complete(${JSON.stringify(dir)}, { agent: 'ag', toolUseId: 'u1' }); }, 500);`;
   const child = spawn(NODE, ['-e', script], { stdio: 'ignore' });
   spawned.push(child);
-  t.after(() => killQuiet(child.pid));
+  t.after(() => child.kill('SIGKILL'));
   const begin = Date.now();
   assert.deepEqual(state.drain(dir, A, { timeoutMs: 8000, stop: () => assert.fail('stop non atteso') }), { drained: true });
   const took = Date.now() - begin;
@@ -245,7 +246,7 @@ const r = s.drain(${JSON.stringify(dir)}, ${JSON.stringify(A)}, { timeoutMs: 200
 process.exit(r.drained === true ? 0 : 3);`;
   const child = spawn(NODE, ['-e', script], { stdio: 'ignore' });
   spawned.push(child);
-  t.after(() => killQuiet(child.pid));
+  t.after(() => child.kill('SIGKILL'));
   const exited = new Promise(resolve => child.once('close', resolve));
   await until(() => active(dir).phase === 'DRAINING' && journal(dir).some(r => r.kind === 'drain' && r.outcome === 'committed'));
   const seen = active(dir);
@@ -344,7 +345,7 @@ function reviewIn(t, { root, id, policy }) {
   if (policy) env.CARONTE_FORMAL_POLICY = policy;
   const child = spawn(NODE, [DELIVERY, 'review', id], { env, cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   spawned.push(child);
-  t.after(() => killQuiet(child.pid));
+  t.after(() => child.kill('SIGKILL'));
   const out = { stdout: '', stderr: '' };
   child.stdout.on('data', d => { out.stdout += d; });
   child.stderr.on('data', d => { out.stderr += d; });
@@ -504,7 +505,7 @@ test('F02 T20: la chiusura sopravvive al riavvio e la review la riprende', async
   const first = reviewIn(t, ctx);
   await until(draining(ctx.dir));
   const stored = active(ctx.dir);
-  killQuiet(first.child.pid);
+  first.child.kill('SIGKILL');
   await first.done;
   // Riavvio: la delega è ancora in chiusura, con l'operazione e la revisione invariate; nulla è stato rilasciato.
   await wait(100);
