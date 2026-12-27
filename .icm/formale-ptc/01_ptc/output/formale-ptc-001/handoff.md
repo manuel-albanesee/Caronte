@@ -15,8 +15,9 @@ Completata. R4 è corretto: cache e handle della PTC ricontrollano l'autorizzazi
 - `formal-baseline-tools.test.cjs` non cambia: R4 passa perché il registro dei difetti lo dichiara corretto.
 - Il mutator ha mostrato casi non provati su deposito, cache e Worker: aggiunti sette test e altre suite alla verifica.
 - La ricevuta di qualità è prodotta in un clone dello stesso contenuto, per lavorare in parallelo.
+- La CI Windows ha mostrato che con una radice scritta con un nome corto (`RUNNER~1`) ogni file risultava fuori dalla cartella: ora radice e file si confrontano nella stessa forma, con un test dedicato.
 
 ## Mutator: sopravvissuti equivalenti
 - Nessuno.
 
-Dryer: 0 coppie toccate, 0 motivate, 119 non toccate, log aeb4effe638a
+Dryer: 0 coppie toccate, 0 motivate, 119 non toccate, log 686813d6c3c9
