@@ -195,7 +195,7 @@ function validate(event, root, env = process.env) {
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
   const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
-  const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission) : null;
+  const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission) : undefined;
   registerArchitect(profile, meta, root);
   return warning;
 }
