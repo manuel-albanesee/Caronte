@@ -499,4 +499,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };
+module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };
