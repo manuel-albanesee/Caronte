@@ -508,3 +508,39 @@ test('F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worke
   assert.deepEqual(again.ledger, result.ledger);
   assert.equal(B.summarize(result.ledger).records.incerte, 1);
 });
+
+test('F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale', () => {
+  const at = tokens => {
+    const free = hold(take(L0(100), 'a', 40), 'libero', 0, { kind: 'libero' }).ledger;
+    return pay(free, 'libero', tokens);
+  };
+  assert.deepEqual([at(60).outcome, at(60).ledger.suspended], ['settled', null], 'al limite esatto non sfora');
+  assert.deepEqual([at(61).outcome, at(61).ledger.suspended], ['overrun', { id: 'libero', used: 61, quota: 0 }]);
+});
+
+test('F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo', () => {
+  let ledger = L0();
+  const ages = Array.from({ length: B.KEEP_CLOSED + 2 }, (_, i) => (i * 7) % (B.KEEP_CLOSED + 2));
+  for (const age of ages) ledger = pay(take(ledger, 'r' + age, 1, { at: 1000 + age }), 'r' + age, 1).ledger;
+  const { records, compacted } = B.compact(ledger);
+  assert.equal(new Set(ages).size, ages.length);
+  assert.deepEqual([Object.hasOwn(records, 'r0'), Object.hasOwn(records, 'r1'), Object.hasOwn(records, 'r2')], [false, false, true]);
+  assert.deepEqual(compacted, { records: 2, consumed: 2 });
+});
+
+test('F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione', () => {
+  const closed = pay(take(L0(), 'pagata', 10), 'pagata', 5).ledger;
+  const gone = B.cancel(take(take(closed, 'via', 10), 'aperta', 10), { id: 'via', proven: true }).ledger;
+  const { records, capability } = B.summarize(gone);
+  assert.deepEqual([records.aperte, records.incerte, records.annullate, records.misurate], [1, 0, 1, 1]);
+  assert.deepEqual(capability, { limitePrenotazioni: true, tettoProvider: false });
+  const sha = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
+  assert.equal(B.hash('a', 'b'), sha('a\0b').slice(0, 32));
+  const root = repo(), stored = () => JSON.parse(fs.readFileSync(fileOf(root, 's'), 'utf8')).revision;
+  ask(root, 's', 'uno');
+  assert.equal(stored(), 1);
+  ask(root, 's', 'due');
+  assert.equal(stored(), 2);
+  fs.writeFileSync(fileOf(root, 's'), 'null');
+  assert.throws(() => ask(root, 's', 'tre'), fails('BUDGET_UNCERTAIN'));
+});
