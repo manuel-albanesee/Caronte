@@ -257,3 +257,44 @@ test('F07 T29: readAll e render: nessuna sessione, registri dal più nuovo, ille
   assert.equal(B.render(rows), 'Sessione ' + run + ': limite 2000000, consumo 0, impegni 125000, residuo 1875000, scostamento 0; prenotazioni aperte 1, incerte 0\nSessione altra: ' + rows[1].error + cap);
   assert.match(B.render([{ ...rows[0], suspended: { id: 'x' } }]), /, ammissioni sospese; prenotazioni aperte 1/);
 });
+
+const book = (l, id, quota) => B.reserve(l, { id, digest: id, kind: 'delega', quota, at: 1 }, { enforce: true }).ledger;
+const spent = (l, id, agent, tokens) => B.finish(l, { agent, id, evidence: 'misurato', samples: [{ key: agent + id + tokens, tokens }], at: 2 });
+
+test('F07 T17: un consumo adottato pari alla quota non sospende, uno in più sì', () => {
+  for (const [tokens, outcome] of [[100, 'settled'], [101, 'overrun']]) {
+    const free = spent(book(B.emptyLedger('r', 1000), 'w', 100), null, 'a1', tokens).ledger;
+    const linked = B.attach(free, { id: 'w', agent: 'a1' });
+    assert.deepEqual([linked.outcome, linked.ledger.suspended === null, linked.ledger.records.w.used], [outcome, tokens === 100, tokens]);
+  }
+});
+
+test('F07 T17: una seconda prenotazione dello stesso worker si lega senza toccare quella già chiusa', () => {
+  const first = spent(B.attach(book(B.emptyLedger('r', 1000), 'w1', 100), { id: 'w1', agent: 'a1' }).ledger, 'w1', 'a1', 40).ledger;
+  const second = B.attach(book(first, 'w2', 100), { id: 'w2', agent: 'a1' });
+  assert.equal(second.outcome, 'attached');
+  assert.deepEqual(second.ledger.records.w1, first.records.w1);
+  assert.deepEqual([second.ledger.records.w2.phase, second.ledger.reserved], ['held', 100]);
+});
+
+test('F07 T17: con un id mai prenotato il consumo va alla prenotazione legata al worker', () => {
+  const linked = B.attach(book(B.emptyLedger('r', 1000), 'w', 100), { id: 'w', agent: 'a1' }).ledger;
+  const done = spent(linked, 'ignoto', 'a1', 40);
+  assert.deepEqual([done.outcome, done.ledger.records.w.used, Object.keys(done.ledger.records)], ['settled', 40, ['w']]);
+});
+
+test('F07 T17: un\'azione rifiutata annulla solo la prenotazione nata con lei', () => {
+  const fail = () => { throw Error('rifiutata'); };
+  withPolicy(RESERVE, () => {
+    const r = repo(), request = { session: 's1', requestId: 'u1', requestDigest: B.hash('d'), kind: 'delega' };
+    assert.equal(B.guarded(r.root, request, () => 7).value, 7);
+    assert.throws(() => B.guarded(r.root, request, fail), /rifiutata/);
+    assert.deepEqual([record(r, 1).phase, ledger(r).reserved], ['held', 10000]);
+  });
+  withPolicy({ ...RESERVE, budgetMode: 'report' }, () => {
+    const r = repo(), request = n => ({ session: 's1', requestId: 'u' + n, requestDigest: B.hash('d' + n), kind: 'delega' });
+    B.guarded(r.root, request(1), () => 7);
+    assert.throws(() => B.guarded(r.root, request(2), fail), /rifiutata/);
+    assert.deepEqual([record(r, 1).phase, record(r, 2).phase], ['held', 'cancelled']);
+  });
+});
