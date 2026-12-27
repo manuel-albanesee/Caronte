@@ -287,3 +287,26 @@ test('F01 T18: ogni piano non dimostrato lascia una riga nel registro di osserva
   assert.equal(rows[0].policyDigest, 'd'.repeat(64));
   assert.equal(text.includes('riservata'), false);
 });
+
+test('F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto', t => {
+  assert.deepEqual(answer({ status: 1, stdout: 'unsat\n(c0)\n' }).core.map(item => item.kind), ['START']);
+  const run = runOf(t, [stageOf('01')], '{"schemaVersion":1,"schemaVersion":1}');
+  assert.equal(blockedBy(run, '01'), 'FV_PLAN_INVALID, piano non valido, campo schemaVersion');
+});
+
+test('F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1', t => {
+  const { root } = runOf(t, [stageOf('01'), stageOf('02', ['01'])]);
+  fs.writeFileSync(path.join(root, 'o.txt'), 'fatto\n');
+  const ICM = path.join(__dirname, '..', '.claude', 'routing', 'icm.cjs');
+  const icm = (args, env = { CLAUDE_PROJECT_DIR: root }, cwd = __dirname) => {
+    const result = require('node:child_process').spawnSync(process.execPath, [ICM, ...args], { cwd, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '', ...env } });
+    return result.status === 0 ? JSON.parse(result.stdout) : [result.status, result.stderr.trim()];
+  };
+  assert.equal(icm(['status', 'run.json']).next, '01');
+  const ready = icm(['gate', 'run.json', '01'], {}, root);
+  assert.deepEqual([ready.stage, ready.ready, /^FV_/.test(ready.plan.code)], ['01', true, true]);
+  assert.deepEqual(icm(['gate', 'run.json', '02']), [1, 'ICM BLOCCATO 02: 01, mai verificata']);
+  assert.equal(icm(['check', 'run.json', '01']).status, 'pass');
+  assert.equal(icm(['gate', 'run.json', '02']).ready, true);
+  for (const args of [[], ['status'], ['altro', 'run.json']]) assert.match(icm(args)[1], /^Uso: node/);
+});
