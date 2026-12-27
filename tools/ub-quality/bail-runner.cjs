@@ -39,26 +39,61 @@ function makeEnvDir(env, f) {
   return dir;
 }
 
-function runAll(files, env, deps, dir) {
+const REGISTRY = path.join(__dirname, '../../.claude/routing/runners.cjs');
+const PLAIN_JS = /\.(js|cjs|mjs)$/;
+
+function loadRegistry() { return require(REGISTRY); }
+
+// Senza registro (copia senza .claude) resta solo node con file JavaScript.
+function argsFor(registry, runner, file) {
+  if (registry) return registry.runArgs(runner, [file], process.versions.node);
+  return ['--test', file];
+}
+
+function setup(runner, files, deps) {
+  let registry = null;
+  try { registry = deps.registry(); } catch { registry = null; }
+  if (registry && !registry.RUNNER_NAMES.includes(runner)) {
+    deps.err(`runner non registrato: ${runner}\n`);
+    return { code: 2 };
+  }
+  if (!registry && !(runner === 'node' && files.every((f) => PLAIN_JS.test(f)))) {
+    deps.err(`registro dei runner non trovato: ${REGISTRY}\n`);
+    return { code: 2 };
+  }
+  return { registry };
+}
+
+function splitRunner(args) {
+  const first = args[0] || '';
+  if (!first.startsWith('--runner=')) return { runner: 'node', files: args };
+  return { runner: first.slice('--runner='.length), files: args.slice(1) };
+}
+
+function runAll(files, env, deps, dir, ctx) {
   const { UB_BAIL_LOG: _log, ...rest } = env;
   const childEnv = dir ? { ...rest, TMPDIR: dir, TMP: dir, TEMP: dir } : rest;
   for (const file of files) {
-    const r = deps.spawn(process.execPath, ['--test', file], { stdio: 'inherit', env: childEnv });
+    const r = deps.spawn(process.execPath, argsFor(ctx.registry, ctx.runner, file), { stdio: 'inherit', env: childEnv });
     if (r.status !== 0) return r.status === null ? 1 : r.status;
   }
   return 0;
 }
 
-function run(files, env = process.env, deps = {}) {
-  const d = { fs: nodeFs, spawn: spawnSync, err: (m) => process.stderr.write(m), ...deps };
+function run(args, env = process.env, deps = {}) {
+  const d = { fs: nodeFs, spawn: spawnSync, err: (m) => process.stderr.write(m), registry: loadRegistry, ...deps };
+  const { runner, files } = splitRunner(args);
   if (!files.length) return 2;
+  const ctx = setup(runner, files, d);
+  if (ctx.code) return ctx.code;
+  ctx.runner = runner;
   const id = `${process.pid}-${++counter}`;
   logLine(env, d.fs, `start ${id}`);
   let dir = null;
   try {
     if (env.UB_BAIL_TMP) cleanStale(env.UB_BAIL_TMP, d.fs);
     dir = makeEnvDir(env, d.fs);
-    return runAll(files, env, d, dir);
+    return runAll(files, env, d, dir, ctx);
   } catch (e) {
     if (e && e.code === 'ENOSPC') {
       logLine(env, d.fs, `enospc ${id} ${e.message}`);

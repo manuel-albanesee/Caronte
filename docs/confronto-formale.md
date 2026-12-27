@@ -1,0 +1,23 @@
+# Confronto: che cosa trovano TLA+ e Z3
+
+Questo registro mette a confronto i difetti trovati dai modelli formali (TLA+ e Z3) con quelli visti da test, crapper e mutator. Una tabella per linguaggio, una riga per difetto; se un modello non trova nulla, la riga dice «nessun difetto nuovo» con il tempo.
+
+## TypeScript
+
+| ID | Difetto | Trovato da | Quando | Visto da test | Visto da crapper | Visto da mutator | Tempo | Note |
+|---|---|---|---|---|---|---|---|---|
+| D5 | Test `.ts` escluso a torto dal mutator | lettura del codice | 26/12/2026 | no | no | no | | Riprodotto poi dal mutante 1 di T02 (Z3). |
+| D-check | `check` rilancia con node anche per vitest e jest | lettura | 26/12/2026 | no | no | no | | Riprodotto dal mutante M1 di T01 (TLA+). |
+| D6 | `require` con testo concatenato o più argomenti non riconosciuto, test escluso | lettura durante la scrittura | 27/12/2026 | no | no | no | | Z3 non lo vede: il modello parte dal tipo di import già riconosciuto. |
+| D7 | Su Windows un percorso con maiuscole diverse nel file di copertura non veniva riconosciuto | test scritto per la fase 03 | 27/12/2026 | sì | no | no | | Fuori dai modelli. |
+| Grammatica del comando | Nessun difetto nuovo | prova esaustiva in Node di 597870 comandi | | | | | 0,7 s | |
+| T01 TLA+ | Nessun difetto nuovo nel disegno corretto; tutte le varianti sbagliate respinte | TLA+ | | | | | 13 s | |
+| T02 Z3 | Nessun difetto nuovo; tutte le varianti sbagliate respinte | Z3 | | | | | meno di 1 s | |
+
+## Che cosa abbiamo imparato
+
+TLA+ e Z3 non hanno trovato errori che non avessimo già visto leggendo il codice; li hanno riprodotti e ora impediscono che tornino.
+
+Z3 ha chiarito una cosa utile: la protezione vera è la regola «quello che non si risolve si tiene». La sola corrispondenza da `.js` a `.ts` non basta e non serve da sola alla sicurezza.
+
+Limite: provano il modello, non il codice. Il legame sono i test citati in `formal/ts-quality/properties.json`.

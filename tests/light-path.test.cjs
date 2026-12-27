@@ -342,19 +342,37 @@ test('18 trasferimento: X non UUID rifiutato senza creare file né ref', () => {
 
 // ---------------------------------------------------------------- c2 (22-25)
 const READY = (plan, dir) => L().qualityReady(plan, LP, dir);
-test('22 qualityReady: .js con vitest e piano misto negati', () => {
+const LPX = { ...LP, qualityRunners: ['node', 'vitest', 'jest'], qualityExt: ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'] };
+const POLICYX = { ...POLICY, lightPath: LPX };
+const READYX = (plan, dir) => L().qualityReady(plan, LPX, dir);
+const VITEST = { runner: 'vitest', file: 'tests/n1.test.cjs', because: 'copre' };
+test('22 qualityReady: .js con vitest e piano misto negati senza qualityRunners', () => {
   const r = repo(), vitest = { runner: 'vitest', file: 'tests/n1.test.cjs', because: 'copre' };
   assert.deepEqual(READY(mkPlan(r, { tests: [vitest] }), r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner vitest'] });
   assert.deepEqual(READY(mkPlan(r, { tests: [NODE_TEST, vitest] }), r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner vitest'] });
   denied(() => G(r, mkPlan(r, { tests: [NODE_TEST, vitest] })), /^Lavoro non leggero: crapper e mutator non si possono eseguire sul piano .* \(test tests\/n1\.test\.cjs con runner vitest\)\. La ricevuta di qualità oggi richiede test node e codice \.js, \.cjs, \.mjs\. Senza ricevuta il debito non si chiuderebbe\. Usa una catena ICM: la fase di codice si chiude solo con una ricevuta di qualità valida\.$/);
 });
-test('23 qualityReady: .cs, .ts, .rb negati', () => {
+test('23 qualityReady: .cs e .rb negati, .ts ammesso, pytest negato, senza qualityRunners solo node', () => {
   const r = repo();
-  for (const ext of ['.cs', '.ts', '.rb']) {
+  for (const ext of ['.cs', '.rb']) {
     const plan = mkPlan(r, { files: ['src/x' + ext] });
-    assert.deepEqual(READY(plan, r.tools), { ok: false, motivi: ['src/x' + ext + ': estensione ' + ext + ' senza ricevuta di qualità'] });
-    denied(() => G(r, plan), new RegExp('\\(src/x\\' + ext + ': estensione \\' + ext + ' senza ricevuta di qualità\\)'));
+    assert.deepEqual(READYX(plan, r.tools), { ok: false, motivi: ['src/x' + ext + ': estensione ' + ext + ' senza ricevuta di qualità'] });
+    denied(() => G(r, plan, { policy: POLICYX }), new RegExp('\\(src/x\\' + ext + ': estensione \\' + ext + ' senza ricevuta di qualità\\)'));
   }
+  const ts = mkPlan(r, { files: ['src/x.ts'], tests: [VITEST] });
+  assert.deepEqual(READYX(ts, r.tools), { ok: true, motivi: [] });
+  assert.deepEqual(READY(ts, r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner vitest', 'src/x.ts: estensione .ts senza ricevuta di qualità'] });
+  const py = { runner: 'pytest', file: 'tests/n1.test.cjs', because: 'copre' };
+  assert.deepEqual(READYX({ files: ['src/a.js'], tests: [py] }, r.tools), { ok: false, motivi: ['test tests/n1.test.cjs con runner pytest'] });
+});
+test('22 qualityReady: vitest ammesso, piano misto negato, .tsx con node negato', () => {
+  const r = repo();
+  assert.deepEqual(READYX(mkPlan(r, { tests: [VITEST] }), r.tools), { ok: true, motivi: [] });
+  const mixed = mkPlan(r, { tests: [NODE_TEST, VITEST] });
+  assert.deepEqual(READYX(mixed, r.tools), { ok: false, motivi: ['runner diversi nello stesso piano: node, vitest'] });
+  denied(() => G(r, mixed, { policy: POLICYX }), /\(runner diversi nello stesso piano: node, vitest\)\. La ricevuta di qualità oggi richiede test node, vitest, jest e codice \.js,/);
+  const tsx = { files: ['src/x.tsx'], tests: [{ runner: 'node', file: 'tests/x.test.tsx', because: 'copre' }] };
+  assert.deepEqual(READYX(tsx, r.tools).motivi, ['node --test non esegue .tsx: usa vitest o jest']);
 });
 test('24 qualityReady: solo documentazione con vitest ammesso, nessun debito', () => {
   const r = repo(), vitest = { runner: 'vitest', file: 'tests/n1.test.cjs', because: 'copre' };
@@ -736,4 +754,61 @@ test('c7 radice non UUID: settle, lightRef e trasferimento non creano file né r
   assert.equal(g(r.root, ['for-each-ref', 'refs/caronte']), '');
   assert.equal(fs.existsSync(path.join(r.root, '.git', 'x')), false);
   assert.deepEqual(listWork(r).filter((n) => !before.includes(n) && !/plan\.json$/.test(n) && !/^[0-9a-f-]{36}$/.test(n)), []);
+});
+
+// ---------------------------------------------------------------- vitest: rimedio e chiusura
+test('22 rimedio di un debito con test vitest deve includerli', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js'], tests: [VITEST] }));
+  const y = mkPlan(r, { files: ['src/a.js'] });
+  denied(() => G(r, y, { meta: RM(x), policy: POLICYX }), 'RIMEDIO: ' + y.id + ' deve includere tra i file nessuno e tra i test tests/n1.test.cjs.');
+});
+test('22 settle di un debito con piano vitest controlla quei test', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'], tests: [VITEST] })), run = mkRun(r);
+  G(r, null, { meta: { remedy: x }, ctx: { run: run.run, stage: run.stage } });
+  put(r.root, run.dir + '/output/quality.json', JSON.stringify({ files: [{ path: 'src/a.js' }, { path: 'src/b.js' }] }));
+  put(r.root, run.dir + '/output/review.json', JSON.stringify({ baseRef: 'light:' + x }));
+  put(r.root, '.claude/routing/policy.json', JSON.stringify(POLICY));
+  icm.check(icm.loadRun(r.root, run.run), run.stage);
+  const calls = [], deps = L()._deps, old = deps.check;
+  deps.check = (...a) => { calls.push(a); return { ok: true, reasons: [] }; };
+  try { L().settle(r.root, x); } finally { deps.check = old; }
+  assert.deepEqual(calls, [[r.root, run.dir, ['tests/n1.test.cjs']]]);
+});
+
+// ---------------------------------------------------------------- settle: testo esatto degli errori
+function settleReady(r) {
+  const x = mkDebt(r, mkPlan(r, { files: ['src/a.js', 'src/b.js'] })), run = mkRun(r);
+  G(r, null, { meta: { remedy: x }, ctx: { run: run.run, stage: run.stage } });
+  put(r.root, run.dir + '/output/quality.json', JSON.stringify({ files: [{ path: 'src/a.js' }, { path: 'src/b.js' }] }));
+  put(r.root, run.dir + '/output/review.json', JSON.stringify({ baseRef: 'light:' + x }));
+  put(r.root, '.claude/routing/policy.json', JSON.stringify(POLICY));
+  icm.check(icm.loadRun(r.root, run.run), run.stage);
+  return { x, run };
+}
+function settleWith(r, x, fake) {
+  const deps = L()._deps, old = deps.check;
+  deps.check = fake;
+  try { return L().settle(r.root, x); } finally { deps.check = old; }
+}
+test('c8 settle senza trasferimento: messaggio esatto e nessun settled.json', () => {
+  const r = repo(), x = mkDebt(r, mkPlan(r, { files: ['src/a.js'] }));
+  assert.throws(() => L().settle(r.root, x), { message: 'settle ' + x + ': nessun debito trasferito.' });
+  assert.equal(hasState(r, x, 'settled.json'), false);
+});
+test('c8 settle con prova di qualità non valida: motivi uniti con punto e virgola', () => {
+  const r = repo(), { x, run } = settleReady(r);
+  assert.throws(
+    () => settleWith(r, x, () => ({ ok: false, reasons: ['uno', 'due'] })),
+    { message: 'settle ' + x + ': prova di qualità non valida (quality-receipt.cjs check ' + run.dir + '): uno; due; il debito resta aperto.' },
+  );
+  assert.equal(hasState(r, x, 'settled.json'), false);
+});
+test('c8 settle con prova incompleta: motivo esatto tra parentesi', () => {
+  const r = repo(), { x } = settleReady(r);
+  const policy = path.join(r.root, '.claude/routing/policy.json');
+  assert.throws(
+    () => settleWith(r, x, () => { fs.rmSync(policy); return { ok: true, reasons: [] }; }),
+    { message: 'settle ' + x + ': prova incompleta (campo artifacts.policy mancante o di tipo errato); il debito resta aperto.' },
+  );
+  assert.equal(hasState(r, x, 'settled.json'), false);
 });

@@ -554,9 +554,9 @@ test('check --plan: solo i test node contano e senza test node il piano e respin
   writePlan(root, { tests: [{ runner: 'pytest', file: 'tests/t.py', because: 'y' }] });
   const none = runMain(root, ['check', '--plan', PLAN_ID]);
   assert.equal(none.status, 1);
-  assert.match(none.text, /nessun test node nel piano/);
+  assert.match(none.text, /nessun test con ricevuta di qualità nel piano/);
   writePlan(root, { tests: undefined });
-  assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /nessun test node nel piano/);
+  assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /nessun test con ricevuta di qualità nel piano/);
 });
 
 test('check --plan: piano inesistente, id non valido, quality.json o review.json mancanti', () => {
