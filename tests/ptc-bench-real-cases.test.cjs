@@ -21,6 +21,7 @@ function fixture() {
   const root = tmp('real-fx-');
   git(root, 'init', '-q');
   put(root, '.claude/routing/icm.cjs', fs.readFileSync(ICM, 'utf8'));
+  put(root, '.claude/routing/formal/config.cjs', fs.readFileSync(path.join(path.dirname(ICM), 'formal', 'config.cjs'), 'utf8'));
   put(root, '.icm/ptc-locale-v2/run.json', JSON.stringify({ version: 1, runId: 'r-x', stages: [
     { id: 'a', dependsOn: [], inputs: [], outputs: ['o.txt'], contract: 'c.md', verify: { command: 'node', args: ['-v'] } },
     { id: 'b', dependsOn: ['a'], inputs: [], outputs: ['o.txt'], contract: 'c.md', verify: { command: 'node', args: ['-v'] } },
