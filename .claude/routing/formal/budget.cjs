@@ -115,7 +115,7 @@ function charge(ledger, { agent = null, evidence, samples, at }) {
 function adopt(ledger, id, freeId) {
   const free = ledger.records[freeId], record = ledger.records[id];
   const { [freeId]: moved, ...records } = ledger.records;
-  const used = free.evidence === 'stimato' ? Math.max(free.used, record.quota) : free.used;
+  const used = usedBy(record, free.evidence, free.used);
   const consumed = ledger.consumed - free.used + used, reserved = ledger.reserved - record.quota;
   const kept = ledger.suspended?.id === freeId ? null : ledger.suspended;
   const own = used > record.quota ? { id, used, quota: record.quota } : null;
