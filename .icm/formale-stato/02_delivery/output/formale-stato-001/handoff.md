@@ -18,4 +18,4 @@ Completata. `delivery.cjs` usa `state.cjs` per aprire, assegnare e chiudere una 
 - `37fe063d1747`: `tests/formal-baseline-routing.test.cjs` 24-27 e `tests/grant-concurrency.test.cjs` 101-104. Motivata: aiuto di poche righe, suite indipendenti.
 - `4538d1019e73`: `tests/formal-baseline-routing.test.cjs` 38-41 e `tests/grant-concurrency.test.cjs` 118 e seguenti. Motivata: stesso motivo.
 
-Dryer: 2 coppie toccate, 2 motivate, 113 non toccate, log 6aed8870c424
+Dryer: 2 coppie toccate, 2 motivate, 113 non toccate, log a42b4b49e741
