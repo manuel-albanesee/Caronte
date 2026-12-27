@@ -425,20 +425,14 @@ test('F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio', 
 });
 
 test('F08 T07: cessazione non provata sospende la delega', async t => {
-  // Registrato un processo vivo ma con identità non verificabile: non viene fermato e senza prova la delega resta sospesa.
   const ctx = setup(t);
   const live = sleeper();
   state.trackProcess(ctx.dir, ctx.id, 'run-1', live.pid);
   const { done } = reviewIn(t, ctx);
   const result = await done;
-  if (!LINUX) {
-    assert.notEqual(result.status, 0);
-  } else {
-    // Su Linux lo startId esiste: il processo è davvero nostro e lo ferma; per forzare il non provato lo si fa passare per altro.
-    assert.equal(result.status, 0, result.stderr);
-  }
-  const closing = state.pendingOf(fs.existsSync(path.join(ctx.dir, 'active.json')) ? active(ctx.dir) : null);
-  assert.deepEqual(closing, []);
+  // Su Linux lo startId esiste: il processo è davvero nostro e viene fermato. Altrove manca la prova e la delega resta sospesa.
+  assert.equal(result.status === 0, LINUX, result.stderr);
+  assert.deepEqual(state.pendingOf(state.readGrant(ctx.dir)), LINUX ? [] : ['run-1']);
 });
 
 test('F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso', async t => {
