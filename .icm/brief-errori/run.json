@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "runId": "brief-errori-001",
+  "objective": "Un solo diniego del validatore dei brief con tutti i requisiti mancanti, senza allentare nessun controllo (richiesta di manuel, 28/12/2026). validate resta identica e decide diniego, primo messaggio, error.reason e telemetria. extraProblems raccoglie gli altri problemi con sole letture (D3) e denyOutput(error, extra) li aggiunge come «Correggi insieme anche» e «Nota». Tutto in .claude/hooks/validate-agent-brief.cjs; policy.cjs e i sette test esistenti invariati; impronta a 3de0d77 in sidebarHashes; CHANGELOG allineato. Base Git 3de0d77, decisione in input/decisione.md (D1-D12, T1-T10, A1-A7), fatti in input/fatti.md. Solo test mirati, crapper e mutator light; niente suite completa in locale.",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "D1-D12: aggancio unico nel catch di hookOutput (denyOutput(error, extraProblems(event, root, env, error))); parseBrief diviso in scanSections ed emptySection; raccolta di sola lettura (collectProblems, classNote, regole di salto D7, casi D8 senza raccolta); messaggio D10 per INPUT_FILES non JSON; export extraProblems e denyText; validate identica a 3de0d77; impronta a 3de0d77 in fondo a sidebarHashes; T1-T10 in tests/brief-errori.test.cjs.",
+      "contract": ".icm/brief-errori/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/brief-errori/input/decisione.md",
+        ".icm/brief-errori/input/fatti.md",
+        "tests/isolation-notice.test.cjs"
+      ],
+      "outputs": [
+        ".claude/hooks/validate-agent-brief.cjs",
+        "previous-files.json",
+        "tests/brief-errori.test.cjs",
+        ".icm/brief-errori/01_codice/output/quality.json",
+        ".icm/brief-errori/01_codice/output/review.json",
+        ".icm/brief-errori/01_codice/output/brief-errori-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),cr=require('crypto'),assert=require('assert');const B='3de0d77',VA='.claude/hooks/validate-agent-brief.cjs',HO='.icm/brief-errori/01_codice/output/brief-errori-001/handoff.md',TB='tests/brief-errori.test.cjs';const NL=String.fromCharCode(10),CR=String.fromCharCode(13);const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const SEVEN=['tests/brief-reuse.test.cjs','tests/attempts-hook.test.cjs','tests/architect-profile.test.cjs','tests/routing.test.cjs','tests/isolation-notice.test.cjs','tests/chain-profile.test.cjs','tests/install-distribution.test.cjs'];for(const f of [...SEVEN,'.claude/routing/policy.cjs']){if(cp.spawnSync('git',['diff','--quiet',B,'--',f]).status!==0)fail(f+' diverso da '+B+' (A2, D12)')}const fnText=t=>{const L=t.split(NL);const i=L.findIndex(l=>l.startsWith('function validate('));if(i<0)return null;const j=L.findIndex((l,k)=>k>i&&(l.endsWith(CR)?l.slice(0,-1):l)==='}');return j<0?null:L.slice(i,j+1).join(NL)};const vb=fnText(git(['show',B+':'+VA]).toString());if(vb===null)fail('validate non trovata a '+B);if(fnText(fs.readFileSync(VA,'utf8'))!==vb)fail('validate diversa da '+B+' (D1, A3)');const cur=JSON.parse(fs.readFileSync('previous-files.json','utf8')),base=JSON.parse(git(['show',B+':previous-files.json']).toString());const h=cr.createHash('sha256').update(git(['show',B+':'+VA])).digest('hex');const a=(cur.sidebarHashes||{})[VA];if(!Array.isArray(a)||a[a.length-1]!==h)fail('sidebarHashes['+VA+'] non termina con '+h+' (A6)');a.pop();try{assert.deepStrictEqual(cur,base)}catch(e){fail('previous-files.json diverso dalla base oltre la nuova impronta (A6)')}const v=require(path.resolve(VA));for(const k of ['extraProblems','denyText'])if(typeof v[k]!=='function')fail(VA+' non esporta '+k+' (D2)');const T=' Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.';const e=new Error('Primo.'),none={problems:[],notes:[]};const reason=o=>o&&o.hookSpecificOutput&&o.hookSpecificOutput.permissionDecisionReason;if(reason(v.denyOutput(e))!=='Primo.'+T||reason(v.denyOutput(e,{problems:[],notes:[]}))!=='Primo.'+T)fail('denyOutput senza extra diverso dal testo di oggi (D2, T1)');if(v.denyText(e)!=='Primo.'+T||v.denyText(e,{problems:[],notes:[]})!=='Primo.'+T)fail('denyText senza extra diverso dal testo di oggi (D2, T10)');if(v.denyText(e,{problems:['A.','B.'],notes:['N.']})!=='Primo. Correggi insieme anche: 1) A. 2) B. Nota: N.'+T)fail('denyText con due extra e nota non segue il formato di decisione.md (T10)');if(v.denyText(e,{problems:[],notes:['N.']})!=='Primo. Nota: N.'+T)fail('denyText con la sola nota non segue il formato di decisione.md (T10)');if(v.denyText(e,{problems:['Primo.','A.','A.'],notes:[]})!=='Primo. Correggi insieme anche: 1) A.'+T)fail('denyText non toglie doppioni e messaggi uguali al primo (D11, T10)');const ex=(...x)=>{try{return v.extraProblems(...x)}catch(err){fail('extraProblems lancia: '+err.message)}};const fe=Object.assign(new Error('Indice FSR assente.'),{reason:'fsr_index'});try{assert.deepStrictEqual(ex(undefined,undefined,{},e),none);assert.deepStrictEqual(ex({tool_name:'Bash',tool_input:{command:'ls'}},process.cwd(),{},e),none);assert.deepStrictEqual(ex({tool_name:'Agent',tool_input:{subagent_type:'general-purpose',prompt:'OBIETTIVO: x'}},process.cwd(),{},fe),none)}catch(err){fail('extraProblems non vuoto in un caso di D8 (T7)')}if(!fs.existsSync(TB))fail(TB+' assente (A1)');const tt=fs.readFileSync(TB,'utf8');for(const x of ['extraProblems','denyText','Unexpected token'])if(!tt.includes(x))fail(TB+' non cita '+x+' (T2, T10)');if(!fs.existsSync(HO)||!/^Dryer: [0-9]+ coppie toccate, [0-9]+ motivate, [0-9]+ non toccate, log [0-9a-f]{12}/m.test(fs.readFileSync(HO,'utf8')))fail('handoff assente o senza riga Dryer nel formato richiesto (A7)');const t=cp.spawnSync(process.execPath,['--test',TB,...SEVEN],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti (A1, A2)');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/brief-errori/01_codice','--tests',TB],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (A4, A5)');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_documenti",
+      "objective": "Nuova prima sezione di CHANGELOG.md dopo il titolo: diniego unico con «Correggi insieme anche» (nel caso di manuel ECC_QUERY, INPUT_FILES senza JSON con messaggio che lo nomina, ROUTING), nota informativa sulle classi superate, nessun controllo allentato, telemetria con un solo motivo; Limite: fase ICM mancante per una scrittura e stop dopo due correzioni ancora da soli. README invariato.",
+      "contract": ".icm/brief-errori/02_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/brief-errori/input/decisione.md",
+        ".icm/brief-errori/input/fatti.md",
+        ".icm/brief-errori/01_codice/output/brief-errori-001/handoff.md",
+        "tests/regole-sviluppo.test.cjs"
+      ],
+      "outputs": [
+        "CHANGELOG.md",
+        ".icm/brief-errori/02_documenti/output/brief-errori-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_codice"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const NL=String.fromCharCode(10),B='3de0d77',HO='.icm/brief-errori/02_documenti/output/brief-errori-001/handoff.md';const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const first=t=>t.split(NL+'## ')[1]||'';const txt=fs.readFileSync('CHANGELOG.md','utf8'),old=first(cp.execFileSync('git',['show',B+':CHANGELOG.md']).toString()),cur=first(txt);if(!old)fail('prima sezione di CHANGELOG.md a '+B+' non trovata');if(!cur||cur===old)fail('CHANGELOG.md senza una nuova prima sezione rispetto a '+B);if(!txt.includes(NL+'## '+old))fail('la vecchia prima sezione di CHANGELOG.md non e piu intatta');for(const x of ['ECC_QUERY','INPUT_FILES','ROUTING','Limite'])if(!cur.includes(x))fail('prima sezione di CHANGELOG.md senza '+x);if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');const r=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('tests/regole-sviluppo.test.cjs fallito');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 300000
+      }
+    }
+  ]
+}
