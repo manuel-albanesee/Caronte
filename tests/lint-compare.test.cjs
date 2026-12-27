@@ -2,13 +2,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const cmp = require('../tools/static-analysis/lint-compare.cjs');
 const lint = require('../tools/static-analysis/lint.cjs');
+const { put, tmpDir } = require('./helpers/lint-fixture.cjs');
 
-const tmp = () => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lint-compare-')));
 const entry = (id, line = 1, rule = 'r', p = 'a.js') => ({ id, rule, severity: 'media', path: p, line, message: 'm' });
 const ids = list => list.map(e => e.id);
 const REASON = 'motivo scritto per il caso di prova';
@@ -20,20 +19,14 @@ function git(root, ...args) {
 }
 
 function repo(files) {
-  const root = tmp();
+  const root = tmpDir('lint-compare-');
   git(root, 'init', '-q');
   for (const [name, text] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-    fs.writeFileSync(path.join(root, name), text);
+    put(root, name, text);
   }
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'base');
   return { root, base: git(root, 'rev-parse', 'HEAD') };
-}
-
-function write(root, name, text) {
-  fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-  fs.writeFileSync(path.join(root, name), text);
 }
 
 // Analizzatore finto: ogni riga che contiene BAD è un problema della regola r, FATAL della regola fatal.
@@ -50,7 +43,7 @@ function fakeAnalyze(root, sent, o = {}) {
 }
 const opts = { analyzeSent: fakeAnalyze, readFiles: lint.readFiles };
 const run = (root, files, base, extra = {}) => cmp.compare(root, files, base, { ...opts, ...extra });
-const putExceptions = (root, entries) => write(root, '.caronte/lint/eslint-exceptions.json', JSON.stringify({ version: 1, entries }));
+const putExceptions = (root, entries) => put(root, '.caronte/lint/eslint-exceptions.json', JSON.stringify({ version: 1, entries }));
 
 test('classify caso 1: problema non presente alla base su una riga uguale a quella della base', () => {
   const r = cmp.classify([entry('a', 5), entry('b', 6)], [entry('a', 5)], []);
@@ -107,13 +100,13 @@ test('classify: eccezione su un problema nuovo lo mette in excepted; eccezione s
 });
 
 test('readExceptions: file assente, JSON non valido, forma non valida', () => {
-  const root = tmp();
+  const root = tmpDir('lint-compare-');
   assert.deepEqual(cmp.readExceptions(root), { entries: [], errors: [] });
-  write(root, '.caronte/lint/eslint-exceptions.json', '{rotto');
+  put(root, '.caronte/lint/eslint-exceptions.json', '{rotto');
   assert.deepEqual(cmp.readExceptions(root).errors, ['.caronte/lint/eslint-exceptions.json: JSON non valido']);
-  write(root, '.caronte/lint/eslint-exceptions.json', '{"entries":5}');
+  put(root, '.caronte/lint/eslint-exceptions.json', '{"entries":5}');
   assert.deepEqual(cmp.readExceptions(root).errors, ['.caronte/lint/eslint-exceptions.json: atteso un elenco di voci']);
-  write(root, '.caronte/lint/eslint-exceptions.json', 'null');
+  put(root, '.caronte/lint/eslint-exceptions.json', 'null');
   assert.equal(cmp.readExceptions(root).errors.length, 1);
   fs.rmSync(path.join(root, '.caronte/lint/eslint-exceptions.json'));
   fs.mkdirSync(path.join(root, '.caronte/lint/eslint-exceptions.json'));
@@ -121,7 +114,7 @@ test('readExceptions: file assente, JSON non valido, forma non valida', () => {
 });
 
 test('readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati, 20 accettato; elenco nudo ammesso', () => {
-  const root = tmp();
+  const root = tmpDir('lint-compare-');
   const ok = { id: 'a', rule: 'r', path: 'a.js', reason: 'x'.repeat(20) };
   putExceptions(root, [ok, { id: 'b', rule: 'r', path: 'a.js' }, { ...ok, id: 'c', reason: 'x'.repeat(19) },
     { ...ok, id: 'd', reason: ' ' + 'x'.repeat(18) + '  ' }, { ...ok, id: 'e', path: '  ' }, 7, null]);
@@ -135,7 +128,7 @@ test('readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati
     '.caronte/lint/eslint-exceptions.json: voce 6 senza id, rule, path o reason',
     '.caronte/lint/eslint-exceptions.json: voce 7 senza id, rule, path o reason',
   ]);
-  write(root, '.caronte/lint/eslint-exceptions.json', JSON.stringify([{ ...ok, reason: `  ${ok.reason}  ` }]));
+  put(root, '.caronte/lint/eslint-exceptions.json', JSON.stringify([{ ...ok, reason: `  ${ok.reason}  ` }]));
   assert.deepEqual(cmp.readExceptions(root), { entries: [ok], errors: [] });
 });
 
@@ -155,8 +148,8 @@ test('le cinque eccezioni del repository sono valide e corrispondono all elenco'
 test('baseTexts: testo alla base, file assente vuoto, rinomina con il vecchio percorso', () => {
   const { root, base } = repo({ 'a.js': 'uno\n', 'old.js': 'contenuto che resta uguale\nsecondo rigo\n', 'src/c.js': 'c\n' });
   git(root, 'mv', 'old.js', 'new.js');
-  write(root, 'a.js', 'cambiato\n');
-  write(root, 'nuovo.js', 'x\n');
+  put(root, 'a.js', 'cambiato\n');
+  put(root, 'nuovo.js', 'x\n');
   const r = cmp.baseTexts(root, base, ['a.js', 'new.js', 'nuovo.js', 'src/c.js']);
   assert.deepEqual(r, [
     { path: 'a.js', text: 'uno\n' },
@@ -192,7 +185,7 @@ test('baseTexts: la rinomina si legge dall uscita -z, anche con percorsi con spa
 
 test('compare caso 1: una seconda occorrenza di una riga identica è nuova', () => {
   const { root, base } = repo({ 'a.js': 'BAD\nok\n' });
-  write(root, 'a.js', 'BAD\nok\nBAD\n');
+  put(root, 'a.js', 'BAD\nok\nBAD\n');
   const r = run(root, ['a.js'], base);
   assert.equal(r.status, 'ok');
   assert.equal(r.result.new.length, 1);
@@ -202,7 +195,7 @@ test('compare caso 1: una seconda occorrenza di una riga identica è nuova', () 
 
 test('compare caso 2: problema spostato è vecchio e corretto è fixed', () => {
   const { root, base } = repo({ 'a.js': 'x\nBAD\nBAD two\n' });
-  write(root, 'a.js', 'a\nb\nBAD\n');
+  put(root, 'a.js', 'a\nb\nBAD\n');
   const r = run(root, ['a.js'], base).result;
   assert.deepEqual([r.new.length, r.old.length, r.fixed.length], [0, 1, 1]);
   assert.equal(r.old[0].line, 3);
@@ -211,7 +204,7 @@ test('compare caso 2: problema spostato è vecchio e corretto è fixed', () => {
 
 test('compare caso 3: file nuovo, tutto nuovo; i testi sono gli hash dei file attuali', () => {
   const { root, base } = repo({ 'a.js': 'ok\n' });
-  write(root, 'n.js', 'BAD\nBAD\n');
+  put(root, 'n.js', 'BAD\nBAD\n');
   const r = run(root, ['a.js', 'n.js'], base);
   assert.equal(r.result.new.length, 2);
   assert.deepEqual(r.result.files, ['a.js', 'n.js']);
@@ -283,23 +276,23 @@ test('compare: l analisi della base non riceve i fatal della versione corrente',
 test('compare: eccezioni lette da un altro file (ruff-exceptions.json)', () => {
   const other = '.caronte/lint/ruff-exceptions.json';
   const { root, base } = repo({ 'a.py': 'x\n' });
-  write(root, 'a.py', 'BAD\n');
+  put(root, 'a.py', 'BAD\n');
   const first = run(root, ['a.py'], base, { exceptions: other });
   assert.equal(first.status, 'ok');
   const found = first.result.new[0];
   assert.ok(found);
-  write(root, other, JSON.stringify({ version: 1, entries: [{ id: found.id, rule: found.rule, path: found.path, reason: REASON }] }));
+  put(root, other, JSON.stringify({ version: 1, entries: [{ id: found.id, rule: found.rule, path: found.path, reason: REASON }] }));
   const valid = run(root, ['a.py'], base, { exceptions: other });
   assert.deepEqual([valid.result.new.length, ids(valid.result.excepted)], [0, [found.id]]);
   // il file di ESLint non conta quando si legge quello di Ruff
   putExceptions(root, [{ id: 'z', rule: 'r', path: 'a.py', reason: 'corto' }]);
   assert.equal(run(root, ['a.py'], base, { exceptions: other }).status, 'ok');
-  write(root, other, '{rotto');
+  put(root, other, '{rotto');
   const broken = run(root, ['a.py'], base, { exceptions: other });
   assert.equal(broken.status, 'non eseguito');
   assert.match(broken.reason, /^\.caronte\/lint\/ruff-exceptions\.json: JSON non valido/);
   assert.ok(!broken.reason.includes('eslint-exceptions'));
-  write(root, other, JSON.stringify({ version: 1, entries: [{ id: 'a', rule: 'r', path: 'a.py', reason: 'corto' }] }));
+  put(root, other, JSON.stringify({ version: 1, entries: [{ id: 'a', rule: 'r', path: 'a.py', reason: 'corto' }] }));
   const short = run(root, ['a.py'], base, { exceptions: other });
   assert.equal(short.status, 'non eseguito');
   assert.match(short.reason, /ruff-exceptions\.json: motivo sotto 20 caratteri: a/);

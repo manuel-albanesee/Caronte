@@ -62,7 +62,7 @@ function writeLint(root, dir, files, { base, ...over } = {}) {
   };
 }
 
-function put(root, rel, text) {
+function put(root, rel, text = '') {
   fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
   fs.writeFileSync(path.join(root, rel), text);
 }

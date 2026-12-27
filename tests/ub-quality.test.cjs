@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const cli = path.join(root, 'tools', 'ub-quality', 'ub-quality.cjs');
 const { buildPlan, checkTools } = require(cli);
-const { checkOutput } = require('./helpers/lint-fixture.cjs');
+const { checkOutput, put } = require('./helpers/lint-fixture.cjs');
 
 const BASE_COMMIT = 'a'.repeat(40);
 
@@ -249,11 +249,6 @@ const CRAP_EDN = `{:entries [
   {:name "zzz", :namespace "other.ns", :complexity 9, :coverage 0.0, :crap 90.0}
  ]}`;
 
-function putFile(root, rel, text) {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
-}
-
 const CANARY_NAME = '__caronte_canary__.ts';
 const candEdn = (score, l, r) => `{:score ${score} :language "ts" :left-nodes 30 :right-nodes 30 :left {:file "${l.file}" :start-line ${l.start} :end-line ${l.end}} :right {:file "${r.file}" :start-line ${r.start} :end-line ${r.end}}}`;
 
@@ -277,19 +272,19 @@ function fakeDryerRun(args, dry = {}) {
 function receiptRun({ dry, results = {}, writeLcov = true, covStatus = 0, mutateDocs, preCoverage = false, extra, noCommand = false, noCrap = false, staleCrap = false, envExtra = {},
   lcovText, extraCoverage = false, removeCoverage = false, staleCrapDir = false, rootDir, review, flags = [], seedMetrics, realGit = false, onMutator, keepSource = false, noManifest = false, onSpawn, deps } = {}) {
   const toolsDir = fakeTools();
-  if (realGit) putFile(toolsDir, 'mutator/src/mutator/m.py', 'x = 1\n');
+  if (realGit) put(toolsDir, 'mutator/src/mutator/m.py', 'x = 1\n');
   const root = rootDir || tmp();
-  if (!keepSource || !fs.existsSync(path.join(root, 'src/a.cjs'))) putFile(root, 'src/a.cjs', 'x\r\ny\n');
-  putFile(root, 'tests/a.test.cjs', 't\n');
-  if (!noManifest) putFile(root, 'run.json', JSON.stringify({ stages: [{ id: '02', contract: 'phase/CONTEXT.md', inputs: [], outputs: [] }] }));
-  if (staleCrap) putFile(root, '.metrics/crap.edn', CRAP_EDN);
-  if (staleCrapDir) putFile(root, '.metrics/crap/vecchio.edn', CRAP_EDN);
-  if (preCoverage) putFile(root, 'coverage/altro.txt', 'tieni');
+  if (!keepSource || !fs.existsSync(path.join(root, 'src/a.cjs'))) put(root, 'src/a.cjs', 'x\r\ny\n');
+  put(root, 'tests/a.test.cjs', 't\n');
+  if (!noManifest) put(root, 'run.json', JSON.stringify({ stages: [{ id: '02', contract: 'phase/CONTEXT.md', inputs: [], outputs: [] }] }));
+  if (staleCrap) put(root, '.metrics/crap.edn', CRAP_EDN);
+  if (staleCrapDir) put(root, '.metrics/crap/vecchio.edn', CRAP_EDN);
+  if (preCoverage) put(root, 'coverage/altro.txt', 'tieni');
   const reviewJson = JSON.stringify({ baseCommit: BASE_COMMIT, ...review });
   const rcAt = extra ? extra.indexOf('--receipt') : -1;
   const reviewDir = path.resolve(root, rcAt >= 0 ? extra[rcAt + 1] : 'phase'); // ricevuta fuori da phase: review.json nella sua cartella (assoluta o relativa alla root)
-  if (!(realGit && fs.existsSync(path.join(reviewDir, 'output', 'review.json')))) putFile(reviewDir, 'output/review.json', reviewJson); // con git vero tiene la review vera gia' scritta
-  for (const [n, t] of Object.entries(seedMetrics || {})) putFile(root, `.metrics/mutate/${n}`, t);
+  if (!(realGit && fs.existsSync(path.join(reviewDir, 'output', 'review.json')))) put(reviewDir, 'output/review.json', reviewJson); // con git vero tiene la review vera gia' scritta
+  for (const [n, t] of Object.entries(seedMetrics || {})) put(root, `.metrics/mutate/${n}`, t);
   const calls = [];
   const lines = [];
   const docs = mutateDocs || {
@@ -310,16 +305,16 @@ function receiptRun({ dry, results = {}, writeLcov = true, covStatus = 0, mutate
     if (cmd === process.execPath) {
       if (removeCoverage) fs.rmSync(path.join(root, 'coverage'), { recursive: true, force: true });
       else if (writeLcov) {
-        putFile(root, 'coverage/lcov.info', lcovText ?? `SF:${root}/src/a.cjs\nend_of_record\n`);
-        if (extraCoverage) putFile(root, 'coverage/extra.txt', 'x');
+        put(root, 'coverage/lcov.info', lcovText ?? `SF:${root}/src/a.cjs\nend_of_record\n`);
+        if (extraCoverage) put(root, 'coverage/extra.txt', 'x');
       }
       return { status: covStatus };
     }
     const tool = path.basename(cmd);
     if (tool === 'dryer' && !results.dryer) return fakeDryerRun(args, dry);
-    if (tool === 'crapper' && !noCrap) putFile(root, '.metrics/crap.edn', CRAP_EDN);
+    if (tool === 'crapper' && !noCrap) put(root, '.metrics/crap.edn', CRAP_EDN);
     if (tool === 'mutator' && onMutator) return onMutator(args, root, calls.filter((x) => path.basename(x.cmd) === 'mutator').length, opts);
-    if (tool === 'mutator') for (const [n, text] of Object.entries(docs)) putFile(root, `.metrics/mutate/${n}`, text);
+    if (tool === 'mutator') for (const [n, text] of Object.entries(docs)) put(root, `.metrics/mutate/${n}`, text);
     return results[tool] || { status: 0, stdout: `${tool} ok\n` };
   };
   const argv = extra || ['--run', '--receipt', 'phase', '--test-command', noCommand ? '' : 'node --test tests/a.test.cjs', ...flags, 'src/a.cjs', 'tests/a.test.cjs'];
@@ -436,10 +431,10 @@ test('--receipt scarta un crap.edn vecchio se crapper non scrive nulla', () => {
 test('--receipt senza invocazione del mutator per il file lo segna come missing', () => {
   // B/D7: senza filtro tested-at conta solo l'invocazione; un file mai passato al mutator resta missing.
   const root = tmp();
-  putFile(root, 'run.json', JSON.stringify({ stages: [{ id: 'sp', contract: 'p/CONTEXT.md', inputs: [], outputs: [] }] }));
-  putFile(root, 'p/output/logs/lcov.info', 'SF:x\n');
-  putFile(root, 'p/output/logs/crapper.log', '');
-  putFile(root, '.metrics/mutate/a.edn', mutateEdn({ at: new Date().toISOString(), outcomes: `${ednKey('defn/hot', 1, 2)} :survived`, forms: formEdn('defn/hot', 1, 2, 0, 1, 0) }));
+  put(root, 'run.json', JSON.stringify({ stages: [{ id: 'sp', contract: 'p/CONTEXT.md', inputs: [], outputs: [] }] }));
+  put(root, 'p/output/logs/lcov.info', 'SF:x\n');
+  put(root, 'p/output/logs/crapper.log', '');
+  put(root, '.metrics/mutate/a.edn', mutateEdn({ at: new Date().toISOString(), outcomes: `${ednKey('defn/hot', 1, 2)} :survived`, forms: formEdn('defn/hot', 1, 2, 0, 1, 0) }));
   const q = buildReceipt(root, 'p', { files: ['src/a.cjs'], testCommand: 'node --test t', results: { crapper: 0 }, startedAt: 1 });
   assert.deepEqual(q.survivors, [{ id: 'missing', file: 'src/a.cjs', form: null }]);
   const r = receiptRun({ mutateDocs: { 'vecchio.edn': mutateEdn({ at: '2000-01-01T00:00:00+00:00' }) } });
@@ -484,7 +479,7 @@ test('--receipt senza --test-command node --test esce 2', () => {
 
 test('--receipt elimina un vecchio lcov prima di generarlo', () => {
   const root = tmp();
-  putFile(root, 'coverage/lcov.info', 'vecchio');
+  put(root, 'coverage/lcov.info', 'vecchio');
   const r = receiptRun({ writeLcov: false });
   assert.equal(r.status, 1);
   const lines = [];
@@ -496,10 +491,10 @@ test('--receipt elimina un vecchio lcov prima di generarlo', () => {
 
 test('buildReceipt usa il namespace derivato dal percorso quando manca l EDN', () => {
   const root = tmp();
-  putFile(root, '.metrics/crap.edn', '{:entries [{:name "f", :namespace ".claude.hooks.x", :complexity 1, :coverage 1.0, :crap 1.0}]}');
-  putFile(root, 'run.json', JSON.stringify({ stages: [{ id: 'sp', contract: 'p/CONTEXT.md', inputs: [], outputs: [] }] }));
-  putFile(root, 'p/output/logs/lcov.info', 'SF:x\n');
-  putFile(root, 'p/output/logs/crapper.log', '');
+  put(root, '.metrics/crap.edn', '{:entries [{:name "f", :namespace ".claude.hooks.x", :complexity 1, :coverage 1.0, :crap 1.0}]}');
+  put(root, 'run.json', JSON.stringify({ stages: [{ id: 'sp', contract: 'p/CONTEXT.md', inputs: [], outputs: [] }] }));
+  put(root, 'p/output/logs/lcov.info', 'SF:x\n');
+  put(root, 'p/output/logs/crapper.log', '');
   const q = buildReceipt(root, 'p', { files: ['.claude/hooks/x.cjs'], testCommand: 'node --test t', results: { crapper: 0 }, startedAt: Date.now() });
   assert.deepEqual(q.crap, [{ file: '.claude/hooks/x.cjs', name: 'f', line: null, endLine: null, crap: 1 }]);
   assert.deepEqual(q.survivors, [{ id: 'missing', file: '.claude/hooks/x.cjs', form: null }]);
@@ -528,10 +523,10 @@ test('parseMutateEdn: una form senza contatori li vale 0', () => {
 test('buildReceipt (D7): tested-at recente senza invocazione non entra, forma eseguita si anche se vecchia', () => {
   const build = (testedAt, mutations) => {
     const root = tmp();
-    putFile(root, 'run.json', JSON.stringify({ stages: [{ id: 'sp', contract: 'p/CONTEXT.md', inputs: [], outputs: [] }] }));
-    putFile(root, 'p/output/logs/lcov.info', 'SF:x\n');
-    putFile(root, 'p/output/logs/crapper.log', '');
-    putFile(root, '.metrics/mutate/a.edn', mutateEdn({ at: new Date(testedAt).toISOString(), outcomes: `${ednKey('defn/hot', 10, 12)} :survived`, forms: formEdn('defn/hot', 2, 4, 0, 1, 0) }));
+    put(root, 'run.json', JSON.stringify({ stages: [{ id: 'sp', contract: 'p/CONTEXT.md', inputs: [], outputs: [] }] }));
+    put(root, 'p/output/logs/lcov.info', 'SF:x\n');
+    put(root, 'p/output/logs/crapper.log', '');
+    put(root, '.metrics/mutate/a.edn', mutateEdn({ at: new Date(testedAt).toISOString(), outcomes: `${ednKey('defn/hot', 10, 12)} :survived`, forms: formEdn('defn/hot', 2, 4, 0, 1, 0) }));
     return buildReceipt(root, 'p', { files: ['src/a.cjs'], testCommand: 'node --test t', results: { crapper: 0 }, startedAt: 1800000000000, mutations }).survivors;
   };
   const recent = 1800000000000 + 5000;
@@ -1077,7 +1072,7 @@ test('rangesOf: new, coppie di interi, altrimenti null', () => {
 
 function selFixture(files) {
   const root = tmp();
-  for (const [f, t] of Object.entries(files)) putFile(root, f, t);
+  for (const [f, t] of Object.entries(files)) put(root, f, t);
   return root;
 }
 
@@ -1131,7 +1126,7 @@ test('selectTests: dipendenza indiretta che spawna processi o non e leggibile in
 });
 
 function fpOf(root, over = {}, testText = 'abc\n') {
-  putFile(root, 'tests/t.cjs', testText);
+  put(root, 'tests/t.cjs', testText);
   const buf = Buffer.from(testText);
   return { mutator: 'm', source: 's1', command: 'c', node: 'v', timeoutFactor: 10, tests: { 'tests/t.cjs': { size: buf.length, sha256: sha(buf) } }, deps: 'd', ...over };
 }
@@ -1249,14 +1244,14 @@ test('cacheOf (I6): .caronte -> condivisa; git -> common dir; senza git -> null'
 test('snapshotSha (D7): impronta solo degli snapshot del sorgente, stabile e sensibile al contenuto', () => {
   const root = tmp();
   assert.equal(snapshotSha(root, 'src/a.cjs'), sha(''));
-  putFile(root, '.metrics/mutate/a.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00', }));
-  putFile(root, '.metrics/mutate/b.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00',  source: 'src/b.cjs' }));
+  put(root, '.metrics/mutate/a.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00', }));
+  put(root, '.metrics/mutate/b.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00',  source: 'src/b.cjs' }));
   const one = snapshotSha(root, 'src/a.cjs');
   assert.equal(one, sha(mutateEdn({ at: '2026-01-01T00:00:00+00:00', })));
   assert.equal(snapshotSha(root, 'src/a.cjs'), one);
-  putFile(root, '.metrics/mutate/b.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00',  source: 'src/b.cjs', forms: formEdn('defn/z', 1, 2, 1, 0, 0) }));
+  put(root, '.metrics/mutate/b.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00',  source: 'src/b.cjs', forms: formEdn('defn/z', 1, 2, 1, 0, 0) }));
   assert.equal(snapshotSha(root, 'src/a.cjs'), one);
-  putFile(root, '.metrics/mutate/a.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00',  forms: formEdn('defn/z', 1, 2, 1, 0, 0) }));
+  put(root, '.metrics/mutate/a.edn', mutateEdn({ at: '2026-01-01T00:00:00+00:00',  forms: formEdn('defn/z', 1, 2, 1, 0, 0) }));
   assert.notEqual(snapshotSha(root, 'src/a.cjs'), one);
 });
 
@@ -1266,7 +1261,7 @@ function mutatorCalls(r) {
 
 test('--receipt: un invocazione del mutator per file, log mutator-<n>.log, bail-runner e coverage esistente (criterio 4)', () => {
   const root = tmp();
-  putFile(root, 'src/b.cjs', 'b\n');
+  put(root, 'src/b.cjs', 'b\n');
   const r = receiptRun({ rootDir: root, extra: ['--run', '--receipt', 'phase', '--test-command', 'node --test tests/a.test.cjs', '--workers', '3', 'src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'] });
   assert.equal(r.status, 0, r.lines.join('\n'));
   const calls = mutatorCalls(r);
@@ -1351,12 +1346,12 @@ test('--receipt: un file senza snapshot dopo l invocazione non lascia missing; m
 
 test('--receipt: i test del criterio 13 e 14 (selezione D4 nel comando) escludono un test provato estraneo', () => {
   const root = tmp();
-  putFile(root, 'tests/b.test.cjs', 'const q = 1;\n');
+  put(root, 'tests/b.test.cjs', 'const q = 1;\n');
   const r = receiptRun({ rootDir: root, extra: ['--run', '--receipt', 'phase', '--test-command', 'node --test tests/a.test.cjs tests/b.test.cjs', 'src/a.cjs', 'tests/a.test.cjs', 'tests/b.test.cjs'] });
   assert.equal(r.status, 0, r.lines.join('\n'));
   const m = r.quality.files.find((f) => f.path === 'src/a.cjs').mutation;
   assert.deepEqual(m.tests.selected, ['tests/a.test.cjs', 'tests/b.test.cjs']);
-  putFile(root, 'src/a.cjs', 'x\r\ny\n');
+  put(root, 'src/a.cjs', 'x\r\ny\n');
 });
 
 // ---- sonda delle forme (correzione B2) ----
@@ -1364,13 +1359,13 @@ const SONDA_FORMS = `${formEdn('defn/hot', 2, 4, 1, 0, 0)} ${formEdn('defn/cold'
 
 function gitRoot() {
   const root = tmp();
-  putFile(root, '.gitignore', 'phase/output/\n');
+  put(root, '.gitignore', 'phase/output/\n');
   spawnSync('git', ['init', '-q'], { cwd: root });
   return root;
 }
 
 function writeSnapshot(root) {
-  putFile(root, '.metrics/mutate/src.a.edn', mutateEdn({ forms: SONDA_FORMS }));
+  put(root, '.metrics/mutate/src.a.edn', mutateEdn({ forms: SONDA_FORMS }));
 }
 
 const REVIEW_LINES = { files: [{ path: 'src/a.cjs', ranges: [[3, 3]] }] };
@@ -1422,7 +1417,7 @@ test('sonda: sorgente cambiato rispetto allo stato salvato -> sonda e giro lines
   const root = gitRoot();
   const hook = (args, rt) => { writeSnapshot(rt); return { status: 0, stdout: '' }; };
   receiptRun({ rootDir: root, realGit: true, review: REVIEW_LINES, onMutator: hook });
-  putFile(root, 'src/a.cjs', 'x\r\ny\nz\n');
+  put(root, 'src/a.cjs', 'x\r\ny\nz\n');
   const again = receiptRun({ rootDir: root, realGit: true, review: REVIEW_LINES, onMutator: hook, keepSource: true });
   assert.equal(mutatorCalls(again).length, 2);
 });
@@ -1437,7 +1432,7 @@ const SIX = 'a\nb\nc\nd\ne\nf\n';
 // Esegue il wrapper su un progetto git vero con il dryer finto; `seen` cattura cio' che il dryer riceve.
 function dryRun(o = {}) {
   const rootDir = o.rootDir || gitRoot();
-  for (const [rel, t] of Object.entries(o.files || {})) putFile(rootDir, rel, t);
+  for (const [rel, t] of Object.entries(o.files || {})) put(rootDir, rel, t);
   const seen = {};
   const pairs = (names, tmpRoot) => {
     seen.names = names;
@@ -1482,7 +1477,7 @@ test('DR1: copie .cjs.ts / .jsx.tsx, .ts invariato, argomenti esatti, dry.edn in
 
 test('DR1/T1: il dryer riceve TMPDIR, TMP e TEMP uguali a R e lavora sotto R; git status invariato', () => {
   const root1 = gitRoot();
-  putFile(root1, 'src/a.cjs', 'x\n');
+  put(root1, 'src/a.cjs', 'x\n');
   const before = spawnSync('git', ['status', '--porcelain'], { cwd: root1, encoding: 'utf8' }).stdout;
   const r = dryRun({ rootDir: root1 });
   const env = dryCall(r).opts.env;
@@ -1555,7 +1550,7 @@ test('DR2: nodeCheck 0 per sintassi valida, diverso da 0 se errata, null per .js
 
 function corpusRoot(list, extra = {}) {
   const dir = tmp();
-  for (const rel of [...list, ...Object.keys(extra)]) putFile(dir, rel, `// ${rel}\n`);
+  for (const rel of [...list, ...Object.keys(extra)]) put(dir, rel, `// ${rel}\n`);
   const spawn = () => ({ status: 0, stdout: `${list.join('\0')}\0` });
   return { dir, spawn };
 }
@@ -1611,8 +1606,8 @@ test('DR4: il conteggio e lo sha del corpus coprono i file copiati', () => {
 
 test('DR7: solo coppie toccate, untouched contato, estremi inclusi, sha dei lati e id', () => {
   const dir = tmp();
-  putFile(dir, 'a.cjs', SIX);
-  putFile(dir, 'c.cjs', SIX);
+  put(dir, 'a.cjs', SIX);
+  put(dir, 'c.cjs', SIX);
   const lines = new Map([['a.cjs', 6]]);
   const rev = [{ path: 'a.cjs', ranges: [[3, 4]] }];
   const c = (s, e) => ({ score: 0.9, left: { file: 'a.cjs', start: s, end: e }, right: { file: 'c.cjs', start: 1, end: 4 } });
@@ -1678,14 +1673,14 @@ test('negativo: dry.edn assente con exit 0 -> messaggio, exit 1, nessuna ricevut
 test('criterio 11: coppia toccata senza motivazione respinta, id cambiato dal lato non toccato, sintassi errata senza canarino, accettata dopo correzione e motivazione', () => {
   const rootDir = gitRoot();
   const body = (n) => `function f${n}(a, b) {\n  const out = [];\n  for (const x of a) {\n    if (x > b) { out.push(x * 2); }\n  }\n  return out;\n}\nmodule.exports = { f${n} };\n`;
-  putFile(rootDir, 'src/a.cjs', 'x\r\ny\n');
-  putFile(rootDir, 'src/c.cjs', body(1));
-  putFile(rootDir, 'src/b.cjs', 'module.exports = 1;\n');
-  putFile(rootDir, 'tests/a.test.cjs', 't\n');
+  put(rootDir, 'src/a.cjs', 'x\r\ny\n');
+  put(rootDir, 'src/c.cjs', body(1));
+  put(rootDir, 'src/b.cjs', 'module.exports = 1;\n');
+  put(rootDir, 'tests/a.test.cjs', 't\n');
   spawnSync('git', ['add', '-A'], { cwd: rootDir });
   spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base'], { cwd: rootDir });
-  putFile(rootDir, 'src/a.cjs', body(2));
-  putFile(rootDir, 'src/b.cjs', 'function (\n');
+  put(rootDir, 'src/a.cjs', body(2));
+  put(rootDir, 'src/b.cjs', 'function (\n');
   const pairs = () => [candEdn(0.95, { file: 'src/a.cjs.ts', start: 1, end: 7 }, { file: 'src/c.cjs.ts', start: 1, end: 7 })];
   const first = receiptRun({
     rootDir, realGit: true, keepSource: true, dry: { pairs },
@@ -1706,13 +1701,13 @@ test('criterio 11: coppia toccata senza motivazione respinta, id cambiato dal la
   assert.ok(reasons.some((m) => m.includes('node --check non riuscito per src/b.cjs')), reasons.join('|'));
   // la modifica del lato non toccato (c.cjs) cambia l'id
   const id1 = dry.pairs[0].id;
-  putFile(rootDir, 'src/c.cjs', body(1).replace('x * 2', 'x * 3'));
+  put(rootDir, 'src/c.cjs', body(1).replace('x * 2', 'x * 3'));
   const second = receiptRun({ rootDir, realGit: true, keepSource: true, dry: { pairs }, extra: CLI('src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs') });
   assert.notEqual(second.quality.dry.pairs[0].id, id1);
   // il check reale: review vera sul diff, poi ricevuta del wrapper; nessun motivo del dryer sul file corretto
-  putFile(rootDir, 'src/b.cjs', 'module.exports = 2;\n');
+  put(rootDir, 'src/b.cjs', 'module.exports = 2;\n');
   const manifest = { stages: [{ id: '02', contract: 'phase/CONTEXT.md', inputs: [], outputs: ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'] }] };
-  putFile(rootDir, 'run.json', JSON.stringify(manifest));
+  put(rootDir, 'run.json', JSON.stringify(manifest));
   qr.review(rootDir, 'phase', { base: 'HEAD' });
   const third = receiptRun({ rootDir, realGit: true, keepSource: true, noManifest: true, dry: { pairs }, extra: CLI('src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs') });
   assert.equal(third.status, 0, third.lines.join('\n'));
@@ -1733,9 +1728,9 @@ const STATFS_FREE = { statfs: () => FREE };
 
 function rootWithOld(files = {}) {
   const root = tmp();
-  putFile(root, 'src/b.cjs', 'z\n');
-  for (const [p, t] of Object.entries(files)) putFile(root, p, t);
-  putFile(root, 'phase/output/quality.json', '{"vecchia":1}\n');
+  put(root, 'src/b.cjs', 'z\n');
+  for (const [p, t] of Object.entries(files)) put(root, p, t);
+  put(root, 'phase/output/quality.json', '{"vecchia":1}\n');
   return root;
 }
 const oldGone = (root) => fs.existsSync(path.join(root, 'phase', 'output', 'quality.json')) === false;
@@ -1758,7 +1753,7 @@ test('difetto 1: con --receipt un run interrotto non stampa minimo libero e togl
 test('difetto 2: sul bail-runner mutato il comando e canonico, tutti i test, nessuna esclusione, timeouts null', () => {
   const rel = 'tools/ub-quality/bail-runner.cjs';
   const root = tmp();
-  putFile(root, rel, 'x\n');
+  put(root, rel, 'x\n');
   const mk = (ns, src) => mutateEdn({ ns, source: src, outcomes: `${ednKey('defn/f', 1, 2)} :killed`, forms: formEdn('defn/f', 1, 2, 1, 1, 0) });
   const r = receiptRun({ rootDir: root, deps: STATFS_FREE, mutateDocs: { 'bail.edn': mk('tools.ub-quality.bail-runner', rel) },
     extra: ['--run', '--receipt', 'phase', '--test-command', 'node --test tests/a.test.cjs', rel, 'tests/a.test.cjs'] });
@@ -1909,13 +1904,13 @@ test('D3: b.js e b.cjs nello stesso run danno due copie distinte, entrambe anali
 test('D3: un test modificato che duplica un sorgente non modificato da una coppia toccata', () => {
   const rootDir = gitRoot();
   const body = (n) => `function f${n}(a, b) {\n  const out = [];\n  for (const x of a) {\n    if (x > b) { out.push(x * 2); }\n  }\n  return out;\n}\nmodule.exports = { f${n} };\n`;
-  putFile(rootDir, 'src/c.cjs', body(1));
-  putFile(rootDir, 'tests/a.test.cjs', 't\n');
-  putFile(rootDir, 'src/a.cjs', 'p\n');
+  put(rootDir, 'src/c.cjs', body(1));
+  put(rootDir, 'tests/a.test.cjs', 't\n');
+  put(rootDir, 'src/a.cjs', 'p\n');
   spawnSync('git', ['add', '-A'], { cwd: rootDir });
   spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base'], { cwd: rootDir });
-  putFile(rootDir, 'tests/a.test.cjs', body(2));
-  putFile(rootDir, 'src/a.cjs', 'q\n');
+  put(rootDir, 'tests/a.test.cjs', body(2));
+  put(rootDir, 'src/a.cjs', 'q\n');
   const r = receiptRun({ rootDir, realGit: true, keepSource: true,
     dry: { pairs: [candEdn(0.95, { file: 'tests/a.test.cjs.ts', start: 1, end: 7 }, { file: 'src/c.cjs.ts', start: 1, end: 7 })] },
     extra: CLI('src/a.cjs', 'tests/a.test.cjs') });
@@ -1941,14 +1936,14 @@ function d2Repo() {
   const g = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: root, encoding: 'utf8' });
   g('init', '-q');
   const outputs = ['src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs', D2_HAND];
-  putFile(root, '.icm/r/run.json', JSON.stringify({ stages: [{ id: '02', contract: `${D2_DIR}/CONTEXT.md`, inputs: [], outputs }] }));
-  putFile(root, 'src/a.cjs', D2_BASE);
-  putFile(root, 'tests/a.test.cjs', "'use strict';\n");
+  put(root, '.icm/r/run.json', JSON.stringify({ stages: [{ id: '02', contract: `${D2_DIR}/CONTEXT.md`, inputs: [], outputs }] }));
+  put(root, 'src/a.cjs', D2_BASE);
+  put(root, 'tests/a.test.cjs', "'use strict';\n");
   g('add', '-A');
   g('commit', '-q', '-m', 'base');
-  putFile(root, 'src/a.cjs', D2_NEW);
-  putFile(root, 'src/b.cjs', "'use strict';\nfunction b() {\n  return 1;\n}\n");
-  putFile(root, 'tests/a.test.cjs', "'use strict';\nrequire('node:test')('ok', () => {});\n");
+  put(root, 'src/a.cjs', D2_NEW);
+  put(root, 'src/b.cjs', "'use strict';\nfunction b() {\n  return 1;\n}\n");
+  put(root, 'tests/a.test.cjs', "'use strict';\nrequire('node:test')('ok', () => {});\n");
   return root;
 }
 
@@ -1959,16 +1954,16 @@ function d2Wrapper(root, toolsDir, mutOut = '') {
     // il passo lint e' provato in tests/ub-quality-lint.test.cjs
     if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: `${checkOutput(root, args[args.indexOf('--base') + 1], args.slice(args.indexOf('--json') + 1))}\n` };
     if (cmd === process.execPath) {
-      putFile(root, 'coverage/lcov.info', `SF:${root}/src/a.cjs\nend_of_record\nSF:${root}/src/b.cjs\nend_of_record\n`);
+      put(root, 'coverage/lcov.info', `SF:${root}/src/a.cjs\nend_of_record\nSF:${root}/src/b.cjs\nend_of_record\n`);
       return { status: 0, stdout: '' };
     }
     if (base === 'crapper') {
-      putFile(root, '.metrics/crap.edn', d2Crap([['oldFn', 'src.a', 1], ['target', 'src.a', 2], ['outer', 'src.a', 3], ['inner', 'src.a', 2], ['b', 'src.b', 2]]));
+      put(root, '.metrics/crap.edn', d2Crap([['oldFn', 'src.a', 1], ['target', 'src.a', 2], ['outer', 'src.a', 3], ['inner', 'src.a', 2], ['b', 'src.b', 2]]));
       return { status: 0, stdout: '' };
     }
     if (base === 'mutator') {
-      putFile(root, '.metrics/mutate/src.a.edn', d2Doc('src/a.cjs', 'src.a', [['oldFn', 2, 4], ['target', 6, 8], ['outer', 10, 15], ['inner', 11, 13]]));
-      putFile(root, '.metrics/mutate/src.b.edn', d2Doc('src/b.cjs', 'src.b', [['b', 2, 4]]));
+      put(root, '.metrics/mutate/src.a.edn', d2Doc('src/a.cjs', 'src.a', [['oldFn', 2, 4], ['target', 6, 8], ['outer', 10, 15], ['inner', 11, 13]]));
+      put(root, '.metrics/mutate/src.b.edn', d2Doc('src/b.cjs', 'src.b', [['b', 2, 4]]));
       return { status: 0, stdout: mutOut };
     }
     if (base === 'dryer') return fakeDryerRun(args);
@@ -1983,8 +1978,8 @@ function d2Wrapper(root, toolsDir, mutOut = '') {
 test('criterio 8/11: ricevuta v2 completa accettata da qr.check, poi somma degli esiti e lines manomesse respinte', () => {
   const root = d2Repo();
   const toolsDir = tmp();
-  putFile(toolsDir, 'mutator/src/mutator/engine.py', 'x = 1\n');
-  putFile(toolsDir, 'mutator/src/mutator/cli.py', 'y = 2\n');
+  put(toolsDir, 'mutator/src/mutator/engine.py', 'x = 1\n');
+  put(toolsDir, 'mutator/src/mutator/cli.py', 'y = 2\n');
   const fspawn = (cmd, args, opts) => (cmd === process.execPath ? { status: 0 } : spawnSync(cmd, args, opts));
   qr.review(root, D2_DIR, { spawn: fspawn });
   const made = d2Wrapper(root, toolsDir);
@@ -1994,7 +1989,7 @@ test('criterio 8/11: ricevuta v2 completa accettata da qr.check, poi somma degli
   const q = JSON.parse(original);
   assert.equal(q.version, 2);
   const dryLine = `Dryer: 0 coppie toccate, 0 motivate, 0 non toccate, log ${q.dry.edn.sha256.slice(0, 12)}\n`;
-  putFile(root, D2_HAND, `# handoff\n${dryLine}`);
+  put(root, D2_HAND, `# handoff\n${dryLine}`);
   const verdict = () => qr.check(root, D2_DIR, ['tests/a.test.cjs'], { spawn: fspawn, toolsDir });
   const res = verdict();
   assert.deepEqual(res.reasons, []);
@@ -2025,7 +2020,7 @@ const mqLow = { ...FREE, bavail: 5 };
 // scrive lo snapshot a ogni giro; con shift dal secondo giro la forma hot arriva a riga 6 (fuori da lines [2,3,4])
 function mqHook(shift) {
   return (args, rt, n) => {
-    putFile(rt, '.metrics/mutate/src.a.edn', mutateEdn({ forms: `${formEdn('defn/hot', 2, n >= 2 && shift ? 6 : 4, 1, 0, 0)} ${formEdn('defn/cold', 8, 9, 1, 0, 0)}` }));
+    put(rt, '.metrics/mutate/src.a.edn', mutateEdn({ forms: `${formEdn('defn/hot', 2, n >= 2 && shift ? 6 : 4, 1, 0, 0)} ${formEdn('defn/cold', 8, 9, 1, 0, 0)}` }));
     return mqOk;
   };
 }
@@ -2079,7 +2074,7 @@ test('needsProbe: ogni condizione da sola avvia la sonda, nessuna condizione no'
   for (const f of mqStates(noFp.root)) fs.writeFileSync(mqPart(noFp.root, 'ub-fp', f), '{"lines":null}');
   assert.equal(mqAgain(noFp).length, 2, 'stato senza impronta');
   const changed = mqPrimed();
-  putFile(changed.root, 'src/a.cjs', 'x\r\ny\nz\n');
+  put(changed.root, 'src/a.cjs', 'x\r\ny\nz\n');
   assert.equal(mutatorCalls(receiptRun({ rootDir: changed.root, realGit: true, review: REVIEW_LINES, onMutator: changed.hook, keepSource: true })).length, 2, 'sorgente cambiato');
 });
 
@@ -2163,7 +2158,7 @@ test('planMode: righe di esattamente 8000 caratteri -> lines, 8001 -> full', () 
 
 test('testsArePrefix: stessa lunghezza accettata, file mancante o cur assente rifiutati', () => {
   const root = tmp();
-  putFile(root, 'tests/t.cjs', 'abc\n');
+  put(root, 'tests/t.cjs', 'abc\n');
   const b = Buffer.from('abc\n');
   const saved = { 'tests/t.cjs': { size: b.length, sha256: mqSha(b) } };
   const cur = { 'tests/t.cjs': {} };
@@ -2173,9 +2168,9 @@ test('testsArePrefix: stessa lunghezza accettata, file mancante o cur assente ri
   assert.equal(testsArePrefix(root, saved, {}), false);
   assert.equal(testsArePrefix(root, { 'tests/gone.cjs': { size: 0, sha256: mqSha(Buffer.alloc(0)) } }, { 'tests/gone.cjs': {} }), false);
   assert.equal(testsArePrefix(root, null, null), true);
-  putFile(root, 'tests/t.cjs', 'abc\nd');
+  put(root, 'tests/t.cjs', 'abc\nd');
   assert.equal(testsArePrefix(root, saved, cur), true);
-  putFile(root, 'tests/t.cjs', 'ab');
+  put(root, 'tests/t.cjs', 'ab');
   assert.equal(testsArePrefix(root, saved, cur), false);
 });
 
@@ -2190,7 +2185,7 @@ test('syncParts: una parte che e un link simbolico e copiata come cartella vera'
   const from = tmp();
   const to = tmp();
   const real = tmp();
-  putFile(real, 'e.edn', 'dato');
+  put(real, 'e.edn', 'dato');
   fs.symlinkSync(real, path.join(from, 'mutate'), 'dir');
   syncParts(from, to);
   assert.equal(fs.lstatSync(path.join(to, 'mutate')).isSymbolicLink(), false);
@@ -2199,7 +2194,7 @@ test('syncParts: una parte che e un link simbolico e copiata come cartella vera'
 
 test('resolveAll: estensioni e index risolti, assente -> lista vuota', () => {
   const dir = tmp();
-  for (const f of ['lib.js', 'c.cjs', 'm.mjs', 'j.json', 'd/index.js', 'e/index.cjs', 'g/index.mjs']) putFile(dir, f, 'x');
+  for (const f of ['lib.js', 'c.cjs', 'm.mjs', 'j.json', 'd/index.js', 'e/index.cjs', 'g/index.mjs']) put(dir, f, 'x');
   const from = path.join(dir, 'from.cjs');
   for (const [spec, want] of [['./lib', 'lib.js'], ['./c', 'c.cjs'], ['./m', 'm.mjs'], ['./j', 'j.json'], ['./d', 'd/index.js'], ['./e', 'e/index.cjs'], ['./g', 'g/index.mjs'], ['./lib.js', 'lib.js']]) {
     assert.equal(resolveAll(from, spec)[0], path.join(dir, ...want.split('/')), spec);
@@ -2230,7 +2225,7 @@ test('relInTmp: toglie la cartella e il separatore, altrimenti invariato', () =>
 
 test('nodeCheck: senza codice di uscita numerico -> 1', () => {
   const dir = tmp();
-  putFile(dir, 'a.cjs', 'let a = 1;\n');
+  put(dir, 'a.cjs', 'let a = 1;\n');
   assert.equal(nodeCheck(dir, 'a.cjs', { ...process.env }), 0);
   const realExec = process.execPath;
   process.execPath = path.join(dir, 'node-inesistente');
@@ -2264,7 +2259,7 @@ test('abortRun: ricevuta inesistente senza eccezioni, esistente rimossa, exit 1'
   const gone = { out: (s) => out.push(s), receiptFile: path.join(dir, 'nope.json') };
   assert.equal(abortRun(gone, 'm'), 1);
   assert.equal(gone.aborted, true);
-  putFile(dir, 'q.json', '{}');
+  put(dir, 'q.json', '{}');
   abortRun({ out: () => {}, receiptFile: path.join(dir, 'q.json') }, 'm');
   assert.equal(fs.existsSync(path.join(dir, 'q.json')), false);
 });
@@ -2297,7 +2292,7 @@ test('--compare: timeouts undefined -> il motivo riporta undefined, non null; B 
 // ---- O1: ordine dei test ----
 
 const { orderTests } = require(cli);
-const sizedRoot = (sizes) => { const r = tmp(); for (const [f, n] of Object.entries(sizes)) putFile(r, f, 'x'.repeat(n)); return r; };
+const sizedRoot = (sizes) => { const r = tmp(); for (const [f, n] of Object.entries(sizes)) put(r, f, 'x'.repeat(n)); return r; };
 
 test('orderTests (o1): il test omonimo del sorgente viene per primo anche se e il piu grande', () => {
   const r = sizedRoot({ 'tests/ub-quality.test.cjs': 50, 'tests/ub-quality-metrics.test.cjs': 5, 'tests/quality-receipt.test.cjs': 20 });
@@ -2338,8 +2333,8 @@ test('orderTests: x-metrics.test.cjs per x.cjs ha rango 1; uno stem vuoto non da
 
 test('orderTests (o5): il command in ricevuta e mutation.tests.selected hanno lo stesso ordine', () => {
   const root = tmp();
-  putFile(root, 'tests/b.test.cjs', "require('../src/a.cjs');\n");
-  putFile(root, 'tests/a.spec.cjs', "require('../src/a.cjs');\n// riempimento per renderlo piu grande\n");
+  put(root, 'tests/b.test.cjs', "require('../src/a.cjs');\n");
+  put(root, 'tests/a.spec.cjs', "require('../src/a.cjs');\n// riempimento per renderlo piu grande\n");
   const r = receiptRun({ rootDir: root, extra: ['--run', '--receipt', 'phase', '--test-command', 'node --test tests/b.test.cjs tests/a.spec.cjs', 'src/a.cjs'] });
   assert.equal(r.status, 0, r.lines.join('\n'));
   const m = r.quality.files.find((f) => f.path === 'src/a.cjs').mutation;
@@ -2493,8 +2488,8 @@ test('R5 integrazione: corsa incrementale con 4 avvii dal registro -> executed 2
 test('R5 integrazione: registro vuoto con esiti -> executed null, riga di avviso, exit invariato, check fallisce su executed', () => {
   const root = d2Repo();
   const toolsDir = tmp();
-  putFile(toolsDir, 'mutator/src/mutator/engine.py', 'x = 1\n');
-  putFile(toolsDir, 'mutator/src/mutator/cli.py', 'y = 2\n');
+  put(toolsDir, 'mutator/src/mutator/engine.py', 'x = 1\n');
+  put(toolsDir, 'mutator/src/mutator/cli.py', 'y = 2\n');
   const fspawn = (cmd, args, opts) => (cmd === process.execPath ? { status: 0 } : spawnSync(cmd, args, opts));
   qr.review(root, D2_DIR, { spawn: fspawn });
   const made = d2Wrapper(root, toolsDir, 'KILLED src/a.cjs:7 x\n');
@@ -2502,7 +2497,7 @@ test('R5 integrazione: registro vuoto con esiti -> executed null, riga di avviso
   const a = JSON.parse(fs.readFileSync(path.join(root, D2_DIR, 'output', 'quality.json'), 'utf8')).files.find((f) => f.path === 'src/a.cjs').mutation;
   assert.equal(a.executed, null);
   assert.ok(made.lines.some((l) => l === `ub-quality: executed non misurabile per src/a.cjs: avvii 0, coperti 1, sopravvissuti 0, mode ${a.mode}`), made.lines.join('\n'));
-  putFile(root, D2_HAND, '# handoff\n');
+  put(root, D2_HAND, '# handoff\n');
   const res = qr.check(root, D2_DIR, ['tests/a.test.cjs'], { spawn: fspawn, toolsDir });
   assert.equal(res.ok, false);
   assert.ok(res.reasons.includes('src/a.cjs: mutation.executed non intero o negativo'), res.reasons.join('\n'));

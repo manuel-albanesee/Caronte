@@ -8,15 +8,15 @@ base del confronto) e, in sola lettura, i 24 file di codice elencati negli input
 Uccidere con soli test i mutanti sopravvissuti veri elencati in `../input/raccolta.md` e togliere dai sei file di test
 indicati le copie locali degli aiuti, sostituite da `put` e `tmpDir` di `tests/helpers/lint-fixture.cjs`. Nessun file di
 codice cambia: un sopravvissuto che richiederebbe di modificare il codice si motiva nell'handoff (equivalente o fuori
-portata). Gli equivalenti gia motivati in raccolta (lint-backlog:72, lint-tools:311, requirements:42) si riportano nella
-tabella con il loro motivo, senza test.
+portata). Gli equivalenti gia motivati in raccolta (eslint-runner:62, lint-backlog:72, lint-backlog:120, lint-tools:311,
+requirements:42) si riportano nella tabella con il loro motivo, senza test; `tools/ub-quality/bail-runner.cjs:82` si
+riporta come gia ucciso da `tests/ub-runners-python.test.cjs:104`, senza test nuovo. `tests/eslint-runner.test.cjs` non
+e un output e non cambia.
 
 ## Chi scrive cosa
 - implementazione-sonnet, solo negli outputs del manifest:
   - Sopravvissuti (dettaglio in raccolta): `.claude/routing/rules.cjs:9` nei controlli di freeze di
-    `tests/ub-runners.test.cjs`; `tools/static-analysis/eslint-runner.cjs:62` in `tests/eslint-runner.test.cjs` con un
-    caso su `node_modules/x.js` che usa lo stesso `skip` condizionale gia presente (`skip: !lintOk && ...`);
-    `tools/static-analysis/lint-backlog.cjs:44` e `:120` in `tests/lint-backlog.test.cjs`;
+    `tests/ub-runners.test.cjs`; `tools/static-analysis/lint-backlog.cjs:44` in `tests/lint-backlog.test.cjs`;
     `tools/static-analysis/lint.cjs:104` (errore fatale con riga 1 e colonna 1) in `tests/lint.test.cjs`.
   - I mutanti di `tools/ub-quality/ub-quality.cjs` e `.claude/routing/quality-receipt.cjs` che l'orchestratore indica nel
     brief si uccidono in `tests/ub-quality.test.cjs`, `tests/quality-receipt-runners.test.cjs` e
@@ -51,7 +51,7 @@ Solo gli outputs del manifest. Ogni file degli outputs deve risultare cambiato r
 input e file fuori dagli outputs non si toccano: se servono, fermarsi e chiedere.
 
 ## Test mirati
-`node --test tests/ub-runners.test.cjs tests/eslint-runner.test.cjs tests/lint-backlog.test.cjs tests/lint.test.cjs tests/ub-quality-select-ts.test.cjs tests/ub-quality-select-ts-mutate.test.cjs tests/lint-compare.test.cjs tests/ub-quality-metrics.test.cjs tests/ub-quality.test.cjs tests/quality-receipt-runners.test.cjs`
+`node --test tests/ub-runners.test.cjs tests/lint-backlog.test.cjs tests/lint.test.cjs tests/ub-quality-select-ts.test.cjs tests/ub-quality-select-ts-mutate.test.cjs tests/lint-compare.test.cjs tests/ub-quality-metrics.test.cjs tests/ub-quality.test.cjs tests/quality-receipt-runners.test.cjs`
 
 ## Criteri
 Ogni sopravvissuto di raccolta ucciso da un test oppure motivato nell'handoff; copie della tabella tolte e aiuti importati;
@@ -62,11 +62,11 @@ Verify (`node -e` del manifest, deterministico, senza rete):
    `CHANGELOG.md`, `.icm/`;
 3. ogni output del manifest risulta cambiato;
 4. in ogni test degli outputs le righe con `assert.` e con `test(` non calano rispetto a `git show <base>:<file>` e i
-   `skip`/`todo`/`only` non aumentano; in `tests/eslint-runner.test.cjs` lo `skip: !lintOk &&` condizionale non conta;
+   `skip`/`todo`/`only` non aumentano;
 5. nei sei file della tabella nessuna definizione locale (`function NOME(` o `const|let|var NOME =`) delle copie e
    destrutturazione degli aiuti indicati da `require('./helpers/lint-fixture.cjs')`;
 6. `put(tmpDir(...), 'a/b.txt')` senza testo crea un file vuoto;
-7. `node --test` sui dieci file di test (l'aiuto no) passa.
+7. `node --test` sui nove file di test (l'aiuto no) passa.
 
 ## Arresto
 Fermarsi quando i test mirati passano e la tabella copre tutti i sopravvissuti; per modificare codice, un input o un file

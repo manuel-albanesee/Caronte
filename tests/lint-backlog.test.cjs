@@ -282,3 +282,13 @@ test('cli prune: senza ESLint esce 3 e non scrive', () => {
   assert.equal(r.status, 3);
   assert.equal(fs.readFileSync(path.join(root, BASE), 'utf8'), before);
 });
+
+test('withEntries: un elenco con una sola voce conta', () => {
+  const src = baseline => ({ baseline });
+  assert.equal(backlog.withEntries([src(list([entry('1', 'alta', 'a.cjs')])), src(list([]))]).length, 1);
+});
+
+test('runNotice: una sola voce viene annunciata', () => {
+  const root = pruneRoot([entry('1', 'alta', 'a.cjs')]);
+  assert.deepEqual(noticeRun(root, tmpDir('lint-home-')).out, [full(1, 1, 1, 0, 0)]);
+});
