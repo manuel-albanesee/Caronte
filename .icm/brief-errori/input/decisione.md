@@ -48,3 +48,6 @@ A1 brief-errori verde. A2 brief-reuse, attempts-hook, architect-profile, routing
 
 ## Documenti
 CHANGELOG.md, nuova prima sezione. Limite dichiarato: la fase ICM mancante per una scrittura e lo stop dopo due correzioni si segnalano ancora da soli.
+
+## Precisazione D13 (dal test T8)
+`gate` scrive (planner: plan-result.json e audit). Per rispettare D3 la raccolta non lo chiama: `stageContext(meta, profile, root, openStage = gate)` riceve una funzione, e la raccolta passa `readStage(run, id)`: trova la fase in `run.data.stages` (assente: `Fase ICM sconosciuta: <id>.`) e controlla le dipendenze con `valid` di icm.cjs, con lo stesso testo di gate (`ICM BLOCCATO <id>: <dipendenza>, <motivo>`). `validate` continua a usare `gate`.

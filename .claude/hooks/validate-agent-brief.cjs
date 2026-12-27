@@ -8,38 +8,54 @@ const policyRules = require('../routing/policy.cjs');
 const attempts = require('../routing/attempts.cjs');
 const fields = ['OBIETTIVO', 'INPUT', 'FATTI', 'VINCOLI', 'USCITA', 'VERIFICA'];
 const empty = /^(?:todo|tbd|n\/?a|da (?:definire|compilare)|placeholder|\.{3}|…|\?|<[^>]+>|\{[^}]+\})[.!]?$/i;
-function parseBrief(prompt) {
+const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+const HEADING = /^(OBIETTIVO|INPUT|FATTI|VINCOLI|USCITA|VERIFICA):[ \t]*(.*)$/;
+function inFence(state, line, mark) {
+  state.sections[state.current].push(line);
+  const { char, length } = state.fence;
+  if (mark && mark[1][0] === char && mark[1].length >= length && !mark[2].trim()) state.fence = null;
+}
+function openFence(state, mark, line) {
+  if (!state.current) throw Error('Inizia con OBIETTIVO:.');
+  state.fence = { char: mark[1][0], length: mark[1].length };
+  state.sections[state.current].push(line);
+}
+function openSection(state, h) {
+  if (h[1] !== fields[Object.keys(state.sections).length]) throw Error('Campi duplicati o fuori ordine.');
+  state.current = h[1]; state.sections[h[1]] = [h[2]];
+}
+function scanLine(state, line) {
+  const mark = line.match(FENCE_LINE);
+  if (state.fence) return inFence(state, line, mark);
+  if (mark) return openFence(state, mark, line);
+  const h = line.match(HEADING);
+  if (h) return openSection(state, h);
+  if (state.current) state.sections[state.current].push(line);
+  else if (line.trim()) throw Error('Inizia con OBIETTIVO:.');
+}
+// Sezioni grezze presenti nel prompt; lancia solo per una struttura illeggibile.
+function scanSections(prompt) {
   if (typeof prompt !== 'string') throw Error('Il prompt deve essere testo.');
-  const sections = {}; let current; let fence;
-  for (const line of prompt.replace(/\r\n?/g, '\n').trim().split('\n')) {
-    const mark = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (fence) {
-      sections[current].push(line);
-      if (mark && mark[1][0] === fence.char && mark[1].length >= fence.length && !mark[2].trim()) fence = null;
-      continue;
-    }
-    if (mark) {
-      if (!current) throw Error('Inizia con OBIETTIVO:.');
-      fence = { char: mark[1][0], length: mark[1].length };
-      sections[current].push(line); continue;
-    }
-    const h = line.match(/^(OBIETTIVO|INPUT|FATTI|VINCOLI|USCITA|VERIFICA):[ \t]*(.*)$/);
-    if (h) {
-      if (h[1] !== fields[Object.keys(sections).length]) throw Error('Campi duplicati o fuori ordine.');
-      current = h[1]; sections[current] = [h[2]];
-    } else if (current) sections[current].push(line);
-    else if (line.trim()) throw Error('Inizia con OBIETTIVO:.');
-  }
-  if (fence) throw Error('Blocco di codice non chiuso.');
+  const state = { sections: {}, current: undefined, fence: null };
+  for (const line of prompt.replace(/\r\n?/g, '\n').trim().split('\n')) scanLine(state, line);
+  if (state.fence) throw Error('Blocco di codice non chiuso.');
+  for (const key of Object.keys(state.sections)) state.sections[key] = state.sections[key].join('\n').trim();
+  return state.sections;
+}
+function emptySection(key, value) {
+  const placeholder = !value || empty.test(value);
+  const nothing = !['INPUT', 'FATTI', 'VINCOLI'].includes(key) && /^nessuno[.!]?$/i.test(value);
+  return placeholder || nothing ? 'Completa ' + key + ' con informazioni concrete.' : null;
+}
+function parseBrief(prompt) {
+  const sections = scanSections(prompt);
   if (Object.keys(sections).length !== fields.length) throw Error('Mancano campi obbligatori.');
   for (const key of fields) {
-    sections[key] = sections[key].join('\n').trim();
-    const value = sections[key];
-    if (!value || empty.test(value) || (!['INPUT', 'FATTI', 'VINCOLI'].includes(key) && /^nessuno[.!]?$/i.test(value))) throw Error('Completa ' + key + ' con informazioni concrete.');
+    const message = emptySection(key, sections[key]);
+    if (message) throw Error(message);
   }
   return sections;
 }
-const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 // Una recinzione è una serie di un solo carattere: la chiude una serie dello stesso carattere, non più corta, senza testo dopo.
 function closesFence(mark, fence) { return Boolean(mark) && mark[1].startsWith(fence) && !mark[2].trim(); }
 function metadataLine(line, keys) { return line.match(new RegExp('^(' + keys.join('|') + '):[ \\t]*(.*)$')); }
@@ -170,7 +186,8 @@ function skipsBrief(policy, root, event) {
 }
 function checkInputFiles(meta, root) {
   if (meta.INPUT_FILES === undefined) return;
-  const files = JSON.parse(meta.INPUT_FILES);
+  let files;
+  try { files = JSON.parse(meta.INPUT_FILES); } catch { throw Error('INPUT_FILES non è JSON valido: usa un array JSON di percorsi, per esempio INPUT_FILES: ["src/a.js"].'); }
   if (!Array.isArray(files) || files.some(f => typeof f !== 'string')) throw Error('INPUT_FILES deve essere un array JSON di percorsi.');
   for (const f of files) filePath(root, f, true);
 }
@@ -292,8 +309,103 @@ function denyReason(error) {
   if (/REVIEW_ID|piano|baseline|orchestratore|delega scrivibile/i.test(message)) return 'review_plan';
   return 'brief_invalid';
 }
-function denyOutput(error) {
-  return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `${error.message} Brief: ${fields.join(', ')}. Conserva i letterali in blocchi di codice.` } };
+// ---- Raccolta dei requisiti mancanti: solo letture, mai scritture né registrazioni ----
+const SKIP = Symbol('skip');
+const none = () => ({ problems: [], notes: [] });
+function attempt(errors, fn) { try { return fn(); } catch (e) { errors.push(e); return SKIP; } }
+function structureProblems(prompt) {
+  let sections;
+  try { sections = scanSections(prompt); } catch { return null; }
+  const missing = fields.filter(key => !Object.hasOwn(sections, key));
+  const problems = missing.length ? ['Mancano: ' + missing.join(', ') + '.'] : [];
+  const empties = fields.filter(key => Object.hasOwn(sections, key)).map(key => emptySection(key, sections[key])).filter(Boolean);
+  return { sections, problems: problems.concat(empties) };
+}
+function collectable(event, root, error) {
+  if (!event || !root || !['Agent', 'Task'].includes(event.tool_name)) return false;
+  const profile = (event.tool_input || {}).subagent_type;
+  if (profile === 'ricerca-web-haiku' || (error && error.reason === 'fsr_index')) return false;
+  return !(isManagedWorker(root, event) && !isKitProfile(profile));
+}
+function inputProblems(c) {
+  const { errors, meta, sections, root } = c;
+  const fsrAgents = attempt(errors, () => checkFsr(meta, sections, root));
+  attempt(errors, () => checkInputFiles(meta, root));
+  const sc = attempt(errors, () => stageContext(meta, c.input.subagent_type, root));
+  return { fsrAgents, sc };
+}
+function vincoliProblems(c) {
+  const { errors, meta, root } = c;
+  const profile = c.input.subagent_type;
+  const constraints = attempt(errors, () => inputMetadata(c.sections.VINCOLI, ['CAPABILITY', 'REVIEW_ID', 'ROUTING', 'ESCALATION']));
+  if (constraints === SKIP) return SKIP;
+  attempt(errors, () => checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints));
+  const wc = attempt(errors, () => writeContext(constraints, meta, profile, root));
+  if (wc !== SKIP) attempt(errors, () => checkReuse(meta, wc.write, root));
+  return { constraints, wc };
+}
+function modelInput(x, cls) {
+  return { input: x.input, name: x.name, cls, constraints: x.constraints, run: x.run, stage: x.stage };
+}
+function exceeds(x, cls) {
+  try { policyRules.checkModel(x.policy, x.root, modelInput(x, cls), x.env); return false; } catch { return true; }
+}
+// Classe mancante o sconosciuta: elenca le classi il cui tetto è superato dal modello attuale (solo informativo).
+function classNote(x) {
+  const over = Object.entries(x.policy.classes).filter(([cls]) => exceeds(x, cls))
+    .map(([cls, rule]) => cls + ' (' + rule.maxModel + (rule.maxEffort ? ', effort ' + rule.maxEffort : '') + ')');
+  return over.length ? ['con il modello attuale superano il tetto le classi ' + over.join(', ') + ': per queste passa anche model nella chiamata.'] : [];
+}
+function classChecks(x, cls, fsrAgents) {
+  const { errors, policy, root, env } = x;
+  if (fsrAgents !== SKIP) attempt(errors, () => policyRules.checkSpecialist(policy, root, cls, x.name, fsrAgents, env));
+  const eff = attempt(errors, () => policyRules.checkModel(policy, root, modelInput(x, cls), env));
+  if (eff !== SKIP) attempt(errors, () => policyRules.checkWriteLimits(policy, eff, x.plan));
+  return [];
+}
+function routingProblems(c, inp, vin) {
+  if (inp.sc === SKIP || c.meta.ICM_SKIP !== undefined) return [];
+  const { stage, run } = inp.sc;
+  const plan = vin.wc === SKIP ? null : vin.wc.plan;
+  attempt(c.errors, () => policyRules.checkStage(stage, c.input.subagent_type, plan));
+  const x = { ...c, stage, run, plan, constraints: vin.constraints, name: c.input.subagent_type || 'general-purpose' };
+  const cls = attempt(c.errors, () => policyRules.resolveClass(c.policy, vin.constraints, stage));
+  return cls === SKIP ? classNote(x) : classChecks(x, cls, inp.fsrAgents);
+}
+function gather(c) {
+  if (c.meta === SKIP) return [];
+  const inp = inputProblems(c);
+  const vin = vincoliProblems(c);
+  return vin === SKIP ? [] : routingProblems(c, inp, vin);
+}
+function collectProblems(event, root, env) {
+  const policy = policyRules.load(root, env);
+  const input = event.tool_input || {};
+  const st = structureProblems(input.prompt);
+  if (!st) return none();
+  if (st.problems.length) return { problems: st.problems, notes: [] };
+  const errors = [];
+  const meta = attempt(errors, () => inputMetadata(st.sections.INPUT));
+  const notes = gather({ event, root, env, policy, input, sections: st.sections, errors, meta });
+  if (errors.some(e => e.reason === 'fsr_index')) return none();
+  return { problems: errors.map(e => e.message), notes };
+}
+// Altri requisiti del brief, oltre al primo errore di validate; non lancia mai, vuoto se la raccolta non parte.
+function extraProblems(event, root, env = process.env, error) {
+  try { return collectable(event, root, error) ? collectProblems(event, root, env) : none(); } catch { return none(); }
+}
+function denyText(error, extra) {
+  const first = error.message;
+  const { problems = [], notes = [] } = extra || {};
+  const list = [...new Set(problems)].filter(message => message !== first);
+  const parts = [first];
+  if (list.length) parts.push('Correggi insieme anche: ' + list.map((message, i) => `${i + 1}) ${message}`).join(' '));
+  if (notes.length) parts.push('Nota: ' + [...new Set(notes)].join(' '));
+  parts.push(`Brief: ${fields.join(', ')}. Conserva i letterali in blocchi di codice.`);
+  return parts.join(' ');
+}
+function denyOutput(error, extra) {
+  return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: denyText(error, extra) } };
 }
 function blockTelemetry(root, event, error, record = toolEvent) {
   try { record(root, event, 'blocked', denyReason(error)); } catch { /* la telemetria non deve impedire il diniego */ }
@@ -306,7 +418,7 @@ function hookOutput(text, env = process.env) {
     warning = validate(event, root, env);
   } catch (error) {
     if (event && root) blockTelemetry(root, event, error);
-    return denyOutput(error);
+    return denyOutput(error, extraProblems(event, root, env, error));
   }
   const notice = [warning, isolationNotice(event, root, env)].filter(Boolean).join('\n');
   return notice ? { systemMessage: notice } : null;
@@ -316,4 +428,4 @@ function main() {
   if (output) process.stdout.write(JSON.stringify(output));
 }
 if (require.main === module) main();
-module.exports = { parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, blockTelemetry, hookOutput };
+module.exports = { parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, extraProblems, denyText, blockTelemetry, hookOutput };
