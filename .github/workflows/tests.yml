@@ -54,3 +54,32 @@ jobs:
         with:
           name: formal-report-${{ matrix.os }}
           path: formal-report.json
+  lint:
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/static-analysis/lint-tools.cjs install
+      - name: lint.cjs check sui file cambiati
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=$(git merge-base "$BASE_SHA" HEAD)
+          files=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD | grep -E '\.[cm]?[jt]sx?$' || true)
+          if [ -z "$files" ]; then
+            echo "Nessun file JS/TS cambiato: lint non necessario."
+            exit 0
+          fi
+          # shellcheck disable=SC2086
+          node tools/static-analysis/lint.cjs check --base "$base" --json $files > lint-report.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('lint-report.json','utf8'));const n=r.new||[];if(n.length){console.error('Nuovi problemi di lint:');n.forEach((f)=>console.error(JSON.stringify(f)));process.exit(1)}console.log('lint: nessun nuovo problema')"

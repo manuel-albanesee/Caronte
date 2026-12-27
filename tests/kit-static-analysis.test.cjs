@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
+const { put, tmpDir } = require('./helpers/lint-fixture.cjs');
 delete process.env.CARONTE_ECC_FULL;
 delete process.env.CARONTE_DELEGATION;
 const tmp = p => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), p)));
@@ -140,4 +141,30 @@ test('kitAsset: regole una per una', () => {
   assert.equal(kitAsset(headroom + '/x.cjs'), false);
   assert.equal(kitAsset(headroom + 'x.cjs'), false);
   assert.equal(kitAsset('.claude/settings.json'), false);
+});
+
+test('install su progetto già installato: due voci SessionStart, nessun doppione', () => {
+  const home = tmpDir('lint-notice install home-');
+  const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR };
+  Object.assign(process.env, { HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: tmpDir('lint-notice config-') });
+  try {
+    const { install } = require('../install.cjs');
+    const root = tmpDir('lint-notice installed-');
+    // progetto installato con la sola vecchia voce sync-dependencies
+    put(root, '.claude/settings.local.json', JSON.stringify({
+      hooks: { SessionStart: [{ matcher: '^(startup|resume)$', hooks: [{ type: 'command', command: 'node', args: ['${CLAUDE_PROJECT_DIR}/.claude/hooks/sync-dependencies.cjs'], timeout: 125 }] }] },
+    }));
+    for (let i = 0; i < 2; i++) {
+      install(root, false, null, true);
+      const groups = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8')).hooks.SessionStart;
+      const names = groups.flatMap(g => g.hooks.flatMap(h => h.args || [])).map(a => a.split('/').pop());
+      assert.deepEqual(names.filter(n => n === 'sync-dependencies.cjs'), ['sync-dependencies.cjs']);
+      assert.deepEqual(names.filter(n => n === 'lint-notice.cjs'), ['lint-notice.cjs']);
+      assert.equal(groups.length, 2);
+    }
+    assert.ok(fs.existsSync(path.join(root, '.claude/hooks/lint-notice.cjs')));
+    assert.ok(fs.existsSync(path.join(root, '.claude/skills/correggi-lint/SKILL.md')));
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
 });

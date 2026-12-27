@@ -1,5 +1,13 @@
 # Changelog
 
+## Analisi statica: avviso, /correggi-lint e controllo in CI
+
+- A inizio sessione Caronte avvisa solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Altrimenti resta in silenzio.
+- `/correggi-lint` corregge i problemi a piccoli gruppi, con test e commit separati. Parte solo se lo chiede l'utente.
+- Comandi nuovi: `lint.cjs prune`, `lint.cjs groups` e `lint.cjs notice`.
+- Stop dopo due correzioni fallite sullo stesso problema: contano anche i fallimenti lint con la stessa chiave in `lint-failed.json`.
+- Le PR su Windows e Ubuntu eseguono il lavoro `lint` della CI. Se lo strumento non gira, il lavoro fallisce.
+
 ## Analisi statica: blocco dei problemi nuovi
 
 - `ub-quality --receipt` confronta i file del piano con la versione di base di `review.json`. Un problema nuovo ferma il giro prima di copertura e mutator (uscita 1, `output/lint-failed.json`).

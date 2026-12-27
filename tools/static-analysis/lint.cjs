@@ -9,18 +9,19 @@ const lintTools = require('./lint-tools.cjs');
 const rules = require('./eslint-rules.cjs');
 const { analyzerFor } = require('./analyzers.cjs');
 const lintCompare = require('./lint-compare.cjs');
+const backlog = require('./lint-backlog.cjs');
 
 const RUNNER = path.join(__dirname, 'eslint-runner.cjs');
 const BASELINE = path.join('.caronte', 'lint', 'eslint-baseline.json');
 const MAX_BUFFER = 256 * 1024 * 1024;
 const EXCLUDED = /(^|\/)(node_modules|dist|build|coverage|vendor)\/|\.min\.js$/;
-const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>';
+const USAGE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...> | prune | groups [--max N] | notice';
 const BASE_HASH = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
 const EXIT_TOOL_MISSING = 3;
 const NOTICE = 'Si correggono quando uno sviluppo tocca quei file.';
 const DEFAULT_SEVERITY = 'media';
 
-const toPosix = p => p.replace(/\\/g, '/');
+const { toPosix, readJson } = backlog;
 const normalizeLine = s => s.replace(/\r\n/g, '\n').trim().replace(/[ \t]+/g, ' ');
 function compare(a, b) {
   if (a < b) return -1;
@@ -119,11 +120,7 @@ function runAnalyzer(root, files, opts = {}) {
   return analyzeSent(root, sent, { ...opts, fatal });
 }
 
-const analyzerHeader = () => ({ analyzer: 'eslint', tool: `eslint@${lintTools.PINNED.eslint}`, rulesSha256: rules.rulesSha256() });
-
-function readJson(file) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
-}
+const analyzerHeader = () => ({ analyzer: 'eslint', tool: backlog.toolId(), rulesSha256: rules.rulesSha256() });
 
 function isCurrent(existing, header) {
   return Boolean(existing) && existing.version === 1 && existing.tool === header.tool && existing.rulesSha256 === header.rulesSha256;
@@ -169,11 +166,7 @@ function checkFiles(root, files, opts = {}) {
   };
 }
 
-function summary(entries) {
-  const files = new Set(entries.map(e => e.path)).size;
-  const n = s => entries.filter(e => e.severity === s).length;
-  return `Analisi statica: ${entries.length} problemi esistenti in ${files} file (alta ${n('alta')}, media ${n('media')}, bassa ${n('bassa')}), elenco in .caronte/lint/eslint-baseline.json. ${NOTICE}`;
-}
+const summary = entries => backlog.summaryLine(entries, NOTICE);
 
 function runScan(root, io, opts) {
   const r = scan(root, opts);
@@ -201,13 +194,17 @@ function compareFiles(root, files, base, opts = {}) {
   return lintCompare.compare(root, wanted, base, { ...opts, analyzeSent, readFiles });
 }
 
-function runCompare(root, base, files, io, opts) {
+function toolMissing(io, opts) {
   const { env = process.env, home = os.homedir(), check = lintTools.check } = opts;
   const tool = check({ env, home });
-  if (!tool.ok) {
-    io.err(tool.errors.join('\n'));
-    return EXIT_TOOL_MISSING;
-  }
+  if (tool.ok) return null;
+  io.err(tool.errors.join('\n'));
+  return EXIT_TOOL_MISSING;
+}
+
+function runCompare(root, base, files, io, opts) {
+  const missing = toolMissing(io, opts);
+  if (missing !== null) return missing;
   const r = compareFiles(root, files, base, opts);
   if (r.status !== 'ok') {
     io.err(r.reason);
@@ -234,8 +231,7 @@ function runCheckArgs(root, args, io, opts) {
 
 function runExpected(args, io) {
   if (args.length > 0) return null;
-  const { tool } = analyzerHeader();
-  io.out(JSON.stringify({ tool, rulesSha256: rules.rulesSha256(), since: rules.RULES_SINCE }));
+  io.out(JSON.stringify(backlog.expectedHeader()));
   return 0;
 }
 
@@ -248,18 +244,35 @@ function runOld(root, args, io) {
   return 0;
 }
 
+function runPrune(root, args, io, opts) {
+  if (args.length > 0) return null;
+  const missing = toolMissing(io, opts);
+  if (missing !== null) return missing;
+  const r = backlog.prune(root, { analyze: (dir, files) => runAnalyzer(dir, files, opts) });
+  if (r.status !== 'ok') {
+    io.err(r.reason);
+    return 1;
+  }
+  for (const u of r.unused) io.out(u);
+  io.out(`Analisi statica: ${r.removed} voci tolte, ${r.entries.length} restano.`);
+  return 0;
+}
+
 const COMMANDS = {
   scan: (root, args, io, opts) => (args.length === 0 ? runScan(root, io, opts) : null),
   check: runCheckArgs,
   expected: (root, args, io) => runExpected(args, io),
   old: (root, args, io) => runOld(root, args, io),
+  prune: runPrune,
+  groups: (root, args, io, opts) => backlog.runGroups(root, args, io, opts),
+  notice: (root, args, io, opts) => (args.length === 0 ? backlog.runNotice(root, io, { home: opts.home }) : null),
 };
 
 function cli(argv, io = {}, opts = {}) {
   const out = io.out || (s => process.stdout.write(s + '\n'));
   const err = io.err || (s => process.stderr.write(s + '\n'));
   const [command, ...args] = argv;
-  const root = opts.root || process.cwd();
+  const { root = process.cwd() } = opts;
   const handler = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : null;
   const code = handler ? handler(root, args, { out, err }, opts) : null;
   if (code !== null) return code;
