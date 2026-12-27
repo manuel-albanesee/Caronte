@@ -21,6 +21,7 @@ Esito: test rosso prima e verde dopo. Worker: ecc-tdd-guide (ROUTING: regression
 - Input: riproduzione di P1 e file di test del piano.
 - Uscita: un test mirato che descrive il comportamento corretto.
 - Verifica: prima della correzione il test mirato fallisce sull'asserzione del difetto e l'handoff ne riporta il messaggio.
+- Se il piano ha criteri, legali al test con `tests` ed `expect:"red-green"`; `check` ripete la prova rossa sulla baseline (CONSEGNA.md, «Criteri legati ai test»).
 
 ### P3 Correggi la causa
 

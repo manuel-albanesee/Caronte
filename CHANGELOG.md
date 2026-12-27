@@ -1,5 +1,13 @@
 # Changelog
 
+## Criteri di accettazione legati a test
+
+- Un criterio può nominare i suoi test (`tests`, `expect`) oppure dichiarare `untestable` con il motivo. Senza nessuno dei due resta come prima.
+- `check` esegue una volta i test legati su una copia del progetto con i file del piano com'erano all'inizio. Il risultato sta in `red.json`.
+- `review` calcola lo stato dei criteri legati: `blocked` se uno non è soddisfatto, `proven-pending-coordinator-review` se tutti sono provati. Il resoconto del worker resta come `workerClaim`.
+- Limite: con pip -e o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
+- La CI esegue anche la suite formale `formal/suites/criteria.json`.
+
 ## Analisi statica: avviso, /correggi-lint e controllo in CI
 
 - A inizio sessione Caronte avvisa solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Altrimenti resta in silenzio.

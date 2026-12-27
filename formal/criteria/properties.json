@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "registry": "formal/criteria/findings.json",
+  "properties": {
+    "T01": {
+      "titolo": "un criterio red-green e' accettato solo se la prova rossa riguarda il test corrente e il suo esito alla base e' rosso valido",
+      "tlc": { "regge": ["CR_SAFE"], "mutanti": ["CR_M1", "CR_M2"], "raggiungibilita": ["CR_PROBE_NeverAccepted"] },
+      "z3": false,
+      "casi": {
+        "C01": [{ "file": "tests/formal-criteria.test.cjs", "test": "C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted" }],
+        "C02": [
+          { "file": "tests/criteria-outcome.test.cjs", "test": "test sostituito da assert.ok(true) e nuovo check: già verde alla baseline, blocked" },
+          { "file": "tests/criteria-outcome.test.cjs", "test": "test cambiato senza nuovo check: non verificato" }
+        ]
+      }
+    },
+    "T02": {
+      "titolo": "lo stato soddisfatto di un criterio richiede check fresco e verde, prova fresca e l'esito alla base atteso",
+      "tlc": { "regge": [], "mutanti": [], "raggiungibilita": [] },
+      "z3": true,
+      "casi": {
+        "C03": [{ "file": "tests/formal-criteria.test.cjs", "test": "C03: z3 vero sulle 6 query, modello e mutanti" }],
+        "C04": [{ "file": "tests/formal-criteria.test.cjs", "test": "C04: computeCriteria coincide con la tabella del modello Z3 per ogni combinazione" }],
+        "C05": [{ "file": "tests/criteria-red.test.cjs", "test": "classifyBase node: errore di spawn senza codice noto e un errore di ambiente" }]
+      }
+    }
+  }
+}
