@@ -220,3 +220,21 @@ test('F06 T16: apply rifiuta il worker come revisore, un congelamento illeggibil
     assert.throws(() => other.apply(true, true), /La ricevuta dei test non corrisponde a questo piano/);
   }
 });
+
+test('F08 T07: ogni check ha il suo identificativo e la revisione registra un evento solo se chiude una delega con modifiche', t => {
+  const reviews = root => {
+    const dir = path.join(root, '.git', 'caronte-telemetry');
+    return fs.readdirSync(dir).filter(name => name.endsWith('.jsonl')).flatMap(name => fs.readFileSync(path.join(dir, name), 'utf8').match(/"type":"review"/g) ?? []).length;
+  };
+  const unchanged = planned(t, ['pass.test.cjs']);
+  delivery.review(unchanged.root, unchanged.id);
+  assert.equal(reviews(unchanged.root), 0);
+  const changed = planned(t, ['pass.test.cjs']);
+  fs.writeFileSync(path.join(changed.root, 'a.txt'), 'b\n');
+  delivery.review(changed.root, changed.id);
+  delivery.review(changed.root, changed.id);
+  assert.equal(reviews(changed.root), 1);
+  const isolated = planned(t, ['pass.test.cjs'], { isolated: true });
+  delivery.check(isolated.root, isolated.id);
+  assert.match(path.basename(receiptOf(isolated.root, isolated.id).receiptFile), new RegExp(`^receipt-${isolated.id}-chk-[0-9a-z]+\\.json$`));
+});
