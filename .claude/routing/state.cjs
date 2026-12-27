@@ -44,6 +44,10 @@ function retrying(action) {
     }
   }
 }
+// Un temporaneo che resta non fa danni; un errore qui, invece, lascerebbe il lock preso senza nessuno che lo rilasci.
+function discard(file) {
+  try { retrying(() => fs.rmSync(file, { force: true })); } catch (error) { if (!TRANSIENT.has(error.code)) throw error; }
+}
 function readText(file) {
   try { return retrying(() => fs.readFileSync(file, 'utf8')); } catch (error) {
     if (error.code === 'ENOENT') return null;
@@ -60,7 +64,7 @@ function writeAtomic(file, text, stillMine) {
   try {
     writeSynced(temp, text, 'wx');
     retrying(() => { stillMine(); fs.renameSync(temp, file); });
-  } finally { fs.rmSync(temp, { force: true }); }
+  } finally { discard(temp); }
 }
 
 // ---- Lock ----
@@ -101,7 +105,7 @@ function breakOrphan(lock, temp, dead) {
   try {
     if (readOwner(lock)?.token === dead.token) retrying(() => fs.unlinkSync(lock));
     return true;
-  } finally { fs.unlinkSync(guard); }
+  } finally { retrying(() => fs.unlinkSync(guard)); }
 }
 function lockFailure(lock, code) {
   if (code !== 'EEXIST') return new StateError('FV_LOCK_UNSUPPORTED', 'Il file system non permette il lock della delega: ' + code + '.');
@@ -120,7 +124,7 @@ function acquire(lock, timeoutMs) {
       if (Date.now() >= deadline || (code !== 'EEXIST' && !TRANSIENT.has(code))) throw lockFailure(lock, code);
       pause();
     }
-  } finally { fs.rmSync(temp, { force: true }); }
+  } finally { discard(temp); }
 }
 function withLock(lock, action, { timeoutMs = LOCK_WAIT_MS } = {}) {
   fs.mkdirSync(path.dirname(lock), { recursive: true, mode: 0o700 });
