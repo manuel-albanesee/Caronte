@@ -233,17 +233,20 @@ function check(run, id) {
     throw e;
   } finally { fs.closeSync(fd); fs.unlinkSync(lock); }
 }
+const ACTIONS = {
+  status,
+  gate(run, id) {
+    const { plan } = gated(run, id);
+    return { stage: id, ready: true, ...(plan ? { plan } : {}) };
+  },
+  check,
+};
+function runAction([action, manifest, id]) {
+  if (!Object.hasOwn(ACTIONS, action) || !manifest) throw Error('Uso: node .claude/routing/icm.cjs status|gate|check manifest.json [fase]');
+  return ACTIONS[action](loadRun(process.env.CLAUDE_PROJECT_DIR || process.cwd(), manifest), id);
+}
 function main() {
-  try {
-    const [action, manifest, id] = process.argv.slice(2);
-    if (!['status', 'gate', 'check'].includes(action) || !manifest) throw Error('Uso: node .claude/routing/icm.cjs status|gate|check manifest.json [fase]');
-    const run = loadRun(process.env.CLAUDE_PROJECT_DIR || process.cwd(), manifest); let result;
-    if (action === 'status') {
-      result = status(run);
-    } else if (action === 'gate') { const { plan } = gated(run, id); result = { stage: id, ready: true, ...(plan ? { plan } : {}) }; }
-    else result = check(run, id);
-    console.log(JSON.stringify(result));
-  } catch (e) { console.error(e.message); process.exitCode = 1; }
+  try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
 module.exports = { filePath, loadRun, valid, gate, check, status };
