@@ -118,3 +118,105 @@ test('F08 T07: check rifiuta delega assente, di altro piano, senza worker o senz
   state.release(stateDir(root), id);
   refused({ root, id });
 });
+
+// Revisione e applicazione della consegna isolata (F06 T14, T16, T31).
+const candidateFile = ({ plan }, name = 'a.txt') => path.join(plan.candidateDir, name);
+const recordFile = ({ root, id }) => path.join(stateDir(root), id, 'test.json');
+const edit = (file, change) => fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), ...change }));
+// Piano isolato con a.txt modificato nella copia candidata; checked: i test sono già stati eseguiti.
+function isolatedPlan(t, names, { checked = true, files } = {}) {
+  const work = planned(t, names, { isolated: true, files });
+  fs.writeFileSync(candidateFile(work), 'a modificato\n');
+  if (checked) delivery.check(work.root, work.id);
+  return work;
+}
+const reviewOf = ({ root, id }) => delivery.review(root, id);
+const outcomeOf = ({ checks, freshness, simulated }) => [checks, freshness, simulated];
+
+test('F06 T31: revisione isolata senza check: nessuna prova e nessun legame', t => {
+  const result = reviewOf(isolatedPlan(t, ['pass.test.cjs'], { checked: false }));
+  assert.deepEqual(outcomeOf(result), ['not-run', 'unverified', false]);
+  assert.deepEqual([result.testEvidence, result.binding, result.receipt, result.changed], [[], null, undefined, ['a.txt']]);
+});
+
+test('F06 T31: revisione isolata dopo il check: esito, prove di ogni test e legame alla ricevuta', t => {
+  const good = isolatedPlan(t, ['pass.test.cjs']);
+  const passed = reviewOf(good);
+  assert.deepEqual(outcomeOf(passed), ['pass', 'current', true]);
+  assert.deepEqual([passed.binding.runId, passed.isolated], [good.id, true]);
+  const bad = isolatedPlan(t, ['pass.test.cjs', NONE, 'fail.test.cjs'], { files: { 'fail.test.cjs': PASS + FAIL } });
+  const failed = reviewOf(bad);
+  assert.deepEqual(outcomeOf(failed), ['fail', 'current', true]);
+  const common = { runner: 'node', simulated: true };
+  assert.deepEqual(failed.testEvidence.map(({ log, ...rest }) => rest), [
+    { ...common, file: 'pass.test.cjs', selector: null, outcome: 'pass', exitCode: 0, error: null },
+    { ...common, file: 'pass.test.cjs', selector: NONE.selector, outcome: 'fail', exitCode: 0, error: 'Filtro senza test corrispondenti' },
+    { ...common, file: 'fail.test.cjs', selector: null, outcome: 'fail', exitCode: 1, error: null },
+  ]);
+  assert.deepEqual(failed.testEvidence.map(row => path.basename(row.log)), ['1.log', '2.log', '3.log']);
+});
+
+test('F06 T14: candidato cambiato dopo il check, le prove sono superate', t => {
+  const work = isolatedPlan(t, ['pass.test.cjs']);
+  fs.appendFileSync(candidateFile(work), 'altro\n');
+  assert.deepEqual(outcomeOf(reviewOf(work)), ['stale', 'obsolete', true]);
+  for (const digest of ['candidateDigest', 'patchDigest']) {
+    const one = isolatedPlan(t, ['pass.test.cjs']);
+    edit(recordFile(one), { [digest]: 'f'.repeat(64) });
+    assert.deepEqual(outcomeOf(reviewOf(one)), ['stale', 'obsolete', true], digest);
+  }
+});
+
+test('F06 T14: ricevuta assente o alterata, la revisione non è mai superata', t => {
+  const missing = isolatedPlan(t, ['pass.test.cjs']);
+  fs.rmSync(receiptOf(missing.root, missing.id).receiptFile);
+  edit(recordFile(missing), { results: undefined });
+  const result = reviewOf(missing);
+  assert.deepEqual([...outcomeOf(result), result.binding, result.testEvidence], ['fail', 'current', false, null, []]);
+  const forged = isolatedPlan(t, ['pass.test.cjs']);
+  edit(receiptOf(forged.root, forged.id).receiptFile, { simulated: 'si' });
+  assert.deepEqual(outcomeOf(reviewOf(forged)), ['fail', 'current', false]);
+});
+
+test('F06 T14: file fuori dal piano nella copia candidata, revisione respinta con la cartella da ispezionare', t => {
+  const work = isolatedPlan(t, ['pass.test.cjs']);
+  fs.writeFileSync(candidateFile(work, 'estraneo.txt'), 'x');
+  const { reason, ...result } = reviewOf(work);
+  assert.match(reason, /estraneo\.txt/);
+  assert.deepEqual(result, { isolated: true, patch: null, changed: [], diff: 'rejected', checks: 'not-run', testEvidence: [], suite: 'not-run',
+    freshness: 'unverified', nextCheck: 'ispezionare la copia candidata: ' + work.plan.candidateDir, noTestsReason: result.noTestsReason });
+});
+
+// Piano isolato già revisionato e report del revisore salvato fuori dalle copie candidate.
+function reviewed(t, reviewerId = 'revisore') {
+  const work = isolatedPlan(t, ['pass.test.cjs']);
+  const { patchDigest, candidateDigest, binding } = reviewOf(work);
+  const report = path.join(tempDir(t), 'report.json');
+  fs.writeFileSync(report, JSON.stringify({ patchDigest, candidateDigest, verdict: 'APPROVATO', reviewerId, criteria: [{ id: 'C1', outcome: 'APPROVATO' }], ...binding }));
+  return { ...work, apply: (...options) => delivery.applyIsolated(work.root, work.id, report, ...options) };
+}
+
+test('F06 T16: apply rifiuta la ricevuta simulata se non ammessa, poi applica e toglie la copia candidata', t => {
+  const work = reviewed(t);
+  const refused = work.apply(true);
+  assert.deepEqual([refused.status, refused.category, fs.existsSync(work.plan.candidateDir)], ['BLOCCATO', 'ricevuta-simulata', true]);
+  assert.equal(work.apply(false, true).category, 'conferma-mancante');
+  assert.equal(work.apply(true, true).status, 'APPLIED');
+  assert.equal(fs.readFileSync(path.join(work.root, 'a.txt'), 'utf8'), 'a modificato\n');
+  assert.equal(fs.existsSync(work.plan.candidateDir), false);
+});
+
+test('F06 T16: apply rifiuta il worker come revisore, un congelamento illeggibile e una ricevuta di altro piano', t => {
+  assert.throws(() => reviewed(t, 'worker').apply(true, true), /autoapprovato dal worker/);
+  const frozen = reviewed(t);
+  edit(path.join(stateDir(frozen.root), frozen.id, 'frozen.json'), { files: 'a.txt' });
+  assert.throws(() => frozen.apply(true, true), /Il congelamento tocca file fuori dal piano/);
+  const bare = reviewed(t);
+  edit(recordFile(bare), { receiptFile: undefined });
+  assert.equal(bare.apply(true, true).category, 'ricevuta-non-valida');
+  for (const change of [{ runId: 'altro' }, { tests: [{ id: 'altro.test.cjs' }] }]) {
+    const other = reviewed(t);
+    edit(receiptOf(other.root, other.id).receiptFile, change);
+    assert.throws(() => other.apply(true, true), /La ricevuta dei test non corrisponde a questo piano/);
+  }
+});
