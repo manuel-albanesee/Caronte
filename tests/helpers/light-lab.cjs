@@ -113,7 +113,7 @@ function mkRun(r, o = {}) {
   put(r.root, dir + '/01_fix/CONTEXT.md', 'contratto\n');
   put(r.root, dir + '/run.json', JSON.stringify({
     version: 1, runId: name,
-    stages: [{ id: '01_fix', dependsOn: [], contract: dir + '/01_fix/CONTEXT.md', inputs: [], outputs: o.outputs || ['src/a.js', 'src/b.js'],
+    stages: [{ id: '01_fix', dependsOn: [], ...(o.rules === null ? {} : { rules: o.rules || ['light.settle'] }), contract: dir + '/01_fix/CONTEXT.md', inputs: [], outputs: o.outputs || ['src/a.js', 'src/b.js'],
       verify: { command: 'node', args: o.args || ['-e', '', 'quality-receipt.cjs check'] } }],
   }));
   return { run: dir + '/run.json', stage: '01_fix', dir: dir + '/01_fix' };

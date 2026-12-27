@@ -43,7 +43,7 @@ function state(p, session = 's1') {
 }
 const decision = out => out?.hookSpecificOutput?.permissionDecision ?? null;
 const reason = out => out?.hookSpecificOutput?.permissionDecisionReason ?? '';
-// Prima valutazione: inizializza ptcSeenAt; poi i record successivi si addebitano.
+// Prima valutazione: inizializza ptcSeenOffset (fine del log); poi i record successivi si addebitano.
 function started(t, env = {}) {
   const p = project(t);
   p.env = { ...p.env, ...env };
@@ -52,13 +52,13 @@ function started(t, env = {}) {
   return p;
 }
 
-test('un record successivo a ptcSeenAt entra nel budget: deny oltre 25 invocazioni in balanced', t => {
+test('un record successivo a ptcSeenOffset entra nel budget: deny oltre 25 invocazioni in balanced', t => {
   const p = started(t);
   addRecords(p, ...many(30));
   const out = budget.run(read(p, 'b'), p.env);
   assert.equal(decision(out), 'deny');
   assert.match(reason(out), /ricerca-haiku/);
-  assert.equal(typeof state(p).ptcSeenAt, 'number');
+  assert.equal(typeof state(p).ptcSeenOffset, 'number');
 });
 
 test('in strict 12 invocazioni del runner superano 10', t => {
@@ -95,12 +95,15 @@ test('un record con calls 0 (piano fallito dopo l\'avvio) costa 1 lettura', t =>
   assert.equal(state(p).reads, 1 + 1 + 1);
 });
 
-test('un record con at <= ptcSeenAt non conta', t => {
+test('F07 T17: una riga aggiunta dopo con at passato o uguale a un record già letto conta comunque', t => {
   const p = started(t);
-  const seen = state(p).ptcSeenAt;
-  addRecords(p, record(seen, 5), record(seen - 1000, 5));
+  const at = Date.now();
+  addRecords(p, record(at, 5));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
-  assert.equal(state(p).reads, 1 + 1);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+  addRecords(p, record(at, 5), record(at - 60000, 5));
+  assert.equal(budget.run(read(p, 'c'), p.env), null);
+  assert.equal(state(p).reads, 3 + 2 + 1);
 });
 
 test('sotto soglia nessun deny e ogni record si somma a reads come 1', t => {
@@ -117,19 +120,22 @@ test('nessun doppio conteggio: due Read addebitano il record una sola volta', t 
   const first = state(p);
   assert.equal(budget.run(read(p, 'c'), p.env), null);
   const second = state(p);
-  assert.equal(second.ptcSeenAt, first.ptcSeenAt);
+  assert.equal(second.ptcSeenOffset, first.ptcSeenOffset);
   assert.equal(second.reads, first.reads + 1);
   assert.equal(first.reads, 1 + 2 + 1);
 });
 
-test('prima valutazione senza ptcSeenAt: i record vecchi non si addebitano', t => {
+test('prima valutazione senza ptcSeenOffset: il log esistente non si addebita, si parte dalla fine', t => {
   const p = project(t);
   addRecords(p, record(Date.now() - 60000, 100), record(Date.now() - 1000, 100));
   assert.equal(budget.run(read(p, 'a'), p.env), null);
   assert.equal(state(p).reads, 1);
-  assert.equal(typeof state(p).ptcSeenAt, 'number');
+  assert.equal(state(p).ptcSeenOffset, fs.statSync(p.calls).size);
   assert.equal(budget.run(read(p, 'b'), p.env), null);
   assert.equal(state(p).reads, 2);
+  addRecords(p, record(Date.now() - 60000, 1));
+  assert.equal(budget.run(read(p, 'c'), p.env), null);
+  assert.equal(state(p).reads, 2 + 1 + 1);
 });
 
 test('file assente: nessun deny e nessun errore', t => {
@@ -187,7 +193,7 @@ test('azzeramento con un nuovo turno: i record precedenti non si contano più', 
   assert.equal(state(p).reads, 1);
 });
 
-test('finestra nativeFlow in balanced: non si conta ma ptcSeenAt avanza', t => {
+test('finestra nativeFlow in balanced: non si conta ma ptcSeenOffset avanza', t => {
   const p = started(t);
   suggest.run({ session_id: 's1', cwd: p.root, prompt: '/ecc:tdd aggiungi il caso limite' }, { ...p.env, CARONTE_SKILL_MODE: 'off' });
   sleep(15);
@@ -196,7 +202,7 @@ test('finestra nativeFlow in balanced: non si conta ma ptcSeenAt avanza', t => {
   assert.equal(budget.run(read(p, 'b'), p.env), null);
   const after = state(p);
   assert.equal(after.reads, before.reads);
-  assert.ok(after.ptcSeenAt > before.ptcSeenAt, 'ptcSeenAt deve avanzare nella finestra');
+  assert.ok(after.ptcSeenOffset > before.ptcSeenOffset, 'ptcSeenOffset deve avanzare nella finestra');
 });
 
 test('Bash con il runner a budget esaurito: deny coordinator_budget', t => {
@@ -259,11 +265,13 @@ test('Bash a budget esaurito: il runner è negato con ;, |, $() e cd && davanti'
   ]) assert.equal(decision(budget.run(bash(p, cmd), p.env)), 'deny', cmd);
 });
 
-test('record con at nel futuro: scartato, non nasconde i record validi successivi', t => {
+test('record con at nel futuro: conta una volta come ogni riga valida e non nasconde i successivi', t => {
   const p = started(t);
   addRecords(p, record(Date.now() + 3600000, 100));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
-  assert.equal(state(p).reads, 1 + 1);
+  assert.equal(state(p).reads, 1 + 1 + 1);
+  assert.equal(budget.run(read(p, 'c'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1 + 1);
   sleep(15);
   addRecords(p, ...many(30));
   assert.equal(decision(budget.run(read(p, 'c'), p.env)), 'deny');
@@ -288,15 +296,65 @@ function withNow(t, now) {
 }
 const edit = (p, file, lines, tool = 'Edit') => ev(p, tool, { file_path: file, old_string: 'x', new_string: Array.from({ length: lines }, () => 'riga').join('\n') });
 
-test('un record con at uguale a now è valido', t => {
+test('un record con at uguale a now è valido, conta una volta e la posizione arriva in fondo al log', t => {
   const p = started(t);
   const now = Date.now() + 100;
-  setState(p, { ptcSeenAt: now - 10 });
   withNow(t, now);
   addRecords(p, record(now, 1));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
   assert.equal(state(p).reads, 1 + 1 + 1);
-  assert.equal(state(p).ptcSeenAt, now);
+  assert.equal(state(p).ptcSeenOffset, fs.statSync(p.calls).size);
+  assert.equal(budget.run(read(p, 'c'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1 + 1 + 1);
+});
+
+test('F07 T17: una riga PTC incompleta conta solo quando è completa', t => {
+  const p = started(t);
+  const full = record(Date.now(), 1);
+  addRecords(p, full.slice(0, -1));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 1);
+  assert.equal(state(p).ptcSeenOffset, 0);
+  addRecords(p, '\n');
+  assert.equal(budget.run(read(p, 'c'), p.env), null);
+  assert.equal(state(p).reads, 2 + 1 + 1);
+  assert.equal(state(p).ptcSeenOffset, Buffer.byteLength(full));
+  assert.equal(budget.run(read(p, 'd'), p.env), null);
+  assert.equal(state(p).reads, 4 + 1);
+});
+
+test('F07 T17: un log PTC rifatto riparte da capo', t => {
+  const p = started(t);
+  addRecords(p, ...many(3));
+  assert.equal(budget.run(read(p, 'b'), p.env), null);
+  assert.equal(state(p).reads, 1 + 3 + 1);
+  assert.ok(state(p).ptcSeenOffset > 0);
+  fs.writeFileSync(p.calls, record(Date.now(), 1));
+  assert.equal(budget.run(read(p, 'c'), p.env), null);
+  assert.equal(state(p).reads, 5 + 1 + 1);
+  assert.equal(state(p).ptcSeenOffset, fs.statSync(p.calls).size);
+});
+
+test('F07 T17: con policy corrotta si nega fuori da .claude/routing, si ripara dentro e i subagent non sono toccati', t => {
+  const p = started(t);
+  fs.writeFileSync(path.join(p.root, '.claude', 'routing', 'policy.json'), 'x');
+  const target = path.join(p.root, 'src', 'a.js');
+  for (const [tool, input] of [['Read', { file_path: target }], ['Grep', { pattern: 'x', path: path.join(p.root, 'src') }], ['Grep', { pattern: 'x' }],
+    ['Edit', { file_path: target, old_string: 'a', new_string: 'b' }], ['Write', { file_path: target, content: 'x' }],
+    ['MultiEdit', { file_path: target, edits: [] }], ['NotebookEdit', { notebook_path: path.join(p.root, 'n.ipynb'), new_source: 'x' }]]) {
+    const out = budget.run(ev(p, tool, input), p.env);
+    assert.equal(decision(out), 'deny', tool);
+    assert.match(reason(out), /policy\.json illeggibile/, tool);
+  }
+  const policy = path.join(p.root, '.claude', 'routing', 'policy.json');
+  assert.equal(budget.run(ev(p, 'Read', { file_path: policy }), p.env), null);
+  assert.equal(budget.run(ev(p, 'Edit', { file_path: policy, old_string: 'x', new_string: '{}' }), p.env), null);
+  assert.equal(budget.run(ev(p, 'Write', { file_path: path.join(p.root, '.claude', 'routing', 'nuovo.cjs'), content: 'x' }), p.env), null);
+  assert.equal(budget.run(ev(p, 'Read', { file_path: target }, { agent_id: 'w1' }), p.env), null);
+  assert.equal(budget.run(ev(p, 'Edit', { file_path: target, old_string: 'a', new_string: 'b' }, { agent_id: 'w1' }), p.env), null);
+  assert.equal(budget.run(bash(p, 'ls'), p.env), null);
+  assert.equal(budget.run(bash(p, RUNNER), p.env), null);
+  assert.equal(budget.run(ev(p, 'Read', { file_path: target }, { hook_event_name: 'PostToolUse' }), p.env), null);
 });
 
 test('una riga JSON null o un record senza at sono ignorati', t => {
@@ -328,7 +386,7 @@ test('Grep con path esente (.claude/routing): non conta; con file_path esente e 
   assert.equal(state(p).reads, 1);
 });
 
-test('Skill del modello: esce subito, nessun addebito e ptcSeenAt fermo', t => {
+test('Skill del modello: esce subito, nessun addebito e ptcSeenOffset fermo', t => {
   const p = started(t);
   const before = state(p);
   addRecords(p, ...many(30));
@@ -358,7 +416,7 @@ test('nativeFlow: a età pari alla finestra la procedura è ancora in corso (non
   const p = started(t);
   setPolicy(p, d => { d.nativeFlow.windowMinutes = 0; });
   const now = Date.now() + 100;
-  setState(p, { nativeFlowAt: now, ptcSeenAt: now - 10 });
+  setState(p, { nativeFlowAt: now });
   withNow(t, now);
   addRecords(p, record(now, 1));
   assert.equal(budget.run(read(p, 'b'), p.env), null);
@@ -395,4 +453,42 @@ test('edit: con limite di righe superato ma file entro soglia è negato', t => {
 test('NotebookEdit con file_path vuoto: non ricade su notebook_path', t => {
   const p = started(t);
   assert.equal(budget.run(ev(p, 'NotebookEdit', { file_path: '', notebook_path: 'src/n.ipynb', new_source: 'x' }), p.env), null);
+});
+
+test('policy.json illeggibile: letture e modifiche negate fuori da .claude/routing, per ogni forma del percorso', t => {
+  const p = project(t);
+  fs.writeFileSync(path.join(p.root, '.claude', 'routing', 'policy.json'), '{');
+  const seen = (tool, input, extra) => decision(budget.run(ev(p, tool, input, extra), p.env));
+  const inside = path.join('.claude', 'routing', 'policy.json');
+  assert.deepEqual([{ file_path: inside }, { notebook_path: inside }, { path: '.claude/routing' }].map(input => seen('Edit', input)), [null, null, null]);
+  assert.deepEqual([{ file_path: 'src/a.js' }, { file_path: '.claude/settings.json' }, { notebook_path: 'src/a.ipynb' }, { path: 'src' }, {}, undefined].map(input => seen('Grep', input)), Array(6).fill('deny'));
+  assert.equal(seen('Read', { file_path: 'policy.json' }, { cwd: path.join(p.root, '.claude', 'routing') }), null);
+  assert.equal(seen('Bash', { command: 'ls' }), null);
+  assert.equal(seen('Read', { file_path: 'src/a.js' }, { hook_event_name: 'PostToolUse' }), null);
+});
+
+test('senza evento o con un subagent il controllo non decide; senza CLAUDE_PROJECT_DIR vale la cartella dell\'evento', t => {
+  const p = project(t);
+  fs.writeFileSync(path.join(p.root, '.claude', 'routing', 'policy.json'), '{');
+  assert.equal(budget.run(null, p.env), null);
+  assert.equal(budget.run(read(p, 'a', { agent_id: 'w1' }), p.env), null);
+  assert.equal(decision(budget.run(read(p), {})), 'deny');
+  assert.equal(decision(budget.run(read(p, 'a', { cwd: os.tmpdir() }), p.env)), 'deny');
+});
+
+test('solo la delega del coordinatore azzera le letture; un nuovo turno riparte da zero', t => {
+  const p = started(t), post = (tool_name, extra) => budget.run({ ...ev(p, tool_name, {}, extra), hook_event_name: 'PostToolUse' }, p.env);
+  post('Read');
+  post('Agent', { agent_id: 'w1' });
+  assert.equal(state(p).reads, 1);
+  post('Agent');
+  assert.equal(state(p).reads, 0);
+  budget.run(read(p, 'b'), p.env);
+  const before = state(p);
+  assert.equal(before.reads, 1);
+  const file = path.join(p.gitDir, 'caronte-routing', fs.readdirSync(path.join(p.gitDir, 'caronte-routing')).find(name => name.startsWith('session-')));
+  fs.writeFileSync(file, JSON.stringify({ ...before, editLines: 5, editFiles: ['src/a.js'] }));
+  suggest.run({ hook_event_name: 'UserPromptSubmit', session_id: 's1', cwd: p.root, prompt: 'avanti' }, p.env);
+  const { turn, reads, editLines, editFiles } = state(p);
+  assert.deepEqual({ turn, reads, editLines, editFiles }, { turn: before.turn + 1, reads: 0, editLines: 0, editFiles: [] });
 });

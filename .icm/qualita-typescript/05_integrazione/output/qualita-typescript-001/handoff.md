@@ -14,5 +14,7 @@
 - Aggiunto: registro `docs/confronto-formale.md` e due decisioni in `docs/decisioni/`.
 - Aggiunti: hash precedenti dei file distribuiti in `previous-files.json`. Motivo: l'aggiornamento deve riconoscerli come file non personalizzati.
 - Osservato nella prova con jest: il controllo dei tipi ha fermato la ricevuta quando mancavano i tipi di jest e con un import senza estensione sotto `nodenext`. È il comportamento voluto.
+- Cambiati: `policy.cjs`, `tests/policy.test.cjs` e `tests/quality-receipt.test.cjs` per i runner nuovi. Motivo: restano allineati al registro dei runner.
+- Aggiunti: tre test «c8 settle» in `tests/light-path.test.cjs`. Motivo: il mutator aveva lasciato 7 modifiche non scoperte in `settle`; ora sono tutte scoperte.
 
-Dryer: 0 coppie toccate, 0 motivate, 0 non toccate, log 000000000000
+Dryer: 0 coppie toccate, 0 motivate, 119 non toccate, log 79519216caaf

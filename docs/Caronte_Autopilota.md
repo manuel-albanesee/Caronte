@@ -14,7 +14,7 @@ Non sostituisce i controlli: ogni fase di codice si chiude solo con una ricevuta
    node .claude/routing/autopilot.cjs fingerprint <manifest>
    ```
 
-2. Il comando stampa l'impronta del manifest e dei contratti, la riga `verify wrapper (forma b): …` e, solo se tutto è valido e Git è pulito, la riga `autopilota approva <manifest> <impronta8>`.
+2. Il comando stampa l'impronta, che comprende manifest, contratti, policy (`policy.json`, la configurazione formale) e limiti, la riga `verify wrapper (forma b): …` e, solo se tutto è valido e Git è pulito, la riga `autopilota approva <manifest> <impronta8>`.
 3. Il coordinatore mostra la riga in chat. Se non hai un terminale, copiala e incollala come messaggio: deve essere l'unico contenuto del prompt.
 4. Dopo l'approvazione lo stato è `pending` per 10 minuti. Al primo Stop successivo, l'autopilota controlla che l'ultimo prompt `human` sia proprio quello di approvazione (non contano né le notifiche né gli handback) e che l'impronta sia invariata. Solo allora diventa `on`.
 
@@ -45,10 +45,21 @@ Un prompt qualsiasi dell'utente mentre lo stato è `on` o `waiting` lo porta in 
 
 - Continuazioni: al massimo 2 × numero di fasi + 2.
 - Token: al massimo 3.000.000 contati dal solo transcript del coordinatore. I sotto-agent non entrano nel conteggio.
+- Budget: ogni continuazione prenota una quota (predefinita 62500 token, `budgetLimitTokens / (budgetSlots × 2)`) prima di essere emessa e la salda allo Stop successivo con il consumo misurato; se la quota non è disponibile in modalità `reserve` va in `paused` con motivo `limite budget`. Uno `stop` durante la continuazione annulla la prenotazione.
 - Stallo: se due Stop di seguito non fanno avanzare la fase, va in `paused`.
 - Controllo fallito: al secondo fallimento della stessa fase va in `paused`.
 - Scadenza: l'approvazione vale 24 ore.
-- Git: l'approvazione richiede un repository pulito. Il controllo riguarda le modifiche ai file tracciati; i file nuovi non tracciati non lo bloccano. Un manifest o un contratto cambiato dopo l'approvazione porta a `off`.
+- Git: l'approvazione richiede un repository pulito. Il controllo riguarda le modifiche ai file tracciati. Anche i file nuovi non tracciati e non ignorati bloccano l'approvazione e sono elencati per nome (al massimo cinque). Le ricevute ICM `.state-*` non contano. Un manifest, un contratto o una policy cambiati dopo l'approvazione portano a `off`.
+
+## Robustezza dello stato
+
+- Ogni scrittura dello stato è una transazione con un numero di revisione.
+- Uno `stop` vince sempre su uno Stop in corso.
+- Lo stesso evento Stop consegnato due volte produce una sola continuazione.
+- Un transcript senza identificativi porta a `paused`.
+- Uno stato salvato dalla versione 1 non vale più: serve una nuova conferma.
+- Un errore interno porta a `paused`, mai a una continuazione.
+- Se lo stato è occupato, non c'è nessuna continuazione e il comando va ripetuto.
 
 ## Cosa succede a fine turno
 

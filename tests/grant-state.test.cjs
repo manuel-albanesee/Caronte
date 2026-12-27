@@ -774,3 +774,54 @@ test('release di una delega della forma vecchia: requestId legacy nel journal', 
   for (const r of records) assert.equal(r.requestId, 'legacy');
   assert.equal(state.readRegistry(dir).retired.ag, 'legacy');
 });
+
+// Su Windows un antivirus o un altro processo può tenere aperto per un attimo un file appena scritto.
+function failing(method, match, times, code, fn) {
+  const real = fs[method];
+  let count = 0;
+  fs[method] = (...args) => {
+    if (!match(String(args[0]))) return real.apply(fs, args);
+    count++;
+    if (count <= times) throw Object.assign(Error('occupato'), { code });
+    return real.apply(fs, args);
+  };
+  try { fn(); } finally { fs[method] = real; }
+  return count;
+}
+const isTemp = file => file.endsWith('.tmp');
+
+test('withLock: temporaneo occupato per un attimo tolto al tentativo dopo', () => {
+  const dir = fresh();
+  assert.equal(failing('rmSync', isTemp, 2, 'EPERM', () => assert.equal(state.withLock(lockOf(dir), () => 7), 7)), 3);
+  assert.deepEqual(names(dir), []);
+});
+
+test('withLock: temporaneo sempre occupato: il lock resta usabile e viene rilasciato', () => {
+  const dir = fresh();
+  assert.equal(failing('rmSync', isTemp, Infinity, 'EBUSY', () => assert.equal(state.withLock(lockOf(dir), () => 7), 7)), 8);
+  assert.equal(has(dir, 'active.lock'), false);
+  assert.equal(names(dir).length, 1);
+  assert.equal(state.withLock(lockOf(dir), () => 8, { timeoutMs: 0 }), 8);
+});
+
+test('withLock: errore non passeggero sul temporaneo si propaga subito', () => {
+  const dir = fresh();
+  assert.equal(failing('rmSync', isTemp, Infinity, 'EIO', () => assert.throws(() => state.withLock(lockOf(dir), () => 7), { code: 'EIO' })), 1);
+});
+
+test('withLock: .break occupato per un attimo non resta dopo il recupero', () => {
+  const dir = fresh();
+  put(dir, 'active.lock', JSON.stringify(owner({ pid: DEAD })));
+  assert.equal(failing('unlinkSync', file => file.endsWith('.break'), 2, 'EBUSY', () => assert.equal(state.withLock(lockOf(dir), () => 7), 7)), 3);
+  assert.deepEqual(names(dir), []);
+});
+
+test('withLock: lock morto sparito prima della rilettura: si prende subito, senza residui', () => {
+  const dir = fresh(), lock = lockOf(dir), original = fs.linkSync;
+  put(dir, 'active.lock', JSON.stringify(owner({ pid: DEAD, token: 'morto', startId: '1' })));
+  patched(fs, 'linkSync', (from, to) => {
+    if (to === lock + '.break') fs.unlinkSync(lock);
+    return original(from, to);
+  }, () => assert.equal(state.withLock(lock, () => 7, { timeoutMs: 0 }), 7));
+  assert.deepEqual(names(dir), []);
+});

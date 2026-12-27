@@ -8,11 +8,23 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const icm = require('./icm.cjs');
 const policy = require('./policy.cjs');
+const lock = require('./state.cjs');
+const formal = require('./formal/config.cjs');
+const budget = require('./formal/budget.cjs');
+const { sampleOf } = require('./telemetry.cjs');
 const { SUPPORTED } = require('./quality-receipt.cjs');
 
 const PENDING_MS = 10 * 60 * 1000;
 const VALID_MS = 24 * 60 * 60 * 1000;
 const MAX_TOKENS = 3000000;
+const VERSION = 2;
+// L'hook Stop rinuncia presto se lo stato è occupato; un comando dell'utente attende di più.
+const STOP_WAIT_MS = 250;
+const COMMAND_WAIT_MS = 1000;
+const ACTIVE = ['pending', 'on', 'waiting'];
+const UNTRACKED_SHOWN = 5;
+// Le ricevute ICM nuove nascono durante la catena e icm.cjs ne ricontrolla il contenuto: non contano come file estranei.
+const RECEIPT = /^\?\? (?:.*\/)?\.state-[^/]+\//;
 const NON_HUMAN_PREFIXES = ['<' + 'task-notification>', 'Another Claude session sent a message:', '<agent-message from="'];
 const COMMAND = /^autopilota (?:approva (\S+) ([0-9a-f]{8})|(stato)|(stop))$/;
 const LITERAL = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`$\\]*)`/g;
@@ -101,11 +113,14 @@ function openBackgroundDelegations(records) {
   return [...open];
 }
 
+// Claude Code scrive più righe per lo stesso messaggio: con un identificativo il consumo si conta una volta sola.
 function tokenUsage(records) {
-  return records.reduce((sum, r) => {
+  const found = new Map();
+  records.forEach((r, index) => {
     const u = r.type === 'assistant' && r.message && r.message.usage;
-    return u ? sum + num(u.input_tokens) + num(u.output_tokens) + num(u.cache_creation_input_tokens) : sum;
-  }, 0);
+    if (u) found.set(r.message.id || index, num(u.input_tokens) + num(u.output_tokens) + num(u.cache_creation_input_tokens));
+  });
+  return [...found.values()].reduce((sum, value) => sum + value, 0);
 }
 
 function isCodeStage(s) {
@@ -168,19 +183,38 @@ function staticCheck(data) {
   return { formB, rejected };
 }
 
+// Policy e limiti con cui l'approvazione è stata data: se cambiano, l'approvazione non vale più.
+function policyDigest(root, env = process.env) {
+  const rules = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, '.claude/routing/policy.json'))).digest('hex');
+  return formal.digestOf({ rules, formal: formal.loadPolicy({ root, env }).digest, limits: { VALID_MS, MAX_TOKENS, PENDING_MS } });
+}
+
 function digest(root, manifestRel) {
   const buf = fs.readFileSync(path.resolve(root, manifestRel));
   const data = JSON.parse(buf.toString('utf8'));
   const h = crypto.createHash('sha256').update(buf);
   for (const s of data.stages) h.update(fs.readFileSync(path.resolve(root, s.contract)));
-  return { data, fingerprint: h.digest('hex') };
+  const rules = policyDigest(root);
+  return { data, policyDigest: rules, fingerprint: h.update(rules).digest('hex') };
+}
+
+// Pulito vuol dire senza modifiche e senza file nuovi non ignorati: anche un file non tracciato può cambiare l'esito delle fasi.
+function gitState(root) {
+  const args = ['--no-optional-locks', 'status', '--porcelain', '-z', '--untracked-files=all'];
+  const res = spawnSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+  const entries = String(res.stdout || '').split('\0').filter((e) => e && !RECEIPT.test(e));
+  return { clean: res.status === 0 && !entries.length, untracked: entries.filter((e) => e.startsWith('?? ')).map((e) => e.slice(3)) };
+}
+
+function untrackedText(names) {
+  const more = names.length > UNTRACKED_SHOWN ? ` e altri ${names.length - UNTRACKED_SHOWN}` : '';
+  return `file non tracciati: ${names.slice(0, UNTRACKED_SHOWN).join(', ')}${more}`;
 }
 
 function fingerprint(root, manifestRel) {
   const d = digest(root, manifestRel);
   const sc = staticCheck(d.data);
-  const clean = spawnSync('git', ['diff', '--quiet', 'HEAD', '--'], { cwd: root }).status === 0;
-  return { fingerprint: d.fingerprint, short: d.fingerprint.slice(0, 8), formB: sc.formB, rejected: sc.rejected, clean };
+  return { fingerprint: d.fingerprint, policyDigest: d.policyDigest, short: d.fingerprint.slice(0, 8), formB: sc.formB, rejected: sc.rejected, ...gitState(root) };
 }
 
 function statePath(root, session) {
@@ -203,8 +237,54 @@ function writeState(root, session, state) {
   fs.renameSync(tmp, file);
 }
 
-function newState(event, cmd, fp, now) {
+// ---- Transazioni sullo stato ----
+const worktreeOf = (root) => norm(fs.realpathSync.native(root));
+
+// Uno stato v1 non autorizza più nulla: chi era attivo si ferma e serve una nuova conferma. Una versione futura non è leggibile.
+function migrate(st) {
+  if (!st || st.version === VERSION) return st;
+  if (st.version !== undefined) return null;
+  const next = { ...st, version: VERSION, revision: 0, stopEpoch: 0, lastEventId: null };
+  if (!ACTIVE.includes(st.status)) return next;
+  return { ...next, status: st.status === 'pending' ? 'off' : 'paused', reason: 'stato v1, serve nuova conferma', migrated: true };
+}
+
+const loadState = (root, session) => migrate(readState(root, session));
+
+// change(corrente) ritorna il nuovo stato, o null se non c'è nulla da scrivere. Ogni scrittura avanza la revisione.
+function transact(root, session, change, timeoutMs = COMMAND_WAIT_MS) {
+  const file = statePath(root, session);
+  if (!file) throw new Error('sessione non valida');
+  return lock.withLock(`${file}.lock`, () => {
+    const current = loadState(root, session);
+    const next = change(current);
+    if (!next) return null;
+    const { migrated, ...fields } = next;
+    const saved = { ...fields, version: VERSION, revision: (current ? current.revision : 0) + 1 };
+    writeState(root, session, saved);
+    return saved;
+  }, { timeoutMs });
+}
+
+// Scrive solo se nessuno ha cambiato lo stato dopo la lettura: uno stop arrivato nel frattempo vince sempre.
+function commitIf(root, session, seen, next) {
+  const same = (cur) => Boolean(cur) && cur.revision === seen.revision && cur.stopEpoch === seen.stopEpoch;
+  return transact(root, session, (cur) => (same(cur) ? next : null), STOP_WAIT_MS);
+}
+
+const stopState = (st, reason) => ({ ...st, status: 'off', reason, stopEpoch: st.stopEpoch + 1 });
+
+// Identità dell'evento Stop: due notifiche dello stesso turno sono lo stesso evento. undefined se il transcript è ambiguo.
+function eventId(event, records) {
+  const answers = records.filter((r) => r.type === 'assistant');
+  const last = answers.length ? answers[answers.length - 1].uuid : 'nessuna risposta';
+  if (typeof last !== 'string' || !last) return undefined;
+  return formal.digestOf([event.session_id, String(event.transcript_path), answers.length, last]);
+}
+
+function newState(root, event, cmd, fp, now) {
   return {
+    worktree: worktreeOf(root), policyDigest: fp.policyDigest, lastEventId: null,
     session: event.session_id, manifest: cmd.manifest, fingerprint: fp.fingerprint, status: 'pending', reason: null,
     prompt: String(event.prompt).trim(), promptAt: iso(now), pendingExpiresAt: iso(now + PENDING_MS),
     approvedAt: null, expiresAt: null, continuations: 0, maxContinuations: 0, tokenBase: 0, maxTokens: MAX_TOKENS,
@@ -221,6 +301,7 @@ function refusal(root, event, cmd) {
   } catch { return 'manifest o contratti non validi'; }
   if (fp.short !== cmd.short) return 'impronta diversa da quella corrente';
   if (fp.rejected.length) return `fase rifiutata ${fp.rejected.map((r) => `${r.id}: ${r.reason}`).join('; ')}`;
+  if (fp.untracked.length) return untrackedText(fp.untracked);
   if (!fp.clean) return 'Git non pulito';
   return { fp };
 }
@@ -228,7 +309,7 @@ function refusal(root, event, cmd) {
 function approve(root, event, cmd, now) {
   const res = refusal(root, event, cmd);
   if (typeof res === 'string') return { message: `Approvazione rifiutata: ${res}` };
-  writeState(root, event.session_id, newState(event, cmd, res.fp, now));
+  transact(root, event.session_id, (cur) => ({ ...newState(root, event, cmd, res.fp, now), stopEpoch: cur ? cur.stopEpoch : 0 }));
   return { message: `Approvazione registrata: si attiva a fine turno dopo la verifica del transcript.\n${formLine(res.fp.formB)}` };
 }
 
@@ -244,23 +325,30 @@ function pendingProblem(root, state, records, now) {
   if (now > Date.parse(state.pendingExpiresAt)) return 'approvazione scaduta';
   const last = lastHumanOf(records);
   if (last === null || last.trim() !== state.prompt) return 'il prompt registrato non corrisponde al transcript';
-  if (digest(root, state.manifest).fingerprint !== state.fingerprint) return 'impronta cambiata';
-  return null;
+  return bindingProblem(root, state);
+}
+
+// L'approvazione vale per una sola coppia worktree e policy e per una sola impronta.
+function bindingProblem(root, st) {
+  const current = digest(root, st.manifest);
+  if (st.policyDigest !== current.policyDigest || st.worktree !== worktreeOf(root)) return 'policy cambiata';
+  return current.fingerprint === st.fingerprint ? null : 'impronta cambiata';
 }
 
 function confirmPending(root, state, event, now) {
   const refuse = (why) => {
-    writeState(root, event.session_id, { ...state, status: 'off', reason: why });
+    commitIf(root, event.session_id, state, { ...state, status: 'off', reason: why });
     return { ok: false, out: { systemMessage: `Approvazione rifiutata: ${why}` } };
   };
+  let why, next, form;
   try {
     const records = readRecords(event.transcript_path);
-    const why = pendingProblem(root, state, records, now);
-    if (why) return refuse(why);
-    const next = activate(state, root, records, now);
-    const form = formLine(staticCheck(digest(root, state.manifest).data).formB);
-    return { ok: true, state: next, banner: `Autopilota attivo su ${state.manifest} fino a ${next.expiresAt}.\n${form}\nPer fermarlo: autopilota stop` };
-  } catch { return refuse('transcript o manifest illeggibili'); }
+    why = eventId(event, records) ? pendingProblem(root, state, records, now) : 'transcript ambiguo';
+    next = activate(state, root, records, now);
+    form = formLine(staticCheck(digest(root, state.manifest).data).formB);
+  } catch { why = 'transcript o manifest illeggibili'; }
+  if (why) return refuse(why);
+  return { ok: true, state: next, banner: `Autopilota attivo su ${state.manifest} fino a ${next.expiresAt}.\n${form}\nPer fermarlo: autopilota stop` };
 }
 
 function resumeHint(st) {
@@ -274,27 +362,43 @@ function interrupted(st, transcript) {
   } catch { return false; }
 }
 
-function plainPrompt(root, event, st) {
-  if (!st || !['pending', 'on', 'waiting'].includes(st.status)) return null;
-  let status = 'paused';
-  let reason = "prompt dell'utente";
-  let message = `Autopilota in pausa: ${reason}. ${resumeHint(st)}`;
-  if (st.status === 'pending') { status = 'off'; reason = 'approvazione superata da un altro prompt'; message = `Approvazione annullata: ${reason}.`; }
-  else if (interrupted(st, event.transcript_path)) {
-    reason = 'continuazione interrotta da Claude Code';
-    message = `Claude Code ha interrotto la continuazione automatica: autopilota in pausa. ${resumeHint(st)}`;
+const V1_MESSAGE = {
+  off: 'Approvazione v1 annullata: serve nuova conferma.',
+  paused: 'Autopilota in pausa: stato v1, serve nuova conferma.',
+};
+
+function pausedByPrompt(event, st) {
+  if (st.migrated) return { next: st, message: V1_MESSAGE[st.status] };
+  if (st.status === 'pending') {
+    const reason = 'approvazione superata da un altro prompt';
+    return { next: { ...st, status: 'off', reason }, message: `Approvazione annullata: ${reason}.` };
   }
-  writeState(root, event.session_id, { ...st, status, reason });
-  return { message };
+  if (interrupted(st, event.transcript_path)) {
+    const next = { ...st, status: 'paused', reason: 'continuazione interrotta da Claude Code' };
+    return { next, message: `Claude Code ha interrotto la continuazione automatica: autopilota in pausa. ${resumeHint(st)}` };
+  }
+  const reason = "prompt dell'utente";
+  return { next: { ...st, status: 'paused', reason }, message: `Autopilota in pausa: ${reason}. ${resumeHint(st)}` };
 }
 
-function stopPrompt(root, event, st) {
-  if (!st) return null;
-  writeState(root, event.session_id, { ...st, status: 'off', reason: "stop dell'utente" });
-  return { message: 'Autopilota fermato.' };
+function plainPrompt(root, event) {
+  let message = null;
+  transact(root, event.session_id, (st) => {
+    if (!st || !(st.migrated || ACTIVE.includes(st.status))) return null;
+    const paused = pausedByPrompt(event, st);
+    message = paused.message;
+    return paused.next;
+  });
+  return message && { message };
 }
 
-function statoPrompt(root, event, st) {
+function stopPrompt(root, event) {
+  const stopped = transact(root, event.session_id, (st) => st && stopState(st, "stop dell'utente"));
+  return stopped && { message: 'Autopilota fermato.' };
+}
+
+function statoPrompt(root, event) {
+  const st = loadState(root, event.session_id);
   if (!st) return { message: 'Autopilota: nessuno stato.' };
   return { message: `Autopilota ${st.status}: ${st.manifest}, continuazioni ${st.continuations}/${st.maxContinuations}, scadenza ${st.expiresAt}.` };
 }
@@ -305,9 +409,18 @@ function onPrompt(root, event, now) {
   const text = String(event.prompt || '');
   if (isNonHumanPrompt(text)) return null;
   const cmd = parseCommand(text);
-  if (cmd && cmd.kind === 'approve') return approve(root, event, cmd, now);
+  if (cmd && cmd.kind === 'approve') return answering(() => approve(root, event, cmd, now));
+  if (!statePath(root, event.session_id)) return null;
   const handler = cmd ? PROMPT_HANDLERS[cmd.kind] : plainPrompt;
-  return handler(root, event, readState(root, event.session_id));
+  return answering(() => handler(root, event));
+}
+
+// Un comando che non ha potuto cambiare lo stato non va perso in silenzio.
+function answering(action) {
+  try { return action(); } catch (error) {
+    if (error.code !== 'FV_BUSY') throw error;
+    return { message: 'Autopilota: stato occupato, comando non eseguito. Ripetilo; per fermare subito usa Esc.' };
+  }
 }
 
 function continuationReason(run, stageId, root, manifest) {
@@ -335,8 +448,10 @@ function codeLines(root, dir) {
 }
 
 // Passi dell'hook Stop. Ogni passo ritorna undefined (continua) oppure { out }.
+// Se lo stato è cambiato durante i controlli, vale quello nuovo: nessuna scrittura e nessuna continuazione.
+class Superseded extends Error {}
 function save(ctx) {
-  writeState(ctx.root, ctx.event.session_id, ctx.st);
+  if (!commitIf(ctx.root, ctx.event.session_id, ctx.st, { ...ctx.st, lastEventId: ctx.eventId || ctx.st.lastEventId })) throw new Superseded();
 }
 
 function end(ctx, status, reason, message) {
@@ -350,14 +465,31 @@ function pause(ctx, reason, message) {
   return end(ctx, 'paused', reason, `${message} ${resumeHint(ctx.st)}`);
 }
 
-function checkValidity(ctx) {
-  const st = ctx.st;
-  if (ctx.now > Date.parse(st.expiresAt)) return end(ctx, 'off', 'scaduto', 'Autopilota scaduto: fermato.');
+const INVALID = {
+  'policy cambiata': 'Autopilota fermato: policy cambiata.',
+  'impronta cambiata': 'Autopilota fermato: manifest o contratti modificati.',
+  'manifest non valido': 'Autopilota fermato: manifest non valido.',
+};
+function invalidReason(ctx) {
   try {
-    if (digest(ctx.root, st.manifest).fingerprint !== st.fingerprint) return end(ctx, 'off', 'impronta cambiata', 'Autopilota fermato: manifest o contratti modificati.');
-    ctx.run = icm.loadRun(ctx.root, st.manifest);
-  } catch { return end(ctx, 'off', 'manifest non valido', 'Autopilota fermato: manifest non valido.'); }
+    const problem = bindingProblem(ctx.root, ctx.st);
+    if (!problem) ctx.run = icm.loadRun(ctx.root, ctx.st.manifest);
+    return problem;
+  } catch { return 'manifest non valido'; }
+}
+
+function checkValidity(ctx) {
+  if (ctx.now > Date.parse(ctx.st.expiresAt)) return end(ctx, 'off', 'scaduto', 'Autopilota scaduto: fermato.');
+  const problem = invalidReason(ctx);
+  return problem ? end(ctx, 'off', problem, INVALID[problem]) : undefined;
+}
+
+function checkTranscript(ctx) {
   try { ctx.records = readRecords(ctx.event.transcript_path); } catch { return pause(ctx, 'transcript illeggibile', 'Autopilota in pausa: transcript illeggibile.'); }
+  ctx.eventId = eventId(ctx.event, ctx.records);
+  if (!ctx.eventId) return pause(ctx, 'transcript ambiguo', 'Autopilota in pausa: transcript ambiguo.');
+  // Evento ripetuto: la prima consegna ha già deciso.
+  if (ctx.eventId === ctx.st.lastEventId) return { out: null };
   ctx.assistantCount = ctx.records.filter((r) => r.type === 'assistant').length;
   return undefined;
 }
@@ -418,15 +550,41 @@ function checkInterruption(ctx) {
   return undefined;
 }
 
-const STEPS = [checkValidity, checkWaiting, checkNext, checkHuman, checkAttempts, checkStalls, checkLimits, checkInterruption];
+const STEPS = [checkValidity, checkTranscript, checkWaiting, checkNext, checkHuman, checkAttempts, checkStalls, checkLimits, checkInterruption];
 
+// Consumo della continuazione precedente: i messaggi del coordinatore arrivati dopo il suo avvio.
+function settleContinuation(ctx) {
+  const last = ctx.st.lastBlock;
+  if (!last || !last.request) return;
+  const session = ctx.event.session_id;
+  const answers = ctx.records.filter((r) => r.type === 'assistant').slice(last.assistantCount);
+  const samples = answers.map((r) => sampleOf(r, session)).filter(Boolean);
+  try {
+    budget.observe(ctx.root, session, (ledger, idOf) => {
+      const id = idOf(last.request);
+      return samples.length ? budget.settle(ledger, { id, evidence: 'misurato', samples }) : budget.markUnknown(ledger, { id });
+    });
+  } catch { /* la quota resta trattenuta */ }
+}
+
+// Prenota la continuazione prima di emetterla; se nel frattempo lo stato è cambiato la prenotazione si annulla.
 function block(ctx) {
+  settleContinuation(ctx);
+  const requestId = `continuazione:${ctx.st.stopEpoch}:${ctx.st.revision}`;
+  const request = { session: ctx.event.session_id, requestId, requestDigest: ctx.eventId, kind: 'continuazione' };
+  try { return budget.guarded(ctx.root, request, () => emit(ctx, requestId)).value; } catch (error) {
+    if (!(error instanceof budget.BudgetError)) throw error;
+    return pause(ctx, 'limite budget', `Autopilota in pausa: ${error.message}`).out;
+  }
+}
+
+function emit(ctx, request) {
   const st = ctx.st;
   const ev = ctx.stage.evidence;
   st.continuations += 1;
   st.lastNext = ctx.next;
   st.lastAt = ev ? ev.at : null;
-  st.lastBlock = { at: iso(ctx.now), assistantCount: ctx.assistantCount };
+  st.lastBlock = { at: iso(ctx.now), assistantCount: ctx.assistantCount, request };
   save(ctx);
   return { decision: 'block', reason: continuationReason(ctx.run, ctx.next, ctx.root, st.manifest) };
 }
@@ -446,22 +604,29 @@ function runSteps(ctx) {
   return block(ctx);
 }
 
-function stopFlow(root, event, now) {
-  if (event.agent_id) return null;
-  let st = readState(root, event.session_id);
-  if (!st || !['pending', 'on', 'waiting'].includes(st.status)) return null;
-  let banner = null;
-  if (st.status === 'pending') {
-    const c = confirmPending(root, st, event, now);
-    if (!c.ok) return c.out;
-    st = c.state;
-    banner = c.banner;
+function stopFlow(root, event, now, seen) {
+  if (seen.migrated) {
+    commitIf(root, event.session_id, seen, seen);
+    return { systemMessage: V1_MESSAGE[seen.status] };
   }
-  return withBanner(runSteps({ root, event, now, st }), banner);
+  if (seen.status !== 'pending') return runSteps({ root, event, now, st: { ...seen } });
+  const confirmed = confirmPending(root, seen, event, now);
+  return confirmed.ok ? withBanner(runSteps({ root, event, now, st: confirmed.state }), confirmed.banner) : confirmed.out;
+}
+
+// Un errore non continua mai la catena: se possibile la mette in pausa.
+function failedStop(root, event, seen, error) {
+  if (error instanceof Superseded) return null;
+  if (error.code === 'FV_BUSY') return { systemMessage: 'Autopilota: stato occupato, nessuna continuazione.' };
+  try { commitIf(root, event.session_id, seen, { ...seen, status: 'paused', reason: 'errore interno' }); } catch { /* resta il messaggio */ }
+  return { systemMessage: 'Autopilota in pausa: errore interno.' };
 }
 
 function onStop(root, event, now) {
-  try { return stopFlow(root, event, now); } catch { return null; }
+  if (event.agent_id) return null;
+  const seen = loadState(root, event.session_id);
+  if (!seen || !(seen.migrated || ACTIVE.includes(seen.status))) return null;
+  try { return stopFlow(root, event, now, seen); } catch (error) { return failedStop(root, event, seen, error); }
 }
 
 function cliFingerprint(root, manifest, out, err) {
@@ -470,18 +635,19 @@ function cliFingerprint(root, manifest, out, err) {
   out(`impronta: ${fp.fingerprint}`);
   out(formLine(fp.formB));
   fp.rejected.forEach((r) => err(`fase rifiutata ${r.id}: ${r.reason}`));
+  if (fp.untracked.length) err(untrackedText(fp.untracked));
   if (!fp.clean) err('Git non pulito');
   if (fp.rejected.length || !fp.clean) return 1;
   out(`autopilota approva ${manifest} ${fp.short}`);
   return 0;
 }
 
-function cliStop(root, session, out) {
-  const st = readState(root, session);
-  if (!st) { out('nessuno stato'); return 0; }
-  writeState(root, session, { ...st, status: 'off', reason: 'stop da CLI' });
-  out('Autopilota fermato.');
-  return 0;
+function cliStop(root, session, out, err) {
+  try {
+    const known = statePath(root, session) && transact(root, session, (st) => st && stopState(st, 'stop da CLI'));
+    out(known ? 'Autopilota fermato.' : 'nessuno stato');
+    return 0;
+  } catch (e) { err(`Autopilota NON fermato: ${e.message}`); return 1; }
 }
 
 const COMMANDS = new Map([['fingerprint', cliFingerprint], ['stop', cliStop]]);
@@ -494,7 +660,8 @@ function main(argv, env = process.env, out = (s) => console.log(s), err = (s) =>
 
 module.exports = {
   NON_HUMAN_PREFIXES, parseCommand, isNonHumanPrompt, isHumanRecord, lastHumanPrompt, openBackgroundDelegations,
-  tokenUsage, isCodeStage, literalsOf, staticCheck, fingerprint, statePath, readState, writeState, approve,
+  tokenUsage, isCodeStage, literalsOf, staticCheck, policyDigest, fingerprint, statePath, readState, writeState, migrate,
+  transact, commitIf, eventId, approve,
   confirmPending, onPrompt, onStop, continuationReason, main,
 };
 

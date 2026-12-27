@@ -193,10 +193,11 @@ function validate(event, root, env = process.env) {
   checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
   const { write, plan } = writeContext(constraints, meta, profile, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
-  policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
+  const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
-  if (write) authorize(root, constraints.REVIEW_ID, event);
+  const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission) : undefined;
   registerArchitect(profile, meta, root);
+  return warning;
 }
 const NOTICE_HEAD = (agent) => `Caronte: il subagent "${agent}" non è un profilo di Caronte e in modalità normale Caronte non limita le sue scritture né la shell. `;
 const NOTICE_TAIL = 'Questo avviso compare una volta per sessione.';
@@ -233,16 +234,16 @@ function blockTelemetry(root, event, error, record = toolEvent) {
   try { record(root, event, 'blocked', denyReason(error)); } catch { /* la telemetria non deve impedire il diniego */ }
 }
 function hookOutput(text, env = process.env) {
-  let event, root;
+  let event, root, warning;
   try {
     event = JSON.parse(text.replace(/^\uFEFF/, ''));
     root = env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
-    validate(event, root, env);
+    warning = validate(event, root, env);
   } catch (error) {
     if (event && root) blockTelemetry(root, event, error);
     return denyOutput(error);
   }
-  const notice = isolationNotice(event, root, env);
+  const notice = [warning, isolationNotice(event, root, env)].filter(Boolean).join('\n');
   return notice ? { systemMessage: notice } : null;
 }
 function main() {

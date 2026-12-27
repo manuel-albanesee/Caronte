@@ -250,13 +250,19 @@ test('C05b: selectTests coincide con keptModel per ogni tipo e coppia di estensi
     }
   }
   assert.deepEqual(diffs, []);
-  assert.ok(Date.now() - t0 < 5000, `troppo lento: ${Date.now() - t0} ms`);
+  // Completezza: devono essere stati provati tutti i casi previsti.
+  // Il tempo non e un criterio: su Windows la creazione dei file puo superare 5 secondi.
+  const total = KINDS.reduce((s, k) => s + pairsOf(k).length, 0);
+  assert.equal(n, total, `casi provati ${n} su ${total}`);
+  assert.ok(n > 100, `casi provati insufficienti: ${n}`);
+  assert.ok(Date.now() - t0 < 60000, `possibile blocco: ${Date.now() - t0} ms`);
 });
 
 // ---- C19: controllo dei tipi con tsc prima della copertura ----
 
 const TSC_FILE = 'node_modules/typescript/bin/tsc';
-const tsAbs = (root, rel) => `${root}/${rel}`;
+// tsc scrive sempre / anche su Windows, quindi normalizziamo la root.
+const tsAbs = (root, rel) => `${root.replace(/\\/g, '/')}/${rel}`;
 
 // Dryer finto: una coppia canarino-copia per ogni file analizzato (come in quality-receipt.test.cjs).
 function fakeDryer(args) {

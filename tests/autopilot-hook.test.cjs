@@ -45,7 +45,8 @@ function trans(t, records) {
 }
 
 const human = (content) => ({ type: 'user', message: { role: 'user', content } });
-const asst = () => ({ type: 'assistant', message: { role: 'assistant', content: [] } });
+let uuidSeq = 0;
+const asst = () => ({ type: 'assistant', uuid: 'u' + (++uuidSeq), message: { role: 'assistant', content: [] } });
 const many = (k) => Array.from({ length: k }, asst);
 const envOf = (root) => ({ CLAUDE_PROJECT_DIR: root });
 const ev = (root, name, extra = {}) => ({ hook_event_name: name, session_id: 's1', cwd: root, ...extra });
@@ -62,7 +63,9 @@ function seed(root, over = {}) {
     session: 's1', manifest: M, fingerprint: A.fingerprint(root, M).fingerprint, status: 'on', reason: null, prompt: 'p',
     promptAt: iso(Date.now()), pendingExpiresAt: iso(Date.now() + 10 * MIN), approvedAt: iso(Date.now()),
     expiresAt: iso(Date.now() + 60 * MIN), continuations: 0, maxContinuations: 8, tokenBase: 0, maxTokens: 3000000,
-    attempts: {}, lastNext: null, lastAt: null, stalls: 0, lastBlock: null, ...over,
+    attempts: {}, lastNext: null, lastAt: null, stalls: 0, lastBlock: null,
+    version: 2, revision: 0, stopEpoch: 0, policyDigest: A.fingerprint(root, M).policyDigest,
+    worktree: fs.realpathSync.native(root).replace(/\\/g, '/'), lastEventId: null, ...over,
   };
   A.writeState(root, 's1', st);
 }

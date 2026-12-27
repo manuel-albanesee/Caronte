@@ -222,6 +222,14 @@ test('F11 T24: fase assente dal manifest rifiutata', () => {
   assert.equal(hasState(r, x, 'settled.json'), false);
   assert.equal(L().debt(r.root).id, x);
 });
+test('F11 T24: senza rules di fase il cambio di policy.json invalida già la ricevuta ICM', () => {
+  const r = repo(), { x, run } = transferred(r, { rules: null });
+  runCheck(r, run);
+  const loaded = icm.loadRun(r.root, run.run);
+  assert.equal(icm.valid(loaded, run.stage).ok, true);
+  qualityOut(r, run, x);
+  assert.deepEqual(icm.valid(loaded, run.stage), { ok: false, reason: 'input, contratto, configurazione o output modificati' });
+});
 test('F11 T24: senza policy.json la prova è incompleta e settle rifiuta', () => {
   const r = repo(), { x, run } = transferred(r);
   qualityOut(r, run, x);
