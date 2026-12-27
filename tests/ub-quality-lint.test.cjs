@@ -9,6 +9,8 @@ const { checkOutput, sha256, put, tmpDir, git } = require('./helpers/lint-fixtur
 const { lintReasons } = require('../.claude/routing/lint-receipt.cjs');
 
 const TSC_FILE = 'node_modules/typescript/bin/tsc';
+// tsc scrive sempre / anche su Windows, quindi normalizziamo la root.
+const tsAbs = (root, rel) => `${root.replace(/\\/g, '/')}/${rel}`;
 const BASE = 'a'.repeat(40);
 const INSTALL = 'node tools/static-analysis/lint-tools.cjs install';
 const isLint = (c) => Boolean(c.args && /lint\.cjs$/.test(c.args[0] || ''));
@@ -51,7 +53,7 @@ function lintRun({ lint, lcov = true, crapperFails = false, base = BASE, review,
       if (lint) return lint(root, args[args.indexOf('--base') + 1], list);
       return { status: 0, stdout: checkOutput(root, base, list) };
     }
-    if (isTsc({ args })) return { status: 0, stdout: `${root}/src/a.ts\n${root}/tests/a.test.ts\n` };
+    if (isTsc({ args })) return { status: 0, stdout: `${tsAbs(root, 'src/a.ts')}\n${tsAbs(root, 'tests/a.test.ts')}\n` };
     if (cmd === process.execPath) {
       if (lcov) put(root, 'coverage/lcov.info', `SF:${root}/src/a.ts\nend_of_record\n`);
       return { status: 0 };
