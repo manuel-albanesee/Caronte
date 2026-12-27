@@ -70,6 +70,8 @@ function measure(ledger, id, samples) {
   return { tokens: total(mine, ([, tokens]) => tokens), keys: mine.map(([key]) => key), duplicates: samples.length - mine.length };
 }
 const usable = (evidence, samples) => EVIDENCE.includes(evidence) && samples.length > 0 && samples.every(sample => isCount(sample.tokens));
+// Una stima non può liberare quota: vale almeno quanto prenotato.
+const usedBy = (record, evidence, tokens) => (evidence === 'stimato' ? Math.max(tokens, record.quota) : tokens);
 // Chi ha una prenotazione sfora la sua quota; un consumo senza prenotazione sfora solo il limite totale.
 const overran = (record, used, committed, limit) => used > record.quota && (record.kind !== 'libero' || committed > limit);
 function settle(ledger, { id, evidence, samples }) {
@@ -77,7 +79,7 @@ function settle(ledger, { id, evidence, samples }) {
   if (!record || record.phase === 'cancelled') return unchanged(ledger, 'denied');
   if (!usable(evidence, samples)) return unchanged(ledger, 'denied');
   const { tokens, keys, duplicates } = measure(ledger, id, samples);
-  const used = evidence === 'stimato' ? Math.max(tokens, record.quota) : tokens;
+  const used = usedBy(record, evidence, tokens);
   if (record.phase === 'settled') return unchanged(ledger, record.used === used ? 'idempotent' : 'conflict');
   const consumed = ledger.consumed + used, reserved = ledger.reserved - record.quota;
   const over = overran(record, used, consumed + reserved, ledger.limit);
