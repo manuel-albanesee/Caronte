@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "runId": "formale-budget-001",
+  "objective": "PR 15 e 16 (P07, R6; F07: T17, T29; F10: T29): registro delle prenotazioni di token per sessione, condiviso tra worktree, con modalita report e reserve; poi collegamento a delega, telemetria, autopilota, caronte formal budget, doctor, R6a e R6b.",
+  "stages": [
+    {
+      "id": "01_registro",
+      "objective": "formal/budget.cjs: registro per run in <git-common-dir>/caronte-budget/<run>.json, atomico sotto lock, solo hash e numeri; reserve, settle, cancel, timeout, sospensione su consumo oltre quota; modalita report e reserve; formal/config.cjs con budgetLimitTokens e budgetSlots (vince il minore); test F07 T17 T29.",
+      "contract": ".icm/formale-budget/01_registro/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-budget/input/decisione.md"
+      ],
+      "outputs": [
+        ".claude/routing/formal/budget.cjs",
+        ".claude/routing/formal/config.cjs",
+        "tests/budget.test.cjs",
+        "tests/budget-model.test.cjs",
+        "tests/formal-config.test.cjs",
+        "docs/Caronte_Formale.md",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-budget/01_registro/output/quality.json",
+        ".icm/formale-budget/01_registro/output/review.json",
+        ".icm/formale-budget/01_registro/output/formale-budget-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-budget/01_registro",
+          "--tests",
+          "tests/budget.test.cjs",
+          "tests/budget-model.test.cjs",
+          "tests/formal-config.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_integrazione",
+      "objective": "Collegamento del registro: prenotazione prima della delega senza lock annidati (delivery.cjs), prove di consumo in telemetria e hook record-telemetry, autopilota, policy R6b, hook coordinator-budget, caronte formal budget in formal-cli.cjs, doctor; R6a con posizione nel log; test F07 e F10 T29.",
+      "contract": ".icm/formale-budget/02_integrazione/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-budget/input/decisione.md",
+        ".icm/formale-budget/01_registro/output/formale-budget-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/telemetry.cjs",
+        ".claude/routing/autopilot.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/hooks/record-telemetry.cjs",
+        ".claude/hooks/coordinator-budget.cjs",
+        ".claude/routing/formal/doctor.cjs",
+        "formal-cli.cjs",
+        "tests/budget-integration.test.cjs",
+        "tests/formal-baseline-tools.test.cjs",
+        "tests/policy.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "docs/Caronte_Formale.md",
+        "docs/Caronte_Autopilota.md",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-budget/02_integrazione/output/quality.json",
+        ".icm/formale-budget/02_integrazione/output/review.json",
+        ".icm/formale-budget/02_integrazione/output/formale-budget-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_registro"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-budget/02_integrazione",
+          "--tests",
+          "tests/budget-integration.test.cjs",
+          "tests/formal-baseline-tools.test.cjs",
+          "tests/autopilot-v2.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

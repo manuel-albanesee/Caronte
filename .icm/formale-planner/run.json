@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "runId": "formale-planner-001",
+  "objective": "PR 17 e 18 (P08; F01 e F07: T18): planner con Z3 obbligatorio per ogni piano; schema plan.dag.json v1 con validazione e piano ricavato dal manifest, poi vincoli SMT generati dal codice, Z3 da formal-tools con testimone ricontrollato, gate ICM, ripianificazione congelata e doctor.",
+  "stages": [
+    {
+      "id": "01_piano",
+      "objective": "formal/plan.cjs: schema v1 di plan.dag.json (campo formalPlan del manifest) con FV_PLAN_INVALID per campi sconosciuti, duplicati, riferimenti mancanti, cicli e troppi task; piano ricavato dal manifest se manca; validatore JS indipendente del testimone; enumerazione esaustiva solo nei test.",
+      "contract": ".icm/formale-planner/01_piano/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-planner/input/decisione.md"
+      ],
+      "outputs": [
+        ".claude/routing/formal/plan.cjs",
+        "tests/plan.test.cjs",
+        "tests/helpers/plan-enumerate.cjs",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-planner/01_piano/output/quality.json",
+        ".icm/formale-planner/01_piano/output/review.json",
+        ".icm/formale-planner/01_piano/output/formale-planner-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-planner/01_piano",
+          "--tests",
+          "tests/plan.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_z3",
+      "objective": "formal/planner.cjs: vincoli SMT con nomi cN senza identificativi del piano, Z3 dal manifest di formal-tools con checksum, senza shell, ambiente vuoto e limiti; esiti FV_PLAN_SAT (testimone ricontrollato), FV_PLAN_UNSAT con core, FV_Z3_* bloccanti; gate ICM in icm.cjs (enforce nega, observe avvisa); ripianificazione FV_PLAN_FROZEN e FV_PLAN_REPLAN_LIMIT; doctor e formal-cli.",
+      "contract": ".icm/formale-planner/02_z3/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-planner/input/decisione.md",
+        ".icm/formale-planner/01_piano/output/formale-planner-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/routing/formal/planner.cjs",
+        ".claude/routing/icm.cjs",
+        ".claude/routing/formal/doctor.cjs",
+        "formal-cli.cjs",
+        "tools/formal-tools/formal-tools.cjs",
+        "tests/planner-z3.test.cjs",
+        "tests/formal-doctor.test.cjs",
+        "docs/Caronte_Formale.md",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-planner/02_z3/output/quality.json",
+        ".icm/formale-planner/02_z3/output/review.json",
+        ".icm/formale-planner/02_z3/output/formale-planner-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_piano"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-planner/02_z3",
+          "--tests",
+          "tests/planner-z3.test.cjs",
+          "tests/formal-doctor.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
