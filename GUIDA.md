@@ -404,6 +404,10 @@ I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (imp
 
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.
 
+## Criteri legati ai test
+
+Un criterio del piano può nominare i test che lo provano: `tests:["file#nome"]` con `expect` `red-green`, `green-green` o `green`. In alternativa `untestable` con il motivo. Quando i test sono verdi, `check` li esegue una volta su una copia del progetto con i file del piano come all'inizio. Un test già verde alla baseline non prova un difetto: il criterio risulta non soddisfatto e `review` dà `blocked`. Per questi criteri conta lo stato calcolato da Caronte, non il resoconto del worker. Dettaglio in `.claude/routing/CONSEGNA.md`.
+
 ## Percorso leggero
 
 Nei progetti installati è attivo per default. Si spegne con `CARONTE_LIGHT=off` o con `lightPath.enabled=false`; nel repository sorgente di Caronte lo spegne `.claude/settings.json`, che non viene distribuito. La catena ICM resta sempre ammessa.
@@ -421,7 +425,9 @@ Debito di qualità: un lavoro leggero che lascia un file di codice diverso dalla
 
 TypeScript: con `node --test` serve Node 22.6 o successivo e i file `.tsx` non sono eseguibili. Con vitest o jest usa il comando esatto della skill ub-mode. Se c'è `tsconfig.json` la ricevuta controlla anche i tipi con il `tsc` del progetto.
 
-Analisi statica: `node tools/static-analysis/lint-tools.cjs install` installa ESLint fuori dal repository, `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti, `node tools/static-analysis/lint.cjs check <file>` segnala solo quelli nuovi. Con `ub-quality --receipt` un problema nuovo nei file del piano blocca il giro prima di copertura e mutator; i vecchi non bloccano ma vanno corretti nella stessa fase o citati nell'handoff. Eccezioni motivate in `.caronte/lint/eslint-exceptions.json`. Se lo strumento manca il giro si ferma: lancia il comando di installazione. A inizio sessione Caronte mostra un avviso solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Per correggerli lancia `/correggi-lint`: lavora a piccoli gruppi, con test e commit separati, e parte solo se lo chiedi. Senza il comando, i problemi si correggono quando uno sviluppo tocca quei file.
+Python: i test si lanciano con `python -m pytest -p no:cacheprovider <file>`. Pytest e coverage sono dipendenze del progetto: Caronte non li installa e usa `.venv` o `venv` se esiste. Con pytest si tengono sempre tutti i test del piano. Il percorso leggero ammette pytest e i file `.py`. Nella ricevuta di qualità i problemi si leggono in `lintPython` e i dati dei test in `python`.
+
+Analisi statica: `node tools/static-analysis/lint-tools.cjs install` installa ESLint fuori dal repository, `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti, `node tools/static-analysis/lint.cjs check <file>` segnala solo quelli nuovi. Con `ub-quality --receipt` un problema nuovo nei file del piano blocca il giro prima di copertura e mutator; i vecchi non bloccano ma vanno corretti nella stessa fase o citati nell'handoff. Eccezioni motivate in `.caronte/lint/eslint-exceptions.json`. Se lo strumento manca il giro si ferma: lancia il comando di installazione. A inizio sessione Caronte mostra un avviso solo se l'elenco dei problemi esistenti cresce o se cambiano le regole. Per correggerli lancia `/correggi-lint`: lavora a piccoli gruppi, con test e commit separati, e parte solo se lo chiedi. Senza il comando, i problemi si correggono quando uno sviluppo tocca quei file. Per Python vale lo stesso con Ruff 0.16.9, che si installa con `node tools/static-analysis/lint-tools.cjs install ruff`. I due analizzatori hanno elenchi separati: `ruff-baseline.json` e `ruff-exceptions.json`.
 
 In alternativa apri un rimedio con `RIMEDIO: <id>` in INPUT. Dopo il check di una fase ICM di rimedio lancia `node .claude/routing/light-path.cjs settle <id>`. La procedura completa è in [.claude/routing/CONSEGNA.md](.claude/routing/CONSEGNA.md).
 

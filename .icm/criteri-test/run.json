@@ -1,0 +1,151 @@
+{
+ "version": 1,
+ "runId": "criteri-test-001",
+ "objective": "Criteri di accettazione legati a test veri in Caronte: formato nel piano, prova rossa alla baseline in check, esito calcolato da Caronte con review, percorso isolato, modelli formali, CI e documenti, secondo input/decisione.md (la sezione «Prove fatte e correzioni» prevale).",
+ "stages": [
+  {
+   "id": "01_formato",
+   "objective": "Formato dei criteri legati a test del piano: validateCriteria con gli otto messaggi esatti, linkedTests e aggancio in plan di delivery.cjs, con i piani di oggi ancora validi.",
+   "contract": ".icm/criteri-test/01_formato/CONTEXT.md",
+   "inputs": [
+    ".icm/criteri-test/input/base.txt",
+    ".icm/criteri-test/input/decisione.md",
+    ".claude/routing/delivery.cjs",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    ".claude/routing/criteria-proof.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/criteria-proof.test.cjs",
+    ".icm/criteri-test/01_formato/output/quality.json",
+    ".icm/criteri-test/01_formato/output/review.json",
+    ".icm/criteri-test/01_formato/output/criteri-test-001/handoff.md"
+   ],
+   "dependsOn": [],
+   "profile": "ecc-tdd-guide",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of C.NEW.filter(f=>/\\.test\\.cjs$/.test(f)))read(f).split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|windows|junction/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nnode(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.S,'--tests',...C.RT],'ricevuta di qualita non valida per '+C.S);\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"01_formato\",\"R\":\".icm/criteri-test\",\"RUN\":\"criteri-test-001\",\"OUT\":[\".claude/routing/criteria-proof.cjs\",\".claude/routing/delivery.cjs\",\"tests/criteria-proof.test.cjs\"],\"NEW\":[\".claude/routing/criteria-proof.cjs\",\"tests/criteria-proof.test.cjs\"],\"TESTS\":[\"tests/criteria-proof.test.cjs\",\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"RT\":[\"tests/criteria-proof.test.cjs\",\"tests/criteria-red.test.cjs\",\"tests/criteria-outcome.test.cjs\",\"tests/formal-criteria.test.cjs\",\"tests/delivery-guards.test.cjs\"],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/autopilot.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"],\"PREV\":\"previous-files.json\"},function x01(X){\nconst {fail,eq}=X,CP=X.mod('.claude/routing/criteria-proof.cjs');\nfor(const n of ['validateCriteria','linkedTests'])if(typeof CP[n]!=='function')fail('criteria-proof.cjs non esporta '+n);\nconst tid=t=>({id:t.file+(t.name?'#'+t.name:''),runner:t.runner});\nconst T=[{file:'tests/a.test.cjs',name:'somma',runner:'node'},{file:'tests/b.test.cjs',name:'',runner:'node'},{file:'Calc.Tests/CalcTests.cs',name:'Somma',runner:'dotnet'}];\nconst A='tests/a.test.cjs#somma',F='tests/b.test.cjs',N='Calc.Tests/CalcTests.cs#Somma';\nconst spec=c=>{const s={files:['src/a.cjs','tests/a.test.cjs'],tests:T};if(c!==undefined)s.criteria=c;return s};\nconst msg=c=>{try{CP.validateCriteria(spec(c),tid)}catch(e){return e instanceof Error?e.message:'lanciato un non Error: '+String(e)}return null};\nconst k=(id,o)=>Object.assign({id,description:'criterio '+id},o);\nconst M3='Criterio C3: tests deve elencare ID di test del piano (file#selettore).',M7='Criterio C7: prova rossa non disponibile per dotnet: usa expect green.';\nconst cases=[\n[[k('C1',{tests:[A],expect:'green',untestable:'motivo'})],'Criterio C1: indica tests oppure untestable, non entrambi.'],\n[[k('C2',{untestable:'   '})],'Criterio C2: untestable richiede un motivo non vuoto.'],\n[[k('C3',{tests:[],expect:'green'})],M3],\n[[k('C3',{tests:A,expect:'green'})],M3],\n[[k('C4',{tests:['tests/z.test.cjs#x'],expect:'green'})],'Criterio C4: test sconosciuto tests/z.test.cjs#x.'],\n[[k('C5',{tests:[A],expect:'blue'})],'Criterio C5: expect deve essere red-green, green-green o green.'],\n[[k('C6',{tests:[F],expect:'red-green'})],'Criterio C6: red-green richiede un test con selettore.'],\n[[k('C7',{tests:[N],expect:'red-green'})],M7],\n[[k('C7',{tests:[N],expect:'green-green'})],M7],\n[[k('C8',{tests:[A],expect:'red-green'}),k('C9',{tests:[A],expect:'green-green'})],'Test tests/a.test.cjs#somma: legato a criteri red-green e green-green insieme.'],\n[undefined,null],\n[[k('V1',{})],null],\n[[k('V2',{tests:[A],expect:'red-green'}),k('V3',{tests:[F,N],expect:'green'}),k('V4',{untestable:'serve un dispositivo reale'}),k('V5',{})],null]];\neq(cases.map(c=>msg(c[0])),cases.map(c=>c[1]),'validateCriteria: messaggi esatti e piani di oggi accettati');\nconst L=CP.linkedTests(spec([k('A',{tests:[A],expect:'red-green'}),k('B',{tests:[A,F],expect:'green'}),k('U',{untestable:'motivo'}),k('L',{})]),tid);\neq((L||[]).map(x=>[x.testId,x.runner,x.criteria]),[[A,'node',['A','B']],[F,'node',['B']]],'linkedTests');\nif(!/require\\([^)]*criteria-proof/.test(X.read('.claude/routing/delivery.cjs')))fail('delivery.cjs non richiede criteria-proof.cjs');\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  },
+  {
+   "id": "02_prova_rossa",
+   "objective": "Prova rossa alla baseline in check: buildBase, classifyBase, proveRed, redFreshness, red.json con cache e pulizia sicura del junction.",
+   "contract": ".icm/criteri-test/02_prova_rossa/CONTEXT.md",
+   "inputs": [
+    ".icm/criteri-test/input/base.txt",
+    ".icm/criteri-test/input/decisione.md",
+    ".icm/criteri-test/01_formato/output/criteri-test-001/handoff.md",
+    ".claude/routing/criteria-proof.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/criteria-proof.test.cjs",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    ".claude/routing/criteria-proof.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/criteria-red.test.cjs",
+    ".icm/criteri-test/02_prova_rossa/output/quality.json",
+    ".icm/criteri-test/02_prova_rossa/output/review.json",
+    ".icm/criteri-test/02_prova_rossa/output/criteri-test-001/handoff.md"
+   ],
+   "dependsOn": [
+    "01_formato"
+   ],
+   "profile": "ecc-tdd-guide",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of C.NEW.filter(f=>/\\.test\\.cjs$/.test(f)))read(f).split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|windows|junction/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nnode(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.S,'--tests',...C.RT],'ricevuta di qualita non valida per '+C.S);\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"02_prova_rossa\",\"R\":\".icm/criteri-test\",\"RUN\":\"criteri-test-001\",\"OUT\":[\".claude/routing/criteria-proof.cjs\",\".claude/routing/delivery.cjs\",\"tests/criteria-red.test.cjs\"],\"NEW\":[\".claude/routing/criteria-proof.cjs\",\"tests/criteria-red.test.cjs\"],\"TESTS\":[\"tests/criteria-red.test.cjs\",\"tests/criteria-proof.test.cjs\",\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"RT\":[\"tests/criteria-proof.test.cjs\",\"tests/criteria-red.test.cjs\",\"tests/criteria-outcome.test.cjs\",\"tests/formal-criteria.test.cjs\",\"tests/delivery-guards.test.cjs\"],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/autopilot.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"],\"PREV\":\"previous-files.json\"},function x02(X){\nconst {fail,eq}=X,CP=X.mod('.claude/routing/criteria-proof.cjs');\nfor(const n of ['validateCriteria','linkedTests','buildBase','classifyBase','proveRed','redFreshness'])if(typeof CP[n]!=='function')fail('criteria-proof.cjs non esporta '+n);\nconst T={testId:'tests/nuovo.test.cjs#somma',runner:'node'},P=['src/nuovo.cjs','lib/v.mjs','tests/nuovo.test.cjs'];\nconst LOADF=\"not ok 1 - tests/nuovo.test.cjs\\n  ---\\n  duration_ms: 30.1\\n  location: '/tmp/caronte-red-x/tests/nuovo.test.cjs:1:1'\\n  failureType: 'testCodeFailure'\\n  exitCode: 1\\n  error: 'test failed'\\n  code: 'ERR_TEST_FAILURE'\\n  ...\\n1..1\\n# tests 1\\n# pass 0\\n# fail 1\\n\";\nconst run=(exitCode,tail,ran,error)=>({exitCode,error:error||null,tail,ran});\nconst cases=[\n['asserzione',run(1,\"not ok 1 - somma\\n  ---\\n  duration_ms: 0.8\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    Expected values to be strictly equal:\\n    \\n    3 !== 4\\n  code: 'ERR_ASSERTION'\\n  ...\\n1..1\\n# tests 1\\n# pass 0\\n# fail 1\\n\",1),['assertion',null]],\n['errore a runtime',run(1,\"not ok 1 - somma\\n  ---\\n  failureType: 'testCodeFailure'\\n  error: 'm.x is not a function'\\n  code: 'ERR_TEST_FAILURE'\\n  stack: |-\\n    TypeError: m.x is not a function\\n  ...\\n1..1\\n# tests 1\\n# pass 0\\n# fail 1\\n\",1),['assertion',null]],\n['modulo del piano mancante',run(1,\"# Error: Cannot find module '../src/nuovo.cjs'\\n# Require stack:\\n# - /tmp/caronte-red-x/tests/nuovo.test.cjs\\n\"+LOADF,1),['load-attributed','src/nuovo.cjs']],\n['export ESM mancante',run(1,\"# SyntaxError: The requested module '../lib/v.mjs' does not provide an export named 'x'\\n\"+LOADF,1),['load-attributed','lib/v.mjs']],\n['pacchetto mancante',run(1,\"# Error: Cannot find module 'left-pad'\\n# Require stack:\\n# - /tmp/caronte-red-x/tests/nuovo.test.cjs\\n\"+LOADF,1),['load-env',null]],\n['1..0 con pass 1',run(0,\"1..0\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n\",1),['no-match',null]],\n['verde',run(0,\"ok 1 - somma\\n  ---\\n  duration_ms: 0.7\\n  ...\\n1..1\\n# tests 1\\n# pass 1\\n# fail 0\\n\",1),['pass',null]],\n['timeout',run(null,'',0,Object.assign(new Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})),['timeout',null]]];\neq(cases.map(c=>{const r=CP.classifyBase(T,c[1],P);return r?[r.kind,r.attributedTo===undefined?null:r.attributedTo]:r}),cases.map(c=>c[2]),'classifyBase ('+cases.map(c=>c[0]).join(', ')+')');\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  },
+  {
+   "id": "03_esito",
+   "objective": "Esito calcolato dei criteri (computeCriteria), agganci in handoff, attachCriteria e reviewBinding con redDigest, percorso isolato, modelli formali, CI e documenti.",
+   "contract": ".icm/criteri-test/03_esito/CONTEXT.md",
+   "inputs": [
+    ".icm/criteri-test/input/base.txt",
+    ".icm/criteri-test/input/decisione.md",
+    ".icm/criteri-test/01_formato/output/criteri-test-001/handoff.md",
+    ".icm/criteri-test/02_prova_rossa/output/criteri-test-001/handoff.md",
+    ".claude/routing/criteria-proof.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/criteria-proof.test.cjs",
+    "tests/criteria-red.test.cjs",
+    "formal/gate.cjs",
+    ".github/workflows/tests.yml",
+    "CHANGELOG.md",
+    "GUIDA.md",
+    ".claude/routing/CONSEGNA.md",
+    ".claude/skills/procedure/references/bug-fix.md",
+    ".claude/skills/procedure/references/feature.md",
+    "previous-files.json",
+    "docs/confronto-formale.md",
+    "tests/routing.test.cjs",
+    "tests/delivery-check.test.cjs",
+    "tests/delivery-guards.test.cjs",
+    "tests/delivery-equivalence.test.cjs",
+    "tests/grant-state.test.cjs",
+    "tests/apply-binding.test.cjs",
+    "tests/isolated-delivery.test.cjs",
+    "tests/light-path.test.cjs"
+   ],
+   "outputs": [
+    ".claude/routing/criteria-proof.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/criteria-outcome.test.cjs",
+    "formal/suites/criteria.json",
+    "formal/criteria/properties.json",
+    "formal/criteria/queries.cjs",
+    "tests/formal-criteria.test.cjs",
+    ".github/workflows/tests.yml",
+    "CHANGELOG.md",
+    "GUIDA.md",
+    ".claude/routing/CONSEGNA.md",
+    ".claude/skills/procedure/references/bug-fix.md",
+    ".claude/skills/procedure/references/feature.md",
+    "previous-files.json",
+    "docs/confronto-formale.md",
+    ".icm/criteri-test/03_esito/output/quality.json",
+    ".icm/criteri-test/03_esito/output/review.json",
+    ".icm/criteri-test/03_esito/output/criteri-test-001/handoff.md"
+   ],
+   "dependsOn": [
+    "02_prova_rossa"
+   ],
+   "profile": "ecc-tdd-guide",
+   "class": "sviluppo",
+   "verify": {
+    "command": "node",
+    "args": [
+     "-e",
+     "(function common(C,extra){\nconst fs=require('fs'),path=require('path'),cp=require('child_process');\nconst fail=m=>{console.error('verify '+C.S+': '+m);process.exit(1)};\nconst BF=C.R+'/input/base.txt';\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst atBase=f=>{const r=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8',maxBuffer:1<<26});return r.status===0?r.stdout:null};\nconst node=(a,m)=>{const r=cp.spawnSync(process.execPath,a,{stdio:'inherit',timeout:400000,env:ENV});if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nconst read=f=>fs.readFileSync(f,'utf8');\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nconst D=C.R+'/'+C.S+'/output',H=D+'/'+C.RUN+'/handoff.md';\nfor(const f of C.OUT.concat(C.TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!read(f).trim())fail('file mancante o vuoto: '+f);\nfor(const f of C.NEW)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nfor(const f of C.OUT){const b=atBase(f);if(b!==null&&b===read(f))fail('file non modificato rispetto a '+B+': '+f)}\nif(git(['diff','--quiet',B,'--',...C.KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+C.KEEP.join(', ')+')');\nfor(const f of C.FLOOR){const b=atBase(f);if(b===null)fail('versione base di '+f+' non leggibile da '+B);const c=read(f),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b))fail(f+': righe con assert. scese da '+na(b)+' a '+na(c));if(nt(c)<nt(b))fail(f+': occorrenze di test( scese da '+nt(b)+' a '+nt(c))}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(read(H)))fail('riga Dryer assente o malformata in '+H);\nfor(const f of C.NEW.filter(f=>/\\.test\\.cjs$/.test(f)))read(f).split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal|tlc|z3/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...C.TESTS],'node --test '+C.TESTS.join(' ')+' fallito');\nextra({C,fs,path,cp,fail,eq,node,read,B,atBase,mod:f=>require(path.resolve(f))});\nnode(['.claude/routing/quality-receipt.cjs','check',C.R+'/'+C.S,'--tests',...C.RT],'ricevuta di qualita non valida per '+C.S);\nconsole.log('verify '+C.S+' ok');\n})({\"S\":\"03_esito\",\"R\":\".icm/criteri-test\",\"RUN\":\"criteri-test-001\",\"OUT\":[\".claude/routing/criteria-proof.cjs\",\".claude/routing/delivery.cjs\",\"tests/criteria-outcome.test.cjs\",\"formal/suites/criteria.json\",\"formal/criteria/properties.json\",\"formal/criteria/queries.cjs\",\"tests/formal-criteria.test.cjs\",\".github/workflows/tests.yml\",\"CHANGELOG.md\",\"GUIDA.md\",\".claude/routing/CONSEGNA.md\",\".claude/skills/procedure/references/bug-fix.md\",\".claude/skills/procedure/references/feature.md\",\"previous-files.json\",\"docs/confronto-formale.md\"],\"NEW\":[\".claude/routing/criteria-proof.cjs\",\"tests/criteria-outcome.test.cjs\",\"formal/suites/criteria.json\",\"formal/criteria/properties.json\",\"formal/criteria/queries.cjs\",\"tests/formal-criteria.test.cjs\"],\"TESTS\":[\"tests/criteria-outcome.test.cjs\",\"tests/formal-criteria.test.cjs\",\"tests/criteria-red.test.cjs\",\"tests/criteria-proof.test.cjs\",\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"RT\":[\"tests/criteria-proof.test.cjs\",\"tests/criteria-red.test.cjs\",\"tests/criteria-outcome.test.cjs\",\"tests/formal-criteria.test.cjs\",\"tests/delivery-guards.test.cjs\"],\"FLOOR\":[\"tests/routing.test.cjs\",\"tests/delivery-check.test.cjs\",\"tests/delivery-guards.test.cjs\",\"tests/delivery-equivalence.test.cjs\",\"tests/grant-state.test.cjs\",\"tests/apply-binding.test.cjs\",\"tests/isolated-delivery.test.cjs\",\"tests/light-path.test.cjs\"],\"KEEP\":[\".claude/routing/telemetry.cjs\",\".claude/routing/policy.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/autopilot.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/light-path.cjs\",\".claude/routing/state.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\"],\"PREV\":\"previous-files.json\"},function x03(X){\nconst {fail,eq,C}=X,CP=X.mod('.claude/routing/criteria-proof.cjs');\nfor(const n of ['validateCriteria','linkedTests','buildBase','classifyBase','proveRed','redFreshness','computeCriteria'])if(typeof CP[n]!=='function')fail('criteria-proof.cjs non esporta '+n);\nconst A='tests/a.test.cjs#somma';\nconst spec=e=>({files:['src/a.cjs','tests/a.test.cjs'],tests:[{file:'tests/a.test.cjs',name:'somma',runner:'node'}],criteria:[{id:'C1',description:'somma corretta',tests:[A],expect:e}]});\nconst red=(kind,exitCode,ran)=>({baseline:X.B,testDigest:'d'.repeat(64),results:[{testId:A,runner:'node',kind,exitCode,ran,log:'',attributedTo:kind==='load-attributed'?'src/a.cjs':null,key:'k'.repeat(64)}],ranAt:'2026-12-27T00:00:00.000Z'});\nconst OK={passed:true},FR={check:true,red:true};\nconst out=(e,chk,rr,fr,h)=>{const r=CP.computeCriteria(spec(e),chk,rr,h===undefined?null:h,fr)||{};return [(r.criteria||[]).map(c=>[c.id,c.status]),r.review]};\nconst S='soddisfatto',NS='non soddisfatto: test già verde alla baseline',NV='non verificato',NA='non verificato: rosso non attribuibile',NR='non soddisfatto: test non verde alla baseline (non è un refactoring)',PP='proven-pending-coordinator-review',BL='blocked';\nconst cases=[\n['red-green con base assertion',out('red-green',OK,red('assertion',1,1),FR),[[['C1',S]],PP]],\n['red-green con base load-attributed',out('red-green',OK,red('load-attributed',1,1),FR),[[['C1',S]],PP]],\n['red-green con base verde',out('red-green',OK,red('pass',0,1),FR),[[['C1',NS]],BL]],\n['red-green con base load-env',out('red-green',OK,red('load-env',1,1),FR),[[['C1',NA]],BL]],\n['prova rossa vecchia',out('red-green',OK,red('assertion',1,1),{check:true,red:false}),[[['C1',NV]],BL]],\n['prova rossa mancante',out('red-green',OK,null,{check:true,red:false}),[[['C1',NV]],BL]],\n['ricevuta di check vecchia',out('red-green',OK,red('assertion',1,1),{check:false,red:true}),[[['C1',NV]],BL]],\n['green-green con base verde',out('green-green',OK,red('pass',0,1),FR),[[['C1',S]],PP]],\n['green-green con base rossa',out('green-green',OK,red('assertion',1,1),FR),[[['C1',NR]],BL]],\n['green-green senza test eseguiti',out('green-green',OK,red('no-match',0,0),FR),[[['C1',NR]],BL]],\n['green',out('green',OK,null,{check:true,red:false}),[[['C1','soddisfatto-solo-verde']],PP]]];\neq(cases.map(c=>c[1]),cases.map(c=>c[2]),'computeCriteria ('+cases.map(c=>c[0]).join(', ')+')');\nconst w=CP.computeCriteria(spec('red-green'),OK,red('assertion',1,1),{C1:'test scritto, rosso e poi verde'},FR);\neq([w.criteria[0].status,w.criteria[0].workerClaim],[S,'test scritto, rosso e poi verde'],'computeCriteria: resoconto del worker come workerClaim');\nfor(const f of ['formal/suites/criteria.json','formal/criteria/properties.json',C.PREV])try{JSON.parse(X.read(f))}catch(e){fail(f+' non è JSON valido: '+e.message)}\nX.node(['formal/gate.cjs','--suite','formal/suites/criteria.json'],'node formal/gate.cjs --suite formal/suites/criteria.json fallito');\n})"
+    ],
+    "timeoutMs": 600000
+   }
+  }
+ ]
+}

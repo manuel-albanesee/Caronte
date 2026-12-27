@@ -13,8 +13,7 @@ function isDash(token) { return token.startsWith('-'); }
 
 function splitCommand(cmd) {
   if (typeof cmd !== 'string') return null;
-  const tokens = cmd.trim().split(/\s+/);
-  return tokens[0] === 'node' ? tokens.slice(1) : null;
+  return cmd.trim().split(/\s+/);
 }
 
 // Prefisso fisso, poi solo test senza opzioni (vitest e jest).
@@ -41,12 +40,22 @@ function argsPrefix(runner) { return prefixOf(runner).slice(1); }
 function parseVitest(rest) { return parsePrefixed('vitest', argsPrefix('vitest'), rest); }
 function parseJest(rest) { return parsePrefixed('jest', argsPrefix('jest'), rest); }
 
-const PARSERS = [parseNode, parseVitest, parseJest];
+function parsePytest(rest) { return parsePrefixed('pytest', argsPrefix('pytest'), rest); }
+
+// Parser per primo token del comando; python3 si legge come python.
+const PARSERS = {
+  node: [parseNode, parseVitest, parseJest],
+  python: [parsePytest],
+  python3: [parsePytest],
+};
+
+function parserList(head) { return Object.prototype.hasOwnProperty.call(PARSERS, head) ? PARSERS[head] : []; }
 
 function parseTestCommand(cmd) {
-  const rest = splitCommand(cmd);
-  if (!rest) return null;
-  for (const parse of PARSERS) {
+  const tokens = splitCommand(cmd);
+  if (!tokens) return null;
+  const rest = tokens.slice(1);
+  for (const parse of parserList(tokens[0])) {
     const found = parse(rest);
     if (found) return found;
   }
@@ -56,6 +65,7 @@ function parseTestCommand(cmd) {
 function formatNode(tests) { return [...prefixOf('node'), ...tests].join(' '); }
 function formatVitest(tests) { return [...prefixOf('vitest'), ...tests].join(' '); }
 function formatJest(tests) { return [...prefixOf('jest'), ...tests].join(' '); }
+function formatPytest(tests) { return [...prefixOf('pytest'), ...tests].join(' '); }
 
 function versionParts(version) { return String(version).split('.').map(Number); }
 
@@ -77,12 +87,45 @@ function tsFlags(files, nodeVersion) {
 function nodeRun(tests, nodeVersion) { return [...tsFlags(tests, nodeVersion), '--test', ...tests]; }
 function vitestRun(tests) { return [...argsPrefix('vitest'), ...tests]; }
 function jestRun(tests) { return [...argsPrefix('jest'), ...tests]; }
+function pytestRun(tests) { return [...argsPrefix('pytest'), ...tests]; }
+
+const PY_TEST_FILE = /(^|\/)(test_[^/]*\.py|[^/]*_test\.py|conftest\.py)$/;
+const PY_TEST_DIR = /(^|\/)tests?\//;
+
+function isPythonTest(file) { return PY_TEST_FILE.test(file) || PY_TEST_DIR.test(file); }
+
+// Primo componente del percorso, oppure il nome del modulo senza .py se sta nella radice.
+function pythonTop(file) {
+  const parts = file.split('/');
+  return parts.length > 1 ? parts[0] : parts[0].replace(/\.py$/, '');
+}
+
+function pythonSources(sources) {
+  const files = sources.map((s) => String(s).replace(/\\/g, '/').replace(/^\.\//, ''));
+  return [...new Set(files.filter((f) => !isPythonTest(f)).map(pythonTop))].sort().join(',');
+}
+
+const PY_VENVS = ['.venv/bin/python', 'venv/bin/python', '.venv/Scripts/python.exe', 'venv/Scripts/python.exe'];
+
+// Interprete del progetto: venv trovato (percorso relativo con /), altrimenti python3 o python.
+function pythonFor(root, platform = process.platform) {
+  const found = PY_VENVS.find((rel) => fs.existsSync(path.join(root, ...rel.split('/'))));
+  if (found) return found;
+  return platform === 'win32' ? 'python' : 'python3';
+}
 
 function nodeCoverage(tests, sources, root, nodeVersion) {
   return [
     ...tsFlags([...tests, ...sources], nodeVersion), '--test', '--experimental-test-coverage',
     '--test-reporter=lcov', '--test-reporter-destination=coverage/lcov.info', ...tests,
   ];
+}
+
+function pytestCoverage(tests, sources, root, nodeVersion, dataFile) {
+  return {
+    run: ['-m', 'coverage', 'run', `--data-file=${dataFile}`, `--source=${pythonSources(sources)}`, ...pytestRun(tests)],
+    lcov: ['-m', 'coverage', 'lcov', `--data-file=${dataFile}`, '-o', 'target/coverage/python/lcov.info'],
+  };
 }
 
 function installed(root, pkg) { return fs.existsSync(path.join(root, 'node_modules', ...pkg.split('/'))); }
@@ -139,11 +182,14 @@ function jestPrereqs(root) {
   return [`jest non trovato: manca ${bin} nel progetto; installalo come dipendenza di sviluppo (Caronte non installa dipendenze)`];
 }
 
+function pytestPrereqs() { return []; }
+
 // La differenza tra runner sta in questa tabella di funzioni con nome.
 const RUNNERS = {
   node: { format: formatNode, run: nodeRun, coverage: nodeCoverage, prereqs: nodePrereqs, pkg: rules.RUNNERS.node.pkg },
   vitest: { format: formatVitest, run: vitestRun, coverage: vitestCoverage, prereqs: vitestPrereqs, pkg: rules.RUNNERS.vitest.pkg },
   jest: { format: formatJest, run: jestRun, coverage: jestCoverage, prereqs: jestPrereqs, pkg: rules.RUNNERS.jest.pkg },
+  pytest: { format: formatPytest, run: pytestRun, coverage: pytestCoverage, prereqs: pytestPrereqs, pkg: rules.RUNNERS.pytest.pkg, exec: pythonFor },
 };
 const RUNNER_NAMES = Object.keys(rules.RUNNERS);
 
@@ -154,8 +200,12 @@ function entry(runner) {
 
 function formatTestCommand(runner, tests) { return entry(runner).format(tests); }
 function runArgs(runner, tests, nodeVersion) { return entry(runner).run(tests, nodeVersion); }
-function coverageArgs(runner, tests, sources, root, nodeVersion) {
-  return entry(runner).coverage(tests, sources, root, nodeVersion);
+function executable(runner, root, platform = process.platform) {
+  const e = entry(runner);
+  return e.exec ? e.exec(root, platform) : process.execPath;
+}
+function coverageArgs(runner, tests, sources, root, nodeVersion, dataFile) {
+  return entry(runner).coverage(tests, sources, root, nodeVersion, dataFile);
 }
 function missingPrereqs(root, runner, opts = {}) { return entry(runner).prereqs(root, opts); }
 
@@ -175,4 +225,5 @@ function bailCommand(runner, tests) {
 
 module.exports = {
   parseTestCommand, formatTestCommand, runArgs, coverageArgs, missingPrereqs, runnerVersion, bailCommand, RUNNER_NAMES,
+  executable, pythonSources,
 };

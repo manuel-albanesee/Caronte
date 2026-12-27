@@ -1,7 +1,14 @@
 'use strict';
 // Tabelle congelate della scelta dei test per i progetti JavaScript e TypeScript. Solo dati, nessun require.
 
-const freeze = (v) => (v && typeof v === 'object' ? Object.freeze(Array.isArray(v) ? v.map(freeze) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
+function freezeEach(v) {
+  return Array.isArray(v) ? v.map(freeze) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]));
+}
+
+function freeze(v) {
+  if (!v || typeof v !== 'object') return v;
+  return Object.freeze(freezeEach(v));
+}
 
 // Estensioni seguite nel grafo degli import e foglie che non importano nulla
 const FOLLOWED = ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'];
@@ -27,6 +34,7 @@ const RUNNERS = {
   node: { prefix: ['node', '--test'], bin: null, pkg: null },
   vitest: { prefix: ['node', 'node_modules/vitest/vitest.mjs', 'run'], bin: 'node_modules/vitest/vitest.mjs', pkg: 'vitest' },
   jest: { prefix: ['node', 'node_modules/jest/bin/jest.js', '--runInBand', '--runTestsByPath'], bin: 'node_modules/jest/bin/jest.js', pkg: 'jest' },
+  pytest: { prefix: ['python', '-m', 'pytest', '-p', 'no:cacheprovider'], bin: null, pkg: null },
 };
 
 module.exports = freeze({ FOLLOWED, LEAVES, TS_MAP, OPAQUE, REMAP_CONFIG, REMAP_WORDS, REMAP_FLAGS, RUNNERS });

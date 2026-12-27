@@ -58,6 +58,8 @@ jobs:
       - run: node tools/formal-tools/formal-tools.cjs check
       - run: node formal/gate.cjs --json formal-report.json
       - run: node formal/gate.cjs --suite formal/suites/ts-quality.json
+      - run: node formal/gate.cjs --suite formal/suites/py-quality.json
+      - run: node formal/gate.cjs --suite formal/suites/criteria.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,18 +105,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - run: node tools/static-analysis/lint-tools.cjs install
+      # ruff si installa con pip, solo se nominato (senza nome vale ESLint)
+      - run: node tools/static-analysis/lint-tools.cjs install ruff
       - name: lint.cjs check sui file cambiati
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           base=$(git merge-base "$BASE_SHA" HEAD)
-          files=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD | grep -E '\.[cm]?[jt]sx?$' || true)
-          if [ -z "$files" ]; then
-            echo "Nessun file JS/TS cambiato: lint non necessario."
-            exit 0
+          changed=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD)
+          # JS/TS e Python vanno in chiamate separate: mescolarli dà uscita 2
+          check_group() {
+            files=$(printf '%s\n' "$changed" | grep -E "$1" || true)
+            if [ -z "$files" ]; then
+              return 0
+            fi
+            found=1
+            # shellcheck disable=SC2086
+            node tools/static-analysis/lint.cjs check --base "$base" --json $files > "$2"
+            node -e "const r=JSON.parse(require('fs').readFileSync('$2','utf8'));const n=r.new||[];if(n.length){console.error('Nuovi problemi di lint:');n.forEach((f)=>console.error(JSON.stringify(f)));process.exit(1)}console.log('lint: nessun nuovo problema')"
+          }
+          found=0
+          check_group '\.[cm]?[jt]sx?$' lint-report-js.json
+          check_group '\.py$' lint-report-py.json
+          if [ "$found" = 0 ]; then
+            echo "Nessun file JS/TS o Python cambiato: lint non necessario."
           fi
-          # shellcheck disable=SC2086
-          node tools/static-analysis/lint.cjs check --base "$base" --json $files > lint-report.json
-          node -e "const r=JSON.parse(require('fs').readFileSync('lint-report.json','utf8'));const n=r.new||[];if(n.length){console.error('Nuovi problemi di lint:');n.forEach((f)=>console.error(JSON.stringify(f)));process.exit(1)}console.log('lint: nessun nuovo problema')"

@@ -32,6 +32,20 @@ node .claude/routing/delivery.cjs plan -
 
 Il comando salva la baseline del contenuto corrente dei soli file dichiarati, anche se già modificati o nuovi. Un indice Git temporaneo mantiene intatto lo staging dell’utente. Il risultato include un ID e il comando di verifica. In VINCOLI inserisci `CAPABILITY: write`, `REVIEW_ID: <id>` e i percorsi. In VERIFICA includi il comando restituito dal piano e cosa dimostra. L’hook controlla che il piano corrisponda al profilo e che i file siano ancora alla baseline quando autorizza Agent. Se il task ha criteri espliciti, aggiungili al JSON di piano come `criteria: [{"id":"c1","description":"..."}]`; chiedi al worker di restituire per ciascuno esito (`soddisfatto`, `non soddisfatto` o `non verificato`), prova osservabile e vincolo aperto. Il coordinatore registra il resoconto worker prima della review con `node .claude/routing/delivery.cjs handoff <id> <file.json>`. La review espone i criteri uno per uno; un criterio senza prova o con stato non soddisfatto impedisce l’accettazione.
 
+## Criteri legati ai test
+
+Un criterio può nominare i suoi test: `{id, description, tests:["tests/x.test.cjs#nome"], expect:"red-green"|"green-green"|"green"}`. I test devono essere già nel piano. In alternativa: `{id, description, untestable:"motivo"}`. Senza `tests` né `untestable` il criterio resta come prima.
+
+- `red-green`: comportamento nuovo o difetto. Il test deve fallire alla baseline e passare dopo.
+- `green-green`: refactoring. Il test passa prima e dopo.
+- `green`: per i runner senza prova rossa (dotnet, maven, gradle). Conta solo il verde.
+
+Quando i test sono verdi, `check` li esegue una volta su una copia temporanea del progetto: file del piano com'erano all'inizio, test attuali. Il risultato sta in `red.json` e vale finché i test non cambiano. Rosso valido: asserzione fallita, oppure errore di caricamento che nomina un file del piano. Limite totale 600 s (`CARONTE_RED_BUDGET_MS`).
+
+Lo stato dei criteri legati lo calcola Caronte. Il resoconto del worker resta come `workerClaim` e non conta. `review` dà `blocked` se un criterio non è soddisfatto (per esempio «test già verde alla baseline») e `proven-pending-coordinator-review` se tutti sono legati e provati.
+
+Limite: con pacchetti in modalità modificabile (pip -e) o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
+
 ## Test del worker
 
 | Runner | Destinazione esplicita |
@@ -44,6 +58,8 @@ Il comando salva la baseline del contenuto corrente dei soli file dichiarati, an
 | `gradle` | `file` wrapper e `task` preciso come `:modulo:test`, più `selector` pienamente qualificato |
 
 Per Node, Vitest, Jest e pytest aggiungi `selector` quando solo alcuni test nel file sono impattati. Usa il nome esatto oppure, per pytest, il nodo del test come `TestParser::test_case`. Il singolo file basta se tutti i test in quel file sono pertinenti.
+
+Test Python: il comando è `python -m pytest -p no:cacheprovider <file>`. Pytest e coverage servono nel progetto, Caronte non li installa; usa `.venv` o `venv` se c'è. Con pytest si tengono sempre tutti i test del piano. Il percorso leggero ammette pytest e i file `.py`. Nella ricevuta di qualità i dati stanno in `lintPython` e `python`.
 
 Il worker esegue soltanto `node .claude/routing/delivery.cjs check <id>`. Per TDD ripete il comando mirato prima e dopo il fix. Le chiamate dirette a Bash e PowerShell dei subagent vengono bloccate fuori da quel comando. I profili in sola lettura usano Read, Grep e Glob. Per una diagnostica aggiuntiva, l’orchestratore può fornire un log circoscritto.
 
@@ -91,7 +107,7 @@ Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via I
 
 ### Problemi vecchi dell'analisi statica
 
-Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo.
+Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo. Per i file `.py` vale Ruff 0.16.9 (`node tools/static-analysis/lint-tools.cjs install ruff`), con elenchi separati `ruff-baseline.json` e `ruff-exceptions.json`.
 
 ### Stop dopo due correzioni fallite
 

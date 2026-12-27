@@ -279,3 +279,28 @@ test('compare: l analisi della base non riceve i fatal della versione corrente',
   run(root, ['a.js', 'manca.js'], base, { analyzeSent: spy });
   assert.deepEqual(seen, [{ sent: ['a.js'], fatal: 1 }, { sent: ['a.js', 'manca.js'], fatal: 0 }]);
 });
+
+test('compare: eccezioni lette da un altro file (ruff-exceptions.json)', () => {
+  const other = '.caronte/lint/ruff-exceptions.json';
+  const { root, base } = repo({ 'a.py': 'x\n' });
+  write(root, 'a.py', 'BAD\n');
+  const first = run(root, ['a.py'], base, { exceptions: other });
+  assert.equal(first.status, 'ok');
+  const found = first.result.new[0];
+  assert.ok(found);
+  write(root, other, JSON.stringify({ version: 1, entries: [{ id: found.id, rule: found.rule, path: found.path, reason: REASON }] }));
+  const valid = run(root, ['a.py'], base, { exceptions: other });
+  assert.deepEqual([valid.result.new.length, ids(valid.result.excepted)], [0, [found.id]]);
+  // il file di ESLint non conta quando si legge quello di Ruff
+  putExceptions(root, [{ id: 'z', rule: 'r', path: 'a.py', reason: 'corto' }]);
+  assert.equal(run(root, ['a.py'], base, { exceptions: other }).status, 'ok');
+  write(root, other, '{rotto');
+  const broken = run(root, ['a.py'], base, { exceptions: other });
+  assert.equal(broken.status, 'non eseguito');
+  assert.match(broken.reason, /^\.caronte\/lint\/ruff-exceptions\.json: JSON non valido/);
+  assert.ok(!broken.reason.includes('eslint-exceptions'));
+  write(root, other, JSON.stringify({ version: 1, entries: [{ id: 'a', rule: 'r', path: 'a.py', reason: 'corto' }] }));
+  const short = run(root, ['a.py'], base, { exceptions: other });
+  assert.equal(short.status, 'non eseguito');
+  assert.match(short.reason, /ruff-exceptions\.json: motivo sotto 20 caratteri: a/);
+});

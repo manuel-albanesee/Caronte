@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "runId": "qualita-python-001",
+  "objective": "Qualita Python in Caronte: runner pytest, analisi statica Ruff con blocco dei soli problemi nuovi, ricevuta di qualita e percorso leggero per .py, modelli formali T01/T02, CI e documenti, secondo decisione.md con gli emendamenti E1-E11.",
+  "stages": [
+    {
+      "id": "01_modelli",
+      "objective": "Suite formale py-quality: T01 TLA+ (installazione concorrente e check di ruff) e T02 Z3 (verdetto del lint e della ricevuta pytest), ciascuna con tre mutanti violati.",
+      "contract": ".icm/qualita-python/01_modelli/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-python/input/base.txt",
+        ".icm/qualita-python/input/decisione.md",
+        ".icm/qualita-python/input/emendamenti.md",
+        "formal/gate.cjs",
+        "formal/suites/ts-quality.json",
+        "formal/ts-quality/properties.json",
+        "formal/ts-quality/queries.cjs",
+        "formal/ts-quality/tla/QualityReceipt.tla",
+        "formal/z3/smt.cjs",
+        "formal/lib/judge.cjs",
+        "tests/formal-ts-quality.test.cjs"
+      ],
+      "outputs": [
+        "formal/suites/py-quality.json",
+        "formal/py-quality/properties.json",
+        "formal/py-quality/findings.json",
+        "formal/py-quality/cases.json",
+        "formal/py-quality/expected.json",
+        "formal/py-quality/queries.cjs",
+        "formal/py-quality/tla/LintInstall.tla",
+        "formal/py-quality/tla/LI_SAFE.cfg",
+        "formal/py-quality/tla/LI_M1.cfg",
+        "formal/py-quality/tla/LI_M2.cfg",
+        "formal/py-quality/tla/LI_M3.cfg",
+        "tests/formal-py-quality.test.cjs",
+        ".icm/qualita-python/01_modelli/output/quality.json",
+        ".icm/qualita-python/01_modelli/output/review.json",
+        ".icm/qualita-python/01_modelli/output/qualita-python-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),crypto=require('crypto');\nconst S='01_modelli',R='.icm/qualita-python',D=R+'/'+S+'/output',H=D+'/qualita-python-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\"formal/suites/py-quality.json\",\"formal/py-quality/properties.json\",\"formal/py-quality/findings.json\",\"formal/py-quality/cases.json\",\"formal/py-quality/expected.json\",\"formal/py-quality/queries.cjs\",\"formal/py-quality/tla/LintInstall.tla\",\"formal/py-quality/tla/LI_SAFE.cfg\",\"formal/py-quality/tla/LI_M1.cfg\",\"formal/py-quality/tla/LI_M2.cfg\",\"formal/py-quality/tla/LI_M3.cfg\",\"tests/formal-py-quality.test.cjs\"],CHG=[],TESTS=[\"tests/formal-py-quality.test.cjs\",\"tests/formal-ts-quality.test.cjs\",\"tests/formal-gate.test.cjs\"],RT=[\"tests/formal-py-quality.test.cjs\"],NEW=[\"tests/formal-py-quality.test.cjs\"],KEEP=[\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/hooks/delegation-context.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\",\".caronte/lint/eslint-exceptions.json\",\"install.cjs\",\"auto-update.cjs\",\"formal/gate.cjs\",\"formal/properties.json\",\"formal/suites/ts-quality.json\",\"formal/ts-quality/properties.json\",\"formal/ts-quality/queries.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\"tools/static-analysis/eslint-runner.cjs\"],FLOOR=[],NEWF=[\"formal/suites/py-quality.json\",\"formal/py-quality/properties.json\",\"formal/py-quality/findings.json\",\"formal/py-quality/cases.json\",\"formal/py-quality/expected.json\",\"formal/py-quality/queries.cjs\",\"formal/py-quality/tla/LintInstall.tla\",\"formal/py-quality/tla/LI_SAFE.cfg\",\"formal/py-quality/tla/LI_M1.cfg\",\"formal/py-quality/tla/LI_M2.cfg\",\"formal/py-quality/tla/LI_M3.cfg\",\"tests/formal-py-quality.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/win32|tool|formal|tlc|z3/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst TMP=[],tmp=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-py-'));TMP.push(d);return d};process.on('exit',()=>{for(const d of TMP)try{fs.rmSync(d,{recursive:true,force:true})}catch{}});\nfor(const f of NEWF)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nconst SRC=f=>fs.readFileSync(f,'utf8'),HAS=(f,list)=>{const t=SRC(f);for(const s of list)if(!t.includes(s))fail(f+': testo atteso assente: '+JSON.stringify(s))};\neq(JSON.parse(SRC('formal/suites/py-quality.json')),{version:1,properties:'formal/py-quality/properties.json',findings:'formal/py-quality/findings.json',cases:'formal/py-quality/cases.json',queries:'formal/py-quality/queries.cjs',expected:'formal/py-quality/expected.json',tlaDir:'formal/py-quality/tla'},'formal/suites/py-quality.json');\nconst PR=JSON.parse(SRC('formal/py-quality/properties.json'));const ids=Object.keys(PR.properties||{}).sort();eq(ids,['T01','T02'],'id delle proprieta in formal/py-quality/properties.json');\nconst JF=path.join(os.tmpdir(),'icm-py-quality-'+S+'-'+process.pid+'.json');\nnode(['formal/gate.cjs','--suite','formal/suites/py-quality.json','--json',JF],'suite py-quality fallita');\nconst P=JSON.parse(fs.readFileSync(JF,'utf8')).properties||[];fs.rmSync(JF,{force:true});\nfor(const id of ['T01','T02']){const p=P.find(x=>x.id===id);if(!p||!p.modello.ok||!p.mutanti.ok)fail(id+': assente, modello che non regge o mutante non violato')}\nconst pp=id=>P.find(x=>x.id===id);\nif(pp('T01').modello.casi.length<1||pp('T01').mutanti.casi.length<3)fail('T01 (TLA+): servono il modello sicuro e almeno tre mutanti come casi TLC (trovati '+pp('T01').modello.casi.length+' e '+pp('T01').mutanti.casi.length+')');\nif(pp('T02').modello.query.length<1||pp('T02').mutanti.query.length<3)fail('T02 (Z3): servono almeno una query del modello e tre mutanti (trovate '+pp('T02').modello.query.length+' e '+pp('T02').mutanti.query.length+')');\nconst T=SRC('formal/py-quality/tla/LintInstall.tla');for(const w of ['rename','manifest'])if(!new RegExp(w,'i').test(T))fail('LintInstall.tla non modella '+w);\nconst Q=SRC('formal/py-quality/queries.cjs');for(const w of ['lcov','exit'])if(!new RegExp(w,'i').test(Q))fail('queries.cjs non modella '+w);\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_runner",
+      "objective": "Runner pytest in rules.cjs e runners.cjs (parse, format, run, executable/pythonFor) e bail-runner che lancia runners.executable.",
+      "contract": ".icm/qualita-python/02_runner/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-python/input/base.txt",
+        ".icm/qualita-python/input/decisione.md",
+        ".icm/qualita-python/input/emendamenti.md",
+        ".claude/routing/rules.cjs",
+        ".claude/routing/runners.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        "tests/ub-runners.test.cjs",
+        "tests/ub-runners-grammar.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/rules.cjs",
+        ".claude/routing/runners.cjs",
+        "tools/ub-quality/bail-runner.cjs",
+        "tests/ub-runners-python.test.cjs",
+        "tests/ub-runners.test.cjs",
+        "tests/ub-runners-grammar.test.cjs",
+        ".icm/qualita-python/02_runner/output/quality.json",
+        ".icm/qualita-python/02_runner/output/review.json",
+        ".icm/qualita-python/02_runner/output/qualita-python-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),crypto=require('crypto');\nconst S='02_runner',R='.icm/qualita-python',D=R+'/'+S+'/output',H=D+'/qualita-python-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\".claude/routing/rules.cjs\",\".claude/routing/runners.cjs\",\"tools/ub-quality/bail-runner.cjs\",\"tests/ub-runners-python.test.cjs\"],CHG=[\".claude/routing/rules.cjs\",\".claude/routing/runners.cjs\",\"tools/ub-quality/bail-runner.cjs\"],TESTS=[\"tests/ub-runners-python.test.cjs\",\"tests/ub-runners.test.cjs\",\"tests/ub-runners-grammar.test.cjs\"],RT=[\"tests/ub-runners-python.test.cjs\",\"tests/ub-runners.test.cjs\",\"tests/ub-runners-grammar.test.cjs\"],NEW=[\"tests/ub-runners-python.test.cjs\"],KEEP=[\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/hooks/delegation-context.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\",\".caronte/lint/eslint-exceptions.json\",\"install.cjs\",\"auto-update.cjs\",\"formal/gate.cjs\",\"formal/properties.json\",\"formal/suites/ts-quality.json\",\"formal/ts-quality/properties.json\",\"formal/ts-quality/queries.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\"tools/static-analysis/eslint-runner.cjs\"],FLOOR=[\"tests/ub-runners.test.cjs\",\"tests/ub-runners-grammar.test.cjs\"],NEWF=[\"tests/ub-runners-python.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/python|pytest|coverage|win32/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst TMP=[],tmp=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-py-'));TMP.push(d);return d};process.on('exit',()=>{for(const d of TMP)try{fs.rmSync(d,{recursive:true,force:true})}catch{}});\nfor(const f of NEWF)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nconst SRC=f=>fs.readFileSync(f,'utf8'),HAS=(f,list)=>{const t=SRC(f);for(const s of list)if(!t.includes(s))fail(f+': testo atteso assente: '+JSON.stringify(s))};\nconst RU=require(path.resolve('.claude/routing/rules.cjs')),RN=require(path.resolve('.claude/routing/runners.cjs'));const pe=(RU.RUNNERS||{}).pytest||{};\neq([pe.prefix,pe.bin,pe.pkg],[['python','-m','pytest','-p','no:cacheprovider'],null,null],'rules.cjs RUNNERS.pytest (prefix, bin, pkg)');\nif(typeof RN.executable!=='function')fail('runners.cjs non esporta executable(runner, root, platform)');if(!(RN.RUNNER_NAMES||[]).includes('pytest'))fail('RUNNER_NAMES senza pytest');\neq(RN.parseTestCommand('python -m pytest -p no:cacheprovider t/test_a.py'),{runner:'pytest',tests:['t/test_a.py']},'parseTestCommand con python (caso 1)');\neq(RN.parseTestCommand('python3 -m pytest -p no:cacheprovider t/test_a.py t/test_b.py'),{runner:'pytest',tests:['t/test_a.py','t/test_b.py']},'parseTestCommand con python3 (caso 1)');\neq(RN.parseTestCommand('python -m pytest -p no:cacheprovider -x t/test_a.py'),null,'parseTestCommand con un token - dopo il prefisso');\neq(RN.formatTestCommand('pytest',['t/test_a.py']),'python -m pytest -p no:cacheprovider t/test_a.py','formatTestCommand pytest canonico');\neq(RN.formatTestCommand('pytest',RN.parseTestCommand('python3 -m pytest -p no:cacheprovider t/test_a.py').tests),'python -m pytest -p no:cacheprovider t/test_a.py','python3 riportato a python');\neq(RN.runArgs('pytest',['t/test_a.py']),['-m','pytest','-p','no:cacheprovider','t/test_a.py'],'runArgs pytest');\neq(RN.bailCommand('pytest',['t/test_a.py']).split(' ').slice(-2),['--runner=pytest','t/test_a.py'],'bailCommand pytest');\nconst BV={\"node\":{\"f\":\"node --test t/a.test.cjs\",\"run\":[\"--test\",\"t/a.test.cjs\"],\"parse\":{\"runner\":\"node\",\"tests\":[\"t/a.test.cjs\"],\"flags\":[]},\"bail\":\"node tools/ub-quality/bail-runner.cjs t/a.test.cjs\"},\"vitest\":{\"f\":\"node node_modules/vitest/vitest.mjs run t/a.test.cjs\",\"run\":[\"node_modules/vitest/vitest.mjs\",\"run\",\"t/a.test.cjs\"],\"parse\":{\"runner\":\"vitest\",\"tests\":[\"t/a.test.cjs\"]},\"bail\":\"node tools/ub-quality/bail-runner.cjs --runner=vitest t/a.test.cjs\"},\"jest\":{\"f\":\"node node_modules/jest/bin/jest.js --runInBand --runTestsByPath t/a.test.cjs\",\"run\":[\"node_modules/jest/bin/jest.js\",\"--runInBand\",\"--runTestsByPath\",\"t/a.test.cjs\"],\"parse\":{\"runner\":\"jest\",\"tests\":[\"t/a.test.cjs\"]},\"bail\":\"node tools/ub-quality/bail-runner.cjs --runner=jest t/a.test.cjs\"}};\nfor(const r of ['node','vitest','jest']){const f=RN.formatTestCommand(r,['t/a.test.cjs']);eq({f,run:RN.runArgs(r,['t/a.test.cjs'],'22.0.0'),parse:RN.parseTestCommand(f),bail:RN.bailCommand(r,['t/a.test.cjs'])},BV[r],r+': format, run, parse e bail invariati rispetto alla base (caso 2)')}\nconst X0=tmp();eq(RN.runnerVersion(X0,'pytest'),null,'runnerVersion pytest');\nconst nm=x=>String(x==null?'':x).replace(/\\\\/g,'/');const ex=(root,pl)=>nm(RN.executable('pytest',root,pl));\nconst at=(root,rel,pl,m)=>{const v=ex(root,pl);if(v!==rel&&v!==nm(path.join(root,rel)))fail(m+': atteso '+rel+' (relativo o assoluto in '+root+'), trovato '+v)};\nconst mk=(root,rel)=>{fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});fs.writeFileSync(path.join(root,rel),'')};\neq(ex(X0,'linux'),'python3','executable pytest senza venv su posix (caso 3)');eq(ex(X0,'win32'),'python','executable pytest senza venv su win32 (caso 3)');\nconst X1=tmp();mk(X1,'venv/bin/python');at(X1,'venv/bin/python','linux','executable con venv/bin/python');mk(X1,'.venv/bin/python');at(X1,'.venv/bin/python','linux','executable: .venv/bin/python prima di venv/bin/python');\nconst X2=tmp();mk(X2,'venv/Scripts/python.exe');at(X2,'venv/Scripts/python.exe','win32','executable con venv/Scripts/python.exe');mk(X2,'.venv/Scripts/python.exe');at(X2,'.venv/Scripts/python.exe','win32','executable: .venv/Scripts/python.exe prima di venv/Scripts/python.exe');\neq(RN.executable('node',X1,'linux'),process.execPath,'executable node (caso 4)');eq(RN.executable('vitest',X1,'linux'),process.execPath,'executable vitest');\nif(!/executable\\(/.test(SRC('tools/ub-quality/bail-runner.cjs')))fail('bail-runner.cjs non lancia runners.executable(runner, root)');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_ruff",
+      "objective": "Analisi statica Ruff 0.16.9: regole, runner, installazione con hash, registro analyzers, lint/compare/backlog/receipt/attempts per due analizzatori e misura iniziale ruff-baseline.json.",
+      "contract": ".icm/qualita-python/03_ruff/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-python/input/base.txt",
+        ".icm/qualita-python/input/decisione.md",
+        ".icm/qualita-python/input/emendamenti.md",
+        ".icm/qualita-python/input/hashes.txt",
+        ".icm/qualita-python/02_runner/output/qualita-python-001/handoff.md",
+        "tools/static-analysis/eslint-rules.cjs",
+        "tools/static-analysis/eslint-runner.cjs",
+        "tools/static-analysis/lint-tools.cjs",
+        "tools/static-analysis/analyzers.cjs",
+        "tools/static-analysis/lint.cjs",
+        "tools/static-analysis/lint-compare.cjs",
+        "tools/static-analysis/lint-backlog.cjs",
+        ".claude/routing/lint-receipt.cjs",
+        ".claude/routing/attempts.cjs",
+        "tests/lint.test.cjs",
+        "tests/lint-tools.test.cjs",
+        "tests/lint-compare.test.cjs",
+        "tests/lint-backlog.test.cjs",
+        "tests/lint-receipt.test.cjs",
+        "tests/attempts.test.cjs",
+        "tests/attempts-hook.test.cjs",
+        "tests/eslint-runner.test.cjs",
+        "tests/kit-static-analysis.test.cjs"
+      ],
+      "outputs": [
+        "tools/static-analysis/ruff-rules.cjs",
+        "tools/static-analysis/ruff-runner.cjs",
+        "tools/static-analysis/ruff/requirements.txt",
+        ".caronte/lint/ruff-baseline.json",
+        "tools/static-analysis/lint-tools.cjs",
+        "tools/static-analysis/analyzers.cjs",
+        "tools/static-analysis/lint.cjs",
+        "tools/static-analysis/lint-compare.cjs",
+        "tools/static-analysis/lint-backlog.cjs",
+        ".claude/routing/lint-receipt.cjs",
+        ".claude/routing/attempts.cjs",
+        "tests/ruff-lint.test.cjs",
+        "tests/lint.test.cjs",
+        "tests/lint-tools.test.cjs",
+        "tests/lint-compare.test.cjs",
+        "tests/lint-backlog.test.cjs",
+        "tests/lint-receipt.test.cjs",
+        "tests/attempts.test.cjs",
+        ".icm/qualita-python/03_ruff/output/quality.json",
+        ".icm/qualita-python/03_ruff/output/review.json",
+        ".icm/qualita-python/03_ruff/output/qualita-python-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_runner"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),crypto=require('crypto');\nconst S='03_ruff',R='.icm/qualita-python',D=R+'/'+S+'/output',H=D+'/qualita-python-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\"tools/static-analysis/ruff-rules.cjs\",\"tools/static-analysis/ruff-runner.cjs\",\"tools/static-analysis/ruff/requirements.txt\",\".caronte/lint/ruff-baseline.json\",\"tools/static-analysis/lint-tools.cjs\",\"tools/static-analysis/analyzers.cjs\",\"tools/static-analysis/lint.cjs\",\"tools/static-analysis/lint-compare.cjs\",\"tools/static-analysis/lint-backlog.cjs\",\".claude/routing/lint-receipt.cjs\",\".claude/routing/attempts.cjs\",\"tests/ruff-lint.test.cjs\"],CHG=[\"tools/static-analysis/lint-tools.cjs\",\"tools/static-analysis/analyzers.cjs\",\"tools/static-analysis/lint.cjs\",\"tools/static-analysis/lint-compare.cjs\",\"tools/static-analysis/lint-backlog.cjs\",\".claude/routing/lint-receipt.cjs\",\".claude/routing/attempts.cjs\"],TESTS=[\"tests/ruff-lint.test.cjs\",\"tests/eslint-rules.test.cjs\",\"tests/lint.test.cjs\",\"tests/lint-tools.test.cjs\",\"tests/lint-compare.test.cjs\",\"tests/lint-backlog.test.cjs\",\"tests/lint-receipt.test.cjs\",\"tests/attempts.test.cjs\",\"tests/attempts-hook.test.cjs\",\"tests/eslint-runner.test.cjs\",\"tests/kit-static-analysis.test.cjs\"],RT=[\"tests/ruff-lint.test.cjs\",\"tests/lint.test.cjs\",\"tests/lint-tools.test.cjs\",\"tests/lint-compare.test.cjs\",\"tests/lint-backlog.test.cjs\",\"tests/lint-receipt.test.cjs\",\"tests/attempts.test.cjs\"],NEW=[\"tests/ruff-lint.test.cjs\"],KEEP=[\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/hooks/delegation-context.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\",\".caronte/lint/eslint-exceptions.json\",\"install.cjs\",\"auto-update.cjs\",\"formal/gate.cjs\",\"formal/properties.json\",\"formal/suites/ts-quality.json\",\"formal/ts-quality/properties.json\",\"formal/ts-quality/queries.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\"tools/static-analysis/eslint-runner.cjs\"],FLOOR=[\"tests/lint.test.cjs\",\"tests/lint-tools.test.cjs\",\"tests/lint-compare.test.cjs\",\"tests/lint-backlog.test.cjs\",\"tests/lint-receipt.test.cjs\",\"tests/attempts.test.cjs\",\"tests/attempts-hook.test.cjs\",\"tests/eslint-runner.test.cjs\",\"tests/kit-static-analysis.test.cjs\"],NEWF=[\"tools/static-analysis/ruff-rules.cjs\",\"tools/static-analysis/ruff-runner.cjs\",\"tools/static-analysis/ruff/requirements.txt\",\".caronte/lint/ruff-baseline.json\",\"tests/ruff-lint.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/python|pytest|ruff|pip|win32/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst TMP=[],tmp=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-py-'));TMP.push(d);return d};process.on('exit',()=>{for(const d of TMP)try{fs.rmSync(d,{recursive:true,force:true})}catch{}});\nfor(const f of NEWF)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nconst SRC=f=>fs.readFileSync(f,'utf8'),HAS=(f,list)=>{const t=SRC(f);for(const s of list)if(!t.includes(s))fail(f+': testo atteso assente: '+JSON.stringify(s))};\nconst RR=require(path.resolve('tools/static-analysis/ruff-rules.cjs'));for(const k of ['RULES','OFF','TEST_OFF'])if(!RR[k]||typeof RR[k]!=='object')fail('ruff-rules.cjs non esporta l\\'oggetto '+k);if(!(RR.LINT_FILE instanceof RegExp)||typeof RR.rulesSha256!=='function')fail('ruff-rules.cjs: LINT_FILE (RegExp) e rulesSha256 (funzione) come in eslint-rules.cjs');\nconst cd=k=>String(k).replace(/^ruff\\//,'');const by=s=>Object.keys(RR.RULES).filter(k=>(RR.RULES[k]||{}).severity===s&&cd(k)!=='syntax-error').map(cd).sort();\neq(by('alta'),[\"B006\",\"B023\",\"F632\",\"F701\",\"F702\",\"F706\",\"F811\",\"F821\",\"S102\",\"S301\",\"S307\",\"S506\",\"S602\"],'codici Ruff alta');eq(by('media'),[\"B017\",\"B904\",\"BLE001\",\"F401\",\"F841\",\"PLW0603\",\"RUF006\",\"S108\",\"S110\",\"S112\",\"S113\",\"S310\",\"S324\"],'codici Ruff media');eq(by('bassa'),[\"B007\",\"B009\",\"B010\",\"E711\",\"E712\",\"E721\",\"PLW2901\",\"RUF015\"],'codici Ruff bassa');\neq(Object.keys(RR.RULES).map(cd).filter(c=>c!=='syntax-error').length,34,'numero di codici Ruff attivi (solo codici espliciti)');\neq(Object.keys(RR.TEST_OFF).map(cd).sort(),['S108','S113','S310'],'TEST_OFF di Ruff');\nconst off=c=>RR.OFF[c]||RR.OFF['ruff/'+c];eq([off('C901'),off('PLR0913'),off('S101'),off('S105')],['La complessità la misura crapper.','La complessità la misura crapper.','assert è il modo di pytest.','Falsi positivi sui nomi.'],'motivi di OFF in ruff-rules.cjs');\neq([RR.LINT_FILE.test('pkg/a.py'),RR.LINT_FILE.test('a.cjs'),RR.LINT_FILE.test('README.md')],[true,false,false],'LINT_FILE di Ruff');\nconst RW=require(path.resolve('tools/static-analysis/ruff-runner.cjs'));if(typeof RW.toFindings!=='function')fail('ruff-runner.cjs non esporta toFindings(filePath, messages)');\neq(RW.toFindings('pkg/a.py',[{code:'F401',message:'m1',location:{row:3,column:2}},{code:null,message:'m2',location:{row:1,column:1}}]),[{path:'pkg/a.py',ruleId:'ruff/F401',line:3,column:2,message:'m1'},{path:'pkg/a.py',ruleId:'ruff/syntax-error',line:1,column:1,message:'m2'}],'ruff-runner toFindings');\nHAS('tools/static-analysis/ruff-runner.cjs',['--isolated','--no-cache','--output-format','--select','--ignore-noqa']);\nconst AZ=require(path.resolve('tools/static-analysis/analyzers.cjs'));eq([(AZ.analyzerFor('pkg/a.py')||{}).id,(AZ.analyzerFor('src/a.cjs')||{}).id,AZ.analyzerFor('README.md')||null],['ruff','eslint',null],'analyzerFor per .py, .cjs e .md');\n{const az=typeof AZ.analyzerById==='function'?AZ.analyzerById('ruff'):null;eq(az?[az.baseline,az.exceptions]:null,['.caronte/lint/ruff-baseline.json','.caronte/lint/ruff-exceptions.json'],'analyzers.cjs: baseline ed eccezioni di ruff');}\nconst RQ=SRC('tools/static-analysis/ruff/requirements.txt');if(!/^ruff==0\\.16\\.9\\b/m.test(RQ))fail('requirements.txt senza ruff==0.16.9');for(const h of SRC(R+'/input/hashes.txt').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean))if(!RQ.includes(h))fail('requirements.txt senza '+h);\nHAS('tools/static-analysis/lint-tools.cjs',['pip non disponibile o installazione fallita (','--require-hashes','--no-deps','--only-binary=:all:','--no-compile','--target']);{const LT=require(path.resolve('tools/static-analysis/lint-tools.cjs'));if(typeof LT.checkRuff!=='function')fail('lint-tools.cjs non esporta checkRuff');const HINT='; esegui node tools/static-analysis/lint-tools.cjs install ruff',lt=tmp(),opt={env:{CARONTE_LINT_TOOLS:lt},home:lt,platform:'linux'};const sha8=crypto.createHash('sha256').update(SRC('tools/static-analysis/ruff/requirements.txt').replace(/\\r\\n/g,'\\n')).digest('hex');const c1=LT.checkRuff(opt);eq([c1.ok,c1.dir,c1.errors],[false,path.join(lt,'ruff-'+sha8.slice(0,8)),['analizzatore mancante: ruff'+HINT]],'lint-tools checkRuff senza installazione (cartella da ruff/requirements.txt, messaggio esatto)');const bin=path.join(c1.dir,'bin','ruff');fs.mkdirSync(path.dirname(bin),{recursive:true});fs.writeFileSync(bin,'finto');fs.writeFileSync(path.join(c1.dir,'manifest.json'),JSON.stringify({version:1,reqSha256:sha8,ruff:'0.0.1',binSha256:crypto.createHash('sha256').update('finto').digest('hex')}));const c2=LT.checkRuff(opt);eq([c2.ok,c2.errors],[false,['analizzatore alterato: ruff (atteso 0.16.9, trovato 0.0.1)'+HINT]],'lint-tools checkRuff con versione alterata (messaggio esatto)');}\nfor(const f of ['.claude/routing/attempts.cjs','.claude/routing/lint-receipt.cjs'])HAS(f,['lintPython']);\nconst BL=JSON.parse(SRC('.caronte/lint/ruff-baseline.json'));if(BL.version!==1||BL.analyzer!=='ruff'||!/0\\.16\\.9/.test(String(BL.tool))||!Array.isArray(BL.entries))fail('ruff-baseline.json: attesi version 1, analyzer ruff, tool con 0.16.9 ed entries');\nfor(const e of BL.entries){if(!/^ruff\\//.test(String(e.rule))||!['alta','media','bassa'].includes(e.severity)||!/\\.py$/.test(String(e.path)))fail('voce di ruff-baseline.json non valida: '+JSON.stringify(e));if(git(['cat-file','-e',B+':'+e.path])!==0)fail('ruff-baseline.json cita un file assente alla base: '+e.path)}\neq([BL.entries.length,new Set(BL.entries.map(e=>e.path)).size],[13,6],'misura iniziale di Ruff (E2: 13 problemi in 6 file .py)');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "04_ricevuta",
+      "objective": "ub-quality e quality-receipt per pytest (prerequisiti, copertura, dryer, mutator, scelta dei test, lintPython, ricevuta python). policy.cjs, policy.json e tests/policy.test.cjs sono input: la loro ricevuta e in 05_integrazione.",
+      "contract": ".icm/qualita-python/04_ricevuta/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-python/input/base.txt",
+        ".icm/qualita-python/input/decisione.md",
+        ".icm/qualita-python/input/emendamenti.md",
+        ".icm/qualita-python/01_modelli/output/qualita-python-001/handoff.md",
+        ".icm/qualita-python/02_runner/output/qualita-python-001/handoff.md",
+        ".icm/qualita-python/03_ruff/output/qualita-python-001/handoff.md",
+        ".claude/routing/runners.cjs",
+        "tools/static-analysis/analyzers.cjs",
+        ".claude/routing/lint-receipt.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/policy.json",
+        "tests/quality-receipt.test.cjs",
+        "tests/quality-receipt-runners.test.cjs",
+        "tests/quality-receipt-lint.test.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/ub-quality-lint.test.cjs",
+        "tests/ub-quality-select-ts.test.cjs",
+        "tests/light-path.test.cjs",
+        "tests/policy.test.cjs"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "tests/quality-receipt-python.test.cjs",
+        "tests/ub-quality-python.test.cjs",
+        "tests/quality-receipt-runners.test.cjs",
+        "tests/light-path.test.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/quality-receipt.test.cjs",
+        ".icm/qualita-python/04_ricevuta/output/quality.json",
+        ".icm/qualita-python/04_ricevuta/output/review.json",
+        ".icm/qualita-python/04_ricevuta/output/qualita-python-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_modelli",
+        "02_runner",
+        "03_ruff"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),crypto=require('crypto');\nconst S='04_ricevuta',R='.icm/qualita-python',D=R+'/'+S+'/output',H=D+'/qualita-python-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\"tools/ub-quality/ub-quality.cjs\",\".claude/routing/quality-receipt.cjs\",\"tests/quality-receipt-python.test.cjs\",\"tests/ub-quality-python.test.cjs\"],CHG=[\"tools/ub-quality/ub-quality.cjs\",\".claude/routing/quality-receipt.cjs\"],TESTS=[\"tests/quality-receipt-python.test.cjs\",\"tests/ub-quality-python.test.cjs\",\"tests/quality-receipt.test.cjs\",\"tests/quality-receipt-runners.test.cjs\",\"tests/quality-receipt-lint.test.cjs\",\"tests/ub-quality.test.cjs\",\"tests/ub-quality-lint.test.cjs\",\"tests/ub-quality-select-ts.test.cjs\",\"tests/light-path.test.cjs\",\"tests/policy.test.cjs\"],RT=[\"tests/quality-receipt-python.test.cjs\",\"tests/ub-quality-python.test.cjs\",\"tests/quality-receipt.test.cjs\",\"tests/quality-receipt-lint.test.cjs\",\"tests/ub-quality.test.cjs\",\"tests/ub-quality-lint.test.cjs\",\"tests/policy.test.cjs\"],NEW=[\"tests/quality-receipt-python.test.cjs\",\"tests/ub-quality-python.test.cjs\"],KEEP=[\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/hooks/delegation-context.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\",\".caronte/lint/eslint-exceptions.json\",\"install.cjs\",\"auto-update.cjs\",\"formal/gate.cjs\",\"formal/properties.json\",\"formal/suites/ts-quality.json\",\"formal/ts-quality/properties.json\",\"formal/ts-quality/queries.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\"tools/static-analysis/eslint-runner.cjs\"],FLOOR=[\"tests/quality-receipt.test.cjs\",\"tests/quality-receipt-runners.test.cjs\",\"tests/quality-receipt-lint.test.cjs\",\"tests/ub-quality.test.cjs\",\"tests/ub-quality-lint.test.cjs\",\"tests/ub-quality-select-ts.test.cjs\",\"tests/light-path.test.cjs\",\"tests/policy.test.cjs\"],NEWF=[\"tests/quality-receipt-python.test.cjs\",\"tests/ub-quality-python.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/python|pytest|coverage|ruff|win32/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst TMP=[],tmp=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-py-'));TMP.push(d);return d};process.on('exit',()=>{for(const d of TMP)try{fs.rmSync(d,{recursive:true,force:true})}catch{}});\nfor(const f of NEWF)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nconst SRC=f=>fs.readFileSync(f,'utf8'),HAS=(f,list)=>{const t=SRC(f);for(const s of list)if(!t.includes(s))fail(f+': testo atteso assente: '+JSON.stringify(s))};\nconst QR=require(path.resolve('.claude/routing/quality-receipt.cjs'));if(!(QR.TEST_PATTERN instanceof RegExp)||!(QR.DRY_EXT instanceof Set))fail('quality-receipt.cjs: TEST_PATTERN e DRY_EXT non esportati');\neq(['pkg/conftest.py','conftest.py','tests/test_calc.py','src/calc.py','src/a.cjs'].map(f=>QR.TEST_PATTERN.test(f)),[true,true,true,false,false],'TEST_PATTERN con conftest.py');\neq(['.py','.cjs'].map(x=>QR.DRY_EXT.has(x)),[true,true],'DRY_EXT con .py');\nHAS('.claude/routing/quality-receipt.cjs',['ricevuta Python incompleta: mancano le versioni di Python o pytest; rigenera la ricevuta','lintPython']);\nconst UQ=require(path.resolve('tools/ub-quality/ub-quality.cjs'));if(typeof UQ.pythonSources!=='function')fail('ub-quality.cjs non esporta pythonSources(files)');\neq(UQ.pythonSources(['pkg/b/c.py','calc.py','tests/test_a.py','pkg/a.py','conftest.py','lib/x_test.py']),'calc,pkg','pythonSources: prima cartella o modulo nella radice, senza test, unici, ordinati');\nif(typeof UQ.probeFailure!=='function'||typeof UQ.lcovPath!=='function')fail('ub-quality.cjs non esporta probeFailure(py,res) e lcovPath(root,runner)');\neq([UQ.probeFailure('/p/py',{status:1,stderr:\"ModuleNotFoundError: No module named 'pytest'\"}),UQ.probeFailure('/p/py',{status:1,stderr:\"ModuleNotFoundError: No module named 'coverage'\"}),UQ.probeFailure('/p/py',{error:new Error('ENOENT')})],[\"pytest non trovato nell'interprete /p/py: installalo nel progetto (Caronte non installa dipendenze)\",\"copertura Python non disponibile: manca il modulo coverage nell'interprete /p/py; installalo nel progetto (Caronte non installa dipendenze)\",'interprete Python non trovato: crea .venv o rendi disponibile python3'],'probeFailure: messaggi esatti dei prerequisiti Python mancanti');\neq([UQ.lcovPath('/r','pytest'),UQ.lcovPath('/r','node')],[path.join('/r','target','coverage','python','lcov.info'),path.join('/r','coverage','lcov.info')],'lcovPath: lcov di pytest in target/coverage/python/lcov.info, degli altri runner in coverage/lcov.info');\nHAS('tools/ub-quality/ub-quality.cjs',['interprete Python non trovato: crea .venv o rendi disponibile python3',\"pytest non trovato nell'interprete \",\"copertura Python non disponibile: manca il modulo coverage nell'interprete \",'pytest: nessun test raccolto in ',' (exit 5): controlla nome del file e selettore',\"if (runner === 'pytest') return true;\",'__caronte_canary__.py','--use-existing-coverage','PYTHONDONTWRITEBYTECODE','lintPython','import sys,pytest,coverage;print(sys.version.split()[0],pytest.__version__,coverage.__version__)','executable(']);\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "05_integrazione",
+      "objective": "CI (formal py-quality, lint con ruff), CHANGELOG, GUIDA, CONSEGNA, skill ub-mode e correggi-lint, decisione e confronto formale, previous-files.json; percorso leggero con pytest e .py (policy.cjs, policy.json, tests/policy.test.cjs) con ricevuta propria e test mirato tests/policy.test.cjs.",
+      "contract": ".icm/qualita-python/05_integrazione/CONTEXT.md",
+      "inputs": [
+        ".icm/qualita-python/input/base.txt",
+        ".icm/qualita-python/input/decisione.md",
+        ".icm/qualita-python/input/emendamenti.md",
+        ".icm/qualita-python/01_modelli/output/qualita-python-001/handoff.md",
+        ".icm/qualita-python/02_runner/output/qualita-python-001/handoff.md",
+        ".icm/qualita-python/03_ruff/output/qualita-python-001/handoff.md",
+        ".icm/qualita-python/04_ricevuta/output/qualita-python-001/handoff.md",
+        ".github/workflows/tests.yml",
+        "CHANGELOG.md",
+        "GUIDA.md",
+        ".claude/routing/CONSEGNA.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".claude/skills/correggi-lint/SKILL.md",
+        "docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md",
+        "docs/confronto-formale.md",
+        "previous-files.json",
+        ".claude/routing/quality-receipt.cjs",
+        "tests/claude-md-corto.test.cjs",
+        "tests/procedure-skill.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        "tests/routing.test.cjs",
+        "tests/rtk-allow.test.cjs",
+        "tests/regole-sviluppo.test.cjs",
+        "tests/ptc-run-policy.test.cjs",
+        "tests/ptc-mcp-install.test.cjs",
+        "tests/ptc-v3-install.test.cjs",
+        "tests/autopilot-install.test.cjs",
+        "tests/formal-baseline-routing.test.cjs",
+        "tests/kit-static-analysis.test.cjs"
+      ],
+      "outputs": [
+        ".github/workflows/tests.yml",
+        "CHANGELOG.md",
+        "GUIDA.md",
+        ".claude/routing/CONSEGNA.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        ".claude/skills/correggi-lint/SKILL.md",
+        "docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md",
+        "docs/confronto-formale.md",
+        "previous-files.json",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/policy.json",
+        "tests/policy.test.cjs",
+        ".icm/qualita-python/05_integrazione/output/quality.json",
+        ".icm/qualita-python/05_integrazione/output/review.json",
+        ".icm/qualita-python/05_integrazione/output/qualita-python-001/handoff.md"
+      ],
+      "dependsOn": [
+        "04_ricevuta"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os'),crypto=require('crypto');\nconst S='05_integrazione',R='.icm/qualita-python',D=R+'/'+S+'/output',H=D+'/qualita-python-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\".github/workflows/tests.yml\",\"CHANGELOG.md\",\"GUIDA.md\",\".claude/routing/CONSEGNA.md\",\".claude/skills/ub-mode/SKILL.md\",\".claude/skills/correggi-lint/SKILL.md\",\"docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md\",\"docs/confronto-formale.md\",\"previous-files.json\",\".claude/routing/policy.cjs\",\".claude/routing/policy.json\",\"tests/policy.test.cjs\"],CHG=[\".github/workflows/tests.yml\",\"CHANGELOG.md\",\"GUIDA.md\",\".claude/routing/CONSEGNA.md\",\".claude/skills/ub-mode/SKILL.md\",\".claude/skills/correggi-lint/SKILL.md\",\"docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md\",\"docs/confronto-formale.md\",\"previous-files.json\",\".claude/routing/policy.cjs\",\".claude/routing/policy.json\",\"tests/policy.test.cjs\"],TESTS=[\"tests/claude-md-corto.test.cjs\",\"tests/procedure-skill.test.cjs\",\"tests/kit-extra-assets.test.cjs\",\"tests/routing.test.cjs\",\"tests/rtk-allow.test.cjs\",\"tests/regole-sviluppo.test.cjs\",\"tests/ptc-run-policy.test.cjs\",\"tests/ptc-mcp-install.test.cjs\",\"tests/ptc-v3-install.test.cjs\",\"tests/autopilot-install.test.cjs\",\"tests/formal-baseline-routing.test.cjs\",\"tests/kit-static-analysis.test.cjs\",\"tests/policy.test.cjs\"],RT=[\"tests/policy.test.cjs\"],NEW=[],KEEP=[\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/hooks/delegation-context.cjs\",\"CLAUDE.md\",\"package.json\",\".caronte/lint/eslint-baseline.json\",\".caronte/lint/eslint-exceptions.json\",\"install.cjs\",\"auto-update.cjs\",\"formal/gate.cjs\",\"formal/properties.json\",\"formal/suites/ts-quality.json\",\"formal/ts-quality/properties.json\",\"formal/ts-quality/queries.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\"tools/static-analysis/eslint-runner.cjs\"],FLOOR=[\"tests/claude-md-corto.test.cjs\",\"tests/procedure-skill.test.cjs\",\"tests/kit-extra-assets.test.cjs\",\"tests/routing.test.cjs\",\"tests/rtk-allow.test.cjs\",\"tests/regole-sviluppo.test.cjs\",\"tests/ptc-run-policy.test.cjs\",\"tests/ptc-mcp-install.test.cjs\",\"tests/ptc-v3-install.test.cjs\",\"tests/autopilot-install.test.cjs\",\"tests/formal-baseline-routing.test.cjs\",\"tests/policy.test.cjs\"],NEWF=[];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/python|pytest|ruff|win32/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst TMP=[],tmp=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'icm-py-'));TMP.push(d);return d};process.on('exit',()=>{for(const d of TMP)try{fs.rmSync(d,{recursive:true,force:true})}catch{}});\nfor(const f of NEWF)if(git(['cat-file','-e',B+':'+f])===0)fail(f+' deve essere nuovo rispetto a '+B);\nconst SRC=f=>fs.readFileSync(f,'utf8'),HAS=(f,list)=>{const t=SRC(f);for(const s of list)if(!t.includes(s))fail(f+': testo atteso assente: '+JSON.stringify(s))};\nconst Y=SRC('.github/workflows/tests.yml');for(const s of ['formal/gate.cjs --suite formal/suites/py-quality.json','formal/gate.cjs --suite formal/suites/ts-quality.json','lint-tools.cjs install'])if(!Y.includes(s))fail('tests.yml senza '+s);if(!/ruff/.test(Y))fail('tests.yml: il lavoro lint non installa ne usa ruff');\nfor(const f of ['GUIDA.md','CHANGELOG.md','.claude/routing/CONSEGNA.md','.claude/skills/ub-mode/SKILL.md'])if(!/pytest/.test(SRC(f)))fail(f+' non documenta pytest');\nif(!/ruff/i.test(SRC('.claude/skills/correggi-lint/SKILL.md')))fail('correggi-lint/SKILL.md non documenta ruff');\nHAS('docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md',['ruff-baseline.json','lintPython']);HAS('docs/confronto-formale.md',['py-quality']);\nconst PF=JSON.parse(SRC('previous-files.json')).sidebarHashes||{};for(const f of ['.claude/routing/CONSEGNA.md','.claude/skills/ub-mode/SKILL.md']){const g=cp.spawnSync('git',['show',B+':'+f]);if(g.status!==0)fail('git show '+B+':'+f+' fallito');const hs=[g.stdout,Buffer.from(g.stdout.toString('utf8').replace(/\\r\\n/g,'\\n'))].map(b=>crypto.createHash('sha256').update(b).digest('hex'));if(!Array.isArray(PF[f])||!hs.some(x=>PF[f].includes(x)))fail('previous-files.json: sidebarHashes[\"'+f+'\"] senza l\\'hash della versione '+B)}\nconst LP=(JSON.parse(SRC('.claude/routing/policy.json')).lightPath)||{};eq([(LP.qualityRunners||[]).slice().sort(),(LP.qualityExt||[]).includes('.py')],[['jest','node','pytest','vitest'],true],'policy.json lightPath qualityRunners e qualityExt');\nif(!/qualityRunners[^\\n]*'pytest'/.test(SRC('.claude/routing/policy.cjs'))||!/qualityExt[^\\n]*'\\.py'/.test(SRC('.claude/routing/policy.cjs')))fail('policy.cjs: valori predefiniti di qualityRunners e qualityExt senza pytest e .py');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
