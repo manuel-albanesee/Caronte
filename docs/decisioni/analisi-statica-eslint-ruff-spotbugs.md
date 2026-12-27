@@ -3,7 +3,7 @@ id: dec-20261227-analisi-statica
 type: Decision
 description: Analisi statica locale a versione fissata: ESLint con sonarjs, Ruff, SpotBugs, senza server SonarQube
 status: attiva
-revision: 1
+revision: 2
 validFrom: 2026-12-27
 validTo:
 supersedes:
@@ -23,3 +23,7 @@ Si vuole vedere solo ciò che i nuovi sviluppi introducono.
 ## Conseguenze
 
 Si sviluppa dopo TypeScript. La scansione iniziale dei progetti già avviati si studia nella issue 38.
+
+Stato della prima PR: c'è lo strumento per JavaScript e TypeScript (`tools/static-analysis/`), l'elenco dei problemi esistenti e gli avvisi in ub-quality, senza blocco. Il blocco sui problemi nuovi, l'avviso all'utente e il comando di correzione arrivano con la prossima PR.
+
+Regole spente dopo la misura su Caronte, perché oltre il 20% di falsi allarmi nei casi letti: `no-unenclosed-multiline-block` (34 casi su 34 voluti), `updated-loop-counter` (4 su 4) e `no-control-regex` (2 su 2, espressioni con caratteri di controllo scritte apposta).
