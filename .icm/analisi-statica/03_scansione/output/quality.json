@@ -1,0 +1,870 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      2.79,
+      2.17,
+      3.66
+    ]
+  },
+  "stage": "03_scansione",
+  "createdAt": "2026-12-27T03:41:27.409Z",
+  "startedAt": "2026-12-27T03:40:55.503Z",
+  "finishedAt": "2026-12-27T03:41:27.409Z",
+  "testCommand": "node --test tests/lint.test.cjs",
+  "files": [
+    {
+      "path": "tools/static-analysis/lint.cjs",
+      "test": false,
+      "sha256": "da80b42b127f285532923589d4a428dc393405ddc2aa9a8e492f6ca9d1fb829b",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "da80b42b127f285532923589d4a428dc393405ddc2aa9a8e492f6ca9d1fb829b",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/lint.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/lint.test.cjs": {
+              "size": 17652,
+              "sha256": "1493efe5b8a9d0a6fa37ac306519833e1f73364827b97e1d063579a75dd2e2e5"
+            }
+          },
+          "deps": "226b87c7d05319067c4e1349f780cf377c9654023b5c4f56a7fcdc4f4384bdae"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/analisi-statica/03_scansione/output/logs/mutator-1.log",
+          "sha256": "bd75601ed8771e3d8e49055e579fd402ee03ffebab15ac84aa6cff11e5788a91"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/lint.test.cjs",
+        "sites": 79,
+        "killed": 78,
+        "survived": 1,
+        "uncovered": 0,
+        "executed": 79,
+        "forms": [
+          {
+            "id": "defn/toPosix",
+            "line": 20,
+            "endLine": 20,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/normalizeLine",
+            "line": 21,
+            "endLine": 21,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/compare",
+            "line": 22,
+            "endLine": 26,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sha256",
+            "line": 27,
+            "endLine": 27,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/severityOf",
+            "line": 28,
+            "endLine": 28,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lineText",
+            "line": 30,
+            "endLine": 32,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/byLineColumn",
+            "line": 34,
+            "endLine": 36,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withOrdinals",
+            "line": 39,
+            "endLine": 48,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toEntry",
+            "line": 50,
+            "endLine": 54,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/byEntryOrder",
+            "line": 56,
+            "endLine": 58,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fingerprint",
+            "line": 60,
+            "endLine": 62,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/listFiles",
+            "line": 64,
+            "endLine": 72,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readFiles",
+            "line": 74,
+            "endLine": 85,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/notRun",
+            "line": 87,
+            "endLine": 89,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseOutput",
+            "line": 91,
+            "endLine": 100,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runAnalyzer",
+            "line": 102,
+            "endLine": 113,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJson",
+            "line": 115,
+            "endLine": 117,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isCurrent",
+            "line": 119,
+            "endLine": 121,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/analyzeAll",
+            "line": 123,
+            "endLine": 130,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scan",
+            "line": 132,
+            "endLine": 144,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/baselineIds",
+            "line": 146,
+            "endLine": 149,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkFiles",
+            "line": 151,
+            "endLine": 161,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/summary",
+            "line": 163,
+            "endLine": 167,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runScan",
+            "line": 169,
+            "endLine": 177,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runCheck",
+            "line": 179,
+            "endLine": 188,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cli",
+            "line": 190,
+            "endLine": 199,
+            "sites": 13,
+            "killed": 13,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "c325f97e5789",
+            "outcome": "killed"
+          },
+          {
+            "id": "82d0af065064",
+            "outcome": "killed"
+          },
+          {
+            "id": "1fa93fb12e9b",
+            "outcome": "killed"
+          },
+          {
+            "id": "f7f2a9e738e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "c4863eae57cc",
+            "outcome": "killed"
+          },
+          {
+            "id": "020c16630fe4",
+            "outcome": "killed"
+          },
+          {
+            "id": "e637dc8a1aad",
+            "outcome": "killed"
+          },
+          {
+            "id": "0a91ffa29f54",
+            "outcome": "killed"
+          },
+          {
+            "id": "972a214b1b72",
+            "outcome": "killed"
+          },
+          {
+            "id": "8df30e8e710f",
+            "outcome": "killed"
+          },
+          {
+            "id": "28389c6bb7ae",
+            "outcome": "killed"
+          },
+          {
+            "id": "e9ad9127f319",
+            "outcome": "killed"
+          },
+          {
+            "id": "0d6ab0e00119",
+            "outcome": "killed"
+          },
+          {
+            "id": "3a8d6ba31190",
+            "outcome": "killed"
+          },
+          {
+            "id": "efcede99a000",
+            "outcome": "killed"
+          },
+          {
+            "id": "e4242b5aaeef",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e89082fc0a8",
+            "outcome": "killed"
+          },
+          {
+            "id": "964bf8d1067a",
+            "outcome": "killed"
+          },
+          {
+            "id": "559f7eac122a",
+            "outcome": "killed"
+          },
+          {
+            "id": "0d835208aa8f",
+            "outcome": "killed"
+          },
+          {
+            "id": "a6bac99ac013",
+            "outcome": "killed"
+          },
+          {
+            "id": "1737eec7d43c",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec8a14866ae2",
+            "outcome": "killed"
+          },
+          {
+            "id": "a9e7022ec131",
+            "outcome": "killed"
+          },
+          {
+            "id": "a3df753a86a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "d6600d98f6dc",
+            "outcome": "killed"
+          },
+          {
+            "id": "3dc5e8e637c2",
+            "outcome": "killed"
+          },
+          {
+            "id": "7918a59972ba",
+            "outcome": "killed"
+          },
+          {
+            "id": "3411871c54ba",
+            "outcome": "killed"
+          },
+          {
+            "id": "a2a3a12d5e8c",
+            "outcome": "killed"
+          },
+          {
+            "id": "a0fb19b1eff7",
+            "outcome": "killed"
+          },
+          {
+            "id": "9490813936a4",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0fc2f4251c1",
+            "outcome": "killed"
+          },
+          {
+            "id": "31783baaeae8",
+            "outcome": "killed"
+          },
+          {
+            "id": "707ddcd68402",
+            "outcome": "killed"
+          },
+          {
+            "id": "3c011b7366bf",
+            "outcome": "killed"
+          },
+          {
+            "id": "57aafa1d4c32",
+            "outcome": "killed"
+          },
+          {
+            "id": "f818052c310c",
+            "outcome": "killed"
+          },
+          {
+            "id": "7c707bd0db43",
+            "outcome": "killed"
+          },
+          {
+            "id": "364ea40e1890",
+            "outcome": "killed"
+          },
+          {
+            "id": "04600912e292",
+            "outcome": "killed"
+          },
+          {
+            "id": "18ffd2400b4b",
+            "outcome": "killed"
+          },
+          {
+            "id": "f48b94c4cbe7",
+            "outcome": "killed"
+          },
+          {
+            "id": "a2e1c1ec2bbc",
+            "outcome": "killed"
+          },
+          {
+            "id": "a91059b58383",
+            "outcome": "killed"
+          },
+          {
+            "id": "58a90baddcbf",
+            "outcome": "killed"
+          },
+          {
+            "id": "e77a483a9b49",
+            "outcome": "killed"
+          },
+          {
+            "id": "b36792030736",
+            "outcome": "killed"
+          },
+          {
+            "id": "30c7330860e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "d9ffaf5e5700",
+            "outcome": "killed"
+          },
+          {
+            "id": "529922693e2a",
+            "outcome": "killed"
+          },
+          {
+            "id": "71426d41ef48",
+            "outcome": "killed"
+          },
+          {
+            "id": "487ac0e1d249",
+            "outcome": "survived"
+          },
+          {
+            "id": "ff8944a39655",
+            "outcome": "killed"
+          },
+          {
+            "id": "78b99a551f07",
+            "outcome": "killed"
+          },
+          {
+            "id": "df51291ed06b",
+            "outcome": "killed"
+          },
+          {
+            "id": "7a03c550d7bc",
+            "outcome": "killed"
+          },
+          {
+            "id": "38f572dce794",
+            "outcome": "killed"
+          },
+          {
+            "id": "c167692cddce",
+            "outcome": "killed"
+          },
+          {
+            "id": "9c52d7568975",
+            "outcome": "killed"
+          },
+          {
+            "id": "8e46c7514918",
+            "outcome": "killed"
+          },
+          {
+            "id": "87afcd97b6a9",
+            "outcome": "killed"
+          },
+          {
+            "id": "ebe76f4bfb6e",
+            "outcome": "killed"
+          },
+          {
+            "id": "177176b8ae80",
+            "outcome": "killed"
+          },
+          {
+            "id": "3b168821bce3",
+            "outcome": "killed"
+          },
+          {
+            "id": "e50bfe388ba9",
+            "outcome": "killed"
+          },
+          {
+            "id": "f9709c8f60cb",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ed5085654cd",
+            "outcome": "killed"
+          },
+          {
+            "id": "ee896077b109",
+            "outcome": "killed"
+          },
+          {
+            "id": "0fcbebb54a49",
+            "outcome": "killed"
+          },
+          {
+            "id": "d4a444000a1a",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1ba462c72b8",
+            "outcome": "killed"
+          },
+          {
+            "id": "9d6fb43c4731",
+            "outcome": "killed"
+          },
+          {
+            "id": "6d75b0e46bbf",
+            "outcome": "killed"
+          },
+          {
+            "id": "db6a069d85dd",
+            "outcome": "killed"
+          },
+          {
+            "id": "82268d3eb688",
+            "outcome": "killed"
+          },
+          {
+            "id": "e6a059b64507",
+            "outcome": "killed"
+          },
+          {
+            "id": "b10eb4e940c9",
+            "outcome": "killed"
+          },
+          {
+            "id": "25d8c19c8fc1",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/lint.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "8395dbd178014d47c66af3638b08f1333496da80d9a78f1fac13efe801523d4c",
+          "after": "b091e3c292c1d28381d20e3d1fc6d85780882ecd7dc04867819a418505dc6a63"
+        }
+      }
+    },
+    {
+      "path": "tests/lint.test.cjs",
+      "test": true,
+      "sha256": "1493efe5b8a9d0a6fa37ac306519833e1f73364827b97e1d063579a75dd2e2e5"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/analisi-statica/03_scansione/output/logs/lcov.info",
+    "sha256": "ada0fe125beb4c837a43e8050cf6d62df81113d83957c430b39158c114f1d972"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/analisi-statica/03_scansione/output/logs/crapper.log",
+      "logSha256": "ceb82604643f8f403aebad6613a7a23f036965d41431f229cdc75a5855b65748"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/analisi-statica/03_scansione/output/logs/dryer.log",
+      "logSha256": "071e9c49d5d8c209997fb485719f8cea0eea4901638d38cc33e6afdc7b6dfc9f"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/analisi-statica/03_scansione/output/logs/mutator.log",
+      "logSha256": "bd75601ed8771e3d8e49055e579fd402ee03ffebab15ac84aa6cff11e5788a91"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/analisi-statica/03_scansione/output/logs/dry.edn",
+      "sha256": "7d1395ba0984919e42c2c367f2aff54d6bdebc0395f12fa22560d3af6760c07d"
+    },
+    "corpus": {
+      "count": 220,
+      "sha256": "b93f77235251abe81b609e752f47cf225293705b5cf70471f27beb082351c55a"
+    },
+    "analyzed": [
+      {
+        "file": "tools/static-analysis/lint.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/lint.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 126
+  },
+  "crap": [
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "cli",
+      "line": 190,
+      "endLine": 199,
+      "crap": 8
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "listFiles",
+      "line": 64,
+      "endLine": 72,
+      "crap": 7.049
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "parseOutput",
+      "line": 91,
+      "endLine": 100,
+      "crap": 6.0494
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "readFiles",
+      "line": 74,
+      "endLine": 85,
+      "crap": 4.25
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "byEntryOrder",
+      "line": 56,
+      "endLine": 58,
+      "crap": 4
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "isCurrent",
+      "line": 119,
+      "endLine": 121,
+      "crap": 4
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "scan",
+      "line": 132,
+      "endLine": 144,
+      "crap": 4
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "analyzeAll",
+      "line": 123,
+      "endLine": 130,
+      "crap": 3.3333
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "baselineIds",
+      "line": 146,
+      "endLine": 149,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "compare",
+      "line": 22,
+      "endLine": 26,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "lineText",
+      "line": 30,
+      "endLine": 32,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "runAnalyzer",
+      "line": 102,
+      "endLine": 113,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "runCheck",
+      "line": 179,
+      "endLine": 188,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "severityOf",
+      "line": 28,
+      "endLine": 28,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "toEntry",
+      "line": 50,
+      "endLine": 54,
+      "crap": 3
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "byLineColumn",
+      "line": 34,
+      "endLine": 36,
+      "crap": 2
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "checkFiles",
+      "line": 151,
+      "endLine": 161,
+      "crap": 2
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "readJson",
+      "line": 115,
+      "endLine": 117,
+      "crap": 2
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "runScan",
+      "line": 169,
+      "endLine": 177,
+      "crap": 2
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "withOrdinals",
+      "line": 39,
+      "endLine": 48,
+      "crap": 2
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "fingerprint",
+      "line": 60,
+      "endLine": 62,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "normalizeLine",
+      "line": 21,
+      "endLine": 21,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "notRun",
+      "line": 87,
+      "endLine": 89,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "sha256",
+      "line": 27,
+      "endLine": 27,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "summary",
+      "line": 163,
+      "endLine": 167,
+      "crap": 1
+    },
+    {
+      "file": "tools/static-analysis/lint.cjs",
+      "name": "toPosix",
+      "line": 20,
+      "endLine": 20,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "487ac0e1d249",
+      "file": "tools/static-analysis/lint.cjs",
+      "form": "defn/readFiles",
+      "start": 3294,
+      "end": 3295,
+      "line": 74,
+      "endLine": 85
+    }
+  ],
+  "uncovered": []
+}

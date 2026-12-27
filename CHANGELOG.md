@@ -1,5 +1,14 @@
 # Changelog
 
+## Analisi statica per JavaScript e TypeScript (solo avvisi)
+
+- ESLint 10.17.0 ed eslint-plugin-sonarjs 4.2.3, versioni fissate con lockfile, si installano fuori dal repository con `node tools/static-analysis/lint-tools.cjs install`.
+- `node tools/static-analysis/lint.cjs scan` controlla tutto il codice e scrive l'elenco dei problemi esistenti in `.caronte/lint/eslint-baseline.json`. `lint.cjs check <file>` segnala solo i problemi nuovi.
+- ub-quality con `--receipt` lo esegue dopo i tipi e prima di copertura, crapper e mutator e stampa gli avvisi, senza cambiare esito né ricevuta. Se lo strumento manca scrive «lint non eseguito», mai «superato».
+- 22 regole accese e 13 spente, ciascuna con il motivo. Le regole su complessità e duplicati sono spente perché le coprono crapper e dryer.
+- Misure su Caronte: scansione completa in 6 secondi, 208 problemi esistenti, mediana di 1 problema nuovo per PR sulle ultime 10.
+- Limiti: per ora vale nel repository di Caronte e non viene distribuito con il kit. Il blocco sui problemi nuovi, l'avviso all'utente e il comando di correzione arrivano con la prossima PR. Non provato su Windows con lo strumento vero.
+
 ## Controllo qualità per TypeScript
 
 - La ricevuta di qualità accetta anche i test vitest e jest, oltre a `node --test`. Il registro dei runner è in `.claude/routing/runners.cjs`. Le ricevute con `node --test` restano identiche e valide.
