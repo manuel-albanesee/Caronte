@@ -1,0 +1,702 @@
+TAP version 13
+# Subtest: staticCheck: forma a e forma b accettate, fase non di codice ignorata
+ok 1 - staticCheck: forma a e forma b accettate, fase non di codice ignorata
+  ---
+  duration_ms: 1.881793
+  type: 'test'
+  ...
+# Subtest: staticCheck: motivi di rifiuto esatti
+ok 2 - staticCheck: motivi di rifiuto esatti
+  ---
+  duration_ms: 1.767443
+  type: 'test'
+  ...
+# Subtest: staticCheck: forma b con --eval, dir letterale, id+runDir, check e citazioni di altre fasi
+ok 3 - staticCheck: forma b con --eval, dir letterale, id+runDir, check e citazioni di altre fasi
+  ---
+  duration_ms: 0.380439
+  type: 'test'
+  ...
+# Subtest: isCodeStage e literalsOf
+ok 4 - isCodeStage e literalsOf
+  ---
+  duration_ms: 0.141628
+  type: 'test'
+  ...
+# Subtest: parseCommand: forme valide e rifiutate
+ok 5 - parseCommand: forme valide e rifiutate
+  ---
+  duration_ms: 0.328362
+  type: 'test'
+  ...
+# Subtest: isNonHumanPrompt e isHumanRecord
+ok 6 - isNonHumanPrompt e isHumanRecord
+  ---
+  duration_ms: 0.260744
+  type: 'test'
+  ...
+# Subtest: lastHumanPrompt: ultimo prompt umano, righe non valide ignorate, file mancante lancia
+ok 7 - lastHumanPrompt: ultimo prompt umano, righe non valide ignorate, file mancante lancia
+  ---
+  duration_ms: 3.221211
+  type: 'test'
+  ...
+# Subtest: tokenUsage: somma input, output e cache creation dei soli record assistant
+ok 8 - tokenUsage: somma input, output e cache creation dei soli record assistant
+  ---
+  duration_ms: 0.296269
+  type: 'test'
+  ...
+# Subtest: openBackgroundDelegations: apre dal risultato del tool, chiude con la notifica
+ok 9 - openBackgroundDelegations: apre dal risultato del tool, chiude con la notifica
+  ---
+  duration_ms: 0.705372
+  type: 'test'
+  ...
+# Subtest: statePath, readState e writeState
+ok 10 - statePath, readState e writeState
+  ---
+  duration_ms: 86.735466
+  type: 'test'
+  ...
+# Subtest: fingerprint: cambia con manifest e contratti, non con le ricevute; segnala Git sporco
+ok 11 - fingerprint: cambia con manifest e contratti, non con le ricevute; segnala Git sporco
+  ---
+  duration_ms: 440.562947
+  type: 'test'
+  ...
+# Subtest: approve: scrive solo pending, con prompt, scadenza e messaggio esatti
+ok 12 - approve: scrive solo pending, con prompt, scadenza e messaggio esatti
+  ---
+  duration_ms: 383.011994
+  type: 'test'
+  ...
+# Subtest: approve: rifiuti con messaggio esatto e stato intatto
+ok 13 - approve: rifiuti con messaggio esatto e stato intatto
+  ---
+  duration_ms: 554.220607
+  type: 'test'
+  ...
+# Subtest: doppia prova: onPrompt non attiva mai, il primo Stop conferma e blocca con il banner
+ok 14 - doppia prova: onPrompt non attiva mai, il primo Stop conferma e blocca con il banner
+  ---
+  duration_ms: 243.425651
+  type: 'test'
+  ...
+# Subtest: doppia prova: prompt con spazi, messaggi non umani dopo il prompt e origine umana restano validi
+ok 15 - doppia prova: prompt con spazi, messaggi non umani dopo il prompt e origine umana restano validi
+  ---
+  duration_ms: 268.639398
+  type: 'test'
+  ...
+# Subtest: doppia prova: scadenza esatta a 10 minuti ok, un millisecondo oltre rifiuta
+ok 16 - doppia prova: scadenza esatta a 10 minuti ok, un millisecondo oltre rifiuta
+  ---
+  duration_ms: 468.502114
+  type: 'test'
+  ...
+# Subtest: doppia prova: prompt diverso, ultimo prompt umano successivo, impronta cambiata, transcript illeggibile
+ok 17 - doppia prova: prompt diverso, ultimo prompt umano successivo, impronta cambiata, transcript illeggibile
+  ---
+  duration_ms: 968.635106
+  type: 'test'
+  ...
+# Subtest: doppia prova: un altro prompt in pending annulla; lo Stop di un sotto-agente non conferma
+ok 18 - doppia prova: un altro prompt in pending annulla; lo Stop di un sotto-agente non conferma
+  ---
+  duration_ms: 234.205056
+  type: 'test'
+  ...
+# Subtest: conferma con banner insieme a pausa umana, a done e ad attesa
+ok 19 - conferma con banner insieme a pausa umana, a done e ad attesa
+  ---
+  duration_ms: 996.165648
+  type: 'test'
+  ...
+# Subtest: onPrompt: stop e stato
+ok 20 - onPrompt: stop e stato
+  ---
+  duration_ms: 238.224288
+  type: 'test'
+  ...
+# Subtest: onPrompt: i messaggi non umani non comandano nulla
+ok 21 - onPrompt: i messaggi non umani non comandano nulla
+  ---
+  duration_ms: 186.52652
+  type: 'test'
+  ...
+# Subtest: C2/C3 agent-message: il rapporto di un subagent non cambia lo stato, le controprove si
+ok 22 - C2/C3 agent-message: il rapporto di un subagent non cambia lo stato, le controprove si
+  ---
+  duration_ms: 1412.351396
+  type: 'test'
+  ...
+# Subtest: onPrompt: un prompt semplice mette in pausa on e waiting, ignora gli altri stati
+ok 23 - onPrompt: un prompt semplice mette in pausa on e waiting, ignora gli altri stati
+  ---
+  duration_ms: 798.079569
+  type: 'test'
+  ...
+# Subtest: onPrompt: prompt dopo una continuazione senza nuovo lavoro vale come interruzione di Claude Code
+ok 24 - onPrompt: prompt dopo una continuazione senza nuovo lavoro vale come interruzione di Claude Code
+  ---
+  duration_ms: 513.306823
+  type: 'test'
+  ...
+# Subtest: onStop: nessuna azione per sotto-agenti, stato assente o non attivo, stato illeggibile
+ok 25 - onStop: nessuna azione per sotto-agenti, stato assente o non attivo, stato illeggibile
+  ---
+  duration_ms: 468.003363
+  type: 'test'
+  ...
+# Subtest: onStop: un errore interno mette in pausa e non continua
+ok 26 - onStop: un errore interno mette in pausa e non continua
+  ---
+  duration_ms: 169.819011
+  type: 'test'
+  ...
+# Subtest: onStop: blocco con motivazione e stato salvato
+ok 27 - onStop: blocco con motivazione e stato salvato
+  ---
+  duration_ms: 159.79416
+  type: 'test'
+  ...
+# Subtest: onStop: scadenza esatta a 24 ore ok, un millisecondo oltre ferma
+ok 28 - onStop: scadenza esatta a 24 ore ok, un millisecondo oltre ferma
+  ---
+  duration_ms: 311.31718
+  type: 'test'
+  ...
+# Subtest: onStop: impronta cambiata e manifest non valido fermano
+ok 29 - onStop: impronta cambiata e manifest non valido fermano
+  ---
+  duration_ms: 315.72148
+  type: 'test'
+  ...
+# Subtest: onStop: transcript illeggibile mette in pausa
+ok 30 - onStop: transcript illeggibile mette in pausa
+  ---
+  duration_ms: 204.591207
+  type: 'test'
+  ...
+# Subtest: onStop: deleghe in background aperte mettono in attesa, la notifica riprende e blocca
+ok 31 - onStop: deleghe in background aperte mettono in attesa, la notifica riprende e blocca
+  ---
+  duration_ms: 194.622367
+  type: 'test'
+  ...
+# Subtest: onStop: catena completata
+ok 32 - onStop: catena completata
+  ---
+  duration_ms: 319.968083
+  type: 'test'
+  ...
+# Subtest: onStop: fase umana con domanda o senza, controllata prima di tentativi, stalli e limiti
+ok 33 - onStop: fase umana con domanda o senza, controllata prima di tentativi, stalli e limiti
+  ---
+  duration_ms: 532.036983
+  type: 'test'
+  ...
+# Subtest: onStop: seconda fase fallita mette in pausa, la prima no, e la stessa ricevuta non si riconta
+ok 34 - onStop: seconda fase fallita mette in pausa, la prima no, e la stessa ricevuta non si riconta
+  ---
+  duration_ms: 287.243073
+  type: 'test'
+  ...
+# Subtest: onStop: uno stallo si tollera una volta, alla seconda mette in pausa
+ok 35 - onStop: uno stallo si tollera una volta, alla seconda mette in pausa
+  ---
+  duration_ms: 333.724154
+  type: 'test'
+  ...
+# Subtest: onStop: lo stallo riparte da zero se cambia la fase o la ricevuta
+ok 36 - onStop: lo stallo riparte da zero se cambia la fase o la ricevuta
+  ---
+  duration_ms: 509.205397
+  type: 'test'
+  ...
+# Subtest: onStop: limite di token al valore esatto passa, oltre di uno si ferma; la base si sottrae
+ok 37 - onStop: limite di token al valore esatto passa, oltre di uno si ferma; la base si sottrae
+  ---
+  duration_ms: 743.171861
+  type: 'test'
+  ...
+# Subtest: onStop: limite di continuazioni, uguale al massimo ferma, sotto di uno passa
+ok 38 - onStop: limite di continuazioni, uguale al massimo ferma, sotto di uno passa
+  ---
+  duration_ms: 581.201707
+  type: 'test'
+  ...
+# Subtest: onStop: continuazione interrotta da Claude Code, nessun nuovo lavoro assistant
+ok 39 - onStop: continuazione interrotta da Claude Code, nessun nuovo lavoro assistant
+  ---
+  duration_ms: 613.31758
+  type: 'test'
+  ...
+# Subtest: continuationReason: fase di codice con e senza ub-quality, valori predefiniti
+ok 40 - continuationReason: fase di codice con e senza ub-quality, valori predefiniti
+  ---
+  duration_ms: 30.803268
+  type: 'test'
+  ...
+# Subtest: main fingerprint: tre righe e comando di approvazione quando tutto e valido
+ok 41 - main fingerprint: tre righe e comando di approvazione quando tutto e valido
+  ---
+  duration_ms: 126.929652
+  type: 'test'
+  ...
+# Subtest: main fingerprint: Git sporco, fase rifiutata o manifest illeggibile non stampano l approvazione
+ok 42 - main fingerprint: Git sporco, fase rifiutata o manifest illeggibile non stampano l approvazione
+  ---
+  duration_ms: 156.100315
+  type: 'test'
+  ...
+# Subtest: main stop: senza stato e con stato
+ok 43 - main stop: senza stato e con stato
+  ---
+  duration_ms: 185.673465
+  type: 'test'
+  ...
+# Subtest: main: argomenti mancanti, in eccesso o comando sconosciuto stampano l uso
+ok 44 - main: argomenti mancanti, in eccesso o comando sconosciuto stampano l uso
+  ---
+  duration_ms: 0.645272
+  type: 'test'
+  ...
+# Subtest: script da riga di comando: stop senza stato esce con 0
+ok 45 - script da riga di comando: stop senza stato esce con 0
+  ---
+  duration_ms: 91.235914
+  type: 'test'
+  ...
+# Subtest: punto 1, limite di blocchi consecutivi: senza nuovo lavoro assistant resta in pausa, mai done
+ok 46 - punto 1, limite di blocchi consecutivi: senza nuovo lavoro assistant resta in pausa, mai done
+  ---
+  duration_ms: 162.150807
+  type: 'test'
+  ...
+# Subtest: punto 2, Esc: un prompt dopo un blocco senza nuovo lavoro mette in pausa
+ok 47 - punto 2, Esc: un prompt dopo un blocco senza nuovo lavoro mette in pausa
+  ---
+  duration_ms: 152.687511
+  type: 'test'
+  ...
+# Subtest: punto 3, session_id alla ripresa: un altra sessione non eredita lo stato
+ok 48 - punto 3, session_id alla ripresa: un altra sessione non eredita lo stato
+  ---
+  duration_ms: 144.299929
+  type: 'test'
+  ...
+# Subtest: punto 4, campo prompt: assente o vuoto non approva mai e un pending non si conferma da solo
+ok 49 - punto 4, campo prompt: assente o vuoto non approva mai e un pending non si conferma da solo
+  ---
+  duration_ms: 421.805866
+  type: 'test'
+  ...
+# Subtest: punto 5, marcatori di prompt pianificati o di altre sessioni: non confermano l approvazione
+ok 50 - punto 5, marcatori di prompt pianificati o di altre sessioni: non confermano l approvazione
+  ---
+  duration_ms: 1262.072328
+  type: 'test'
+  ...
+# Subtest: C4: un record agent-message non e umano
+ok 51 - C4: un record agent-message non e umano
+  ---
+  duration_ms: 0.177994
+  type: 'test'
+  ...
+# Subtest: punto 6, campo background: l input false non conta, vale il risultato async_launched
+ok 52 - punto 6, campo background: l input false non conta, vale il risultato async_launched
+  ---
+  duration_ms: 330.931047
+  type: 'test'
+  ...
+# Subtest: punto 7, formato della notifica: forme note chiudono, forma ignota lascia in attesa
+ok 53 - punto 7, formato della notifica: forme note chiudono, forma ignota lascia in attesa
+  ---
+  duration_ms: 335.519545
+  type: 'test'
+  ...
+# Subtest: la suite ha 4 casi TLC, nessuna query Z3; la proprieta T01 ha 2 mutanti e una raggiungibilita
+ok 54 - la suite ha 4 casi TLC, nessuna query Z3; la proprieta T01 ha 2 mutanti e una raggiungibilita
+  ---
+  duration_ms: 1.85388
+  type: 'test'
+  ...
+# Subtest: i test collegati in properties.json esistono davvero
+ok 55 - i test collegati in properties.json esistono davvero
+  ---
+  duration_ms: 0.51134
+  type: 'test'
+  ...
+# Subtest: main sulla suite: exit 0 con modello e mutanti attesi, exit 1 se manca un test citato
+ok 56 - main sulla suite: exit 0 con modello e mutanti attesi, exit 1 se manca un test citato
+  ---
+  duration_ms: 46.337264
+  type: 'test'
+  ...
+# Subtest: C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted
+ok 57 - C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted
+  ---
+  duration_ms: 4827.676156
+  type: 'test'
+  ...
+# Subtest: percorso intero: piano, review provata, accept, righe incollate, status 0
+ok 58 - percorso intero: piano, review provata, accept, righe incollate, status 0
+  ---
+  duration_ms: 110.84336
+  type: 'test'
+  ...
+# Subtest: testo cambiato con revision 2: accept rifiuta e lo stato e' da rivalutare
+ok 59 - testo cambiato con revision 2: accept rifiuta e lo stato e' da rivalutare
+  ---
+  duration_ms: 110.609481
+  type: 'test'
+  ...
+# Subtest: testo cambiato senza revision: errore e piano rifiutato
+ok 60 - testo cambiato senza revision: errore e piano rifiutato
+  ---
+  duration_ms: 105.512973
+  type: 'test'
+  ...
+# Subtest: stesso digest con \\r\\n e \\n
+ok 61 - stesso digest con \\r\\n e \\n
+  ---
+  duration_ms: 144.423783
+  type: 'test'
+  ...
+# Subtest: criterio untestable senza accettazione, nell'ordine del piano
+ok 62 - criterio untestable senza accettazione, nell'ordine del piano
+  ---
+  duration_ms: 74.092989
+  type: 'test'
+  ...
+# Subtest: solo i criteri soddisfatti ricevono la riga
+ok 63 - solo i criteri soddisfatti ricevono la riga
+  ---
+  duration_ms: 135.864832
+  type: 'test'
+  ...
+# Subtest: accept rifiuta nell'ordine: ID, requisito, review, cambiamento
+ok 64 - accept rifiuta nell'ordine: ID, requisito, review, cambiamento
+  ---
+  duration_ms: 267.130285
+  type: 'test'
+  ...
+# Subtest: planRequirement: nessun requirement non cambia il piano e requirementRef esterno si scarta
+ok 65 - planRequirement: nessun requirement non cambia il piano e requirementRef esterno si scarta
+  ---
+  duration_ms: 228.73417
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "x.md"
+ok 66 - planRequirement rifiuta il percorso "x.md"
+  ---
+  duration_ms: 1.516819
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs/requisiti/x.txt"
+ok 67 - planRequirement rifiuta il percorso "docs/requisiti/x.txt"
+  ---
+  duration_ms: 2.871386
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs/requisiti/sub/x.md"
+ok 68 - planRequirement rifiuta il percorso "docs/requisiti/sub/x.md"
+  ---
+  duration_ms: 0.489847
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs/requisiti/README.md"
+ok 69 - planRequirement rifiuta il percorso "docs/requisiti/README.md"
+  ---
+  duration_ms: 4.462563
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs/requisiti/../x.md"
+ok 70 - planRequirement rifiuta il percorso "docs/requisiti/../x.md"
+  ---
+  duration_ms: 0.47925
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs\\\\requisiti\\\\x.md"
+ok 71 - planRequirement rifiuta il percorso "docs\\\\requisiti\\\\x.md"
+  ---
+  duration_ms: 0.354964
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "/docs/requisiti/x.md"
+ok 72 - planRequirement rifiuta il percorso "/docs/requisiti/x.md"
+  ---
+  duration_ms: 0.415342
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs/requisiti/"
+ok 73 - planRequirement rifiuta il percorso "docs/requisiti/"
+  ---
+  duration_ms: 0.293266
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso 7
+ok 74 - planRequirement rifiuta il percorso 7
+  ---
+  duration_ms: 0.392953
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso null
+ok 75 - planRequirement rifiuta il percorso null
+  ---
+  duration_ms: 0.276913
+  type: 'test'
+  ...
+# Subtest: planRequirement rifiuta il percorso "docs/requisiti/..md"
+ok 76 - planRequirement rifiuta il percorso "docs/requisiti/..md"
+  ---
+  duration_ms: 0.346446
+  type: 'test'
+  ...
+# Subtest: planRequirement: file mancante, errori, superato, criteri e ritirati
+ok 77 - planRequirement: file mancante, errori, superato, criteri e ritirati
+  ---
+  duration_ms: 2.140624
+  type: 'test'
+  ...
+# Subtest: main accept: senza ID codice 2, data locale predefinita e funzione iniettabile
+ok 78 - main accept: senza ID codice 2, data locale predefinita e funzione iniettabile
+  ---
+  duration_ms: 138.58286
+  type: 'test'
+  ...
+# Subtest: loadReview: null senza review, contenuto con review, ID non valido
+ok 79 - loadReview: null senza review, contenuto con review, ID non valido
+  ---
+  duration_ms: 71.056581
+  type: 'test'
+  ...
+# Subtest: percorso vero: piano red-green, codice, check, review, accept, righe incollate, status 0
+ok 80 - percorso vero: piano red-green, codice, check, review, accept, righe incollate, status 0
+  ---
+  duration_ms: 710.047521
+  type: 'test'
+  ...
+# Subtest: normalizeText: NFC, CRLF, spazi compressi, trim
+ok 81 - normalizeText: NFC, CRLF, spazi compressi, trim
+  ---
+  duration_ms: 1.00539
+  type: 'test'
+  ...
+# Subtest: criterionDigest: primi 12 hex di sha256(id + LF + testo normalizzato)
+ok 82 - criterionDigest: primi 12 hex di sha256(id + LF + testo normalizzato)
+  ---
+  duration_ms: 0.331929
+  type: 'test'
+  ...
+# Subtest: parseRequirement: file valido
+ok 83 - parseRequirement: file valido
+  ---
+  duration_ms: 1.221007
+  type: 'test'
+  ...
+# Subtest: parseRequirement: CRLF e LF danno gli stessi criteri, BOM ignorato
+ok 84 - parseRequirement: CRLF e LF danno gli stessi criteri, BOM ignorato
+  ---
+  duration_ms: 0.463323
+  type: 'test'
+  ...
+# Subtest: parseRequirement: righe fuori dalle sezioni ignorate
+ok 85 - parseRequirement: righe fuori dalle sezioni ignorate
+  ---
+  duration_ms: 0.138513
+  type: 'test'
+  ...
+# Subtest: criterio: testo di 300 caratteri valido, 301 non valido
+ok 86 - criterio: testo di 300 caratteri valido, 301 non valido
+  ---
+  duration_ms: 2.783306
+  type: 'test'
+  ...
+# Subtest: accettazione: digest di 11 e 13 caratteri non validi, di 12 valido
+ok 87 - accettazione: digest di 11 e 13 caratteri non validi, di 12 valido
+  ---
+  duration_ms: 0.364626
+  type: 'test'
+  ...
+# Subtest: righe non valide: ID corto, ritirato malformato, review corta
+ok 88 - righe non valide: ID corto, ritirato malformato, review corta
+  ---
+  duration_ms: 0.153268
+  type: 'test'
+  ...
+# Subtest: front matter: mancante, non chiuso, campi, type, status, revision
+ok 89 - front matter: mancante, non chiuso, campi, type, status, revision
+  ---
+  duration_ms: 0.647213
+  type: 'test'
+  ...
+# Subtest: front matter: revision deve essere un intero positivo
+ok 90 - front matter: revision deve essere un intero positivo
+  ---
+  duration_ms: 0.371775
+  type: 'test'
+  ...
+# Subtest: statusOf: ritirato senza accettazione
+ok 91 - statusOf: ritirato senza accettazione
+  ---
+  duration_ms: 0.210352
+  type: 'test'
+  ...
+# Subtest: statusOf: ritirato con digest uguale
+ok 92 - statusOf: ritirato con digest uguale
+  ---
+  duration_ms: 0.110629
+  type: 'test'
+  ...
+# Subtest: statusOf: ritirato con digest diverso
+ok 93 - statusOf: ritirato con digest diverso
+  ---
+  duration_ms: 0.066148
+  type: 'test'
+  ...
+# Subtest: statusOf: mai accettato
+ok 94 - statusOf: mai accettato
+  ---
+  duration_ms: 0.517127
+  type: 'test'
+  ...
+# Subtest: statusOf: digest uguale, stessa revision
+ok 95 - statusOf: digest uguale, stessa revision
+  ---
+  duration_ms: 0.142651
+  type: 'test'
+  ...
+# Subtest: statusOf: digest uguale, revision minore
+ok 96 - statusOf: digest uguale, revision minore
+  ---
+  duration_ms: 0.061367
+  type: 'test'
+  ...
+# Subtest: statusOf: digest uguale, revision maggiore
+ok 97 - statusOf: digest uguale, revision maggiore
+  ---
+  duration_ms: 0.065987
+  type: 'test'
+  ...
+# Subtest: statusOf: digest diverso, revision minore
+ok 98 - statusOf: digest diverso, revision minore
+  ---
+  duration_ms: 0.053908
+  type: 'test'
+  ...
+# Subtest: statusOf: digest diverso, stessa revision
+ok 99 - statusOf: digest diverso, stessa revision
+  ---
+  duration_ms: 0.098717
+  type: 'test'
+  ...
+# Subtest: statusOf: digest diverso, revision maggiore
+ok 100 - statusOf: digest diverso, revision maggiore
+  ---
+  duration_ms: 0.058611
+  type: 'test'
+  ...
+# Subtest: statusOf: ultima riga vale: vecchia poi nuova
+ok 101 - statusOf: ultima riga vale: vecchia poi nuova
+  ---
+  duration_ms: 0.049393
+  type: 'test'
+  ...
+# Subtest: statusOf: ultima riga vale: nuova poi vecchia
+ok 102 - statusOf: ultima riga vale: nuova poi vecchia
+  ---
+  duration_ms: 0.726284
+  type: 'test'
+  ...
+# Subtest: statusOf: ordine del file e nessun criterio
+ok 103 - statusOf: ordine del file e nessun criterio
+  ---
+  duration_ms: 0.15659
+  type: 'test'
+  ...
+# Subtest: checkRequirement: file valido senza errori, con i tre errori e con errori di parse
+ok 104 - checkRequirement: file valido senza errori, con i tre errori e con errori di parse
+  ---
+  duration_ms: 0.258007
+  type: 'test'
+  ...
+# Subtest: checkRequirement: ID ripetuto e orfano segnalati una volta sola
+ok 105 - checkRequirement: ID ripetuto e orfano segnalati una volta sola
+  ---
+  duration_ms: 0.125681
+  type: 'test'
+  ...
+# Subtest: main: file valido, righe su stdout, codice 0
+ok 106 - main: file valido, righe su stdout, codice 0
+  ---
+  duration_ms: 1.977694
+  type: 'test'
+  ...
+# Subtest: main: da rivalutare dà 1, errori su stderr dà 1, riga non valida dà 1
+ok 107 - main: da rivalutare dà 1, errori su stderr dà 1, riga non valida dà 1
+  ---
+  duration_ms: 2.581257
+  type: 'test'
+  ...
+# Subtest: main: uso errato dà 2
+ok 108 - main: uso errato dà 2
+  ---
+  duration_ms: 0.21243
+  type: 'test'
+  ...
+# Subtest: main: file illeggibile e percorsi con backslash
+ok 109 - main: file illeggibile e percorsi con backslash
+  ---
+  duration_ms: 1.090169
+  type: 'test'
+  ...
+# Subtest: main: senza file legge docs/requisiti escluso README, in ordine, con intestazioni
+ok 110 - main: senza file legge docs/requisiti escluso README, in ordine, con intestazioni
+  ---
+  duration_ms: 1.205822
+  type: 'test'
+  ...
+# Subtest: main: senza cartella o senza file dà 0 e lo dice
+ok 111 - main: senza cartella o senza file dà 0 e lo dice
+  ---
+  duration_ms: 0.325205
+  type: 'test'
+  ...
+# Subtest: main: io predefinito usa process.cwd e gli stream
+ok 112 - main: io predefinito usa process.cwd e gli stream
+  ---
+  duration_ms: 0.139232
+  type: 'test'
+  ...
+# Subtest: CLI: processo in cartella temporanea
+ok 113 - CLI: processo in cartella temporanea
+  ---
+  duration_ms: 158.476025
+  type: 'test'
+  ...
+# Subtest: front matter vuoto: nove campi mancanti nell'ordine delle chiavi
+ok 114 - front matter vuoto: nove campi mancanti nell'ordine delle chiavi
+  ---
+  duration_ms: 0.223384
+  type: 'test'
+  ...
+# Subtest: front matter: type, status, revision mancanti danno un solo errore
+ok 115 - front matter: type, status, revision mancanti danno un solo errore
+  ---
+  duration_ms: 0.23739
+  type: 'test'
+  ...
+1..115
+# tests 115
+# suites 0
+# pass 115
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17030.698373
+OK .icm/requisiti-versione/03_piano-accettazione
+verify 04_documenti ok

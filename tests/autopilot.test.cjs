@@ -550,6 +550,7 @@ test('onStop: blocco con motivazione e stato salvato', (t) => {
   assert.equal(lines[0], `Autopilota: prosegui la catena ICM con la fase [ICM:${M}/01_doc], profilo p1, classe c1.`);
   assert.equal(lines[1], `1. Esegui node .claude/routing/icm.cjs gate ${M} 01_doc.`);
   assert.match(lines[2], /^2\. Prepara il brief con le sei sezioni OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA/);
+  assert.match(lines[2], / con ROUTING, ICM_RUN e ICM_STAGE e, per una delega di scrittura, RIUSO\.$/);
   assert.match(lines[3], /run_in_background false/);
   assert.equal(lines[4], `4. Dopo la consegna esegui node .claude/routing/icm.cjs check ${M} 01_doc.`);
   assert.equal(lines[5], "Se serve push su main, release o cancellazioni, fermati e chiedi all'utente.");

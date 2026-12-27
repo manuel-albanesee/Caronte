@@ -1,5 +1,14 @@
 # Changelog
 
+## Requisiti con versione
+
+- Un requisito è un file Markdown in `docs/requisiti/` con criteri a riga singola e una sezione `## Accettazioni`. Ogni accettazione porta il digest del testo del criterio: se il testo cambia, il criterio torna da rivalutare.
+- Il piano può avere `requirement`; Caronte salva `requirementRef` e rifiuta criteri assenti o ritirati.
+- Comandi nuovi: `requirements.cjs status [file...]` e `requirements.cjs accept <REVIEW_ID>`. `accept` non scrive: stampa le righe da incollare, e le incolla una delega.
+- Limite: l'accettazione non è firmata. Rileva l'incoerenza, non la frode.
+- Primo requisito: `docs/requisiti/criteri-legati-ai-test.md`.
+- La CI esegue anche la suite formale `formal/suites/requirements.json` (modello `RequirementAcceptance`).
+
 ## Criteri di accettazione legati a test
 
 - Un criterio può nominare i suoi test (`tests`, `expect`) oppure dichiarare `untestable` con il motivo. Senza nessuno dei due resta come prima.
