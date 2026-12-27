@@ -3,6 +3,8 @@ name: correggi-lint
 description: Corregge i problemi esistenti dell'analisi statica un gruppo alla volta, dai più gravi, con test e commit separati. Parte solo se lo chiede l'utente.
 ---
 
+L'elenco comprende anche Ruff per i file `.py`: `groups` mostra i due analizzatori. I test dei `.py` si lanciano con pytest.
+
 Esegui nel contesto del coordinatore, solo se l'utente lo ha chiesto: l'avviso di inizio sessione non basta. Un gruppo alla volta, con brief a sei sezioni (CLAUDE.md) e consegna secondo ../../routing/CONSEGNA.md.
 
 Per ogni gruppo:

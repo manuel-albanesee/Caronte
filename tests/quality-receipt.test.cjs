@@ -548,16 +548,18 @@ test('check --plan: --tests uguale o sottoinsieme del piano, altrimenti tests fu
   assert.doesNotMatch(out.text, /tests fuori piano: .*tests\/a\.test/);
 });
 
-test('check --plan: solo i test node contano e senza test node il piano e respinto', () => {
-  const { root } = planReady({ tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }, { runner: 'pytest', file: 'tests/t.py', because: 'y' }] });
-  assert.equal(runMain(root, ['check', '--plan', PLAN_ID, '--tests', 'tests/t.py']).status, 1);
+test('check --plan: contano solo i test con ricevuta (node, pytest) e senza test con ricevuta il piano e respinto', () => {
+  const { root } = planReady({ tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'x' }, { runner: 'dotnet', file: 'tests/a.csproj', because: 'y' }] });
+  assert.equal(runMain(root, ['check', '--plan', PLAN_ID, '--tests', 'tests/a.csproj']).status, 1);
   assert.equal(runMain(root, ['check', '--plan', PLAN_ID]).status, 0);
-  writePlan(root, { tests: [{ runner: 'pytest', file: 'tests/t.py', because: 'y' }] });
+  writePlan(root, { tests: [{ runner: 'dotnet', file: 'tests/a.csproj', because: 'y' }] });
   const none = runMain(root, ['check', '--plan', PLAN_ID]);
   assert.equal(none.status, 1);
   assert.match(none.text, /nessun test con ricevuta di qualità nel piano/);
   writePlan(root, { tests: undefined });
   assert.match(runMain(root, ['check', '--plan', PLAN_ID]).text, /nessun test con ricevuta di qualità nel piano/);
+  writePlan(root, { tests: [{ runner: 'pytest', file: 'tests/t.py', because: 'y' }] });
+  assert.doesNotMatch(runMain(root, ['check', '--plan', PLAN_ID]).text, /nessun test con ricevuta di qualità nel piano/);
 });
 
 test('check --plan: piano inesistente, id non valido, quality.json o review.json mancanti', () => {
@@ -1365,7 +1367,7 @@ test('DR9: in modalita --plan l handoff non e richiesto, il resto di v2 si', () 
 
 test('DR10: ogni estensione SUPPORTED senza canarino e respinta, le altre richiedono analyzed', () => {
   const unproven = [...qr.SUPPORTED].filter((e) => !qr.DRY_EXT.has(e));
-  assert.deepEqual(unproven.sort(), ['.go', '.java', '.py', '.rs']);
+  assert.deepEqual(unproven.sort(), ['.go', '.java', '.rs']);
   for (const ext of unproven) assert.deepEqual(qr.dryAnalyzedReasons([`x/f${ext}`], { analyzed: [{ file: `x/f${ext}`, canary: true, nodeCheck: 0 }] }), [`dryer: lettura non provabile per ${ext}`]);
   for (const ext of qr.DRY_EXT) {
     const f = `x/f${ext}`;

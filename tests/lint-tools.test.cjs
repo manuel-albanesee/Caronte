@@ -133,7 +133,7 @@ test('cli: uscita predefinita con a capo', t => {
     process.stderr.write = e;
   }
   assert.deepEqual(out, ['ok\n']);
-  assert.equal(err[0], 'uso: lint-tools.cjs install|check [--json]\n');
+  assert.equal(err[0], 'uso: lint-tools.cjs install|check [eslint|ruff] [--json]\n');
   assert.equal(err[1], `analizzatore mancante: eslint; ${HINT}\n`);
 });
 
@@ -277,10 +277,10 @@ function runCli(argv, opts) {
 
 test('CLI: uso errato esce con 2', t => {
   const s = setup(t);
-  for (const argv of [[], ['ignoto']]) {
+  for (const argv of [[], ['ignoto'], ['check', 'ignoto'], ['install', 'eslint', 'ruff']]) {
     const r = runCli(argv, s.opts);
     assert.equal(r.code, 2);
-    assert.deepEqual(r.err, ['uso: lint-tools.cjs install|check [--json]']);
+    assert.deepEqual(r.err, ['uso: lint-tools.cjs install|check [eslint|ruff] [--json]']);
     assert.deepEqual(r.out, []);
   }
 });
@@ -319,4 +319,90 @@ test('lockfile: versione 3 e integrity su ogni voce', () => {
   assert.ok(entries.length > 0);
   for (const [key, v] of entries) assert.ok(v.integrity, key);
   for (const [name, version] of Object.entries(lt.PINNED)) assert.equal(lock.packages[`node_modules/${name}`].version, version);
+});
+
+test('install: un secondo installatore completa la cartella durante npm, viene riusata', t => {
+  const s = setup(t);
+  const inner = fakeRun([]);
+  s.opts.run = (command, args, options) => {
+    inner(command, args, options);
+    lt.install({ ...s.opts, run: fakeRun([]) });
+    fs.writeFileSync(path.join(s.dir, 'sentinel.txt'), 'x');
+    return { status: 0 };
+  };
+  assert.deepEqual(lt.install(s.opts), { dir: s.dir, lockSha256: LOCK_SHA });
+  assert.equal(fs.readFileSync(path.join(s.dir, 'sentinel.txt'), 'utf8'), 'x');
+  assert.equal(lt.check(s.opts).ok, true);
+  assert.deepEqual(fs.readdirSync(s.root).filter(n => n.startsWith('.')), []);
+});
+
+test('install: rename fallito con cartella già valida la riusa, altrimenti rilancia', t => {
+  const s = setup(t);
+  const real = fs.renameSync;
+  let busy = false;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (!path.basename(from).endsWith('.part') || busy) return real(from, to);
+    busy = true;
+    lt.install({ ...s.opts, run: fakeRun([]) });
+    busy = false;
+    throw Object.assign(new Error('x'), { code: 'ENOENT' });
+  });
+  assert.equal(lt.install(s.opts).dir, s.dir);
+  const bad = setup(t);
+  assert.throws(() => lt.install(bad.opts), { code: 'ENOENT' });
+});
+
+test('install: una cartella valida non viene mai rinominata, nemmeno se il rename diretto fallisce', t => {
+  const s = setup(t);
+  const real = fs.renameSync;
+  const fromDir = [];
+  let busy = false;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (from === s.dir) fromDir.push(to);
+    if (!path.basename(from).endsWith('.part') || busy) return real(from, to);
+    busy = true;
+    lt.install({ ...s.opts, run: fakeRun([]) });
+    busy = false;
+    throw Object.assign(new Error('x'), { code: process.platform === 'win32' ? 'EPERM' : 'ENOTEMPTY' });
+  });
+  assert.equal(lt.install(s.opts).dir, s.dir);
+  assert.deepEqual(fromDir, []);
+  assert.equal(lt.check(s.opts).ok, true);
+});
+
+test('install: cartella finale non valida, il rename diretto fallisce, viene spostata di lato e sostituita', t => {
+  const s = setup(t);
+  fs.mkdirSync(s.dir, { recursive: true });
+  fs.writeFileSync(path.join(s.dir, 'rotto.txt'), 'x');
+  const real = fs.renameSync;
+  const calls = [];
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    calls.push([path.basename(from), path.basename(to)]);
+    if (from.endsWith('.part') && to === s.dir && fs.existsSync(s.dir)) {
+      throw Object.assign(new Error('x'), { code: process.platform === 'win32' ? 'EPERM' : 'ENOTEMPTY' });
+    }
+    return real(from, to);
+  });
+  assert.equal(lt.install(s.opts).dir, s.dir);
+  assert.equal(lt.check(s.opts).ok, true);
+  assert.ok(!fs.existsSync(path.join(s.dir, 'rotto.txt')));
+  assert.ok(calls.some(([from]) => from === path.basename(s.dir)));
+  assert.deepEqual(fs.readdirSync(s.root).filter(n => n.startsWith('.')), []);
+});
+
+test('CLI: install e check senza nome non toccano Ruff, install eslint equivale a senza nome', t => {
+  const calls = [];
+  const s = setup(t);
+  const inner = s.opts.run;
+  s.opts.run = (command, args, options) => {
+    calls.push(args[0]);
+    return inner(command, args, options);
+  };
+  const bare = runCli(['install'], s.opts);
+  assert.equal(bare.code, 0);
+  assert.deepEqual(bare.out, [`installato in ${s.dir}`]);
+  assert.deepEqual(runCli(['check'], s.opts).out, ['ok']);
+  assert.deepEqual(runCli(['install', 'eslint'], s.opts), bare);
+  assert.deepEqual(runCli(['check', 'eslint', '--json'], s.opts).out, runCli(['check', '--json'], s.opts).out);
+  assert.ok(!calls.includes('-m'));
 });

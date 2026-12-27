@@ -76,7 +76,7 @@ test('testsFor: git grep, esito non zero, file di test', () => {
   const calls = [];
   const spawn = (cmd, args, o) => { calls.push({ cmd, args, cwd: o.cwd }); return { status: 0, stdout: 'tests/b.test.cjs\ntests/a.test.cjs\n' }; };
   assert.deepEqual(backlog.testsFor('/r', 'tools\\static-analysis\\lint-compare.cjs', spawn), ['tests/a.test.cjs', 'tests/b.test.cjs']);
-  assert.deepEqual(calls, [{ cmd: 'git', args: ['grep', '-l', '-F', 'lint-compare', '--', 'tests/'], cwd: '/r' }]);
+  assert.deepEqual(calls, [{ cmd: 'git', args: ['grep', '-l', '-F', 'lint-compare', '--', 'tests/', 'test/'], cwd: '/r' }]);
   assert.deepEqual(backlog.testsFor('/r', 'x.cjs', () => ({ status: 1, stdout: 'tests/a.test.cjs\n' })), []);
   assert.deepEqual(backlog.testsFor('/r', 'tests/x.test.cjs', () => assert.fail('nessuna ricerca')), ['tests/x.test.cjs']);
 });

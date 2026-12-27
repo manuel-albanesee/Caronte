@@ -1,0 +1,1586 @@
+TAP version 13
+# (node:24092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+ok 1 - inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+  ---
+  duration_ms: 1.687438
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+ok 2 - inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+  ---
+  duration_ms: 0.312395
+  type: 'test'
+  ...
+# Subtest: inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+ok 3 - inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+  ---
+  duration_ms: 0.259189
+  type: 'test'
+  ...
+# Subtest: validate ignora tool diversi da Agent e Task e accetta Task
+ok 4 - validate ignora tool diversi da Agent e Task e accetta Task
+  ---
+  duration_ms: 46.130021
+  type: 'test'
+  ...
+# Subtest: delega di sola lettura ammessa senza guardia, anche con catena fallita
+ok 5 - delega di sola lettura ammessa senza guardia, anche con catena fallita
+  ---
+  duration_ms: 40.569303
+  type: 'test'
+  ...
+# Subtest: delega di scrittura con una sola correzione fallita passa e apre active.json
+ok 6 - delega di scrittura con una sola correzione fallita passa e apre active.json
+  ---
+  duration_ms: 110.624613
+  type: 'test'
+  ...
+# Subtest: due correzioni fallite: delega negata con Blocco e senza active.json
+ok 7 - due correzioni fallite: delega negata con Blocco e senza active.json
+  ---
+  duration_ms: 102.960605
+  type: 'test'
+  ...
+# Subtest: PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+ok 8 - PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+  ---
+  duration_ms: 114.462612
+  type: 'test'
+  ...
+# Subtest: PREMESSA non valida, incerta o con prova inadatta resta negata
+ok 9 - PREMESSA non valida, incerta o con prova inadatta resta negata
+  ---
+  duration_ms: 254.515744
+  type: 'test'
+  ...
+# Subtest: coesistenza ECC completo: la delega nativa salta il brief Caronte
+ok 10 - coesistenza ECC completo: la delega nativa salta il brief Caronte
+  ---
+  duration_ms: 53.326161
+  type: 'test'
+  ...
+# Subtest: lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+ok 11 - lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+  ---
+  duration_ms: 80.268635
+  type: 'test'
+  ...
+# Subtest: costanti ed export
+ok 12 - costanti ed export
+  ---
+  duration_ms: 2.4773
+  type: 'test'
+  ...
+# Subtest: 1 due fail reali: messaggio di blocco esatto
+ok 13 - 1 due fail reali: messaggio di blocco esatto
+  ---
+  duration_ms: 2.460796
+  type: 'test'
+  ...
+# Subtest: 2 un solo fail: ammesso
+ok 14 - 2 un solo fail: ammesso
+  ---
+  duration_ms: 0.709886
+  type: 'test'
+  ...
+# Subtest: 3 fail, pass, fail: ammesso; pass con codice dopo lo stesso
+ok 15 - 3 fail, pass, fail: ammesso; pass con codice dopo lo stesso
+  ---
+  duration_ms: 1.393196
+  type: 'test'
+  ...
+# Subtest: 4 selettore diverso: negato
+ok 16 - 4 selettore diverso: negato
+  ---
+  duration_ms: 0.883249
+  type: 'test'
+  ...
+# Subtest: 5 test assente ma codice in comune: negato; 6 piano estraneo: ammesso
+ok 17 - 5 test assente ma codice in comune: negato; 6 piano estraneo: ammesso
+  ---
+  duration_ms: 3.356154
+  type: 'test'
+  ...
+# Subtest: 7 errori di avvio e exitCode null non contano
+ok 18 - 7 errori di avvio e exitCode null non contano
+  ---
+  duration_ms: 1.880629
+  type: 'test'
+  ...
+# Subtest: 8 stale, not-run, diff vuoto, rejected e simulated non contano
+ok 19 - 8 stale, not-run, diff vuoto, rejected e simulated non contano
+  ---
+  duration_ms: 16.660891
+  type: 'test'
+  ...
+# Subtest: 9 TDD: piani di soli test rossi poi codice ammesso; un piano di soli test non azzera
+ok 20 - 9 TDD: piani di soli test rossi poi codice ammesso; un piano di soli test non azzera
+  ---
+  duration_ms: 2.104974
+  type: 'test'
+  ...
+# Subtest: 10 ordine: conta l'mtime, a parità l'id
+ok 21 - 10 ordine: conta l'mtime, a parità l'id
+  ---
+  duration_ms: 2.869108
+  type: 'test'
+  ...
+# Subtest: 11 PREMESSA: ogni errore ha il suo messaggio, le prove valide sbloccano
+ok 22 - 11 PREMESSA: ogni errore ha il suo messaggio, le prove valide sbloccano
+  ---
+  duration_ms: 7.134012
+  type: 'test'
+  ...
+# Subtest: 12 terzo fail dopo lo sblocco: negato con la stessa prova
+ok 23 - 12 terzo fail dopo lo sblocco: negato con la stessa prova
+  ---
+  duration_ms: 1.087822
+  type: 'test'
+  ...
+# Subtest: 13 file illeggibili o estranei ignorati in silenzio
+ok 24 - 13 file illeggibili o estranei ignorati in silenzio
+  ---
+  duration_ms: 3.204857
+  type: 'test'
+  ...
+# Subtest: 14 finestra: 41 piani escludono il più vecchio, 40 lo includono
+ok 25 - 14 finestra: 41 piani escludono il più vecchio, 40 lo includono
+  ---
+  duration_ms: 13.40515
+  type: 'test'
+  ...
+# Subtest: 15 testKey su win32 e linux
+ok 26 - 15 testKey su win32 e linux
+  ---
+  duration_ms: 0.124017
+  type: 'test'
+  ...
+# Subtest: 16 plan null o Git assente: undefined; stateDir su repository Git vero
+ok 27 - 16 plan null o Git assente: undefined; stateDir su repository Git vero
+  ---
+  duration_ms: 25.364725
+  type: 'test'
+  ...
+# Subtest: 17 il piano corrente è escluso dalla storia
+ok 28 - 17 il piano corrente è escluso dalla storia
+  ---
+  duration_ms: 0.555014
+  type: 'test'
+  ...
+# Subtest: 18 due selettori falliti nello stesso piano contano uno
+ok 29 - 18 due selettori falliti nello stesso piano contano uno
+  ---
+  duration_ms: 0.917825
+  type: 'test'
+  ...
+# Subtest: codeFiles, realFailure e blocking: casi limite
+ok 30 - codeFiles, realFailure e blocking: casi limite
+  ---
+  duration_ms: 0.278106
+  type: 'test'
+  ...
+# Subtest: cmp via probeError: at e id, anche con mtime inversi rispetto agli id
+ok 31 - cmp via probeError: at e id, anche con mtime inversi rispetto agli id
+  ---
+  duration_ms: 0.857022
+  type: 'test'
+  ...
+# Subtest: review.json con null o numero: piano ignorato
+ok 32 - review.json con null o numero: piano ignorato
+  ---
+  duration_ms: 0.69014
+  type: 'test'
+  ...
+# Subtest: 37 la stessa chiave di lint in due piani blocca; una sola no
+ok 33 - 37 la stessa chiave di lint in due piani blocca; una sola no
+  ---
+  duration_ms: 0.855495
+  type: 'test'
+  ...
+# Subtest: 38 la lint completa senza la chiave azzera; incompleta o senza files no
+ok 34 - 38 la lint completa senza la chiave azzera; incompleta o senza files no
+  ---
+  duration_ms: 1.340055
+  type: 'test'
+  ...
+# Subtest: lint: piano senza codice modificato non conta e lint completa con la chiave non azzera
+ok 35 - lint: piano senza codice modificato non conta e lint completa con la chiave non azzera
+  ---
+  duration_ms: 0.994984
+  type: 'test'
+  ...
+# Subtest: lint: la chiave usa il percorso esatto del file di lint
+ok 36 - lint: la chiave usa il percorso esatto del file di lint
+  ---
+  duration_ms: 0.975926
+  type: 'test'
+  ...
+# Subtest: lintPython: una lint ESLint completa non azzera la catena di un .py
+ok 37 - lintPython: una lint ESLint completa non azzera la catena di un .py
+  ---
+  duration_ms: 0.823482
+  type: 'test'
+  ...
+# Subtest: lintPython: una lint Ruff completa azzera solo le catene .py
+ok 38 - lintPython: una lint Ruff completa azzera solo le catene .py
+  ---
+  duration_ms: 0.978538
+  type: 'test'
+  ...
+# Subtest: lintPython: lintPython incompleta non azzera e la completa senza files no
+ok 39 - lintPython: lintPython incompleta non azzera e la completa senza files no
+  ---
+  duration_ms: 1.207929
+  type: 'test'
+  ...
+# Subtest: ogni regola ha la sua gravità
+ok 40 - ogni regola ha la sua gravità
+  ---
+  duration_ms: 2.084851
+  type: 'test'
+  ...
+# Subtest: no-unused-vars ha le opzioni del punto 3 e le altre non ne hanno
+ok 41 - no-unused-vars ha le opzioni del punto 3 e le altre non ne hanno
+  ---
+  duration_ms: 0.148899
+  type: 'test'
+  ...
+# Subtest: OFF e TEST_OFF hanno gli id attesi e motivi in italiano non vuoti
+ok 42 - OFF e TEST_OFF hanno gli id attesi e motivi in italiano non vuoti
+  ---
+  duration_ms: 0.221083
+  type: 'test'
+  ...
+# Subtest: TEST_FILE: casi positivi e negativi
+ok 43 - TEST_FILE: casi positivi e negativi
+  ---
+  duration_ms: 0.301002
+  type: 'test'
+  ...
+# Subtest: LINT_FILE: tutte le estensioni ammesse e solo quelle
+ok 44 - LINT_FILE: tutte le estensioni ammesse e solo quelle
+  ---
+  duration_ms: 0.266799
+  type: 'test'
+  ...
+# Subtest: rulesSha256 è esadecimale di 64 caratteri e stabile
+ok 45 - rulesSha256 è esadecimale di 64 caratteri e stabile
+  ---
+  duration_ms: 0.679633
+  type: 'test'
+  ...
+# Subtest: A6: rulesSha256 cambia con regola, opzione o versione
+ok 46 - A6: rulesSha256 cambia con regola, opzione o versione
+  ---
+  duration_ms: 1.584158
+  type: 'test'
+  ...
+# Subtest: rulesSha256: l'ordine delle chiavi non conta, nemmeno annidato
+ok 47 - rulesSha256: l'ordine delle chiavi non conta, nemmeno annidato
+  ---
+  duration_ms: 0.364563
+  type: 'test'
+  ...
+# Subtest: rulesSha256: gli array tengono l'ordine
+ok 48 - rulesSha256: gli array tengono l'ordine
+  ---
+  duration_ms: 0.2702
+  type: 'test'
+  ...
+# Subtest: analyzerFor: eslint per LINT_FILE, altrimenti null
+ok 49 - analyzerFor: eslint per LINT_FILE, altrimenti null
+  ---
+  duration_ms: 0.340434
+  type: 'test'
+  ...
+# Subtest: rulesSha256 e RULES_SINCE sono fissati insieme
+ok 50 - rulesSha256 e RULES_SINCE sono fissati insieme
+  ---
+  duration_ms: 0.412862
+  type: 'test'
+  ...
+# Subtest: A5: buildConfig produce warn uguali a RULES
+ok 51 - A5: buildConfig produce warn uguali a RULES
+  ---
+  duration_ms: 1.481471
+  type: 'test'
+  ...
+# Subtest: A5: nessuna regola OFF è attiva
+ok 52 - A5: nessuna regola OFF è attiva
+  ---
+  duration_ms: 0.331725
+  type: 'test'
+  ...
+# Subtest: A5: TEST_OFF spente solo nei file di test
+ok 53 - A5: TEST_OFF spente solo nei file di test
+  ---
+  duration_ms: 0.17817
+  type: 'test'
+  ...
+# Subtest: A5: i glob dei test coincidono con TEST_FILE
+ok 54 - A5: i glob dei test coincidono con TEST_FILE
+  ---
+  duration_ms: 7.62191
+  type: 'test'
+  ...
+# Subtest: A5: moduli, commonjs e TypeScript senza project
+ok 55 - A5: moduli, commonjs e TypeScript senza project
+  ---
+  duration_ms: 0.282383
+  type: 'test'
+  ...
+# Subtest: A16: un errore di parsing diventa fatal
+ok 56 - A16: un errore di parsing diventa fatal
+  ---
+  duration_ms: 0.228519
+  type: 'test'
+  ...
+# Subtest: toFindings: una regola normale resta e i campi sono quelli attesi
+ok 57 - toFindings: una regola normale resta e i campi sono quelli attesi
+  ---
+  duration_ms: 0.160748
+  type: 'test'
+  ...
+# Subtest: A18: prova reale con lo strumento installato
+ok 58 - A18: prova reale con lo strumento installato
+  ---
+  duration_ms: 728.43624
+  type: 'test'
+  ...
+# Subtest: D1 ogni file tracciato di tools/static-analysis e un asset
+ok 59 - D1 ogni file tracciato di tools/static-analysis e un asset
+  ---
+  duration_ms: 4.465556
+  type: 'test'
+  ...
+# Subtest: D2 install copia i file identici e D3 lint senza argomenti esce 2
+ok 60 - D2 install copia i file identici e D3 lint senza argomenti esce 2
+  ---
+  duration_ms: 69.588247
+  type: 'test'
+  ...
+# Subtest: D4 snapshotAt include i file di static-analysis
+ok 61 - D4 snapshotAt include i file di static-analysis
+  ---
+  duration_ms: 402.550552
+  type: 'test'
+  ...
+# Subtest: presentExtraAssets elenca asset singoli e static-analysis senza node_modules
+ok 62 - presentExtraAssets elenca asset singoli e static-analysis senza node_modules
+  ---
+  duration_ms: 2.087261
+  type: 'test'
+  ...
+# Subtest: treeEntries filtra e rifiuta file non regolari
+ok 63 - treeEntries filtra e rifiuta file non regolari
+  ---
+  duration_ms: 1.379937
+  type: 'test'
+  ...
+# Subtest: blobRequest e readBlobs
+ok 64 - blobRequest e readBlobs
+  ---
+  duration_ms: 0.502932
+  type: 'test'
+  ...
+# Subtest: kitAsset: regole una per una
+ok 65 - kitAsset: regole una per una
+  ---
+  duration_ms: 0.175271
+  type: 'test'
+  ...
+# Subtest: install su progetto già installato: due voci SessionStart, nessun doppione
+ok 66 - install su progetto già installato: due voci SessionStart, nessun doppione
+  ---
+  duration_ms: 22.940484
+  type: 'test'
+  ...
+# Subtest: groups: più voci prima, poi percorso
+ok 67 - groups: più voci prima, poi percorso
+  ---
+  duration_ms: 2.961104
+  type: 'test'
+  ...
+# Subtest: groups: parità di voci: percorso
+ok 68 - groups: parità di voci: percorso
+  ---
+  duration_ms: 0.140266
+  type: 'test'
+  ...
+# Subtest: groups: gravità prima del conteggio
+ok 69 - groups: gravità prima del conteggio
+  ---
+  duration_ms: 0.096684
+  type: 'test'
+  ...
+# Subtest: groups: max 1 divide
+ok 70 - groups: max 1 divide
+  ---
+  duration_ms: 0.083549
+  type: 'test'
+  ...
+# Subtest: groups: max pari alle voci: un gruppo
+ok 71 - groups: max pari alle voci: un gruppo
+  ---
+  duration_ms: 0.119641
+  type: 'test'
+  ...
+# Subtest: groups: max avanzo
+ok 72 - groups: max avanzo
+  ---
+  duration_ms: 0.078596
+  type: 'test'
+  ...
+# Subtest: groups: eccezioni escluse
+ok 73 - groups: eccezioni escluse
+  ---
+  duration_ms: 0.105926
+  type: 'test'
+  ...
+# Subtest: groups: solo eccezioni: nessun gruppo
+ok 74 - groups: solo eccezioni: nessun gruppo
+  ---
+  duration_ms: 0.093562
+  type: 'test'
+  ...
+# Subtest: groups: elenco vuoto
+ok 75 - groups: elenco vuoto
+  ---
+  duration_ms: 0.235022
+  type: 'test'
+  ...
+# Subtest: groups: max predefinito 5
+ok 76 - groups: max predefinito 5
+  ---
+  duration_ms: 0.288654
+  type: 'test'
+  ...
+# Subtest: noticeText: seen assente
+ok 77 - noticeText: seen assente
+  ---
+  duration_ms: 0.27587
+  type: 'test'
+  ...
+# Subtest: noticeText: conteggio maggiore
+ok 78 - noticeText: conteggio maggiore
+  ---
+  duration_ms: 0.068222
+  type: 'test'
+  ...
+# Subtest: noticeText: conteggio uguale
+ok 79 - noticeText: conteggio uguale
+  ---
+  duration_ms: 0.037792
+  type: 'test'
+  ...
+# Subtest: noticeText: conteggio sceso
+ok 80 - noticeText: conteggio sceso
+  ---
+  duration_ms: 0.031519
+  type: 'test'
+  ...
+# Subtest: noticeText: regole diverse
+ok 81 - noticeText: regole diverse
+  ---
+  duration_ms: 0.034189
+  type: 'test'
+  ...
+# Subtest: noticeText: eccezioni escluse dal conteggio
+ok 82 - noticeText: eccezioni escluse dal conteggio
+  ---
+  duration_ms: 0.041415
+  type: 'test'
+  ...
+# Subtest: noticeText: eccezioni escluse dal testo
+ok 83 - noticeText: eccezioni escluse dal testo
+  ---
+  duration_ms: 0.032686
+  type: 'test'
+  ...
+# Subtest: noticeText: nessuna voce
+ok 84 - noticeText: nessuna voce
+  ---
+  duration_ms: 0.027944
+  type: 'test'
+  ...
+# Subtest: noticeText: tutte con eccezione
+ok 85 - noticeText: tutte con eccezione
+  ---
+  duration_ms: 0.03617
+  type: 'test'
+  ...
+# Subtest: noticeText: elenco obsoleto per strumento o regole, anche se già visto
+ok 86 - noticeText: elenco obsoleto per strumento o regole, anche se già visto
+  ---
+  duration_ms: 0.110187
+  type: 'test'
+  ...
+# Subtest: testsFor: git grep, esito non zero, file di test
+ok 87 - testsFor: git grep, esito non zero, file di test
+  ---
+  duration_ms: 0.365125
+  type: 'test'
+  ...
+# Subtest: testsFor: repository Git temporaneo, spawn predefinito
+ok 88 - testsFor: repository Git temporaneo, spawn predefinito
+  ---
+  duration_ms: 67.60563
+  type: 'test'
+  ...
+# Subtest: groups: parità di voci ordinata per percorso, conteggi diversi prima
+ok 89 - groups: parità di voci ordinata per percorso, conteggi diversi prima
+  ---
+  duration_ms: 0.15447
+  type: 'test'
+  ...
+# Subtest: prune: toglie le sparite, conserva intestazione e analizza solo i file noti
+ok 90 - prune: toglie le sparite, conserva intestazione e analizza solo i file noti
+  ---
+  duration_ms: 1.553742
+  type: 'test'
+  ...
+# Subtest: prune: file cancellato, eccezioni non usate segnalate e non cancellate
+ok 91 - prune: file cancellato, eccezioni non usate segnalate e non cancellate
+  ---
+  duration_ms: 0.625183
+  type: 'test'
+  ...
+# Subtest: prune: se non cambia niente non riscrive
+ok 92 - prune: se non cambia niente non riscrive
+  ---
+  duration_ms: 0.375451
+  type: 'test'
+  ...
+# Subtest: prune: analisi non eseguita, niente scritture
+ok 93 - prune: analisi non eseguita, niente scritture
+  ---
+  duration_ms: 0.309293
+  type: 'test'
+  ...
+# Subtest: prune: nessun file da analizzare non lancia l analisi
+ok 94 - prune: nessun file da analizzare non lancia l analisi
+  ---
+  duration_ms: 0.442904
+  type: 'test'
+  ...
+# Subtest: runNotice: una volta, poi solo se cresce o cambiano le regole; memoria per progetto
+ok 95 - runNotice: una volta, poi solo se cresce o cambiano le regole; memoria per progetto
+  ---
+  duration_ms: 3.083711
+  type: 'test'
+  ...
+# Subtest: runNotice: elenco assente o vuoto non stampa e non scrive
+ok 96 - runNotice: elenco assente o vuoto non stampa e non scrive
+  ---
+  duration_ms: 0.472489
+  type: 'test'
+  ...
+# Subtest: runNotice: memoria illeggibile come assente (caso 36), elenco obsoleto, eccezioni
+ok 97 - runNotice: memoria illeggibile come assente (caso 36), elenco obsoleto, eccezioni
+  ---
+  duration_ms: 3.668433
+  type: 'test'
+  ...
+# Subtest: runNotice: errore di scrittura ignorato
+ok 98 - runNotice: errore di scrittura ignorato
+  ---
+  duration_ms: 0.763836
+  type: 'test'
+  ...
+# Subtest: runNotice: memoria con versione diversa da 1 vale come assente
+ok 99 - runNotice: memoria con versione diversa da 1 vale come assente
+  ---
+  duration_ms: 1.021685
+  type: 'test'
+  ...
+# Subtest: describeGroup: elenco dei test trovati, oppure trattino se assenti
+ok 100 - describeGroup: elenco dei test trovati, oppure trattino se assenti
+  ---
+  duration_ms: 1.3838
+  type: 'test'
+  ...
+# Subtest: cli groups --max 0: uso errato
+ok 101 - cli groups --max 0: uso errato
+  ---
+  duration_ms: 33.0771
+  type: 'test'
+  ...
+# Subtest: cli groups --max x: uso errato
+ok 102 - cli groups --max x: uso errato
+  ---
+  duration_ms: 35.00741
+  type: 'test'
+  ...
+# Subtest: cli groups --max -1: uso errato
+ok 103 - cli groups --max -1: uso errato
+  ---
+  duration_ms: 37.734879
+  type: 'test'
+  ...
+# Subtest: cli groups --max 2.5: uso errato
+ok 104 - cli groups --max 2.5: uso errato
+  ---
+  duration_ms: 29.674271
+  type: 'test'
+  ...
+# Subtest: cli groups --max: uso errato
+ok 105 - cli groups --max: uso errato
+  ---
+  duration_ms: 30.164617
+  type: 'test'
+  ...
+# Subtest: cli groups --max 2 x: uso errato
+ok 106 - cli groups --max 2 x: uso errato
+  ---
+  duration_ms: 29.672039
+  type: 'test'
+  ...
+# Subtest: cli groups 2: uso errato
+ok 107 - cli groups 2: uso errato
+  ---
+  duration_ms: 28.950344
+  type: 'test'
+  ...
+# Subtest: cli groups: primo gruppo con --max e predefinito; notice; senza argomenti extra
+ok 108 - cli groups: primo gruppo con --max e predefinito; notice; senza argomenti extra
+  ---
+  duration_ms: 203.46081
+  type: 'test'
+  ...
+# Subtest: cli prune: senza ESLint esce 3 e non scrive
+ok 109 - cli prune: senza ESLint esce 3 e non scrive
+  ---
+  duration_ms: 37.363633
+  type: 'test'
+  ...
+# Subtest: classify caso 1: problema non presente alla base su una riga uguale a quella della base
+ok 110 - classify caso 1: problema non presente alla base su una riga uguale a quella della base
+  ---
+  duration_ms: 1.469035
+  type: 'test'
+  ...
+# Subtest: classify caso 2: problema spostato di riga resta vecchio; corretto finisce in fixed
+ok 111 - classify caso 2: problema spostato di riga resta vecchio; corretto finisce in fixed
+  ---
+  duration_ms: 0.186917
+  type: 'test'
+  ...
+# Subtest: classify caso 3: base vuota, tutto nuovo
+ok 112 - classify caso 3: base vuota, tutto nuovo
+  ---
+  duration_ms: 0.168609
+  type: 'test'
+  ...
+# Subtest: classify caso 13: fatal sempre nuovo, anche se nella base e con eccezione
+ok 113 - classify caso 13: fatal sempre nuovo, anche se nella base e con eccezione
+  ---
+  duration_ms: 0.12411
+  type: 'test'
+  ...
+# Subtest: classify caso 19: l eccezione vale prima di old e porta il motivo
+ok 114 - classify caso 19: l eccezione vale prima di old e porta il motivo
+  ---
+  duration_ms: 0.126814
+  type: 'test'
+  ...
+# Subtest: classify caso 20: eccezione con id, regola o percorso diversi non vale
+ok 115 - classify caso 20: eccezione con id, regola o percorso diversi non vale
+  ---
+  duration_ms: 0.141083
+  type: 'test'
+  ...
+# Subtest: classify: eccezione su un problema nuovo lo mette in excepted; eccezione senza elenco
+ok 116 - classify: eccezione su un problema nuovo lo mette in excepted; eccezione senza elenco
+  ---
+  duration_ms: 0.329547
+  type: 'test'
+  ...
+# Subtest: readExceptions: file assente, JSON non valido, forma non valida
+ok 117 - readExceptions: file assente, JSON non valido, forma non valida
+  ---
+  duration_ms: 1.52966
+  type: 'test'
+  ...
+# Subtest: readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati, 20 accettato; elenco nudo ammesso
+ok 118 - readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati, 20 accettato; elenco nudo ammesso
+  ---
+  duration_ms: 0.863395
+  type: 'test'
+  ...
+# Subtest: le cinque eccezioni del repository sono valide e corrispondono all elenco
+ok 119 - le cinque eccezioni del repository sono valide e corrispondono all elenco
+  ---
+  duration_ms: 0.854607
+  type: 'test'
+  ...
+# Subtest: baseTexts: testo alla base, file assente vuoto, rinomina con il vecchio percorso
+ok 120 - baseTexts: testo alla base, file assente vuoto, rinomina con il vecchio percorso
+  ---
+  duration_ms: 250.698661
+  type: 'test'
+  ...
+# Subtest: baseTexts caso 18: base assente dal repository
+ok 121 - baseTexts caso 18: base assente dal repository
+  ---
+  duration_ms: 65.613294
+  type: 'test'
+  ...
+# Subtest: baseTexts: git non eseguibile
+ok 122 - baseTexts: git non eseguibile
+  ---
+  duration_ms: 0.254727
+  type: 'test'
+  ...
+# Subtest: baseTexts: la rinomina si legge dall uscita -z, anche con percorsi con spazi
+ok 123 - baseTexts: la rinomina si legge dall uscita -z, anche con percorsi con spazi
+  ---
+  duration_ms: 0.134204
+  type: 'test'
+  ...
+# Subtest: compare caso 1: una seconda occorrenza di una riga identica è nuova
+ok 124 - compare caso 1: una seconda occorrenza di una riga identica è nuova
+  ---
+  duration_ms: 114.842682
+  type: 'test'
+  ...
+# Subtest: compare caso 2: problema spostato è vecchio e corretto è fixed
+ok 125 - compare caso 2: problema spostato è vecchio e corretto è fixed
+  ---
+  duration_ms: 106.982325
+  type: 'test'
+  ...
+# Subtest: compare caso 3: file nuovo, tutto nuovo; i testi sono gli hash dei file attuali
+ok 126 - compare caso 3: file nuovo, tutto nuovo; i testi sono gli hash dei file attuali
+  ---
+  duration_ms: 151.312751
+  type: 'test'
+  ...
+# Subtest: compare caso 13: file non leggibile è fatal e nuovo
+ok 127 - compare caso 13: file non leggibile è fatal e nuovo
+  ---
+  duration_ms: 150.783859
+  type: 'test'
+  ...
+# Subtest: compare caso 17: file rinominato mantiene i problemi vecchi
+ok 128 - compare caso 17: file rinominato mantiene i problemi vecchi
+  ---
+  duration_ms: 108.724647
+  type: 'test'
+  ...
+# Subtest: compare caso 18: base assente, non eseguito
+ok 129 - compare caso 18: base assente, non eseguito
+  ---
+  duration_ms: 69.885112
+  type: 'test'
+  ...
+# Subtest: compare casi 19 e 20: eccezione prima di old, eccezione con percorso diverso non vale
+ok 130 - compare casi 19 e 20: eccezione prima di old, eccezione con percorso diverso non vale
+  ---
+  duration_ms: 187.301905
+  type: 'test'
+  ...
+# Subtest: compare: eccezioni non valide e analizzatore non eseguito fermano il confronto
+ok 131 - compare: eccezioni non valide e analizzatore non eseguito fermano il confronto
+  ---
+  duration_ms: 200.679471
+  type: 'test'
+  ...
+# Subtest: compare: l analisi della base non riceve i fatal della versione corrente
+ok 132 - compare: l analisi della base non riceve i fatal della versione corrente
+  ---
+  duration_ms: 147.881769
+  type: 'test'
+  ...
+# Subtest: compare: eccezioni lette da un altro file (ruff-exceptions.json)
+ok 133 - compare: eccezioni lette da un altro file (ruff-exceptions.json)
+  ---
+  duration_ms: 263.81537
+  type: 'test'
+  ...
+# Subtest: needsLint
+ok 134 - needsLint
+  ---
+  duration_ms: 1.093956
+  type: 'test'
+  ...
+# Subtest: missingReasons
+ok 135 - missingReasons
+  ---
+  duration_ms: 0.783433
+  type: 'test'
+  ...
+# Subtest: lintReasons: chiave assente, non oggetto, skipped
+ok 136 - lintReasons: chiave assente, non oggetto, skipped
+  ---
+  duration_ms: 0.560219
+  type: 'test'
+  ...
+# Subtest: skippedReasons
+ok 137 - skippedReasons
+  ---
+  duration_ms: 0.23785
+  type: 'test'
+  ...
+# Subtest: shapeReasons
+ok 138 - shapeReasons
+  ---
+  duration_ms: 0.594253
+  type: 'test'
+  ...
+# Subtest: expectedOf
+ok 139 - expectedOf
+  ---
+  duration_ms: 34.49308
+  type: 'test'
+  ...
+# Subtest: rulesReasons
+ok 140 - rulesReasons
+  ---
+  duration_ms: 0.299903
+  type: 'test'
+  ...
+# Subtest: logReasons
+ok 141 - logReasons
+  ---
+  duration_ms: 3.179075
+  type: 'test'
+  ...
+# Subtest: textReasons
+ok 142 - textReasons
+  ---
+  duration_ms: 0.723912
+  type: 'test'
+  ...
+# Subtest: coverageReasons
+ok 143 - coverageReasons
+  ---
+  duration_ms: 0.400338
+  type: 'test'
+  ...
+# Subtest: findingReasons
+ok 144 - findingReasons
+  ---
+  duration_ms: 0.169056
+  type: 'test'
+  ...
+# Subtest: exceptionReasons
+ok 145 - exceptionReasons
+  ---
+  duration_ms: 4.773436
+  type: 'test'
+  ...
+# Subtest: oldReasons
+ok 146 - oldReasons
+  ---
+  duration_ms: 0.39351
+  type: 'test'
+  ...
+# Subtest: lintReasons: forma sbagliata e ricevuta completa
+ok 147 - lintReasons: forma sbagliata e ricevuta completa
+  ---
+  duration_ms: 0.594168
+  type: 'test'
+  ...
+# Subtest: expectedOf senza tools/static-analysis: segnala assenza e rulesReasons la riporta
+ok 148 - expectedOf senza tools/static-analysis: segnala assenza e rulesReasons la riporta
+  ---
+  duration_ms: 0.897824
+  type: 'test'
+  ...
+# Subtest: lintPython: ricevuta valida
+ok 149 - lintPython: ricevuta valida
+  ---
+  duration_ms: 0.440512
+  type: 'test'
+  ...
+# Subtest: lintPython: mancante con file .py, ignorata senza
+ok 150 - lintPython: mancante con file .py, ignorata senza
+  ---
+  duration_ms: 0.389985
+  type: 'test'
+  ...
+# Subtest: lintPython: saltata
+ok 151 - lintPython: saltata
+  ---
+  duration_ms: 0.481402
+  type: 'test'
+  ...
+# Subtest: lintPython: analizzatore sbagliato
+ok 152 - lintPython: analizzatore sbagliato
+  ---
+  duration_ms: 0.349965
+  type: 'test'
+  ...
+# Subtest: lintPython: problema nuovo e vecchio non citato
+ok 153 - lintPython: problema nuovo e vecchio non citato
+  ---
+  duration_ms: 0.996759
+  type: 'test'
+  ...
+# Subtest: lintPython: eccezione letta da ruff-exceptions.json
+ok 154 - lintPython: eccezione letta da ruff-exceptions.json
+  ---
+  duration_ms: 0.955239
+  type: 'test'
+  ...
+# Subtest: lintPython: regole attese per voce e file non coperto
+ok 155 - lintPython: regole attese per voce e file non coperto
+  ---
+  duration_ms: 0.563715
+  type: 'test'
+  ...
+# Subtest: lint e lintPython: progetto misto, ogni voce vede solo i propri file
+ok 156 - lint e lintPython: progetto misto, ogni voce vede solo i propri file
+  ---
+  duration_ms: 0.491546
+  type: 'test'
+  ...
+# Subtest: PINNED ha versioni esatte come package.json
+ok 157 - PINNED ha versioni esatte come package.json
+  ---
+  duration_ms: 1.366035
+  type: 'test'
+  ...
+# Subtest: toolsRoot: variabile o cartella dell'utente
+ok 158 - toolsRoot: variabile o cartella dell'utente
+  ---
+  duration_ms: 0.167214
+  type: 'test'
+  ...
+# Subtest: A1: check senza manifest
+ok 159 - A1: check senza manifest
+  ---
+  duration_ms: 1.615788
+  type: 'test'
+  ...
+# Subtest: A4: install riuscito, manifest e check ok
+ok 160 - A4: install riuscito, manifest e check ok
+  ---
+  duration_ms: 5.795669
+  type: 'test'
+  ...
+# Subtest: install: npm con argomenti, cwd .part e shell solo su Windows
+ok 161 - install: npm con argomenti, cwd .part e shell solo su Windows
+  ---
+  duration_ms: 4.262312
+  type: 'test'
+  ...
+# Subtest: install: npm_execpath presente usa node, assente usa npm
+ok 162 - install: npm_execpath presente usa node, assente usa npm
+  ---
+  duration_ms: 2.126866
+  type: 'test'
+  ...
+# Subtest: npmCommand: shell solo per npm su win32
+ok 163 - npmCommand: shell solo per npm su win32
+  ---
+  duration_ms: 0.155307
+  type: 'test'
+  ...
+# Subtest: check senza argomenti usa process.env e la home reale
+ok 164 - check senza argomenti usa process.env e la home reale
+  ---
+  duration_ms: 1.283208
+  type: 'test'
+  ...
+# Subtest: defaultSleep attende almeno i ms chiesti
+ok 165 - defaultSleep attende almeno i ms chiesti
+  ---
+  duration_ms: 30.489715
+  type: 'test'
+  ...
+# Subtest: cli: uscita predefinita con a capo
+ok 166 - cli: uscita predefinita con a capo
+  ---
+  duration_ms: 3.463551
+  type: 'test'
+  ...
+# Subtest: check: assente solo nel manifest o solo in node_modules
+ok 167 - check: assente solo nel manifest o solo in node_modules
+  ---
+  duration_ms: 6.152896
+  type: 'test'
+  ...
+# Subtest: A3: status diverso da 0, nessuna cartella .part
+ok 168 - A3: status diverso da 0, nessuna cartella .part
+  ---
+  duration_ms: 1.471346
+  type: 'test'
+  ...
+# Subtest: install: status 1 e errore di spawn falliscono
+ok 169 - install: status 1 e errore di spawn falliscono
+  ---
+  duration_ms: 2.937359
+  type: 'test'
+  ...
+# Subtest: install: versione installata diversa fallisce e toglie .part
+ok 170 - install: versione installata diversa fallisce e toglie .part
+  ---
+  duration_ms: 1.774036
+  type: 'test'
+  ...
+# Subtest: install: cartella valida già presente, nessun npm
+ok 171 - install: cartella valida già presente, nessun npm
+  ---
+  duration_ms: 1.916614
+  type: 'test'
+  ...
+# Subtest: install: cartella alterata viene sostituita
+ok 172 - install: cartella alterata viene sostituita
+  ---
+  duration_ms: 3.477855
+  type: 'test'
+  ...
+# Subtest: A2: versione diversa nel manifest
+ok 173 - A2: versione diversa nel manifest
+  ---
+  duration_ms: 2.02086
+  type: 'test'
+  ...
+# Subtest: A2: versione diversa in node_modules
+ok 174 - A2: versione diversa in node_modules
+  ---
+  duration_ms: 2.069574
+  type: 'test'
+  ...
+# Subtest: check: manifest con sha diverso, versione o pacchetti assenti
+ok 175 - check: manifest con sha diverso, versione o pacchetti assenti
+  ---
+  duration_ms: 2.753505
+  type: 'test'
+  ...
+# Subtest: check: pacchetto mancante o package.json senza versione
+ok 176 - check: pacchetto mancante o package.json senza versione
+  ---
+  duration_ms: 2.196391
+  type: 'test'
+  ...
+# Subtest: renameRetry: ritenta su EPERM, EBUSY, EACCES
+ok 177 - renameRetry: ritenta su EPERM, EBUSY, EACCES
+  ---
+  duration_ms: 0.246999
+  type: 'test'
+  ...
+# Subtest: renameRetry: altro errore o tentativi finiti rilanciano
+ok 178 - renameRetry: altro errore o tentativi finiti rilanciano
+  ---
+  duration_ms: 0.173489
+  type: 'test'
+  ...
+# Subtest: CLI: uso errato esce con 2
+ok 179 - CLI: uso errato esce con 2
+  ---
+  duration_ms: 0.540872
+  type: 'test'
+  ...
+# Subtest: CLI: check su cartella vuota esce con 1 e scrive su stderr
+ok 180 - CLI: check su cartella vuota esce con 1 e scrive su stderr
+  ---
+  duration_ms: 0.442226
+  type: 'test'
+  ...
+# Subtest: CLI: install e check escono con 0, con e senza --json
+ok 181 - CLI: install e check escono con 0, con e senza --json
+  ---
+  duration_ms: 2.795084
+  type: 'test'
+  ...
+# Subtest: CLI: install fallito esce con 1
+ok 182 - CLI: install fallito esce con 1
+  ---
+  duration_ms: 1.101145
+  type: 'test'
+  ...
+# Subtest: lockfile: versione 3 e integrity su ogni voce
+ok 183 - lockfile: versione 3 e integrity su ogni voce
+  ---
+  duration_ms: 0.714813
+  type: 'test'
+  ...
+# Subtest: install: un secondo installatore completa la cartella durante npm, viene riusata
+ok 184 - install: un secondo installatore completa la cartella durante npm, viene riusata
+  ---
+  duration_ms: 3.135983
+  type: 'test'
+  ...
+# Subtest: install: rename fallito con cartella già valida la riusa, altrimenti rilancia
+ok 185 - install: rename fallito con cartella già valida la riusa, altrimenti rilancia
+  ---
+  duration_ms: 5.926627
+  type: 'test'
+  ...
+# Subtest: install: una cartella valida non viene mai rinominata, nemmeno se il rename diretto fallisce
+ok 186 - install: una cartella valida non viene mai rinominata, nemmeno se il rename diretto fallisce
+  ---
+  duration_ms: 3.165843
+  type: 'test'
+  ...
+# Subtest: install: cartella finale non valida, il rename diretto fallisce, viene spostata di lato e sostituita
+ok 187 - install: cartella finale non valida, il rename diretto fallisce, viene spostata di lato e sostituita
+  ---
+  duration_ms: 2.363901
+  type: 'test'
+  ...
+# Subtest: CLI: install e check senza nome non toccano Ruff, install eslint equivale a senza nome
+ok 188 - CLI: install e check senza nome non toccano Ruff, install eslint equivale a senza nome
+  ---
+  duration_ms: 2.100517
+  type: 'test'
+  ...
+# Subtest: normalizeLine: CRLF, trim e spazi interni
+ok 189 - normalizeLine: CRLF, trim e spazi interni
+  ---
+  duration_ms: 2.276201
+  type: 'test'
+  ...
+# Subtest: fingerprint: righe inserite sopra, CRLF e percorso Windows lasciano l id
+ok 190 - fingerprint: righe inserite sopra, CRLF e percorso Windows lasciano l id
+  ---
+  duration_ms: 1.240941
+  type: 'test'
+  ...
+# Subtest: fingerprint: riga modificata, regola o percorso diversi cambiano l id
+ok 191 - fingerprint: riga modificata, regola o percorso diversi cambiano l id
+  ---
+  duration_ms: 0.176304
+  type: 'test'
+  ...
+# Subtest: fingerprint: k per riga e colonna, da 0, anche con ordine in ingresso diverso
+ok 192 - fingerprint: k per riga e colonna, da 0, anche con ordine in ingresso diverso
+  ---
+  duration_ms: 0.451289
+  type: 'test'
+  ...
+# Subtest: fingerprint: ordine per percorso, riga e regola con pareggi
+ok 193 - fingerprint: ordine per percorso, riga e regola con pareggi
+  ---
+  duration_ms: 0.181227
+  type: 'test'
+  ...
+# Subtest: fingerprint: testo assente, gravità e fatal
+ok 194 - fingerprint: testo assente, gravità e fatal
+  ---
+  duration_ms: 0.15463
+  type: 'test'
+  ...
+# Subtest: listFiles: git ls-files -z, filtro ed esclusioni
+ok 195 - listFiles: git ls-files -z, filtro ed esclusioni
+  ---
+  duration_ms: 0.498696
+  type: 'test'
+  ...
+# Subtest: listFiles: git fallito lancia con il motivo
+ok 196 - listFiles: git fallito lancia con il motivo
+  ---
+  duration_ms: 0.43188
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: strumento mancante, nessuno spawn
+ok 197 - runAnalyzer: strumento mancante, nessuno spawn
+  ---
+  duration_ms: 0.540733
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: invio al runner, impronte e file illeggibile
+ok 198 - runAnalyzer: invio al runner, impronte e file illeggibile
+  ---
+  duration_ms: 1.158483
+  type: 'test'
+  ...
+# Subtest: fingerprint: confronto dei percorsi in ordine inverso e pareggi
+ok 199 - fingerprint: confronto dei percorsi in ordine inverso e pareggi
+  ---
+  duration_ms: 0.173142
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: runner non eseguito non espone analyzed
+ok 200 - runAnalyzer: runner non eseguito non espone analyzed
+  ---
+  duration_ms: 0.117258
+  type: 'test'
+  ...
+# Subtest: scan: git fallito non scrive e non lancia il runner
+ok 201 - scan: git fallito non scrive e non lancia il runner
+  ---
+  duration_ms: 0.28484
+  type: 'test'
+  ...
+# Subtest: cli: uscita predefinita con a capo
+ok 202 - cli: uscita predefinita con a capo
+  ---
+  duration_ms: 0.614765
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: timeout di 120 s per default, uscite 0, 1, 2 e stdout non JSON
+ok 203 - runAnalyzer: timeout di 120 s per default, uscite 0, 1, 2 e stdout non JSON
+  ---
+  duration_ms: 0.587795
+  type: 'test'
+  ...
+# Subtest: scan: scrittura, determinismo, written con versione e rulesSha256
+ok 204 - scan: scrittura, determinismo, written con versione e rulesSha256
+  ---
+  duration_ms: 5.478065
+  type: 'test'
+  ...
+# Subtest: scan: strumento mancante non scrive nulla
+ok 205 - scan: strumento mancante non scrive nulla
+  ---
+  duration_ms: 0.269817
+  type: 'test'
+  ...
+# Subtest: checkFiles: nuovi e vecchi, elenco assente o corrotto
+ok 206 - checkFiles: nuovi e vecchi, elenco assente o corrotto
+  ---
+  duration_ms: 0.795197
+  type: 'test'
+  ...
+# Subtest: checkFiles: strumento mancante
+ok 207 - checkFiles: strumento mancante
+  ---
+  duration_ms: 0.176
+  type: 'test'
+  ...
+# Subtest: cli scan: riepilogo con conteggi, uso errato ed esito 1
+ok 208 - cli scan: riepilogo con conteggi, uso errato ed esito 1
+  ---
+  duration_ms: 0.856356
+  type: 'test'
+  ...
+# Subtest: cli check: stampa i nuovi e il riepilogo, esce 0; 1 se non eseguito
+ok 209 - cli check: stampa i nuovi e il riepilogo, esce 0; 1 se non eseguito
+  ---
+  duration_ms: 0.361926
+  type: 'test'
+  ...
+# Subtest: fingerprint: l ordine per percorso vince sul numero di riga, in entrambi gli ordini di ingresso
+ok 210 - fingerprint: l ordine per percorso vince sul numero di riga, in entrambi gli ordini di ingresso
+  ---
+  duration_ms: 0.150796
+  type: 'test'
+  ...
+# Subtest: fingerprint: l ordine per regola vince su quello per id, a parità di riga
+ok 211 - fingerprint: l ordine per regola vince su quello per id, a parità di riga
+  ---
+  duration_ms: 0.20377
+  type: 'test'
+  ...
+# Subtest: scan: files conta anche i file non leggibili
+ok 212 - scan: files conta anche i file non leggibili
+  ---
+  duration_ms: 0.477339
+  type: 'test'
+  ...
+# Subtest: analyzeSent: analizza i testi dati senza leggere il disco e conta i fatal
+ok 213 - analyzeSent: analizza i testi dati senza leggere il disco e conta i fatal
+  ---
+  duration_ms: 0.191723
+  type: 'test'
+  ...
+# Subtest: cli check --base --json: stampa il JSON del confronto, esce 0 anche con nuovi
+ok 214 - cli check --base --json: stampa il JSON del confronto, esce 0 anche con nuovi
+  ---
+  duration_ms: 0.872657
+  type: 'test'
+  ...
+# Subtest: cli check --base --json: lo stesso problema alla base è vecchio e non scrive l elenco
+ok 215 - cli check --base --json: lo stesso problema alla base è vecchio e non scrive l elenco
+  ---
+  duration_ms: 0.371169
+  type: 'test'
+  ...
+# Subtest: cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per uso errato
+ok 216 - cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per uso errato
+  ---
+  duration_ms: 0.416497
+  type: 'test'
+  ...
+# Subtest: cli expected: tool, rulesSha256 e since senza avviare ESLint
+ok 217 - cli expected: tool, rulesSha256 e since senza avviare ESLint
+  ---
+  duration_ms: 0.201053
+  type: 'test'
+  ...
+# Subtest: cli old: voci dell elenco per i file dati, in formato fisso
+ok 218 - cli old: voci dell elenco per i file dati, in formato fisso
+  ---
+  duration_ms: 0.681481
+  type: 'test'
+  ...
+# Subtest: cli: un comando che coincide con una proprietà di Object è un uso errato
+ok 219 - cli: un comando che coincide con una proprietà di Object è un uso errato
+  ---
+  duration_ms: 0.09642
+  type: 'test'
+  ...
+# Subtest: check semplice: i vecchi vengono dall elenco e nessun file viene scritto
+ok 220 - check semplice: i vecchi vengono dall elenco e nessun file viene scritto
+  ---
+  duration_ms: 0.231564
+  type: 'test'
+  ...
+# Subtest: cli prune: toglie le voci sparite, esce 3 senza strumento e 2 con argomenti
+ok 221 - cli prune: toglie le voci sparite, esce 3 senza strumento e 2 con argomenti
+  ---
+  duration_ms: 0.848148
+  type: 'test'
+  ...
+# Subtest: cli prune: analisi non valida esce 1, scrive il motivo e lascia invariato l elenco
+ok 222 - cli prune: analisi non valida esce 1, scrive il motivo e lascia invariato l elenco
+  ---
+  duration_ms: 0.338301
+  type: 'test'
+  ...
+# Subtest: listFiles: venv e site-packages esclusi solo per Ruff
+ok 223 - listFiles: venv e site-packages esclusi solo per Ruff
+  ---
+  duration_ms: 0.265379
+  type: 'test'
+  ...
+# Subtest: scanAll: un solo file Python usa solo Ruff, nessun file riconosciuto solo ESLint
+ok 224 - scanAll: un solo file Python usa solo Ruff, nessun file riconosciuto solo ESLint
+  ---
+  duration_ms: 0.588013
+  type: 'test'
+  ...
+# Subtest: checkFiles: solo file non riconosciuti passano da ESLint
+ok 225 - checkFiles: solo file non riconosciuti passano da ESLint
+  ---
+  duration_ms: 0.154724
+  type: 'test'
+  ...
+# Subtest: compareFiles senza analizzatore: Python usa Ruff, nessun file riconosciuto ESLint
+ok 226 - compareFiles senza analizzatore: Python usa Ruff, nessun file riconosciuto ESLint
+  ---
+  duration_ms: 0.791575
+  type: 'test'
+  ...
+# Subtest: cli check --base: solo Python chiede Ruff, nessun file riconosciuto chiede ESLint
+ok 227 - cli check --base: solo Python chiede Ruff, nessun file riconosciuto chiede ESLint
+  ---
+  duration_ms: 0.41574
+  type: 'test'
+  ...
+# Subtest: cli expected: senza argomenti ESLint, ruff Ruff, due argomenti o nome ignoto uso
+ok 228 - cli expected: senza argomenti ESLint, ruff Ruff, due argomenti o nome ignoto uso
+  ---
+  duration_ms: 0.328329
+  type: 'test'
+  ...
+# Subtest: regole: 34 codici per gravità, più syntax-error
+ok 229 - regole: 34 codici per gravità, più syntax-error
+  ---
+  duration_ms: 1.766197
+  type: 'test'
+  ...
+# Subtest: regole: OFF disgiunto da RULES, con motivo; TEST_OFF dentro RULES
+ok 230 - regole: OFF disgiunto da RULES, con motivo; TEST_OFF dentro RULES
+  ---
+  duration_ms: 0.32603
+  type: 'test'
+  ...
+# Subtest: regole: LINT_FILE e TEST_FILE
+ok 231 - regole: LINT_FILE e TEST_FILE
+  ---
+  duration_ms: 0.378115
+  type: 'test'
+  ...
+# Subtest: regole: rulesSha256 stabile e sensibile ai dati
+ok 232 - regole: rulesSha256 stabile e sensibile ai dati
+  ---
+  duration_ms: 1.83654
+  type: 'test'
+  ...
+# Subtest: requirements: versione e sette hash
+ok 233 - requirements: versione e sette hash
+  ---
+  duration_ms: 0.29127
+  type: 'test'
+  ...
+# Subtest: registro: estensione, nomi, file e toolId
+ok 234 - registro: estensione, nomi, file e toolId
+  ---
+  duration_ms: 0.26157
+  type: 'test'
+  ...
+# Subtest: toFindings: codice, sintassi, posizione
+ok 235 - toFindings: codice, sintassi, posizione
+  ---
+  duration_ms: 0.212099
+  type: 'test'
+  ...
+# Subtest: runner: comando esatto, percorsi relativi e gruppi di 100
+ok 236 - runner: comando esatto, percorsi relativi e gruppi di 100
+  ---
+  duration_ms: 16.791389
+  type: 'test'
+  ...
+# Subtest: runner: uscita 2 o errore di avvio è un errore e la cartella sparisce
+ok 237 - runner: uscita 2 o errore di avvio è un errore e la cartella sparisce
+  ---
+  duration_ms: 1.824653
+  type: 'test'
+  ...
+# Subtest: runner: percorsi assoluti o con .. rifiutati senza lanciare ruff
+ok 238 - runner: percorsi assoluti o con .. rifiutati senza lanciare ruff
+  ---
+  duration_ms: 0.442198
+  type: 'test'
+  ...
+# Subtest: runner: TEST_OFF tolto solo nei file di test, cartella pulita
+ok 239 - runner: TEST_OFF tolto solo nei file di test, cartella pulita
+  ---
+  duration_ms: 0.964426
+  type: 'test'
+  ...
+# Subtest: runner: output vuoto e percorso con backslash
+ok 240 - runner: output vuoto e percorso con backslash
+  ---
+  duration_ms: 0.870438
+  type: 'test'
+  ...
+# Subtest: RUFF_VERSION e cartella con sha8 del file
+ok 241 - RUFF_VERSION e cartella con sha8 del file
+  ---
+  duration_ms: 0.443445
+  type: 'test'
+  ...
+# Subtest: check: cartella mancante
+ok 242 - check: cartella mancante
+  ---
+  duration_ms: 0.190133
+  type: 'test'
+  ...
+# Subtest: install: pip con argomenti esatti, manifest e check ok
+ok 243 - install: pip con argomenti esatti, manifest e check ok
+  ---
+  duration_ms: 1.263037
+  type: 'test'
+  ...
+# Subtest: install: CARONTE_PYTHON ha la precedenza, python su win32
+ok 244 - install: CARONTE_PYTHON ha la precedenza, python su win32
+  ---
+  duration_ms: 0.649387
+  type: 'test'
+  ...
+# Subtest: Windows: binario in Scripts/ruff.exe, anche bin/ruff.exe
+ok 245 - Windows: binario in Scripts/ruff.exe, anche bin/ruff.exe
+  ---
+  duration_ms: 0.567219
+  type: 'test'
+  ...
+# Subtest: install: pip fallito riporta il codice e non lascia scarti
+ok 246 - install: pip fallito riporta il codice e non lascia scarti
+  ---
+  duration_ms: 0.90275
+  type: 'test'
+  ...
+# Subtest: install: pip riuscito ma senza binario fallisce
+ok 247 - install: pip riuscito ma senza binario fallisce
+  ---
+  duration_ms: 0.233728
+  type: 'test'
+  ...
+# Subtest: check: binario alterato, versione trovata o binario diverso
+ok 248 - check: binario alterato, versione trovata o binario diverso
+  ---
+  duration_ms: 0.96338
+  type: 'test'
+  ...
+# Subtest: check: versione letta dalla prima riga di --version
+ok 249 - check: versione letta dalla prima riga di --version
+  ---
+  duration_ms: 0.886848
+  type: 'test'
+  ...
+# Subtest: check: manifest con versione diversa, sha diverso, assente o non valido
+ok 250 - check: manifest con versione diversa, sha diverso, assente o non valido
+  ---
+  duration_ms: 2.241894
+  type: 'test'
+  ...
+# Subtest: install: cartella alterata sostituita, cartella vecchia tolta
+ok 251 - install: cartella alterata sostituita, cartella vecchia tolta
+  ---
+  duration_ms: 1.536241
+  type: 'test'
+  ...
+# Subtest: concorrenza: un secondo installatore completa la cartella, il primo la riusa
+ok 252 - concorrenza: un secondo installatore completa la cartella, il primo la riusa
+  ---
+  duration_ms: 1.066255
+  type: 'test'
+  ...
+# Subtest: CLI: senza nome vale solo ESLint e pip non viene mai chiamato
+ok 253 - CLI: senza nome vale solo ESLint e pip non viene mai chiamato
+  ---
+  duration_ms: 2.720073
+  type: 'test'
+  ...
+# Subtest: CLI: con il nome solo quello; ruff mancante esce con 1
+ok 254 - CLI: con il nome solo quello; ruff mancante esce con 1
+  ---
+  duration_ms: 0.637847
+  type: 'test'
+  ...
+# Subtest: CLI: nome sconosciuto o doppio esce con 2 e uso
+ok 255 - CLI: nome sconosciuto o doppio esce con 2 e uso
+  ---
+  duration_ms: 0.233677
+  type: 'test'
+  ...
+# Subtest: CLI: install ruff con pip fallito esce con 1
+ok 256 - CLI: install ruff con pip fallito esce con 1
+  ---
+  duration_ms: 0.231974
+  type: 'test'
+  ...
+# Subtest: ruff vero: trova un problema e toglie TEST_OFF
+ok 257 - ruff vero: trova un problema e toglie TEST_OFF
+  ---
+  duration_ms: 10.276328
+  type: 'test'
+  ...
+# Subtest: check: --version del binario alterato parte senza shell
+ok 258 - check: --version del binario alterato parte senza shell
+  ---
+  duration_ms: 0.675937
+  type: 'test'
+  ...
+# Subtest: toFindings: senza posizione o con posizione vuota riga e colonna valgono 1
+ok 259 - toFindings: senza posizione o con posizione vuota riga e colonna valgono 1
+  ---
+  duration_ms: 0.142886
+  type: 'test'
+  ...
+# Subtest: runner: esattamente GROUP_SIZE file è un solo gruppo, zero file nessuna chiamata
+ok 260 - runner: esattamente GROUP_SIZE file è un solo gruppo, zero file nessuna chiamata
+  ---
+  duration_ms: 3.585548
+  type: 'test'
+  ...
+# Subtest: runner: ruff parte senza shell
+ok 261 - runner: ruff parte senza shell
+  ---
+  duration_ms: 0.466062
+  type: 'test'
+  ...
+# Subtest: runner: la cartella già sparita non fa fallire la pulizia
+ok 262 - runner: la cartella già sparita non fa fallire la pulizia
+  ---
+  duration_ms: 0.557771
+  type: 'test'
+  ...
+1..262
+# tests 262
+# suites 0
+# pass 262
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2761.870068
+OK .icm/qualita-python/03_ruff
+verify 03_ruff ok

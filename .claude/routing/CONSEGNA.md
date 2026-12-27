@@ -45,6 +45,8 @@ Il comando salva la baseline del contenuto corrente dei soli file dichiarati, an
 
 Per Node, Vitest, Jest e pytest aggiungi `selector` quando solo alcuni test nel file sono impattati. Usa il nome esatto oppure, per pytest, il nodo del test come `TestParser::test_case`. Il singolo file basta se tutti i test in quel file sono pertinenti.
 
+Test Python: il comando è `python -m pytest -p no:cacheprovider <file>`. Pytest e coverage servono nel progetto, Caronte non li installa; usa `.venv` o `venv` se c'è. Con pytest si tengono sempre tutti i test del piano. Il percorso leggero ammette pytest e i file `.py`. Nella ricevuta di qualità i dati stanno in `lintPython` e `python`.
+
 Il worker esegue soltanto `node .claude/routing/delivery.cjs check <id>`. Per TDD ripete il comando mirato prima e dopo il fix. Le chiamate dirette a Bash e PowerShell dei subagent vengono bloccate fuori da quel comando. I profili in sola lettura usano Read, Grep e Glob. Per una diagnostica aggiuntiva, l’orchestratore può fornire un log circoscritto.
 
 Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa pertinente. Per un runner non supportato, l’orchestratore può eseguire direttamente le verifiche mirate o occuparsi dell’intervento se la delega richiede test che il worker non potrebbe svolgere. Le configurazioni personalizzate dei progetti e gli script di build possono ampliare il comportamento di un runner. L’orchestratore verifica la configurazione prima di approvare il piano.
@@ -91,7 +93,7 @@ Con `CARONTE_LIGHT=off` il rimedio leggero è negato; `close` e il rimedio via I
 
 ### Problemi vecchi dell'analisi statica
 
-Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo.
+Prima della delega lancia `node tools/static-analysis/lint.cjs old <file del piano>` e copia le righe in FATTI. Il worker corregge i problemi vecchi nella stessa fase, in un commit separato: `lint(<gravità>): <percorso> - <n> problemi (<regole>)`. Quelli rimasti vanno nell'handoff con id e motivo. Per i file `.py` vale Ruff 0.16.9 (`node tools/static-analysis/lint-tools.cjs install ruff`), con elenchi separati `ruff-baseline.json` e `ruff-exceptions.json`.
 
 ### Stop dopo due correzioni fallite
 

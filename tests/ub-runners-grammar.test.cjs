@@ -36,44 +36,87 @@ function specMatches(text) {
   return found;
 }
 
-function* sequences(length) {
+function* sequences(length, alphabet = ALPHABET) {
   const index = new Array(length).fill(0);
   for (;;) {
-    yield index.map((i) => ALPHABET[i]);
+    yield index.map((i) => alphabet[i]);
     let pos = length - 1;
-    while (pos >= 0 && ++index[pos] === ALPHABET.length) index[pos--] = 0;
+    while (pos >= 0 && ++index[pos] === alphabet.length) index[pos--] = 0;
     if (pos < 0) return;
+  }
+}
+
+// Confronta parseTestCommand con la specifica su ogni comando; restituisce difetti e conteggi.
+function compare(commands, specOf, check) {
+  let total = 0;
+  let accepted = 0;
+  const defects = [];
+  for (const text of commands) {
+    total += 1;
+    const spec = specOf(text);
+    const got = runners.parseTestCommand(text);
+    if (spec.length > 1) defects.push(`runner non unico: ${text}`);
+    if (!got) {
+      if (spec.length) defects.push(`rifiutato: ${text}`);
+      continue;
+    }
+    accepted += 1;
+    if (!spec.length) { defects.push(`accettato: ${text}`); continue; }
+    const same = spec[0].runner === got.runner && JSON.stringify(spec[0].tests) === JSON.stringify(got.tests)
+      && (got.runner !== 'node' || JSON.stringify(spec[0].flags) === JSON.stringify(got.flags));
+    if (!same) defects.push(`diverso: ${text}`);
+    const again = runners.parseTestCommand(runners.formatTestCommand(got.runner, got.tests));
+    if (!again || again.runner !== got.runner || JSON.stringify(again.tests) !== JSON.stringify(got.tests)) defects.push(`ritorno: ${text}`);
+  }
+  check(defects, accepted);
+  return { total, accepted };
+}
+
+function* allSequences(max) {
+  for (let length = 1; length <= max; length += 1) {
+    for (const tokens of sequences(length)) yield tokens.join(' ');
   }
 }
 
 test('grammatica: tutte le sequenze fino a 6 token coincidono con la specifica', () => {
   const started = Date.now();
-  let commands = 0;
-  let accepted = 0;
-  const defects = [];
-  for (let length = 1; length <= MAX; length += 1) {
-    for (const tokens of sequences(length)) {
-      commands += 1;
-      const text = tokens.join(' ');
-      const spec = specMatches(text);
-      const got = runners.parseTestCommand(text);
-      if (spec.length > 1) defects.push(`runner non unico: ${text}`);
-      if (!got) {
-        if (spec.length) defects.push(`rifiutato: ${text}`);
-        continue;
-      }
-      accepted += 1;
-      if (!spec.length) { defects.push(`accettato: ${text}`); continue; }
-      const same = spec[0].runner === got.runner && JSON.stringify(spec[0].tests) === JSON.stringify(got.tests)
-        && (got.runner !== 'node' || JSON.stringify(spec[0].flags) === JSON.stringify(got.flags));
-      if (!same) defects.push(`diverso: ${text}`);
-      const again = runners.parseTestCommand(runners.formatTestCommand(got.runner, got.tests));
-      if (!again || again.runner !== got.runner || JSON.stringify(again.tests) !== JSON.stringify(got.tests)) defects.push(`ritorno: ${text}`);
+  const { total, accepted } = compare(allSequences(MAX), specMatches, (defects, ok) => {
+    assert.deepEqual(defects.slice(0, 5), []);
+    assert.ok(ok > 1000, `accettati ${ok}`);
+  });
+  console.log(`# grammatica: ${total} comandi, ${accepted} accettati, ${Date.now() - started} ms`);
+});
+
+const PY_ALPHABET = ['python', 'python3', 'node', '-m', 'pytest', '-p', 'no:cacheprovider', 'a_test.py', '-q'];
+const PY_HEADS = ['python', 'python3', 'node'];
+const PY_PREFIX = ['python', '-m', 'pytest', '-p', 'no:cacheprovider'];
+const SPEC_PYTEST = /^python3? -m pytest -p no:cacheprovider((?: [^-\s]\S*)+)$/;
+
+function specPytest(text) {
+  const m = SPEC_PYTEST.exec(text);
+  return m ? [{ runner: 'pytest', tests: words(m[1]) }] : [];
+}
+
+function* pytestCommands() {
+  for (let length = 1; length <= 6; length += 1) {
+    for (const tokens of sequences(length, PY_ALPHABET)) {
+      if (!PY_HEADS.includes(tokens[0])) continue;
+      yield tokens.join(' ');
     }
   }
-  assert.deepEqual(defects.slice(0, 5), []);
-  assert.ok(accepted > 1000, `accettati ${accepted}`);
-  console.log(`# grammatica: ${commands} comandi, ${accepted} accettati, ${Date.now() - started} ms`);
+  for (let length = 1; length <= 3; length += 1) {
+    for (const tokens of sequences(length, PY_ALPHABET)) yield [...PY_PREFIX, ...tokens].join(' ');
+  }
+}
+
+test('grammatica pytest: sequenze da 1 a 6 token e prefisso esatto con code da 1 a 3 token', () => {
+  const started = Date.now();
+  const { total, accepted } = compare(pytestCommands(), specPytest, (defects, ok) => {
+    assert.deepEqual(defects.slice(0, 5), []);
+    assert.ok(ok > 100, `accettati ${ok}`);
+  });
+  const ms = Date.now() - started;
+  console.log(`# grammatica pytest: ${total} comandi, ${accepted} accettati, ${ms} ms`);
 });
 
 test('flag di rimappatura: senza = rifiutati, con = accettati in flags', () => {

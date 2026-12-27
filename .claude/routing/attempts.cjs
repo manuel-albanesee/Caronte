@@ -10,6 +10,8 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PREMISE = new RegExp(`^(confermata|falsa|incerta)\\s+(\\S+)\\s+(\\S.{${MIN_REASON - 1},})$`);
 
 const LINT = 'lint';
+const LINT_PYTHON = 'lintPython';
+const PY_EXT = /\.py$/i;
 const LINT_FIELDS = ['analyzer', 'tool', 'rulesSha256', 'command', 'exit', 'base', 'files', 'new', 'old', 'excepted', 'log', 'logSha256'];
 
 const cmp = (a, b) => a.at - b.at || a.id.localeCompare(b.id);
@@ -57,9 +59,9 @@ function lintFailedKeys(dir, id) {
 }
 
 // Vero se quality.json ha una lint completa (tutti i campi della ricevuta, con files).
-function lintComplete(dir, id) {
+function lintComplete(dir, id, key = LINT) {
   const q = readJson(path.join(dir, id, 'quality', 'output', 'quality.json'));
-  const l = q && q.lint;
+  const l = q && q[key];
   return Boolean(l) && typeof l === 'object' && LINT_FIELDS.every((k) => k in l) && Array.isArray(l.files);
 }
 
@@ -67,6 +69,9 @@ function lintComplete(dir, id) {
 function lintKeyFile(key) {
   return key.slice(LINT.length + 1, key.lastIndexOf(':'));
 }
+
+// Una chiave con percorso .py appartiene a Ruff, le altre a ESLint.
+const isPythonKey = (key) => PY_EXT.test(lintKeyFile(key));
 
 function listReviews(dir) {
   let names;
@@ -85,6 +90,7 @@ function readReviewed(dir) {
     review: readJson(path.join(dir, h.id, 'review.json')),
     lintKeys: lintFailedKeys(dir, h.id),
     lintDone: lintComplete(dir, h.id),
+    lintPythonDone: lintComplete(dir, h.id, LINT_PYTHON),
   })).filter((h) => h.plan && h.review);
 }
 
@@ -118,11 +124,12 @@ function applyTests(map, h, code, platform) {
   }
 }
 
-// Una lint completa senza la chiave azzera la catena; incompleta no.
+// Una lint completa senza la chiave azzera la catena della propria lingua; incompleta no.
 function applyLint(map, h, code, platform) {
   const failed = new Set(h.lintKeys || []);
-  if (h.lintDone) {
-    for (const [k, c] of [...map]) if (c.runner === LINT && !failed.has(c.file)) map.delete(k);
+  for (const [k, c] of [...map]) {
+    if (c.runner !== LINT || failed.has(c.file)) continue;
+    if (isPythonKey(c.file) ? h.lintPythonDone : h.lintDone) map.delete(k);
   }
   for (const key of failed) {
     addFailure(map, testKey(LINT, key, platform), h, { runner: LINT, file: key }, [...code, lintKeyFile(key)]);

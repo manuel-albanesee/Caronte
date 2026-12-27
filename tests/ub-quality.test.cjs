@@ -1560,9 +1560,9 @@ function corpusRoot(list, extra = {}) {
   return { dir, spawn };
 }
 
-test('DR4: esclusioni una per una (.icm, coverage, target, .metrics, node_modules, non JS)', () => {
-  const keep = ['src/a.cjs', 'lib/c.ts', 'p/q.mts', 'p/r.cts', 'p/s.tsx', 'p/t.jsx', 'p/u.mjs'];
-  const skip = ['.icm/x/i.js', 'coverage/c.js', 'target/t.js', '.metrics/m.js', 'node_modules/n/i.js', 'a/node_modules/n.js', 'doc/n.md', 'x.py', 'Makefile'];
+test('DR4: esclusioni una per una (.icm, coverage, target, .metrics, node_modules, estensioni senza canarino)', () => {
+  const keep = ['src/a.cjs', 'lib/c.ts', 'p/q.mts', 'p/r.cts', 'p/s.tsx', 'p/t.jsx', 'p/u.mjs', 'x.py'];
+  const skip = ['.icm/x/i.js', 'coverage/c.js', 'target/t.js', '.metrics/m.js', 'node_modules/n/i.js', 'a/node_modules/n.js', 'doc/n.md', 'x.rs', 'Makefile'];
   const { dir, spawn } = corpusRoot([...skip, ...keep]);
   assert.deepEqual(corpusFiles(dir, spawn, []).sort(), [...keep].sort());
   // il nome di cartella simile non e escluso
@@ -1635,12 +1635,19 @@ test('DR7: solo coppie toccate, untouched contato, estremi inclusi, sha dei lati
   assert.equal(dryPairs(dir, [{ score: 1, left: { file: 'c.cjs', start: 1, end: 4 }, right: { file: 'c.cjs', start: 3, end: 6 } }], lines, null).untouched, 1);
 });
 
-test('DR10: un soggetto .py e in analyzed con canary false e nodeCheck null; il check lo respinge', () => {
-  const r = dryRun({ files: { 'lib/m.py': 'x = 1\n' }, cli: ['src/a.cjs', 'lib/m.py'] });
+test('DR10: un soggetto .py ha canary true e nodeCheck null, nessun motivo dal check', () => {
+  const r = dryRun({ files: { 'lib/m.py': 'x = 1\n' }, cli: ['src/a.cjs', 'lib/m.py'], pairs: (names) => (names.includes('lib/m.py') ? [candEdn(1.0, { file: 'lib/m.py', start: 3, end: 11 }, { file: '__caronte_canary__.py', start: 1, end: 9 })] : []) });
   assert.equal(r.status, 0, r.lines.join('\n'));
-  assert.deepEqual(analyzedOf(r, 'lib/m.py'), { file: 'lib/m.py', ext: '.py', canary: false, nodeCheck: null });
-  const reasons = qr.dryAnalyzedReasons(['lib/m.py'], r.quality.dry);
-  assert.deepEqual(reasons, ['dryer: lettura non provabile per .py']);
+  assert.deepEqual(analyzedOf(r, 'lib/m.py'), { file: 'lib/m.py', ext: '.py', canary: true, nodeCheck: null });
+  assert.deepEqual(qr.dryAnalyzedReasons(['lib/m.py'], r.quality.dry), []);
+});
+
+test('DR10: un soggetto con estensione senza canarino (.rs) non e letto; il check lo respinge', () => {
+  const r = dryRun({ files: { 'lib/M.rs': 'class M {}\n' }, cli: ['src/a.cjs', 'lib/M.rs'] });
+  assert.equal(r.status, 0, r.lines.join('\n'));
+  const a = analyzedOf(r, 'lib/M.rs');
+  assert.deepEqual(a && { ext: a.ext, canary: a.canary, nodeCheck: a.nodeCheck }, { ext: '.rs', canary: false, nodeCheck: null });
+  assert.deepEqual(qr.dryAnalyzedReasons(['lib/M.rs'], r.quality.dry), ['dryer: lettura non provabile per .rs']);
 });
 
 test('negativo: errore di sintassi senza coppia -> canary false e la ricevuta non basta ai controlli', () => {
