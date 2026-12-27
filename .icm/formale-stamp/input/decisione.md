@@ -1,0 +1,10 @@
+# Decisione PR 11 (decisione-opus, 26/12/2026): validità ICM legata alle regole (P06; R5; T13)
+File: .claude/routing/icm.cjs, .claude/hooks/icm-task.cjs (orchestratore); tests/icm-stamp.test.cjs, tests/formal-baseline-tools.test.cjs, tests/fixtures/formal/findings.json (R5 corretto), formal/properties.json (worker); previous-files.json.
+- stage.rules facoltativo: chiavi a punti (/^[\w-]+(\.[\w-]+)*$/) della policy di routing (.claude/routing/policy.json) che valgono per la fase; errore «rules di fase non valide: <id>». rulesSnapshot(run, stage) -> {ids, digest}: con rules i soli valori scelti; senza, ids ['*'] e i byte di policy.json (o 'assente') più il digest della policy formale.
+- verifyFiles(run, stage): hash dei file del progetto citati da verify.command e verify.args.
+- Stamp v2 = hash di {stampVersion 2, version, runId, stage, files, verifyFiles, rules, dependencies}. Lo stamp attuale resta inputSnapshotV1, solo per leggere le ricevute vecchie. check scrive stampVersion 2, rules, verifyFiles; signature con stampVersion.
+- valid: ricevuta v2 confrontata sempre per intero (correzione di R5, in ogni modalità). Ricevuta v1 ancora coerente: in enforce non valida, «ricevuta ICM v1 senza regole: ripetere il check»; altrimenti valida con legacy: true, «pass attuale (ricevuta v1, regole non verificate)». Nessuna riverifica in massa dei run chiusi.
+- Discendenti: lo stamp contiene le signature delle dipendenze, quindi l'invalidità si propaga; il ramo indipendente con rules proprie resta valido.
+- TaskCompleted: valid senza memo; con legacy consente e scrive su stderr «ICM: la fase <id> ha una ricevuta v1 (solo osservazione); ripeti il check.».
+Test F05 T13: modifica dell'input dopo il pass blocca TaskCompleted di fase e discendente, ramo indipendente valido; contratto; output; file del verify; regola dichiarata invalida solo il ramo che la dichiara; senza rules policy.json invalida tutte le fasi; ricevuta v1 valida in osservazione con avviso e rifiutata in enforce; rules non valide rifiutate.
+Criteri: R5 fuori da knownDefect; run chiusi non riscritti; CRAP sotto 10; mutanti motivati.

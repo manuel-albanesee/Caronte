@@ -1,6 +1,7 @@
 'use strict';
 // Store puro degli handle di sessione (PTC v3, fase 09): memoria del processo, orologio e ID iniettati.
 const crypto = require('node:crypto');
+const { DENIED } = require('./authorize.cjs');
 
 const MAX_HANDLES = 8;
 const MAX_BYTES = 8388608;
@@ -9,6 +10,7 @@ const MESSAGES = {
   notFound: 'handle inesistente o non piu valido',
   stale: 'handle non piu valido: un file letto e cambiato',
 };
+const DENIED_MESSAGE = 'handle non piu valido: un input non e piu autorizzato';
 const BINDING_KEYS = ['project', 'worktree', 'session', 'perms', 'revision'];
 
 const defaultId = () => 'h_' + crypto.randomBytes(16).toString('base64url');
@@ -48,9 +50,15 @@ function inputsChanged(saved, fingerprint) {
   const current = fingerprint(paths) || {};
   return paths.some((p) => current[p] !== saved[p]);
 }
-function isStale(e, fingerprint) {
-  return inputsChanged(e.inputs, fingerprint);
+// Stato di un'entry rispetto alle impronte correnti (mappa gia calcolata, nessuna lettura del disco): ok, stale o denied.
+function entryStatus(e, fingerprint) {
+  const paths = Object.keys(e.inputs);
+  if (paths.length === 0) return 'ok';
+  const current = fingerprint(paths) || {};
+  if (paths.some((p) => current[p] === DENIED)) return 'denied';
+  return paths.some((p) => current[p] !== e.inputs[p]) ? 'stale' : 'ok';
 }
+const INVALID = { stale: { code: 'E_HANDLE_STALE', message: MESSAGES.stale }, denied: { code: 'E_PATH_DENIED', message: DENIED_MESSAGE } };
 
 function putEntry(state, cfg, binding, text, inputs) {
   sweepExpired(state, cfg);
@@ -72,9 +80,10 @@ function getEntry(state, cfg, id, binding, fingerprint) {
   sweepExpired(state, cfg);
   const e = ownedEntry(state, id, binding);
   if (!e) return notFound();
-  if (typeof fingerprint === 'function' && isStale(e, fingerprint)) {
+  const status = typeof fingerprint === 'function' ? entryStatus(e, fingerprint) : 'ok';
+  if (status !== 'ok') {
     dropEntry(state, id);
-    return { ok: false, code: 'E_HANDLE_STALE', message: MESSAGES.stale };
+    return { ok: false, ...INVALID[status] };
   }
   return touchEntry(state, cfg, id, e);
 }

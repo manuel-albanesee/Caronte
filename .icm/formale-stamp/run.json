@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "runId": "formale-stamp-001",
+  "objective": "PR 11: validita ICM legata alle regole (P06; R5; T13): stage.rules, rulesSnapshot, verifyFiles, stamp v2 confrontato per intero, ricevute v1 in osservazione con avviso e rifiutate in enforce.",
+  "stages": [
+    {
+      "id": "01_stamp",
+      "objective": "icm.cjs: stage.rules validato, rulesSnapshot, verifyFiles, stamp v2 (stampVersion 2, rules, verifyFiles, dipendenze), valid con legacy per v1; icm-task.cjs: TaskCompleted con avviso v1; test F05 T13 in tests/icm-stamp.test.cjs; R5 corretto in findings.json.",
+      "contract": ".icm/formale-stamp/01_stamp/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-stamp/input/decisione.md"
+      ],
+      "outputs": [
+        ".claude/routing/icm.cjs",
+        ".claude/hooks/icm-task.cjs",
+        "tests/icm-stamp.test.cjs",
+        "tests/formal-baseline-tools.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-stamp/01_stamp/output/quality.json",
+        ".icm/formale-stamp/01_stamp/output/review.json",
+        ".icm/formale-stamp/01_stamp/output/formale-stamp-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-stamp/01_stamp",
+          "--tests",
+          "tests/icm-stamp.test.cjs",
+          "tests/formal-baseline-tools.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

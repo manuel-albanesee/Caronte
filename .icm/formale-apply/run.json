@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "runId": "formale-apply-001",
+  "objective": "PR 12: apply legato a prove correnti (P06; T14, T15, T16, T31): expected e policy riletta sotto lock, ricevuta v2 con policyDigest, report firmato non autoapprovato, journal con prove e NOOP storico che non soddisfa ICM.",
+  "stages": [
+    {
+      "id": "01_apply",
+      "objective": "isolated-delivery.cjs: expected, applyLocked con readPolicy, writeTestReceipt v2, validateReceipt, noTestsReason, signReport, validateReviewReport, journal e NOOP; delivery.cjs: esito ICM solo da icm.valid dopo APPLIED, RECOVERED o NOOP; CONSEGNA.md aggiornato; test F06 in tests/apply-binding.test.cjs.",
+      "contract": ".icm/formale-apply/01_apply/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-apply/input/decisione.md"
+      ],
+      "outputs": [
+        "isolated-delivery.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/CONSEGNA.md",
+        "tests/apply-binding.test.cjs",
+        "tests/isolated-delivery.test.cjs",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-apply/01_apply/output/quality.json",
+        ".icm/formale-apply/01_apply/output/review.json",
+        ".icm/formale-apply/01_apply/output/formale-apply-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-apply/01_apply",
+          "--tests",
+          "tests/apply-binding.test.cjs",
+          "tests/isolated-delivery.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
