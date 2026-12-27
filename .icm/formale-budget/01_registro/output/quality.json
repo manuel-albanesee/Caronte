@@ -1,0 +1,4476 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      15.1,
+      14.9,
+      13.31
+    ]
+  },
+  "stage": "01_registro",
+  "createdAt": "2026-12-27T00:52:25.156Z",
+  "startedAt": "2026-12-27T00:45:16.025Z",
+  "finishedAt": "2026-12-27T00:52:25.156Z",
+  "testCommand": "node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs",
+  "files": [
+    {
+      "path": ".claude/routing/formal/budget.cjs",
+      "test": false,
+      "sha256": "baaccd1e5fbf8ca635d849a18bcc3044a5f4c1a2149315082f5b8e192580edbc",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "baaccd1e5fbf8ca635d849a18bcc3044a5f4c1a2149315082f5b8e192580edbc",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/budget.test.cjs tests/budget-model.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/budget-model.test.cjs": {
+              "size": 12776,
+              "sha256": "d945323f3b0066ddc31d92eb0c0b205d6e25650871180a4ebe14bd65f6fad1c0"
+            },
+            "tests/budget.test.cjs": {
+              "size": 30124,
+              "sha256": "14e239b2f03c7804f0ecb6c0051f16491390b00c66f7a37bf6281b1de5eaf3df"
+            }
+          },
+          "deps": "c0b2ec89957310074ff24f440b961b0c9b6aa5f9560f3832fd76d4aa511bef15"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-budget/01_registro/output/logs/mutator-1.log",
+          "sha256": "103da46230554338f0149d4bcac370d6342cfef6ee29642eab23922164a14e68"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/budget.test.cjs tests/budget-model.test.cjs",
+        "sites": 135,
+        "killed": 127,
+        "survived": 8,
+        "uncovered": 0,
+        "executed": 135,
+        "forms": [
+          {
+            "id": "defn/constructor",
+            "line": 21,
+            "endLine": 21,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hash",
+            "line": 23,
+            "endLine": 23,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runKey",
+            "line": 24,
+            "endLine": 24,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/idOf",
+            "line": 25,
+            "endLine": 25,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isCount",
+            "line": 26,
+            "endLine": 26,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/quotaFor",
+            "line": 27,
+            "endLine": 27,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/emptyLedger",
+            "line": 30,
+            "endLine": 33,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/total",
+            "line": 34,
+            "endLine": 34,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isOpen",
+            "line": 35,
+            "endLine": 35,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/audit",
+            "line": 44,
+            "endLine": 47,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withRecord",
+            "line": 48,
+            "endLine": 48,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/unchanged",
+            "line": 49,
+            "endLine": 49,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/refusalOf",
+            "line": 51,
+            "endLine": 54,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reserve",
+            "line": 56,
+            "endLine": 65,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/measure",
+            "line": 67,
+            "endLine": 71,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/usable",
+            "line": 72,
+            "endLine": 72,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/usedBy",
+            "line": 74,
+            "endLine": 74,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/overran",
+            "line": 76,
+            "endLine": 76,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/settle",
+            "line": 77,
+            "endLine": 90,
+            "sites": 10,
+            "killed": 9,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/markUnknown",
+            "line": 92,
+            "endLine": 96,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cancel",
+            "line": 98,
+            "endLine": 103,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/attach",
+            "line": 105,
+            "endLine": 109,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reconcile",
+            "line": 111,
+            "endLine": 115,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/compact",
+            "line": 117,
+            "endLine": 126,
+            "sites": 13,
+            "killed": 12,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/summarize",
+            "line": 127,
+            "endLine": 141,
+            "sites": 13,
+            "killed": 13,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ledgerDir",
+            "line": 144,
+            "endLine": 148,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/uncertain",
+            "line": 149,
+            "endLine": 149,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseLedger",
+            "line": 150,
+            "endLine": 157,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/load",
+            "line": 158,
+            "endLine": 160,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/removeOld",
+            "line": 161,
+            "endLine": 166,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/update",
+            "line": 168,
+            "endLine": 184,
+            "sites": 13,
+            "killed": 11,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/read",
+            "line": 185,
+            "endLine": 189,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/admit",
+            "line": 199,
+            "endLine": 210,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "7e7407a5060d",
+            "outcome": "killed"
+          },
+          {
+            "id": "ef46d833b5d9",
+            "outcome": "killed"
+          },
+          {
+            "id": "828afc8080dc",
+            "outcome": "killed"
+          },
+          {
+            "id": "ff54a1790139",
+            "outcome": "killed"
+          },
+          {
+            "id": "9acbcdc26f73",
+            "outcome": "killed"
+          },
+          {
+            "id": "7d92f86f1dbd",
+            "outcome": "killed"
+          },
+          {
+            "id": "6c4a252a239f",
+            "outcome": "killed"
+          },
+          {
+            "id": "67ee2ef96c05",
+            "outcome": "killed"
+          },
+          {
+            "id": "00a78ae467d6",
+            "outcome": "killed"
+          },
+          {
+            "id": "08b64182060c",
+            "outcome": "killed"
+          },
+          {
+            "id": "d080a784a7ac",
+            "outcome": "killed"
+          },
+          {
+            "id": "91274c929ddf",
+            "outcome": "killed"
+          },
+          {
+            "id": "62f34fcda5ff",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ff90d79fe49",
+            "outcome": "killed"
+          },
+          {
+            "id": "56330382705e",
+            "outcome": "killed"
+          },
+          {
+            "id": "47b26535905e",
+            "outcome": "killed"
+          },
+          {
+            "id": "19c98b55d3c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "29ca71e304a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "807e0cfc10f4",
+            "outcome": "killed"
+          },
+          {
+            "id": "7762f538b7c6",
+            "outcome": "killed"
+          },
+          {
+            "id": "e6e166a8d19a",
+            "outcome": "killed"
+          },
+          {
+            "id": "879c8284b92e",
+            "outcome": "killed"
+          },
+          {
+            "id": "e5ae9aee5794",
+            "outcome": "killed"
+          },
+          {
+            "id": "373bc9d09542",
+            "outcome": "killed"
+          },
+          {
+            "id": "6c7ea45d3d0f",
+            "outcome": "killed"
+          },
+          {
+            "id": "7090204d55ec",
+            "outcome": "killed"
+          },
+          {
+            "id": "586cc005b41c",
+            "outcome": "killed"
+          },
+          {
+            "id": "8d09f84d55df",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f2369bd2f19",
+            "outcome": "killed"
+          },
+          {
+            "id": "e965c4a023f0",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a20527052fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "607018bb7eb7",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae574d262384",
+            "outcome": "killed"
+          },
+          {
+            "id": "314c1f93bce3",
+            "outcome": "survived"
+          },
+          {
+            "id": "5eaadcd2826b",
+            "outcome": "killed"
+          },
+          {
+            "id": "a6a676b9117e",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1fbb9de4fbd",
+            "outcome": "killed"
+          },
+          {
+            "id": "bea28ce749a6",
+            "outcome": "killed"
+          },
+          {
+            "id": "949f8204337d",
+            "outcome": "killed"
+          },
+          {
+            "id": "7f5b38fd73c2",
+            "outcome": "killed"
+          },
+          {
+            "id": "920dcd400fad",
+            "outcome": "killed"
+          },
+          {
+            "id": "6bae53e8adcd",
+            "outcome": "killed"
+          },
+          {
+            "id": "a583b8c67c4f",
+            "outcome": "killed"
+          },
+          {
+            "id": "81ac0d53a842",
+            "outcome": "killed"
+          },
+          {
+            "id": "64e39d5a0a7e",
+            "outcome": "survived"
+          },
+          {
+            "id": "2e715810f328",
+            "outcome": "killed"
+          },
+          {
+            "id": "135dd81c74e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec9c4b6f9fa2",
+            "outcome": "killed"
+          },
+          {
+            "id": "54516b60d493",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0228964b358",
+            "outcome": "survived"
+          },
+          {
+            "id": "aced3c16d844",
+            "outcome": "killed"
+          },
+          {
+            "id": "2e7f9e5c36c4",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae5a67c6ef99",
+            "outcome": "killed"
+          },
+          {
+            "id": "f74b3e2847c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "396361cab23f",
+            "outcome": "killed"
+          },
+          {
+            "id": "1e44f612b5d3",
+            "outcome": "killed"
+          },
+          {
+            "id": "1d76a787d764",
+            "outcome": "killed"
+          },
+          {
+            "id": "967f47258ca5",
+            "outcome": "killed"
+          },
+          {
+            "id": "91f3ccbed591",
+            "outcome": "killed"
+          },
+          {
+            "id": "038260d437f6",
+            "outcome": "killed"
+          },
+          {
+            "id": "a1f63c33a76a",
+            "outcome": "killed"
+          },
+          {
+            "id": "788252e85966",
+            "outcome": "killed"
+          },
+          {
+            "id": "e3785f8069a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "42bf3b761e63",
+            "outcome": "killed"
+          },
+          {
+            "id": "4abe4bbf140d",
+            "outcome": "killed"
+          },
+          {
+            "id": "29c63be6330f",
+            "outcome": "killed"
+          },
+          {
+            "id": "9e1a0122d188",
+            "outcome": "killed"
+          },
+          {
+            "id": "933a59f6caeb",
+            "outcome": "killed"
+          },
+          {
+            "id": "2dc776388936",
+            "outcome": "killed"
+          },
+          {
+            "id": "7567754a2ada",
+            "outcome": "killed"
+          },
+          {
+            "id": "088d5c48ca82",
+            "outcome": "killed"
+          },
+          {
+            "id": "42519a1021f5",
+            "outcome": "killed"
+          },
+          {
+            "id": "002afaaaddae",
+            "outcome": "killed"
+          },
+          {
+            "id": "cac8e0c1b95e",
+            "outcome": "killed"
+          },
+          {
+            "id": "46f4aad178eb",
+            "outcome": "killed"
+          },
+          {
+            "id": "a11bd79365b7",
+            "outcome": "killed"
+          },
+          {
+            "id": "9bc31a014748",
+            "outcome": "killed"
+          },
+          {
+            "id": "5c724cc106aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "0b4e8e3be7c0",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0438f68d98e",
+            "outcome": "survived"
+          },
+          {
+            "id": "f5585f73012b",
+            "outcome": "killed"
+          },
+          {
+            "id": "8a64def57b0f",
+            "outcome": "killed"
+          },
+          {
+            "id": "aa1c5a9bfaa7",
+            "outcome": "survived"
+          },
+          {
+            "id": "31c75b9db6a6",
+            "outcome": "killed"
+          },
+          {
+            "id": "63a3d2755a94",
+            "outcome": "killed"
+          },
+          {
+            "id": "f1963a903804",
+            "outcome": "killed"
+          },
+          {
+            "id": "c87aa180ecca",
+            "outcome": "killed"
+          },
+          {
+            "id": "409827d87a29",
+            "outcome": "killed"
+          },
+          {
+            "id": "e1e65c9a69c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "b528fcdbf619",
+            "outcome": "killed"
+          },
+          {
+            "id": "b6589c558020",
+            "outcome": "killed"
+          },
+          {
+            "id": "91104d63ab22",
+            "outcome": "killed"
+          },
+          {
+            "id": "504388e57b3c",
+            "outcome": "killed"
+          },
+          {
+            "id": "1a38c2abc4fc",
+            "outcome": "killed"
+          },
+          {
+            "id": "5840ea312390",
+            "outcome": "killed"
+          },
+          {
+            "id": "76d763c9f2e2",
+            "outcome": "killed"
+          },
+          {
+            "id": "546968ead851",
+            "outcome": "killed"
+          },
+          {
+            "id": "5bdd76ec63b8",
+            "outcome": "killed"
+          },
+          {
+            "id": "24517e922c2e",
+            "outcome": "killed"
+          },
+          {
+            "id": "ccd022b4829b",
+            "outcome": "survived"
+          },
+          {
+            "id": "90f24547cd44",
+            "outcome": "killed"
+          },
+          {
+            "id": "89ac491f4ccd",
+            "outcome": "killed"
+          },
+          {
+            "id": "7326451b8438",
+            "outcome": "killed"
+          },
+          {
+            "id": "c3500ce60492",
+            "outcome": "killed"
+          },
+          {
+            "id": "ecba306a5180",
+            "outcome": "killed"
+          },
+          {
+            "id": "19064da05e51",
+            "outcome": "killed"
+          },
+          {
+            "id": "56008a9eafa7",
+            "outcome": "killed"
+          },
+          {
+            "id": "56acfdfb748b",
+            "outcome": "killed"
+          },
+          {
+            "id": "46672eec95e0",
+            "outcome": "killed"
+          },
+          {
+            "id": "51ef41869e6a",
+            "outcome": "killed"
+          },
+          {
+            "id": "fefe6f72d8c9",
+            "outcome": "killed"
+          },
+          {
+            "id": "dd9ef5f65791",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f1a099b7f4a",
+            "outcome": "killed"
+          },
+          {
+            "id": "a71ffa29eae3",
+            "outcome": "killed"
+          },
+          {
+            "id": "4e0ad2636f46",
+            "outcome": "killed"
+          },
+          {
+            "id": "78a94562c6a9",
+            "outcome": "killed"
+          },
+          {
+            "id": "ba61343fc83e",
+            "outcome": "killed"
+          },
+          {
+            "id": "4813cf8604f9",
+            "outcome": "killed"
+          },
+          {
+            "id": "368c64a810a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "ce242c1b0911",
+            "outcome": "killed"
+          },
+          {
+            "id": "b3354d58f13d",
+            "outcome": "survived"
+          },
+          {
+            "id": "621567a32456",
+            "outcome": "killed"
+          },
+          {
+            "id": "60df396204ec",
+            "outcome": "killed"
+          },
+          {
+            "id": "64de4704e679",
+            "outcome": "survived"
+          },
+          {
+            "id": "b2ec28d3fb10",
+            "outcome": "killed"
+          },
+          {
+            "id": "3b02d1f959ec",
+            "outcome": "killed"
+          },
+          {
+            "id": "0de1da0fcaae",
+            "outcome": "killed"
+          },
+          {
+            "id": "ba62a24b1f33",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8c08c318767",
+            "outcome": "killed"
+          },
+          {
+            "id": "9b21ee4b2d5c",
+            "outcome": "killed"
+          },
+          {
+            "id": "4411163b49b1",
+            "outcome": "killed"
+          },
+          {
+            "id": "f61126289aa1",
+            "outcome": "killed"
+          },
+          {
+            "id": "54aa19825483",
+            "outcome": "killed"
+          },
+          {
+            "id": "ac0dfb4aafd8",
+            "outcome": "killed"
+          },
+          {
+            "id": "706d0027aab1",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/budget.test.cjs",
+            "tests/budget-model.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "ddc9d3da833c85e33af1e13d0718e3d0cf65e8f0667d8e709b5a6cfcc41013ba"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/formal/config.cjs",
+      "test": false,
+      "sha256": "37d0a6e2495fecdf7f2a1c9c412f7b12d51e22317f07a1488e14ee302b968bee",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "37d0a6e2495fecdf7f2a1c9c412f7b12d51e22317f07a1488e14ee302b968bee",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs tests/budget.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/budget-model.test.cjs": {
+              "size": 12776,
+              "sha256": "d945323f3b0066ddc31d92eb0c0b205d6e25650871180a4ebe14bd65f6fad1c0"
+            },
+            "tests/budget.test.cjs": {
+              "size": 30124,
+              "sha256": "14e239b2f03c7804f0ecb6c0051f16491390b00c66f7a37bf6281b1de5eaf3df"
+            },
+            "tests/formal-config.test.cjs": {
+              "size": 25840,
+              "sha256": "1e6e91edd24a5c559dfe528a5ede5406a2545f40b7a9ed4ce5ce9c465fc781e8"
+            }
+          },
+          "deps": "d9db03e8cc2dc84fd0e29697b61b32d4e6bbc66c006d0ddc673a422c888146e0"
+        },
+        "workers": 3,
+        "exit": 0,
+        "log": {
+          "path": ".icm/formale-budget/01_registro/output/logs/mutator-2.log",
+          "sha256": "b6cf319d16ecc39dafdf20934f22f1e5d5002715074b40691171b5d6e8a0eebb"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs tests/budget.test.cjs",
+        "sites": 49,
+        "killed": 49,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 49,
+        "forms": [
+          {
+            "id": "defn/integer",
+            "line": 14,
+            "endLine": 14,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failure",
+            "line": 32,
+            "endLine": 32,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scanStructure",
+            "line": 36,
+            "endLine": 52,
+            "sites": 12,
+            "killed": 12,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseStrictJson",
+            "line": 53,
+            "endLine": 59,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/plainObject",
+            "line": 61,
+            "endLine": 61,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validateConfig",
+            "line": 74,
+            "endLine": 86,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/strictness",
+            "line": 88,
+            "endLine": 88,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readSource",
+            "line": 90,
+            "endLine": 94,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resolvePolicy",
+            "line": 95,
+            "endLine": 107,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canonicalize",
+            "line": 110,
+            "endLine": 116,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/digestOf",
+            "line": 117,
+            "endLine": 117,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/policyDigest",
+            "line": 118,
+            "endLine": 118,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readJsonFile",
+            "line": 120,
+            "endLine": 124,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hostFile",
+            "line": 125,
+            "endLine": 127,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/realOr",
+            "line": 128,
+            "endLine": 128,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/insideRoot",
+            "line": 129,
+            "endLine": 132,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadPolicy",
+            "line": 134,
+            "endLine": 139,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "93ec8b006106",
+            "outcome": "killed"
+          },
+          {
+            "id": "05989d07607f",
+            "outcome": "killed"
+          },
+          {
+            "id": "93e882cc8378",
+            "outcome": "killed"
+          },
+          {
+            "id": "333bd807ac0b",
+            "outcome": "killed"
+          },
+          {
+            "id": "4622d76ed55e",
+            "outcome": "killed"
+          },
+          {
+            "id": "e26202512c9d",
+            "outcome": "killed"
+          },
+          {
+            "id": "54dd91892604",
+            "outcome": "killed"
+          },
+          {
+            "id": "90203dbc196a",
+            "outcome": "killed"
+          },
+          {
+            "id": "830f54263a54",
+            "outcome": "killed"
+          },
+          {
+            "id": "90a147a91592",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b85825f0f25",
+            "outcome": "killed"
+          },
+          {
+            "id": "f310f41d8661",
+            "outcome": "killed"
+          },
+          {
+            "id": "e713d0d5f47e",
+            "outcome": "killed"
+          },
+          {
+            "id": "4abfac4fa186",
+            "outcome": "killed"
+          },
+          {
+            "id": "007cb1ab65d9",
+            "outcome": "killed"
+          },
+          {
+            "id": "8f1d87694b96",
+            "outcome": "killed"
+          },
+          {
+            "id": "ecc55aa04cbe",
+            "outcome": "killed"
+          },
+          {
+            "id": "e6a5f2a8ef0a",
+            "outcome": "killed"
+          },
+          {
+            "id": "e88256fabef2",
+            "outcome": "killed"
+          },
+          {
+            "id": "c1cd0339e90a",
+            "outcome": "killed"
+          },
+          {
+            "id": "8a5f659c9f88",
+            "outcome": "killed"
+          },
+          {
+            "id": "4e7c36fdcac2",
+            "outcome": "killed"
+          },
+          {
+            "id": "3ee50c468692",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ef2b94057af",
+            "outcome": "killed"
+          },
+          {
+            "id": "ba1788302cdd",
+            "outcome": "killed"
+          },
+          {
+            "id": "a252f5c9c406",
+            "outcome": "killed"
+          },
+          {
+            "id": "f511daff0450",
+            "outcome": "killed"
+          },
+          {
+            "id": "11a8817f312c",
+            "outcome": "killed"
+          },
+          {
+            "id": "6674543c04f4",
+            "outcome": "killed"
+          },
+          {
+            "id": "f97ea4f386ff",
+            "outcome": "killed"
+          },
+          {
+            "id": "51580ab989bd",
+            "outcome": "killed"
+          },
+          {
+            "id": "d00a9f90382d",
+            "outcome": "killed"
+          },
+          {
+            "id": "29ec7ef30044",
+            "outcome": "killed"
+          },
+          {
+            "id": "19245ba58693",
+            "outcome": "killed"
+          },
+          {
+            "id": "496622f1e4cf",
+            "outcome": "killed"
+          },
+          {
+            "id": "5c7e6074ac5f",
+            "outcome": "killed"
+          },
+          {
+            "id": "8415dc4b72e4",
+            "outcome": "killed"
+          },
+          {
+            "id": "e328b150a62f",
+            "outcome": "killed"
+          },
+          {
+            "id": "202e16d4b840",
+            "outcome": "killed"
+          },
+          {
+            "id": "704d7f62be13",
+            "outcome": "killed"
+          },
+          {
+            "id": "86e240a644b9",
+            "outcome": "killed"
+          },
+          {
+            "id": "421b62118591",
+            "outcome": "killed"
+          },
+          {
+            "id": "580c3168ab2d",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8acfe25af1c",
+            "outcome": "killed"
+          },
+          {
+            "id": "71a18a1de8c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b4dbda956d9",
+            "outcome": "killed"
+          },
+          {
+            "id": "26facf903c58",
+            "outcome": "killed"
+          },
+          {
+            "id": "25c987477058",
+            "outcome": "killed"
+          },
+          {
+            "id": "58107269f4e9",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/budget-model.test.cjs",
+            "tests/formal-config.test.cjs",
+            "tests/budget.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "7c090bff878360ed01eee6b3968aabe2b2f059b5259910b457080d231974d7cc",
+          "after": "92e730b98bf2c195661ff5c1343ec9b01346a0ccc3bc14e9b5d4571c51327534"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/state.cjs",
+      "test": false,
+      "sha256": "add3038a7182f780453a16505ef6ef3a21a5dbd5276bd25b47fc95d6355a3d99",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "add3038a7182f780453a16505ef6ef3a21a5dbd5276bd25b47fc95d6355a3d99",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/budget-model.test.cjs tests/budget.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/budget-model.test.cjs": {
+              "size": 12776,
+              "sha256": "d945323f3b0066ddc31d92eb0c0b205d6e25650871180a4ebe14bd65f6fad1c0"
+            },
+            "tests/budget.test.cjs": {
+              "size": 30124,
+              "sha256": "14e239b2f03c7804f0ecb6c0051f16491390b00c66f7a37bf6281b1de5eaf3df"
+            }
+          },
+          "deps": "a0c41c762cdcfc362e0899e2f550a9d43f5511c4cc762e494aa3f489bcadb623"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/formale-budget/01_registro/output/logs/mutator-3.log",
+          "sha256": "685cef3586fece147caa43b1922d0f06263f37b84fd2a5e81ff8f6a1507f656b"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/budget-model.test.cjs tests/budget.test.cjs",
+        "sites": 288,
+        "killed": 15,
+        "survived": 63,
+        "uncovered": 210,
+        "executed": 78,
+        "forms": [
+          {
+            "id": "defn/constructor",
+            "line": 28,
+            "endLine": 28,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/uncertain",
+            "line": 30,
+            "endLine": 30,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sleep",
+            "line": 31,
+            "endLine": 31,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pause",
+            "line": 32,
+            "endLine": 32,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/files",
+            "line": 33,
+            "endLine": 37,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retrying",
+            "line": 39,
+            "endLine": 46,
+            "sites": 4,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/readText",
+            "line": 47,
+            "endLine": 52,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/writeSynced",
+            "line": 53,
+            "endLine": 56,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeAtomic",
+            "line": 58,
+            "endLine": 64,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hostId",
+            "line": 68,
+            "endLine": 70,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/startIdOf",
+            "line": 72,
+            "endLine": 77,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pidGone",
+            "line": 78,
+            "endLine": 80,
+            "sites": 3,
+            "killed": 1,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isDead",
+            "line": 82,
+            "endLine": 87,
+            "sites": 13,
+            "killed": 2,
+            "survived": 11,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readOwner",
+            "line": 88,
+            "endLine": 92,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tryLink",
+            "line": 94,
+            "endLine": 96,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/breakOrphan",
+            "line": 98,
+            "endLine": 105,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/lockFailure",
+            "line": 106,
+            "endLine": 110,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/acquire",
+            "line": 111,
+            "endLine": 124,
+            "sites": 13,
+            "killed": 5,
+            "survived": 8,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withLock",
+            "line": 125,
+            "endLine": 132,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/text",
+            "line": 135,
+            "endLine": 135,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sha256",
+            "line": 136,
+            "endLine": 136,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/legacyGrant",
+            "line": 138,
+            "endLine": 142,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/parseGrant",
+            "line": 143,
+            "endLine": 151,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/readGrant",
+            "line": 152,
+            "endLine": 155,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/emptyRegistry",
+            "line": 156,
+            "endLine": 156,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readRegistry",
+            "line": 157,
+            "endLine": 163,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/nextGeneration",
+            "line": 164,
+            "endLine": 164,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/order",
+            "line": 165,
+            "endLine": 165,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retire",
+            "line": 166,
+            "endLine": 171,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/stampOf",
+            "line": 174,
+            "endLine": 174,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lastRecord",
+            "line": 175,
+            "endLine": 180,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/appendRecord",
+            "line": 181,
+            "endLine": 186,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/compact",
+            "line": 187,
+            "endLine": 190,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/currentStamp",
+            "line": 191,
+            "endLine": 196,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/suspendRegistry",
+            "line": 197,
+            "endLine": 200,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/settleIntent",
+            "line": 202,
+            "endLine": 209,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/orNull",
+            "line": 218,
+            "endLine": 218,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isObject",
+            "line": 219,
+            "endLine": 219,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isText",
+            "line": 220,
+            "endLine": 220,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/validEffect",
+            "line": 225,
+            "endLine": 225,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gitRef",
+            "line": 227,
+            "endLine": 230,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/updateRef",
+            "line": 231,
+            "endLine": 233,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/applyEffect",
+            "line": 246,
+            "endLine": 248,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/undoEffect",
+            "line": 250,
+            "endLine": 253,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/openAdmission",
+            "line": 254,
+            "endLine": 259,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/closeAdmission",
+            "line": 260,
+            "endLine": 260,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readAdmission",
+            "line": 262,
+            "endLine": 267,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/finishAdmission",
+            "line": 268,
+            "endLine": 274,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/recoverAdmission",
+            "line": 275,
+            "endLine": 279,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/resumeAdmission",
+            "line": 281,
+            "endLine": 285,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/requireActive",
+            "line": 286,
+            "endLine": 290,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/commit",
+            "line": 292,
+            "endLine": 305,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/transition",
+            "line": 307,
+            "endLine": 318,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sameRequest",
+            "line": 321,
+            "endLine": 328,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/authorize",
+            "line": 331,
+            "endLine": 344,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/upgraded",
+            "line": 345,
+            "endLine": 348,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/requireSameGrant",
+            "line": 349,
+            "endLine": 352,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/bindChange",
+            "line": 353,
+            "endLine": 361,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/requireNotClosing",
+            "line": 362,
+            "endLine": 364,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/withOperation",
+            "line": 366,
+            "endLine": 371,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/begin",
+            "line": 374,
+            "endLine": 382,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/bind",
+            "line": 383,
+            "endLine": 383,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/operationsOf",
+            "line": 384,
+            "endLine": 384,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/removeOperations",
+            "line": 386,
+            "endLine": 398,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/complete",
+            "line": 399,
+            "endLine": 401,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/reconcile",
+            "line": 403,
+            "endLine": 406,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/processIdentity",
+            "line": 408,
+            "endLine": 408,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sameProcess",
+            "line": 410,
+            "endLine": 410,
+            "sites": 5,
+            "killed": 0,
+            "survived": 5,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/updateProcesses",
+            "line": 411,
+            "endLine": 418,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/trackProcess",
+            "line": 419,
+            "endLine": 419,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/untrackProcess",
+            "line": 420,
+            "endLine": 420,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/pendingOf",
+            "line": 421,
+            "endLine": 421,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/closing",
+            "line": 422,
+            "endLine": 428,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/waitIdle",
+            "line": 429,
+            "endLine": 436,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/suspend",
+            "line": 437,
+            "endLine": 444,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/drain",
+            "line": 447,
+            "endLine": 452,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/release",
+            "line": 454,
+            "endLine": 463,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/settled",
+            "line": 465,
+            "endLine": 467,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resume",
+            "line": 469,
+            "endLine": 485,
+            "sites": 11,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 11
+          },
+          {
+            "id": "defn/status",
+            "line": 486,
+            "endLine": 486,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stateDir",
+            "line": 488,
+            "endLine": 492,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/main",
+            "line": 493,
+            "endLine": 498,
+            "sites": 9,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 9
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "3297eea15dda",
+            "outcome": "survived"
+          },
+          {
+            "id": "8a8e0a56bb2b",
+            "outcome": "survived"
+          },
+          {
+            "id": "49ea44fae611",
+            "outcome": "survived"
+          },
+          {
+            "id": "d94f26a91f5b",
+            "outcome": "survived"
+          },
+          {
+            "id": "a4774a1a03f7",
+            "outcome": "survived"
+          },
+          {
+            "id": "bec4f8ff855d",
+            "outcome": "killed"
+          },
+          {
+            "id": "e84cf63b1954",
+            "outcome": "killed"
+          },
+          {
+            "id": "af0d87eedcec",
+            "outcome": "killed"
+          },
+          {
+            "id": "86ecf0e18e2a",
+            "outcome": "survived"
+          },
+          {
+            "id": "4be48eee9bf3",
+            "outcome": "killed"
+          },
+          {
+            "id": "63a4e0786fe0",
+            "outcome": "survived"
+          },
+          {
+            "id": "ab4bec3bc373",
+            "outcome": "survived"
+          },
+          {
+            "id": "fb8c3e4bd4be",
+            "outcome": "survived"
+          },
+          {
+            "id": "5c9449ef0e97",
+            "outcome": "killed"
+          },
+          {
+            "id": "6904042e167b",
+            "outcome": "survived"
+          },
+          {
+            "id": "29a0e24be93a",
+            "outcome": "survived"
+          },
+          {
+            "id": "212e6f5792cc",
+            "outcome": "survived"
+          },
+          {
+            "id": "ae33d15cd3ff",
+            "outcome": "survived"
+          },
+          {
+            "id": "ca126d91822a",
+            "outcome": "survived"
+          },
+          {
+            "id": "6012580ee09c",
+            "outcome": "survived"
+          },
+          {
+            "id": "1702eb9fc2c5",
+            "outcome": "survived"
+          },
+          {
+            "id": "e15eb89c28c3",
+            "outcome": "survived"
+          },
+          {
+            "id": "5408213598f7",
+            "outcome": "survived"
+          },
+          {
+            "id": "9e2ec91ea648",
+            "outcome": "survived"
+          },
+          {
+            "id": "afb02e3e5aab",
+            "outcome": "survived"
+          },
+          {
+            "id": "1f5962bd2acf",
+            "outcome": "survived"
+          },
+          {
+            "id": "9f58b0fae745",
+            "outcome": "survived"
+          },
+          {
+            "id": "ce4845ab78c8",
+            "outcome": "survived"
+          },
+          {
+            "id": "7a2f7a2acf8a",
+            "outcome": "survived"
+          },
+          {
+            "id": "ad9bace4e8d2",
+            "outcome": "survived"
+          },
+          {
+            "id": "4ab8e7d80194",
+            "outcome": "killed"
+          },
+          {
+            "id": "7d02ef5cad9f",
+            "outcome": "killed"
+          },
+          {
+            "id": "62127ff84372",
+            "outcome": "survived"
+          },
+          {
+            "id": "ead936aa5c1d",
+            "outcome": "survived"
+          },
+          {
+            "id": "04442d40b39e",
+            "outcome": "survived"
+          },
+          {
+            "id": "94c2af966a4d",
+            "outcome": "survived"
+          },
+          {
+            "id": "08f8265f4099",
+            "outcome": "survived"
+          },
+          {
+            "id": "199b3fc2c442",
+            "outcome": "survived"
+          },
+          {
+            "id": "ddc04f6208d3",
+            "outcome": "survived"
+          },
+          {
+            "id": "b0e0f0e57972",
+            "outcome": "survived"
+          },
+          {
+            "id": "1d7070d5f00f",
+            "outcome": "survived"
+          },
+          {
+            "id": "4d8ec01c4780",
+            "outcome": "survived"
+          },
+          {
+            "id": "37b2d60fad32",
+            "outcome": "survived"
+          },
+          {
+            "id": "20aafc22177f",
+            "outcome": "survived"
+          },
+          {
+            "id": "5beca3c97604",
+            "outcome": "survived"
+          },
+          {
+            "id": "77243c8968ef",
+            "outcome": "killed"
+          },
+          {
+            "id": "42621beef92a",
+            "outcome": "survived"
+          },
+          {
+            "id": "14eef5d46677",
+            "outcome": "survived"
+          },
+          {
+            "id": "92ffebaacac2",
+            "outcome": "killed"
+          },
+          {
+            "id": "24f55d176c7f",
+            "outcome": "survived"
+          },
+          {
+            "id": "aaa726b2e3c2",
+            "outcome": "survived"
+          },
+          {
+            "id": "ef0f16584bf8",
+            "outcome": "survived"
+          },
+          {
+            "id": "69467644be04",
+            "outcome": "survived"
+          },
+          {
+            "id": "172a338aef5f",
+            "outcome": "survived"
+          },
+          {
+            "id": "924bf78d0cce",
+            "outcome": "survived"
+          },
+          {
+            "id": "75e26584f1e4",
+            "outcome": "killed"
+          },
+          {
+            "id": "dbf2bbada821",
+            "outcome": "survived"
+          },
+          {
+            "id": "be3299b5092f",
+            "outcome": "survived"
+          },
+          {
+            "id": "f280d83ec1ca",
+            "outcome": "survived"
+          },
+          {
+            "id": "d1ce9c541617",
+            "outcome": "survived"
+          },
+          {
+            "id": "81a243385b46",
+            "outcome": "survived"
+          },
+          {
+            "id": "da984f829466",
+            "outcome": "survived"
+          },
+          {
+            "id": "c006c8e82fd4",
+            "outcome": "survived"
+          },
+          {
+            "id": "7639ccf97f08",
+            "outcome": "survived"
+          },
+          {
+            "id": "5d56b4effb8a",
+            "outcome": "survived"
+          },
+          {
+            "id": "7975663a753a",
+            "outcome": "survived"
+          },
+          {
+            "id": "24cfbda1848f",
+            "outcome": "survived"
+          },
+          {
+            "id": "794cb83d01f8",
+            "outcome": "survived"
+          },
+          {
+            "id": "55dbe2b5cfa3",
+            "outcome": "survived"
+          },
+          {
+            "id": "20252c3c82e3",
+            "outcome": "killed"
+          },
+          {
+            "id": "6f8349ad56c9",
+            "outcome": "survived"
+          },
+          {
+            "id": "4c19674e33d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "76fa2a1103eb",
+            "outcome": "survived"
+          },
+          {
+            "id": "62f4a5c8318b",
+            "outcome": "killed"
+          },
+          {
+            "id": "586ed1788042",
+            "outcome": "survived"
+          },
+          {
+            "id": "22166c770ad8",
+            "outcome": "survived"
+          },
+          {
+            "id": "8a522b7dd049",
+            "outcome": "killed"
+          },
+          {
+            "id": "6fdd9d7681d5",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/budget-model.test.cjs",
+            "tests/budget.test.cjs"
+          ],
+          "excluded": [
+            "tests/formal-config.test.cjs"
+          ]
+        },
+        "timeouts": 1,
+        "snapshot": {
+          "before": "54fe7f32e349f7c4ae1b570bdb4a1df3751469747aef5a58d2dcfbc04aba25f3",
+          "after": "e8a6303648526e564bc6b83b6a9f22396a10afff7230d2051be832d606ae599c"
+        }
+      }
+    },
+    {
+      "path": "tests/budget.test.cjs",
+      "test": true,
+      "sha256": "14e239b2f03c7804f0ecb6c0051f16491390b00c66f7a37bf6281b1de5eaf3df"
+    },
+    {
+      "path": "tests/budget-model.test.cjs",
+      "test": true,
+      "sha256": "d945323f3b0066ddc31d92eb0c0b205d6e25650871180a4ebe14bd65f6fad1c0"
+    },
+    {
+      "path": "tests/formal-config.test.cjs",
+      "test": true,
+      "sha256": "1e6e91edd24a5c559dfe528a5ede5406a2545f40b7a9ed4ce5ce9c465fc781e8"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/formale-budget/01_registro/output/logs/lcov.info",
+    "sha256": "848376f2af9f24257674579dc087ca146e6aeafecd5166164f7ba8c114144284"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/formale-budget/01_registro/output/logs/crapper.log",
+      "logSha256": "6c1406fe4009fee835c3dc7ae9693d7eeafbbe0e0d00abbdc67c0810384218a3"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/formale-budget/01_registro/output/logs/dryer.log",
+      "logSha256": "98e586d135a353543cb80a9b610e5e93506f7f023a44df8cd1f32cca57eb9bb7"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/formale-budget/01_registro/output/logs/mutator.log",
+      "logSha256": "07d8a492c36cc6c906f4b97e2c08db48b1a9b58dda879bc004e74cb072457765"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/formale-budget/01_registro/output/logs/dry.edn",
+      "sha256": "deae95f63f2bd635d47cf38ae901ee6b44ab1a2510aadfedaed1fe4dc2ec7d10"
+    },
+    "corpus": {
+      "count": 230,
+      "sha256": "8fa1cc588527597e4f7a65c7d2a5c6ba5a31ed743895c008848896a3d11a7a61"
+    },
+    "analyzed": [
+      {
+        "file": ".claude/routing/formal/budget.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/formal/config.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/state.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/budget.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/budget-model.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/formal-config.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "73b9eca4c219",
+        "score": 0.865384615385,
+        "touched": true,
+        "left": {
+          "file": "tests/architect-profile.test.cjs",
+          "start": 21,
+          "end": 25,
+          "sha256": "038ac441fad6ffc74f5c01fa559c79ce638a0238a8923366182eee69ebafd910"
+        },
+        "right": {
+          "file": "tests/budget.test.cjs",
+          "start": 15,
+          "end": 19,
+          "sha256": "072d05d658a9cd8d9c39c355f5df21186dd40984c60d7b5ada287703d6bf8251"
+        }
+      },
+      {
+        "id": "c43674ee4e59",
+        "score": 0.865384615385,
+        "touched": true,
+        "left": {
+          "file": "tests/budget.test.cjs",
+          "start": 15,
+          "end": 19,
+          "sha256": "072d05d658a9cd8d9c39c355f5df21186dd40984c60d7b5ada287703d6bf8251"
+        },
+        "right": {
+          "file": "tests/chain-profile.test.cjs",
+          "start": 18,
+          "end": 22,
+          "sha256": "fa79650b80006fe0ebd7c6cfca81e7bc675b138e21b1b416e8f2006927feb655"
+        }
+      }
+    ],
+    "untouched": 132
+  },
+  "crap": [
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "settle",
+      "line": 77,
+      "endLine": 90,
+      "crap": 9
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "reserve",
+      "line": 56,
+      "endLine": 65,
+      "crap": 8.0233
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "parseLedger",
+      "line": 150,
+      "endLine": 157,
+      "crap": 7.049
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "update",
+      "line": 168,
+      "endLine": 184,
+      "crap": 7
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "admit",
+      "line": 199,
+      "endLine": 210,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "cancel",
+      "line": 98,
+      "endLine": 103,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "reconcile",
+      "line": 111,
+      "endLine": 115,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "attach",
+      "line": 105,
+      "endLine": 109,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "removeOld",
+      "line": 161,
+      "endLine": 166,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "compact",
+      "line": 117,
+      "endLine": 126,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "markUnknown",
+      "line": 92,
+      "endLine": 96,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "overran",
+      "line": 76,
+      "endLine": 76,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "refusalOf",
+      "line": 51,
+      "endLine": 54,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "usable",
+      "line": 72,
+      "endLine": 72,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "isCount",
+      "line": 26,
+      "endLine": 26,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "ledgerDir",
+      "line": 144,
+      "endLine": 148,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "load",
+      "line": 158,
+      "endLine": 160,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "measure",
+      "line": 67,
+      "endLine": 71,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "read",
+      "line": 185,
+      "endLine": 189,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "summarize",
+      "line": 127,
+      "endLine": 141,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "usedBy",
+      "line": 74,
+      "endLine": 74,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "audit",
+      "line": 44,
+      "endLine": 47,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "emptyLedger",
+      "line": 30,
+      "endLine": 33,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "hash",
+      "line": 23,
+      "endLine": 23,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "idOf",
+      "line": 25,
+      "endLine": 25,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "isOpen",
+      "line": 35,
+      "endLine": 35,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "quotaFor",
+      "line": 27,
+      "endLine": 27,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "runKey",
+      "line": 24,
+      "endLine": 24,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "total",
+      "line": 34,
+      "endLine": 34,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "uncertain",
+      "line": 149,
+      "endLine": 149,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "unchanged",
+      "line": 49,
+      "endLine": 49,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "withRecord",
+      "line": 48,
+      "endLine": 48,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/budget.cjs",
+      "name": "constructor",
+      "line": 21,
+      "endLine": 21,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "scanStructure",
+      "line": 36,
+      "endLine": 52,
+      "crap": 9
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "validateConfig",
+      "line": 74,
+      "endLine": 86,
+      "crap": 8
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "resolvePolicy",
+      "line": 95,
+      "endLine": 107,
+      "crap": 7
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "parseStrictJson",
+      "line": 53,
+      "endLine": 59,
+      "crap": 5
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "canonicalize",
+      "line": 110,
+      "endLine": 116,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "readSource",
+      "line": 90,
+      "endLine": 94,
+      "crap": 4
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "hostFile",
+      "line": 125,
+      "endLine": 127,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "loadPolicy",
+      "line": 134,
+      "endLine": 139,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "plainObject",
+      "line": 61,
+      "endLine": 61,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "readJsonFile",
+      "line": 120,
+      "endLine": 124,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "strictness",
+      "line": 88,
+      "endLine": 88,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "insideRoot",
+      "line": 129,
+      "endLine": 132,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "realOr",
+      "line": 128,
+      "endLine": 128,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "digestOf",
+      "line": 117,
+      "endLine": 117,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "failure",
+      "line": 32,
+      "endLine": 32,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "integer",
+      "line": 14,
+      "endLine": 14,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/formal/config.cjs",
+      "name": "policyDigest",
+      "line": 118,
+      "endLine": 118,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "settleIntent",
+      "line": 202,
+      "endLine": 209,
+      "crap": 90
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "drain",
+      "line": 447,
+      "endLine": 452,
+      "crap": 72
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "parseGrant",
+      "line": 143,
+      "endLine": 151,
+      "crap": 72
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "readAdmission",
+      "line": 262,
+      "endLine": 267,
+      "crap": 56
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "authorize",
+      "line": 331,
+      "endLine": 344,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "commit",
+      "line": 292,
+      "endLine": 305,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "finishAdmission",
+      "line": 268,
+      "endLine": 274,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "legacyGrant",
+      "line": 138,
+      "endLine": 142,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "main",
+      "line": 493,
+      "endLine": 498,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "resume",
+      "line": 469,
+      "endLine": 485,
+      "crap": 42
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "begin",
+      "line": 374,
+      "endLine": 382,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "closing",
+      "line": 422,
+      "endLine": 428,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "readRegistry",
+      "line": 157,
+      "endLine": 163,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "requireSameGrant",
+      "line": 349,
+      "endLine": 352,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "updateProcesses",
+      "line": 411,
+      "endLine": 418,
+      "crap": 30
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "isDead",
+      "line": 82,
+      "endLine": 87,
+      "crap": 26.963
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "appendRecord",
+      "line": 181,
+      "endLine": 186,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "breakOrphan",
+      "line": 98,
+      "endLine": 105,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "complete",
+      "line": 399,
+      "endLine": 401,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "reconcile",
+      "line": 403,
+      "endLine": 406,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "recoverAdmission",
+      "line": 275,
+      "endLine": 279,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "release",
+      "line": 454,
+      "endLine": 463,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "removeOperations",
+      "line": 386,
+      "endLine": 398,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "undoEffect",
+      "line": 250,
+      "endLine": 253,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "withOperation",
+      "line": 366,
+      "endLine": 371,
+      "crap": 20
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "acquire",
+      "line": 111,
+      "endLine": 124,
+      "crap": 19.125
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "retrying",
+      "line": 39,
+      "endLine": 46,
+      "crap": 12.4074
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "bindChange",
+      "line": 353,
+      "endLine": 361,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "compact",
+      "line": 187,
+      "endLine": 190,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "currentStamp",
+      "line": 191,
+      "endLine": 196,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "lastRecord",
+      "line": 175,
+      "endLine": 180,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "lockFailure",
+      "line": 106,
+      "endLine": 110,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "openAdmission",
+      "line": 254,
+      "endLine": 259,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "resumeAdmission",
+      "line": 281,
+      "endLine": 285,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "sameRequest",
+      "line": 321,
+      "endLine": 328,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "transition",
+      "line": 307,
+      "endLine": 318,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "waitIdle",
+      "line": 429,
+      "endLine": 436,
+      "crap": 12
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "applyEffect",
+      "line": 246,
+      "endLine": 248,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "readGrant",
+      "line": 152,
+      "endLine": 155,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "requireActive",
+      "line": 286,
+      "endLine": 290,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "requireNotClosing",
+      "line": 362,
+      "endLine": 364,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "retire",
+      "line": 166,
+      "endLine": 171,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "settled",
+      "line": 465,
+      "endLine": 467,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "stateDir",
+      "line": 488,
+      "endLine": 492,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "suspendRegistry",
+      "line": 197,
+      "endLine": 200,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "updateRef",
+      "line": 231,
+      "endLine": 233,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "upgraded",
+      "line": 345,
+      "endLine": 348,
+      "crap": 6
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "readOwner",
+      "line": 88,
+      "endLine": 92,
+      "crap": 5.6667
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "withLock",
+      "line": 125,
+      "endLine": 132,
+      "crap": 5.3906
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "readText",
+      "line": 47,
+      "endLine": 52,
+      "crap": 3.3333
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "pendingOf",
+      "line": 421,
+      "endLine": 421,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "sameProcess",
+      "line": 410,
+      "endLine": 410,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "validEffect",
+      "line": 225,
+      "endLine": 225,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "hostId",
+      "line": 68,
+      "endLine": 70,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "pidGone",
+      "line": 78,
+      "endLine": 80,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "startIdOf",
+      "line": 72,
+      "endLine": 77,
+      "crap": 2.5
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "gitRef",
+      "line": 227,
+      "endLine": 230,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "isObject",
+      "line": 219,
+      "endLine": 219,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "operationsOf",
+      "line": 384,
+      "endLine": 384,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "orNull",
+      "line": 218,
+      "endLine": 218,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "order",
+      "line": 165,
+      "endLine": 165,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "stampOf",
+      "line": 174,
+      "endLine": 174,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "status",
+      "line": 486,
+      "endLine": 486,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "suspend",
+      "line": 437,
+      "endLine": 444,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "text",
+      "line": 135,
+      "endLine": 135,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "tryLink",
+      "line": 94,
+      "endLine": 96,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "files",
+      "line": 33,
+      "endLine": 37,
+      "crap": 1.216
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "bind",
+      "line": 383,
+      "endLine": 383,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "closeAdmission",
+      "line": 260,
+      "endLine": 260,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "emptyRegistry",
+      "line": 156,
+      "endLine": 156,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "isText",
+      "line": 220,
+      "endLine": 220,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "nextGeneration",
+      "line": 164,
+      "endLine": 164,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "pause",
+      "line": 32,
+      "endLine": 32,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "processIdentity",
+      "line": 408,
+      "endLine": 408,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "sha256",
+      "line": 136,
+      "endLine": 136,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "sleep",
+      "line": 31,
+      "endLine": 31,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "trackProcess",
+      "line": 419,
+      "endLine": 419,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "uncertain",
+      "line": 30,
+      "endLine": 30,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "untrackProcess",
+      "line": 420,
+      "endLine": 420,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "writeAtomic",
+      "line": 58,
+      "endLine": 64,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "writeSynced",
+      "line": 53,
+      "endLine": 56,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/state.cjs",
+      "name": "constructor",
+      "line": 28,
+      "endLine": 28,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "314c1f93bce3",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/compact",
+      "start": 8150,
+      "end": 8152,
+      "line": 117,
+      "endLine": 126
+    },
+    {
+      "id": "64e39d5a0a7e",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/ledgerDir",
+      "start": 9208,
+      "end": 9212,
+      "line": 144,
+      "endLine": 148
+    },
+    {
+      "id": "f0228964b358",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/measure",
+      "start": 4163,
+      "end": 4165,
+      "line": 67,
+      "endLine": 71
+    },
+    {
+      "id": "b0438f68d98e",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/removeOld",
+      "start": 10274,
+      "end": 10275,
+      "line": 161,
+      "endLine": 166
+    },
+    {
+      "id": "aa1c5a9bfaa7",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/removeOld",
+      "start": 10328,
+      "end": 10332,
+      "line": 161,
+      "endLine": 166
+    },
+    {
+      "id": "ccd022b4829b",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/settle",
+      "start": 5531,
+      "end": 5533,
+      "line": 77,
+      "endLine": 90
+    },
+    {
+      "id": "b3354d58f13d",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/update",
+      "start": 10784,
+      "end": 10786,
+      "line": 168,
+      "endLine": 184
+    },
+    {
+      "id": "64de4704e679",
+      "file": ".claude/routing/formal/budget.cjs",
+      "form": "defn/update",
+      "start": 11128,
+      "end": 11130,
+      "line": 168,
+      "endLine": 184
+    },
+    {
+      "id": "3297eea15dda",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/constructor",
+      "start": 1252,
+      "end": 1253,
+      "line": 28,
+      "endLine": 28
+    },
+    {
+      "id": "8a8e0a56bb2b",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/constructor",
+      "start": 1259,
+      "end": 1260,
+      "line": 28,
+      "endLine": 28
+    },
+    {
+      "id": "49ea44fae611",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/constructor",
+      "start": 1266,
+      "end": 1267,
+      "line": 28,
+      "endLine": 28
+    },
+    {
+      "id": "d94f26a91f5b",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5139,
+      "end": 5140,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "a4774a1a03f7",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5145,
+      "end": 5146,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "86ecf0e18e2a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5512,
+      "end": 5515,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "63a4e0786fe0",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5641,
+      "end": 5643,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "ab4bec3bc373",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5653,
+      "end": 5655,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "fb8c3e4bd4be",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5662,
+      "end": 5665,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "6904042e167b",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5678,
+      "end": 5679,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "29a0e24be93a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/acquire",
+      "start": 5792,
+      "end": 5796,
+      "line": 111,
+      "endLine": 124
+    },
+    {
+      "id": "212e6f5792cc",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/closeAdmission",
+      "start": 13547,
+      "end": 13551,
+      "line": 260,
+      "endLine": 260
+    },
+    {
+      "id": "ae33d15cd3ff",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/emptyRegistry",
+      "start": 7496,
+      "end": 7497,
+      "line": 156,
+      "endLine": 156
+    },
+    {
+      "id": "ca126d91822a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/hostId",
+      "start": 2926,
+      "end": 2927,
+      "line": 68,
+      "endLine": 70
+    },
+    {
+      "id": "6012580ee09c",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/hostId",
+      "start": 2932,
+      "end": 2933,
+      "line": 68,
+      "endLine": 70
+    },
+    {
+      "id": "1702eb9fc2c5",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3581,
+      "end": 3582,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "e15eb89c28c3",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3588,
+      "end": 3590,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "5408213598f7",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3602,
+      "end": 3605,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "9e2ec91ea648",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3615,
+      "end": 3617,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "afb02e3e5aab",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3618,
+      "end": 3619,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "1f5962bd2acf",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3651,
+      "end": 3653,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "9f58b0fae745",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3664,
+      "end": 3666,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "ce4845ab78c8",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3667,
+      "end": 3668,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "7a2f7a2acf8a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3677,
+      "end": 3682,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "ad9bace4e8d2",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3717,
+      "end": 3721,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "62127ff84372",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isDead",
+      "start": 3814,
+      "end": 3817,
+      "line": 82,
+      "endLine": 87
+    },
+    {
+      "id": "ead936aa5c1d",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isObject",
+      "start": 10895,
+      "end": 10898,
+      "line": 219,
+      "endLine": 219
+    },
+    {
+      "id": "04442d40b39e",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isObject",
+      "start": 10908,
+      "end": 10910,
+      "line": 219,
+      "endLine": 219
+    },
+    {
+      "id": "94c2af966a4d",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/isText",
+      "start": 10968,
+      "end": 10971,
+      "line": 220,
+      "endLine": 220
+    },
+    {
+      "id": "08f8265f4099",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/nextGeneration",
+      "start": 7922,
+      "end": 7923,
+      "line": 164,
+      "endLine": 164
+    },
+    {
+      "id": "199b3fc2c442",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/operationsOf",
+      "start": 21228,
+      "end": 21230,
+      "line": 384,
+      "endLine": 384
+    },
+    {
+      "id": "ddc04f6208d3",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/orNull",
+      "start": 10830,
+      "end": 10833,
+      "line": 218,
+      "endLine": 218
+    },
+    {
+      "id": "b0e0f0e57972",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/orNull",
+      "start": 10839,
+      "end": 10841,
+      "line": 218,
+      "endLine": 218
+    },
+    {
+      "id": "1d7070d5f00f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/order",
+      "start": 7969,
+      "end": 7972,
+      "line": 165,
+      "endLine": 165
+    },
+    {
+      "id": "4d8ec01c4780",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/order",
+      "start": 7982,
+      "end": 7983,
+      "line": 165,
+      "endLine": 165
+    },
+    {
+      "id": "37b2d60fad32",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/pause",
+      "start": 1481,
+      "end": 1482,
+      "line": 32,
+      "endLine": 32
+    },
+    {
+      "id": "20aafc22177f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/pause",
+      "start": 1508,
+      "end": 1509,
+      "line": 32,
+      "endLine": 32
+    },
+    {
+      "id": "5beca3c97604",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/pendingOf",
+      "start": 23522,
+      "end": 23524,
+      "line": 421,
+      "endLine": 421
+    },
+    {
+      "id": "42621beef92a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/pidGone",
+      "start": 3380,
+      "end": 3385,
+      "line": 78,
+      "endLine": 80
+    },
+    {
+      "id": "14eef5d46677",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/pidGone",
+      "start": 3423,
+      "end": 3426,
+      "line": 78,
+      "endLine": 80
+    },
+    {
+      "id": "24f55d176c7f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/retrying",
+      "start": 1908,
+      "end": 1909,
+      "line": 39,
+      "endLine": 46
+    },
+    {
+      "id": "aaa726b2e3c2",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sameProcess",
+      "start": 22736,
+      "end": 22739,
+      "line": 410,
+      "endLine": 410
+    },
+    {
+      "id": "ef0f16584bf8",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sameProcess",
+      "start": 22749,
+      "end": 22751,
+      "line": 410,
+      "endLine": 410
+    },
+    {
+      "id": "69467644be04",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sameProcess",
+      "start": 22765,
+      "end": 22768,
+      "line": 410,
+      "endLine": 410
+    },
+    {
+      "id": "172a338aef5f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sameProcess",
+      "start": 22774,
+      "end": 22776,
+      "line": 410,
+      "endLine": 410
+    },
+    {
+      "id": "924bf78d0cce",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sameProcess",
+      "start": 22797,
+      "end": 22800,
+      "line": 410,
+      "endLine": 410
+    },
+    {
+      "id": "dbf2bbada821",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sleep",
+      "start": 1444,
+      "end": 1445,
+      "line": 31,
+      "endLine": 31
+    },
+    {
+      "id": "be3299b5092f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/stampOf",
+      "start": 8485,
+      "end": 8486,
+      "line": 174,
+      "endLine": 174
+    },
+    {
+      "id": "f280d83ec1ca",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/stampOf",
+      "start": 8491,
+      "end": 8492,
+      "line": 174,
+      "endLine": 174
+    },
+    {
+      "id": "d1ce9c541617",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/startIdOf",
+      "start": 3199,
+      "end": 3200,
+      "line": 72,
+      "endLine": 77
+    },
+    {
+      "id": "81a243385b46",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/startIdOf",
+      "start": 3205,
+      "end": 3206,
+      "line": 72,
+      "endLine": 77
+    },
+    {
+      "id": "da984f829466",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/startIdOf",
+      "start": 3269,
+      "end": 3270,
+      "line": 72,
+      "endLine": 77
+    },
+    {
+      "id": "c006c8e82fd4",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/status",
+      "start": 27063,
+      "end": 27066,
+      "line": 486,
+      "endLine": 486
+    },
+    {
+      "id": "7639ccf97f08",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/text",
+      "start": 6317,
+      "end": 6320,
+      "line": 135,
+      "endLine": 135
+    },
+    {
+      "id": "5d56b4effb8a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/text",
+      "start": 6330,
+      "end": 6332,
+      "line": 135,
+      "endLine": 135
+    },
+    {
+      "id": "7975663a753a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/text",
+      "start": 6346,
+      "end": 6347,
+      "line": 135,
+      "endLine": 135
+    },
+    {
+      "id": "24cfbda1848f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/text",
+      "start": 6348,
+      "end": 6349,
+      "line": 135,
+      "endLine": 135
+    },
+    {
+      "id": "794cb83d01f8",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/validEffect",
+      "start": 11291,
+      "end": 11293,
+      "line": 225,
+      "endLine": 225
+    },
+    {
+      "id": "55dbe2b5cfa3",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/validEffect",
+      "start": 11300,
+      "end": 11302,
+      "line": 225,
+      "endLine": 225
+    },
+    {
+      "id": "6f8349ad56c9",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/withLock",
+      "start": 6033,
+      "end": 6035,
+      "line": 125,
+      "endLine": 132
+    },
+    {
+      "id": "76fa2a1103eb",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/withLock",
+      "start": 6199,
+      "end": 6201,
+      "line": 125,
+      "endLine": 132
+    },
+    {
+      "id": "586ed1788042",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/writeAtomic",
+      "start": 2597,
+      "end": 2598,
+      "line": 58,
+      "endLine": 64
+    },
+    {
+      "id": "22166c770ad8",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/writeAtomic",
+      "start": 2603,
+      "end": 2604,
+      "line": 58,
+      "endLine": 64
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "c00eaf153a9e",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/retrying",
+      "line": 39,
+      "endLine": 46,
+      "count": 3
+    },
+    {
+      "id": "9578a3851ae0",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/readText",
+      "line": 47,
+      "endLine": 52,
+      "count": 1
+    },
+    {
+      "id": "f5d264cb6281",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/breakOrphan",
+      "line": 98,
+      "endLine": 105,
+      "count": 5
+    },
+    {
+      "id": "f2347175d4ab",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/lockFailure",
+      "line": 106,
+      "endLine": 110,
+      "count": 7
+    },
+    {
+      "id": "4d31412fa1b2",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/legacyGrant",
+      "line": 138,
+      "endLine": 142,
+      "count": 10
+    },
+    {
+      "id": "e1d8559a4e40",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/parseGrant",
+      "line": 143,
+      "endLine": 151,
+      "count": 8
+    },
+    {
+      "id": "567a01a8ca52",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/readGrant",
+      "line": 152,
+      "endLine": 155,
+      "count": 1
+    },
+    {
+      "id": "80fa9b73081a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/readRegistry",
+      "line": 157,
+      "endLine": 163,
+      "count": 6
+    },
+    {
+      "id": "6166423b86a5",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/retire",
+      "line": 166,
+      "endLine": 171,
+      "count": 5
+    },
+    {
+      "id": "bacace4ac969",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/appendRecord",
+      "line": 181,
+      "endLine": 186,
+      "count": 5
+    },
+    {
+      "id": "9dcfcf728bd5",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/compact",
+      "line": 187,
+      "endLine": 190,
+      "count": 5
+    },
+    {
+      "id": "4a3b58ef38d8",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/currentStamp",
+      "line": 191,
+      "endLine": 196,
+      "count": 1
+    },
+    {
+      "id": "efeb1e27540b",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/suspendRegistry",
+      "line": 197,
+      "endLine": 200,
+      "count": 1
+    },
+    {
+      "id": "2316b9f5c21a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/settleIntent",
+      "line": 202,
+      "endLine": 209,
+      "count": 8
+    },
+    {
+      "id": "e3a2c0bca68f",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/gitRef",
+      "line": 227,
+      "endLine": 230,
+      "count": 3
+    },
+    {
+      "id": "14a3f425b4a5",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/updateRef",
+      "line": 231,
+      "endLine": 233,
+      "count": 1
+    },
+    {
+      "id": "317ad448a452",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/applyEffect",
+      "line": 246,
+      "endLine": 248,
+      "count": 1
+    },
+    {
+      "id": "fd5d967f743d",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/undoEffect",
+      "line": 250,
+      "endLine": 253,
+      "count": 4
+    },
+    {
+      "id": "3a62de2facb9",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/openAdmission",
+      "line": 254,
+      "endLine": 259,
+      "count": 2
+    },
+    {
+      "id": "e917b4469a75",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/readAdmission",
+      "line": 262,
+      "endLine": 267,
+      "count": 7
+    },
+    {
+      "id": "27d00f658dd0",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/finishAdmission",
+      "line": 268,
+      "endLine": 274,
+      "count": 4
+    },
+    {
+      "id": "494126398b98",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/recoverAdmission",
+      "line": 275,
+      "endLine": 279,
+      "count": 3
+    },
+    {
+      "id": "cafde8a120ff",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/resumeAdmission",
+      "line": 281,
+      "endLine": 285,
+      "count": 4
+    },
+    {
+      "id": "6a871805ea6c",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/requireActive",
+      "line": 286,
+      "endLine": 290,
+      "count": 4
+    },
+    {
+      "id": "deded5b91e1d",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/commit",
+      "line": 292,
+      "endLine": 305,
+      "count": 2
+    },
+    {
+      "id": "34a04b3d87b0",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/sameRequest",
+      "line": 321,
+      "endLine": 328,
+      "count": 8
+    },
+    {
+      "id": "a42077e2681a",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/authorize",
+      "line": 331,
+      "endLine": 344,
+      "count": 10
+    },
+    {
+      "id": "6d6e501afdcc",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/upgraded",
+      "line": 345,
+      "endLine": 348,
+      "count": 4
+    },
+    {
+      "id": "3cee0b8ae9fd",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/requireSameGrant",
+      "line": 349,
+      "endLine": 352,
+      "count": 8
+    },
+    {
+      "id": "e9a3319ef5f9",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/bindChange",
+      "line": 353,
+      "endLine": 361,
+      "count": 4
+    },
+    {
+      "id": "70c88943b3f4",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/requireNotClosing",
+      "line": 362,
+      "endLine": 364,
+      "count": 3
+    },
+    {
+      "id": "391d29e830ca",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/withOperation",
+      "line": 366,
+      "endLine": 371,
+      "count": 4
+    },
+    {
+      "id": "949bc685decb",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/begin",
+      "line": 374,
+      "endLine": 382,
+      "count": 4
+    },
+    {
+      "id": "f2497e103e39",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/removeOperations",
+      "line": 386,
+      "endLine": 398,
+      "count": 4
+    },
+    {
+      "id": "b92df7738e99",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/complete",
+      "line": 399,
+      "endLine": 401,
+      "count": 5
+    },
+    {
+      "id": "3768669f6dd1",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/reconcile",
+      "line": 403,
+      "endLine": 406,
+      "count": 4
+    },
+    {
+      "id": "9f7d2bc4a1aa",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/updateProcesses",
+      "line": 411,
+      "endLine": 418,
+      "count": 4
+    },
+    {
+      "id": "0001234840aa",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/closing",
+      "line": 422,
+      "endLine": 428,
+      "count": 7
+    },
+    {
+      "id": "0d6cb8956565",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/waitIdle",
+      "line": 429,
+      "endLine": 436,
+      "count": 4
+    },
+    {
+      "id": "df7451feebc5",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/drain",
+      "line": 447,
+      "endLine": 452,
+      "count": 10
+    },
+    {
+      "id": "2290d4b550c7",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/release",
+      "line": 454,
+      "endLine": 463,
+      "count": 3
+    },
+    {
+      "id": "8377a4f35d15",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/resume",
+      "line": 469,
+      "endLine": 485,
+      "count": 11
+    },
+    {
+      "id": "c87c7d127681",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/stateDir",
+      "line": 488,
+      "endLine": 492,
+      "count": 3
+    },
+    {
+      "id": "6a8a95e662b2",
+      "file": ".claude/routing/state.cjs",
+      "form": "defn/main",
+      "line": 493,
+      "endLine": 498,
+      "count": 9
+    }
+  ]
+}
