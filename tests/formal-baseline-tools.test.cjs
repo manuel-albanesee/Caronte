@@ -110,7 +110,7 @@ test('R6a: due chiamate CLI PTC con lo stesso istante sono contate entrambe', as
     const holder = pol.readState(root, 'b');
     assert.equal(holder.state.reads, 0, 'impianto: turno appena aperto');
     const at = Date.now() - 1000;
-    holder.state.ptcSeenAt = at - 10;
+    holder.state.ptcSeenOffset = 0;
     fs.writeFileSync(holder.file, JSON.stringify(holder.state));
     const log = path.join(root, '.git', 'claude-routing-work', 'ptc-local', 'calls.jsonl');
     const record = JSON.stringify({ at, calls: 1 }) + '\n';

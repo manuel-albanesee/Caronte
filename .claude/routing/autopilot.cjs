@@ -10,6 +10,8 @@ const icm = require('./icm.cjs');
 const policy = require('./policy.cjs');
 const lock = require('./state.cjs');
 const formal = require('./formal/config.cjs');
+const budget = require('./formal/budget.cjs');
+const { sampleOf } = require('./telemetry.cjs');
 const { SUPPORTED } = require('./quality-receipt.cjs');
 
 const PENDING_MS = 10 * 60 * 1000;
@@ -111,11 +113,14 @@ function openBackgroundDelegations(records) {
   return [...open];
 }
 
+// Claude Code scrive più righe per lo stesso messaggio: con un identificativo il consumo si conta una volta sola.
 function tokenUsage(records) {
-  return records.reduce((sum, r) => {
+  const found = new Map();
+  records.forEach((r, index) => {
     const u = r.type === 'assistant' && r.message && r.message.usage;
-    return u ? sum + num(u.input_tokens) + num(u.output_tokens) + num(u.cache_creation_input_tokens) : sum;
-  }, 0);
+    if (u) found.set(r.message.id || index, num(u.input_tokens) + num(u.output_tokens) + num(u.cache_creation_input_tokens));
+  });
+  return [...found.values()].reduce((sum, value) => sum + value, 0);
 }
 
 function isCodeStage(s) {
@@ -547,13 +552,39 @@ function checkInterruption(ctx) {
 
 const STEPS = [checkValidity, checkTranscript, checkWaiting, checkNext, checkHuman, checkAttempts, checkStalls, checkLimits, checkInterruption];
 
+// Consumo della continuazione precedente: i messaggi del coordinatore arrivati dopo il suo avvio.
+function settleContinuation(ctx) {
+  const last = ctx.st.lastBlock;
+  if (!last || !last.request) return;
+  const session = ctx.event.session_id;
+  const answers = ctx.records.filter((r) => r.type === 'assistant').slice(last.assistantCount);
+  const samples = answers.map((r) => sampleOf(r, session)).filter(Boolean);
+  try {
+    budget.observe(ctx.root, session, (ledger, idOf) => {
+      const id = idOf(last.request);
+      return samples.length ? budget.settle(ledger, { id, evidence: 'misurato', samples }) : budget.markUnknown(ledger, { id });
+    });
+  } catch { /* la quota resta trattenuta */ }
+}
+
+// Prenota la continuazione prima di emetterla; se nel frattempo lo stato è cambiato la prenotazione si annulla.
 function block(ctx) {
+  settleContinuation(ctx);
+  const requestId = `continuazione:${ctx.st.stopEpoch}:${ctx.st.revision}`;
+  const request = { session: ctx.event.session_id, requestId, requestDigest: ctx.eventId, kind: 'continuazione' };
+  try { return budget.guarded(ctx.root, request, () => emit(ctx, requestId)).value; } catch (error) {
+    if (!(error instanceof budget.BudgetError)) throw error;
+    return pause(ctx, 'limite budget', `Autopilota in pausa: ${error.message}`).out;
+  }
+}
+
+function emit(ctx, request) {
   const st = ctx.st;
   const ev = ctx.stage.evidence;
   st.continuations += 1;
   st.lastNext = ctx.next;
   st.lastAt = ev ? ev.at : null;
-  st.lastBlock = { at: iso(ctx.now), assistantCount: ctx.assistantCount };
+  st.lastBlock = { at: iso(ctx.now), assistantCount: ctx.assistantCount, request };
   save(ctx);
   return { decision: 'block', reason: continuationReason(ctx.run, ctx.next, ctx.root, st.manifest) };
 }

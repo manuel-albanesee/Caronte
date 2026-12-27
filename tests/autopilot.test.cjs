@@ -342,7 +342,7 @@ test('doppia prova: onPrompt non attiva mai, il primo Stop conferma e blocca con
   assert.equal(st.maxContinuations, 8);
   assert.equal(st.tokenBase, 15);
   assert.equal(st.continuations, 1);
-  assert.deepEqual(st.lastBlock, { at: iso(now), assistantCount: 1 });
+  assert.deepEqual(st.lastBlock, { at: iso(now), assistantCount: 1, request: 'continuazione:0:1' });
 });
 
 test('doppia prova: prompt con spazi, messaggi non umani dopo il prompt e origine umana restano validi', (t) => {
@@ -558,7 +558,7 @@ test('onStop: blocco con motivazione e stato salvato', (t) => {
   assert.equal(st.continuations, 1);
   assert.equal(st.lastNext, '01_doc');
   assert.equal(st.lastAt, null);
-  assert.deepEqual(st.lastBlock, { at: iso(T0 + 5), assistantCount: 2 });
+  assert.deepEqual(st.lastBlock, { at: iso(T0 + 5), assistantCount: 2, request: 'continuazione:0:0' });
 });
 
 test('onStop: scadenza esatta a 24 ore ok, un millisecondo oltre ferma', (t) => {
@@ -743,7 +743,7 @@ test('onStop: continuazione interrotta da Claude Code, nessun nuovo lavoro assis
   const grown = repo(t);
   seed(grown, { lastBlock: { at: iso(T0), assistantCount: 3 } });
   assert.equal(stopWith(t, grown, many(4), T0 + MIN).decision, 'block');
-  assert.deepEqual(stateOf(grown).lastBlock, { at: iso(T0 + MIN), assistantCount: 4 });
+  assert.deepEqual(stateOf(grown).lastBlock, { at: iso(T0 + MIN), assistantCount: 4, request: 'continuazione:0:0' });
 });
 
 // ---------- motivazione di continuazione ----------
