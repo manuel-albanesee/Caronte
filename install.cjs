@@ -13,6 +13,7 @@ const { DIR, caronteEnv, ensureCaronteDir } = require('./.claude/routing/caronte
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const begin = '<!-- claude-routing-kit:begin -->', end = '<!-- claude-routing-kit:end -->';
 const localSettingsFile = '.claude/settings.local.json';
+const formalLocalFile = '.claude/formal.local.json';
 const installationFile = '.claude-routing-backups/caronte-install.json';
 const sidebarPath = '.claude/skills/caronte-panel/';
 const ptcLocalPrefix = 'tools/ptc-local/';
@@ -24,7 +25,7 @@ function kitAsset(rel) {
   if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
   return rel.startsWith('.claude/') &&
-    !['.claude/settings.json', localSettingsFile].includes(rel.toLowerCase()) &&
+    !['.claude/settings.json', localSettingsFile, formalLocalFile].includes(rel.toLowerCase()) &&
     ![eccLocation, headroomLocation].some(location => rel.toLowerCase() === location || rel.toLowerCase().startsWith(location + '/')) &&
     !rel.startsWith('.claude/skills/caronte-panel/.claude-plugin/types/') &&
     rel !== '.claude/skills/caronte-panel/tsconfig.json';

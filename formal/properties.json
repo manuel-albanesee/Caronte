@@ -23,9 +23,26 @@
             "file": "tests/formal-baseline-routing.test.cjs",
             "test": "R1: due worker dello stesso profilo non ricevono entrambi il permesso",
             "difetto": "R1"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F01 T03: arresto tra intent e scrittura, poi un solo permesso"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F01 T03: 50 giri a due processi"
           }
         ],
-        "T04": [],
+        "T04": [
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F01 T04: due piani nello stesso worktree, una sola delega"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F01 T04: worktree distinti hanno deleghe indipendenti"
+          }
+        ],
         "T18": [],
         "T22": []
       }
@@ -52,6 +69,14 @@
             "file": "tests/formal-baseline-tools.test.cjs",
             "test": "R6b: con policy.json corrotta la Read del coordinatore e' negata",
             "difetto": "R6b"
+          },
+          {
+            "file": "tests/formal-config.test.cjs",
+            "test": "F02 T02: una policy host non valida lascia i valori predefiniti"
+          },
+          {
+            "file": "tests/formal-contracts.test.cjs",
+            "test": "F02 T02: identità mancante o vuota, richiesta assente o vuota"
           }
         ],
         "T05": [
@@ -64,10 +89,46 @@
             "file": "tests/formal-baseline-routing.test.cjs",
             "test": "R2b: il vecchio hook non risalva la delega chiusa sopra la nuova",
             "difetto": "R2b"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T05: evento tardivo dopo la review"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T05: evento tardivo dopo discard"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T05: review e nuova delega tra controllo e legame"
           }
         ],
-        "T06": [],
-        "T20": [],
+        "T06": [
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T06: arresto prima e dopo la scrittura"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T06: stessa richiesta ripetuta è idempotente"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T06: stesso id con contenuto diverso è un conflitto"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T06: seconda delega con lo stesso REVIEW_ID negata"
+          },
+          {
+            "file": "tests/grant-concurrency.test.cjs",
+            "test": "F02 T06: revisione manomessa"
+          }
+        ],
+        "T20": [
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"},
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"}
+        ],
         "T22": [],
         "T25": [],
         "T32": []
@@ -219,8 +280,19 @@
       },
       "z3": false,
       "casi": {
-        "T07": [],
-        "T20": [],
+        "T07": [
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: Begin registra prima del permesso e la conclusione toglie una volta"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: conclusione duplicata o fallimento tardivo non scrivono"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: PermissionDenied chiude l'operazione"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: due operazioni parallele concluse fuori ordine"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell"},
+          {"file": "tests/inflight.test.cjs", "test": "F08 T07: costo di una registrazione"}
+        ],
+        "T20": [
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"},
+          {"file": "tests/inflight.test.cjs", "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"}
+        ],
         "T22": [],
         "T32": []
       }
@@ -254,6 +326,10 @@
           {
             "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
             "test": "F09 T01: il comparatore segnala un diniego diventato permesso sintetico"
+          },
+          {
+            "file": "tests/formal-contracts.test.cjs",
+            "test": "F09 T01: un diniego storico resta un diniego in ogni combinazione"
           }
         ],
         "T19": [],

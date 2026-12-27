@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "runId": "formale-divisione-001",
+  "objective": "PR 5: enforceWorker e review di delivery.cjs divisi in funzioni piccole senza cambio di comportamento, con prova di equivalenza su fixture golden.",
+  "stages": [
+    {
+      "id": "01_divisione",
+      "objective": "enforceWorker come dispatcher (routeSpecialProfile, toolClass, resolveAssignment, check*, bindWorker) e review diviso (rejectIsolated, reviewDirect, testEvidenceFrom, nextCheckFor, attachCriteria, releaseGrant); equivalenza provata da tests/delivery-equivalence.test.cjs.",
+      "contract": ".icm/formale-divisione/01_divisione/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-divisione/input/decisione.md",
+        "tests/isolation-candidate.test.cjs",
+        "tests/formal-baseline-routing.test.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/delivery.cjs",
+        "tests/delivery-equivalence.test.cjs",
+        "tests/fixtures/delivery-golden.json",
+        "tests/fixtures/delivery-golden-generate.cjs",
+        "previous-files.json",
+        ".icm/formale-divisione/01_divisione/output/quality.json",
+        ".icm/formale-divisione/01_divisione/output/review.json",
+        ".icm/formale-divisione/01_divisione/output/formale-divisione-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-divisione/01_divisione",
+          "--tests",
+          "tests/delivery-equivalence.test.cjs",
+          "tests/isolation-candidate.test.cjs",
+          "tests/formal-baseline-routing.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

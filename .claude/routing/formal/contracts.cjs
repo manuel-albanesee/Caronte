@@ -1,0 +1,57 @@
+'use strict';
+// Decisioni formali pure: nessun effetto collaterale, nessuna lettura dal disco.
+// Una regola nuova può solo negare di più: un diniego storico resta sempre un diniego (F09).
+const allow = { effect: 'allow', ruleId: 'R-OK', reasonCode: 'FV_OK' };
+const outcome = (effect, ruleId, reasonCode) => ({ effect, ruleId, reasonCode });
+const text = value => typeof value === 'string' && value.trim().length > 0;
+// FV_CONFIG_LOOSER non rende incerta la policy: vale già il valore dell'host.
+const blocking = diagnostics => diagnostics.find(item => item.code !== 'FV_CONFIG_LOOSER');
+
+function decide(snapshot, request) {
+  const policy = snapshot?.policy;
+  if (!policy || !Array.isArray(policy.diagnostics)) return outcome('indeterminate', 'R-POL-00', 'FV_POLICY_UNKNOWN');
+  const problem = blocking(policy.diagnostics);
+  if (problem) return outcome('deny', 'R-POL-01', problem.code);
+  if (!text(request?.session) || !text(request.agent)) return outcome('deny', 'R-ID-01', 'FV_IDENTITY');
+  return allow;
+}
+function compose(historical, formal, mode) {
+  const before = historical === 'allow' ? 'allow' : 'deny';
+  const after = formal === 'allow' ? 'allow' : 'deny';
+  if (mode === 'off') return { final: before, divergence: false };
+  // Una modalità sconosciuta vale come il blocco: non deve allargare i permessi.
+  const final = mode !== 'observe' && after === 'deny' ? 'deny' : before;
+  return { final, divergence: before !== after };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const GRANT_FIELDS = {
+  schemaVersion: value => value === 2,
+  id: value => typeof value === 'string' && UUID.test(value),
+  session: text,
+  generation: value => typeof value === 'string' && /^(0|[1-9]\d{0,18})$/.test(value),
+  revision: value => Number.isSafeInteger(value) && value >= 0,
+  phase: value => value === 'OPEN' || value === 'BOUND',
+  requestId: text,
+  requestDigest: value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value),
+};
+const date = value => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const operation = value => plain(value) && Object.keys(value).sort().join() === 'at,kind,tool' && date(value.at) && text(value.tool) && ['edit', 'shell'].includes(value.kind);
+// Campi facoltativi: inFlight elenca le operazioni ammesse e non ancora concluse, per tool_use_id.
+const OPTIONAL_FIELDS = { inFlight: value => plain(value) && Object.values(value).every(operation) };
+// Delega v2: campi esatti. agent esiste se e solo se la delega è legata (BOUND).
+// Il worker compare solo in una delega BOUND.
+function agentFits(value) {
+  return value.phase === 'BOUND' ? text(value.agent) : !Object.hasOwn(value, 'agent');
+}
+function validateGrant(value) {
+  if (!plain(value)) return { ok: false, field: '' };
+  const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
+  if (wrong) return { ok: false, field: wrong[0] };
+  const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
+  if (unknown !== undefined) return { ok: false, field: unknown };
+  if (!agentFits(value)) return { ok: false, field: 'agent' };
+  return { ok: true, grant: value };
+}
+module.exports = { decide, compose, validateGrant };

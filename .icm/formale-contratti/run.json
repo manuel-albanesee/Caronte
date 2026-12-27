@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "runId": "formale-contratti-001",
+  "objective": "PR 6: contratti, configurazione, audit e doctor formali in sola osservazione (P01, T02), con CLI caronte formal doctor; nessun hook cambia esito.",
+  "stages": [
+    {
+      "id": "01_contratti",
+      "objective": "Moduli puri .claude/routing/formal/{config,contracts,audit,doctor}.cjs, formal-cli.cjs e ramo formal in caronte.cjs; test F02 T02 e F09 T01; distribuzione e nota in docs/Caronte_Formale.md.",
+      "contract": ".icm/formale-contratti/01_contratti/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-contratti/input/decisione.md",
+        "caronte.cjs",
+        "isolate-cli.cjs",
+        "install.cjs",
+        "formal/properties.json"
+      ],
+      "outputs": [
+        ".claude/routing/formal/config.cjs",
+        ".claude/routing/formal/contracts.cjs",
+        ".claude/routing/formal/audit.cjs",
+        ".claude/routing/formal/doctor.cjs",
+        "formal-cli.cjs",
+        "caronte.cjs",
+        "install.cjs",
+        "previous-files.json",
+        "docs/Caronte_Formale.md",
+        "formal/properties.json",
+        "tests/formal-config.test.cjs",
+        "tests/formal-contracts.test.cjs",
+        "tests/formal-doctor.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        ".icm/formale-contratti/01_contratti/output/quality.json",
+        ".icm/formale-contratti/01_contratti/output/review.json",
+        ".icm/formale-contratti/01_contratti/output/formale-contratti-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-contratti/01_contratti",
+          "--tests",
+          "tests/formal-config.test.cjs",
+          "tests/formal-contracts.test.cjs",
+          "tests/formal-doctor.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

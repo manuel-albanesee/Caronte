@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "runId": "formale-stato-001",
+  "objective": "PR 7: stato della delega con lock, generazione e journal (P03; R1, R2a, R2b; T03-T06) in state.cjs, integrato in delivery.cjs.",
+  "stages": [
+    {
+      "id": "01_stato",
+      "objective": "state.cjs: lock con link esclusivo, recupero orfani senza età, scrittura atomica con ritenti, journal con recover/suspend/resume, active.json v2 con migrazione v1, grant-registry.json; test unitari.",
+      "contract": ".icm/formale-stato/01_stato/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-stato/input/decisione.md",
+        ".claude/routing/formal/contracts.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/state.cjs",
+        "tests/grant-state.test.cjs",
+        ".icm/formale-stato/01_stato/output/quality.json",
+        ".icm/formale-stato/01_stato/output/review.json",
+        ".icm/formale-stato/01_stato/output/formale-stato-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-stato/01_stato",
+          "--tests",
+          "tests/grant-state.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_delivery",
+      "objective": "delivery.cjs usa state.cjs per authorize, bindWorker (CAS), review, discard, check e remove; T03-T06 e stress in tests/grant-concurrency.test.cjs; R1, R2a, R2b corretti nei registri.",
+      "contract": ".icm/formale-stato/02_delivery/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-stato/input/decisione.md",
+        ".claude/routing/state.cjs",
+        ".icm/formale-stato/01_stato/output/formale-stato-001/handoff.md"
+      ],
+      "outputs": [
+        ".claude/routing/delivery.cjs",
+        "tests/grant-concurrency.test.cjs",
+        "tests/fixtures/delivery-golden-generate.cjs",
+        "tests/delivery-node-ts.test.cjs",
+        "tests/delivery-guards.test.cjs",
+        "tests/formal-baseline-routing.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-stato/02_delivery/output/quality.json",
+        ".icm/formale-stato/02_delivery/output/review.json",
+        ".icm/formale-stato/02_delivery/output/formale-stato-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_stato"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-stato/02_delivery",
+          "--tests",
+          "tests/grant-concurrency.test.cjs",
+          "tests/delivery-equivalence.test.cjs",
+          "tests/formal-baseline-routing.test.cjs",
+          "tests/mutants-deliv.test.cjs",
+          "tests/delivery-node-ts.test.cjs",
+          "tests/isolation-wiring.test.cjs",
+          "tests/delivery-guards.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
