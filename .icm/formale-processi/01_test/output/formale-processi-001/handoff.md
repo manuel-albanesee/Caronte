@@ -8,5 +8,5 @@ Completata. I test non fermano più un processo con il numero di un figlio già 
 - `ptc-local.test.cjs`: scadenza da 100 a 2000 ms, più lunga dell'avvio del worker su una macchina lenta. Asserzioni invariate.
 - `auto-update.test.cjs`: limite per comando da 15 a 60 secondi. Asserzioni invariate.
 - Il codice di Caronte non ha il difetto: `state.cjs` ferma un processo solo se il suo istante di avvio coincide.
-- Test mirati in locale: 65 passati, 4 saltati perché richiedono Windows o collegamenti, nessun fallito.
+- Test mirati in locale: 65 passati, nessun fallito; 4 di `auto-update` saltati perché questa copia non ha la storia Git completa, li esegue la CI.
 - Nessuna ricevuta di qualità: la fase produce solo test.
