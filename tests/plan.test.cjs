@@ -159,3 +159,9 @@ for (const [label, plan, host] of SMALL) {
     for (const witness of bad) assert.equal(validateWitness(plan, witness, host).ok, false, JSON.stringify(witness));
   });
 }
+
+test('F01 T18: anche due task non vicini che scrivono nello stesso worktree sono esclusi', () => {
+  const plan = planOf([task('uno'), task('lettore', { access: 'read' }), task('altro', { worktreeId: 'b' }), task('ultimo')]);
+  const pairs = Object.values(compilePlan(plan).names).filter(rule => rule.kind === 'EXCL_WT').map(rule => rule.tasks);
+  assert.deepEqual(pairs, [['uno', 'ultimo']]);
+});
