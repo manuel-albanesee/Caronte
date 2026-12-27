@@ -46,7 +46,8 @@ function openGrant(root) {
 function actionOf(root, folder, { path: rel, existed, installed }) {
   const file = filePath(root, rel), saved = existed ? digest(filePath(root, folder + '/' + rel, true)) : null, now = digest(file);
   if (now === saved) return null;
-  return { path: rel, op: now === installed ? (existed ? 'restore' : 'remove') : 'conflict' };
+  if (now !== installed) return { path: rel, op: 'conflict' };
+  return { path: rel, op: existed ? 'restore' : 'remove' };
 }
 function planRollback(target, { backup } = {}) {
   const root = fs.realpathSync(target), picked = pickBackup(root, backup);
