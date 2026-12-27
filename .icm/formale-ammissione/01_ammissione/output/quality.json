@@ -3,15 +3,15 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      7.15,
-      6.35,
-      3.06
+      4.16,
+      5.36,
+      6.1
     ]
   },
   "stage": "01_ammissione",
-  "createdAt": "2026-12-27T08:08:57.989Z",
-  "startedAt": "2026-12-27T08:02:17.371Z",
-  "finishedAt": "2026-12-27T08:08:57.989Z",
+  "createdAt": "2026-12-27T09:00:40.505Z",
+  "startedAt": "2026-12-27T08:11:10.419Z",
+  "finishedAt": "2026-12-27T09:00:40.505Z",
   "testCommand": "node --test tests/light-admission.test.cjs tests/attempts-hook.test.cjs tests/grant-state.test.cjs tests/delivery-guards.test.cjs",
   "files": [
     {
@@ -19,7 +19,7 @@
       "test": false,
       "sha256": "f93d7b056dc7a5f6b9ce177205a0bcbb3f4e8a25e23a4a1907be3a59914338d2",
       "mutation": {
-        "mode": "incremental",
+        "mode": "lines",
         "lines": [
           33,
           34,
@@ -193,20 +193,20 @@
               "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
             }
           },
-          "deps": "bf43cf2b8a3d61db0edc30821e9e283c3dfd1109565edbec963202cb56accafe"
+          "deps": "f5afe92c71189bf29b0483bac7397e2fd4ae5e56405f29f460cc6e743bfdd571"
         },
         "workers": 3,
         "exit": 3,
         "log": {
           "path": ".icm/formale-ammissione/01_ammissione/output/logs/mutator-1.log",
-          "sha256": "8334ab6ef67cafe684051a3ac76f03721a5d93def4cfa322b01a91e7919598f1"
+          "sha256": "cf43676277c87c494315d5b8ca7daf8e83f0e40f925f5effc946df1087891518"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
         "sites": 288,
         "killed": 80,
         "survived": 5,
         "uncovered": 38,
-        "executed": 5,
+        "executed": 85,
         "forms": [
           {
             "id": "defn/constructor",
@@ -1299,35 +1299,6 @@
           }
         ],
         "timeoutFactor": 10,
-        "reuse": {
-          "kind": "same",
-          "previous": {
-            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-            "source": "f93d7b056dc7a5f6b9ce177205a0bcbb3f4e8a25e23a4a1907be3a59914338d2",
-            "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
-            "node": "v22.24.0",
-            "timeoutFactor": 10,
-            "tests": {
-              "tests/attempts-hook.test.cjs": {
-                "size": 11966,
-                "sha256": "409ff9520e9d07134841ba136fb54124e8a85fcf339531678ccbf2cb55415bb2"
-              },
-              "tests/delivery-guards.test.cjs": {
-                "size": 7302,
-                "sha256": "cb895d4a5501e1435cb740780776cc4b0da8ea93d7a03f8111f2ec1bb028dc50"
-              },
-              "tests/grant-state.test.cjs": {
-                "size": 45757,
-                "sha256": "3daf65d692c8e94e09310aeb4407be8facd99e4a770a95dc059bdd74c2fefaed"
-              },
-              "tests/light-admission.test.cjs": {
-                "size": 24102,
-                "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
-              }
-            },
-            "deps": "bf43cf2b8a3d61db0edc30821e9e283c3dfd1109565edbec963202cb56accafe"
-          }
-        },
         "tests": {
           "selected": [
             "tests/delivery-guards.test.cjs",
@@ -1337,10 +1308,10 @@
           ],
           "excluded": []
         },
-        "timeouts": 0,
+        "timeouts": 4,
         "snapshot": {
-          "before": "ede436bc0686ef90c37abb57e5bce24e76fc8eaffb2a8cd4b281fd4f86c2c0f2",
-          "after": "96003c85183b89d2e9d38d5ee451a49f2dc5a3012f3238071d2a464e3858f547"
+          "before": "0f33dff98d9b356eeb513cf2782df2b3c41cd31a6d5c843685a244f760629f83",
+          "after": "3c691d4726ea1efd66700f119ff31d8769c36499ad37c2766e7bc8697a03cfdb"
         }
       }
     },
@@ -1349,7 +1320,7 @@
       "test": false,
       "sha256": "0b5ada704805496ffe8fe71166f8e98eea473be37b715e4f1ec9a2e855b21043",
       "mutation": {
-        "mode": "incremental",
+        "mode": "lines",
         "lines": [
           41,
           42,
@@ -1447,20 +1418,20 @@
               "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
             }
           },
-          "deps": "8271298d5b3003ec7f02912ed84b60a4a41a8dff9257c09c7389c0039ddd8c90"
+          "deps": "2c605351e9ea968d1e5564f3359ef0b6582eeb94b37ad0f6b0093dd8709ab29f"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/formale-ammissione/01_ammissione/output/logs/mutator-2.log",
-          "sha256": "d1dbaa2c227268484c16855689b67b893bfac92bfb07c56a3fc38adda763fbfb"
+          "sha256": "eb34c442581120af15420fcb8dd830b7089cadd737f5a0375ae684a03f31989d"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
         "sites": 356,
         "killed": 49,
         "survived": 0,
         "uncovered": 108,
-        "executed": 0,
+        "executed": 49,
         "forms": [
           {
             "id": "defn/deny",
@@ -2481,35 +2452,6 @@
           }
         ],
         "timeoutFactor": 10,
-        "reuse": {
-          "kind": "same",
-          "previous": {
-            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-            "source": "0b5ada704805496ffe8fe71166f8e98eea473be37b715e4f1ec9a2e855b21043",
-            "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
-            "node": "v22.24.0",
-            "timeoutFactor": 10,
-            "tests": {
-              "tests/attempts-hook.test.cjs": {
-                "size": 11966,
-                "sha256": "409ff9520e9d07134841ba136fb54124e8a85fcf339531678ccbf2cb55415bb2"
-              },
-              "tests/delivery-guards.test.cjs": {
-                "size": 7302,
-                "sha256": "cb895d4a5501e1435cb740780776cc4b0da8ea93d7a03f8111f2ec1bb028dc50"
-              },
-              "tests/grant-state.test.cjs": {
-                "size": 45757,
-                "sha256": "3daf65d692c8e94e09310aeb4407be8facd99e4a770a95dc059bdd74c2fefaed"
-              },
-              "tests/light-admission.test.cjs": {
-                "size": 24102,
-                "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
-              }
-            },
-            "deps": "8271298d5b3003ec7f02912ed84b60a4a41a8dff9257c09c7389c0039ddd8c90"
-          }
-        },
         "tests": {
           "selected": [
             "tests/delivery-guards.test.cjs",
@@ -2521,8 +2463,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "a013e82a283f6227dd3147ebe53f5ccf4a27fb2d727513aad1641a88f735cc3a",
-          "after": "1025f4317e72b1cef17e2544664443371f58403db76efc97408f7fe98b9eaece"
+          "before": "e754890be7fa709d6f29e86d6e5ddb4ea31b175ed23aa8a91c59177f42c0ddf6",
+          "after": "1b913febdad41736f6453f8f647f70e050f982858952276b4939cf90fbf9ab90"
         }
       }
     },
@@ -2531,7 +2473,7 @@
       "test": false,
       "sha256": "a8fdab5ea4c0fc31ae9bdb4acfcc754a987de72d1b4485acbf367b048d762dfb",
       "mutation": {
-        "mode": "incremental",
+        "mode": "lines",
         "lines": [
           286,
           287,
@@ -2570,20 +2512,20 @@
               "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
             }
           },
-          "deps": "478447541f19efd27733cb902c305861bad65f0fcd8dc1921efe1a18a8c0ee37"
+          "deps": "55df8687efa66fd797ad695b418756558dcf5df083a77c772a8fb7e2a3612a8e"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/formale-ammissione/01_ammissione/output/logs/mutator-3.log",
-          "sha256": "4cc77c4ec9debd990f4cc850071d747a28b68bd6737f17c38910c5174b3392ce"
+          "sha256": "6d76374f2269bd4ca2c4e7cedd8c2d994289995db3a17d1eb917619d4265d22e"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
         "sites": 577,
         "killed": 5,
         "survived": 0,
         "uncovered": 320,
-        "executed": 0,
+        "executed": 5,
         "forms": [
           {
             "id": "defn/eccFull",
@@ -3491,35 +3433,6 @@
           }
         ],
         "timeoutFactor": 10,
-        "reuse": {
-          "kind": "same",
-          "previous": {
-            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-            "source": "a8fdab5ea4c0fc31ae9bdb4acfcc754a987de72d1b4485acbf367b048d762dfb",
-            "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
-            "node": "v22.24.0",
-            "timeoutFactor": 10,
-            "tests": {
-              "tests/attempts-hook.test.cjs": {
-                "size": 11966,
-                "sha256": "409ff9520e9d07134841ba136fb54124e8a85fcf339531678ccbf2cb55415bb2"
-              },
-              "tests/delivery-guards.test.cjs": {
-                "size": 7302,
-                "sha256": "cb895d4a5501e1435cb740780776cc4b0da8ea93d7a03f8111f2ec1bb028dc50"
-              },
-              "tests/grant-state.test.cjs": {
-                "size": 45757,
-                "sha256": "3daf65d692c8e94e09310aeb4407be8facd99e4a770a95dc059bdd74c2fefaed"
-              },
-              "tests/light-admission.test.cjs": {
-                "size": 24102,
-                "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
-              }
-            },
-            "deps": "478447541f19efd27733cb902c305861bad65f0fcd8dc1921efe1a18a8c0ee37"
-          }
-        },
         "tests": {
           "selected": [
             "tests/delivery-guards.test.cjs",
@@ -3531,8 +3444,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "9842a4dd105d7bae1061925ebc452329630d2217b553441a3247a1d20366af51",
-          "after": "9842a4dd105d7bae1061925ebc452329630d2217b553441a3247a1d20366af51"
+          "before": "a595f1c1cb78950bbe442f1ccd870a6f6eea86f73ed509818d65741e4d1beca5",
+          "after": "1a7f766b3685b30aa1aa719754c234739b68bf35c2a9ca75137de17bfed41a2d"
         }
       }
     },
@@ -3541,7 +3454,7 @@
       "test": false,
       "sha256": "b7aaf432372dfe97f2201d506d3dcc19f4e64e9feb572bee0da85b2472e71a4e",
       "mutation": {
-        "mode": "incremental",
+        "mode": "lines",
         "lines": [
           241,
           242,
@@ -3593,20 +3506,20 @@
               "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
             }
           },
-          "deps": "4a7b12e7a07ac34c0c781044e46e82bd4c4130658d2d37e1d60f6033ee6ea16e"
+          "deps": "6cb8373a8b9724c2f61c74c16b1f7438ee2fdb142f5fccb5a47d95ae3202bf33"
         },
         "workers": 3,
         "exit": 0,
         "log": {
           "path": ".icm/formale-ammissione/01_ammissione/output/logs/mutator-4.log",
-          "sha256": "9ee3a452e51e62158db9a46862a0452fd95957d8e35c4dd77a202c26b551d070"
+          "sha256": "170d8cf5b821c7bf3889c1dd06a6d091933bb833ba19473c1f02db0d33bf46ea"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
         "sites": 422,
         "killed": 9,
         "survived": 0,
         "uncovered": 275,
-        "executed": 0,
+        "executed": 9,
         "forms": [
           {
             "id": "defn/policyError",
@@ -4413,35 +4326,6 @@
           }
         ],
         "timeoutFactor": 10,
-        "reuse": {
-          "kind": "same",
-          "previous": {
-            "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
-            "source": "b7aaf432372dfe97f2201d506d3dcc19f4e64e9feb572bee0da85b2472e71a4e",
-            "command": "node tools/ub-quality/bail-runner.cjs tests/delivery-guards.test.cjs tests/attempts-hook.test.cjs tests/light-admission.test.cjs tests/grant-state.test.cjs",
-            "node": "v22.24.0",
-            "timeoutFactor": 10,
-            "tests": {
-              "tests/attempts-hook.test.cjs": {
-                "size": 11966,
-                "sha256": "409ff9520e9d07134841ba136fb54124e8a85fcf339531678ccbf2cb55415bb2"
-              },
-              "tests/delivery-guards.test.cjs": {
-                "size": 7302,
-                "sha256": "cb895d4a5501e1435cb740780776cc4b0da8ea93d7a03f8111f2ec1bb028dc50"
-              },
-              "tests/grant-state.test.cjs": {
-                "size": 45757,
-                "sha256": "3daf65d692c8e94e09310aeb4407be8facd99e4a770a95dc059bdd74c2fefaed"
-              },
-              "tests/light-admission.test.cjs": {
-                "size": 24102,
-                "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
-              }
-            },
-            "deps": "4a7b12e7a07ac34c0c781044e46e82bd4c4130658d2d37e1d60f6033ee6ea16e"
-          }
-        },
         "tests": {
           "selected": [
             "tests/delivery-guards.test.cjs",
@@ -4453,8 +4337,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "48eccfe105727c6e8c3c1a35a9a5008858c903a0b34773b624734a63c85d8598",
-          "after": "1a60592220e42323d9cc18ed82a0f721cf5f6826621c4cd7aeadb46446288165"
+          "before": "610cc230724d8ba95be91778e6f68e47b3f5fb6c97b9af7fe4d2aa55f66079a2",
+          "after": "2dc00aada870d94f2bb38e717a9cc0cba98c7a514b0c0854c9a64d74c44427b1"
         }
       }
     },
@@ -4511,7 +4395,7 @@
               "sha256": "6ea7fa3ee977837d1d7d4489a286ea20659fbc1705c18f0d0044d41cd662ad25"
             }
           },
-          "deps": "3d86e737f967bf5411d6a7b9c6b7777b90b92f3cf225226e0552f0b047280624"
+          "deps": "91270528f4af89fde24e5d7102b1f9c9c03ba4e2f485385cc5885d78c2cb9db4"
         },
         "workers": 3,
         "exit": 0,
@@ -4818,8 +4702,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "bf64d26074a55f9f1e2ba5241b90cc665391a68f823ea554c175dc05177c2df5",
-          "after": "1b359b8b95453840c85619d67df73be94accf23590e5f489f6fe579973c3e266"
+          "before": "75e34d888312bee260a353c521ebce3f1e2b7ff5a4397e6d3d86740df316a475",
+          "after": "80de443064d1e86205ceb5f5f475eecbd5aac6dae6868d5c1e5a7d847422a15c"
         }
       }
     },
@@ -4841,7 +4725,7 @@
   ],
   "coverage": {
     "log": ".icm/formale-ammissione/01_ammissione/output/logs/lcov.info",
-    "sha256": "a806cbfb5201f0a297714bb59689360588852a82d3418259f5012f720380f6b1"
+    "sha256": "3d26857bccfd1ce52dc3952737ca0276d806e65b499728748842ac2ab33a458f"
   },
   "tools": {
     "crapper": {
@@ -4852,12 +4736,12 @@
     "dryer": {
       "exit": 0,
       "log": ".icm/formale-ammissione/01_ammissione/output/logs/dryer.log",
-      "logSha256": "02cd3387a2a0e233f19509263a88a99ac4e40f6ab7062f64b1d48ad0ebdd5035"
+      "logSha256": "22f0ae083d3b37d29d4e47b3719231cffabd58a40a0850acf13eef1b7c5b8ce2"
     },
     "mutator": {
       "exit": 3,
       "log": ".icm/formale-ammissione/01_ammissione/output/logs/mutator.log",
-      "logSha256": "16639eb92ef5be30f82fc7c3e9decc25f49d4673790099e398e2c08a2ea22d97"
+      "logSha256": "7df786e650a1abc0fc605442c941c0f9c90bb6991acbad8560a8d81001acc30f"
     }
   },
   "dry": {
