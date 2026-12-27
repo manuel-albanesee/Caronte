@@ -281,3 +281,93 @@ test('handles con mappa DENIED, assente, vuota', () => {
   g = st.get(p.id, b, () => ({}));
   assert.equal(g.ok, true);
 });
+
+test('inside: maiuscole diverse contano ovunque tranne che su Windows', () => {
+  const r = path.resolve('/tmp/rootx');
+  assert.equal(A.inside(r, path.join(r.toUpperCase(), 'a')), process.platform === 'win32');
+});
+
+test('authorizedFingerprint: percorsi negati o assenti non consumano il budget dei byte', (t) => {
+  const root = tempDir(t);
+  put(root, 'a.txt', '12345');
+  put(root, 'vuoto.txt', '');
+  assert.deepEqual(Object.keys(A.authorizedFingerprint(root, ['.env', 'a.txt'], { maxBytes: 5 })), ['.env', 'a.txt']);
+  assert.deepEqual(Object.keys(A.authorizedFingerprint(root, ['manca.txt', 'vuoto.txt'], { maxBytes: 0 })), ['vuoto.txt']);
+});
+
+// ---------- store, cache e Worker ----------
+const PTC = path.join(SRC, 'tools', 'ptc-local', 'ptc-local.cjs');
+const { runPlan } = require(PTC);
+const COUNT = { recipe: 'grep_count', pattern: 'aaa', glob: 'd/*.txt' };
+const errorOf = (r) => JSON.parse(r.stdout).error;
+
+test('store: input sparito prima del salvataggio o deposito pieno, nessun handle', async (t) => {
+  const root = tempDir(t);
+  put(root, 'd/a.txt', 'aaa\n');
+  const puts = [];
+  const opts = { root, handles: { put: (text, inputs) => { puts.push(inputs); return { ok: false, code: 'E_LIMIT', reason: 'handle_too_large' }; } } };
+  const full = await runPlan(JSON.stringify({ ...COUNT, store: true }), opts);
+  assert.deepEqual([errorOf(full).code, errorOf(full).message, full.exitCode !== 0], ['E_LIMIT', 'handle_too_large', true]);
+  assert.deepEqual(Object.keys(puts[0]), ['d/a.txt']);
+  // Il file sparisce dopo la lettura e prima dell'impronta.
+  let reads = 0;
+  const late = await runPlan(JSON.stringify({ ...COUNT, store: true }), { ...opts, get expect() { reads += 1; if (reads === 2) fs.rmSync(path.join(root, 'd', 'a.txt')); return undefined; } });
+  assert.deepEqual([errorOf(late).code, errorOf(late).message], ['E_INCOMPLETE', 'store rifiutato: input non verificabili']);
+  assert.equal(puts.length, 1);
+});
+
+// Carica i moduli con un Worker sostituito; ripristina tutto alla fine.
+function withWorker(t, Fake) {
+  const threads = require('node:worker_threads'), real = threads.Worker;
+  const names = [PTC, path.join(SRC, 'tools', 'ptc-local', 'ptc-mcp-server.cjs')].map((p) => require.resolve(p));
+  const saved = names.map((name) => require.cache[name]);
+  names.forEach((name) => delete require.cache[name]);
+  threads.Worker = Fake(real);
+  t.after(() => { threads.Worker = real; names.forEach((name, i) => { require.cache[name] = saved[i]; }); });
+  return names.map((name) => require(name));
+}
+
+test('Worker: errore o uscita senza risposta danno E_INTERNAL una volta sola', async (t) => {
+  const { EventEmitter } = require('node:events');
+  let events, stopped = 0;
+  const [ptc] = withWorker(t, () => class extends EventEmitter {
+    constructor() { super(); setImmediate(() => events.forEach((event) => this.emit(...event))); }
+    terminate() { stopped += 1; }
+  });
+  const root = tempDir(t);
+  put(root, 'd/a.txt', 'aaa\n');
+  for (const [list, message] of [[[['error', new Error('memoria')], ['exit', 1]], 'memoria'], [[['exit', 0]], 'worker terminato']]) {
+    events = list; stopped = 0;
+    const r = await ptc.runPlan(JSON.stringify(COUNT), { root, useWorker: true });
+    await new Promise(setImmediate);
+    assert.deepEqual([errorOf(r).code, errorOf(r).message, r.exitCode !== 0, stopped], ['E_INTERNAL', message, true, 1]);
+  }
+});
+
+test('Worker: il server MCP esegue ogni piano fuori dal processo principale', async (t) => {
+  let started = 0;
+  const [, server] = withWorker(t, (Real) => class extends Real { constructor(...args) { super(...args); started += 1; } });
+  const root = tempDir(t);
+  put(root, 'd/a.txt', 'aaa\n');
+  await withCwd(root, async () => {
+    const r = await server.dispatch({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'ptc_run', arguments: { plan: JSON.stringify({ recipe: 'file_stats', glob: 'd/*.txt' }) } } }, null);
+    assert.equal(r.result.isError, false);
+  });
+  assert.equal(started, 1);
+});
+
+test('cache: tempi di verifica in millisecondi e radice sparita mai servita dalla cache', async (t) => {
+  const { createCache } = require(path.join(SRC, 'tools', 'ptc-local', 'cache.cjs'));
+  const root = tempDir(t), cache = createCache({ now: Date.now });
+  put(root, 'd/altro.md', 'x');
+  const empty = await runPlan(JSON.stringify(COUNT), { root, cache });
+  await runPlan(JSON.stringify(COUNT), { root, cache });
+  const { hits, verifyMs, scanMs } = cache.stats();
+  assert.equal(hits, 1);
+  assert.ok(verifyMs >= 0 && scanMs > 0 && verifyMs + scanMs < 60000, `${verifyMs} ${scanMs}`);
+  fs.rmSync(root, { recursive: true });
+  const after = await runPlan(JSON.stringify(COUNT), { root, cache });
+  const fresh = await runPlan(JSON.stringify(COUNT), { root });
+  assert.equal(after.stdout, fresh.stdout);
+  assert.notEqual(after.stdout, empty.stdout);
+});
