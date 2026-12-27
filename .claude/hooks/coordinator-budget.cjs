@@ -11,11 +11,26 @@ const FILE_TOOLS = new Set(['Read', 'Grep', 'Edit', 'Write', 'MultiEdit', 'Noteb
 const BROKEN = 'policy.json illeggibile: il coordinatore non legge e non scrive fuori da .claude/routing finché non la ripari.';
 const deny = reason => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } });
 // La riparazione resta possibile: i file di controllo del routing si leggono e si scrivono.
-function brokenPolicy(root, event) {
-  if (event.hook_event_name === 'PostToolUse' || !FILE_TOOLS.has(event.tool_name)) return null;
+function outsideRouting(root, event) {
   const { file_path: file, notebook_path: notebook, path: dir } = event.tool_input || {};
   const target = path.relative(path.join(root, '.claude', 'routing'), path.resolve(event.cwd || root, file || notebook || dir || '.'));
-  return target.split(path.sep)[0] === '..' || path.isAbsolute(target) ? deny(BROKEN) : null;
+  return target.split(path.sep)[0] === '..' || path.isAbsolute(target);
+}
+function brokenPolicy(root, event) {
+  if (event.hook_event_name === 'PostToolUse' || !FILE_TOOLS.has(event.tool_name)) return null;
+  return outsideRouting(root, event) ? deny(BROKEN) : null;
+}
+// Applica le soglie del turno; solo un rifiuto con un motivo di policy blocca lo strumento.
+function applyPolicy(policy, root, event) {
+  try {
+    if (event.hook_event_name === 'PostToolUse') policyRules.coordinatorPost(policy, root, event);
+    else policyRules.coordinatorPre(policy, root, event);
+    return null;
+  } catch (error) {
+    if (!error.reason) return null;
+    try { toolEvent(root, event, 'blocked', error.reason); } catch { /* telemetria facoltativa */ }
+    return deny(error.message);
+  }
 }
 
 function run(event, env = process.env) {
@@ -23,16 +38,7 @@ function run(event, env = process.env) {
   const root = env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
   let policy;
   try { policy = policyRules.load(root, env); } catch { return brokenPolicy(root, event); }
-  if (!policy) return null;
-  try {
-    if (event.hook_event_name === 'PostToolUse') { policyRules.coordinatorPost(policy, root, event); return null; }
-    policyRules.coordinatorPre(policy, root, event);
-    return null;
-  } catch (error) {
-    if (!error.reason) return null;
-    try { toolEvent(root, event, 'blocked', error.reason); } catch { /* telemetria facoltativa */ }
-    return deny(error.message);
-  }
+  return policy ? applyPolicy(policy, root, event) : null;
 }
 
 function main() {
