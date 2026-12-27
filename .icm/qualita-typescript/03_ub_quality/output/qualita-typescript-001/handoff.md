@@ -26,6 +26,5 @@
 
 - 1a99d9662c0c: lettore di espressioni SMT in due file di test. Resta doppio: ogni test si legge da solo e un aiuto comune cambierebbe la ricevuta della fase 01.
 - 8b34cac35a3a, 0d3804914cd8, db33627e0b3a: aiuti di poche righe per cartelle temporanee e file di prova, uguali per scelta in tutti i test del progetto.
-- Corretto: `tsAbs` in `tests/ub-quality-select-ts.test.cjs`. Motivo: tsc scrive sempre `/`, il test usava percorsi misti e falliva solo su Windows.
 
-Dryer: 4 coppie toccate, 4 motivate, 115 non toccate, log e2e6d18c5201
+Dryer: 4 coppie toccate, 4 motivate, 115 non toccate, log bcc32bc1bb07
