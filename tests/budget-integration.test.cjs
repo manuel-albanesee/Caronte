@@ -241,3 +241,19 @@ test('F07 T29: a fine sessione una prenotazione recente resta impegnata finché 
   end(r, transcript(line(9, 1)));
   assert.equal(record(r, 1).phase, 'held');
 });
+
+test('F07 T29: readAll e render: nessuna sessione, registri dal più nuovo, illeggibile segnalato', () => {
+  const r = repo(), cap = '\nNessun tetto reale del provider: il limite vale per le prenotazioni, non per ogni chiamata al modello.';
+  assert.deepEqual(B.readAll(r.root), []);
+  assert.equal(B.render([]), 'Budget: nessuna sessione registrata.' + cap);
+  open(r, 1);
+  const dir = B.ledgerDir(r.root), run = B.runKey('s1');
+  fs.writeFileSync(path.join(dir, 'altra.json'), 'x');
+  fs.writeFileSync(path.join(dir, 'nota.txt'), 'x');
+  fs.utimesSync(path.join(dir, 'altra.json'), 1000, 1000);
+  const rows = B.readAll(r.root);
+  assert.deepEqual(rows.map(row => row.run), [run, 'altra']);
+  assert.ok(rows[1].error);
+  assert.equal(B.render(rows), 'Sessione ' + run + ': limite 2000000, consumo 0, impegni 125000, residuo 1875000, scostamento 0; prenotazioni aperte 1, incerte 0\nSessione altra: ' + rows[1].error + cap);
+  assert.match(B.render([{ ...rows[0], suspended: { id: 'x' } }]), /, ammissioni sospese; prenotazioni aperte 1/);
+});
