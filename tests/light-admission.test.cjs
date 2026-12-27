@@ -230,3 +230,54 @@ test("F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non 
   assert.equal(g(r.root, ['rev-parse', branch]).trim(), tip);
   assert.equal(fs.existsSync(path.join(r.root, '.git', 'outside.json')), false);
 });
+
+test('F11 T25: il percorso leggero valuta motivo, piano, interruttore, debiti, ambito e strumenti senza scrivere', () => {
+  const r = repo(), plan = mkPlan(r), light = { light: 'correzione puntuale di un bug nel modulo' };
+  const decide = (meta, { policy = POLICY, on = plan, env = {}, ctx = {} } = {}) => L().evaluate(policy, r.root, meta, on, { write: true, objective: OBJ, mode: 'balanced', ...ctx }, { UB_TOOLS_DIR: r.tools, ...env });
+  const refused = (match, ...args) => assert.throws(() => decide(...args), (e) => e.reason === 'icm_gate' && match.test(e.message), String(match));
+  refused(/almeno 20 caratteri/, { light: '   troppo corto   ' });
+  refused(/richiede un piano di consegna/, light, { on: null });
+  refused(/CARONTE_LIGHT=off/, light, { env: { CARONTE_LIGHT: 'off' } });
+  refused(/^Percorso leggero disattivato: per il debito di x1 /, { ...light, remedy: 'x1' }, { policy: { ...POLICY, lightPath: { ...POLICY.lightPath, enabled: false } } });
+  refused(/risulta ampio/, light, { ctx: { objective: 'Esegui la migrazione della pipeline in più fasi' } });
+  refused(/percorso sensibile \(\.claude\/\)/, light, { on: mkPlan(r, { files: ['.claude/skills/x/SKILL.md'] }) });
+  refused(/non ha test mirati/, light, { on: mkPlan(r, { noTests: true }) });
+  refused(/non dichiara criteri/, light, { on: mkPlan(r, { criteria: null }) });
+  refused(/soglia 4\/2 in balanced/, light, { on: mkPlan(r, { files: ['src/a.js', 'src/b.js', 'src/c.js'] }) });
+  refused(/crapper e mutator non si possono eseguire/, light, { env: { UB_TOOLS_DIR: path.join(r.tools, 'assente') } });
+  refused(/non entrambi/, light, { ctx: { run: '.icm/x/run.json' } });
+  refused(/\.icm\/x\/run\.json → 01_fix \(p\)$/, {}, { ctx: { activeRuns: [{ manifest: '.icm/x/run.json', next: '01_fix', profile: 'p' }] } });
+  const { mode, effects } = decide(light);
+  assert.deepEqual([mode, effects.length, hasState(r, plan.id, 'light.json')], ['light', 1, false]);
+  const x = remedyFixture(r);
+  refused(new RegExp(x), light);
+  assert.equal(hasState(r, plan.id, 'light.json'), false);
+});
+
+test('F02 T25: checkRouting valuta la delega e restituisce la rivalutazione da ripetere sotto lock, senza effetti', () => {
+  const rules = require(path.join(ROOT, '.claude', 'routing', 'policy.cjs'));
+  const r = repo(), plan = mkPlan(r), policy = rules.load(ROOT, {});
+  const route = (meta, constraints = {}, over = {}) => rules.checkRouting(policy, r.root, { tool_input: { subagent_type: 'implementazione-sonnet', model: 'sonnet', prompt: 'p' } },
+    { constraints: { ROUTING: 'sviluppo', ...constraints }, meta, stage: null, run: null, plan, objective: OBJ, activeRuns: [], fsrAgents: [], ...over }, { UB_TOOLS_DIR: r.tools });
+  const write = { CAPABILITY: 'write', REVIEW_ID: plan.id }, light = { LAVORO_LEGGERO: 'correzione puntuale di un bug nel modulo' };
+  const refused = (match, ...args) => assert.throws(() => route(...args), (e) => e.reason === 'icm_gate' && match.test(e.message), String(match));
+  refused(/ICM_SKIP non è più ammesso/, { ICM_SKIP: 'motivo' });
+  refused(/ICM/, {}, { REVIEW_ID: plan.id });
+  refused(/non entrambi/, { ...light, ICM_RUN: '.icm/x/run.json' }, write);
+  assert.equal(route({}), undefined);
+  const admission = route(light, write);
+  assert.deepEqual([admission().mode, hasState(r, plan.id, 'light.json')], ['light', false]);
+  remedyFixture(r);
+  assert.throws(admission, (e) => e.reason === 'icm_gate');
+});
+
+test('F08 T32: la ripresa chiede una sospensione aperta e la sua generazione, poi conserva la delega leggibile', () => {
+  const r = repo(), plan = mkPlan(r), dir = WORK(r);
+  auth(r, plan, { light: 'correzione puntuale di un bug nel modulo' });
+  assert.throws(() => state.resume(dir, 1), { message: 'Nessuna sospensione da riprendere.' });
+  const file = at(r, 'grant-registry.json'), registry = JSON.parse(fs.readFileSync(file, 'utf8')), grant = state.readGrant(dir);
+  fs.writeFileSync(file, JSON.stringify({ ...registry, suspended: { generation: grant.generation, reason: 'prova' } }));
+  assert.throws(() => state.resume(dir, grant.generation + 1), /Generazione sbagliata: quella sospesa è /);
+  const resumed = state.resume(dir, grant.generation);
+  assert.deepEqual([resumed.resumed, resumed.grant.id, resumed.grant.phase, state.status(dir).suspended], [true, plan.id, 'OPEN', null]);
+});
