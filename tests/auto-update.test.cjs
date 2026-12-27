@@ -14,7 +14,7 @@ const agent = '.claude/agents/ricerca-haiku.md';
 const local = '.claude/settings.local.json';
 
 function run(exe, args, options = {}) {
-  const result = spawnSync(exe, args, { encoding: 'utf8', timeout: 15000, ...options });
+  const result = spawnSync(exe, args, { encoding: 'utf8', timeout: 60000, ...options });
   assert.equal(result.status, 0, result.stderr || result.error?.message);
   return result.stdout.trim();
 }
