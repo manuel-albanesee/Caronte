@@ -1,0 +1,199 @@
+'use strict';
+// Impronta stabile dei problemi, elenco dei file, runner protetto, scansione e controllo dei file.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+const lintTools = require('./lint-tools.cjs');
+const rules = require('./eslint-rules.cjs');
+const { analyzerFor } = require('./analyzers.cjs');
+
+const RUNNER = path.join(__dirname, 'eslint-runner.cjs');
+const BASELINE = path.join('.caronte', 'lint', 'eslint-baseline.json');
+const MAX_BUFFER = 256 * 1024 * 1024;
+const EXCLUDED = /(^|\/)(node_modules|dist|build|coverage|vendor)\/|\.min\.js$/;
+const USAGE = 'uso: lint.cjs scan|check <file...>';
+const NOTICE = 'Si correggono quando uno sviluppo tocca quei file.';
+const DEFAULT_SEVERITY = 'media';
+
+const toPosix = p => p.replace(/\\/g, '/');
+const normalizeLine = s => s.replace(/\r\n/g, '\n').trim().replace(/[ \t]+/g, ' ');
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const sha256 = text => crypto.createHash('sha256').update(text).digest('hex');
+const severityOf = ruleId => (rules.RULES[ruleId] && rules.RULES[ruleId].severity) || DEFAULT_SEVERITY;
+
+function lineText(text, line) {
+  return normalizeLine((text || '').split(/\r?\n/)[line - 1] || '');
+}
+
+function byLineColumn(a, b) {
+  return a.line - b.line || a.column - b.column;
+}
+
+// k = ordinale tra i problemi con stessa regola, percorso e riga normalizzata, per riga e colonna.
+function withOrdinals(findings, textsByPath) {
+  const seen = new Map();
+  return findings.map(f => ({ ...f, path: toPosix(f.path) })).sort(byLineColumn).map(f => {
+    const text = lineText(textsByPath[f.path], f.line);
+    const key = [f.ruleId, f.path, text].join('\0');
+    const k = seen.get(key) || 0;
+    seen.set(key, k + 1);
+    return { f, text, k };
+  });
+}
+
+function toEntry({ f, text, k }) {
+  const fatal = f.ruleId === 'fatal';
+  const id = fatal ? `fatal:${f.path}` : sha256(['eslint', f.ruleId, f.path, text, k].join('\0')).slice(0, 16);
+  return { id, rule: f.ruleId, severity: fatal ? 'alta' : severityOf(f.ruleId), path: f.path, line: f.line, message: f.message };
+}
+
+function byEntryOrder(a, b) {
+  return compare(a.path, b.path) || a.line - b.line || compare(a.rule, b.rule) || compare(a.id, b.id);
+}
+
+function fingerprint(findings, textsByPath) {
+  return withOrdinals(findings, textsByPath).map(toEntry).sort(byEntryOrder);
+}
+
+function listFiles(root, spawn = spawnSync) {
+  const r = spawn('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+  if (r.error || r.status !== 0) {
+    const why = r.error ? r.error.code || r.error.message : `uscita ${r.status}`;
+    throw new Error(`elenco dei file non disponibile: git ls-files ${why}`);
+  }
+  const names = String(r.stdout || '').split('\0').filter(Boolean).map(toPosix);
+  return names.filter(n => rules.LINT_FILE.test(n) && !EXCLUDED.test(n)).sort(compare);
+}
+
+function readFiles(root, files) {
+  const sent = [];
+  const fatal = [];
+  for (const rel of files) {
+    try {
+      sent.push({ path: toPosix(rel), text: fs.readFileSync(path.join(root, rel), 'utf8') });
+    } catch (e) {
+      fatal.push({ path: rel, ruleId: 'fatal', line: 1, column: 1, message: `file non leggibile: ${e.code || e.message}` });
+    }
+  }
+  return { sent, fatal };
+}
+
+function notRun(reason, findings = []) {
+  return { status: 'non eseguito', reason, findings };
+}
+
+function parseOutput(r) {
+  if (r.error) return { reason: `runner non completato: ${r.error.code || r.error.message}` };
+  if (r.status !== 0) return { reason: `runner terminato con uscita ${r.status}` };
+  try {
+    const list = JSON.parse(r.stdout);
+    return Array.isArray(list) ? { list } : { reason: 'uscita del runner non valida: atteso un elenco' };
+  } catch {
+    return { reason: 'uscita del runner non JSON' };
+  }
+}
+
+function runAnalyzer(root, files, opts = {}) {
+  const { env = process.env, home = os.homedir(), spawn = spawnSync, check = lintTools.check, timeoutMs = 120000 } = opts;
+  const tool = check({ env, home });
+  if (!tool.ok) return notRun(tool.errors.join('\n'));
+  const { sent, fatal } = readFiles(root, files);
+  const input = JSON.stringify({ toolsDir: tool.dir, root, files: sent });
+  const r = spawn(process.execPath, [RUNNER], { input, encoding: 'utf8', timeout: timeoutMs, maxBuffer: MAX_BUFFER });
+  const out = parseOutput(r);
+  if (out.reason) return notRun(out.reason);
+  const texts = Object.fromEntries(sent.map(s => [s.path, s.text]));
+  return { status: 'ok', findings: fingerprint([...out.list, ...fatal], texts), analyzed: files.length };
+}
+
+function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+}
+
+function isCurrent(existing, header) {
+  return Boolean(existing) && existing.version === 1 && existing.tool === header.tool && existing.rulesSha256 === header.rulesSha256;
+}
+
+function analyzeAll(root, opts) {
+  const spawn = opts.spawn || spawnSync;
+  try {
+    return runAnalyzer(root, listFiles(root, spawn), { ...opts, spawn });
+  } catch (e) {
+    return notRun(e.message);
+  }
+}
+
+function scan(root, opts = {}) {
+  const run = analyzeAll(root, opts);
+  if (run.status !== 'ok') return { written: false, count: 0, entries: [], status: run.status, reason: run.reason };
+  const header = { version: 1, analyzer: 'eslint', tool: `eslint@${lintTools.PINNED.eslint}`, rulesSha256: rules.rulesSha256() };
+  const file = path.join(root, BASELINE);
+  const existing = readJson(file);
+  if (isCurrent(existing, header) && Array.isArray(existing.entries)) {
+    return { written: false, count: existing.entries.length, entries: existing.entries, status: 'ok' };
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ ...header, files: run.analyzed, entries: run.findings }, null, 2) + '\n');
+  return { written: true, count: run.findings.length, entries: run.findings, status: 'ok' };
+}
+
+function baselineIds(root) {
+  const base = readJson(path.join(root, BASELINE));
+  return new Set(base && Array.isArray(base.entries) ? base.entries.map(e => e.id) : []);
+}
+
+function checkFiles(root, files, opts = {}) {
+  const run = runAnalyzer(root, files.filter(f => analyzerFor(toPosix(f))), opts);
+  if (run.status !== 'ok') return { status: run.status, reason: run.reason, findings: [], old: [], new: [] };
+  const ids = baselineIds(root);
+  return {
+    status: 'ok',
+    findings: run.findings,
+    old: run.findings.filter(f => ids.has(f.id)),
+    new: run.findings.filter(f => !ids.has(f.id)),
+  };
+}
+
+function summary(entries) {
+  const files = new Set(entries.map(e => e.path)).size;
+  const n = s => entries.filter(e => e.severity === s).length;
+  return `Analisi statica: ${entries.length} problemi esistenti in ${files} file (alta ${n('alta')}, media ${n('media')}, bassa ${n('bassa')}), elenco in .caronte/lint/eslint-baseline.json. ${NOTICE}`;
+}
+
+function runScan(root, io, opts) {
+  const r = scan(root, opts);
+  if (r.status !== 'ok') {
+    io.err(r.reason);
+    return 1;
+  }
+  io.out(summary(r.entries));
+  return 0;
+}
+
+function runCheck(root, files, io, opts) {
+  const r = checkFiles(root, files, opts);
+  if (r.status !== 'ok') {
+    io.err(r.reason);
+    return 1;
+  }
+  for (const f of r.new) io.out(`${f.path}:${f.line} ${f.rule} [${f.severity}] ${f.message}`);
+  io.out(`Analisi statica: ${r.new.length} nuovi, ${r.old.length} vecchi.`);
+  return 0;
+}
+
+function cli(argv, io = {}, opts = {}) {
+  const out = io.out || (s => process.stdout.write(s + '\n'));
+  const err = io.err || (s => process.stderr.write(s + '\n'));
+  const [command, ...files] = argv;
+  const root = opts.root || process.cwd();
+  if (command === 'scan' && files.length === 0) return runScan(root, { out, err }, opts);
+  if (command === 'check' && files.length > 0) return runCheck(root, files, { out, err }, opts);
+  err(USAGE);
+  return 2;
+}
+
+module.exports = { normalizeLine, fingerprint, listFiles, runAnalyzer, scan, checkFiles, cli };
+
+if (require.main === module) process.exitCode = cli(process.argv.slice(2));
