@@ -344,7 +344,7 @@ test('pythonProbe: res.error, uscita 1 e uscita 0 danno esiti distinti', () => {
   assert.deepEqual(probeRun({ status: 1, stderr: 'boom\n' }).errors, ['boom']);
   const ok = probeRun({ status: 0, stdout: '3.12.1 8.0.0 7.4.0\n' });
   assert.deepEqual(ok.errors, []);
-  assert.deepEqual(ok.ctx.python, { interpreter: 'python3', version: '3.12.1', pytest: '8.0.0', coverage: '7.4.0' });
+  assert.deepEqual(ok.ctx.python, { interpreter: process.platform === 'win32' ? 'python' : 'python3', version: '3.12.1', pytest: '8.0.0', coverage: '7.4.0' });
 });
 
 test('prereqErrors: chiede la copertura, vitest senza provider la lamenta', () => {
