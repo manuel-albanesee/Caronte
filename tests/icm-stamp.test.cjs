@@ -448,3 +448,14 @@ test('F05 T13: hook come processo: cartella da cwd dell\'evento o del processo, 
   }
   assert.equal(run('{', root).status, 0);
 });
+
+test('F05 T13: un valore di regola falso, zero o vuoto è diverso da un altro e da una regola assente', t => {
+  const root = fixture(t, [mk('s1', { rules: ['a.x'] })]);
+  const values = [{ x: false }, { x: 0 }, { x: '' }, {}];
+  const digests = values.map(a => {
+    write(root, POLICY, JSON.stringify({ a, b: { y: 1 } }));
+    check(load(root), 's1');
+    return readReceipt(root, 's1').rules.digest;
+  });
+  assert.equal(new Set(digests).size, values.length);
+});
