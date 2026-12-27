@@ -25,6 +25,19 @@ Suite `py-quality`: gate 2/2 in 6,9 s. TLC (TLA+) 953, 1387, 1521 e 1528 ms; 7 q
 | `invalid-syntax` | Il codice di Ruff per un errore di sintassi non era quello scritto nella decisione | prova con Ruff vero | 27/12/2026 | no | no | no | | Solo gli strumenti veri. |
 | coverage mancante | Messaggio sbagliato quando manca coverage | prova con strumenti veri | 27/12/2026 | no | no | no | | Solo gli strumenti veri. |
 
+## Java
+
+Suite `java-quality`: modello TLA+ `CoverageFreshness` (lancio con pulizia, Maven e lettura dei report Surefire e JaCoCo) e 5 query Z3 sul confronto a multinsieme. Il gate completo della suite, TLC compreso, dura 7 secondi. Crapper e mutator sul codice del kit (fasi 02-04): 592 mutanti misurati, 537 uccisi e 55 sopravvissuti; i sopravvissuti nelle funzioni della fase sono motivati negli handoff, gli altri stanno in funzioni già presenti. Nessun difetto del codice trovato da crapper o mutator: solo test mancanti, aggiunti.
+
+| ID | Difetto | Trovato da | Quando | Visto da test | Visto da crapper | Visto da mutator | Tempo | Note |
+|---|---|---|---|---|---|---|---|---|
+| T01 TLA+ | Nessun difetto nuovo nel disegno corretto; le due varianti sbagliate sono respinte (M1 senza pulizia, M2 report Surefire vecchio accettato) | TLA+ (`CoverageFreshness`) | 27/12/2026 | | | | 7 s con T02 | Handoff 01: nessun difetto trovato nel codice. |
+| T02 Z3 | Nessun difetto nuovo; i due mutanti (confronto a insieme, chiave con la riga) sono respinti | Z3 | 27/12/2026 | | | | 7 s con T01 | 5 query sul multinsieme con chiave percorso, regola, classe, metodo. |
+| Verde falso con `-Dtest` | Una classe inesistente con `failIfNoSpecifiedTests=false` esce con 0 e lascia i report vecchi | prova con Maven vero | 27/12/2026 | no | no | no | | Trovato prima di scrivere il codice; ora si pretende un report Surefire nuovo. |
+| Dryer e `.java` | Dryer non accettava i file `.java` (lettura non provabile) | prova vera su un progetto a due moduli | 27/12/2026 | no | no | no | | Non lo hanno visto TLA+, Z3, test, crapper né mutator. |
+| Test nella radice e in un modulo | Il controllo guardava solo la radice | rilettura del codice | 27/12/2026 | no | no | no | | Fuori dai modelli. |
+| Prova vera | `s == new String("k")` bloccato da `lintJava` (ES_COMPARING_PARAMETER_STRING_WITH_EQ); dopo la correzione ricevuta valida con 4 mutanti uccisi su 4 e `quality-receipt.cjs check` superato | progetto Maven a due moduli | 27/12/2026 | | | | 8 s per il blocco, 31 s per la ricevuta | |
+
 ## Che cosa abbiamo imparato
 
 TLA+ e Z3 non hanno trovato errori che non avessimo già visto leggendo il codice; li hanno riprodotti e ora impediscono che tornino.

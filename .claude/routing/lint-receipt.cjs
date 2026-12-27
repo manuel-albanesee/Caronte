@@ -1,5 +1,5 @@
 'use strict';
-// Controllo delle chiavi `lint` (ESLint) e `lintPython` (Ruff) della ricevuta di qualita'. Non richiede nulla da tools/.
+// Controllo delle chiavi `lint` (ESLint), `lintPython` (Ruff) e `lintJava` (SpotBugs) della ricevuta di qualita'. Non richiede nulla da tools/.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -19,7 +19,11 @@ const RUFF = {
   key: 'lintPython', id: 'ruff', ext: /\.py$/i, exceptions: '.caronte/lint/ruff-exceptions.json', noFiles: 'nessun file Python',
   install: 'esegui node tools/static-analysis/lint-tools.cjs install ruff', expectedArgs: ['expected', 'ruff'], depKey: 'expectedPython',
 };
-const ENTRIES = [ESLINT, RUFF];
+const SPOTBUGS = {
+  key: 'lintJava', id: 'spotbugs', ext: /\.java$/i, exceptions: '.caronte/lint/spotbugs-exceptions.json', noFiles: 'nessun file Java',
+  install: 'esegui node tools/static-analysis/lint-tools.cjs install spotbugs', expectedArgs: ['expected', 'spotbugs'], depKey: 'expectedJava',
+};
+const ENTRIES = [ESLINT, RUFF, SPOTBUGS];
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string';
@@ -147,13 +151,17 @@ function exceptionReasons(ctx, lint, readOpt, e = ESLINT) {
   return lint.excepted.flatMap((x) => exceptionReason(isObj(x) ? x : {}, listed, e));
 }
 
+const uniqueById = (list) => list.filter((o, i) => list.findIndex((x) => x.id === o.id) === i);
+
 function oldReasons(ctx, lint, readOpt, e = ESLINT) {
   if (!ctx.handoff) return [];
   const rel = ctx.handoff();
   const buf = rel ? readOpt(path.resolve(ctx.root, rel)) : null;
   if (buf === null) return [];
   const text = buf.toString('utf8');
-  return lint.old.filter((o) => !text.includes(o.id)).map((o) => `${e.key}: problema vecchio non corretto né citato nell'handoff: ${o.id}`);
+  const missing = lint.old.filter((o) => !text.includes(o.id));
+  // Due voci vecchie con lo stesso id danno un solo motivo.
+  return uniqueById(missing).map((o) => `${e.key}: problema vecchio non corretto né citato nell'handoff: ${o.id}`);
 }
 
 function fullReasons(ctx, lint, deps, e) {

@@ -462,8 +462,8 @@ test('funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpeciali
   // mergeLight
   const d = policyRules.mergeLight();
   assert.equal(d.enabled, true); assert.equal(d.minReason, 20);
-  assert.deepEqual(d.qualityRunners, ['node', 'vitest', 'jest', 'pytest']);
-  assert.deepEqual(d.qualityExt, ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py']);
+  assert.deepEqual(d.qualityRunners, ['node', 'vitest', 'jest', 'pytest', 'maven']);
+  assert.deepEqual(d.qualityExt, ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py', '.java']);
   assert.deepEqual(d.thresholds, { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } });
   const m = policyRules.mergeLight({ minReason: 5, thresholds: { strict: { maxFiles: 9 } } });
   assert.equal(m.minReason, 5);

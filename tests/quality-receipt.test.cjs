@@ -1367,7 +1367,7 @@ test('DR9: in modalita --plan l handoff non e richiesto, il resto di v2 si', () 
 
 test('DR10: ogni estensione SUPPORTED senza canarino e respinta, le altre richiedono analyzed', () => {
   const unproven = [...qr.SUPPORTED].filter((e) => !qr.DRY_EXT.has(e));
-  assert.deepEqual(unproven.sort(), ['.go', '.java', '.rs']);
+  assert.deepEqual(unproven.sort(), ['.go', '.rs']);
   for (const ext of unproven) assert.deepEqual(qr.dryAnalyzedReasons([`x/f${ext}`], { analyzed: [{ file: `x/f${ext}`, canary: true, nodeCheck: 0 }] }), [`dryer: lettura non provabile per ${ext}`]);
   for (const ext of qr.DRY_EXT) {
     const f = `x/f${ext}`;

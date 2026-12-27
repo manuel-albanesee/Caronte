@@ -133,7 +133,7 @@ test('cli: uscita predefinita con a capo', t => {
     process.stderr.write = e;
   }
   assert.deepEqual(out, ['ok\n']);
-  assert.equal(err[0], 'uso: lint-tools.cjs install|check [eslint|ruff] [--json]\n');
+  assert.equal(err[0], 'uso: lint-tools.cjs install|check [eslint|ruff|spotbugs] [--json]\n');
   assert.equal(err[1], `analizzatore mancante: eslint; ${HINT}\n`);
 });
 
@@ -280,7 +280,7 @@ test('CLI: uso errato esce con 2', t => {
   for (const argv of [[], ['ignoto'], ['check', 'ignoto'], ['install', 'eslint', 'ruff']]) {
     const r = runCli(argv, s.opts);
     assert.equal(r.code, 2);
-    assert.deepEqual(r.err, ['uso: lint-tools.cjs install|check [eslint|ruff] [--json]']);
+    assert.deepEqual(r.err, ['uso: lint-tools.cjs install|check [eslint|ruff|spotbugs] [--json]']);
     assert.deepEqual(r.out, []);
   }
 });

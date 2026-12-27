@@ -188,7 +188,7 @@ test('cli: uscita predefinita con a capo', () => {
     process.stdout.write = o;
     process.stderr.write = e;
   }
-  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice\n']);
+  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff|spotbugs] | old <file...> | prune | groups [--max N] | notice\n']);
   assert.deepEqual(outs, ['Analisi statica: 0 nuovi, 0 vecchi.\n']);
 });
 
@@ -305,7 +305,7 @@ test('cli scan: riepilogo con conteggi, uso errato ed esito 1', () => {
   for (const argv of [[], ['altro'], ['scan', 'x'], ['check']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, opts), 2);
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff|spotbugs] | old <file...> | prune | groups [--max N] | notice']);
   }
   const m = project({ 'a.js': 'x' });
   const miss = collect();
@@ -420,7 +420,7 @@ test('cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per
     ['check', '--base', 'zz', '--json', 'a.js'], ['check', '--base', HASH, '--json'], ['check', '--base']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, { root, spawn: compareSpawn({}, []), check: OK }), 2, argv.join(' '));
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff|spotbugs] | old <file...> | prune | groups [--max N] | notice']);
   }
 });
 
@@ -499,7 +499,7 @@ test('cli prune: analisi non valida esce 1, scrive il motivo e lascia invariato 
 
 const registry = require('../tools/static-analysis/analyzers.cjs');
 const emptyTools = () => ({ env: { CARONTE_LINT_TOOLS: tmp() }, home: '/nonexistent' });
-const USAGE_LINE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff] | old <file...> | prune | groups [--max N] | notice';
+const USAGE_LINE = 'uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected [eslint|ruff|spotbugs] | old <file...> | prune | groups [--max N] | notice';
 
 test('listFiles: venv e site-packages esclusi solo per Ruff', () => {
   const names = ['venv/a.js', 'site-packages/a.js', 'venv/a.py', 'site-packages/a.py', '.venv/a.py', '__pycache__/a.py', 'pkg/a.py', 'pkg/venv/b.py'];

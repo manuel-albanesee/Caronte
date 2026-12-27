@@ -27,8 +27,8 @@ const LIGHT_DEFAULTS = {
   minReason: 20,
   thresholds: { balanced: { maxFiles: 4, maxCode: 2 }, strict: { maxFiles: 2, maxCode: 1 } },
   sensitivePrefixes: ['.claude/', '.icm/', '.github/', 'install.cjs', 'previous-files.json', 'package.json'],
-  qualityRunners: ['node', 'vitest', 'jest', 'pytest'],
-  qualityExt: ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py'],
+  qualityRunners: ['node', 'vitest', 'jest', 'pytest', 'maven'],
+  qualityExt: ['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.py', '.java'],
   docExt: ['.md', '.txt', '.json', '.yml', '.yaml', '.toml'],
 };
 function mergeLight(custom = {}) {

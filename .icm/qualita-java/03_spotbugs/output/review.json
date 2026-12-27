@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "stage": "03_spotbugs",
+  "baseCommit": "8bf6d3a2724fd27439f66c65c3f0e4d4b1524e01",
+  "baseRef": "8bf6d3a2724fd27439f66c65c3f0e4d4b1524e01",
+  "reviewedAt": "2026-12-27T18:10:44.554Z",
+  "files": [
+    {
+      "path": ".claude/routing/lint-receipt.cjs",
+      "sha256": "b48d291a5179446eae51a3063908eef8354ff978653190fe30a80c96d846a182",
+      "ranges": [
+        [
+          2,
+          2
+        ],
+        [
+          22,
+          26
+        ],
+        [
+          154,
+          155
+        ],
+        [
+          162,
+          164
+        ]
+      ]
+    },
+    {
+      "path": "tests/lint-tools.test.cjs",
+      "sha256": "466f201042415a2be0e3bb3d9c863cb271afb573e69d5a23471da18d27082d58",
+      "ranges": [
+        [
+          136,
+          136
+        ],
+        [
+          283,
+          283
+        ]
+      ]
+    },
+    {
+      "path": "tests/lint.test.cjs",
+      "sha256": "7d917542eed89e621be908c61631990c5ea4275b05550bd2b577e48d6f81f1e9",
+      "ranges": [
+        [
+          191,
+          191
+        ],
+        [
+          308,
+          308
+        ],
+        [
+          423,
+          423
+        ],
+        [
+          502,
+          502
+        ]
+      ]
+    },
+    {
+      "path": "tests/ruff-lint.test.cjs",
+      "sha256": "c9e0f8ffadaed171e7a1b1ded4cb529de3ee02351557d38257d847e1ec4af7e8",
+      "ranges": [
+        [
+          388,
+          388
+        ]
+      ]
+    },
+    {
+      "path": "tests/spotbugs-lint.test.cjs",
+      "sha256": "6a30bdf2c5f8fc8d4a8f1fc0ba70ccefc89551075a9448813bd32ca3763798df",
+      "ranges": "new"
+    },
+    {
+      "path": "tools/static-analysis/analyzers.cjs",
+      "sha256": "42eef15bbb872e65040dd53cb081148007594defcc55af7fe96c1e116dbd8996",
+      "ranges": [
+        [
+          6,
+          6
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          32,
+          45
+        ]
+      ]
+    },
+    {
+      "path": "tools/static-analysis/lint-backlog.cjs",
+      "sha256": "3dc29313ebb04c11a3297ac0c8b0e4c4114f24ae754ebbb3aa095fb7fc498ba4",
+      "ranges": [
+        [
+          200,
+          210
+        ],
+        [
+          217,
+          217
+        ]
+      ]
+    },
+    {
+      "path": "tools/static-analysis/lint-compare.cjs",
+      "sha256": "5377fdfa5aa8d5847955b5f1b0d7dbd283811455a324f7b98b99d8992a7c6977",
+      "ranges": [
+        [
+          20,
+          27
+        ],
+        [
+          30,
+          44
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          51,
+          51
+        ],
+        [
+          127,
+          181
+        ],
+        [
+          185,
+          185
+        ],
+        [
+          190,
+          191
+        ]
+      ]
+    },
+    {
+      "path": "tools/static-analysis/lint-tools.cjs",
+      "sha256": "420bbd4b75078fa41b9340e4745ed63d660a68b761d80bc04a8dbfea1d2825ee",
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          234,
+          325
+        ],
+        [
+          331,
+          331
+        ],
+        [
+          373,
+          373
+        ]
+      ]
+    },
+    {
+      "path": "tools/static-analysis/lint.cjs",
+      "sha256": "589d67e858190d6123a48b3f10c2af1fe39c758b53e1da8555f7c7a238e4efe4",
+      "ranges": [
+        [
+          15,
+          16
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          58,
+          66
+        ],
+        [
+          68,
+          68
+        ],
+        [
+          89,
+          90
+        ],
+        [
+          114,
+          121
+        ],
+        [
+          123,
+          123
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          138,
+          138
+        ],
+        [
+          198,
+          198
+        ],
+        [
+          200,
+          200
+        ],
+        [
+          215,
+          216
+        ]
+      ]
+    },
+    {
+      "path": "tools/static-analysis/spotbugs-rules.cjs",
+      "sha256": "873f22e7e961c800261c704b31c97020c91d30f4d3250a0aba88c6f5c147f0bc",
+      "ranges": "new"
+    },
+    {
+      "path": "tools/static-analysis/spotbugs-runner.cjs",
+      "sha256": "7a6b6026750c36968aa9e8ca3fc7a97bb2d8b47def52fa182cc950d162e21285",
+      "ranges": "new"
+    }
+  ],
+  "diffSha256": "8a80fb5233655a0d88844600caf535b676b969d237dd6ed36421223cc020585d",
+  "equivalent": [
+    {
+      "id": "0916919b7e57",
+      "reason": "aiuto di prova che costruisce il contesto della ricevuta, legato ai campi del proprio analizzatore"
+    },
+    {
+      "id": "4cd26a6c2032",
+      "reason": "lettura di stdin nel processo figlio autonomo, ogni analizzatore si avvia senza caricare gli altri"
+    },
+    {
+      "id": "403b79a648fc",
+      "reason": "lettura di stdin nel processo figlio autonomo, ogni analizzatore si avvia senza caricare gli altri"
+    },
+    {
+      "id": "227888b4356f",
+      "reason": "chiusura del processo figlio autonomo, stessa ragione della lettura di stdin"
+    },
+    {
+      "id": "3e7f9d519e2e",
+      "reason": "aiuto di prova di cinque righe per la cartella temporanea, i test restano indipendenti"
+    },
+    {
+      "id": "aeed9b6b3c60",
+      "reason": "aiuto di prova di cinque righe per la cartella temporanea, i test restano indipendenti"
+    },
+    {
+      "id": "50de75f93c16",
+      "reason": "aiuto di prova di cinque righe per la cartella temporanea, i test restano indipendenti"
+    },
+    {
+      "id": "377ecf3b905d",
+      "reason": "lo zip esiste sempre, la sua impronta e stata appena letta, quindi force non cambia nulla"
+    }
+  ],
+  "lintRequired": true
+}

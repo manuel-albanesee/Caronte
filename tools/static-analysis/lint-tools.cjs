@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const TEMPLATE_DIR = path.join(__dirname, 'eslint');
 const PINNED = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, 'package.json'), 'utf8')).dependencies;
 const INSTALL_HINT = 'esegui node tools/static-analysis/lint-tools.cjs install';
-const USAGE = 'uso: lint-tools.cjs install|check [eslint|ruff] [--json]';
+const USAGE = 'uso: lint-tools.cjs install|check [eslint|ruff|spotbugs] [--json]';
 const RUFF_VERSION = '0.16.9';
 const RUFF_REQUIREMENTS = path.join(__dirname, 'ruff', 'requirements.txt');
 const RUFF_HINT = 'esegui node tools/static-analysis/lint-tools.cjs install ruff';
@@ -231,11 +231,104 @@ function installRuff(opts) {
   return done;
 }
 
+// ---- SpotBugs ----
+
+const SPOTBUGS_VERSION = '4.10.5';
+const SPOTBUGS_ZIP_SHA256 = 'f8eb9cf4ac8e1b29b3e29567541eef3f30b3bf49ff3880670a7963092cd8a859';
+const SPOTBUGS_DIR = 'spotbugs-f8eb9cf4';
+const SPOTBUGS_URL = `https://github.com/spotbugs/spotbugs/releases/download/${SPOTBUGS_VERSION}/spotbugs-${SPOTBUGS_VERSION}.zip`;
+const SPOTBUGS_HINT = 'esegui node tools/static-analysis/lint-tools.cjs install spotbugs';
+const SPOTBUGS_ZIP_NAME = 'spotbugs.zip';
+
+const spotbugsMissing = () => `analizzatore mancante: spotbugs; ${SPOTBUGS_HINT}`;
+const spotbugsAltered = found => `analizzatore alterato: spotbugs (atteso ${SPOTBUGS_VERSION}, trovato ${found}); ${SPOTBUGS_HINT}`;
+const spotbugsFailed = (what, code) => `spotbugs: ${what} fallito (${code})`;
+
+function spotbugsContext(opts) {
+  const base = baseContext(opts);
+  return { ...base, dir: path.join(base.root, SPOTBUGS_DIR) };
+}
+
+function spotbugsLib(dir) {
+  return path.join(dir, `spotbugs-${SPOTBUGS_VERSION}`, 'lib');
+}
+
+// Programma di JAVA_HOME/bin se esiste, altrimenti il nome nudo risolto dal PATH.
+function javaBinary(env = process.env, name = 'java', platform = process.platform) {
+  const file = platform === 'win32' ? `${name}.exe` : name;
+  const candidate = env.JAVA_HOME ? path.join(env.JAVA_HOME, 'bin', file) : null;
+  return candidate && fs.existsSync(candidate) ? candidate : name;
+}
+
+// Impronta dell'elenco ordinato `<nome>\0<sha256 del jar>\n` dei file in lib; null se lib manca.
+function libSha256(lib) {
+  let names;
+  try {
+    names = fs.readdirSync(lib, { withFileTypes: true }).filter(e => e.isFile()).map(e => e.name).sort();
+  } catch {
+    return null;
+  }
+  return sha256(names.map(n => `${n}\0${fileSha(path.join(lib, n))}\n`).join(''));
+}
+
+function spotbugsManifestValid(m) {
+  return Boolean(m) && m.version === 1 && m.zipSha256 === SPOTBUGS_ZIP_SHA256 && m.spotbugs === SPOTBUGS_VERSION && typeof m.libSha256 === 'string';
+}
+
+function spotbugsErrors(dir) {
+  const m = readJson(path.join(dir, 'manifest.json'));
+  const actual = spotbugsManifestValid(m) ? libSha256(spotbugsLib(dir)) : null;
+  if (actual === null) return [spotbugsMissing()];
+  return actual === m.libSha256 ? [] : [spotbugsAltered(UNKNOWN_BINARY)];
+}
+
+function checkSpotbugs(opts) {
+  const c = spotbugsContext(opts);
+  const errors = spotbugsErrors(c.dir);
+  return { ok: errors.length === 0, dir: c.dir, errors };
+}
+
+function runStep(c, what, command, args, options) {
+  const r = c.run(command, args, { env: c.env, shell: false, ...options });
+  if (r.error || r.status !== 0) throw new Error(spotbugsFailed(what, r.error ? (r.error.code || r.error.message) : r.status));
+}
+
+// Zip locale indicato da CARONTE_SPOTBUGS_ZIP, altrimenti scaricato con curl nella cartella in costruzione.
+function obtainZip(c, part) {
+  if (c.env.CARONTE_SPOTBUGS_ZIP) return { file: path.resolve(c.env.CARONTE_SPOTBUGS_ZIP), temporary: false };
+  const file = path.join(part, SPOTBUGS_ZIP_NAME);
+  const args = ['--fail', '--location', '--silent', '--show-error', '--output', file, SPOTBUGS_URL];
+  runStep(c, 'download', 'curl', args, {});
+  return { file, temporary: true };
+}
+
+function buildSpotbugsPart(c, part) {
+  fs.mkdirSync(part);
+  const zip = obtainZip(c, part);
+  const zipSha256 = fileSha(zip.file);
+  if (zipSha256 !== SPOTBUGS_ZIP_SHA256) throw new Error('spotbugs: impronta dello zip diversa da quella attesa');
+  runStep(c, 'estrazione', javaBinary(c.env, 'jar', c.platform), ['xf', zip.file], { cwd: part });
+  if (zip.temporary) fs.rmSync(zip.file, { force: true });
+  const libSha = libSha256(spotbugsLib(part));
+  if (libSha === null) throw new Error(spotbugsMissing());
+  const manifest = { version: 1, zipSha256, spotbugs: SPOTBUGS_VERSION, libSha256: libSha };
+  fs.writeFileSync(path.join(part, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+}
+
+function installSpotbugs(opts) {
+  const c = spotbugsContext(opts);
+  const done = { dir: c.dir, zipSha256: SPOTBUGS_ZIP_SHA256 };
+  if (checkSpotbugs(opts).ok) return done;
+  installInto(c, part => buildSpotbugsPart(c, part), () => checkSpotbugs(opts).ok);
+  return done;
+}
+
 // ---- CLI ----
 
 const TOOLS = {
   eslint: { install, check },
   ruff: { install: installRuff, check: checkRuff },
+  spotbugs: { install: installSpotbugs, check: checkSpotbugs },
 };
 
 // Nome scelto dalla riga di comando: senza nome vale ESLint, ruff solo se nominato, altrimenti null.
@@ -277,6 +370,7 @@ function cli(argv, io = {}, opts) {
 
 module.exports = {
   PINNED, RUFF_VERSION, toolsRoot, renameRetry, npmCommand, defaultSleep, install, check, installRuff, checkRuff, ruffBinary, cli,
+  SPOTBUGS_VERSION, installSpotbugs, checkSpotbugs, spotbugsLib, javaBinary,
 };
 
 if (require.main === module) process.exitCode = cli(process.argv.slice(2));

@@ -1,0 +1,968 @@
+TAP version 13
+# Subtest: F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref
+ok 1 - F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref
+  ---
+  duration_ms: 1445.310473
+  type: 'test'
+  ...
+# Subtest: F02 T25: authorize negato per delega attiva lascia il debito invariato
+ok 2 - F02 T25: authorize negato per delega attiva lascia il debito invariato
+  ---
+  duration_ms: 612.10312
+  type: 'test'
+  ...
+# Subtest: F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato
+ok 3 - F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato
+  ---
+  duration_ms: 955.661394
+  type: 'test'
+  ...
+# Subtest: F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato
+ok 4 - F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato
+  ---
+  duration_ms: 1639.393324
+  type: 'test'
+  ...
+# Subtest: F11 T25: la stessa richiesta ripetuta non cambia il debito
+ok 5 - F11 T25: la stessa richiesta ripetuta non cambia il debito
+  ---
+  duration_ms: 1669.537988
+  type: 'test'
+  ...
+# Subtest: F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati
+ok 6 - F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati
+  ---
+  duration_ms: 547.758132
+  type: 'test'
+  ...
+# Subtest: F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi
+ok 7 - F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi
+  ---
+  duration_ms: 1236.506219
+  type: 'test'
+  ...
+# Subtest: F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti
+ok 8 - F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti
+  ---
+  duration_ms: 513.517045
+  type: 'test'
+  ...
+# Subtest: F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte
+ok 9 - F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte
+  ---
+  duration_ms: 494.943354
+  type: 'test'
+  ...
+# Subtest: F11 T32: effetto cambiato da altri dopo l'arresto: il recupero non lo tocca
+ok 10 - F11 T32: effetto cambiato da altri dopo l'arresto: il recupero non lo tocca
+  ---
+  duration_ms: 509.742596
+  type: 'test'
+  ...
+# Subtest: F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto
+ok 11 - F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto
+  ---
+  duration_ms: 1589.746728
+  type: 'test'
+  ...
+# Subtest: F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato
+ok 12 - F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato
+  ---
+  duration_ms: 98.496162
+  type: 'test'
+  ...
+# Subtest: F11 T25: il percorso leggero valuta motivo, piano, interruttore, debiti, ambito e strumenti senza scrivere
+ok 13 - F11 T25: il percorso leggero valuta motivo, piano, interruttore, debiti, ambito e strumenti senza scrivere
+  ---
+  duration_ms: 906.681206
+  type: 'test'
+  ...
+# Subtest: F02 T25: checkRouting valuta la delega e restituisce la rivalutazione da ripetere sotto lock, senza effetti
+ok 14 - F02 T25: checkRouting valuta la delega e restituisce la rivalutazione da ripetere sotto lock, senza effetti
+  ---
+  duration_ms: 435.654723
+  type: 'test'
+  ...
+# Subtest: F08 T32: la ripresa chiede una sospensione aperta e la sua generazione, poi conserva la delega leggibile
+ok 15 - F08 T32: la ripresa chiede una sospensione aperta e la sua generazione, poi conserva la delega leggibile
+  ---
+  duration_ms: 83.174429
+  type: 'test'
+  ...
+# Subtest: F11 T25: ogni via ammessa dichiara esito, modo ed effetti esatti
+ok 16 - F11 T25: ogni via ammessa dichiara esito, modo ed effetti esatti
+  ---
+  duration_ms: 1970.904869
+  type: 'test'
+  ...
+# Subtest: F11 T25: gate scrive light.json con un file temporaneo accanto alla destinazione
+ok 17 - F11 T25: gate scrive light.json con un file temporaneo accanto alla destinazione
+  ---
+  duration_ms: 44.608131
+  type: 'test'
+  ...
+# Subtest: F11 T25: una fase ICM passa solo se i debiti aperti sono trasferiti al suo run
+ok 18 - F11 T25: una fase ICM passa solo se i debiti aperti sono trasferiti al suo run
+  ---
+  duration_ms: 1902.684625
+  type: 'test'
+  ...
+# Subtest: F02 T25: la chiusura dei debiti trasferiti si tenta alla prima valutazione e non si ripete sotto lock
+ok 19 - F02 T25: la chiusura dei debiti trasferiti si tenta alla prima valutazione e non si ripete sotto lock
+  ---
+  duration_ms: 2705.930783
+  type: 'test'
+  ...
+# Subtest: F08 T32: un'intenzione vuota o con un effetto nullo sospende lo stato
+ok 20 - F08 T32: un'intenzione vuota o con un effetto nullo sospende lo stato
+  ---
+  duration_ms: 7.0041
+  type: 'test'
+  ...
+# Subtest: F08 T32: la ripresa toglie dalla delega le operazioni rimaste in corso
+ok 21 - F08 T32: la ripresa toglie dalla delega le operazioni rimaste in corso
+  ---
+  duration_ms: 76.3856
+  type: 'test'
+  ...
+# Subtest: policy: maven e .java sono ammessi in coda
+ok 22 - policy: maven e .java sono ammessi in coda
+  ---
+  duration_ms: 1.243134
+  type: 'test'
+  ...
+# Subtest: ammesso un .java di un solo modulo con test maven (radice e modulo b)
+ok 23 - ammesso un .java di un solo modulo con test maven (radice e modulo b)
+  ---
+  duration_ms: 1.847963
+  type: 'test'
+  ...
+# Subtest: rifiutati pom.xml, b/pom.xml, .mvn, mvnw e mvnw.cmd con il messaggio esatto una volta sola
+ok 24 - rifiutati pom.xml, b/pom.xml, .mvn, mvnw e mvnw.cmd con il messaggio esatto una volta sola
+  ---
+  duration_ms: 0.614196
+  type: 'test'
+  ...
+# Subtest: rifiutati due moduli, anche con un test di un altro modulo
+ok 25 - rifiutati due moduli, anche con un test di un altro modulo
+  ---
+  duration_ms: 0.336405
+  type: 'test'
+  ...
+# Subtest: il messaggio precede quello sull'estensione
+ok 26 - il messaggio precede quello sull'estensione
+  ---
+  duration_ms: 0.541589
+  type: 'test'
+  ...
+# Subtest: .java con runner node segue la regola esistente: ammesso se il runner è consentito, rifiutato altrimenti
+ok 27 - .java con runner node segue la regola esistente: ammesso se il runner è consentito, rifiutato altrimenti
+  ---
+  duration_ms: 0.347413
+  type: 'test'
+  ...
+# Subtest: piano di soli documenti resta ammesso; piani node e pytest invariati
+ok 28 - piano di soli documenti resta ammesso; piani node e pytest invariati
+  ---
+  duration_ms: 0.378884
+  type: 'test'
+  ...
+# Subtest: forma vera del piano: pom.xml del modulo e selector, un solo modulo ammesso
+ok 29 - forma vera del piano: pom.xml del modulo e selector, un solo modulo ammesso
+  ---
+  duration_ms: 0.353652
+  type: 'test'
+  ...
+# Subtest: forma vera: test di un modulo diverso dal codice rifiutato
+ok 30 - forma vera: test di un modulo diverso dal codice rifiutato
+  ---
+  duration_ms: 1.471032
+  type: 'test'
+  ...
+# Subtest: forma vera: pom.xml tra i file rifiutato, anche se è anche il pom del test
+ok 31 - forma vera: pom.xml tra i file rifiutato, anche se è anche il pom del test
+  ---
+  duration_ms: 0.407766
+  type: 'test'
+  ...
+# Subtest: prova vera: mvn -v risponde tramite mavenLauncher
+ok 32 - prova vera: mvn -v risponde tramite mavenLauncher
+  ---
+  duration_ms: 260.740924
+  type: 'test'
+  ...
+# Subtest: mavenMotivi: nessun file Maven e nessun .java restituisce un piano pulito, un solo test pom basta a proseguire
+ok 33 - mavenMotivi: nessun file Maven e nessun .java restituisce un piano pulito, un solo test pom basta a proseguire
+  ---
+  duration_ms: 0.320887
+  type: 'test'
+  ...
+# Subtest: mavenMotivi: un wrapper senza .java e senza pom è rifiutato, un .js senza Maven passa
+ok 34 - mavenMotivi: un wrapper senza .java e senza pom è rifiutato, un .js senza Maven passa
+  ---
+  duration_ms: 0.161261
+  type: 'test'
+  ...
+# Subtest: requireIncluded: rimedio che include file e test del debito è ammesso
+ok 35 - requireIncluded: rimedio che include file e test del debito è ammesso
+  ---
+  duration_ms: 827.670879
+  type: 'test'
+  ...
+# Subtest: requireIncluded: file del debito mancante, test inclusi
+ok 36 - requireIncluded: file del debito mancante, test inclusi
+  ---
+  duration_ms: 781.025428
+  type: 'test'
+  ...
+# Subtest: requireIncluded: test del debito mancante, file inclusi
+ok 37 - requireIncluded: test del debito mancante, file inclusi
+  ---
+  duration_ms: 809.244811
+  type: 'test'
+  ...
+# Subtest: requireIncluded: file e test mancanti insieme, elencati con virgola
+ok 38 - requireIncluded: file e test mancanti insieme, elencati con virgola
+  ---
+  duration_ms: 830.211649
+  type: 'test'
+  ...
+# Subtest: receiptTests: debito con runner sconosciuto non impone test
+ok 39 - receiptTests: debito con runner sconosciuto non impone test
+  ---
+  duration_ms: 422.636853
+  type: 'test'
+  ...
+# Subtest: ownTestFile: test maven con pom.xml e selector inesistente ricade sul file del piano
+ok 40 - ownTestFile: test maven con pom.xml e selector inesistente ricade sul file del piano
+  ---
+  duration_ms: 418.134411
+  type: 'test'
+  ...
+# Subtest: 15 classify: parola chiave, percorsi, lunghezza, normale
+ok 41 - 15 classify: parola chiave, percorsi, lunghezza, normale
+  ---
+  duration_ms: 7.028956
+  type: 'test'
+  ...
+# Subtest: 15 gate: OBIETTIVO con migrazione o di 1200 caratteri negato
+ok 42 - 15 gate: OBIETTIVO con migrazione o di 1200 caratteri negato
+  ---
+  duration_ms: 73.349152
+  type: 'test'
+  ...
+# Subtest: 1 gate: lavoro piccolo ammesso, light.json scritto
+ok 43 - 1 gate: lavoro piccolo ammesso, light.json scritto
+  ---
+  duration_ms: 48.611123
+  type: 'test'
+  ...
+# Subtest: 2 gate: motivo di 19 caratteri negato, 20 ammesso
+ok 44 - 2 gate: motivo di 19 caratteri negato, 20 ammesso
+  ---
+  duration_ms: 45.005868
+  type: 'test'
+  ...
+# Subtest: 3 gate: LAVORO_LEGGERO insieme a ICM_RUN negato
+ok 45 - 3 gate: LAVORO_LEGGERO insieme a ICM_RUN negato
+  ---
+  duration_ms: 40.571271
+  type: 'test'
+  ...
+# Subtest: 3 gate: senza ICM e senza marcatore negato con elenco dei run attivi
+ok 46 - 3 gate: senza ICM e senza marcatore negato con elenco dei run attivi
+  ---
+  duration_ms: 9.2751
+  type: 'test'
+  ...
+# Subtest: 3 gate: ICM senza debiti ammesso
+ok 47 - 3 gate: ICM senza debiti ammesso
+  ---
+  duration_ms: 7.306748
+  type: 'test'
+  ...
+# Subtest: 4 gate: soglie balanced con i numeri nel messaggio
+ok 48 - 4 gate: soglie balanced con i numeri nel messaggio
+  ---
+  duration_ms: 123.976993
+  type: 'test'
+  ...
+# Subtest: 4 gate: soglie strict, modo da ctx o da CARONTE_DELEGATION
+ok 49 - 4 gate: soglie strict, modo da ctx o da CARONTE_DELEGATION
+  ---
+  duration_ms: 439.764875
+  type: 'test'
+  ...
+# Subtest: 5 gate: percorso sensibile negato
+ok 50 - 5 gate: percorso sensibile negato
+  ---
+  duration_ms: 43.007275
+  type: 'test'
+  ...
+# Subtest: 6 gate: senza test mirati o con noTestsReason negato
+ok 51 - 6 gate: senza test mirati o con noTestsReason negato
+  ---
+  duration_ms: 74.423476
+  type: 'test'
+  ...
+# Subtest: 6 gate: piano senza criteri di accettazione negato
+ok 52 - 6 gate: piano senza criteri di accettazione negato
+  ---
+  duration_ms: 43.273168
+  type: 'test'
+  ...
+# Subtest: 7 gate: CARONTE_LIGHT=off e enabled=false negano; on non riabilita
+ok 53 - 7 gate: CARONTE_LIGHT=off e enabled=false negano; on non riabilita
+  ---
+  duration_ms: 43.882275
+  type: 'test'
+  ...
+# Subtest: 17 gate: piano mancante negato con reason icm_gate
+ok 54 - 17 gate: piano mancante negato con reason icm_gate
+  ---
+  duration_ms: 7.372027
+  type: 'test'
+  ...
+# Subtest: 8 debt: checks fail o acceptance blocked nega la delega successiva
+ok 55 - 8 debt: checks fail o acceptance blocked nega la delega successiva
+  ---
+  duration_ms: 1146.370431
+  type: 'test'
+  ...
+# Subtest: 8 debt: diff empty o rejected non crea debito
+ok 56 - 8 debt: diff empty o rejected non crea debito
+  ---
+  duration_ms: 159.383911
+  type: 'test'
+  ...
+# Subtest: 8 debt: senza file di codice cambiati non crea debito
+ok 57 - 8 debt: senza file di codice cambiati non crea debito
+  ---
+  duration_ms: 43.701001
+  type: 'test'
+  ...
+# Subtest: 10 debt: il rimedio leggero unisce i file e sostituisce X
+ok 58 - 10 debt: il rimedio leggero unisce i file e sostituisce X
+  ---
+  duration_ms: 706.954565
+  type: 'test'
+  ...
+# Subtest: 10 debt: con diff empty del rimedio il debito resta su X
+ok 59 - 10 debt: con diff empty del rimedio il debito resta su X
+  ---
+  duration_ms: 461.055361
+  type: 'test'
+  ...
+# Subtest: 10 debt: il rimedio ICM Y unisce i file di X e porta il trasferimento
+ok 60 - 10 debt: il rimedio ICM Y unisce i file di X e porta il trasferimento
+  ---
+  duration_ms: 1486.66828
+  type: 'test'
+  ...
+# Subtest: 11 close: dopo il successo nessuna riapertura
+ok 61 - 11 close: dopo il successo nessuna riapertura
+  ---
+  duration_ms: 779.405168
+  type: 'test'
+  ...
+# Subtest: 13 close: test not-run, stale, fail rifiutati
+ok 62 - 13 close: test not-run, stale, fail rifiutati
+  ---
+  duration_ms: 610.703919
+  type: 'test'
+  ...
+# Subtest: 13 close: test pass ma qualità assente rifiutata col secondo testo
+ok 63 - 13 close: test pass ma qualità assente rifiutata col secondo testo
+  ---
+  duration_ms: 466.721377
+  type: 'test'
+  ...
+# Subtest: 13 close: successo scrive quality-ok.json esito ok con la sha dei file di codice
+ok 64 - 13 close: successo scrive quality-ok.json esito ok con la sha dei file di codice
+  ---
+  duration_ms: 721.262951
+  type: 'test'
+  ...
+# Subtest: 13 close: id non valido o senza debito aperto
+ok 65 - 13 close: id non valido o senza debito aperto
+  ---
+  duration_ms: 42.265135
+  type: 'test'
+  ...
+# Subtest: 13 CLI main: close con --tests exit 2, argomenti errati exit 2
+ok 66 - 13 CLI main: close con --tests exit 2, argomenti errati exit 2
+  ---
+  duration_ms: 40.492383
+  type: 'test'
+  ...
+# Subtest: 13 CLI main: status, close rifiutato exit 1, close riuscito exit 0
+ok 67 - 13 CLI main: status, close rifiutato exit 1, close riuscito exit 0
+  ---
+  duration_ms: 1106.003644
+  type: 'test'
+  ...
+# Subtest: CLI processo: status, uso errato e stato corrotto
+ok 68 - CLI processo: status, uso errato e stato corrotto
+  ---
+  duration_ms: 118.027299
+  type: 'test'
+  ...
+# Subtest: 9 rimedio leggero: due test nuovi e solo codice di X ammessi, oltre maxFiles
+ok 69 - 9 rimedio leggero: due test nuovi e solo codice di X ammessi, oltre maxFiles
+  ---
+  duration_ms: 808.498205
+  type: 'test'
+  ...
+# Subtest: 9 rimedio leggero: un sorgente nuovo in balanced ammesso, tre negati con indicazione ICM
+ok 70 - 9 rimedio leggero: un sorgente nuovo in balanced ammesso, tre negati con indicazione ICM
+  ---
+  duration_ms: 1545.515558
+  type: 'test'
+  ...
+# Subtest: 9 rimedio leggero: in strict un solo sorgente nuovo
+ok 71 - 9 rimedio leggero: in strict un solo sorgente nuovo
+  ---
+  duration_ms: 835.503578
+  type: 'test'
+  ...
+# Subtest: 26 rimedio leggero con vitest negato con il messaggio c2
+ok 72 - 26 rimedio leggero con vitest negato con il messaggio c2
+  ---
+  duration_ms: 786.686998
+  type: 'test'
+  ...
+# Subtest: 16 interruttore spento con debito: close funziona, rimedio leggero negato
+ok 73 - 16 interruttore spento con debito: close funziona, rimedio leggero negato
+  ---
+  duration_ms: 1115.703716
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: oltre soglia e con interruttore spento ammesso
+ok 74 - 9b rimedio ICM: oltre soglia e con interruttore spento ammesso
+  ---
+  duration_ms: 2772.892616
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: stesso run ammesso, altro run negato
+ok 75 - 9b rimedio ICM: stesso run ammesso, altro run negato
+  ---
+  duration_ms: 2599.296506
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: la fase deve dichiarare tutti i file di codice di X
+ok 76 - 9b rimedio ICM: la fase deve dichiarare tutti i file di codice di X
+  ---
+  duration_ms: 1181.340192
+  type: 'test'
+  ...
+# Subtest: 9b rimedio ICM: X inesistente negato
+ok 77 - 9b rimedio ICM: X inesistente negato
+  ---
+  duration_ms: 8.482083
+  type: 'test'
+  ...
+# Subtest: 18 trasferimento: commit senza genitore sulla baseline, ref e transferred.json
+ok 78 - 18 trasferimento: commit senza genitore sulla baseline, ref e transferred.json
+  ---
+  duration_ms: 1332.138784
+  type: 'test'
+  ...
+# Subtest: 18 trasferimento: quality-receipt review --base light:X dà ranges non vuoti
+ok 79 - 18 trasferimento: quality-receipt review --base light:X dà ranges non vuoti
+  ---
+  duration_ms: 1584.220323
+  type: 'test'
+  ...
+# Subtest: 18 trasferimento: X non UUID rifiutato senza creare file né ref
+ok 80 - 18 trasferimento: X non UUID rifiutato senza creare file né ref
+  ---
+  duration_ms: 58.087853
+  type: 'test'
+  ...
+# Subtest: 22 qualityReady: .js con vitest e piano misto negati senza qualityRunners
+ok 81 - 22 qualityReady: .js con vitest e piano misto negati senza qualityRunners
+  ---
+  duration_ms: 131.32082
+  type: 'test'
+  ...
+# Subtest: 23 qualityReady: .cs e .rb negati, .ts ammesso, pytest su .py ammesso, mvn negato, senza qualityRunners solo node
+ok 82 - 23 qualityReady: .cs e .rb negati, .ts ammesso, pytest su .py ammesso, mvn negato, senza qualityRunners solo node
+  ---
+  duration_ms: 126.429598
+  type: 'test'
+  ...
+# Subtest: 22 qualityReady: vitest ammesso, piano misto negato, .tsx con node negato
+ok 83 - 22 qualityReady: vitest ammesso, piano misto negato, .tsx con node negato
+  ---
+  duration_ms: 82.028842
+  type: 'test'
+  ...
+# Subtest: 24 qualityReady: solo documentazione con vitest ammesso, nessun debito
+ok 84 - 24 qualityReady: solo documentazione con vitest ammesso, nessun debito
+  ---
+  duration_ms: 45.605529
+  type: 'test'
+  ...
+# Subtest: 25 qualityReady: UB_TOOLS_DIR vuoto con codice negato
+ok 85 - 25 qualityReady: UB_TOOLS_DIR vuoto con codice negato
+  ---
+  duration_ms: 46.564517
+  type: 'test'
+  ...
+# Subtest: 25 qualityReady: più motivi separati da punto e virgola
+ok 86 - 25 qualityReady: più motivi separati da punto e virgola
+  ---
+  duration_ms: 43.272002
+  type: 'test'
+  ...
+# Subtest: 27 nessun esito non-applicabile nel modulo né in quality-ok.json
+ok 87 - 27 nessun esito non-applicabile nel modulo né in quality-ok.json
+  ---
+  duration_ms: 815.11353
+  type: 'test'
+  ...
+# Subtest: 18 lightRef: id non valido lancia senza creare file né ref; commit riproducibile
+ok 88 - 18 lightRef: id non valido lancia senza creare file né ref; commit riproducibile
+  ---
+  duration_ms: 166.93414
+  type: 'test'
+  ...
+# Subtest: 18b lightRef: errore di git commit-tree con stderr non vuoto e senza a capo finale
+ok 89 - 18b lightRef: errore di git commit-tree con stderr non vuoto e senza a capo finale
+  ---
+  duration_ms: 48.93621
+  type: 'test'
+  ...
+# Subtest: 18c save: scrittura atomica di light.json con tmp light.json.<uuid>.tmp nella stessa cartella
+ok 90 - 18c save: scrittura atomica di light.json con tmp light.json.<uuid>.tmp nella stessa cartella
+  ---
+  duration_ms: 43.457746
+  type: 'test'
+  ...
+# Subtest: T1a debito dal contenuto: nasce, decade con review e baseline, non rinasce dopo void
+ok 91 - T1a debito dal contenuto: nasce, decade con review e baseline, non rinasce dopo void
+  ---
+  duration_ms: 968.926514
+  type: 'test'
+  ...
+# Subtest: T1b file cancellati: senza review nessuna scrittura, con review void deleted o debito su b.js
+ok 92 - T1b file cancellati: senza review nessuna scrittura, con review void deleted o debito su b.js
+  ---
+  duration_ms: 304.543118
+  type: 'test'
+  ...
+# Subtest: T1c solo EOL: nessun debito; con review void baseline
+ok 93 - T1c solo EOL: nessun debito; con review void baseline
+  ---
+  duration_ms: 250.11448
+  type: 'test'
+  ...
+# Subtest: T1d letture ripetute dopo void non riscrivono nulla
+ok 94 - T1d letture ripetute dopo void non riscrivono nulla
+  ---
+  duration_ms: 147.554503
+  type: 'test'
+  ...
+# Subtest: T2b rimedio con review present sostituisce X con superseded
+ok 95 - T2b rimedio con review present sostituisce X con superseded
+  ---
+  duration_ms: 610.445056
+  type: 'test'
+  ...
+# Subtest: T2c rimedio con review empty: debito resta su X, nuovo rimedio ammesso
+ok 96 - T2c rimedio con review empty: debito resta su X, nuovo rimedio ammesso
+  ---
+  duration_ms: 812.505568
+  type: 'test'
+  ...
+# Subtest: T2d rimedio senza review che ripristina la baseline: X decade, poi il rimedio e il debito
+ok 97 - T2d rimedio senza review che ripristina la baseline: X decade, poi il rimedio e il debito
+  ---
+  duration_ms: 494.732393
+  type: 'test'
+  ...
+# Subtest: 30 rimedio senza i file e i test del debito negato con RIMEDIO
+ok 98 - 30 rimedio senza i file e i test del debito negato con RIMEDIO
+  ---
+  duration_ms: 903.189451
+  type: 'test'
+  ...
+# Subtest: 13 close reale: ricevuta di qualità valida chiude il debito e scrive quality-ok.json
+ok 99 - 13 close reale: ricevuta di qualità valida chiude il debito e scrive quality-ok.json
+  ---
+  duration_ms: 823.636423
+  type: 'test'
+  ...
+# Subtest: 40 close reale: b.js modificato dopo la review, assente da review.json
+ok 100 - 40 close reale: b.js modificato dopo la review, assente da review.json
+  ---
+  duration_ms: 1718.234528
+  type: 'test'
+  ...
+# Subtest: 42 close reale: il file torna alla base dopo la review, check lo rifiuta con rigenera review
+ok 101 - 42 close reale: il file torna alla base dopo la review, check lo rifiuta con rigenera review
+  ---
+  duration_ms: 1896.587623
+  type: 'test'
+  ...
+# Subtest: 32 close reale di un rimedio: review senza baseRef light:<radice> rifiutata con il testo QUALITÀ
+ok 102 - 32 close reale di un rimedio: review senza baseRef light:<radice> rifiutata con il testo QUALITÀ
+  ---
+  duration_ms: 1914.562996
+  type: 'test'
+  ...
+# Subtest: 18 close reale di un rimedio: review --plan --base light:<radice> accettata e debito chiuso
+ok 103 - 18 close reale di un rimedio: review --plan --base light:<radice> accettata e debito chiuso
+  ---
+  duration_ms: 2496.441442
+  type: 'test'
+  ...
+# Subtest: 28 rimedio leggero: review --base light:<X> misura un file cambiato solo da X
+ok 104 - 28 rimedio leggero: review --base light:<X> misura un file cambiato solo da X
+  ---
+  duration_ms: 1980.59476
+  type: 'test'
+  ...
+# Subtest: 31 rimedio di soli test con review present: X superseded, close Y su light:<X>
+ok 105 - 31 rimedio di soli test con review present: X superseded, close Y su light:<X>
+  ---
+  duration_ms: 1793.560162
+  type: 'test'
+  ...
+# Subtest: 33 consegna senza review: debito, ripristino senza void, rimodifica riapre, con review void baseline
+ok 106 - 33 consegna senza review: debito, ripristino senza void, rimodifica riapre, con review void baseline
+  ---
+  duration_ms: 960.299708
+  type: 'test'
+  ...
+# Subtest: 34 piano isolato non applicato: nessun debito e nessuna scrittura
+ok 107 - 34 piano isolato non applicato: nessun debito e nessuna scrittura
+  ---
+  duration_ms: 486.654185
+  type: 'test'
+  ...
+# Subtest: 35 file eliminato e uno modificato: review e check non lanciano, misurano il rimasto
+ok 108 - 35 file eliminato e uno modificato: review e check non lanciano, misurano il rimasto
+  ---
+  duration_ms: 1334.232268
+  type: 'test'
+  ...
+# Subtest: 36 un file di codice resta: nessun void, i test del piano devono passare (T1b per i void)
+ok 109 - 36 un file di codice resta: nessun void, i test del piano devono passare (T1b per i void)
+  ---
+  duration_ms: 1229.742016
+  type: 'test'
+  ...
+# Subtest: 37 rimedio ICM: nessun light.json per il piano della fase, nessuna seconda catena
+ok 110 - 37 rimedio ICM: nessun light.json per il piano della fase, nessuna seconda catena
+  ---
+  duration_ms: 2544.833199
+  type: 'test'
+  ...
+# Subtest: 38 catena X, Y, Z: ref di X, Z include X e Y, close Z misura le righe di X e di Y
+ok 111 - 38 catena X, Y, Z: ref di X, Z include X e Y, close Z misura le righe di X e di Y
+  ---
+  duration_ms: 5875.919476
+  type: 'test'
+  ...
+# Subtest: 39 X dichiara a.js e b.js e modifica solo a.js: codeFiles [a.js], check e close riescono
+ok 112 - 39 X dichiara a.js e b.js e modifica solo a.js: codeFiles [a.js], check e close riescono
+  ---
+  duration_ms: 2247.122984
+  type: 'test'
+  ...
+# Subtest: 41 nessun file differisce: nessuna scrittura; con review decade senza chiamare review --plan
+ok 113 - 41 nessun file differisce: nessuna scrittura; con review decade senza chiamare review --plan
+  ---
+  duration_ms: 277.135487
+  type: 'test'
+  ...
+# Subtest: 43 baseCommit di review.json alterato: close rifiutato con non corrisponde alla base ammessa
+ok 114 - 43 baseCommit di review.json alterato: close rifiutato con non corrisponde alla base ammessa
+  ---
+  duration_ms: 592.433982
+  type: 'test'
+  ...
+# Subtest: 44 solo cambi di fine riga: file escluso da codeFiles (T1c per il void)
+ok 115 - 44 solo cambi di fine riga: file escluso da codeFiles (T1c per il void)
+  ---
+  duration_ms: 900.928107
+  type: 'test'
+  ...
+# Subtest: T2a X chiuso mentre Y e aperto e senza review: resta Y con a.js e c.js, close Y su light:<X>
+ok 116 - T2a X chiuso mentre Y e aperto e senza review: resta Y con a.js e c.js, close Y su light:<X>
+  ---
+  duration_ms: 2814.239748
+  type: 'test'
+  ...
+# Subtest: c7 radice non UUID: settle, lightRef e trasferimento non creano file né ref
+ok 117 - c7 radice non UUID: settle, lightRef e trasferimento non creano file né ref
+  ---
+  duration_ms: 96.400106
+  type: 'test'
+  ...
+# Subtest: 22 rimedio di un debito con test vitest deve includerli
+ok 118 - 22 rimedio di un debito con test vitest deve includerli
+  ---
+  duration_ms: 534.837271
+  type: 'test'
+  ...
+# Subtest: 22 settle di un debito con piano vitest controlla quei test
+ok 119 - 22 settle di un debito con piano vitest controlla quei test
+  ---
+  duration_ms: 1522.232005
+  type: 'test'
+  ...
+# Subtest: c8 settle senza trasferimento: messaggio esatto e nessun settled.json
+ok 120 - c8 settle senza trasferimento: messaggio esatto e nessun settled.json
+  ---
+  duration_ms: 46.36363
+  type: 'test'
+  ...
+# Subtest: c8 settle con prova di qualità non valida: motivi uniti con punto e virgola
+ok 121 - c8 settle con prova di qualità non valida: motivi uniti con punto e virgola
+  ---
+  duration_ms: 1550.890869
+  type: 'test'
+  ...
+# Subtest: c8 settle con prova incompleta: motivo esatto tra parentesi
+ok 122 - c8 settle con prova incompleta: motivo esatto tra parentesi
+  ---
+  duration_ms: 1501.651032
+  type: 'test'
+  ...
+# (node:12953) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
+ok 123 - policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
+  ---
+  duration_ms: 19.696263
+  type: 'test'
+  ...
+# Subtest: agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
+ok 124 - agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
+  ---
+  duration_ms: 21.65317
+  type: 'test'
+  ...
+# Subtest: nessun agent specialista respinto per nome: vale il tetto di modello della classe
+ok 125 - nessun agent specialista respinto per nome: vale il tetto di modello della classe
+  ---
+  duration_ms: 11.179581
+  type: 'test'
+  ...
+# Subtest: agent di utente e plugin risolti dai file installati
+ok 126 - agent di utente e plugin risolti dai file installati
+  ---
+  duration_ms: 15.9231
+  type: 'test'
+  ...
+# Subtest: ROUTING obbligatorio e classe nota
+ok 127 - ROUTING obbligatorio e classe nota
+  ---
+  duration_ms: 11.057054
+  type: 'test'
+  ...
+# Subtest: salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
+ok 128 - salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
+  ---
+  duration_ms: 114.924774
+  type: 'test'
+  ...
+# Subtest: una ricevuta ICM fallita della fase giustifica l'escalation
+ok 129 - una ricevuta ICM fallita della fase giustifica l'escalation
+  ---
+  duration_ms: 107.888898
+  type: 'test'
+  ...
+# Subtest: implementazione-haiku: al massimo 2 file e test mirato obbligatorio
+ok 130 - implementazione-haiku: al massimo 2 file e test mirato obbligatorio
+  ---
+  duration_ms: 170.584753
+  type: 'test'
+  ...
+# Subtest: ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
+ok 131 - ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
+  ---
+  duration_ms: 195.354187
+  type: 'test'
+  ...
+# Subtest: il manifest ICM valida profile e class delle fasi
+ok 132 - il manifest ICM valida profile e class delle fasi
+  ---
+  duration_ms: 10.378734
+  type: 'test'
+  ...
+# Subtest: soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
+ok 133 - soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
+  ---
+  duration_ms: 308.858559
+  type: 'test'
+  ...
+# Subtest: classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
+ok 134 - classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
+  ---
+  duration_ms: 30.417041
+  type: 'test'
+  ...
+# Subtest: T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
+ok 135 - T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
+  ---
+  duration_ms: 442.394107
+  type: 'test'
+  ...
+# Subtest: T2 motivo: 19 caratteri negato, 20 ammesso
+ok 136 - T2 motivo: 19 caratteri negato, 20 ammesso
+  ---
+  duration_ms: 238.794298
+  type: 'test'
+  ...
+# Subtest: T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
+ok 137 - T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
+  ---
+  duration_ms: 226.114941
+  type: 'test'
+  ...
+# Subtest: T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
+ok 138 - T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
+  ---
+  duration_ms: 2771.113574
+  type: 'test'
+  ...
+# Subtest: T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
+ok 139 - T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
+  ---
+  duration_ms: 226.912224
+  type: 'test'
+  ...
+# Subtest: T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
+ok 140 - T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
+  ---
+  duration_ms: 335.652926
+  type: 'test'
+  ...
+# Subtest: T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
+ok 141 - T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
+  ---
+  duration_ms: 1011.567412
+  type: 'test'
+  ...
+# Subtest: T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
+ok 142 - T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
+  ---
+  duration_ms: 1375.463121
+  type: 'test'
+  ...
+# Subtest: T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
+ok 143 - T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
+  ---
+  duration_ms: 193.186297
+  type: 'test'
+  ...
+# Subtest: T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
+ok 144 - T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
+  ---
+  duration_ms: 1850.410633
+  type: 'test'
+  ...
+# Subtest: T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
+ok 145 - T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
+  ---
+  duration_ms: 364.662581
+  type: 'test'
+  ...
+# Subtest: T18 limiti haiku prima del gate: nessun light.json
+ok 146 - T18 limiti haiku prima del gate: nessun light.json
+  ---
+  duration_ms: 179.754792
+  type: 'test'
+  ...
+# Subtest: T19 settings.json del kit: solo CARONTE_LIGHT=off
+ok 147 - T19 settings.json del kit: solo CARONTE_LIGHT=off
+  ---
+  duration_ms: 0.549926
+  type: 'test'
+  ...
+# Subtest: funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
+ok 148 - funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
+  ---
+  duration_ms: 12.339007
+  type: 'test'
+  ...
+# Subtest: checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
+ok 149 - checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
+  ---
+  duration_ms: 8.315838
+  type: 'test'
+  ...
+# Subtest: stageContext e writeContext del hook
+ok 150 - stageContext e writeContext del hook
+  ---
+  duration_ms: 30.059802
+  type: 'test'
+  ...
+# Subtest: load: messaggi, motivo e modalità di ogni controllo
+ok 151 - load: messaggi, motivo e modalità di ogni controllo
+  ---
+  duration_ms: 3.63831
+  type: 'test'
+  ...
+# Subtest: requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
+ok 152 - requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
+  ---
+  duration_ms: 0.153859
+  type: 'test'
+  ...
+# Subtest: checkModel: il testo include l'effort massimo solo se la classe lo ha
+ok 153 - checkModel: il testo include l'effort massimo solo se la classe lo ha
+  ---
+  duration_ms: 8.853973
+  type: 'test'
+  ...
+# Subtest: checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
+ok 154 - checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
+  ---
+  duration_ms: 0.349021
+  type: 'test'
+  ...
+# Subtest: routingHint: prompt non valido, slash, dimensione e classe
+ok 155 - routingHint: prompt non valido, slash, dimensione e classe
+  ---
+  duration_ms: 11.269367
+  type: 'test'
+  ...
+# Subtest: inputMetadata: recinzioni, chiusure, duplicati e chiavi
+ok 156 - inputMetadata: recinzioni, chiusure, duplicati e chiavi
+  ---
+  duration_ms: 0.587156
+  type: 'test'
+  ...
+# Subtest: validate: coesistenza con ECC completo
+ok 157 - validate: coesistenza con ECC completo
+  ---
+  duration_ms: 76.878837
+  type: 'test'
+  ...
+# Subtest: validate: INPUT_FILES, isolamento web e registrazione architetto
+ok 158 - validate: INPUT_FILES, isolamento web e registrazione architetto
+  ---
+  duration_ms: 25.87723
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
+ok 159 - inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
+  ---
+  duration_ms: 0.196737
+  type: 'test'
+  ...
+1..159
+# tests 159
+# suites 0
+# pass 159
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67723.884921
+OK .icm/qualita-java/05_leggero_documenti
+verify 05_leggero_documenti ok

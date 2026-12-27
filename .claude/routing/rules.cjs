@@ -35,6 +35,7 @@ const RUNNERS = {
   vitest: { prefix: ['node', 'node_modules/vitest/vitest.mjs', 'run'], bin: 'node_modules/vitest/vitest.mjs', pkg: 'vitest' },
   jest: { prefix: ['node', 'node_modules/jest/bin/jest.js', '--runInBand', '--runTestsByPath'], bin: 'node_modules/jest/bin/jest.js', pkg: 'jest' },
   pytest: { prefix: ['python', '-m', 'pytest', '-p', 'no:cacheprovider'], bin: null, pkg: null },
+  maven: { prefix: ['mvn', 'test'], bin: null, pkg: null },
 };
 
 module.exports = freeze({ FOLLOWED, LEAVES, TS_MAP, OPAQUE, REMAP_CONFIG, REMAP_WORDS, REMAP_FLAGS, RUNNERS });

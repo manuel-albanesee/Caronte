@@ -40,7 +40,7 @@ test('API: sette export e RUNNER_NAMES', () => {
   for (const name of ['parseTestCommand', 'formatTestCommand', 'runArgs', 'coverageArgs', 'missingPrereqs', 'runnerVersion', 'bailCommand']) {
     assert.equal(typeof runners[name], 'function', name);
   }
-  assert.deepEqual(runners.RUNNER_NAMES, ['node', 'vitest', 'jest', 'pytest']);
+  assert.deepEqual(runners.RUNNER_NAMES, ['node', 'vitest', 'jest', 'pytest', 'maven']);
 });
 
 test('parseTestCommand e formatTestCommand: tre runner e inverso', () => {
