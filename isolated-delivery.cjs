@@ -494,14 +494,27 @@ function receiptDigestOf(receipt) {
   return sha256(iso.canonicalJson(rest));
 }
 
-function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDigest, policyDigest, tests, ok, simulated } = {}) {
-  if (!ID_RE.test(String(runId)) || !ID_RE.test(String(attemptId))) throw new Error('runId/attemptId non validi');
-  for (const [k, v] of Object.entries({ candidateDigest, patchDigest })) if (!HEX64.test(String(v))) throw new Error(`ricevuta: ${k} non valido`);
-  if (!Array.isArray(tests)) throw new Error('ricevuta: tests deve essere un array');
+/** Chiave host per firmare: creata al primo uso, mai sostituita se illeggibile. */
+function requireHostKey(stateDir) {
   const key = loadHostKey(stateDir, { create: true });
   if (!key) throw new Error('chiave host non valida');
+  return key;
+}
+
+function requireReceiptFields({ runId, attemptId, tests }, digests) {
+  if (![runId, attemptId].every((id) => ID_RE.test(String(id)))) throw new Error('runId/attemptId non validi');
+  for (const [k, v] of Object.entries(digests)) if (!isHexDigest(v)) throw new Error(`ricevuta: ${k} non valido`);
+  if (!Array.isArray(tests)) throw new Error('ricevuta: tests deve essere un array');
+}
+
+const textOrNull = (v) => (typeof v === 'string' && v !== '' ? v : null);
+
+function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDigest, policyDigest, noTestsReason, tests, ok, simulated } = {}) {
+  requireReceiptFields({ runId, attemptId, tests }, { candidateDigest, patchDigest });
+  const key = requireHostKey(stateDir);
   const receipt = {
     schemaVersion: iso.SCHEMA_VERSION,
+    receiptVersion: 2,
     kind: 'caronte-test-receipt',
     producer: 'host',
     runId,
@@ -509,6 +522,7 @@ function writeTestReceipt(stateDir, { runId, attemptId, candidateDigest, patchDi
     candidateDigest,
     patchDigest,
     policyDigest: policyDigest || null,
+    noTestsReason: textOrNull(noTestsReason),
     tests,
     ok: ok === true,
     simulated: simulated === true,
@@ -537,14 +551,44 @@ function testEntryReasons(t) {
   return out;
 }
 
-function receiptTestReasons(tests) {
-  if (!Array.isArray(tests) || tests.length === 0) return ['nessun test registrato'];
+const hasNoTestsReason = (r) => typeof r.noTestsReason === 'string' && r.noTestsReason !== '';
+
+function emptyTestsReasons(r, o) {
+  if (!hasNoTestsReason(r)) return ['nessun test registrato'];
+  if (o.testsRequired === true && o.noTestsException !== r.noTestsReason) return ['test richiesti dal profilo: serve eccezione esplicita'];
+  return [];
+}
+
+function receiptTestReasons(r, o) {
+  const tests = r.tests;
+  if (!Array.isArray(tests) || tests.length === 0) return emptyTestsReasons(r, o);
   return tests.flatMap(testEntryReasons);
 }
+
+function testSetReasons(r, o) {
+  if (o.expectedTestIds === undefined) return [];
+  const ids = (list) => (Array.isArray(list) ? list.map((t) => String(t && t.id !== undefined ? t.id : t)).sort() : []);
+  const same = JSON.stringify(ids(r.tests)) === JSON.stringify(ids(o.expectedTestIds));
+  return same ? [] : ['insieme dei test diverso dal piano'];
+}
+
+/** In osservazione l'assenza di una prova e un avviso, in enforce un errore. */
+function softIssue(out, mode, msg) {
+  (mode === 'enforce' ? out.reasons : out.warnings).push(msg);
+}
+
+function receiptPolicyIssues(r, o, out) {
+  if (o.expectedPolicyDigest === undefined) return;
+  if (!r.policyDigest) softIssue(out, o.mode, 'ricevuta senza policyDigest: ripetere i test');
+  else if (r.policyDigest !== o.expectedPolicyDigest) out.reasons.push('policyDigest diverso da quello attuale');
+}
+
+const simulatedRejected = (r, o) => r.simulated === true && (o.allowSimulated !== true || o.mode === 'enforce');
 
 /** Regole in ordine: ogni voce restituisce il motivo oppure null. */
 const RECEIPT_RULES = [
   (r, o) => (o.expectedRunId !== undefined && r.runId !== o.expectedRunId ? 'runId diverso da quello atteso' : null),
+  (r, o) => (o.expectedAttemptId !== undefined && r.attemptId !== o.expectedAttemptId ? 'attemptId diverso da quello atteso' : null),
   (r) => (r.kind !== 'caronte-test-receipt' || r.producer !== 'host' ? 'ricevuta non prodotta dall\'host' : null),
   (r) => (!ID_RE.test(String(r.runId)) || !ID_RE.test(String(r.attemptId)) ? 'runId/attemptId non validi' : null),
   (r, o) => (!signatureOk(o.key, r) ? 'firma ricevuta non valida o chiave host mancante' : null),
@@ -552,15 +596,16 @@ const RECEIPT_RULES = [
   (r, o) => (!isHexDigest(o.expectedCandidateDigest) || r.candidateDigest !== o.expectedCandidateDigest ? 'digest del candidato diverso' : null),
   (r, o) => (!isHexDigest(o.expectedPatchDigest) || r.patchDigest !== o.expectedPatchDigest ? 'digest della patch diverso' : null),
   (r) => (r.ok !== true ? 'esito non ok' : null),
-  (r, o) => (r.simulated === true && o.allowSimulated !== true ? 'ricevuta-simulata: backend simulato non ammesso' : null),
+  (r, o) => (simulatedRejected(r, o) ? 'ricevuta-simulata: backend simulato non ammesso' : null),
 ];
 
-function validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated = false, expectedRunId } = {}) {
-  if (!receipt || typeof receipt !== 'object') return { valid: false, reasons: ['ricevuta assente'] };
-  const opts = { expectedCandidateDigest, expectedPatchDigest, key, allowSimulated, expectedRunId };
-  const reasons = RECEIPT_RULES.map((rule) => rule(receipt, opts)).filter(Boolean);
-  reasons.push(...receiptTestReasons(receipt.tests));
-  return { valid: reasons.length === 0, reasons };
+function validateReceipt(receipt, opts = {}) {
+  if (!receipt || typeof receipt !== 'object') return { valid: false, reasons: ['ricevuta assente'], warnings: [] };
+  const o = { ...opts, allowSimulated: opts.allowSimulated === true };
+  const out = { reasons: RECEIPT_RULES.map((rule) => rule(receipt, o)).filter(Boolean), warnings: [] };
+  out.reasons.push(...receiptTestReasons(receipt, o), ...testSetReasons(receipt, o));
+  receiptPolicyIssues(receipt, o, out);
+  return { valid: out.reasons.length === 0, reasons: out.reasons, warnings: out.warnings };
 }
 
 // ---------------------------------------------------------------- report revisore
@@ -568,10 +613,22 @@ function validateReceipt(receipt, { expectedCandidateDigest, expectedPatchDigest
 function reportDigestOf(report) { const { signature, ...rest } = report; return sha256(iso.canonicalJson(rest)); }
 
 /** Il report e firmato dall'host dopo averlo ricevuto dal revisore (coordinatore). */
-function signReport(stateDir, report) {
-  const key = loadHostKey(stateDir, { create: true });
-  if (!key) throw new Error('chiave host non valida');
-  return { ...report, signature: hmacOf(key, report) };
+function signReport(stateDir, report, { producerId } = {}) {
+  if (typeof producerId === 'string' && typeof report.reviewerId === 'string' && producerId === report.reviewerId) throw new Error('report autoapprovato dal worker');
+  return { ...report, signature: hmacOf(requireHostKey(stateDir), report) };
+}
+
+const criteriaDigestOf = (ids) => sha256(iso.canonicalJson([...ids].sort()));
+
+const EXPECTED_REPORT_FIELDS = ['runId', 'attemptId', 'receiptDigest', 'policyDigest', 'criteriaDigest'];
+
+function expectedReportIssues(report, expected, mode, out) {
+  if (!expected) return;
+  for (const k of EXPECTED_REPORT_FIELDS) {
+    if (expected[k] === undefined) continue;
+    if (report[k] === undefined || report[k] === null) softIssue(out, mode, `report senza ${k}`);
+    else if (report[k] !== expected[k]) out.reasons.push(`${k} diverso`);
+  }
 }
 
 function criterionReasons(c, known, seen) {
@@ -610,13 +667,14 @@ const REPORT_RULES = [
 ];
 
 /** criteriaIds: dal piano/orchestratore, mai dal report. Vuoti => report non valido. key: se fornita, firma obbligatoria. */
-function validateReviewReport(report, { patchDigest, candidateDigest, criteriaIds = [], key } = {}) {
-  if (!report || typeof report !== 'object') return { valid: false, approved: false, reasons: ['report assente'] };
+function validateReviewReport(report, { patchDigest, candidateDigest, criteriaIds = [], key, expected, mode } = {}) {
+  if (!report || typeof report !== 'object') return { valid: false, approved: false, reasons: ['report assente'], warnings: [] };
   const opts = { patchDigest, candidateDigest, criteriaIds, key };
-  const reasons = REPORT_RULES.map((rule) => rule(report, opts)).filter(Boolean);
-  reasons.push(...criteriaListReasons(report, criteriaIds));
-  const valid = reasons.length === 0;
-  return { valid, approved: valid && report.verdict === 'APPROVATO', reasons };
+  const out = { reasons: REPORT_RULES.map((rule) => rule(report, opts)).filter(Boolean), warnings: [] };
+  out.reasons.push(...criteriaListReasons(report, criteriaIds));
+  expectedReportIssues(report, expected, mode, out);
+  const valid = out.reasons.length === 0;
+  return { valid, approved: valid && report.verdict === 'APPROVATO', reasons: out.reasons, warnings: out.warnings };
 }
 
 // ---------------------------------------------------------------- apply
@@ -785,19 +843,40 @@ function resolveApplyRepo(repoRoot) {
 /** Sotto lock: evidenza, journal, copia privata della patch, poi applicazione transazionale. */
 function applyLocked(p, hostKey, root) {
   if (p.hooks.afterLock) p.hooks.afterLock();
+  const changed = checkPolicyUnchanged(p);
+  if (changed) return changed;
+  // Prima le prove senza vincolo di policy: un replay storico non dipende dalla policy attuale.
+  const base = validateApplyEvidence(withoutPolicy(p), hostKey);
+  if (base.early) return base.early;
+  const jr = loadApplyJournal(p, base, root);
+  if (jr.early) return withWarnings(jr.early, base.warnings);
   const ev = validateApplyEvidence(p, hostKey);
   if (ev.early) return ev.early;
-  const jr = loadApplyJournal(p);
-  if (jr.early) return jr.early;
   // Copia privata: la stessa patchBuf verificata dal digest e quella usata da numstat, check, apply e rollback.
   const privDir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-apply-'));
   const patchArg = path.join(privDir, 'patch.diff');
   fs.writeFileSync(patchArg, ev.patchBuf, { mode: 0o600 });
   try {
-    return applyInPrivateCopy({ p, root, ev, jr, patchArg });
+    return withWarnings(applyInPrivateCopy({ p, root, ev, jr, patchArg }), ev.warnings);
   } finally {
     fs.rmSync(privDir, { recursive: true, force: true });
   }
+}
+
+function withoutPolicy(p) {
+  return p.expected ? { ...p, expected: { ...p.expected, policyDigest: undefined } } : p;
+}
+
+function withWarnings(result, warnings) {
+  return warnings.length ? { ...result, warnings } : result;
+}
+
+/** La policy host riletta dopo l'attesa del lock deve essere quella su cui si basa la review. */
+function checkPolicyUnchanged(p) {
+  if (!p.expected || typeof p.readPolicy !== 'function') return null;
+  const cur = p.readPolicy();
+  if (cur && cur.digest === p.expected.policyDigest) return null;
+  return applyBlocked('policy-cambiata', 'policy host cambiata dopo la review', {}, 'ripetere la review con la policy corrente');
 }
 
 function readVerifiedPatch(p) {
@@ -808,25 +887,51 @@ function readVerifiedPatch(p) {
 }
 
 function checkApplyReceipt(p, hostKey) {
-  if (!p.receipt) return applyBlocked('ricevuta-non-valida', 'ricevuta assente');
-  const rv = validateReceipt(p.receipt, { expectedCandidateDigest: p.expectedCandidateDigest, expectedPatchDigest: p.patchDigest, key: hostKey, allowSimulated: p.allowSimulated });
-  if (rv.valid) return null;
-  return applyBlocked(p.receipt.simulated === true && p.allowSimulated !== true ? 'ricevuta-simulata' : 'ricevuta-non-valida', rv.reasons.join('; '), { reasons: rv.reasons });
+  if (!p.receipt) return { early: applyBlocked('ricevuta-non-valida', 'ricevuta assente') };
+  const e = p.expected || {};
+  const rv = validateReceipt(p.receipt, {
+    expectedCandidateDigest: p.expectedCandidateDigest, expectedPatchDigest: p.patchDigest, key: hostKey, allowSimulated: p.allowSimulated,
+    expectedRunId: e.runId, expectedAttemptId: e.attemptId, expectedPolicyDigest: e.policyDigest, expectedTestIds: e.testIds,
+    testsRequired: e.testsRequired, noTestsException: e.noTestsException, mode: e.mode,
+  });
+  if (rv.valid) return { warnings: rv.warnings };
+  const simulated = p.receipt.simulated === true && (p.allowSimulated !== true || e.mode === 'enforce');
+  return { early: applyBlocked(simulated ? 'ricevuta-simulata' : 'ricevuta-non-valida', rv.reasons.join('; '), { reasons: rv.reasons }) };
 }
 
+function expectedForReport(p) {
+  if (!p.expected) return undefined;
+  const ids = Array.isArray(p.criteriaIds) ? p.criteriaIds : null;
+  return { runId: p.expected.runId, attemptId: p.expected.attemptId, receiptDigest: p.receipt.receiptDigest, policyDigest: p.expected.policyDigest, criteriaDigest: ids ? criteriaDigestOf(ids) : undefined };
+}
+
+const isSelfApproved = (p) => !!p.expected && typeof p.expected.producerId === 'string' && !!p.report && p.expected.producerId === p.report.reviewerId;
+
 function checkApplyReport(p, hostKey) {
-  const rp = validateReviewReport(p.report, { patchDigest: p.patchDigest, candidateDigest: p.expectedCandidateDigest, criteriaIds: p.criteriaIds, key: hostKey });
-  if (rp.approved) return null;
-  return applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${p.report && p.report.verdict}`, { reasons: rp.reasons });
+  if (isSelfApproved(p)) return { early: applyBlocked('report-non-approvato', 'report autoapprovato dal worker') };
+  const rp = validateReviewReport(p.report, { patchDigest: p.patchDigest, candidateDigest: p.expectedCandidateDigest, criteriaIds: p.criteriaIds, key: hostKey, expected: expectedForReport(p), mode: p.expected && p.expected.mode });
+  if (rp.approved) return { warnings: rp.warnings };
+  return { early: applyBlocked('report-non-approvato', rp.reasons.join('; ') || `verdict ${p.report.verdict}`, { reasons: rp.reasons }) };
 }
 
 /** Evidenza: patch, ricevuta, report. */
 function validateApplyEvidence(p, hostKey) {
   const patch = readVerifiedPatch(p);
   if (patch.early) return patch;
-  const bad = checkApplyReceipt(p, hostKey) || checkApplyReport(p, hostKey);
-  if (bad) return { early: bad };
-  return { patchBuf: patch.patchBuf, receiptDigest: p.receipt.receiptDigest, reportDigest: reportDigestOf(p.report) };
+  const rc = checkApplyReceipt(p, hostKey);
+  if (rc.early) return rc;
+  const rp = checkApplyReport(p, hostKey);
+  if (rp.early) return rp;
+  return {
+    patchBuf: patch.patchBuf,
+    patchDigest: p.patchDigest,
+    receiptDigest: p.receipt.receiptDigest,
+    reportDigest: reportDigestOf(p.report),
+    policyDigest: p.expected?.policyDigest ?? null,
+    criteriaDigest: Array.isArray(p.criteriaIds) ? criteriaDigestOf(p.criteriaIds) : null,
+    reviewerId: textOrNull(p.report.reviewerId),
+    warnings: [...rc.warnings, ...rp.warnings],
+  };
 }
 
 function resolveJournalPath(p) {
@@ -841,15 +946,23 @@ function readJournal(jfile) {
   try { return JSON.parse(fs.readFileSync(jfile, 'utf8')); } catch { return null; /* nessun journal */ }
 }
 
+const sameEvidence = (journal, ev) => journal.patchDigest === ev.patchDigest && journal.receiptDigest === ev.receiptDigest
+  && journal.reportDigest === ev.reportDigest && (journal.criteriaDigest === undefined || journal.criteriaDigest === ev.criteriaDigest);
+
+/** Replay di un apply concluso: NOOP storico solo con le stesse prove e il tree registrato. La policy non conta: lo storico non e rivalidato. */
+function replayApplied({ p, ev, root, journal, jfile }) {
+  if (!sameEvidence(journal, ev)) return applyBlocked('journal-evidenza-diversa', 'journal di apply con prove diverse', { journal: jfile });
+  if (!matchesImage(p.scopeFiles, fingerprints(root, p.scopeFiles), 'postimage')) return applyBlocked('stato-divergente', "modifica successiva all'apply", { journal: jfile });
+  return { status: 'NOOP', replay: true, historical: true, satisfiesIcm: false, journal: jfile, evidence: { appliedAt: journal.appliedAt } };
+}
+
 /** Replay / stato precedente: {early} per NOOP o blocco, altrimenti {jfile, journal}. */
-function loadApplyJournal(p) {
+function loadApplyJournal(p, ev, root) {
   const loc = resolveJournalPath(p);
   if (loc.early) return loc;
   fs.mkdirSync(loc.jdir, { recursive: true, mode: 0o700 });
   const journal = readJournal(loc.jfile);
-  if (journal && journal.state === 'applied' && journal.patchDigest === p.patchDigest) {
-    return { early: { status: 'NOOP', replay: true, journal: loc.jfile, evidence: { appliedAt: journal.appliedAt } } };
-  }
+  if (journal && journal.state === 'applied') return { early: replayApplied({ p, ev, root, journal, jfile: loc.jfile }) };
   return { jfile: loc.jfile, journal };
 }
 
@@ -857,7 +970,7 @@ function applyInPrivateCopy(ctx) {
   const { p, root, jr, patchArg } = ctx;
   const head = git(root, ['rev-parse', 'HEAD']).toString('utf8').trim();
   const indexBefore = sha256(git(root, ['diff', '--cached', '--binary', '--full-index']));
-  const recovered = recoverInterrupted({ p, root, jr, head, indexBefore });
+  const recovered = recoverInterrupted({ p, root, jr, head, indexBefore, ev: ctx.ev });
   if (recovered) return recovered;
   const pre = checkApplyPreconditions(p, root, head, patchArg);
   if (pre.early) return pre.early;
@@ -868,12 +981,13 @@ function applyInPrivateCopy(ctx) {
 }
 
 /** Interruzione precedente: decisione basata sui contenuti, mai alla cieca. null se si puo ripartire. */
-function recoverInterrupted({ p, root, jr, head, indexBefore }) {
+function recoverInterrupted({ p, root, jr, head, indexBefore, ev }) {
   const { journal, jfile } = jr;
   if (!journal || journal.state !== 'started') return null;
   const nowFp = fingerprints(root, p.scopeFiles);
   const atPre = matchesImage(p.scopeFiles, nowFp, 'preimage');
   const atPost = matchesImage(p.scopeFiles, nowFp, 'postimage');
+  if (!atPre && !sameEvidence(journal, ev)) return applyBlocked('stato-ambiguo', 'apply interrotto con prove diverse', { journal: jfile, fingerprints: nowFp }, 'decisione esplicita richiesta: ispezionare i file in scope');
   if (atPost && !atPre) {
     writeJournal(jfile, { ...journal, state: 'applied', appliedAt: new Date().toISOString(), recovered: true, after: { head, fingerprints: nowFp, indexDigest: indexBefore } });
     return { status: 'RECOVERED', replay: true, journal: jfile, evidence: { fingerprints: nowFp } };
@@ -921,6 +1035,9 @@ function buildStartedJournal({ p, ev, jr, head, before, indexBefore }) {
     patchDigest: p.patchDigest,
     receiptDigest: ev.receiptDigest,
     reportDigest: ev.reportDigest,
+    policyDigest: ev.policyDigest,
+    criteriaDigest: ev.criteriaDigest,
+    reviewerId: ev.reviewerId,
     candidateDigest: p.receipt.candidateDigest,
     baseCommit: p.baseCommit,
     before: { head, fingerprints: before, indexDigest: indexBefore },
@@ -964,6 +1081,7 @@ module.exports = {
   validateReceipt,
   validateReviewReport,
   signReport,
+  criteriaDigestOf,
   loadHostKey,
   reportDigestOf,
   receiptDigestOf,
