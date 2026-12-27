@@ -16,4 +16,4 @@
 - bab41fa264b0, 150f14a34f9e, d24e7748c7bf: aiuti di poche righe dei test (cartella temporanea, chiamata finta della CLI); ogni file di test si legge da solo.
 - fb3c438e1d6e: gestione della riga di comando uguale a quella di `formal-tools.cjs`, che non viene distribuito (E7).
 
-Dryer: 4 coppie toccate, 4 motivate, 119 non toccate, log 220f364d1933
+Dryer: 4 coppie toccate, 4 motivate, 122 non toccate, log 6112cf71e734

@@ -242,7 +242,12 @@ test('renameRetry: ritenta su EPERM, EBUSY, EACCES', () => {
   for (const code of ['EPERM', 'EBUSY', 'EACCES']) {
     let n = 0;
     const waits = [];
-    const fsImpl = { renameSync() { if (++n < 3) throw Object.assign(new Error(code), { code }); return 'ok'; } };
+    const fsImpl = {
+      renameSync() {
+        if (++n < 3) { throw Object.assign(new Error(code), { code }); }
+        return 'ok';
+      },
+    };
     assert.equal(lt.renameRetry('a', 'b', { fsImpl, sleep: ms => waits.push(ms) }), 'ok');
     assert.equal(n, 3);
     assert.deepEqual(waits, [200, 200]);

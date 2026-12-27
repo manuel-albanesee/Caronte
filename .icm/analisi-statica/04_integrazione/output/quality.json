@@ -1,0 +1,7889 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      3.85,
+      2.55,
+      3.69
+    ]
+  },
+  "stage": "04_integrazione",
+  "createdAt": "2026-12-27T03:42:34.169Z",
+  "startedAt": "2026-12-27T03:41:28.466Z",
+  "finishedAt": "2026-12-27T03:42:34.169Z",
+  "testCommand": "node --test tests/ub-quality-lint.test.cjs",
+  "files": [
+    {
+      "path": "tools/ub-quality/ub-quality.cjs",
+      "test": false,
+      "sha256": "5cda2e2066e0060ab4668772f228ddf1211f2d8db9e0612af6406bf8831d02b7",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "5cda2e2066e0060ab4668772f228ddf1211f2d8db9e0612af6406bf8831d02b7",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/ub-quality-lint.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/ub-quality-lint.test.cjs": {
+              "size": 8184,
+              "sha256": "ddaeedf7e37ddeef8a933169fc0b5b08407a516fbe5cd3ee45df61182c733b43"
+            }
+          },
+          "deps": "ad7a80ae60a26b8c8cf46c01a7999e1d33509b4b3d830f0082734b929509099e"
+        },
+        "workers": 3,
+        "exit": 3,
+        "log": {
+          "path": ".icm/analisi-statica/04_integrazione/output/logs/mutator-1.log",
+          "sha256": "a989bba633fe4735ac5945fb6ebadf05b97960dc3dd1cc40adfde3e9463f4225"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/ub-quality-lint.test.cjs",
+        "sites": 526,
+        "killed": 98,
+        "survived": 272,
+        "uncovered": 156,
+        "executed": 370,
+        "forms": [
+          {
+            "id": "defn/defaultToolsDir",
+            "line": 22,
+            "endLine": 24,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkTools",
+            "line": 26,
+            "endLine": 29,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isRelevant",
+            "line": 31,
+            "endLine": 33,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/supportsTool",
+            "line": 35,
+            "endLine": 37,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/buildPlan",
+            "line": 39,
+            "endLine": 47,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cloneLines",
+            "line": 49,
+            "endLine": 51,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formatCommand",
+            "line": 53,
+            "endLine": 55,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/describeSkipped",
+            "line": 57,
+            "endLine": 59,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/describePlan",
+            "line": 61,
+            "endLine": 63,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cmdCheck",
+            "line": 65,
+            "endLine": 77,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/cmdPlan",
+            "line": 79,
+            "endLine": 84,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/defaultDeps",
+            "line": 90,
+            "endLine": 92,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseRunArgs",
+            "line": 94,
+            "endLine": 109,
+            "sites": 10,
+            "killed": 7,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/shellCandidates",
+            "line": 111,
+            "endLine": 118,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/findShell",
+            "line": 120,
+            "endLine": 122,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/buildInvocation",
+            "line": 124,
+            "endLine": 133,
+            "sites": 5,
+            "killed": 1,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isEperm",
+            "line": 135,
+            "endLine": 137,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/failureReason",
+            "line": 139,
+            "endLine": 143,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stdioFor",
+            "line": 145,
+            "endLine": 148,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/textOf",
+            "line": 150,
+            "endLine": 150,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/saveLog",
+            "line": 152,
+            "endLine": 156,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/relay",
+            "line": 158,
+            "endLine": 161,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTool",
+            "line": 163,
+            "endLine": 174,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rawSha",
+            "line": 178,
+            "endLine": 178,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/shortSha",
+            "line": 179,
+            "endLine": 179,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toPosix",
+            "line": 180,
+            "endLine": 180,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseCrapEdn",
+            "line": 193,
+            "endLine": 197,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/decodeKey",
+            "line": 199,
+            "endLine": 207,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/parseOutcomes",
+            "line": 209,
+            "endLine": 216,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/parseForms",
+            "line": 218,
+            "endLine": 229,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/parseMutateEdn",
+            "line": 231,
+            "endLine": 240,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/listEdn",
+            "line": 242,
+            "endLine": 244,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadMutateDocs",
+            "line": 246,
+            "endLine": 248,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadCrap",
+            "line": 250,
+            "endLine": 254,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/namespaceOf",
+            "line": 256,
+            "endLine": 256,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/formLines",
+            "line": 258,
+            "endLine": 261,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/crapOf",
+            "line": 263,
+            "endLine": 269,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/survivorsOf",
+            "line": 271,
+            "endLine": 275,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/uncoveredOf",
+            "line": 277,
+            "endLine": 281,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/receiptForFile",
+            "line": 283,
+            "endLine": 290,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toolEntry",
+            "line": 292,
+            "endLine": 295,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fileEntries",
+            "line": 297,
+            "endLine": 301,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stageIdOf",
+            "line": 304,
+            "endLine": 311,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/buildReceipt",
+            "line": 313,
+            "endLine": 337,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isWinRoot",
+            "line": 339,
+            "endLine": 339,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/relToRoot",
+            "line": 343,
+            "endLine": 348,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/normalizeLcov",
+            "line": 350,
+            "endLine": 352,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/normalizeLcovFile",
+            "line": 354,
+            "endLine": 358,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/generateLcov",
+            "line": 360,
+            "endLine": 371,
+            "sites": 8,
+            "killed": 5,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/nodeVersionOf",
+            "line": 373,
+            "endLine": 373,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sourcesOf",
+            "line": 375,
+            "endLine": 375,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withCoverageDir",
+            "line": 377,
+            "endLine": 386,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/removeStaleCrap",
+            "line": 389,
+            "endLine": 392,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeAtomic",
+            "line": 394,
+            "endLine": 398,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/escapeRe",
+            "line": 409,
+            "endLine": 409,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sameJson",
+            "line": 414,
+            "endLine": 414,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readBuf",
+            "line": 415,
+            "endLine": 415,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isFile",
+            "line": 416,
+            "endLine": 416,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/candidateNames",
+            "line": 419,
+            "endLine": 425,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/resolveAll",
+            "line": 428,
+            "endLine": 431,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/specsOf",
+            "line": 433,
+            "endLine": 435,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/packageName",
+            "line": 437,
+            "endLine": 440,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/isRealPackage",
+            "line": 443,
+            "endLine": 448,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/isBuiltin",
+            "line": 450,
+            "endLine": 450,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isPathSpec",
+            "line": 451,
+            "endLine": 451,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/provenIrrelevant",
+            "line": 454,
+            "endLine": 456,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/unfollowedKeeps",
+            "line": 459,
+            "endLine": 461,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/nextFiles",
+            "line": 464,
+            "endLine": 468,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/followedFile",
+            "line": 470,
+            "endLine": 470,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/scanFile",
+            "line": 473,
+            "endLine": 481,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mayReach",
+            "line": 484,
+            "endLine": 498,
+            "sites": 6,
+            "killed": 0,
+            "survived": 6,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasRemapWord",
+            "line": 500,
+            "endLine": 500,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasRelativeImport",
+            "line": 501,
+            "endLine": 501,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readUtf8",
+            "line": 502,
+            "endLine": 502,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/remapConfigNames",
+            "line": 504,
+            "endLine": 508,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/packageJestRemaps",
+            "line": 510,
+            "endLine": 517,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/isWorkspaceConfig",
+            "line": 520,
+            "endLine": 520,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/configRemaps",
+            "line": 522,
+            "endLine": 529,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/mayRemap",
+            "line": 532,
+            "endLine": 535,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/selectTests",
+            "line": 537,
+            "endLine": 544,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stemOf",
+            "line": 546,
+            "endLine": 546,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sizeOfTest",
+            "line": 548,
+            "endLine": 550,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/orderTests",
+            "line": 552,
+            "endLine": 556,
+            "sites": 8,
+            "killed": 0,
+            "survived": 8,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/touches",
+            "line": 558,
+            "endLine": 558,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/deriveLines",
+            "line": 560,
+            "endLine": 567,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/testsArePrefix",
+            "line": 569,
+            "endLine": 574,
+            "sites": 8,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 8
+          },
+          {
+            "id": "defn/reuseOf",
+            "line": 576,
+            "endLine": 581,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/linesCsv",
+            "line": 583,
+            "endLine": 583,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/coveredBy",
+            "line": 584,
+            "endLine": 584,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/staleSource",
+            "line": 587,
+            "endLine": 587,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/linesPlan",
+            "line": 589,
+            "endLine": 591,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/planFrom",
+            "line": 593,
+            "endLine": 599,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/planMode",
+            "line": 601,
+            "endLine": 604,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutatorArgs",
+            "line": 606,
+            "endLine": 610,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/timeoutsOf",
+            "line": 612,
+            "endLine": 617,
+            "sites": 8,
+            "killed": 0,
+            "survived": 8,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cacheOf",
+            "line": 619,
+            "endLine": 624,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/syncParts",
+            "line": 626,
+            "endLine": 628,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stateFile",
+            "line": 630,
+            "endLine": 630,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readState",
+            "line": 632,
+            "endLine": 634,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeState",
+            "line": 636,
+            "endLine": 639,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/snapshotSha",
+            "line": 641,
+            "endLine": 645,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/loadReview",
+            "line": 647,
+            "endLine": 652,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rangesOf",
+            "line": 654,
+            "endLine": 659,
+            "sites": 9,
+            "killed": 3,
+            "survived": 6,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/invokeMutator",
+            "line": 661,
+            "endLine": 669,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/docsOf",
+            "line": 671,
+            "endLine": 673,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/startsOf",
+            "line": 675,
+            "endLine": 677,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/outcomeLinesOf",
+            "line": 679,
+            "endLine": 682,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/executedOf",
+            "line": 684,
+            "endLine": 691,
+            "sites": 11,
+            "killed": 0,
+            "survived": 11,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canonicalPlan",
+            "line": 693,
+            "endLine": 696,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/executedFor",
+            "line": 698,
+            "endLine": 706,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sum",
+            "line": 708,
+            "endLine": 708,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutationOf",
+            "line": 710,
+            "endLine": 735,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/testsFor",
+            "line": 737,
+            "endLine": 743,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/touchedUncovered",
+            "line": 745,
+            "endLine": 751,
+            "sites": 8,
+            "killed": 0,
+            "survived": 8,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/needsProbe",
+            "line": 754,
+            "endLine": 757,
+            "sites": 13,
+            "killed": 0,
+            "survived": 13,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isDone",
+            "line": 759,
+            "endLine": 759,
+            "sites": 4,
+            "killed": 0,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/probeForms",
+            "line": 761,
+            "endLine": 766,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/invokeRetry",
+            "line": 768,
+            "endLine": 772,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/firstPlan",
+            "line": 774,
+            "endLine": 777,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mutateFile",
+            "line": 779,
+            "endLine": 792,
+            "sites": 3,
+            "killed": 1,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runMutators",
+            "line": 794,
+            "endLine": 815,
+            "sites": 8,
+            "killed": 1,
+            "survived": 7,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/collectReceipt",
+            "line": 817,
+            "endLine": 840,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prereqErrors",
+            "line": 848,
+            "endLine": 851,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseTsc",
+            "line": 862,
+            "endLine": 871,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/planPaths",
+            "line": 873,
+            "endLine": 873,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/needsTypecheck",
+            "line": 874,
+            "endLine": 874,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tscPrereqs",
+            "line": 876,
+            "endLine": 880,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runTsc",
+            "line": 882,
+            "endLine": 886,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/tscBroken",
+            "line": 888,
+            "endLine": 888,
+            "sites": 8,
+            "killed": 4,
+            "survived": 4,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/judgeTsc",
+            "line": 891,
+            "endLine": 903,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/typecheckStep",
+            "line": 905,
+            "endLine": 922,
+            "sites": 6,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/lintScript",
+            "line": 928,
+            "endLine": 928,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lintFailure",
+            "line": 930,
+            "endLine": 935,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runLint",
+            "line": 937,
+            "endLine": 946,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeLintLog",
+            "line": 948,
+            "endLine": 954,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lintStep",
+            "line": 957,
+            "endLine": 964,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runReceipt",
+            "line": 966,
+            "endLine": 987,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/normEol",
+            "line": 1010,
+            "endLine": 1010,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/lineCount",
+            "line": 1011,
+            "endLine": 1011,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/copyName",
+            "line": 1012,
+            "endLine": 1012,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/inFamily",
+            "line": 1013,
+            "endLine": 1013,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isCanaryFile",
+            "line": 1014,
+            "endLine": 1014,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryHits",
+            "line": 1016,
+            "endLine": 1018,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/drySubjects",
+            "line": 1020,
+            "endLine": 1028,
+            "sites": 8,
+            "killed": 1,
+            "survived": 7,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasNestedGit",
+            "line": 1030,
+            "endLine": 1033,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/realOf",
+            "line": 1035,
+            "endLine": 1037,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gitList",
+            "line": 1039,
+            "endLine": 1043,
+            "sites": 7,
+            "killed": 4,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/corpusFiles",
+            "line": 1046,
+            "endLine": 1057,
+            "sites": 9,
+            "killed": 1,
+            "survived": 8,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeCopy",
+            "line": 1059,
+            "endLine": 1065,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/makeCopies",
+            "line": 1067,
+            "endLine": 1072,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/relInTmp",
+            "line": 1074,
+            "endLine": 1078,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/readDryEdn",
+            "line": 1080,
+            "endLine": 1085,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/relativeCands",
+            "line": 1087,
+            "endLine": 1091,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/linesOfSubjects",
+            "line": 1093,
+            "endLine": 1095,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isCanarySide",
+            "line": 1097,
+            "endLine": 1097,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/canaryRead",
+            "line": 1100,
+            "endLine": 1107,
+            "sites": 4,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/nodeCheck",
+            "line": 1109,
+            "endLine": 1113,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/analyzedOf",
+            "line": 1115,
+            "endLine": 1120,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/sideOf",
+            "line": 1122,
+            "endLine": 1125,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/dryPairs",
+            "line": 1127,
+            "endLine": 1137,
+            "sites": 8,
+            "killed": 0,
+            "survived": 7,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/corpusDigest",
+            "line": 1139,
+            "endLine": 1142,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryRecord",
+            "line": 1144,
+            "endLine": 1157,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/dryArgs",
+            "line": 1159,
+            "endLine": 1161,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runDryer",
+            "line": 1163,
+            "endLine": 1188,
+            "sites": 6,
+            "killed": 4,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/attempt",
+            "line": 1196,
+            "endLine": 1203,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/warnMetrics",
+            "line": 1205,
+            "endLine": 1205,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isMarked",
+            "line": 1207,
+            "endLine": 1211,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isDir",
+            "line": 1213,
+            "endLine": 1219,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/markMetrics",
+            "line": 1221,
+            "endLine": 1223,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resumeMetrics",
+            "line": 1225,
+            "endLine": 1229,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prepareMetrics",
+            "line": 1232,
+            "endLine": 1241,
+            "sites": 5,
+            "killed": 0,
+            "survived": 5,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parkMetrics",
+            "line": 1243,
+            "endLine": 1251,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/finishMetrics",
+            "line": 1253,
+            "endLine": 1263,
+            "sites": 3,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/withMetricsDir",
+            "line": 1265,
+            "endLine": 1272,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/preflight",
+            "line": 1275,
+            "endLine": 1288,
+            "sites": 7,
+            "killed": 4,
+            "survived": 1,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/resolveWorkers",
+            "line": 1294,
+            "endLine": 1299,
+            "sites": 6,
+            "killed": 1,
+            "survived": 4,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/measure",
+            "line": 1301,
+            "endLine": 1304,
+            "sites": 3,
+            "killed": 1,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/spaceProblem",
+            "line": 1306,
+            "endLine": 1310,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkSpace",
+            "line": 1312,
+            "endLine": 1320,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/noteMin",
+            "line": 1322,
+            "endLine": 1327,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readText",
+            "line": 1329,
+            "endLine": 1331,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/logProblem",
+            "line": 1333,
+            "endLine": 1336,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/abortRun",
+            "line": 1338,
+            "endLine": 1343,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/mutatorSources",
+            "line": 1345,
+            "endLine": 1352,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runGuarded",
+            "line": 1354,
+            "endLine": 1376,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isInside",
+            "line": 1378,
+            "endLine": 1381,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withScratch",
+            "line": 1383,
+            "endLine": 1397,
+            "sites": 3,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/cpusOf",
+            "line": 1399,
+            "endLine": 1399,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/receiptFileOf",
+            "line": 1400,
+            "endLine": 1400,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/minFreeLine",
+            "line": 1402,
+            "endLine": 1405,
+            "sites": 3,
+            "killed": 0,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cmdRun",
+            "line": 1407,
+            "endLine": 1427,
+            "sites": 6,
+            "killed": 3,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/outcomeMap",
+            "line": 1431,
+            "endLine": 1431,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/survivorsOfMutation",
+            "line": 1432,
+            "endLine": 1432,
+            "sites": 2,
+            "killed": 0,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fileMap",
+            "line": 1434,
+            "endLine": 1436,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/sameSet",
+            "line": 1438,
+            "endLine": 1440,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/checkSetAndHash",
+            "line": 1442,
+            "endLine": 1453,
+            "sites": 6,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/checkModeA",
+            "line": 1455,
+            "endLine": 1458,
+            "sites": 7,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 7
+          },
+          {
+            "id": "defn/checkModeB",
+            "line": 1460,
+            "endLine": 1465,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/checkModes",
+            "line": 1467,
+            "endLine": 1470,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/diffOutcome",
+            "line": 1472,
+            "endLine": 1474,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/checkPairAB",
+            "line": 1476,
+            "endLine": 1483,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/checkAB",
+            "line": 1485,
+            "endLine": 1490,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkPairBC",
+            "line": 1492,
+            "endLine": 1498,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/checkBC",
+            "line": 1500,
+            "endLine": 1507,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 3
+          },
+          {
+            "id": "defn/checkTimeouts",
+            "line": 1509,
+            "endLine": 1515,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/checkHost",
+            "line": 1517,
+            "endLine": 1519,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 5
+          },
+          {
+            "id": "defn/checkTimeoutsAndHost",
+            "line": 1521,
+            "endLine": 1526,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/compareReceipts",
+            "line": 1528,
+            "endLine": 1536,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cmdCompare",
+            "line": 1538,
+            "endLine": 1546,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/main",
+            "line": 1548,
+            "endLine": 1563,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "62ee433785b5",
+            "outcome": "survived"
+          },
+          {
+            "id": "c285c6a9fce0",
+            "outcome": "survived"
+          },
+          {
+            "id": "e1db7aaeea35",
+            "outcome": "survived"
+          },
+          {
+            "id": "f9068f4f257d",
+            "outcome": "survived"
+          },
+          {
+            "id": "f67a78c707a9",
+            "outcome": "survived"
+          },
+          {
+            "id": "9e80f5b60d0c",
+            "outcome": "killed"
+          },
+          {
+            "id": "302a285b063e",
+            "outcome": "survived"
+          },
+          {
+            "id": "f24275d4489d",
+            "outcome": "survived"
+          },
+          {
+            "id": "72b5e4bdd851",
+            "outcome": "survived"
+          },
+          {
+            "id": "63e34da3743f",
+            "outcome": "killed"
+          },
+          {
+            "id": "75ee4e38018d",
+            "outcome": "survived"
+          },
+          {
+            "id": "851e6ff91921",
+            "outcome": "survived"
+          },
+          {
+            "id": "2bc59809093c",
+            "outcome": "survived"
+          },
+          {
+            "id": "f5046edd1b8e",
+            "outcome": "survived"
+          },
+          {
+            "id": "80f3d65ad1cd",
+            "outcome": "survived"
+          },
+          {
+            "id": "d3999477a36f",
+            "outcome": "survived"
+          },
+          {
+            "id": "552570a3660c",
+            "outcome": "survived"
+          },
+          {
+            "id": "cf3f165678e8",
+            "outcome": "survived"
+          },
+          {
+            "id": "d96109e0ca2c",
+            "outcome": "killed"
+          },
+          {
+            "id": "94e607d0aef9",
+            "outcome": "killed"
+          },
+          {
+            "id": "1426c4119fb6",
+            "outcome": "killed"
+          },
+          {
+            "id": "119042697ca8",
+            "outcome": "killed"
+          },
+          {
+            "id": "8768257cc8fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "67b29b1f40bf",
+            "outcome": "killed"
+          },
+          {
+            "id": "cd01dbddb7c2",
+            "outcome": "survived"
+          },
+          {
+            "id": "bb9eb9c24d94",
+            "outcome": "survived"
+          },
+          {
+            "id": "e455071680b4",
+            "outcome": "killed"
+          },
+          {
+            "id": "c828592903aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "0cbeaf7a8fe2",
+            "outcome": "survived"
+          },
+          {
+            "id": "8a8d5da59650",
+            "outcome": "killed"
+          },
+          {
+            "id": "838a631356ca",
+            "outcome": "killed"
+          },
+          {
+            "id": "cf22d076de5e",
+            "outcome": "killed"
+          },
+          {
+            "id": "05bdf6a3a46b",
+            "outcome": "killed"
+          },
+          {
+            "id": "84a6d6581032",
+            "outcome": "killed"
+          },
+          {
+            "id": "1d6ae7da5daf",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc5edbaad857",
+            "outcome": "killed"
+          },
+          {
+            "id": "4034ad669991",
+            "outcome": "killed"
+          },
+          {
+            "id": "b9bd7e132378",
+            "outcome": "survived"
+          },
+          {
+            "id": "605d76967727",
+            "outcome": "killed"
+          },
+          {
+            "id": "6daf5ac4ded4",
+            "outcome": "survived"
+          },
+          {
+            "id": "299efe97be7a",
+            "outcome": "survived"
+          },
+          {
+            "id": "65218808bf42",
+            "outcome": "survived"
+          },
+          {
+            "id": "e365caf97f1a",
+            "outcome": "survived"
+          },
+          {
+            "id": "8cc183be721e",
+            "outcome": "survived"
+          },
+          {
+            "id": "d417166d6a27",
+            "outcome": "survived"
+          },
+          {
+            "id": "b4d17c959a21",
+            "outcome": "survived"
+          },
+          {
+            "id": "eebb9b983649",
+            "outcome": "survived"
+          },
+          {
+            "id": "07683c43d95e",
+            "outcome": "survived"
+          },
+          {
+            "id": "12dceda9df6d",
+            "outcome": "survived"
+          },
+          {
+            "id": "35525f1636d8",
+            "outcome": "survived"
+          },
+          {
+            "id": "5c903c33de9c",
+            "outcome": "survived"
+          },
+          {
+            "id": "ac6d2b552fab",
+            "outcome": "survived"
+          },
+          {
+            "id": "68ee60d1b278",
+            "outcome": "survived"
+          },
+          {
+            "id": "45a9f7b61538",
+            "outcome": "survived"
+          },
+          {
+            "id": "da285785ea7a",
+            "outcome": "survived"
+          },
+          {
+            "id": "ad22d4b74b90",
+            "outcome": "survived"
+          },
+          {
+            "id": "b90bef4d09f3",
+            "outcome": "survived"
+          },
+          {
+            "id": "37ce9d707ae8",
+            "outcome": "survived"
+          },
+          {
+            "id": "514193a6c316",
+            "outcome": "survived"
+          },
+          {
+            "id": "faa0cd6bf357",
+            "outcome": "survived"
+          },
+          {
+            "id": "04844d9ee83e",
+            "outcome": "survived"
+          },
+          {
+            "id": "0d02180e3bfd",
+            "outcome": "survived"
+          },
+          {
+            "id": "8971ae4c6a9a",
+            "outcome": "killed"
+          },
+          {
+            "id": "36bf2a26a3fe",
+            "outcome": "survived"
+          },
+          {
+            "id": "6dc9f91e7b8f",
+            "outcome": "survived"
+          },
+          {
+            "id": "cf446f770073",
+            "outcome": "survived"
+          },
+          {
+            "id": "de074443cb17",
+            "outcome": "survived"
+          },
+          {
+            "id": "1c69b4064943",
+            "outcome": "survived"
+          },
+          {
+            "id": "7597b280f397",
+            "outcome": "survived"
+          },
+          {
+            "id": "48ca39f6d16b",
+            "outcome": "survived"
+          },
+          {
+            "id": "06e1a21d63c7",
+            "outcome": "survived"
+          },
+          {
+            "id": "7f9f8567cf18",
+            "outcome": "survived"
+          },
+          {
+            "id": "16d38ab76b8d",
+            "outcome": "survived"
+          },
+          {
+            "id": "3a99d9d26571",
+            "outcome": "survived"
+          },
+          {
+            "id": "68f76f9226fb",
+            "outcome": "survived"
+          },
+          {
+            "id": "36d5f53e292c",
+            "outcome": "survived"
+          },
+          {
+            "id": "e2130a82f245",
+            "outcome": "survived"
+          },
+          {
+            "id": "1ef292a0d90f",
+            "outcome": "survived"
+          },
+          {
+            "id": "9e63c5dfab0a",
+            "outcome": "survived"
+          },
+          {
+            "id": "ae8e76192c8c",
+            "outcome": "survived"
+          },
+          {
+            "id": "f7bc2165eade",
+            "outcome": "survived"
+          },
+          {
+            "id": "e9ca1416dfd8",
+            "outcome": "survived"
+          },
+          {
+            "id": "cc35d91f69ef",
+            "outcome": "survived"
+          },
+          {
+            "id": "82a404f6fd8d",
+            "outcome": "killed"
+          },
+          {
+            "id": "c59497377a26",
+            "outcome": "survived"
+          },
+          {
+            "id": "a18286485408",
+            "outcome": "killed"
+          },
+          {
+            "id": "7507bd981765",
+            "outcome": "survived"
+          },
+          {
+            "id": "86db8cff851f",
+            "outcome": "survived"
+          },
+          {
+            "id": "1fcf832dcefd",
+            "outcome": "killed"
+          },
+          {
+            "id": "2bbf21b19ac5",
+            "outcome": "survived"
+          },
+          {
+            "id": "e3924b0c5493",
+            "outcome": "killed"
+          },
+          {
+            "id": "a1e13810eb86",
+            "outcome": "survived"
+          },
+          {
+            "id": "49db2a4ccbf9",
+            "outcome": "killed"
+          },
+          {
+            "id": "99a18ad12c41",
+            "outcome": "killed"
+          },
+          {
+            "id": "063a6d90bb1f",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1113f66aa9d",
+            "outcome": "killed"
+          },
+          {
+            "id": "2b52425d8c01",
+            "outcome": "survived"
+          },
+          {
+            "id": "0e57a8b337d7",
+            "outcome": "survived"
+          },
+          {
+            "id": "ee8bd2971e9d",
+            "outcome": "survived"
+          },
+          {
+            "id": "f76d7a59c2f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "cbb4e6fa7671",
+            "outcome": "survived"
+          },
+          {
+            "id": "53f88530ec02",
+            "outcome": "killed"
+          },
+          {
+            "id": "17b3fd1348a5",
+            "outcome": "killed"
+          },
+          {
+            "id": "3853b889af57",
+            "outcome": "survived"
+          },
+          {
+            "id": "bbac22e5a260",
+            "outcome": "killed"
+          },
+          {
+            "id": "2f3ba4b18fe0",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ab0d4ce6c68",
+            "outcome": "survived"
+          },
+          {
+            "id": "004a84968662",
+            "outcome": "survived"
+          },
+          {
+            "id": "a3480d0358e5",
+            "outcome": "survived"
+          },
+          {
+            "id": "c5e1e8daa266",
+            "outcome": "survived"
+          },
+          {
+            "id": "c541460001e4",
+            "outcome": "survived"
+          },
+          {
+            "id": "5f5e486e9dae",
+            "outcome": "survived"
+          },
+          {
+            "id": "1f35316b8435",
+            "outcome": "survived"
+          },
+          {
+            "id": "0008aafb6376",
+            "outcome": "survived"
+          },
+          {
+            "id": "9d40f4fa51ac",
+            "outcome": "survived"
+          },
+          {
+            "id": "1c6f1792b66c",
+            "outcome": "survived"
+          },
+          {
+            "id": "7e48d0c2d33d",
+            "outcome": "survived"
+          },
+          {
+            "id": "7f7d00045784",
+            "outcome": "survived"
+          },
+          {
+            "id": "1f109b3f5db8",
+            "outcome": "killed"
+          },
+          {
+            "id": "cb710b6f8f79",
+            "outcome": "survived"
+          },
+          {
+            "id": "1fd887ce12b5",
+            "outcome": "survived"
+          },
+          {
+            "id": "92e270227d30",
+            "outcome": "survived"
+          },
+          {
+            "id": "b59a97678269",
+            "outcome": "survived"
+          },
+          {
+            "id": "fa0cd59dbf6d",
+            "outcome": "killed"
+          },
+          {
+            "id": "fed6486af049",
+            "outcome": "survived"
+          },
+          {
+            "id": "3dc057330a9f",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a1d1612f6c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "eeeb62639364",
+            "outcome": "survived"
+          },
+          {
+            "id": "073c67f4eaf4",
+            "outcome": "survived"
+          },
+          {
+            "id": "83c9737ce7d4",
+            "outcome": "survived"
+          },
+          {
+            "id": "bf6216b3d24e",
+            "outcome": "survived"
+          },
+          {
+            "id": "07db5ef3501f",
+            "outcome": "survived"
+          },
+          {
+            "id": "b5cf6ec4e66d",
+            "outcome": "survived"
+          },
+          {
+            "id": "f107d387104f",
+            "outcome": "survived"
+          },
+          {
+            "id": "0f45b9886664",
+            "outcome": "survived"
+          },
+          {
+            "id": "bfd9c5525c22",
+            "outcome": "killed"
+          },
+          {
+            "id": "ce63243937b6",
+            "outcome": "killed"
+          },
+          {
+            "id": "93e8297dd5a8",
+            "outcome": "survived"
+          },
+          {
+            "id": "5fefd84e0d73",
+            "outcome": "killed"
+          },
+          {
+            "id": "604bbabf4924",
+            "outcome": "killed"
+          },
+          {
+            "id": "724fa03011eb",
+            "outcome": "killed"
+          },
+          {
+            "id": "68512466ffe8",
+            "outcome": "killed"
+          },
+          {
+            "id": "a7d20543099a",
+            "outcome": "survived"
+          },
+          {
+            "id": "c4ce52f222d3",
+            "outcome": "survived"
+          },
+          {
+            "id": "ad498b90601d",
+            "outcome": "survived"
+          },
+          {
+            "id": "062ebd300126",
+            "outcome": "survived"
+          },
+          {
+            "id": "c9e9d9c354e5",
+            "outcome": "survived"
+          },
+          {
+            "id": "df29d3069ce2",
+            "outcome": "survived"
+          },
+          {
+            "id": "a96184f8d4df",
+            "outcome": "survived"
+          },
+          {
+            "id": "c8c2698125db",
+            "outcome": "survived"
+          },
+          {
+            "id": "7cb2d7b0349d",
+            "outcome": "survived"
+          },
+          {
+            "id": "a8e75af70d27",
+            "outcome": "killed"
+          },
+          {
+            "id": "e4d68ff1cd0e",
+            "outcome": "survived"
+          },
+          {
+            "id": "600dcab783d6",
+            "outcome": "survived"
+          },
+          {
+            "id": "987ef83fa225",
+            "outcome": "survived"
+          },
+          {
+            "id": "5de55841f49a",
+            "outcome": "survived"
+          },
+          {
+            "id": "8c74da8eab54",
+            "outcome": "survived"
+          },
+          {
+            "id": "db10f14d931c",
+            "outcome": "survived"
+          },
+          {
+            "id": "3a22c306ad08",
+            "outcome": "survived"
+          },
+          {
+            "id": "94eb5ad7cda4",
+            "outcome": "killed"
+          },
+          {
+            "id": "97e6e021da15",
+            "outcome": "survived"
+          },
+          {
+            "id": "6a97fcd44bca",
+            "outcome": "survived"
+          },
+          {
+            "id": "789f43d75ac0",
+            "outcome": "survived"
+          },
+          {
+            "id": "bd4728851214",
+            "outcome": "survived"
+          },
+          {
+            "id": "1c63feaa1c76",
+            "outcome": "survived"
+          },
+          {
+            "id": "9e0601451867",
+            "outcome": "survived"
+          },
+          {
+            "id": "6ffed39324de",
+            "outcome": "survived"
+          },
+          {
+            "id": "90ad95705568",
+            "outcome": "survived"
+          },
+          {
+            "id": "ca8942dbd93f",
+            "outcome": "survived"
+          },
+          {
+            "id": "1cecde91828e",
+            "outcome": "survived"
+          },
+          {
+            "id": "ae20273289c8",
+            "outcome": "survived"
+          },
+          {
+            "id": "9762d2eca408",
+            "outcome": "survived"
+          },
+          {
+            "id": "36044aef8f68",
+            "outcome": "survived"
+          },
+          {
+            "id": "7e3e5cd6232b",
+            "outcome": "survived"
+          },
+          {
+            "id": "32d368c359c3",
+            "outcome": "survived"
+          },
+          {
+            "id": "df405a9f5d2c",
+            "outcome": "survived"
+          },
+          {
+            "id": "8bf41b5485a5",
+            "outcome": "survived"
+          },
+          {
+            "id": "5e6eae91814e",
+            "outcome": "survived"
+          },
+          {
+            "id": "144fbd40aa99",
+            "outcome": "survived"
+          },
+          {
+            "id": "756be713be0e",
+            "outcome": "survived"
+          },
+          {
+            "id": "365cda73728a",
+            "outcome": "survived"
+          },
+          {
+            "id": "8080b9b93b73",
+            "outcome": "killed"
+          },
+          {
+            "id": "983c6a0bc09f",
+            "outcome": "survived"
+          },
+          {
+            "id": "a28c760c90b5",
+            "outcome": "survived"
+          },
+          {
+            "id": "91d6bbbd8b69",
+            "outcome": "survived"
+          },
+          {
+            "id": "a3a374a2422f",
+            "outcome": "survived"
+          },
+          {
+            "id": "deb9b853bdeb",
+            "outcome": "survived"
+          },
+          {
+            "id": "b99ebdd843c5",
+            "outcome": "survived"
+          },
+          {
+            "id": "4b99205ef834",
+            "outcome": "survived"
+          },
+          {
+            "id": "9a839132b454",
+            "outcome": "survived"
+          },
+          {
+            "id": "420a1c1bdd34",
+            "outcome": "survived"
+          },
+          {
+            "id": "bb37ead0d202",
+            "outcome": "survived"
+          },
+          {
+            "id": "bfa2dd19d106",
+            "outcome": "survived"
+          },
+          {
+            "id": "392ecb5afb3a",
+            "outcome": "survived"
+          },
+          {
+            "id": "837536776bf5",
+            "outcome": "survived"
+          },
+          {
+            "id": "f527b0814dde",
+            "outcome": "survived"
+          },
+          {
+            "id": "816603c8bb44",
+            "outcome": "survived"
+          },
+          {
+            "id": "5d996db2fecf",
+            "outcome": "survived"
+          },
+          {
+            "id": "d5ae1333279a",
+            "outcome": "survived"
+          },
+          {
+            "id": "fbcace5ea68a",
+            "outcome": "survived"
+          },
+          {
+            "id": "9bbb3582cc99",
+            "outcome": "killed"
+          },
+          {
+            "id": "d99ba4cf3359",
+            "outcome": "survived"
+          },
+          {
+            "id": "831f6bcd67bf",
+            "outcome": "survived"
+          },
+          {
+            "id": "70d9d004cbb3",
+            "outcome": "survived"
+          },
+          {
+            "id": "2c24618cdfed",
+            "outcome": "killed"
+          },
+          {
+            "id": "d429f2796d84",
+            "outcome": "killed"
+          },
+          {
+            "id": "04248f3651c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "0318177999d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "c03fe988f254",
+            "outcome": "killed"
+          },
+          {
+            "id": "674138d8dfbe",
+            "outcome": "killed"
+          },
+          {
+            "id": "8e6045ea193b",
+            "outcome": "survived"
+          },
+          {
+            "id": "2b846f04fd7b",
+            "outcome": "killed"
+          },
+          {
+            "id": "15f1272b557c",
+            "outcome": "survived"
+          },
+          {
+            "id": "33fb02ca4eff",
+            "outcome": "survived"
+          },
+          {
+            "id": "3ebb54699c2f",
+            "outcome": "survived"
+          },
+          {
+            "id": "5f892c7be172",
+            "outcome": "survived"
+          },
+          {
+            "id": "ff4d34752809",
+            "outcome": "survived"
+          },
+          {
+            "id": "6a4abf07c965",
+            "outcome": "survived"
+          },
+          {
+            "id": "ba8df7fe654b",
+            "outcome": "survived"
+          },
+          {
+            "id": "9ec4242d9f49",
+            "outcome": "survived"
+          },
+          {
+            "id": "d66fb18f3561",
+            "outcome": "killed"
+          },
+          {
+            "id": "bf50d0651bf0",
+            "outcome": "killed"
+          },
+          {
+            "id": "3d502c515b89",
+            "outcome": "killed"
+          },
+          {
+            "id": "e7480082e3b7",
+            "outcome": "killed"
+          },
+          {
+            "id": "5fdf0f630a57",
+            "outcome": "survived"
+          },
+          {
+            "id": "da3e26056b1f",
+            "outcome": "survived"
+          },
+          {
+            "id": "de26a5bc7a8f",
+            "outcome": "survived"
+          },
+          {
+            "id": "75eda19060fc",
+            "outcome": "survived"
+          },
+          {
+            "id": "7f676aa7f724",
+            "outcome": "survived"
+          },
+          {
+            "id": "74132c260f67",
+            "outcome": "survived"
+          },
+          {
+            "id": "69d04df5ca6b",
+            "outcome": "survived"
+          },
+          {
+            "id": "6caeef440215",
+            "outcome": "killed"
+          },
+          {
+            "id": "0efd95cad07e",
+            "outcome": "survived"
+          },
+          {
+            "id": "d92c244a70f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "8242002d4306",
+            "outcome": "killed"
+          },
+          {
+            "id": "02d068ddac6a",
+            "outcome": "survived"
+          },
+          {
+            "id": "5ae4cf3492a8",
+            "outcome": "survived"
+          },
+          {
+            "id": "e6202094802b",
+            "outcome": "survived"
+          },
+          {
+            "id": "20863e7e7da5",
+            "outcome": "survived"
+          },
+          {
+            "id": "bf140b91b934",
+            "outcome": "survived"
+          },
+          {
+            "id": "a05f699c4c5c",
+            "outcome": "survived"
+          },
+          {
+            "id": "cb7bead35c64",
+            "outcome": "survived"
+          },
+          {
+            "id": "e0687ea15962",
+            "outcome": "survived"
+          },
+          {
+            "id": "23c5fdda5ce1",
+            "outcome": "killed"
+          },
+          {
+            "id": "f7f6318d42fb",
+            "outcome": "killed"
+          },
+          {
+            "id": "d28fd09772bc",
+            "outcome": "survived"
+          },
+          {
+            "id": "4bc81d063aec",
+            "outcome": "killed"
+          },
+          {
+            "id": "93513ea1a1ac",
+            "outcome": "survived"
+          },
+          {
+            "id": "37c36d128ad5",
+            "outcome": "killed"
+          },
+          {
+            "id": "5500876981d9",
+            "outcome": "survived"
+          },
+          {
+            "id": "3c0ce8b44a82",
+            "outcome": "survived"
+          },
+          {
+            "id": "9a518eb0eba7",
+            "outcome": "survived"
+          },
+          {
+            "id": "494d3cdbae41",
+            "outcome": "survived"
+          },
+          {
+            "id": "1dd119f8a24d",
+            "outcome": "survived"
+          },
+          {
+            "id": "a9cdd494eca0",
+            "outcome": "killed"
+          },
+          {
+            "id": "e18bfe09f219",
+            "outcome": "killed"
+          },
+          {
+            "id": "16c875e2b395",
+            "outcome": "killed"
+          },
+          {
+            "id": "cde954bdfea1",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f1fa5e56dc9",
+            "outcome": "survived"
+          },
+          {
+            "id": "5268b8acf038",
+            "outcome": "survived"
+          },
+          {
+            "id": "aecdfb459543",
+            "outcome": "killed"
+          },
+          {
+            "id": "be89dc2c2500",
+            "outcome": "survived"
+          },
+          {
+            "id": "31fb27ff0a65",
+            "outcome": "survived"
+          },
+          {
+            "id": "39d51dfb0843",
+            "outcome": "killed"
+          },
+          {
+            "id": "4d05206dc803",
+            "outcome": "killed"
+          },
+          {
+            "id": "9508d977f816",
+            "outcome": "killed"
+          },
+          {
+            "id": "f2bd08ed0332",
+            "outcome": "killed"
+          },
+          {
+            "id": "a918a2a98874",
+            "outcome": "killed"
+          },
+          {
+            "id": "60eb3d247cdb",
+            "outcome": "killed"
+          },
+          {
+            "id": "a5c499b58766",
+            "outcome": "killed"
+          },
+          {
+            "id": "913863d23fb0",
+            "outcome": "survived"
+          },
+          {
+            "id": "43eec29733b6",
+            "outcome": "survived"
+          },
+          {
+            "id": "e4d886567c17",
+            "outcome": "survived"
+          },
+          {
+            "id": "2079109b3ea8",
+            "outcome": "survived"
+          },
+          {
+            "id": "970a53fa6270",
+            "outcome": "survived"
+          },
+          {
+            "id": "e1c51fc255a6",
+            "outcome": "killed"
+          },
+          {
+            "id": "e8ecea42654a",
+            "outcome": "survived"
+          },
+          {
+            "id": "4f19b4b42363",
+            "outcome": "survived"
+          },
+          {
+            "id": "b0f1cfee35e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "71ae39ee736f",
+            "outcome": "survived"
+          },
+          {
+            "id": "c4661f1d161b",
+            "outcome": "killed"
+          },
+          {
+            "id": "4f19ddbaf6fa",
+            "outcome": "survived"
+          },
+          {
+            "id": "862672d0860a",
+            "outcome": "survived"
+          },
+          {
+            "id": "7e26418394a1",
+            "outcome": "survived"
+          },
+          {
+            "id": "15ed4a30e05d",
+            "outcome": "survived"
+          },
+          {
+            "id": "1695d0143f25",
+            "outcome": "survived"
+          },
+          {
+            "id": "af4bc5f84074",
+            "outcome": "killed"
+          },
+          {
+            "id": "1de753ebbede",
+            "outcome": "killed"
+          },
+          {
+            "id": "e81696b8e79f",
+            "outcome": "survived"
+          },
+          {
+            "id": "59c716d5696d",
+            "outcome": "killed"
+          },
+          {
+            "id": "a74281b38292",
+            "outcome": "survived"
+          },
+          {
+            "id": "1cf15c4813d4",
+            "outcome": "killed"
+          },
+          {
+            "id": "7166835281f2",
+            "outcome": "survived"
+          },
+          {
+            "id": "80318d43a1e1",
+            "outcome": "survived"
+          },
+          {
+            "id": "c4bb078dcc0c",
+            "outcome": "survived"
+          },
+          {
+            "id": "56c2efed8d56",
+            "outcome": "survived"
+          },
+          {
+            "id": "689ec6a82370",
+            "outcome": "survived"
+          },
+          {
+            "id": "2b3fe3621afc",
+            "outcome": "survived"
+          },
+          {
+            "id": "f71f62c0c017",
+            "outcome": "survived"
+          },
+          {
+            "id": "35ffd22d0205",
+            "outcome": "survived"
+          },
+          {
+            "id": "378f9b053a2b",
+            "outcome": "survived"
+          },
+          {
+            "id": "bfd6c1c76cca",
+            "outcome": "survived"
+          },
+          {
+            "id": "bc03aff184bf",
+            "outcome": "survived"
+          },
+          {
+            "id": "132fd6bb692e",
+            "outcome": "survived"
+          },
+          {
+            "id": "f89db03bd3ad",
+            "outcome": "killed"
+          },
+          {
+            "id": "ee71dcb7808a",
+            "outcome": "survived"
+          },
+          {
+            "id": "1f5f7f63c463",
+            "outcome": "survived"
+          },
+          {
+            "id": "b261294f9f40",
+            "outcome": "survived"
+          },
+          {
+            "id": "7ca4aa82c8a3",
+            "outcome": "survived"
+          },
+          {
+            "id": "458c495bffed",
+            "outcome": "survived"
+          },
+          {
+            "id": "c168125dc028",
+            "outcome": "survived"
+          },
+          {
+            "id": "ff3031f09cd1",
+            "outcome": "survived"
+          },
+          {
+            "id": "715957d18313",
+            "outcome": "survived"
+          },
+          {
+            "id": "26b97f686987",
+            "outcome": "survived"
+          },
+          {
+            "id": "3845a1b60e97",
+            "outcome": "survived"
+          },
+          {
+            "id": "8799151adad2",
+            "outcome": "survived"
+          },
+          {
+            "id": "19bbc8b865b8",
+            "outcome": "survived"
+          },
+          {
+            "id": "d6b015ba5966",
+            "outcome": "survived"
+          },
+          {
+            "id": "f22fe6c7f6d1",
+            "outcome": "survived"
+          },
+          {
+            "id": "22d2951bae5e",
+            "outcome": "killed"
+          },
+          {
+            "id": "d19232f03be4",
+            "outcome": "survived"
+          },
+          {
+            "id": "32eb61371880",
+            "outcome": "survived"
+          },
+          {
+            "id": "28bb38fdf516",
+            "outcome": "survived"
+          },
+          {
+            "id": "cd7e6d0877fc",
+            "outcome": "survived"
+          },
+          {
+            "id": "753741e6252c",
+            "outcome": "survived"
+          },
+          {
+            "id": "d7635e847325",
+            "outcome": "killed"
+          },
+          {
+            "id": "e43f3c1dcd2e",
+            "outcome": "survived"
+          },
+          {
+            "id": "6614cf904bc7",
+            "outcome": "survived"
+          },
+          {
+            "id": "8bce19544ddc",
+            "outcome": "survived"
+          },
+          {
+            "id": "017acf7cc37c",
+            "outcome": "survived"
+          },
+          {
+            "id": "0b6923c0f26b",
+            "outcome": "survived"
+          },
+          {
+            "id": "58215150586a",
+            "outcome": "survived"
+          },
+          {
+            "id": "6ac5499a4599",
+            "outcome": "survived"
+          },
+          {
+            "id": "cd971bf9764f",
+            "outcome": "survived"
+          },
+          {
+            "id": "11d72030c407",
+            "outcome": "survived"
+          },
+          {
+            "id": "79bc8dedb67f",
+            "outcome": "survived"
+          },
+          {
+            "id": "7ef02be4c7a4",
+            "outcome": "survived"
+          },
+          {
+            "id": "58e715ce0dea",
+            "outcome": "survived"
+          },
+          {
+            "id": "c8c6ec64680f",
+            "outcome": "survived"
+          },
+          {
+            "id": "5d6e78f2b5dc",
+            "outcome": "survived"
+          },
+          {
+            "id": "d10b41005b92",
+            "outcome": "survived"
+          },
+          {
+            "id": "4498c03cbe2a",
+            "outcome": "survived"
+          },
+          {
+            "id": "e5cbe20bf8e4",
+            "outcome": "survived"
+          },
+          {
+            "id": "2cecbf789a5f",
+            "outcome": "survived"
+          },
+          {
+            "id": "874a602fe0dc",
+            "outcome": "survived"
+          },
+          {
+            "id": "ae6255febebb",
+            "outcome": "killed"
+          },
+          {
+            "id": "7c8f3a432ca5",
+            "outcome": "survived"
+          },
+          {
+            "id": "c5d402c531ed",
+            "outcome": "survived"
+          },
+          {
+            "id": "f5ce10168381",
+            "outcome": "survived"
+          },
+          {
+            "id": "bf49adf5694c",
+            "outcome": "killed"
+          },
+          {
+            "id": "57369c9459aa",
+            "outcome": "killed"
+          },
+          {
+            "id": "270c1f8bd406",
+            "outcome": "killed"
+          },
+          {
+            "id": "054025a42d73",
+            "outcome": "survived"
+          },
+          {
+            "id": "9a187f3c8efa",
+            "outcome": "survived"
+          },
+          {
+            "id": "0a933f46f617",
+            "outcome": "survived"
+          },
+          {
+            "id": "9adf5039d87d",
+            "outcome": "survived"
+          },
+          {
+            "id": "ad7b5e3de6ee",
+            "outcome": "killed"
+          },
+          {
+            "id": "97fb605f2f8c",
+            "outcome": "killed"
+          },
+          {
+            "id": "91ae7e3e5338",
+            "outcome": "survived"
+          },
+          {
+            "id": "195cb04191c0",
+            "outcome": "killed"
+          },
+          {
+            "id": "5208b866ddf0",
+            "outcome": "killed"
+          },
+          {
+            "id": "9c8b013e17ca",
+            "outcome": "survived"
+          },
+          {
+            "id": "d72a88044940",
+            "outcome": "survived"
+          },
+          {
+            "id": "3de3b80a9cc3",
+            "outcome": "survived"
+          },
+          {
+            "id": "6063c44bcf24",
+            "outcome": "killed"
+          },
+          {
+            "id": "87bfe8ccbf4d",
+            "outcome": "killed"
+          },
+          {
+            "id": "22e7ec563e99",
+            "outcome": "survived"
+          },
+          {
+            "id": "53231b317f33",
+            "outcome": "survived"
+          },
+          {
+            "id": "e785b413eef1",
+            "outcome": "survived"
+          },
+          {
+            "id": "d26f652f01c3",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/ub-quality-lint.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "ba7e17de18d22423ba187089072f72d5dd4bd0d507e29a6fa9190b4d7f0eef4a",
+          "after": "bcb9cbb71fe413b54a2ac6c9f624f2997129877a27fa0a4e35b8db7ad33cdf0f"
+        }
+      }
+    },
+    {
+      "path": "tests/ub-quality-lint.test.cjs",
+      "test": true,
+      "sha256": "ddaeedf7e37ddeef8a933169fc0b5b08407a516fbe5cd3ee45df61182c733b43"
+    },
+    {
+      "path": "tests/ub-quality.test.cjs",
+      "test": true,
+      "sha256": "b7dcf44e51b2aab58f8d3dd8e432a3d5e55c9d980ae17d5863327e1aab6a8cd6"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/analisi-statica/04_integrazione/output/logs/lcov.info",
+    "sha256": "0a04143b74e305b3c4fd00d9215d9658d6fd16928b02a3db2ef9d16af5ae57b9"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/analisi-statica/04_integrazione/output/logs/crapper.log",
+      "logSha256": "dbea96b9a982b23a6317e949ed5f3552c4f3193af26ce93c98748396e90c9c58"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/analisi-statica/04_integrazione/output/logs/dryer.log",
+      "logSha256": "edfcd30427ebbddb228ae9f07b1b5f81359764bd5ffe7b511e3355bdccb6dcc7"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/analisi-statica/04_integrazione/output/logs/mutator.log",
+      "logSha256": "a989bba633fe4735ac5945fb6ebadf05b97960dc3dd1cc40adfde3e9463f4225"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/analisi-statica/04_integrazione/output/logs/dry.edn",
+      "sha256": "faace9879fc652690f4bb78bcf66e6ad48330bdb8f31b5a78986192ddc4a07ab"
+    },
+    "corpus": {
+      "count": 220,
+      "sha256": "b93f77235251abe81b609e752f47cf225293705b5cf70471f27beb082351c55a"
+    },
+    "analyzed": [
+      {
+        "file": "tools/ub-quality/ub-quality.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ub-quality-lint.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/ub-quality.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [
+      {
+        "id": "f3c9783b5c12",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": "tests/ub-quality-lint.test.cjs",
+          "start": 12,
+          "end": 15,
+          "sha256": "7c063bc38f38674032e054abd89b2ee76f4b46f4ea825f34cf6020dfa8547da1"
+        },
+        "right": {
+          "file": "tests/ub-quality-metrics.test.cjs",
+          "start": 21,
+          "end": 24,
+          "sha256": "7c063bc38f38674032e054abd89b2ee76f4b46f4ea825f34cf6020dfa8547da1"
+        }
+      },
+      {
+        "id": "7c4fa1f07ff5",
+        "score": 1,
+        "touched": true,
+        "left": {
+          "file": "tests/ub-quality-lint.test.cjs",
+          "start": 12,
+          "end": 15,
+          "sha256": "7c063bc38f38674032e054abd89b2ee76f4b46f4ea825f34cf6020dfa8547da1"
+        },
+        "right": {
+          "file": "tests/ub-quality.test.cjs",
+          "start": 249,
+          "end": 252,
+          "sha256": "ec047b22d41778b0fd0e162d140ccfcf733bb48f06589089b3c6d61ce9712f67"
+        }
+      },
+      {
+        "id": "357d3dbe394e",
+        "score": 0.844444444444,
+        "touched": true,
+        "left": {
+          "file": "tests/ub-quality-lint.test.cjs",
+          "start": 12,
+          "end": 15,
+          "sha256": "7c063bc38f38674032e054abd89b2ee76f4b46f4ea825f34cf6020dfa8547da1"
+        },
+        "right": {
+          "file": "tests/ub-quality-select-ts.test.cjs",
+          "start": 23,
+          "end": 26,
+          "sha256": "dbc85c4496fe9d43d4842002551659fbae2b88ed16226af992d0f18676fb30a6"
+        }
+      }
+    ],
+    "untouched": 123
+  },
+  "crap": [
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkSetAndHash",
+      "line": 1442,
+      "endLine": 1453,
+      "crap": 90
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkModeB",
+      "line": 1460,
+      "endLine": 1465,
+      "crap": 56
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkPairAB",
+      "line": 1476,
+      "endLine": 1483,
+      "crap": 56
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "deriveLines",
+      "line": 560,
+      "endLine": 567,
+      "crap": 56
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkBC",
+      "line": 1500,
+      "endLine": 1507,
+      "crap": 42
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkTimeouts",
+      "line": 1509,
+      "endLine": 1515,
+      "crap": 42
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "planFrom",
+      "line": 593,
+      "endLine": 599,
+      "crap": 42
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "testsArePrefix",
+      "line": 569,
+      "endLine": 574,
+      "crap": 42
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "executedOf",
+      "line": 684,
+      "endLine": 691,
+      "crap": 40.768
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "rangesOf",
+      "line": 654,
+      "endLine": 659,
+      "crap": 40.768
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "mayReach",
+      "line": 484,
+      "endLine": 498,
+      "crap": 32.088
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "needsProbe",
+      "line": 754,
+      "endLine": 757,
+      "crap": 32.088
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkModeA",
+      "line": 1455,
+      "endLine": 1458,
+      "crap": 30
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkModes",
+      "line": 1467,
+      "endLine": 1470,
+      "crap": 30
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkPairBC",
+      "line": 1492,
+      "endLine": 1498,
+      "crap": 30
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cmdCompare",
+      "line": 1538,
+      "endLine": 1546,
+      "crap": 30
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "configRemaps",
+      "line": 522,
+      "endLine": 529,
+      "crap": 30
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "packageJestRemaps",
+      "line": 510,
+      "endLine": 517,
+      "crap": 30
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "mutateFile",
+      "line": 779,
+      "endLine": 792,
+      "crap": 24.432
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkHost",
+      "line": 1517,
+      "endLine": 1519,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "decodeKey",
+      "line": 199,
+      "endLine": 207,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isRealPackage",
+      "line": 443,
+      "endLine": 448,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "nextFiles",
+      "line": 464,
+      "endLine": 468,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "probeForms",
+      "line": 761,
+      "endLine": 766,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "reuseOf",
+      "line": 576,
+      "endLine": 581,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "shellCandidates",
+      "line": 111,
+      "endLine": 118,
+      "crap": 20
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runMutators",
+      "line": 794,
+      "endLine": 815,
+      "crap": 19.125
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "preflight",
+      "line": 1275,
+      "endLine": 1288,
+      "crap": 17.8
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runDryer",
+      "line": 1163,
+      "endLine": 1188,
+      "crap": 17.8
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "typecheckStep",
+      "line": 905,
+      "endLine": 922,
+      "crap": 17.8
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cacheOf",
+      "line": 619,
+      "endLine": 624,
+      "crap": 15.5469
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runTsc",
+      "line": 882,
+      "endLine": 886,
+      "crap": 15.5469
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "judgeTsc",
+      "line": 891,
+      "endLine": 903,
+      "crap": 15.4019
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cmdRun",
+      "line": 1407,
+      "endLine": 1427,
+      "crap": 13.125
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "corpusFiles",
+      "line": 1046,
+      "endLine": 1057,
+      "crap": 12.7172
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "touchedUncovered",
+      "line": 745,
+      "endLine": 751,
+      "crap": 12.4074
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parseRunArgs",
+      "line": 94,
+      "endLine": 109,
+      "crap": 12.096
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkAB",
+      "line": 1485,
+      "endLine": 1490,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "diffOutcome",
+      "line": 1472,
+      "endLine": 1474,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "dryHits",
+      "line": 1016,
+      "endLine": 1018,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "formLines",
+      "line": 258,
+      "endLine": 261,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "linesPlan",
+      "line": 589,
+      "endLine": 591,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parseForms",
+      "line": 218,
+      "endLine": 229,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "remapConfigNames",
+      "line": 504,
+      "endLine": 508,
+      "crap": 12
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "canonicalPlan",
+      "line": 693,
+      "endLine": 696,
+      "crap": 10.75
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "mutatorSources",
+      "line": 1345,
+      "endLine": 1352,
+      "crap": 10.75
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "scanFile",
+      "line": 473,
+      "endLine": 481,
+      "crap": 10.75
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "prepareMetrics",
+      "line": 1232,
+      "endLine": 1241,
+      "crap": 10.4
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "invokeMutator",
+      "line": 661,
+      "endLine": 669,
+      "crap": 8.7407
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "planMode",
+      "line": 601,
+      "endLine": 604,
+      "crap": 8.7407
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "resolveWorkers",
+      "line": 1294,
+      "endLine": 1299,
+      "crap": 8.7407
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "resumeMetrics",
+      "line": 1225,
+      "endLine": 1229,
+      "crap": 8.7407
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "spaceProblem",
+      "line": 1306,
+      "endLine": 1310,
+      "crap": 8.7407
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "withScratch",
+      "line": 1383,
+      "endLine": 1397,
+      "crap": 8.7407
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runTool",
+      "line": 163,
+      "endLine": 174,
+      "crap": 8.7023
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "collectReceipt",
+      "line": 817,
+      "endLine": 840,
+      "crap": 8.3847
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "buildInvocation",
+      "line": 124,
+      "endLine": 133,
+      "crap": 8.0481
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runReceipt",
+      "line": 966,
+      "endLine": 987,
+      "crap": 7.456
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runLint",
+      "line": 937,
+      "endLine": 946,
+      "crap": 7.049
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parseTsc",
+      "line": 862,
+      "endLine": 871,
+      "crap": 6.5625
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "abortRun",
+      "line": 1338,
+      "endLine": 1343,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "candidateNames",
+      "line": 419,
+      "endLine": 425,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkSpace",
+      "line": 1312,
+      "endLine": 1320,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkTimeoutsAndHost",
+      "line": 1521,
+      "endLine": 1526,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cmdCheck",
+      "line": 65,
+      "endLine": 77,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "drySubjects",
+      "line": 1020,
+      "endLine": 1028,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "fileMap",
+      "line": 1434,
+      "endLine": 1436,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "findShell",
+      "line": 120,
+      "endLine": 122,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "finishMetrics",
+      "line": 1253,
+      "endLine": 1263,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "gitList",
+      "line": 1039,
+      "endLine": 1043,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isEperm",
+      "line": 135,
+      "endLine": 137,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "packageName",
+      "line": 437,
+      "endLine": 440,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parseOutcomes",
+      "line": 209,
+      "endLine": 216,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "provenIrrelevant",
+      "line": 454,
+      "endLine": 456,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "relInTmp",
+      "line": 1074,
+      "endLine": 1078,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "sameSet",
+      "line": 1438,
+      "endLine": 1440,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "selectTests",
+      "line": 537,
+      "endLine": 544,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "tscBroken",
+      "line": 888,
+      "endLine": 888,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "tscPrereqs",
+      "line": 876,
+      "endLine": 880,
+      "crap": 6
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "lintFailure",
+      "line": 930,
+      "endLine": 935,
+      "crap": 5.9259
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "loadReview",
+      "line": 647,
+      "endLine": 652,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "mayRemap",
+      "line": 532,
+      "endLine": 535,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "mutatorArgs",
+      "line": 606,
+      "endLine": 610,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "relToRoot",
+      "line": 343,
+      "endLine": 348,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "stdioFor",
+      "line": 145,
+      "endLine": 148,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "testsFor",
+      "line": 737,
+      "endLine": 743,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "writeCopy",
+      "line": 1059,
+      "endLine": 1065,
+      "crap": 5.6667
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "runGuarded",
+      "line": 1354,
+      "endLine": 1376,
+      "crap": 5.5831
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "failureReason",
+      "line": 139,
+      "endLine": 143,
+      "crap": 5.2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "canaryRead",
+      "line": 1100,
+      "endLine": 1107,
+      "crap": 5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "dryPairs",
+      "line": 1127,
+      "endLine": 1137,
+      "crap": 5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "relay",
+      "line": 158,
+      "endLine": 161,
+      "crap": 4.5926
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "minFreeLine",
+      "line": 1402,
+      "endLine": 1405,
+      "crap": 4.128
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "invokeRetry",
+      "line": 768,
+      "endLine": 772,
+      "crap": 4.125
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isInside",
+      "line": 1378,
+      "endLine": 1381,
+      "crap": 4.125
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "stageIdOf",
+      "line": 304,
+      "endLine": 311,
+      "crap": 4.125
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "generateLcov",
+      "line": 360,
+      "endLine": 371,
+      "crap": 4
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "lintStep",
+      "line": 957,
+      "endLine": 964,
+      "crap": 4
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "noteMin",
+      "line": 1322,
+      "endLine": 1327,
+      "crap": 4
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "orderTests",
+      "line": 552,
+      "endLine": 556,
+      "crap": 4
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "timeoutsOf",
+      "line": 612,
+      "endLine": 617,
+      "crap": 3.3333
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "buildReceipt",
+      "line": 313,
+      "endLine": 337,
+      "crap": 3.1406
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "nodeCheck",
+      "line": 1109,
+      "endLine": 1113,
+      "crap": 3.1406
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "coveredBy",
+      "line": 584,
+      "endLine": 584,
+      "crap": 3
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isCanarySide",
+      "line": 1097,
+      "endLine": 1097,
+      "crap": 3
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parseCrapEdn",
+      "line": 193,
+      "endLine": 197,
+      "crap": 3
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "specsOf",
+      "line": 433,
+      "endLine": 435,
+      "crap": 3
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "staleSource",
+      "line": 587,
+      "endLine": 587,
+      "crap": 3
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cpusOf",
+      "line": 1399,
+      "endLine": 1399,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "defaultToolsDir",
+      "line": 22,
+      "endLine": 24,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "executedFor",
+      "line": 698,
+      "endLine": 706,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "firstPlan",
+      "line": 774,
+      "endLine": 777,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "listEdn",
+      "line": 242,
+      "endLine": 244,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "measure",
+      "line": 1301,
+      "endLine": 1304,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "mutationOf",
+      "line": 710,
+      "endLine": 735,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "nodeVersionOf",
+      "line": 373,
+      "endLine": 373,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parkMetrics",
+      "line": 1243,
+      "endLine": 1251,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "readBuf",
+      "line": 415,
+      "endLine": 415,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "readDryEdn",
+      "line": 1080,
+      "endLine": 1085,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "readText",
+      "line": 1329,
+      "endLine": 1331,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "realOf",
+      "line": 1035,
+      "endLine": 1037,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "receiptFileOf",
+      "line": 1400,
+      "endLine": 1400,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "receiptForFile",
+      "line": 283,
+      "endLine": 290,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "sizeOfTest",
+      "line": 548,
+      "endLine": 550,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "writeLintLog",
+      "line": 948,
+      "endLine": 954,
+      "crap": 2.5
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isMarked",
+      "line": 1207,
+      "endLine": 1211,
+      "crap": 2.1481
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "loadCrap",
+      "line": 250,
+      "endLine": 254,
+      "crap": 2.1481
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "main",
+      "line": 1548,
+      "endLine": 1563,
+      "crap": 2.1481
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "logProblem",
+      "line": 1333,
+      "endLine": 1336,
+      "crap": 2.0625
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "analyzedOf",
+      "line": 1115,
+      "endLine": 1120,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "attempt",
+      "line": 1196,
+      "endLine": 1203,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cloneLines",
+      "line": 49,
+      "endLine": 51,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "cmdPlan",
+      "line": 79,
+      "endLine": 84,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "compareReceipts",
+      "line": 1528,
+      "endLine": 1536,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "copyName",
+      "line": 1012,
+      "endLine": 1012,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "crapOf",
+      "line": 263,
+      "endLine": 269,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "defaultDeps",
+      "line": 90,
+      "endLine": 92,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "fileEntries",
+      "line": 297,
+      "endLine": 301,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "hasNestedGit",
+      "line": 1030,
+      "endLine": 1033,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isDir",
+      "line": 1213,
+      "endLine": 1219,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isDone",
+      "line": 759,
+      "endLine": 759,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isFile",
+      "line": 416,
+      "endLine": 416,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isPathSpec",
+      "line": 451,
+      "endLine": 451,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isRelevant",
+      "line": 31,
+      "endLine": 33,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isWorkspaceConfig",
+      "line": 520,
+      "endLine": 520,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "markMetrics",
+      "line": 1221,
+      "endLine": 1223,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "normalizeLcovFile",
+      "line": 354,
+      "endLine": 358,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "outcomeLinesOf",
+      "line": 679,
+      "endLine": 682,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "outcomeMap",
+      "line": 1431,
+      "endLine": 1431,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "parseMutateEdn",
+      "line": 231,
+      "endLine": 240,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "readState",
+      "line": 632,
+      "endLine": 634,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "readUtf8",
+      "line": 502,
+      "endLine": 502,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "resolveAll",
+      "line": 428,
+      "endLine": 431,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "saveLog",
+      "line": 152,
+      "endLine": 156,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "sideOf",
+      "line": 1122,
+      "endLine": 1125,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "startsOf",
+      "line": 675,
+      "endLine": 677,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "supportsTool",
+      "line": 35,
+      "endLine": 37,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "survivorsOf",
+      "line": 271,
+      "endLine": 275,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "survivorsOfMutation",
+      "line": 1432,
+      "endLine": 1432,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "textOf",
+      "line": 150,
+      "endLine": 150,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "touches",
+      "line": 558,
+      "endLine": 558,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "unfollowedKeeps",
+      "line": 459,
+      "endLine": 461,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "withCoverageDir",
+      "line": 377,
+      "endLine": 386,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "withMetricsDir",
+      "line": 1265,
+      "endLine": 1272,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "writeState",
+      "line": 636,
+      "endLine": 639,
+      "crap": 2
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "buildPlan",
+      "line": 39,
+      "endLine": 47,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "checkTools",
+      "line": 26,
+      "endLine": 29,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "corpusDigest",
+      "line": 1139,
+      "endLine": 1142,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "describePlan",
+      "line": 61,
+      "endLine": 63,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "describeSkipped",
+      "line": 57,
+      "endLine": 59,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "docsOf",
+      "line": 671,
+      "endLine": 673,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "dryArgs",
+      "line": 1159,
+      "endLine": 1161,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "dryRecord",
+      "line": 1144,
+      "endLine": 1157,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "escapeRe",
+      "line": 409,
+      "endLine": 409,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "followedFile",
+      "line": 470,
+      "endLine": 470,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "formatCommand",
+      "line": 53,
+      "endLine": 55,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "hasRelativeImport",
+      "line": 501,
+      "endLine": 501,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "hasRemapWord",
+      "line": 500,
+      "endLine": 500,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "inFamily",
+      "line": 1013,
+      "endLine": 1013,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isBuiltin",
+      "line": 450,
+      "endLine": 450,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isCanaryFile",
+      "line": 1014,
+      "endLine": 1014,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "isWinRoot",
+      "line": 339,
+      "endLine": 339,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "lineCount",
+      "line": 1011,
+      "endLine": 1011,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "linesCsv",
+      "line": 583,
+      "endLine": 583,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "linesOfSubjects",
+      "line": 1093,
+      "endLine": 1095,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "lintScript",
+      "line": 928,
+      "endLine": 928,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "loadMutateDocs",
+      "line": 246,
+      "endLine": 248,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "makeCopies",
+      "line": 1067,
+      "endLine": 1072,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "namespaceOf",
+      "line": 256,
+      "endLine": 256,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "needsTypecheck",
+      "line": 874,
+      "endLine": 874,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "normEol",
+      "line": 1010,
+      "endLine": 1010,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "normalizeLcov",
+      "line": 350,
+      "endLine": 352,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "planPaths",
+      "line": 873,
+      "endLine": 873,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "prereqErrors",
+      "line": 848,
+      "endLine": 851,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "rawSha",
+      "line": 178,
+      "endLine": 178,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "relativeCands",
+      "line": 1087,
+      "endLine": 1091,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "removeStaleCrap",
+      "line": 389,
+      "endLine": 392,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "sameJson",
+      "line": 414,
+      "endLine": 414,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "shortSha",
+      "line": 179,
+      "endLine": 179,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "snapshotSha",
+      "line": 641,
+      "endLine": 645,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "sourcesOf",
+      "line": 375,
+      "endLine": 375,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "stateFile",
+      "line": 630,
+      "endLine": 630,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "stemOf",
+      "line": 546,
+      "endLine": 546,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "sum",
+      "line": 708,
+      "endLine": 708,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "syncParts",
+      "line": 626,
+      "endLine": 628,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "toPosix",
+      "line": 180,
+      "endLine": 180,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "toolEntry",
+      "line": 292,
+      "endLine": 295,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "uncoveredOf",
+      "line": 277,
+      "endLine": 281,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "warnMetrics",
+      "line": 1205,
+      "endLine": 1205,
+      "crap": 1
+    },
+    {
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "name": "writeAtomic",
+      "line": 394,
+      "endLine": 398,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "62ee433785b5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/analyzedOf",
+      "start": 46761,
+      "end": 46763,
+      "line": 1115,
+      "endLine": 1120
+    },
+    {
+      "id": "c285c6a9fce0",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildInvocation",
+      "start": 4979,
+      "end": 4982,
+      "line": 124,
+      "endLine": 133
+    },
+    {
+      "id": "e1db7aaeea35",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildInvocation",
+      "start": 5030,
+      "end": 5032,
+      "line": 124,
+      "endLine": 133
+    },
+    {
+      "id": "f9068f4f257d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildInvocation",
+      "start": 5070,
+      "end": 5072,
+      "line": 124,
+      "endLine": 133
+    },
+    {
+      "id": "f67a78c707a9",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildInvocation",
+      "start": 5149,
+      "end": 5151,
+      "line": 124,
+      "endLine": 133
+    },
+    {
+      "id": "302a285b063e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildPlan",
+      "start": 1830,
+      "end": 1831,
+      "line": 39,
+      "endLine": 47
+    },
+    {
+      "id": "f24275d4489d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildPlan",
+      "start": 1882,
+      "end": 1883,
+      "line": 39,
+      "endLine": 47
+    },
+    {
+      "id": "72b5e4bdd851",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/buildPlan",
+      "start": 2130,
+      "end": 2131,
+      "line": 39,
+      "endLine": 47
+    },
+    {
+      "id": "75ee4e38018d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cacheOf",
+      "start": 24762,
+      "end": 24766,
+      "line": 619,
+      "endLine": 624
+    },
+    {
+      "id": "851e6ff91921",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cacheOf",
+      "start": 24884,
+      "end": 24886,
+      "line": 619,
+      "endLine": 624
+    },
+    {
+      "id": "2bc59809093c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cacheOf",
+      "start": 24898,
+      "end": 24901,
+      "line": 619,
+      "endLine": 624
+    },
+    {
+      "id": "f5046edd1b8e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cacheOf",
+      "start": 24902,
+      "end": 24903,
+      "line": 619,
+      "endLine": 624
+    },
+    {
+      "id": "80f3d65ad1cd",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/canaryRead",
+      "start": 46094,
+      "end": 46096,
+      "line": 1100,
+      "endLine": 1107
+    },
+    {
+      "id": "d3999477a36f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/canonicalPlan",
+      "start": 27801,
+      "end": 27802,
+      "line": 693,
+      "endLine": 696
+    },
+    {
+      "id": "552570a3660c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/canonicalPlan",
+      "start": 27812,
+      "end": 27814,
+      "line": 693,
+      "endLine": 696
+    },
+    {
+      "id": "cf3f165678e8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/canonicalPlan",
+      "start": 27825,
+      "end": 27828,
+      "line": 693,
+      "endLine": 696
+    },
+    {
+      "id": "cd01dbddb7c2",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cmdRun",
+      "start": 57014,
+      "end": 57019,
+      "line": 1407,
+      "endLine": 1427
+    },
+    {
+      "id": "bb9eb9c24d94",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cmdRun",
+      "start": 57028,
+      "end": 57029,
+      "line": 1407,
+      "endLine": 1427
+    },
+    {
+      "id": "0cbeaf7a8fe2",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cmdRun",
+      "start": 57914,
+      "end": 57915,
+      "line": 1407,
+      "endLine": 1427
+    },
+    {
+      "id": "b9bd7e132378",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/copyName",
+      "start": 42533,
+      "end": 42535,
+      "line": 1012,
+      "endLine": 1012
+    },
+    {
+      "id": "6daf5ac4ded4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44115,
+      "end": 44117,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "299efe97be7a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44118,
+      "end": 44119,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "65218808bf42",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44141,
+      "end": 44143,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "e365caf97f1a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44144,
+      "end": 44145,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "8cc183be721e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44315,
+      "end": 44318,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "d417166d6a27",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44324,
+      "end": 44326,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "b4d17c959a21",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44350,
+      "end": 44355,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "eebb9b983649",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/corpusFiles",
+      "start": 44388,
+      "end": 44392,
+      "line": 1046,
+      "endLine": 1057
+    },
+    {
+      "id": "07683c43d95e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/coveredBy",
+      "start": 23216,
+      "end": 23219,
+      "line": 584,
+      "endLine": 584
+    },
+    {
+      "id": "12dceda9df6d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/coveredBy",
+      "start": 23225,
+      "end": 23227,
+      "line": 584,
+      "endLine": 584
+    },
+    {
+      "id": "35525f1636d8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/coveredBy",
+      "start": 23235,
+      "end": 23237,
+      "line": 584,
+      "endLine": 584
+    },
+    {
+      "id": "5c903c33de9c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cpusOf",
+      "start": 56425,
+      "end": 56428,
+      "line": 1399,
+      "endLine": 1399
+    },
+    {
+      "id": "ac6d2b552fab",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/crapOf",
+      "start": 9956,
+      "end": 9959,
+      "line": 263,
+      "endLine": 269
+    },
+    {
+      "id": "68ee60d1b278",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/crapOf",
+      "start": 9960,
+      "end": 9961,
+      "line": 263,
+      "endLine": 269
+    },
+    {
+      "id": "45a9f7b61538",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/defaultToolsDir",
+      "start": 1237,
+      "end": 1239,
+      "line": 22,
+      "endLine": 24
+    },
+    {
+      "id": "da285785ea7a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/docsOf",
+      "start": 26966,
+      "end": 26969,
+      "line": 671,
+      "endLine": 673
+    },
+    {
+      "id": "ad22d4b74b90",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47143,
+      "end": 47144,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "b90bef4d09f3",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47172,
+      "end": 47174,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "37ce9d707ae8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47175,
+      "end": 47176,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "514193a6c316",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47250,
+      "end": 47252,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "faa0cd6bf357",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47286,
+      "end": 47288,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "04844d9ee83e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47362,
+      "end": 47364,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "0d02180e3bfd",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "start": 47631,
+      "end": 47632,
+      "line": 1127,
+      "endLine": 1137
+    },
+    {
+      "id": "36bf2a26a3fe",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 42924,
+      "end": 42926,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "6dc9f91e7b8f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 42958,
+      "end": 42961,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "cf446f770073",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 43054,
+      "end": 43055,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "de074443cb17",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 43069,
+      "end": 43071,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "1c69b4064943",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 43105,
+      "end": 43107,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "7597b280f397",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 43108,
+      "end": 43109,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "48ca39f6d16b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/drySubjects",
+      "start": 43133,
+      "end": 43135,
+      "line": 1020,
+      "endLine": 1028
+    },
+    {
+      "id": "06e1a21d63c7",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedFor",
+      "start": 28023,
+      "end": 28026,
+      "line": 698,
+      "endLine": 706
+    },
+    {
+      "id": "7f9f8567cf18",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedFor",
+      "start": 28149,
+      "end": 28152,
+      "line": 698,
+      "endLine": 706
+    },
+    {
+      "id": "16d38ab76b8d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27520,
+      "end": 27523,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "3a99d9d26571",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27637,
+      "end": 27640,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "68f76f9226fb",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27641,
+      "end": 27642,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "36d5f53e292c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27645,
+      "end": 27646,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "e2130a82f245",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27651,
+      "end": 27652,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "1ef292a0d90f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27667,
+      "end": 27670,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "9e63c5dfab0a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27671,
+      "end": 27672,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "ae8e76192c8c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27673,
+      "end": 27675,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "f7bc2165eade",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27678,
+      "end": 27680,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "e9ca1416dfd8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27720,
+      "end": 27722,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "cc35d91f69ef",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/executedOf",
+      "start": 27725,
+      "end": 27727,
+      "line": 684,
+      "endLine": 691
+    },
+    {
+      "id": "c59497377a26",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/failureReason",
+      "start": 5768,
+      "end": 5770,
+      "line": 139,
+      "endLine": 143
+    },
+    {
+      "id": "7507bd981765",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/failureReason",
+      "start": 5861,
+      "end": 5863,
+      "line": 139,
+      "endLine": 143
+    },
+    {
+      "id": "86db8cff851f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/finishMetrics",
+      "start": 51386,
+      "end": 51387,
+      "line": 1253,
+      "endLine": 1263
+    },
+    {
+      "id": "2bbf21b19ac5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/firstPlan",
+      "start": 31573,
+      "end": 31576,
+      "line": 774,
+      "endLine": 777
+    },
+    {
+      "id": "a1e13810eb86",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/generateLcov",
+      "start": 13948,
+      "end": 13952,
+      "line": 360,
+      "endLine": 371
+    },
+    {
+      "id": "2b52425d8c01",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/generateLcov",
+      "start": 14354,
+      "end": 14355,
+      "line": 360,
+      "endLine": 371
+    },
+    {
+      "id": "0e57a8b337d7",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/generateLcov",
+      "start": 14356,
+      "end": 14357,
+      "line": 360,
+      "endLine": 371
+    },
+    {
+      "id": "ee8bd2971e9d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/gitList",
+      "start": 43674,
+      "end": 43675,
+      "line": 1039,
+      "endLine": 1043
+    },
+    {
+      "id": "cbb4e6fa7671",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/gitList",
+      "start": 43695,
+      "end": 43697,
+      "line": 1039,
+      "endLine": 1043
+    },
+    {
+      "id": "3853b889af57",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/gitList",
+      "start": 43713,
+      "end": 43715,
+      "line": 1039,
+      "endLine": 1043
+    },
+    {
+      "id": "6ab0d4ce6c68",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/invokeMutator",
+      "start": 26866,
+      "end": 26868,
+      "line": 661,
+      "endLine": 669
+    },
+    {
+      "id": "004a84968662",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/invokeRetry",
+      "start": 31359,
+      "end": 31361,
+      "line": 768,
+      "endLine": 772
+    },
+    {
+      "id": "a3480d0358e5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/invokeRetry",
+      "start": 31362,
+      "end": 31363,
+      "line": 768,
+      "endLine": 772
+    },
+    {
+      "id": "c5e1e8daa266",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isCanaryFile",
+      "start": 42664,
+      "end": 42667,
+      "line": 1014,
+      "endLine": 1014
+    },
+    {
+      "id": "c541460001e4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isCanarySide",
+      "start": 45850,
+      "end": 45852,
+      "line": 1097,
+      "endLine": 1097
+    },
+    {
+      "id": "5f5e486e9dae",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isCanarySide",
+      "start": 45872,
+      "end": 45874,
+      "line": 1097,
+      "endLine": 1097
+    },
+    {
+      "id": "1f35316b8435",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isCanarySide",
+      "start": 45883,
+      "end": 45884,
+      "line": 1097,
+      "endLine": 1097
+    },
+    {
+      "id": "0008aafb6376",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isDir",
+      "start": 50241,
+      "end": 50246,
+      "line": 1213,
+      "endLine": 1219
+    },
+    {
+      "id": "9d40f4fa51ac",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isDone",
+      "start": 30859,
+      "end": 30862,
+      "line": 759,
+      "endLine": 759
+    },
+    {
+      "id": "1c6f1792b66c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isDone",
+      "start": 30863,
+      "end": 30864,
+      "line": 759,
+      "endLine": 759
+    },
+    {
+      "id": "7e48d0c2d33d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isDone",
+      "start": 30865,
+      "end": 30867,
+      "line": 759,
+      "endLine": 759
+    },
+    {
+      "id": "7f7d00045784",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isDone",
+      "start": 30873,
+      "end": 30876,
+      "line": 759,
+      "endLine": 759
+    },
+    {
+      "id": "cb710b6f8f79",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isEperm",
+      "start": 5572,
+      "end": 5575,
+      "line": 135,
+      "endLine": 137
+    },
+    {
+      "id": "1fd887ce12b5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isEperm",
+      "start": 5585,
+      "end": 5587,
+      "line": 135,
+      "endLine": 137
+    },
+    {
+      "id": "92e270227d30",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isEperm",
+      "start": 5619,
+      "end": 5621,
+      "line": 135,
+      "endLine": 137
+    },
+    {
+      "id": "b59a97678269",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isFile",
+      "start": 16493,
+      "end": 16498,
+      "line": 416,
+      "endLine": 416
+    },
+    {
+      "id": "fed6486af049",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isInside",
+      "start": 55622,
+      "end": 55624,
+      "line": 1378,
+      "endLine": 1381
+    },
+    {
+      "id": "eeeb62639364",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isInside",
+      "start": 55651,
+      "end": 55652,
+      "line": 1378,
+      "endLine": 1381
+    },
+    {
+      "id": "073c67f4eaf4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isMarked",
+      "start": 50068,
+      "end": 50071,
+      "line": 1207,
+      "endLine": 1211
+    },
+    {
+      "id": "83c9737ce7d4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isMarked",
+      "start": 50129,
+      "end": 50132,
+      "line": 1207,
+      "endLine": 1211
+    },
+    {
+      "id": "bf6216b3d24e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isPathSpec",
+      "start": 17835,
+      "end": 17837,
+      "line": 451,
+      "endLine": 451
+    },
+    {
+      "id": "07db5ef3501f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isRelevant",
+      "start": 1539,
+      "end": 1541,
+      "line": 31,
+      "endLine": 33
+    },
+    {
+      "id": "b5cf6ec4e66d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isRelevant",
+      "start": 1542,
+      "end": 1543,
+      "line": 31,
+      "endLine": 33
+    },
+    {
+      "id": "f107d387104f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isWorkspaceConfig",
+      "start": 20489,
+      "end": 20492,
+      "line": 520,
+      "endLine": 520
+    },
+    {
+      "id": "0f45b9886664",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isWorkspaceConfig",
+      "start": 20512,
+      "end": 20514,
+      "line": 520,
+      "endLine": 520
+    },
+    {
+      "id": "93e8297dd5a8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/judgeTsc",
+      "start": 37975,
+      "end": 37976,
+      "line": 891,
+      "endLine": 903
+    },
+    {
+      "id": "a7d20543099a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/markMetrics",
+      "start": 50292,
+      "end": 50293,
+      "line": 1221,
+      "endLine": 1223
+    },
+    {
+      "id": "c4ce52f222d3",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayReach",
+      "start": 19290,
+      "end": 19293,
+      "line": 484,
+      "endLine": 498
+    },
+    {
+      "id": "ad498b90601d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayReach",
+      "start": 19309,
+      "end": 19313,
+      "line": 484,
+      "endLine": 498
+    },
+    {
+      "id": "062ebd300126",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayReach",
+      "start": 19377,
+      "end": 19378,
+      "line": 484,
+      "endLine": 498
+    },
+    {
+      "id": "c9e9d9c354e5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayReach",
+      "start": 19434,
+      "end": 19438,
+      "line": 484,
+      "endLine": 498
+    },
+    {
+      "id": "df29d3069ce2",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayReach",
+      "start": 19510,
+      "end": 19514,
+      "line": 484,
+      "endLine": 498
+    },
+    {
+      "id": "a96184f8d4df",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayReach",
+      "start": 19555,
+      "end": 19560,
+      "line": 484,
+      "endLine": 498
+    },
+    {
+      "id": "c8c2698125db",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayRemap",
+      "start": 20999,
+      "end": 21002,
+      "line": 532,
+      "endLine": 535
+    },
+    {
+      "id": "7cb2d7b0349d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mayRemap",
+      "start": 21025,
+      "end": 21027,
+      "line": 532,
+      "endLine": 535
+    },
+    {
+      "id": "e4d68ff1cd0e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/measure",
+      "start": 52929,
+      "end": 52930,
+      "line": 1301,
+      "endLine": 1304
+    },
+    {
+      "id": "600dcab783d6",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/measure",
+      "start": 52931,
+      "end": 52932,
+      "line": 1301,
+      "endLine": 1304
+    },
+    {
+      "id": "987ef83fa225",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/minFreeLine",
+      "start": 56634,
+      "end": 56636,
+      "line": 1402,
+      "endLine": 1405
+    },
+    {
+      "id": "5de55841f49a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/minFreeLine",
+      "start": 56650,
+      "end": 56653,
+      "line": 1402,
+      "endLine": 1405
+    },
+    {
+      "id": "8c74da8eab54",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/minFreeLine",
+      "start": 56752,
+      "end": 56755,
+      "line": 1402,
+      "endLine": 1405
+    },
+    {
+      "id": "db10f14d931c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mutateFile",
+      "start": 32346,
+      "end": 32349,
+      "line": 779,
+      "endLine": 792
+    },
+    {
+      "id": "3a22c306ad08",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mutateFile",
+      "start": 32446,
+      "end": 32448,
+      "line": 779,
+      "endLine": 792
+    },
+    {
+      "id": "97e6e021da15",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mutationOf",
+      "start": 29534,
+      "end": 29537,
+      "line": 710,
+      "endLine": 735
+    },
+    {
+      "id": "6a97fcd44bca",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mutatorArgs",
+      "start": 24226,
+      "end": 24229,
+      "line": 606,
+      "endLine": 610
+    },
+    {
+      "id": "789f43d75ac0",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mutatorSources",
+      "start": 54446,
+      "end": 54448,
+      "line": 1345,
+      "endLine": 1352
+    },
+    {
+      "id": "bd4728851214",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/mutatorSources",
+      "start": 54505,
+      "end": 54507,
+      "line": 1345,
+      "endLine": 1352
+    },
+    {
+      "id": "1c63feaa1c76",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30652,
+      "end": 30654,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "9e0601451867",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30655,
+      "end": 30656,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "6ffed39324de",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30693,
+      "end": 30695,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "90ad95705568",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30699,
+      "end": 30702,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "ca8942dbd93f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30716,
+      "end": 30721,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "1cecde91828e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30745,
+      "end": 30748,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "ae20273289c8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30749,
+      "end": 30750,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "9762d2eca408",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30751,
+      "end": 30753,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "36044aef8f68",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30754,
+      "end": 30755,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "7e3e5cd6232b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30761,
+      "end": 30763,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "32d368c359c3",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30764,
+      "end": 30765,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "df405a9f5d2c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30783,
+      "end": 30785,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "8bf41b5485a5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/needsProbe",
+      "start": 30811,
+      "end": 30814,
+      "line": 754,
+      "endLine": 757
+    },
+    {
+      "id": "5e6eae91814e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/nodeCheck",
+      "start": 46382,
+      "end": 46383,
+      "line": 1109,
+      "endLine": 1113
+    },
+    {
+      "id": "144fbd40aa99",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/nodeCheck",
+      "start": 46561,
+      "end": 46564,
+      "line": 1109,
+      "endLine": 1113
+    },
+    {
+      "id": "756be713be0e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/nodeCheck",
+      "start": 46587,
+      "end": 46588,
+      "line": 1109,
+      "endLine": 1113
+    },
+    {
+      "id": "365cda73728a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/nodeVersionOf",
+      "start": 14463,
+      "end": 14465,
+      "line": 373,
+      "endLine": 373
+    },
+    {
+      "id": "983c6a0bc09f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/noteMin",
+      "start": 53713,
+      "end": 53716,
+      "line": 1322,
+      "endLine": 1327
+    },
+    {
+      "id": "a28c760c90b5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/noteMin",
+      "start": 53789,
+      "end": 53792,
+      "line": 1322,
+      "endLine": 1327
+    },
+    {
+      "id": "91d6bbbd8b69",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/noteMin",
+      "start": 53829,
+      "end": 53832,
+      "line": 1322,
+      "endLine": 1327
+    },
+    {
+      "id": "a3a374a2422f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 21938,
+      "end": 21941,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "deb9b853bdeb",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 21945,
+      "end": 21947,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "b99ebdd843c5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 21958,
+      "end": 21961,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "4b99205ef834",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 21969,
+      "end": 21970,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "9a839132b454",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 21973,
+      "end": 21974,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "420a1c1bdd34",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 22054,
+      "end": 22055,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "bb37ead0d202",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 22063,
+      "end": 22065,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "bfa2dd19d106",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/orderTests",
+      "start": 22073,
+      "end": 22074,
+      "line": 552,
+      "endLine": 556
+    },
+    {
+      "id": "392ecb5afb3a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/outcomeLinesOf",
+      "start": 27248,
+      "end": 27249,
+      "line": 679,
+      "endLine": 682
+    },
+    {
+      "id": "837536776bf5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/outcomeLinesOf",
+      "start": 27255,
+      "end": 27257,
+      "line": 679,
+      "endLine": 682
+    },
+    {
+      "id": "f527b0814dde",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/outcomeLinesOf",
+      "start": 27355,
+      "end": 27356,
+      "line": 679,
+      "endLine": 682
+    },
+    {
+      "id": "816603c8bb44",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/outcomeLinesOf",
+      "start": 27358,
+      "end": 27361,
+      "line": 679,
+      "endLine": 682
+    },
+    {
+      "id": "5d996db2fecf",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/outcomeMap",
+      "start": 58144,
+      "end": 58146,
+      "line": 1431,
+      "endLine": 1431
+    },
+    {
+      "id": "d5ae1333279a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parkMetrics",
+      "start": 51107,
+      "end": 51111,
+      "line": 1243,
+      "endLine": 1251
+    },
+    {
+      "id": "fbcace5ea68a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parkMetrics",
+      "start": 51120,
+      "end": 51124,
+      "line": 1243,
+      "endLine": 1251
+    },
+    {
+      "id": "d99ba4cf3359",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseCrapEdn",
+      "start": 7821,
+      "end": 7824,
+      "line": 193,
+      "endLine": 197
+    },
+    {
+      "id": "831f6bcd67bf",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseCrapEdn",
+      "start": 7830,
+      "end": 7832,
+      "line": 193,
+      "endLine": 197
+    },
+    {
+      "id": "70d9d004cbb3",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseCrapEdn",
+      "start": 7840,
+      "end": 7843,
+      "line": 193,
+      "endLine": 197
+    },
+    {
+      "id": "8e6045ea193b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseRunArgs",
+      "start": 4157,
+      "end": 4161,
+      "line": 94,
+      "endLine": 109
+    },
+    {
+      "id": "15f1272b557c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseRunArgs",
+      "start": 4211,
+      "end": 4215,
+      "line": 94,
+      "endLine": 109
+    },
+    {
+      "id": "33fb02ca4eff",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseRunArgs",
+      "start": 4303,
+      "end": 4306,
+      "line": 94,
+      "endLine": 109
+    },
+    {
+      "id": "3ebb54699c2f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseTsc",
+      "start": 36070,
+      "end": 36071,
+      "line": 862,
+      "endLine": 871
+    },
+    {
+      "id": "5f892c7be172",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseTsc",
+      "start": 36093,
+      "end": 36094,
+      "line": 862,
+      "endLine": 871
+    },
+    {
+      "id": "ff4d34752809",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/planMode",
+      "start": 23997,
+      "end": 23999,
+      "line": 601,
+      "endLine": 604
+    },
+    {
+      "id": "6a4abf07c965",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/planMode",
+      "start": 24000,
+      "end": 24001,
+      "line": 601,
+      "endLine": 604
+    },
+    {
+      "id": "ba8df7fe654b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/planMode",
+      "start": 24023,
+      "end": 24025,
+      "line": 601,
+      "endLine": 604
+    },
+    {
+      "id": "9ec4242d9f49",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/planMode",
+      "start": 24029,
+      "end": 24032,
+      "line": 601,
+      "endLine": 604
+    },
+    {
+      "id": "5fdf0f630a57",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/preflight",
+      "start": 52227,
+      "end": 52228,
+      "line": 1275,
+      "endLine": 1288
+    },
+    {
+      "id": "da3e26056b1f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/prepareMetrics",
+      "start": 50759,
+      "end": 50761,
+      "line": 1232,
+      "endLine": 1241
+    },
+    {
+      "id": "de26a5bc7a8f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/prepareMetrics",
+      "start": 50762,
+      "end": 50763,
+      "line": 1232,
+      "endLine": 1241
+    },
+    {
+      "id": "75eda19060fc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/prepareMetrics",
+      "start": 50788,
+      "end": 50793,
+      "line": 1232,
+      "endLine": 1241
+    },
+    {
+      "id": "7f676aa7f724",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/prepareMetrics",
+      "start": 50831,
+      "end": 50832,
+      "line": 1232,
+      "endLine": 1241
+    },
+    {
+      "id": "74132c260f67",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/prepareMetrics",
+      "start": 50988,
+      "end": 50992,
+      "line": 1232,
+      "endLine": 1241
+    },
+    {
+      "id": "69d04df5ca6b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/prereqErrors",
+      "start": 35268,
+      "end": 35272,
+      "line": 848,
+      "endLine": 851
+    },
+    {
+      "id": "0efd95cad07e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/rangesOf",
+      "start": 26204,
+      "end": 26207,
+      "line": 654,
+      "endLine": 659
+    },
+    {
+      "id": "02d068ddac6a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/rangesOf",
+      "start": 26317,
+      "end": 26319,
+      "line": 654,
+      "endLine": 659
+    },
+    {
+      "id": "5ae4cf3492a8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/rangesOf",
+      "start": 26329,
+      "end": 26332,
+      "line": 654,
+      "endLine": 659
+    },
+    {
+      "id": "e6202094802b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/rangesOf",
+      "start": 26335,
+      "end": 26337,
+      "line": 654,
+      "endLine": 659
+    },
+    {
+      "id": "20863e7e7da5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/rangesOf",
+      "start": 26377,
+      "end": 26380,
+      "line": 654,
+      "endLine": 659
+    },
+    {
+      "id": "bf140b91b934",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/rangesOf",
+      "start": 26387,
+      "end": 26389,
+      "line": 654,
+      "endLine": 659
+    },
+    {
+      "id": "a05f699c4c5c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/receiptForFile",
+      "start": 10756,
+      "end": 10759,
+      "line": 283,
+      "endLine": 290
+    },
+    {
+      "id": "cb7bead35c64",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/relToRoot",
+      "start": 13293,
+      "end": 13294,
+      "line": 343,
+      "endLine": 348
+    },
+    {
+      "id": "e0687ea15962",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/relToRoot",
+      "start": 13323,
+      "end": 13326,
+      "line": 343,
+      "endLine": 348
+    },
+    {
+      "id": "d28fd09772bc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/removeStaleCrap",
+      "start": 15173,
+      "end": 15177,
+      "line": 389,
+      "endLine": 392
+    },
+    {
+      "id": "93513ea1a1ac",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/resolveWorkers",
+      "start": 52525,
+      "end": 52528,
+      "line": 1294,
+      "endLine": 1299
+    },
+    {
+      "id": "5500876981d9",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/resolveWorkers",
+      "start": 52624,
+      "end": 52625,
+      "line": 1294,
+      "endLine": 1299
+    },
+    {
+      "id": "3c0ce8b44a82",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/resolveWorkers",
+      "start": 52632,
+      "end": 52633,
+      "line": 1294,
+      "endLine": 1299
+    },
+    {
+      "id": "9a518eb0eba7",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/resolveWorkers",
+      "start": 52634,
+      "end": 52635,
+      "line": 1294,
+      "endLine": 1299
+    },
+    {
+      "id": "494d3cdbae41",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/resumeMetrics",
+      "start": 50543,
+      "end": 50544,
+      "line": 1225,
+      "endLine": 1229
+    },
+    {
+      "id": "1dd119f8a24d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runDryer",
+      "start": 48726,
+      "end": 48728,
+      "line": 1163,
+      "endLine": 1188
+    },
+    {
+      "id": "9f1fa5e56dc9",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runDryer",
+      "start": 49560,
+      "end": 49564,
+      "line": 1163,
+      "endLine": 1188
+    },
+    {
+      "id": "5268b8acf038",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runGuarded",
+      "start": 54697,
+      "end": 54700,
+      "line": 1354,
+      "endLine": 1376
+    },
+    {
+      "id": "be89dc2c2500",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runGuarded",
+      "start": 55253,
+      "end": 55257,
+      "line": 1354,
+      "endLine": 1376
+    },
+    {
+      "id": "31fb27ff0a65",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runGuarded",
+      "start": 55353,
+      "end": 55355,
+      "line": 1354,
+      "endLine": 1376
+    },
+    {
+      "id": "913863d23fb0",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 32921,
+      "end": 32923,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "43eec29733b6",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 33131,
+      "end": 33132,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "e4d886567c17",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 33133,
+      "end": 33134,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "2079109b3ea8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 33157,
+      "end": 33160,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "970a53fa6270",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 33255,
+      "end": 33257,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "e8ecea42654a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 33471,
+      "end": 33472,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "4f19b4b42363",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runMutators",
+      "start": 33473,
+      "end": 33474,
+      "line": 794,
+      "endLine": 815
+    },
+    {
+      "id": "71ae39ee736f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runReceipt",
+      "start": 41154,
+      "end": 41156,
+      "line": 966,
+      "endLine": 987
+    },
+    {
+      "id": "4f19ddbaf6fa",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runTool",
+      "start": 6747,
+      "end": 6748,
+      "line": 163,
+      "endLine": 174
+    },
+    {
+      "id": "862672d0860a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runTool",
+      "start": 6899,
+      "end": 6902,
+      "line": 163,
+      "endLine": 174
+    },
+    {
+      "id": "7e26418394a1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runTool",
+      "start": 6913,
+      "end": 6915,
+      "line": 163,
+      "endLine": 174
+    },
+    {
+      "id": "15ed4a30e05d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runTool",
+      "start": 7038,
+      "end": 7039,
+      "line": 163,
+      "endLine": 174
+    },
+    {
+      "id": "1695d0143f25",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runTsc",
+      "start": 36894,
+      "end": 36895,
+      "line": 882,
+      "endLine": 886
+    },
+    {
+      "id": "e81696b8e79f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/runTsc",
+      "start": 36960,
+      "end": 36962,
+      "line": 882,
+      "endLine": 886
+    },
+    {
+      "id": "a74281b38292",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sameJson",
+      "start": 16305,
+      "end": 16308,
+      "line": 414,
+      "endLine": 414
+    },
+    {
+      "id": "7166835281f2",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/scanFile",
+      "start": 18746,
+      "end": 18749,
+      "line": 473,
+      "endLine": 481
+    },
+    {
+      "id": "80318d43a1e1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/scanFile",
+      "start": 18771,
+      "end": 18775,
+      "line": 473,
+      "endLine": 481
+    },
+    {
+      "id": "c4bb078dcc0c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/scanFile",
+      "start": 18859,
+      "end": 18863,
+      "line": 473,
+      "endLine": 481
+    },
+    {
+      "id": "56c2efed8d56",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/scanFile",
+      "start": 18977,
+      "end": 18981,
+      "line": 473,
+      "endLine": 481
+    },
+    {
+      "id": "689ec6a82370",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/selectTests",
+      "start": 21209,
+      "end": 21211,
+      "line": 537,
+      "endLine": 544
+    },
+    {
+      "id": "2b3fe3621afc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/selectTests",
+      "start": 21540,
+      "end": 21541,
+      "line": 537,
+      "endLine": 544
+    },
+    {
+      "id": "f71f62c0c017",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/shortSha",
+      "start": 7231,
+      "end": 7232,
+      "line": 179,
+      "endLine": 179
+    },
+    {
+      "id": "35ffd22d0205",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sizeOfTest",
+      "start": 21822,
+      "end": 21823,
+      "line": 548,
+      "endLine": 550
+    },
+    {
+      "id": "378f9b053a2b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/snapshotSha",
+      "start": 25826,
+      "end": 25829,
+      "line": 641,
+      "endLine": 645
+    },
+    {
+      "id": "bfd6c1c76cca",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sourcesOf",
+      "start": 14613,
+      "end": 14614,
+      "line": 375,
+      "endLine": 375
+    },
+    {
+      "id": "bc03aff184bf",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/spaceProblem",
+      "start": 53005,
+      "end": 53006,
+      "line": 1306,
+      "endLine": 1310
+    },
+    {
+      "id": "132fd6bb692e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/spaceProblem",
+      "start": 53135,
+      "end": 53138,
+      "line": 1306,
+      "endLine": 1310
+    },
+    {
+      "id": "ee71dcb7808a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/spaceProblem",
+      "start": 53156,
+      "end": 53157,
+      "line": 1306,
+      "endLine": 1310
+    },
+    {
+      "id": "1f5f7f63c463",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/specsOf",
+      "start": 17205,
+      "end": 17207,
+      "line": 433,
+      "endLine": 435
+    },
+    {
+      "id": "b261294f9f40",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/specsOf",
+      "start": 17213,
+      "end": 17215,
+      "line": 433,
+      "endLine": 435
+    },
+    {
+      "id": "7ca4aa82c8a3",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/staleSource",
+      "start": 23379,
+      "end": 23381,
+      "line": 587,
+      "endLine": 587
+    },
+    {
+      "id": "458c495bffed",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/staleSource",
+      "start": 23394,
+      "end": 23397,
+      "line": 587,
+      "endLine": 587
+    },
+    {
+      "id": "c168125dc028",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/staleSource",
+      "start": 23408,
+      "end": 23410,
+      "line": 587,
+      "endLine": 587
+    },
+    {
+      "id": "ff3031f09cd1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/staleSource",
+      "start": 23411,
+      "end": 23412,
+      "line": 587,
+      "endLine": 587
+    },
+    {
+      "id": "715957d18313",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/startsOf",
+      "start": 27034,
+      "end": 27036,
+      "line": 675,
+      "endLine": 677
+    },
+    {
+      "id": "26b97f686987",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/startsOf",
+      "start": 27089,
+      "end": 27090,
+      "line": 675,
+      "endLine": 677
+    },
+    {
+      "id": "3845a1b60e97",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/startsOf",
+      "start": 27092,
+      "end": 27095,
+      "line": 675,
+      "endLine": 677
+    },
+    {
+      "id": "8799151adad2",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/stdioFor",
+      "start": 6006,
+      "end": 6009,
+      "line": 145,
+      "endLine": 148
+    },
+    {
+      "id": "19bbc8b865b8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sum",
+      "start": 28461,
+      "end": 28462,
+      "line": 708,
+      "endLine": 708
+    },
+    {
+      "id": "d6b015ba5966",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sum",
+      "start": 28471,
+      "end": 28472,
+      "line": 708,
+      "endLine": 708
+    },
+    {
+      "id": "f22fe6c7f6d1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/supportsTool",
+      "start": 1621,
+      "end": 1624,
+      "line": 35,
+      "endLine": 37
+    },
+    {
+      "id": "d19232f03be4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/survivorsOfMutation",
+      "start": 58230,
+      "end": 58232,
+      "line": 1432,
+      "endLine": 1432
+    },
+    {
+      "id": "32eb61371880",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/survivorsOfMutation",
+      "start": 58261,
+      "end": 58264,
+      "line": 1432,
+      "endLine": 1432
+    },
+    {
+      "id": "28bb38fdf516",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/syncParts",
+      "start": 25200,
+      "end": 25204,
+      "line": 626,
+      "endLine": 628
+    },
+    {
+      "id": "cd7e6d0877fc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/syncParts",
+      "start": 25219,
+      "end": 25223,
+      "line": 626,
+      "endLine": 628
+    },
+    {
+      "id": "753741e6252c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/testsFor",
+      "start": 29854,
+      "end": 29857,
+      "line": 737,
+      "endLine": 743
+    },
+    {
+      "id": "e43f3c1dcd2e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24551,
+      "end": 24552,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "6614cf904bc7",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24554,
+      "end": 24557,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "8bce19544ddc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24578,
+      "end": 24579,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "017acf7cc37c",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24615,
+      "end": 24616,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "0b6923c0f26b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24618,
+      "end": 24621,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "58215150586a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24630,
+      "end": 24632,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "6ac5499a4599",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24633,
+      "end": 24634,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "cd971bf9764f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/timeoutsOf",
+      "start": 24646,
+      "end": 24647,
+      "line": 612,
+      "endLine": 617
+    },
+    {
+      "id": "11d72030c407",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30261,
+      "end": 30264,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "79bc8dedb67f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30273,
+      "end": 30275,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "7ef02be4c7a4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30298,
+      "end": 30300,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "58e715ce0dea",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30333,
+      "end": 30335,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "c8c6ec64680f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30341,
+      "end": 30343,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "5d6e78f2b5dc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30388,
+      "end": 30390,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "d10b41005b92",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30396,
+      "end": 30398,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "4498c03cbe2a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touchedUncovered",
+      "start": 30399,
+      "end": 30400,
+      "line": 745,
+      "endLine": 751
+    },
+    {
+      "id": "e5cbe20bf8e4",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touches",
+      "start": 22160,
+      "end": 22162,
+      "line": 558,
+      "endLine": 558
+    },
+    {
+      "id": "2cecbf789a5f",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touches",
+      "start": 22173,
+      "end": 22175,
+      "line": 558,
+      "endLine": 558
+    },
+    {
+      "id": "874a602fe0dc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/touches",
+      "start": 22178,
+      "end": 22180,
+      "line": 558,
+      "endLine": 558
+    },
+    {
+      "id": "7c8f3a432ca5",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscBroken",
+      "start": 37099,
+      "end": 37101,
+      "line": 888,
+      "endLine": 888
+    },
+    {
+      "id": "c5d402c531ed",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscBroken",
+      "start": 37135,
+      "end": 37138,
+      "line": 888,
+      "endLine": 888
+    },
+    {
+      "id": "f5ce10168381",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscBroken",
+      "start": 37145,
+      "end": 37147,
+      "line": 888,
+      "endLine": 888
+    },
+    {
+      "id": "054025a42d73",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscBroken",
+      "start": 37163,
+      "end": 37164,
+      "line": 888,
+      "endLine": 888
+    },
+    {
+      "id": "9a187f3c8efa",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscPrereqs",
+      "start": 36547,
+      "end": 36548,
+      "line": 876,
+      "endLine": 880
+    },
+    {
+      "id": "0a933f46f617",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscPrereqs",
+      "start": 36570,
+      "end": 36572,
+      "line": 876,
+      "endLine": 880
+    },
+    {
+      "id": "9adf5039d87d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/tscPrereqs",
+      "start": 36573,
+      "end": 36574,
+      "line": 876,
+      "endLine": 880
+    },
+    {
+      "id": "91ae7e3e5338",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/typecheckStep",
+      "start": 38257,
+      "end": 38258,
+      "line": 905,
+      "endLine": 922
+    },
+    {
+      "id": "9c8b013e17ca",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/uncoveredOf",
+      "start": 10498,
+      "end": 10499,
+      "line": 277,
+      "endLine": 281
+    },
+    {
+      "id": "d72a88044940",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/uncoveredOf",
+      "start": 10500,
+      "end": 10501,
+      "line": 277,
+      "endLine": 281
+    },
+    {
+      "id": "3de3b80a9cc3",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/withCoverageDir",
+      "start": 14736,
+      "end": 14737,
+      "line": 377,
+      "endLine": 386
+    },
+    {
+      "id": "22e7ec563e99",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/withCoverageDir",
+      "start": 14924,
+      "end": 14928,
+      "line": 377,
+      "endLine": 386
+    },
+    {
+      "id": "53231b317f33",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/withScratch",
+      "start": 56255,
+      "end": 56259,
+      "line": 1383,
+      "endLine": 1397
+    },
+    {
+      "id": "e785b413eef1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/withScratch",
+      "start": 56268,
+      "end": 56272,
+      "line": 1383,
+      "endLine": 1397
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "dc56d6fd0adc",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cmdCheck",
+      "line": 65,
+      "endLine": 77,
+      "count": 2
+    },
+    {
+      "id": "3786ba750cac",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cmdPlan",
+      "line": 79,
+      "endLine": 84,
+      "count": 1
+    },
+    {
+      "id": "5c0daba50b92",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/shellCandidates",
+      "line": 111,
+      "endLine": 118,
+      "count": 4
+    },
+    {
+      "id": "df1b78ba50d8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/findShell",
+      "line": 120,
+      "endLine": 122,
+      "count": 1
+    },
+    {
+      "id": "36a052709228",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/decodeKey",
+      "line": 199,
+      "endLine": 207,
+      "count": 2
+    },
+    {
+      "id": "4bb928096c8d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseOutcomes",
+      "line": 209,
+      "endLine": 216,
+      "count": 1
+    },
+    {
+      "id": "805e70ab4ba0",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/parseForms",
+      "line": 218,
+      "endLine": 229,
+      "count": 3
+    },
+    {
+      "id": "66f11731afeb",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/formLines",
+      "line": 258,
+      "endLine": 261,
+      "count": 1
+    },
+    {
+      "id": "3a36542ade52",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/survivorsOf",
+      "line": 271,
+      "endLine": 275,
+      "count": 1
+    },
+    {
+      "id": "26987802b334",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/stageIdOf",
+      "line": 304,
+      "endLine": 311,
+      "count": 1
+    },
+    {
+      "id": "8c63e1f5a976",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/candidateNames",
+      "line": 419,
+      "endLine": 425,
+      "count": 5
+    },
+    {
+      "id": "457e503fcefb",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/packageName",
+      "line": 437,
+      "endLine": 440,
+      "count": 2
+    },
+    {
+      "id": "80490dc66a28",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/isRealPackage",
+      "line": 443,
+      "endLine": 448,
+      "count": 4
+    },
+    {
+      "id": "9a707aadd5ba",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/provenIrrelevant",
+      "line": 454,
+      "endLine": 456,
+      "count": 1
+    },
+    {
+      "id": "3457acf29c29",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/unfollowedKeeps",
+      "line": 459,
+      "endLine": 461,
+      "count": 1
+    },
+    {
+      "id": "2dd6eaba01ae",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/nextFiles",
+      "line": 464,
+      "endLine": 468,
+      "count": 1
+    },
+    {
+      "id": "057a754336d1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/remapConfigNames",
+      "line": 504,
+      "endLine": 508,
+      "count": 2
+    },
+    {
+      "id": "23b250c9495d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/packageJestRemaps",
+      "line": 510,
+      "endLine": 517,
+      "count": 5
+    },
+    {
+      "id": "fd918e1a4b68",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/configRemaps",
+      "line": 522,
+      "endLine": 529,
+      "count": 5
+    },
+    {
+      "id": "d3b597085208",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/deriveLines",
+      "line": 560,
+      "endLine": 567,
+      "count": 10
+    },
+    {
+      "id": "495751c6ca6d",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/testsArePrefix",
+      "line": 569,
+      "endLine": 574,
+      "count": 8
+    },
+    {
+      "id": "7185e24693a0",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/reuseOf",
+      "line": 576,
+      "endLine": 581,
+      "count": 1
+    },
+    {
+      "id": "50ef0f75e85a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/linesPlan",
+      "line": 589,
+      "endLine": 591,
+      "count": 2
+    },
+    {
+      "id": "3b5eb6868fd0",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/planFrom",
+      "line": 593,
+      "endLine": 599,
+      "count": 2
+    },
+    {
+      "id": "bd0e1075d00b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/writeState",
+      "line": 636,
+      "endLine": 639,
+      "count": 1
+    },
+    {
+      "id": "88db217f7464",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/probeForms",
+      "line": 761,
+      "endLine": 766,
+      "count": 2
+    },
+    {
+      "id": "d9b29559b433",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/typecheckStep",
+      "line": 905,
+      "endLine": 922,
+      "count": 2
+    },
+    {
+      "id": "c7a193eb9e80",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryHits",
+      "line": 1016,
+      "endLine": 1018,
+      "count": 5
+    },
+    {
+      "id": "184e3faea9d7",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/hasNestedGit",
+      "line": 1030,
+      "endLine": 1033,
+      "count": 6
+    },
+    {
+      "id": "e550fe1dd413",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/relInTmp",
+      "line": 1074,
+      "endLine": 1078,
+      "count": 2
+    },
+    {
+      "id": "3f9a4a22ad85",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/canaryRead",
+      "line": 1100,
+      "endLine": 1107,
+      "count": 3
+    },
+    {
+      "id": "a8e991133e92",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sideOf",
+      "line": 1122,
+      "endLine": 1125,
+      "count": 2
+    },
+    {
+      "id": "d7729ebd407e",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/dryPairs",
+      "line": 1127,
+      "endLine": 1137,
+      "count": 1
+    },
+    {
+      "id": "e4e580108ca9",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/finishMetrics",
+      "line": 1253,
+      "endLine": 1263,
+      "count": 1
+    },
+    {
+      "id": "5d908aa45d08",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/preflight",
+      "line": 1275,
+      "endLine": 1288,
+      "count": 2
+    },
+    {
+      "id": "57c63d7e6ac7",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/resolveWorkers",
+      "line": 1294,
+      "endLine": 1299,
+      "count": 1
+    },
+    {
+      "id": "b736fb11677a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/abortRun",
+      "line": 1338,
+      "endLine": 1343,
+      "count": 3
+    },
+    {
+      "id": "7d6b6db52957",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/withScratch",
+      "line": 1383,
+      "endLine": 1397,
+      "count": 1
+    },
+    {
+      "id": "ada2dfd5e6c6",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/fileMap",
+      "line": 1434,
+      "endLine": 1436,
+      "count": 1
+    },
+    {
+      "id": "0ab2f58d0399",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/sameSet",
+      "line": 1438,
+      "endLine": 1440,
+      "count": 2
+    },
+    {
+      "id": "7631430afc8a",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkSetAndHash",
+      "line": 1442,
+      "endLine": 1453,
+      "count": 6
+    },
+    {
+      "id": "2463f13628b1",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkModeA",
+      "line": 1455,
+      "endLine": 1458,
+      "count": 7
+    },
+    {
+      "id": "30ab547152ef",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkModeB",
+      "line": 1460,
+      "endLine": 1465,
+      "count": 10
+    },
+    {
+      "id": "bca9c30b114b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkModes",
+      "line": 1467,
+      "endLine": 1470,
+      "count": 2
+    },
+    {
+      "id": "716a0e72c5c8",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/diffOutcome",
+      "line": 1472,
+      "endLine": 1474,
+      "count": 3
+    },
+    {
+      "id": "6c60a4ac5eb6",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkPairAB",
+      "line": 1476,
+      "endLine": 1483,
+      "count": 5
+    },
+    {
+      "id": "fadf4edb0384",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkPairBC",
+      "line": 1492,
+      "endLine": 1498,
+      "count": 5
+    },
+    {
+      "id": "5963c847623b",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkBC",
+      "line": 1500,
+      "endLine": 1507,
+      "count": 3
+    },
+    {
+      "id": "386718a9ce13",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkTimeouts",
+      "line": 1509,
+      "endLine": 1515,
+      "count": 5
+    },
+    {
+      "id": "058c2cde71eb",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/checkHost",
+      "line": 1517,
+      "endLine": 1519,
+      "count": 5
+    },
+    {
+      "id": "faeca39acac2",
+      "file": "tools/ub-quality/ub-quality.cjs",
+      "form": "defn/cmdCompare",
+      "line": 1538,
+      "endLine": 1546,
+      "count": 4
+    }
+  ]
+}

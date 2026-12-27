@@ -19,7 +19,11 @@ const DEFAULT_SEVERITY = 'media';
 
 const toPosix = p => p.replace(/\\/g, '/');
 const normalizeLine = s => s.replace(/\r\n/g, '\n').trim().replace(/[ \t]+/g, ' ');
-const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+function compare(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
 const sha256 = text => crypto.createHash('sha256').update(text).digest('hex');
 const severityOf = ruleId => (rules.RULES[ruleId] && rules.RULES[ruleId].severity) || DEFAULT_SEVERITY;
 

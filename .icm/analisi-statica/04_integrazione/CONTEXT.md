@@ -7,7 +7,7 @@ Aggiungere a `ub-quality` il passo lint di solo avviso, dopo types e prima di co
 
 ## Input
 - `../input/base.txt`, `../input/decisione.md`, `../03_scansione/output/analisi-statica-001/handoff.md`
-- dalla root, in sola lettura: `tools/static-analysis/lint.cjs`, `tools/static-analysis/lint-tools.cjs`, `tools/static-analysis/eslint-rules.cjs`, `install.cjs` (riga 68 per i gruppi, riga 116 per il confronto degli hash), `tests/kit-extra-assets.test.cjs` (A13 sui require statici, D1), `tests/ub-quality.test.cjs`, `.claude/routing/quality-receipt.cjs`
+- dalla root, in sola lettura: `tools/static-analysis/lint.cjs`, `tools/static-analysis/lint-tools.cjs`, `tools/static-analysis/eslint-rules.cjs`, `install.cjs` (riga 68 per i gruppi, riga 116 per il confronto degli hash), `tests/kit-extra-assets.test.cjs` (A13 sui require statici, D1), `.claude/routing/quality-receipt.cjs`; `tests/ub-quality.test.cjs` si legge e si modifica (vedi «Chi scrive cosa»)
 
 ## Chi scrive cosa
 - Il worker scrive il codice, il test, i testi, l'elenco, `output/misure.md` e l'handoff `output/analisi-statica-001/handoff.md`, con la riga Dryer.
@@ -22,6 +22,7 @@ Aggiungere a `ub-quality` il passo lint di solo avviso, dopo types e prima di co
   - ordine dei passi;
   - esito e ricevuta invariati con problemi presenti;
   - strumento mancante.
+- `tests/ub-quality.test.cjs`: il passo lint gira prima della copertura (A17), quindi il primo processo node lanciato da `--receipt` ora è `lint.cjs`. Tre test leggono `calls[0]` pensando alla copertura e un caso conta un solo processo: si adattano solo nell'aiuto `receiptRun`, che risponde al lint senza registrarlo. Nessuna asserzione cambia, nessun test si toglie.
 - `.caronte/lint/eslint-baseline.json`: generato con `node tools/static-analysis/lint.cjs scan` e messo in Git.
 - `.gitignore`: oggi `/.caronte/` è ignorato. Va riammesso solo `/.caronte/lint/eslint-baseline.json` (per esempio con `/.caronte/*`, `!/.caronte/lint/`, `/.caronte/lint/*`, `!/.caronte/lint/eslint-baseline.json`), mentre il resto di `.caronte/` resta ignorato.
 - Testi: `CHANGELOG.md` e `GUIDA.md` devono contenere `node tools/static-analysis/lint-tools.cjs install`. Vanno aggiornati anche `.claude/skills/ub-mode/SKILL.md` (passo lint) e `docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md` (stato della PR A).
@@ -42,13 +43,14 @@ Aggiungere a `ub-quality` il passo lint di solo avviso, dopo types e prima di co
 - Nessuna voce dell'elenco nei file nuovi della PR A (`tools/static-analysis/*.cjs`, i cinque test nuovi). I problemi vanno corretti.
 
 ## Limiti
-- `install.cjs`, `tests/kit-extra-assets.test.cjs`, `tests/ub-quality.test.cjs`, `formal-tools.cjs`, il `package.json` della root, CI e routing restano invariati. A13 e D1 devono restare verdi.
+- `install.cjs`, `tests/kit-extra-assets.test.cjs`, `formal-tools.cjs`, il `package.json` della root, CI e routing restano invariati. A13 e D1 devono restare verdi.
+- In `tests/ub-quality.test.cjs` cambia solo l'aiuto `receiptRun`: il verify fallisce se, rispetto alla base, il file ha meno righe con `assert.` o meno occorrenze di `test(`.
 - Se il kit deve distribuire `tools/static-analysis`, restituisci BLOCCATO: serve una decisione.
 - Le misure richiedono lo strumento reale. Senza rete, restituisci BLOCCATO con l'errore di `lint-tools.cjs install`.
 - In `tests/ub-quality-lint.test.cjs` non sono ammessi `skip`, `todo` né `only`.
 
 ## Criteri di accettazione
-- `node --test` è verde su `tests/ub-quality-lint.test.cjs tests/ub-quality.test.cjs tests/kit-extra-assets.test.cjs` e sui quattro test delle fasi 01-03.
+- `node --test` è verde su `tests/ub-quality-lint.test.cjs tests/ub-quality.test.cjs tests/kit-extra-assets.test.cjs` e sui quattro test delle fasi 01-03; `tests/ub-quality.test.cjs` risulta modificato rispetto alla base senza meno righe con `assert.` né meno `test(`.
 - Il verify della fase passa, senza eseguire ESLint, su:
   - elenco valido e ordinato, con `rulesSha256` uguale a `rulesSha256()`;
   - elenco tracciabile in Git;

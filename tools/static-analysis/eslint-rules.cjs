@@ -7,8 +7,8 @@ const sonar = (severity, ...ids) => ids.map(id => [`sonarjs/${id}`, { severity }
 
 const RULES = Object.fromEntries([
   ...sonar('alta', 'no-extra-arguments', 'no-element-overwrite', 'no-identical-expressions', 'no-all-duplicated-branches',
-    'no-unenclosed-multiline-block', 'updated-loop-counter', 'code-eval', 'no-delete-var'),
-  ...sonar('media', 'super-linear-regex', 'no-control-regex', 'hashing', 'no-ignored-exceptions', 'block-scoped-var',
+    'code-eval', 'no-delete-var'),
+  ...sonar('media', 'super-linear-regex', 'hashing', 'no-ignored-exceptions', 'block-scoped-var',
     'no-floating-point-equality', 'publicly-writable-directories', 'no-clear-text-protocols'),
   ...sonar('bassa', 'no-nested-conditional', 'no-nested-template-literals', 'no-nested-assignment', 'void-use',
     'single-char-in-character-classes', 'concise-regex', 'single-character-alternation', 'no-redundant-boolean'),
@@ -29,6 +29,9 @@ const OFF = {
   'sonarjs/no-unused-vars': 'La sostituisce la regola di ESLint.',
   'sonarjs/assertions-in-tests': 'Non riconosce gli aiuti che contengono assert.',
   'sonarjs/explicit-test-skip': 'Lo skip è voluto se manca lo strumento.',
+  'sonarjs/no-unenclosed-multiline-block': 'Segnala istruzioni volute sulla stessa riga.',
+  'sonarjs/updated-loop-counter': "Segnala i lettori che avanzano apposta l'indice.",
+  'sonarjs/no-control-regex': 'Segnala i controlli voluti sui caratteri di controllo.',
 };
 
 const TEST_OFF = {

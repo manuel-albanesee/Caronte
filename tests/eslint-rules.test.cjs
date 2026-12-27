@@ -7,15 +7,16 @@ const { analyzerFor, ANALYZERS } = require('../tools/static-analysis/analyzers.c
 
 const EXPECTED = {
   alta: ['no-extra-arguments', 'no-element-overwrite', 'no-identical-expressions', 'no-all-duplicated-branches',
-    'no-unenclosed-multiline-block', 'updated-loop-counter', 'code-eval', 'no-delete-var'],
-  media: ['super-linear-regex', 'no-control-regex', 'hashing', 'no-ignored-exceptions', 'block-scoped-var',
+    'code-eval', 'no-delete-var'],
+  media: ['super-linear-regex', 'hashing', 'no-ignored-exceptions', 'block-scoped-var',
     'no-floating-point-equality', 'publicly-writable-directories', 'no-clear-text-protocols'],
   bassa: ['no-nested-conditional', 'no-nested-template-literals', 'no-nested-assignment', 'void-use',
     'single-char-in-character-classes', 'concise-regex', 'single-character-alternation', 'no-redundant-boolean'],
 };
 const OFF_IDS = ['cognitive-complexity', 'regex-complexity', 'no-identical-functions', 'no-duplicate-string',
   'no-inverted-boolean-check', 'no-os-command-from-path', 'file-permissions', 'no-unused-vars', 'assertions-in-tests',
-  'explicit-test-skip'].map(i => `sonarjs/${i}`);
+  'explicit-test-skip', 'no-unenclosed-multiline-block', 'updated-loop-counter', 'no-control-regex']
+  .map(i => `sonarjs/${i}`);
 const TEST_OFF_IDS = ['publicly-writable-directories', 'no-clear-text-protocols', 'no-floating-point-equality']
   .map(i => `sonarjs/${i}`);
 
@@ -29,7 +30,7 @@ function expectedTable() {
 test('ogni regola ha la sua gravità', () => {
   const actual = Object.fromEntries(Object.entries(RULES).map(([id, r]) => [id, r.severity]));
   assert.deepEqual(actual, expectedTable());
-  assert.equal(Object.keys(RULES).length, 25);
+  assert.equal(Object.keys(RULES).length, 22);
 });
 
 test('no-unused-vars ha le opzioni del punto 3 e le altre non ne hanno', () => {

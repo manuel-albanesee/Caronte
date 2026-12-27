@@ -15,4 +15,4 @@
 
 - 34e8326bebd9: `column: 1` nella voce di un file non leggibile (`readFiles`). La colonna serve solo a ordinare problemi sulla stessa riga dello stesso file, e un file non leggibile ha una voce sola.
 
-Dryer: 0 coppie toccate, 0 motivate, 123 non toccate, log af3cc75e18ca
+Dryer: 0 coppie toccate, 0 motivate, 126 non toccate, log 7d1395ba0984

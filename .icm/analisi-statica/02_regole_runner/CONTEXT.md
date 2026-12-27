@@ -19,8 +19,8 @@ Fissare l'insieme chiuso di regole con la loro gravità e l'impronta delle regol
 
 ## Firme
 - `eslint-rules.cjs`:
-  - `RULES` ha la forma `{ '<id>': { severity: 'alta'|'media'|'bassa', options? } }`. Contiene le 24 regole `sonarjs/` del punto 3 e `no-unused-vars` (media), con `options` uguali a quelle del punto 3 in un oggetto semplice.
-  - `OFF` e `TEST_OFF` hanno la forma `{ '<id>': '<motivo>' }`. OFF ha le 10 voci del punto 3, `sonarjs/no-unused-vars` compresa. TEST_OFF ha 3 voci.
+  - `RULES` ha la forma `{ '<id>': { severity: 'alta'|'media'|'bassa', options? } }`. Contiene le 21 regole `sonarjs/` accese del punto 3 corretto da E9 e `no-unused-vars` (media), 22 in tutto, con `options` uguali a quelle del punto 3 in un oggetto semplice.
+  - `OFF` e `TEST_OFF` hanno la forma `{ '<id>': '<motivo>' }`. OFF ha 13 voci: le 10 del punto 3, `sonarjs/no-unused-vars` compresa, più le 3 spente da E9 (`sonarjs/no-unenclosed-multiline-block`, `sonarjs/updated-loop-counter`, `sonarjs/no-control-regex`) con i motivi indicati in E9. TEST_OFF ha 3 voci.
   - `TEST_FILE` è la regex del punto 3 (stessa `source`). `LINT_FILE` accetta `.js .mjs .cjs .jsx .ts .tsx .mts .cts`.
   - `rulesSha256(rules = RULES, testOff = TEST_OFF, pinned = lintTools.PINNED)` restituisce uno sha256 esadecimale di una serializzazione canonica (chiavi ordinate).
 - `eslint-runner.cjs`:
@@ -48,7 +48,7 @@ Fissare l'insieme chiuso di regole con la loro gravità e l'impronta delle regol
 ## Limiti
 - I test A5, A6 e A16 non richiedono lo strumento installato.
 - Non sono ammessi `skip`, `todo` né `only`, salvo l'eccezione di A18.
-- Non toccare i file della fase 01 né quelli esclusi dal verify (`ub-quality.cjs`, `install.cjs`, `.gitignore`, `previous-files.json`, routing).
+- Non toccare i file della fase 01 né quelli esclusi dal verify (`ub-quality.cjs`, `tests/ub-quality.test.cjs`, `install.cjs`, `.gitignore`, `previous-files.json`, routing). `ub-quality.cjs`, `tests/ub-quality.test.cjs`, `.gitignore` e `previous-files.json` sono output della fase 04: il verify di questa fase non li confronta con la base, li controlla il verify della fase 04.
 
 ## Criteri di accettazione
 - `node --test tests/eslint-rules.test.cjs tests/eslint-runner.test.cjs tests/lint-tools.test.cjs` è verde.

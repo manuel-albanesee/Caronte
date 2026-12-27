@@ -44,7 +44,7 @@ Fissare ESLint con sonarjs e il parser TypeScript in un `package.json` con lockf
 ## Limiti
 - I test non usano la rete né il vero npm: `run` è iniettato e le cartelle temporanee vengono tolte.
 - Non sono ammessi `skip`, `todo` né `only`, salvo uno `skip` con una condizione su lint o eslint nella stessa riga.
-- Non toccare `formal-tools.cjs`, `install.cjs`, `ub-quality.cjs`, `package.json` della root, `.gitignore`, `previous-files.json` né i file di routing.
+- Non toccare `formal-tools.cjs`, `install.cjs`, `ub-quality.cjs`, `tests/ub-quality.test.cjs`, `package.json` della root, `.gitignore`, `previous-files.json` né i file di routing. `ub-quality.cjs`, `tests/ub-quality.test.cjs`, `.gitignore` e `previous-files.json` sono output della fase 04: il verify di questa fase non li confronta con la base, li controlla il verify della fase 04.
 
 ## Criteri di accettazione
 - `node --test tests/lint-tools.test.cjs` è verde.
