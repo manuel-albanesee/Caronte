@@ -62,16 +62,29 @@ function describePlan(plan) {
   return [...describeSkipped(plan.skipped), ...plan.notes];
 }
 
+const LINT_TOOLS = path.join(__dirname, '..', 'static-analysis', 'lint-tools.cjs'); // tools/static-analysis/lint-tools.cjs
+const LINT_INSTALL = 'node tools/static-analysis/lint-tools.cjs install';
+
+// Solo una riga: l'esito di --check dipende dai tre strumenti ub.
+function staticAnalysisLine() {
+  if (!fs.existsSync(LINT_TOOLS)) return 'Analisi statica assente: tools/static-analysis; aggiorna il kit Caronte';
+  const res = spawnSync(process.execPath, [LINT_TOOLS, 'check'], { encoding: 'utf8', timeout: 30000 });
+  return res.status === 0 ? null : `Analisi statica mancante: esegui ${LINT_INSTALL}`;
+}
+
 function cmdCheck(toolsDir, out) {
   const r = checkTools(toolsDir);
+  const line = staticAnalysisLine();
   if (r.ok) {
     out(`Tool presenti in ${toolsDir}`);
+    if (line) out(line);
     out(PIN_NOTE);
     return 0;
   }
   out(`Tool mancanti in ${toolsDir}: ${r.missing.join(', ')}`);
   out(`Da eseguire a mano in ${toolsDir} (mutator richiede crapper accanto):`);
   cloneLines(r.missing).forEach(out);
+  if (line) out(line);
   out(PIN_NOTE);
   return 1;
 }
@@ -310,7 +323,7 @@ function stageIdOf(root, dir) {
   }
 }
 
-function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null }) {
+function buildReceipt(root, dir, { files, testCommand, results, startedAt, finishedAt = Date.now(), mutations = {}, dry = null, typecheck = null, lint = null }) {
   const base = `${toPosix(dir)}/output`;
   const rels = files.map(toPosix);
   const docs = loadMutateDocs(root).filter((d) => mutations[d.source]);
@@ -330,6 +343,7 @@ function buildReceipt(root, dir, { files, testCommand, results, startedAt, finis
     tools: Object.fromEntries(Object.entries(results).map(([tool, exit]) => [tool, toolEntry(root, base, tool, exit)])),
     ...(dry ? { dry } : {}),
     ...(typecheck ? { typecheck } : {}),
+    ...(lint ? { lint } : {}),
     crap: per.flatMap((p) => p.crap),
     survivors: per.flatMap((p) => p.survivors),
     uncovered: per.flatMap((p) => p.uncovered),
@@ -819,7 +833,9 @@ function collectReceipt(plan, ctx, o, tests) {
   const tc = typecheckStep(ctx, o, tests);
   if (tc.code) return tc.code;
   ctx.typecheck = tc.entry;
-  lintStep(ctx, o, tests);
+  const lt = lintStep(ctx, o, tests);
+  if (lt.code) return lt.code;
+  ctx.lint = lt.entry;
   if (!generateLcov(o.root, o, tests, ctx)) {
     ctx.out('copertura lcov non generata: test falliti o lcov assente');
     return 1;
@@ -833,7 +849,7 @@ function collectReceipt(plan, ctx, o, tests) {
   });
   if (ctx.aborted || Object.values(ctx.results).includes(null)) return 1;
   fs.copyFileSync(path.join(o.root, 'coverage', 'lcov.info'), path.join(ctx.logDir, 'lcov.info'));
-  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck });
+  const receipt = buildReceipt(o.root, o.receipt, { files: o.files, testCommand: o.testCommand, results: ctx.results, startedAt, mutations: ctx.mutations, dry: ctx.dry, typecheck: ctx.typecheck, lint: ctx.lint });
   writeAtomic(path.resolve(o.root, o.receipt, 'output', 'quality.json'), `${JSON.stringify(receipt, null, 2)}\n`);
   ctx.out(`ricevuta: ${toPosix(o.receipt)}/output/quality.json`);
   return 0;
@@ -921,11 +937,22 @@ function typecheckStep(ctx, o, tests) {
   return { code: 0, entry: { command: TSC_COMMAND, exit, errors: verdict.counts, log, logSha256: rawSha(text) } };
 }
 
-// ---- passo lint di solo avviso: lancia static-analysis/lint.cjs per percorso, senza require ----
+// ---- passo lint bloccante: lancia static-analysis/lint.cjs check --base, senza require ----
 
 const LINT_EXT = /\.[cm]?[jt]sx?$/i;
 const LINT_TIMEOUT = 180000;
+const LINT_BASE = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
+const LINT_NO_REVIEW = 'lint non eseguito: review.json assente o senza baseCommit; esegui prima la revisione';
 const lintScript = () => path.join(__dirname, '..', 'static-analysis', 'lint.cjs'); // tools/static-analysis/lint.cjs
+
+function readReviewBase(root, receipt) {
+  try {
+    const review = JSON.parse(fs.readFileSync(path.resolve(root, receipt, 'output', 'review.json'), 'utf8'));
+    const base = review && review.baseCommit;
+    if (typeof base === 'string' && LINT_BASE.test(base)) return { base };
+  } catch { /* review.json assente o illeggibile */ }
+  return { error: LINT_NO_REVIEW };
+}
 
 function lintFailure(res) {
   const first = String(res.stderr || '').split(/\r?\n/).find((l) => l.trim());
@@ -934,33 +961,84 @@ function lintFailure(res) {
   return res.signal ? `terminato da ${res.signal}` : `uscita ${res.status}`;
 }
 
-function runLint(ctx, o, files) {
+function spawnLint(ctx, o, base, files) {
+  const args = [lintScript(), 'check', '--base', base, '--json', ...files];
   try {
-    const res = ctx.spawn(process.execPath, [lintScript(), 'check', ...files], { cwd: o.root, encoding: 'utf8', timeout: LINT_TIMEOUT, maxBuffer: 1 << 28 }) || {};
-    const log = `${res.stdout || ''}${res.stderr || ''}`;
-    if (res.status === 0) return { log, lines: String(res.stdout || '').split(/\r?\n/).filter((l) => l.trim()).map((l) => `avviso lint: ${l}`) };
-    return { log, lines: [`lint non eseguito: ${lintFailure(res)}`] };
+    return ctx.spawn(process.execPath, args, { cwd: o.root, encoding: 'utf8', timeout: LINT_TIMEOUT, maxBuffer: 1 << 28 }) || {};
   } catch (e) {
-    return { log: '', lines: [`lint non eseguito: ${e.message}`] };
+    return { error: e };
   }
 }
 
-function writeLintLog(ctx, o, text) {
+const LINT_LISTS = ['files', 'new', 'old', 'fixed', 'excepted'];
+
+function parseLint(res) {
   try {
-    fs.writeFileSync(path.resolve(o.root, o.receipt, 'output', 'logs', 'lint.log'), text);
-  } catch (e) {
-    ctx.out(`lint non eseguito: ${e.message}`);
+    const json = JSON.parse(res.stdout);
+    return LINT_LISTS.every((k) => Array.isArray(json[k])) ? { json } : { reason: 'risposta non valida' };
+  } catch {
+    return { reason: 'risposta non valida' };
   }
 }
 
-// Non cambia mai esito né ricevuta: stampa soltanto.
+// { reason } oppure { json }
+function lintVerdict(res) {
+  if (res.status === 3) return { reason: `strumento mancante; esegui ${LINT_INSTALL}` };
+  if (res.status !== 0) return { reason: lintFailure(res) };
+  return parseLint(res);
+}
+
+function lintStop(ctx, line) {
+  ctx.out(line);
+  return { code: 1, entry: null };
+}
+
+function lintLine(f) {
+  if (f.rule === 'fatal') return `lint non eseguito su ${f.path}: ${f.message}`;
+  return `lint: nuovo ${f.rule} in ${f.path}:${f.line} (${f.id})`;
+}
+
+function lintEntry(json, command, log, stdout) {
+  const { analyzer, tool, rulesSha256, base, files } = json;
+  return { analyzer, tool, rulesSha256, command, exit: 0, base, files, new: json.new, old: json.old, fixed: json.fixed, excepted: json.excepted, log, logSha256: rawSha(stdout) };
+}
+
+function lintReport(ctx, o, entry) {
+  entry.new.forEach((f) => ctx.out(lintLine(f)));
+  ctx.out(`lint: ${entry.new.length} nuovi, ${entry.old.length} vecchi, ${entry.fixed.length} corretti, ${entry.excepted.length} eccezioni`);
+  const failed = path.resolve(o.root, o.receipt, 'output', 'lint-failed.json');
+  if (!entry.new.length) {
+    fs.rmSync(failed, { force: true });
+    return { code: 0, entry };
+  }
+  const keys = [...new Set(entry.new.map((f) => `lint:${f.path}:${f.rule}`))];
+  writeAtomic(failed, `${JSON.stringify({ version: 1, keys, logSha256: entry.logSha256 }, null, 2)}\n`);
+  return { code: 1, entry: null };
+}
+
+function lintFinish(ctx, o, { files, base, res, json }) {
+  const log = `${toPosix(o.receipt)}/output/logs/lint.log`;
+  try {
+    fs.mkdirSync(path.resolve(o.root, o.receipt, 'output', 'logs'), { recursive: true });
+    fs.writeFileSync(path.resolve(o.root, log), res.stdout);
+  } catch (e) {
+    return lintStop(ctx, `lint non eseguito: ${e.message}`);
+  }
+  const command = `node tools/static-analysis/lint.cjs check --base ${base} --json ${files.join(' ')}`;
+  return lintReport(ctx, o, lintEntry(json, command, log, res.stdout));
+}
+
 function lintStep(ctx, o, tests) {
-  const files = planPaths([...tests, ...o.files]).filter((f) => LINT_EXT.test(f));
-  if (!files.length) return;
+  const files = [...new Set(planPaths([...tests, ...o.files]))].filter((f) => LINT_EXT.test(f));
+  if (!files.length) return { code: 0, entry: { skipped: 'nessun file JS/TS' } };
   const exists = ctx.exists || fs.existsSync;
-  const result = exists(lintScript()) ? runLint(ctx, o, files) : { log: '', lines: ['lint non disponibile in questo progetto'] };
-  result.lines.forEach((l) => ctx.out(l));
-  writeLintLog(ctx, o, `${result.lines.join('\n')}\n${result.log}`);
+  if (!exists(lintScript())) return lintStop(ctx, 'lint non eseguito: tools/static-analysis assente; aggiorna il kit Caronte');
+  const b = readReviewBase(o.root, o.receipt);
+  if (b.error) return lintStop(ctx, b.error);
+  const res = spawnLint(ctx, o, b.base, files);
+  const v = res.error ? { reason: lintFailure(res) } : lintVerdict(res);
+  if (v.reason) return lintStop(ctx, `lint non eseguito: ${v.reason}`);
+  return lintFinish(ctx, o, { files, base: b.base, res, json: v.json });
 }
 
 function runReceipt(plan, ctx, o0) {
@@ -1564,4 +1642,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), deps = defau
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep };
+module.exports = { buildPlan, checkTools, defaultToolsDir, main, findShell, buildInvocation, parseRunArgs, parseCrapEdn, parseMutateEdn, buildReceipt, resolveWorkers, compareReceipts, cmdCompare, selectTests, orderTests, normalizeLcov, resolveAll, planMode, deriveLines, timeoutsOf, startsOf, outcomeLinesOf, executedOf, canonicalPlan, cacheOf, mutatorArgs, reuseOf, rangesOf, snapshotSha, copyName, corpusFiles, runDryer, dryPairs, canaryRead, testsArePrefix, relInTmp, hasNestedGit, measure, noteMin, gitList, abortRun, syncParts, nodeCheck, parseTsc, lintStep, readReviewBase };

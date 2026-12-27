@@ -9,6 +9,9 @@ const { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const cli = path.join(root, 'tools', 'ub-quality', 'ub-quality.cjs');
 const { buildPlan, checkTools } = require(cli);
+const { checkOutput } = require('./helpers/lint-fixture.cjs');
+
+const BASE_COMMIT = 'a'.repeat(40);
 
 function run(args, toolsDir) {
   return spawnSync(process.execPath, [cli, ...args], {
@@ -282,7 +285,10 @@ function receiptRun({ dry, results = {}, writeLcov = true, covStatus = 0, mutate
   if (staleCrap) putFile(root, '.metrics/crap.edn', CRAP_EDN);
   if (staleCrapDir) putFile(root, '.metrics/crap/vecchio.edn', CRAP_EDN);
   if (preCoverage) putFile(root, 'coverage/altro.txt', 'tieni');
-  if (review) putFile(root, 'phase/output/review.json', JSON.stringify(review));
+  const reviewJson = JSON.stringify({ baseCommit: BASE_COMMIT, ...review });
+  const rcAt = extra ? extra.indexOf('--receipt') : -1;
+  const reviewDir = path.resolve(root, rcAt >= 0 ? extra[rcAt + 1] : 'phase'); // ricevuta fuori da phase: review.json nella sua cartella (assoluta o relativa alla root)
+  if (!(realGit && fs.existsSync(path.join(reviewDir, 'output', 'review.json')))) putFile(reviewDir, 'output/review.json', reviewJson); // con git vero tiene la review vera gia' scritta
   for (const [n, t] of Object.entries(seedMetrics || {})) putFile(root, `.metrics/mutate/${n}`, t);
   const calls = [];
   const lines = [];
@@ -295,7 +301,8 @@ function receiptRun({ dry, results = {}, writeLcov = true, covStatus = 0, mutate
     // B/D7: il vecchio snapshot con tested-at 2000 non e' piu' scartato per data (coperto da buildReceipt D7)
   };
   const spawn = (cmd, args, opts) => {
-    if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: '' }; // il passo lint e' provato in tests/ub-quality-lint.test.cjs
+    // il passo lint e' provato in tests/ub-quality-lint.test.cjs
+    if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: `${checkOutput(root, args[args.indexOf('--base') + 1], args.slice(args.indexOf('--json') + 1))}\n` };
     calls.push({ cmd, args, opts });
     const early = onSpawn && onSpawn(cmd, args, opts);
     if (early) return early;
@@ -1672,7 +1679,7 @@ test('criterio 11: coppia toccata senza motivazione respinta, id cambiato dal la
   spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base'], { cwd: rootDir });
   putFile(rootDir, 'src/a.cjs', body(2));
   putFile(rootDir, 'src/b.cjs', 'function (\n');
-  const pairs = (names, tmpRoot) => [candEdn(0.95, { file: 'src/a.cjs.ts', start: 1, end: 7 }, { file: 'src/c.cjs.ts', start: 1, end: 7 })];
+  const pairs = () => [candEdn(0.95, { file: 'src/a.cjs.ts', start: 1, end: 7 }, { file: 'src/c.cjs.ts', start: 1, end: 7 })];
   const first = receiptRun({
     rootDir, realGit: true, keepSource: true, dry: { pairs },
     extra: CLI('src/a.cjs', 'src/b.cjs', 'tests/a.test.cjs'),
@@ -1917,8 +1924,10 @@ const D2_BASE = "'use strict';\nfunction oldFn() {\n  return 1;\n}\n\nfunction t
 const D2_NEW = D2_BASE.replace('return 1;\n}\n\nfunction outer', 'return 2;\n}\n\nfunction outer').replace('    return 1;', '    return 2;');
 const D2_DIR = '.icm/r/02';
 const D2_HAND = `${D2_DIR}/output/handoff.md`;
-const d2Doc = (source, ns, forms) => `{:version 1 :tested-at "${new Date().toISOString()}" :source "${source}" :namespace "${ns}" :outcomes {} :forms [${forms.map(([n, s, e]) => `{:id "defn/${n}" :kind "defn" :file "x" :line ${s} :end-line ${e} :hash "h" :killed 1 :survived 0 :uncovered 0 :sites 1}`).join(' ')}]}`;
-const d2Crap = (entries) => `{:entries [${entries.map(([n, ns, c]) => `{:name "${n}", :namespace "${ns}", :complexity 1, :coverage 1.0, :crap ${c}.0}`).join(' ')}]}`;
+const d2FormEdn = ([n, s, e]) => `{:id "defn/${n}" :kind "defn" :file "x" :line ${s} :end-line ${e} :hash "h" :killed 1 :survived 0 :uncovered 0 :sites 1}`;
+const d2Doc = (source, ns, forms) => `{:version 1 :tested-at "${new Date().toISOString()}" :source "${source}" :namespace "${ns}" :outcomes {} :forms [${forms.map(d2FormEdn).join(' ')}]}`;
+const d2EntryEdn = ([n, ns, c]) => `{:name "${n}", :namespace "${ns}", :complexity 1, :coverage 1.0, :crap ${c}.0}`;
+const d2Crap = (entries) => `{:entries [${entries.map(d2EntryEdn).join(' ')}]}`;
 
 function d2Repo() {
   const root = tmp();
@@ -1940,6 +1949,8 @@ function d2Wrapper(root, toolsDir, mutOut = '') {
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(toolsDir, t), { recursive: true });
   const spawn = (cmd, args, opts) => {
     const base = path.basename(cmd);
+    // il passo lint e' provato in tests/ub-quality-lint.test.cjs
+    if (String(args && args[0]).endsWith('lint.cjs')) return { status: 0, stdout: `${checkOutput(root, args[args.indexOf('--base') + 1], args.slice(args.indexOf('--json') + 1))}\n` };
     if (cmd === process.execPath) {
       putFile(root, 'coverage/lcov.info', `SF:${root}/src/a.cjs\nend_of_record\nSF:${root}/src/b.cjs\nend_of_record\n`);
       return { status: 0, stdout: '' };

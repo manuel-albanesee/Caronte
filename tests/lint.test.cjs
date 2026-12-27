@@ -188,7 +188,7 @@ test('cli: uscita predefinita con a capo', () => {
     process.stdout.write = o;
     process.stderr.write = e;
   }
-  assert.deepEqual(errs, ['uso: lint.cjs scan|check <file...>\n']);
+  assert.deepEqual(errs, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>\n']);
   assert.deepEqual(outs, ['Analisi statica: 0 nuovi, 0 vecchi.\n']);
 });
 
@@ -305,7 +305,7 @@ test('cli scan: riepilogo con conteggi, uso errato ed esito 1', () => {
   for (const argv of [[], ['altro'], ['scan', 'x'], ['check']]) {
     const u = collect();
     assert.equal(lint.cli(argv, u.io, opts), 2);
-    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan|check <file...>']);
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>']);
   }
   const m = project({ 'a.js': 'x' });
   const miss = collect();
@@ -348,4 +348,122 @@ test('scan: files conta anche i file non leggibili', () => {
   const opts = { spawn: fakeSpawn(json([]), 'a.js\0mancante.js\0'), check: OK };
   assert.equal(lint.scan(root, opts).written, true);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.caronte', 'lint', 'eslint-baseline.json'), 'utf8')).files, 2);
+});
+
+test('analyzeSent: analizza i testi dati senza leggere il disco e conta i fatal', () => {
+  const spawn = fakeSpawn(json([finding('a.js', 'r', 1)]));
+  const fatal = [finding('b.js', 'fatal', 1)];
+  const r = lint.analyzeSent('/nessuna', [{ path: 'a.js', text: 'x\n' }], { spawn, check: OK, fatal });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.analyzed, 2);
+  assert.deepEqual(r.findings.map(e => e.rule).sort(), ['fatal', 'r']);
+  assert.deepEqual(JSON.parse(spawn.calls[0].o.input), { toolsDir: '/tools', root: '/nessuna', files: [{ path: 'a.js', text: 'x\n' }] });
+  const down = lint.analyzeSent('/r', [], { spawn, check: () => ({ ok: false, errors: ['manca', 'ancora'] }) });
+  assert.deepEqual(down, { status: 'non eseguito', reason: 'manca\nancora', findings: [] });
+});
+
+const HASH = 'c'.repeat(40);
+
+// Git finto: diff senza rinomine e show che restituisce i testi della base.
+function compareSpawn(baseTexts, found) {
+  const inner = fakeSpawn((args, o) => json(JSON.parse(o.input).files.some(f => f.text.includes('BAD')) ? found : []));
+  const fn = (cmd, args, o) => {
+    if (cmd !== 'git') return inner(cmd, args, o);
+    if (args[0] === 'diff') return { status: 0, stdout: '' };
+    const name = args[1].slice(HASH.length + 1);
+    return name in baseTexts ? { status: 0, stdout: baseTexts[name] } : { status: 128, stdout: '' };
+  };
+  fn.calls = inner.calls;
+  return fn;
+}
+
+test('cli check --base --json: stampa il JSON del confronto, esce 0 anche con nuovi', () => {
+  const root = project({ 'a.js': 'BAD\nx\n', 'n.md': 'y' });
+  const spawn = compareSpawn({}, [finding('a.js', 'r', 1)]);
+  const c = collect();
+  assert.equal(lint.cli(['check', '--base', HASH, '--json', 'a.js', 'n.md'], c.io, { root, spawn, check: OK }), 0);
+  assert.equal(c.lines.out.length, 1);
+  const out = JSON.parse(c.lines.out[0]);
+  assert.deepEqual(Object.keys(out), ['version', 'analyzer', 'tool', 'rulesSha256', 'base', 'files', 'texts', 'new', 'old', 'fixed', 'excepted']);
+  assert.deepEqual([out.version, out.analyzer, out.base, out.files], [1, 'eslint', HASH, ['a.js']]);
+  assert.equal(out.tool, `eslint@${lintTools.PINNED.eslint}`);
+  assert.equal(out.rulesSha256, rules.rulesSha256());
+  assert.deepEqual(out.texts, { 'a.js': createHash('sha256').update('BAD\nx\n').digest('hex') });
+  assert.equal(out.new.length, 1);
+  assert.deepEqual([out.old, out.fixed, out.excepted], [[], [], []]);
+});
+
+test('cli check --base --json: lo stesso problema alla base è vecchio e non scrive l elenco', () => {
+  const root = project({ 'a.js': 'BAD\n' });
+  const spawn = compareSpawn({ 'a.js': 'BAD\n' }, [finding('a.js', 'r', 1)]);
+  const c = collect();
+  assert.equal(lint.cli(['check', '--json', 'a.js', '--base', HASH], c.io, { root, spawn, check: OK }), 0);
+  const out = JSON.parse(c.lines.out[0]);
+  assert.deepEqual([out.new.length, out.old.length], [0, 1]);
+  assert.ok(!fs.existsSync(path.join(root, '.caronte')));
+});
+
+test('cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per uso errato', () => {
+  const root = project({ 'a.js': 'x\n' });
+  const gone = { status: 128, stdout: '' };
+  const missing = collect();
+  assert.equal(lint.cli(['check', '--base', HASH, '--json', 'a.js'], missing.io, { root, spawn: () => gone, check: OK }), 1);
+  assert.deepEqual(missing.lines.err, [`base ${HASH} non trovata nel repository; esegui git fetch`]);
+  const tool = collect();
+  const down = { root, spawn: compareSpawn({}, []), check: () => ({ ok: false, errors: ['manca lo strumento'] }) };
+  assert.equal(lint.cli(['check', '--base', HASH, '--json', 'a.js'], tool.io, down), 3);
+  assert.deepEqual(tool.lines.err, ['manca lo strumento']);
+  assert.deepEqual(tool.lines.out, []);
+  const plain = collect();
+  assert.equal(lint.cli(['check', 'a.js'], plain.io, down), 1);
+  for (const argv of [['check', '--base', HASH, 'a.js'], ['check', '--json', 'a.js'], ['check', '--base', '--json', 'a.js'],
+    ['check', '--base', 'zz', '--json', 'a.js'], ['check', '--base', HASH, '--json'], ['check', '--base']]) {
+    const u = collect();
+    assert.equal(lint.cli(argv, u.io, { root, spawn: compareSpawn({}, []), check: OK }), 2, argv.join(' '));
+    assert.deepEqual(u.lines.err, ['uso: lint.cjs scan | check <file...> | check --base <sha> --json <file...> | expected | old <file...>']);
+  }
+});
+
+test('cli expected: tool, rulesSha256 e since senza avviare ESLint', () => {
+  const c = collect();
+  const spawn = () => assert.fail('nessun processo');
+  assert.equal(lint.cli(['expected'], c.io, { spawn, check: () => assert.fail('nessun controllo') }), 0);
+  assert.deepEqual(JSON.parse(c.lines.out[0]), { tool: `eslint@${lintTools.PINNED.eslint}`, rulesSha256: rules.rulesSha256(), since: rules.RULES_SINCE });
+  const u = collect();
+  assert.equal(lint.cli(['expected', 'x'], u.io, {}), 2);
+});
+
+test('cli old: voci dell elenco per i file dati, in formato fisso', () => {
+  const entries = [
+    { id: 'i1', rule: 'r', severity: 'alta', path: 'a.js', line: 3, message: 'brutto' },
+    { id: 'i2', rule: 'q', severity: 'bassa', path: 'b.js', line: 9, message: 'altro' },
+    { id: 'i3', rule: 'q', severity: 'media', path: 'a.js', line: 12, message: 'ancora' },
+  ];
+  const root = project({ '.caronte/lint/eslint-baseline.json': JSON.stringify({ entries }) });
+  const c = collect();
+  assert.equal(lint.cli(['old', 'a.js', 'x.js'], c.io, { root }), 0);
+  assert.deepEqual(c.lines.out, ['a.js:3 r [alta] brutto (i1)', 'a.js:12 q [media] ancora (i3)']);
+  const none = collect();
+  assert.equal(lint.cli(['old', 'a.js'], none.io, { root: project({}) }), 0);
+  assert.deepEqual(none.lines.out, []);
+  fs.writeFileSync(path.join(root, '.caronte/lint/eslint-baseline.json'), '{"entries":3}');
+  const bad = collect();
+  assert.equal(lint.cli(['old', 'a.js'], bad.io, { root }), 0);
+  assert.deepEqual(bad.lines.out, []);
+  assert.equal(lint.cli(['old'], collect().io, { root }), 2);
+});
+
+test('cli: un comando che coincide con una proprietà di Object è un uso errato', () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    const c = collect();
+    assert.equal(lint.cli([name, 'a.js'], c.io, {}), 2, name);
+  }
+});
+
+test('check semplice: i vecchi vengono dall elenco e nessun file viene scritto', () => {
+  const root = project({ 'a.js': 'x\n' });
+  const opts = { root, spawn: fakeSpawn(json([finding('a.js', 'r', 1)])), check: OK };
+  const c = collect();
+  assert.equal(lint.cli(['check', 'a.js'], c.io, opts), 0);
+  assert.ok(!fs.existsSync(path.join(root, '.caronte')));
 });

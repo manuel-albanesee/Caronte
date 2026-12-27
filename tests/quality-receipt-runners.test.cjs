@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const qr = require('../.claude/routing/quality-receipt.cjs');
+const { writeLint } = require('./helpers/lint-fixture.cjs');
 const rules = require('../.claude/routing/rules.cjs');
 
 const DIR = '.icm/r/02';
@@ -242,6 +243,8 @@ function upgradeV2(ctx, mut = {}) {
   put(ctx.root, `${logs}/mutator.log`, 'mutator\n');
   q.version = 2;
   q.host = { cpus: 4, loadavg: [0.1, 0.1, 0.1] };
+  const rv = JSON.parse(read(ctx.root, `${DIR}/output/review.json`));
+  q.lint = writeLint(ctx.root, DIR, rv.files.map((f) => f.path), { base: rv.baseCommit });
   const m = {
     mode: 'full', fingerprint: null, workers: 2, timeoutFactor: 2, command: q.testCommand,
     sites: 0, killed: 0, survived: 0, uncovered: 0, executed: 0, forms: [], outcomes: {},

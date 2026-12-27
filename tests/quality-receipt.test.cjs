@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const qr = require('../.claude/routing/quality-receipt.cjs');
+const { writeLint, checkOutput } = require('./helpers/lint-fixture.cjs');
 
 // Unico punto di creazione delle cartelle temporanee: tutte vengono rimosse a fine esecuzione.
 const TMP_DIRS = [];
@@ -868,8 +869,10 @@ test('review e check --plan in un worktree reale usano il git-dir del worktree',
 
 const ubq = require('../tools/ub-quality/ub-quality.cjs');
 
-const mutDoc = (source, ns, forms) => `{:version 1 :tested-at "${new Date().toISOString()}" :source "${source}" :namespace "${ns}" :outcomes {} :forms [${forms.map(([n, s, e]) => `{:id "defn/${n}" :kind "defn" :file "x" :line ${s} :end-line ${e} :hash "h" :killed 1 :survived 0 :uncovered 0 :sites 1}`).join(' ')}]}`;
-const crapEdn = (entries) => `{:entries [${entries.map(([n, ns, c]) => `{:name "${n}", :namespace "${ns}", :complexity 1, :coverage 1.0, :crap ${c}.0}`).join(' ')}]}`;
+const mutFormEdn = ([n, s, e]) => `{:id "defn/${n}" :kind "defn" :file "x" :line ${s} :end-line ${e} :hash "h" :killed 1 :survived 0 :uncovered 0 :sites 1}`;
+const mutDoc = (source, ns, forms) => `{:version 1 :tested-at "${new Date().toISOString()}" :source "${source}" :namespace "${ns}" :outcomes {} :forms [${forms.map(mutFormEdn).join(' ')}]}`;
+const crapEntryEdn = ([n, ns, c]) => `{:name "${n}", :namespace "${ns}", :complexity 1, :coverage 1.0, :crap ${c}.0}`;
+const crapEdn = (entries) => `{:entries [${entries.map(crapEntryEdn).join(' ')}]}`;
 
 const CANARY_NAME = '__caronte_canary__.ts';
 // Dryer finto: scrive <--root>/.metrics/dry.edn con la coppia canarino-copia per ogni file analizzato.
@@ -893,6 +896,7 @@ function realUbQuality(root, qualityDir) {
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(tools, t));
   const spawn = (cmd, args, opts) => {
     const base = path.basename(cmd);
+    if (String(args[0]).endsWith('lint.cjs')) return { status: 0, stdout: checkOutput(root, args[args.indexOf('--base') + 1], args.slice(args.indexOf('--json') + 1)) + '\n' };
     if (cmd === process.execPath) {
       put(root, 'coverage/lcov.info', `SF:${root}/src/a.cjs\nend_of_record\nSF:${root}/src/b.cjs\nend_of_record\n`);
     } else if (base === 'crapper') {
@@ -958,7 +962,8 @@ function makeTools() {
   return dir;
 }
 
-const ednOf = (cands) => `{:candidates [\n${cands.map((c) => ` {:score ${c.score}\n  :language "typescript"\n  :left {:file "${c.l[0]}", :start-line ${c.l[1]}, :end-line ${c.l[2]}}\n  :right {:file "${c.r[0]}", :start-line ${c.r[1]}, :end-line ${c.r[2]}}\n  :left-nodes 108\n  :right-nodes 108}`).join('\n')}\n]}\n`;
+const candEdnText = (c) => ` {:score ${c.score}\n  :language "typescript"\n  :left {:file "${c.l[0]}", :start-line ${c.l[1]}, :end-line ${c.l[2]}}\n  :right {:file "${c.r[0]}", :start-line ${c.r[1]}, :end-line ${c.r[2]}}\n  :left-nodes 108\n  :right-nodes 108}`;
+const ednOf = (cands) => `{:candidates [\n${cands.map(candEdnText).join('\n')}\n]}\n`;
 const PAIR_CAND = { score: 0.9, l: ['src/a.cjs.ts', 6, 8], r: ['src/b.cjs.ts', 2, 4] };
 
 function pairOf(root, cand) {
@@ -989,6 +994,8 @@ function writeV2(root, dir, opts = {}) {
   const q = writeReceipt(root, (x) => {
     x.version = 2;
     x.host = { cpus: 4, loadavg: [0.1, 0.1, 0.1] };
+    const rv = JSON.parse(read(root, `${dir}/output/review.json`));
+    x.lint = writeLint(root, path.isAbsolute(dir) ? path.relative(root, dir) : dir, rv.files.map((f) => f.path), { base: rv.baseCommit });
     x.tools.dryer = { exit: 0, log: `${dir}/output/logs/dryer.log`, logSha256: sha(read(root, `${dir}/output/logs/dryer.log`)) };
     for (const f of x.files.filter((y) => y.path !== 'tests/a.test.cjs')) {
       f.mutation = mutationOf(root, f.path === 'src/b.cjs' ? { forms: [form('b', 2, 4)], sites: 2, killed: 2, executed: 2 } : {}, dir);
@@ -1010,7 +1017,8 @@ function writeV2(root, dir, opts = {}) {
     put(root, rp, JSON.stringify(rv));
   }
   const ids = live.map((c) => pairOf(root, c).id);
-  const line = `Dryer: ${live.length} coppie toccate, ${motivate.length} motivate, 0 non toccate, log ${sha(read(root, `${dir}/output/logs/dry.edn`)).slice(0, 12)}`;
+  const dryLog = sha(read(root, `${dir}/output/logs/dry.edn`)).slice(0, 12);
+  const line = `Dryer: ${live.length} coppie toccate, ${motivate.length} motivate, 0 non toccate, log ${dryLog}`;
   put(root, HANDOFF, handoff === undefined ? `# handoff\n${line}\n${ids.join('\n')}\n` : handoff);
   return q;
 }
@@ -1116,7 +1124,7 @@ test('v2: il log del mutator per file deve esistere e corrispondere allo sha256'
   rejects({ tweak: (q) => { mutOf(q).log.sha256 = 'f'.repeat(64); } }, 'src/a.cjs mutation: sha256 del log diverso dalla ricevuta');
   rejects({ tweak: (q) => { mutOf(q).log.path = 'non/esiste.log'; } }, 'src/a.cjs mutation: log mancante');
   rejects({ tweak: (q) => { delete mutOf(q).log; } }, 'src/a.cjs: mutation.log mancante');
-  rejects({ tweak: (q) => { delete mutOf(q); delete q.files[0].mutation; } }, 'src/a.cjs: mutation mancante in quality.json v2');
+  rejects({ tweak: (q) => { delete q.files.find((f) => f.path === 'src/a.cjs').mutation; } }, 'src/a.cjs: mutation mancante in quality.json v2');
 });
 
 function reuse(q, c, kind, prevOver) {
