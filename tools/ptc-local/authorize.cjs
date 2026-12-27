@@ -49,15 +49,17 @@ function normalizeInput(input) {
   checkNames(segs);
   return segs;
 }
+// Radice e file si confrontano nella stessa forma: su Windows native scioglie i nomi corti (RUNNER~1), la radice puo' contenerne.
 function secure(ctx, input) {
-  const segs = normalizeInput(input);
+  const segs = normalizeInput(input), root = realpath(ctx.root);
   const abs = path.join(ctx.root, ...segs);
   let existing = abs;
   while (!fs.existsSync(existing)) existing = path.dirname(existing);
   const full = path.join(realpath(existing), path.relative(existing, abs));
-  if (!inside(ctx.root, full)) denied('percorso fuori dalla root: ' + segs.join('/'));
-  if (isDenied(path.relative(ctx.root, full).split(path.sep))) denied('percorso in denylist: ' + segs.join('/'));
-  return { rel: segs.join('/'), abs: full };
+  if (!inside(root, full)) denied('percorso fuori dalla root: ' + segs.join('/'));
+  const rel = path.relative(root, full);
+  if (isDenied(rel.split(path.sep))) denied('percorso in denylist: ' + segs.join('/'));
+  return { rel: segs.join('/'), abs: path.join(ctx.root, rel) };
 }
 const trySecure = (ctx, rel) => { try { return secure(ctx, rel); } catch (e) { if (e.code === 'E_PATH_DENIED') return null; throw e; } };
 
