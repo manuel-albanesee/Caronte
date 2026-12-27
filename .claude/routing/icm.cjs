@@ -2,6 +2,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { digestOf, loadPolicy } = require('./formal/config.cjs');
+const STAMP_VERSION = 2;
+const POLICY_REL = '.claude/routing/policy.json';
+const RULE_KEY = /^[\w-]+(\.[\w-]+)*$/;
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 const readJSON = p => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
 function inside(root, target) {
@@ -18,21 +22,40 @@ function filePath(root, name, required = false) {
   if (required && (!fs.existsSync(p) || !fs.statSync(p).isFile())) throw Error('File necessario assente: ' + name);
   return p;
 }
+const validRules = rules => Array.isArray(rules) && rules.length > 0 && new Set(rules).size === rules.length &&
+  rules.every(key => typeof key === 'string' && RULE_KEY.test(key));
+const text = (value, pattern) => typeof value === 'string' && pattern.test(value);
+const validTimeout = value => value === undefined || (Number.isInteger(value) && value >= 1 && value <= 600000);
+const validVerify = verify => text(verify?.command, /\S/) && Array.isArray(verify.args) && verify.args.every(arg => typeof arg === 'string');
+// Controlli di una fase, nell'ordine in cui vengono segnalati. seen contiene gli ID delle fasi precedenti.
+const STAGE_CHECKS = [
+  [(s, seen) => text(s.id, /^[a-zA-Z0-9_-]+$/) && !seen.has(s.id), () => 'ID fase non valido o duplicato.'],
+  [(s, seen) => Array.isArray(s.dependsOn) && s.dependsOn.every(d => seen.has(d)), s => 'Dipendenze mancanti, cicliche o fuori ordine: ' + s.id],
+  [s => Array.isArray(s.inputs) && Array.isArray(s.outputs) && s.outputs.length > 0, () => 'Input/output di fase non validi.'],
+];
+// profile, class e rules sono facoltativi: profilo del worker, classe di routing (policy.json) e regole che valgono per la fase
+// (senza rules valgono tutte). Fanno parte dell'inputStamp.
+const DETAIL_CHECKS = [
+  [s => validVerify(s.verify), s => 'Verifica senza comando e args validi: ' + s.id],
+  [s => validTimeout(s.verify.timeoutMs), () => 'timeoutMs deve essere tra 1 e 600000.'],
+  [s => s.profile === undefined || text(s.profile, /^[\w:.-]+$/), s => 'profile di fase non valido: ' + s.id],
+  [s => s.class === undefined || text(s.class, /^[\w-]+$/), s => 'class di fase non valida: ' + s.id],
+  [s => s.rules === undefined || validRules(s.rules), s => 'rules di fase non valide: ' + s.id],
+];
+function requireAll(checks, s, seen) {
+  const failed = checks.find(([passes]) => !passes(s, seen));
+  if (failed) throw Error(failed[1](s));
+}
+const validManifest = data => data.version === 1 && text(data.runId, /^[a-zA-Z0-9_-]+$/) && Array.isArray(data.stages) && data.stages.length > 0;
 function loadRun(root, name) {
   root = fs.realpathSync(root);
   const manifest = filePath(root, name, true), data = readJSON(manifest);
-  if (data.version !== 1 || !/^[a-zA-Z0-9_-]+$/.test(data.runId || '') || !Array.isArray(data.stages) || !data.stages.length) throw Error('Manifest ICM non valido.');
+  if (!validManifest(data)) throw Error('Manifest ICM non valido.');
   const seen = new Set();
   for (const s of data.stages) {
-    if (!/^[a-zA-Z0-9_-]+$/.test(s.id || '') || seen.has(s.id)) throw Error('ID fase non valido o duplicato.');
-    if (!Array.isArray(s.dependsOn) || s.dependsOn.some(d => !seen.has(d))) throw Error('Dipendenze mancanti, cicliche o fuori ordine: ' + s.id);
-    if (!Array.isArray(s.inputs) || !Array.isArray(s.outputs) || !s.outputs.length) throw Error('Input/output di fase non validi.');
+    requireAll(STAGE_CHECKS, s, seen);
     for (const p of [s.contract, ...s.inputs, ...s.outputs]) filePath(root, p);
-    if (!s.verify || typeof s.verify.command !== 'string' || !s.verify.command.trim() || !Array.isArray(s.verify.args) || s.verify.args.some(a => typeof a !== 'string')) throw Error('Verifica senza comando e args validi: ' + s.id);
-    if (s.verify.timeoutMs !== undefined && (!Number.isInteger(s.verify.timeoutMs) || s.verify.timeoutMs < 1 || s.verify.timeoutMs > 600000)) throw Error('timeoutMs deve essere tra 1 e 600000.');
-    // Facoltativi: profilo del worker assegnato alla fase e classe di routing (vedi policy.json); fanno parte dell'inputStamp.
-    if (s.profile !== undefined && (typeof s.profile !== 'string' || !/^[\w:.-]+$/.test(s.profile))) throw Error('profile di fase non valido: ' + s.id);
-    if (s.class !== undefined && (typeof s.class !== 'string' || !/^[\w-]+$/.test(s.class))) throw Error('class di fase non valida: ' + s.id);
+    requireAll(DETAIL_CHECKS, s, seen);
     seen.add(s.id);
   }
   const dirName = path.relative(root, path.join(path.dirname(manifest), '.state-' + data.runId));
@@ -47,12 +70,29 @@ function stateFile(run, id) { return path.join(run.stateDir, id + '.json'); }
 function digestFiles(run, files) {
   return Object.fromEntries([...new Set(files)].sort().map(p => [p, hash(fs.readFileSync(filePath(run.root, p, true)))]));
 }
+// Contenuto comune alle due versioni dell'impronta. Le firme delle dipendenze propagano l'invalidità ai discendenti.
+function stampBase(run, s) {
+  return { version: run.data.version, runId: run.data.runId, stage: s, files: digestFiles(run, [s.contract, ...s.inputs]),
+    dependencies: s.dependsOn.map(d => readJSON(stateFile(run, d)).signature) };
+}
+// Solo per leggere le ricevute senza stampVersion: non copre regole né file della verifica.
+const stampV1 = (run, s) => hash(JSON.stringify(stampBase(run, s)));
+const ruleValue = (policy, key) => key.split('.').reduce((node, part) => (node !== null && typeof node === 'object' && Object.hasOwn(node, part) ? node[part] : undefined), policy);
+// Regole che valgono per la fase: quelle dichiarate, oppure tutta la policy di routing e la policy formale.
+function rulesSnapshot(run, s) {
+  const file = filePath(run.root, POLICY_REL);
+  if (!s.rules) return { ids: ['*'], digest: hash(JSON.stringify([fs.existsSync(file) ? hash(fs.readFileSync(file)) : 'assente', loadPolicy({ root: run.root }).digest])) };
+  const policy = fs.existsSync(file) ? readJSON(file) : null, ids = [...s.rules].sort();
+  return { ids, digest: digestOf(ids.map(id => ruleValue(policy, id) ?? null)) };
+}
+// File del progetto citati dal comando di verifica: se cambiano, la prova va ripetuta.
+function verifyFiles(run, s) {
+  const isFile = name => { try { return fs.statSync(filePath(run.root, name)).isFile(); } catch { return false; } };
+  return digestFiles(run, [s.verify.command, ...s.verify.args].filter(isFile));
+}
 function inputSnapshot(run, s) {
-  const files = digestFiles(run, [s.contract, ...s.inputs]);
-  const stamp = hash(JSON.stringify({ version: run.data.version, runId: run.data.runId, stage: s, files,
-    dependencies: s.dependsOn.map(d => readJSON(stateFile(run, d)).signature),
-  }));
-  return { files, stamp };
+  const base = stampBase(run, s), extra = { verifyFiles: verifyFiles(run, s), rules: rulesSnapshot(run, s) };
+  return { files: base.files, ...extra, stamp: hash(JSON.stringify({ stampVersion: STAMP_VERSION, ...base, ...extra })) };
 }
 function changedInputFiles(run, s, before) {
   if (!before || typeof before !== 'object' || Array.isArray(before)) return null;
@@ -71,6 +111,20 @@ function valid(run, id, memo) {
   if (memo) memo.set(id, result);
   return result;
 }
+const PASS = { ok: true, reason: 'pass attuale' };
+function verdict(run, s, record, current, version) {
+  const outputs = digestFiles(run, s.outputs);
+  if (record.inputStamp !== current || JSON.stringify(record.outputs) !== JSON.stringify(outputs)) return { ok: false, reason: 'input, contratto, configurazione o output modificati' };
+  return record.signature === signatureOf({ ...version, inputStamp: current, outputs }) ? PASS : { ok: false, reason: 'ricevuta incoerente' };
+}
+const signatureOf = fields => hash(JSON.stringify(fields));
+// Le ricevute v1 dei run chiusi restano leggibili in osservazione: dichiarano pass, ma le regole non sono verificate.
+function legacyVerdict(run, s, record) {
+  const result = verdict(run, s, record, stampV1(run, s), {});
+  if (!result.ok) return result;
+  if (loadPolicy({ root: run.root }).effective.mode === 'enforce') return { ok: false, reason: 'ricevuta ICM v1 senza regole: ripetere il check' };
+  return { ok: true, legacy: true, reason: 'pass attuale (ricevuta v1, regole non verificate)' };
+}
 function validUncached(run, id, memo) {
   try {
     const s = stage(run, id);
@@ -79,10 +133,7 @@ function validUncached(run, id, memo) {
     if (!fs.existsSync(f)) return { ok: false, reason: 'mai verificata' };
     const record = readJSON(f);
     if (record.status !== 'pass') return { ok: false, reason: record.reason || 'verifica fallita' };
-    const current = inputSnapshot(run, s).stamp, outputs = digestFiles(run, s.outputs);
-    if (record.inputStamp !== current || JSON.stringify(record.outputs) !== JSON.stringify(outputs)) return { ok: false, reason: 'input, contratto, configurazione o output modificati' };
-    if (record.signature !== hash(JSON.stringify({ inputStamp: current, outputs }))) return { ok: false, reason: 'ricevuta incoerente' };
-    return { ok: true, reason: 'pass attuale' };
+    return record.stampVersion === undefined ? legacyVerdict(run, s, record) : verdict(run, s, record, inputSnapshot(run, s).stamp, { stampVersion: STAMP_VERSION });
   } catch (e) { return { ok: false, reason: e.message }; }
 }
 function status(run) {
@@ -140,6 +191,21 @@ function save(run, id, record) {
 }
 // Opt-in (CARONTE_ISOLATION=1): il verificatore passa dal runner confinato. Senza modulo valido si blocca, senza fallback.
 function verifySpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
+// Esegue il verify della fase con l'output nel log. Il runner confinato restituisce il testo invece di scriverlo da sé.
+function runVerify(run, s, log) {
+  const logFd = fs.openSync(log, 'w');
+  try {
+    const result = verifySpawn(run.root)(s.verify.command, s.verify.args, { cwd: run.root, shell: false,
+      timeout: s.verify.timeoutMs ?? 120000, stdio: ['ignore', logFd, logFd], windowsHide: true });
+    if (result.stdout) fs.writeSync(logFd, result.stdout);
+    if (result.stderr) fs.writeSync(logFd, result.stderr);
+    return result;
+  } finally { fs.closeSync(logFd); }
+}
+function requireSuccess({ error, status }) {
+  if (error) throw Error(error.message);
+  if (status !== 0) throw Error('comando terminato con exit ' + status);
+}
 function check(run, id) {
   const s = stage(run, id);
   fs.mkdirSync(run.stateDir, { recursive: true });
@@ -148,19 +214,14 @@ function check(run, id) {
     save(run, id, { status: 'fail', reason: 'verifica in corso o interrotta', at: new Date().toISOString() });
     gate(run, id);
     const before = inputSnapshot(run, s), log = path.join(run.stateDir, id + '.log');
-    const logFd = fs.openSync(log, 'w'); let result;
-    try {
-      result = verifySpawn(run.root)(s.verify.command, s.verify.args, { cwd: run.root, shell: false,
-        timeout: s.verify.timeoutMs || 120000, stdio: ['ignore', logFd, logFd], windowsHide: true });
-      if (typeof result.stdout === 'string') fs.writeSync(logFd, result.stdout + (result.stderr || ''));
-    } finally { fs.closeSync(logFd); }
-    if (result.error || result.status !== 0) throw Error(result.error?.message || 'comando terminato con exit ' + result.status);
+    const result = runVerify(run, s, log);
+    requireSuccess(result);
     gate(run, id);
     if (before.stamp !== inputSnapshot(run, s).stamp) throw Error('Input modificati durante la verifica; ripetere.');
     const outputs = digestFiles(run, s.outputs);
-    const record = { status: 'pass', at: new Date().toISOString(), ...(result.simulated ? { simulated: true } : {}), inputStamp: before.stamp,
-      inputFiles: before.files, outputs,
-      signature: hash(JSON.stringify({ inputStamp: before.stamp, outputs })) };
+    const record = { status: 'pass', at: new Date().toISOString(), ...(result.simulated ? { simulated: true } : {}), stampVersion: STAMP_VERSION, inputStamp: before.stamp,
+      inputFiles: before.files, verifyFiles: before.verifyFiles, rules: before.rules, outputs,
+      signature: signatureOf({ stampVersion: STAMP_VERSION, inputStamp: before.stamp, outputs }) };
     save(run, id, record);
     return { stage: id, status: 'pass', log: path.relative(run.root, log) };
   } catch (e) {

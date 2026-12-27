@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "runId": "formale-ptc-001",
+  "objective": "PR 10: contratto di autorizzazione della PTC (P05; R4; T10-T12, T30): authorize.cjs con authorizedFingerprint e bindingComplete, handle e cache invalidati da DENIED, binding di sessione completo, nomi riservati e limiti del worker.",
+  "stages": [
+    {
+      "id": "01_ptc",
+      "objective": "tools/ptc-local/authorize.cjs (denylist, normalizeInput, inside, secure, trySecure, authorizedFingerprint, bindingComplete); ptc-local.cjs, handles.cjs, ptc-mcp-server.cjs aggiornati; test F04 T10 T11 T12 T30 in tests/ptc-authorize.test.cjs; R4 corretto in findings.json.",
+      "contract": ".icm/formale-ptc/01_ptc/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-ptc/input/decisione.md",
+        "tools/ptc-local/recipes.cjs"
+      ],
+      "outputs": [
+        "tools/ptc-local/authorize.cjs",
+        "tools/ptc-local/ptc-local.cjs",
+        "tools/ptc-local/handles.cjs",
+        "tools/ptc-local/ptc-mcp-server.cjs",
+        "tests/ptc-authorize.test.cjs",
+        "tests/fixtures/formal/findings.json",
+        "formal/properties.json",
+        "previous-files.json",
+        ".icm/formale-ptc/01_ptc/output/quality.json",
+        ".icm/formale-ptc/01_ptc/output/review.json",
+        ".icm/formale-ptc/01_ptc/output/formale-ptc-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-ptc/01_ptc",
+          "--tests",
+          "tests/ptc-authorize.test.cjs",
+          "tests/formal-baseline-tools.test.cjs",
+          "tests/ptc-cache.test.cjs",
+          "tests/ptc-handles.test.cjs",
+          "tests/ptc-mcp-server.test.cjs",
+          "tests/ptc-local.test.cjs",
+          "tests/ptc-local-mutants.test.cjs",
+          "tests/ptc-telemetry.test.cjs",
+          "tests/ptc-matrix.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
