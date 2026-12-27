@@ -281,3 +281,67 @@ test('F08 T32: la ripresa chiede una sospensione aperta e la sua generazione, po
   const resumed = state.resume(dir, grant.generation);
   assert.deepEqual([resumed.resumed, resumed.grant.id, resumed.grant.phase, state.status(dir).suspended], [true, plan.id, 'OPEN', null]);
 });
+
+test('F11 T25: ogni via ammessa dichiara esito, modo ed effetti esatti', () => {
+  const r = repo(), min = POLICY.lightPath.minReason, env = { UB_TOOLS_DIR: r.tools };
+  const decide = (meta, plan, ctx = {}) => L().evaluate(POLICY, r.root, meta, plan, { write: true, objective: OBJ, mode: 'balanced', ...ctx }, env, { settle: false });
+  const small = mkPlan(r), done = decide({ light: 'x'.repeat(min) }, small);
+  assert.deepEqual([done.ok, done.mode], [true, 'light']);
+  assert.throws(() => decide({ light: 'x'.repeat(min - 1) }, small), /almeno/);
+  // gate scrive ciò che evaluate elenca e non restituisce gli effetti.
+  assert.deepEqual(L().gate(POLICY, r.root, { light: 'x'.repeat(min) }, small, { write: true, objective: OBJ, mode: 'balanced' }, env), { ok: true, mode: 'light' });
+  assert.equal(read(r, small.id, 'light.json'), done.effects[0].value);
+  fs.rmSync(path.join(stateDir(r, small.id), 'light.json'));
+  const x = remedyFixture(r), plan = mkPlan(r, { files: FILES }), run = mkRun(r), other = mkRun(r, { name: 'altro', outputs: ['docs/q.md'] });
+  const remedy = decide(RM(x), plan);
+  assert.deepEqual([remedy.ok, remedy.mode, remedy.effects.map((e) => e.type)], [true, 'remedy-light', ['ref', 'file']]);
+  const icmDone = decide({ remedy: x }, plan, { run: run.run, stage: run.stage });
+  assert.deepEqual([icmDone.ok, icmDone.mode, icmDone.effects.map((e) => e.type)], [true, 'remedy-icm', ['ref', 'file']]);
+  assert.throws(() => decide({ remedy: x }, plan, { run: other.run, stage: other.stage }), (e) => e.reason === 'icm_gate'
+    && e.message === 'RIMEDIO via ICM: la fase 01_fix di ' + other.run + ' deve dichiarare tra gli output src/a.js, src/b.js.');
+  const author = g(r.root, ['show', '-s', '--format=%an|%ae|%at|%cn|%ce|%ct|%s', remedy.effects[0].value]).trim();
+  assert.equal(author, 'caronte|caronte@localhost|946684800|caronte|caronte@localhost|946684800|baseline del debito ' + x);
+});
+
+test('F11 T25: una fase ICM passa solo se i debiti aperti sono trasferiti al suo run', () => {
+  const { r, x, plan, run, meta, ctx } = icmSetup();
+  const decide = (at) => evaluation(r, plan, {}, at)();
+  assert.throws(() => decide(ctx), (e) => e.reason === 'icm_gate' && e.message.startsWith('Debito di qualità aperto sul piano ' + x + ' '));
+  auth(r, plan, meta, { ctx });
+  assert.deepEqual(decide(ctx), { ok: true, mode: 'icm', effects: [] });
+  assert.throws(() => decide({ run: '.icm/altro/run.json', stage: '01_fix' }), (e) => e.reason === 'icm_gate' && e.message.startsWith('Debito di ' + x + ' trasferito alla fase '));
+});
+
+test('F02 T25: la chiusura dei debiti trasferiti si tenta alla prima valutazione e non si ripete sotto lock', (t) => {
+  const rules = require(path.join(ROOT, '.claude', 'routing', 'policy.cjs')), policy = rules.load(ROOT, {});
+  const { r, plan, run, meta, ctx } = icmSetup();
+  auth(r, plan, meta, { ctx });
+  const reads = t.mock.method(fs, 'readFileSync'), manifest = path.normalize(run.run);
+  const looked = (fn) => { reads.mock.resetCalls(); const value = fn(); return [value, reads.mock.calls.some((c) => String(c.arguments[0]).endsWith(manifest))]; };
+  const route = (keys) => rules.checkRouting(policy, r.root, { tool_input: { subagent_type: 'implementazione-sonnet', model: 'sonnet', prompt: 'p' } },
+    { constraints: { ROUTING: 'sviluppo', CAPABILITY: 'write', REVIEW_ID: plan.id }, meta: keys, stage: null, run: null, plan, objective: OBJ, activeRuns: [], fsrAgents: [] }, { UB_TOOLS_DIR: r.tools });
+  const [admission, first] = looked(() => route({ ICM_RUN: run.run, ICM_STAGE: run.stage }));
+  assert.equal(first, true);
+  const [again, second] = looked(admission);
+  assert.deepEqual([again.mode, second], ['icm', false]);
+  assert.throws(() => route({ ICM_RUN: run.run }), (e) => e.reason === 'icm_gate' && /ICM_RUN e ICM_STAGE/.test(e.message));
+});
+
+test("F08 T32: un'intenzione vuota o con un effetto nullo sospende lo stato", () => {
+  for (const text of ['null', '{"schemaVersion":1,"effects":[null]}']) {
+    const r = repo(), dir = WORK(r);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(at(r, 'admission.json'), text);
+    uncertain(() => state.release(dir, '11111111-1111-1111-1111-111111111111'));
+  }
+});
+
+test('F08 T32: la ripresa toglie dalla delega le operazioni rimaste in corso', () => {
+  const r = repo(), plan = mkPlan(r), dir = WORK(r);
+  auth(r, plan, { light: 'correzione puntuale di un bug nel modulo' });
+  state.begin(dir, state.readGrant(dir), 'agente-1', { id: 'op-1', tool: 'Write', kind: 'edit' });
+  assert.equal(Object.keys(state.readGrant(dir)).includes('inFlight'), true);
+  const file = at(r, 'grant-registry.json'), { generation } = state.readGrant(dir);
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), suspended: { generation, reason: 'prova' } }));
+  assert.equal(Object.keys(state.resume(dir, generation).grant).includes('inFlight'), false);
+});
