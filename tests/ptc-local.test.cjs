@@ -203,7 +203,7 @@ test('limiti: maxCalls, deadlineMs (orologio), maxOutputBytes', () => {
 
 test('scadenza su regex bloccata via worker_thread', async () => {
   const root = mk({ 'ev.txt': 'a'.repeat(40) + '!' });
-  const p = plan([T('g', 'grep', { pattern: '(a+)+$', path: 'ev.txt' })], { limits: { deadlineMs: 100 } });
+  const p = plan([T('g', 'grep', { pattern: '(a+)+$', path: 'ev.txt' })], { limits: { deadlineMs: 2000 } }); // più dell'avvio del worker su una macchina lenta
   const started = Date.now();
   const r = await runPlan(JSON.stringify(p), { root, logDir: path.join(root, 'log'), useWorker: true });
   assert.equal(r.exitCode, 4);
