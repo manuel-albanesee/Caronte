@@ -12,19 +12,22 @@ Completata. Registro delle prenotazioni di token per sessione, condiviso tra i w
 - Il registro contiene solo impronte e numeri.
 - `budget-model.test.cjs` confronta le transizioni con un modello indipendente.
 - La ricevuta di qualità è prodotta in un clone dello stesso contenuto, per lavorare in parallelo.
+- La fase 02 ha esteso `budget.cjs`: la ricevuta è rifatta sul contenuto finale, con anche `budget-integration.test.cjs`.
 
 ## Mutator: sopravvissuti equivalenti
-- `314c1f93bce3`: il consumo manca o è un numero, zero compreso: stesso totale.
-- `64e39d5a0a7e`: windowsHide riguarda solo la finestra su Windows.
-- `f0228964b358`: il valore è un identificativo non vuoto oppure manca.
-- `b0438f68d98e`: un millisecondo di differenza sulla scadenza dei registri.
-- `aa1c5a9bfaa7`: force conta solo se il file è già sparito.
-- `ccd022b4829b`: il valore è un oggetto oppure null.
-- `b3354d58f13d`: il valore è un oggetto oppure null.
-- `64de4704e679`: il valore è un oggetto oppure null.
+- `ea3111279f85`: la chiusura ricalcola subito i duplicati.
+- `bbf04a4f97dc`: il consumo manca o è un numero, zero compreso: stesso totale.
+- `3ada259dceed`: windowsHide riguarda solo la finestra su Windows.
+- `c5657a6ab9ba`: il valore è un identificativo non vuoto oppure manca.
+- `962c837d4762`: un millisecondo di differenza sulla scadenza dei registri.
+- `72eb810966cc`: force conta solo se il file è già sparito.
+- `6a36ac9255e2`: il messaggio di errore non è mai vuoto.
+- `ce12f665e7e3`: il valore è un oggetto oppure null.
+- `459fa49dd34d`: il valore è un oggetto oppure null.
+- `a145daa10cdb`: il valore è un oggetto oppure null.
 
 ## Dryer: coppie toccate
 - `73b9eca4c219`: aiuto di test di poche righe per eseguire git, in suite indipendenti.
 - `c43674ee4e59`: aiuto di test di poche righe per eseguire git, in suite indipendenti.
 
-Dryer: 2 coppie toccate, 2 motivate, 132 non toccate, log 1abb177fa8d9
+Dryer: 2 coppie toccate, 2 motivate, 132 non toccate, log dc6c53eea1f3
