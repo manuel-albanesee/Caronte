@@ -407,7 +407,7 @@ Nei progetti installati è attivo per default. Si spegne con `CARONTE_LIGHT=off`
 
 Per un lavoro piccolo, al posto di ICM_RUN e ICM_STAGE scrivi in INPUT `LAVORO_LEGGERO: <motivo>`. Il motivo deve avere almeno 20 caratteri. Serve anche un piano `delivery.cjs plan` con REVIEW_ID, almeno un test mirato e i criteri di accettazione. Le soglie (numero di file e di file di codice per `balanced` e `strict`) e i percorsi sensibili sono in `.claude/routing/policy.json`, chiave `lightPath`. Oltre le soglie, su un percorso sensibile o con un OBIETTIVO ampio, il gate chiede una catena ICM.
 
-Un piano che contiene codice richiede crapper, dryer e mutator in `UB_TOOLS_DIR` (default `~/.caronte/ub-tools`), test node e codice `.js`, `.cjs` o `.mjs`; altrimenti è negato. Un piano di sola documentazione passa anche senza questi tool.
+Un piano che contiene codice richiede crapper, dryer e mutator in `UB_TOOLS_DIR` (default `~/.caronte/ub-tools`), test node, vitest o jest (uno solo per piano) e codice con estensione `.js`, `.cjs`, `.mjs`, `.jsx`, `.ts`, `.tsx`, `.mts` o `.cts`; altrimenti è negato. Un piano di sola documentazione passa anche senza questi tool.
 
 Debito di qualità: un lavoro leggero che lascia un file di codice diverso dalla baseline apre un debito. Finché resta aperto, la delega di scrittura successiva è negata. Lo stato si vede con `node .claude/routing/light-path.cjs status`. Per chiuderlo:
 
@@ -415,6 +415,8 @@ Debito di qualità: un lavoro leggero che lascia un file di codice diverso dalla
 2. `node tools/ub-quality/ub-quality.cjs --run --receipt <git-dir>/claude-routing-work/<id>/quality --test-command "node --test <test>" <file>`, dove `<git-dir>` è l'output di `git rev-parse --absolute-git-dir`: il comando scrive `quality.json`, che il check legge;
 3. `node .claude/routing/quality-receipt.cjs check --plan <id>`;
 4. `node .claude/routing/light-path.cjs close <id>`.
+
+TypeScript: con `node --test` serve Node 22.6 o successivo e i file `.tsx` non sono eseguibili. Con vitest o jest usa il comando esatto della skill ub-mode. Se c'è `tsconfig.json` la ricevuta controlla anche i tipi con il `tsc` del progetto.
 
 In alternativa apri un rimedio con `RIMEDIO: <id>` in INPUT. Dopo il check di una fase ICM di rimedio lancia `node .claude/routing/light-path.cjs settle <id>`. La procedura completa è in [.claude/routing/CONSEGNA.md](.claude/routing/CONSEGNA.md).
 

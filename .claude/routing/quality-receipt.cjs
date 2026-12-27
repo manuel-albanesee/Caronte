@@ -7,8 +7,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const runners = require('./runners.cjs');
 
-const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java']);
+const SUPPORTED = new Set(['.js', '.cjs', '.mjs', '.ts', '.tsx', '.mts', '.cts', '.jsx', '.py', '.rs', '.go', '.java']);
 const TEST_PATTERN = /(^|[\\/])(tests?|__tests__|spec)[\\/]|\.(test|spec)\.[^.]+$|_test\.[^.]+$|(^|[\\/])test_[^\\/]+$/;
 const CRAP_LIMIT = 10;
 const USO = 'Uso: quality-receipt.cjs review (<dir-fase> [--base <commit>|light:<id>] | --plan <id> [--base light:<id>]) [--equivalent <id>:<motivo>]... | check (<dir-fase> --tests <file...> | --plan <id> [--tests <file...>])';
@@ -139,8 +140,11 @@ function loadPlanOf(root, id) {
 }
 
 function planTests(plan, given) {
-  const own = (plan.tests || []).filter((t) => t.runner === 'node').map((t) => t.file);
-  if (!own.length) throw new Error('nessun test node nel piano');
+  const admitted = (plan.tests || []).filter((t) => runners.RUNNER_NAMES.includes(t.runner));
+  if (!admitted.length) throw new Error('nessun test con ricevuta di qualità nel piano');
+  const names = [...new Set(admitted.map((t) => t.runner))];
+  if (names.length > 1) throw new Error(`runner diversi nello stesso piano: ${names.join(', ')}`);
+  const own = admitted.map((t) => t.file);
   if (!given) return own;
   const extra = given.filter((t) => !own.includes(t));
   if (extra.length) throw new Error(`tests fuori piano: ${extra.join(' ')}`);
@@ -291,15 +295,25 @@ function loadReceipt(t) {
 
 function checkTestList(quality, tests) {
   const cmd = String(quality.testCommand);
-  if (!cmd.startsWith('node --test ')) return [`testCommand non valido: ${cmd}`];
+  if (!runners.parseTestCommand(cmd)) return [`testCommand non valido: ${cmd}`];
   const tokens = cmd.split(/\s+/);
   return tests.filter((t) => !tokens.includes(t)).map((t) => `test non presente nel testCommand: ${t}`);
 }
 
-function runTests(root, tests, spawn) {
+// Runner del testCommand della ricevuta, null se il comando non e' valido.
+function runnerOf(quality) {
+  const parsed = runners.parseTestCommand(String(quality.testCommand));
+  return parsed ? parsed.runner : null;
+}
+
+function runTests(root, quality, tests, spawn) {
+  const runner = runnerOf(quality);
+  if (!runner) return [];
+  const missing = runners.missingPrereqs(root, runner, { coverage: false, files: tests });
+  if (missing.length) return missing;
   const { NODE_TEST_CONTEXT: _ignorato, ...env } = process.env;
-  const r = spawn(process.execPath, ['--test', ...tests], { cwd: root, encoding: 'utf8', env });
-  return r.status === 0 ? [] : [`node --test fallito (exit ${r.status})`];
+  const r = spawn(process.execPath, runners.runArgs(runner, tests, process.versions.node), { cwd: root, encoding: 'utf8', env });
+  return r.status === 0 ? [] : [`${runner === 'node' ? 'node --test' : runner} fallito (exit ${r.status})`];
 }
 
 function shaReason(name, rel, entry, current) {
@@ -388,7 +402,7 @@ function staleReasons(rev, outputs) {
 
 // ---- Ricevuta v2: mutation per file (D5, D6, I3, I4, I9, I11, I12) e dryer (DR3, DR5-DR10) ----
 const MODES = new Set(['full', 'incremental', 'lines']);
-const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps'];
+const FP_KEYS = ['mutator', 'command', 'node', 'timeoutFactor', 'tests', 'deps', 'runner'];
 const DEPS_EXCLUDED = ['.icm/', 'docs/', 'doc/', 'coverage/', 'target/', '.metrics/'];
 const JS_NODE = new Set(['.js', '.cjs', '.mjs']);
 const DRY_EXT = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
@@ -442,13 +456,19 @@ function testsMap(root, tests) {
 
 // Restituisce {mutator, source, command, node, timeoutFactor, tests, deps} oppure null se git non risponde,
 // se i sorgenti del mutator, il sorgente o un test non sono leggibili.
-function fingerprint({ root, source, tests = [], command, timeoutFactor, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
+function fingerprint({ root, source, tests = [], command, timeoutFactor, runner, toolsDir = defaultToolsDir(), spawn = spawnSync, nodeVersion = process.version }) {
   const sourceBuf = readOpt(path.resolve(root, source));
   const mutator = mutatorDigest(toolsDir);
   const deps = depsDigest(root, spawn, source);
   const map = testsMap(root, tests);
   if ([sourceBuf, mutator, deps, map].some((v) => v === null)) return null;
-  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps };
+  return { mutator, source: sha256Text(sourceBuf), command, node: nodeVersion, timeoutFactor, tests: map, deps, ...runnerPrint(root, runner) };
+}
+
+// Solo vitest e jest entrano nell'impronta: per node la chiave resta assente.
+function runnerPrint(root, runner) {
+  if (runner !== 'vitest' && runner !== 'jest') return {};
+  return { runner: { name: runner, version: runners.runnerVersion(root, runner) } };
 }
 
 function mutationShape(rel, m) {
@@ -468,7 +488,7 @@ function selectedOf(m) {
   return isObj(m.tests) && Array.isArray(m.tests.selected) ? m.tests.selected : [];
 }
 
-const commandTests = (cmd) => String(cmd).replace(/^node --test /, '').split(/\s+/).filter((x) => x && !x.startsWith('-')).map(toPosix);
+const commandTests = (cmd) => (runners.parseTestCommand(cmd) || { tests: [] }).tests.map(toPosix);
 
 function coverageReasons(rel, quality, declared) {
   const want = commandTests(quality.testCommand);
@@ -561,7 +581,7 @@ function diffFingerprint(rel, stored, now) {
 
 function fingerprintReasons(ctx, rel, m) {
   if (m.mode !== 'incremental') return [];
-  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, toolsDir: ctx.toolsDir, spawn: ctx.spawn });
+  const now = fingerprint({ root: ctx.root, source: rel, tests: selectedOf(m), command: m.command, timeoutFactor: m.timeoutFactor, runner: runnerOf(ctx.quality), toolsDir: ctx.toolsDir, spawn: ctx.spawn });
   return now === null ? [`${rel}: impronta non ricalcolabile, incremental non ammesso`] : diffFingerprint(rel, m.fingerprint, now);
 }
 
@@ -817,6 +837,39 @@ function dryReasons(ctx) {
 
 const v2Reasons = (ctx) => [...sourceFiles(ctx.outputs).flatMap((rel) => mutationReasons(ctx, rel)), ...dryReasons(ctx)];
 
+// ---- Typecheck (C2, C6): campo facoltativo, check non rilancia tsc ----
+const TS_OUTPUT = /\.(ts|tsx|mts|cts)$/;
+const SKIPPED = 'tsconfig.json assente';
+
+function skippedReasons(tc, hasTsconfig) {
+  if (tc.skipped !== SKIPPED) return [`typecheck.skipped non valido: ${tc.skipped}`];
+  return hasTsconfig ? ['typecheck saltato ma tsconfig.json esiste: rigenera la ricevuta'] : [];
+}
+
+function typecheckShape(tc) {
+  const e = tc.errors;
+  const ok = isStr(tc.command) && isInt(tc.exit) && isObj(e) && isInt(e.plan) && isInt(e.other) && isStr(tc.log) && isStr(tc.logSha256);
+  return ok ? [] : ['typecheck non valido: servono command, exit, errors {plan, other}, log, logSha256'];
+}
+
+function typecheckFullReasons(root, tc) {
+  const shape = typecheckShape(tc);
+  if (shape.length) return shape;
+  const plan = tc.errors.plan === 0 ? [] : [`typecheck: ${tc.errors.plan} errori nei file del piano`];
+  return [...plan, ...logReason('typecheck', readOpt(path.resolve(root, tc.log)), tc.logSha256)];
+}
+
+function typecheckReasons(root, quality, outputs) {
+  const tc = quality.typecheck;
+  const hasTsconfig = fs.existsSync(path.join(root, 'tsconfig.json'));
+  if (tc === undefined) {
+    const needed = quality.version === 2 && hasTsconfig && outputs.some((o) => TS_OUTPUT.test(o));
+    return needed ? ['typecheck mancante: rigenera la ricevuta'] : [];
+  }
+  if (!isObj(tc)) return ['typecheck non valido: deve essere un oggetto'];
+  return 'skipped' in tc ? skippedReasons(tc, hasTsconfig) : typecheckFullReasons(root, tc);
+}
+
 function collectReasons(root, t, given, spawn, toolsDir) {
   const tests = t.tests(given);
   const rc = loadReceipt(t);
@@ -827,7 +880,7 @@ function collectReasons(root, t, given, spawn, toolsDir) {
   const ctx = { root, quality, review: rev, outputs, spawn, toolsDir: toolsDir || defaultToolsDir(), handoff: t.handoff };
   return [
     ...checkTestList(quality, tests),
-    ...runTests(root, tests, spawn),
+    ...runTests(root, quality, tests, spawn),
     ...outputs.flatMap((rel) => checkOutput(root, quality, rev, rel)),
     ...(t.recheck ? staleReasons(rev, outputs) : []),
     ...outputs.flatMap((rel) => rangeReasons(root, rev, rel, spawn)),
@@ -835,6 +888,7 @@ function collectReasons(root, t, given, spawn, toolsDir) {
     ...checkToolLogs(root, quality.tools, v2),
     ...checkCrap(quality, rev, outputs),
     ...checkForms(quality, rev),
+    ...typecheckReasons(root, quality, outputs),
     ...(v2 ? v2Reasons(ctx) : []),
   ];
 }
@@ -914,4 +968,4 @@ function main(argv, env = process.env, out = (s) => console.log(s), err = (s) =>
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { SUPPORTED, TEST_PATTERN, DRY_EXT, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main, fingerprint, dryPairId, parseDryEdn, dryOriginalPath, dryAnalyzedReasons };
+module.exports = { SUPPORTED, TEST_PATTERN, DRY_EXT, sha256Text, stageOf, codeOutputs, changedRanges, differs, review, check, main, fingerprint, diffFingerprint, samePrintReasons, dryPairId, parseDryEdn, dryOriginalPath, dryAnalyzedReasons, planTests, typecheckReasons };

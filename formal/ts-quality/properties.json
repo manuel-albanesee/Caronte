@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "registry": "formal/ts-quality/findings.json",
+  "properties": {
+    "T01": {
+      "titolo": "check accetta solo una ricevuta che prova lo stato attuale con il runner del suo comando",
+      "tlc": {
+        "regge": [
+          "QR_SAFE"
+        ],
+        "mutanti": [
+          "QR_M1",
+          "QR_M2",
+          "QR_M3",
+          "QR_M4"
+        ],
+        "raggiungibilita": [
+          "QR_PROBE_NeverVitestAccepted"
+        ]
+      },
+      "z3": false,
+      "casi": {
+        "C12": [{"file":"tests/quality-receipt-runners.test.cjs","test":"C12: ricevuta node con soli .js accettata e impronta senza chiave runner"}],
+        "C13": [{"file":"tests/quality-receipt-runners.test.cjs","test":"C13: ricevuta vitest, check lancia il runner giusto, prerequisiti e fallimento","difetto":"D-check"}],
+        "C14": [{"file":"tests/quality-receipt-runners.test.cjs","test":"C14: test modificato dopo la ricevuta = rifiuto"}],
+        "C15": [{"file":"tests/quality-receipt-runners.test.cjs","test":"C15: cambio di versione di vitest nell impronta = rifiuto che nomina runner, con node nessuna chiave"}]
+      }
+    },
+    "T02": {
+      "titolo": "la scelta dei test non esclude un import che un runner può caricare",
+      "tlc": {
+        "regge": [],
+        "mutanti": [],
+        "raggiungibilita": []
+      },
+      "z3": true,
+      "casi": {
+        "C01": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C01: test .js e .ts che raggiungono src/clamp.ts sono scelti (D5)",
+            "difetto": "D5"
+          }
+        ],
+        "C02": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C02: import ./clamp.js con solo clamp.ts e scelto"
+          }
+        ],
+        "C03": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C03: cartella con index.ts, .mjs verso .mts e .cjs verso .cts sono scelti"
+          }
+        ],
+        "C04": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C04: x.js e x.ts presenti, bersaglio x.ts: scelto"
+          }
+        ],
+        "C05": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C05: alias, #imports, pacchetto mancante tengono il test; builtin e pacchetto reale no"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C05: pacchetto collegato con link, anche @scope, tiene il test"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C05b: selectTests coincide con keptModel per ogni tipo e coppia di estensioni"
+          }
+        ],
+        "C06": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C06: import type, mock, glob e file non seguito tengono o scelgono il test"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C06: vitest.workspace tiene tutti i test per la sola presenza, con vitest e con jest"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C06: un test con estensione non seguita e non foglia si tiene"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C06: config con alias, setupFiles, jest in package.json o import relativo: tutti i test"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C06: flag node --import= --require= -r= --loader= tengono tutti i test"
+          },
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "D6: require non letterale o con piu argomenti e opaco; require con spazio e seguito",
+            "difetto": "D6"
+          }
+        ],
+        "C07": [
+          {
+            "file": "tests/ub-quality-select-ts.test.cjs",
+            "test": "C07: test estraneo escluso; nessuno scelto: tutti"
+          }
+        ]
+      }
+    }
+  }
+}

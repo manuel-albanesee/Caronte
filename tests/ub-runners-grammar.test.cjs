@@ -1,0 +1,106 @@
+'use strict';
+// Prova esaustiva della grammatica dei comandi: tutte le sequenze fino a 6 token su 9.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const runners = require(path.join(root, '.claude', 'routing', 'runners.cjs'));
+const delivery = require(path.join(root, '.claude', 'routing', 'delivery.cjs'));
+
+const ALPHABET = ['node', '--test', 'node_modules/vitest/vitest.mjs', 'run', 'node_modules/jest/bin/jest.js',
+  '--runInBand', '--runTestsByPath', 'a.test.ts', '--coverage'];
+const MAX = 6;
+
+// Specifica scritta a mano, indipendente dal codice: lavora sulla stringa con espressioni regolari.
+const SPEC_NODE = /^node --test(?: \S+)*$/;
+const SPEC_VITEST = /^node node_modules\/vitest\/vitest\.mjs run((?: [^-\s]\S*)+)$/;
+const SPEC_JEST = /^node node_modules\/jest\/bin\/jest\.js --runInBand --runTestsByPath((?: [^-\s]\S*)+)$/;
+
+function words(text) { return text.split(' ').filter((w) => w.length > 0); }
+
+function specMatches(text) {
+  const found = [];
+  const node = SPEC_NODE.exec(text);
+  if (node) {
+    const rest = words(text).slice(2);
+    const tests = rest.filter((w) => w[0] !== '-');
+    if (tests.length) found.push({ runner: 'node', tests, flags: rest.filter((w) => w[0] === '-') });
+  }
+  const vitest = SPEC_VITEST.exec(text);
+  if (vitest) found.push({ runner: 'vitest', tests: words(vitest[1]) });
+  const jest = SPEC_JEST.exec(text);
+  if (jest) found.push({ runner: 'jest', tests: words(jest[1]) });
+  return found;
+}
+
+function* sequences(length) {
+  const index = new Array(length).fill(0);
+  for (;;) {
+    yield index.map((i) => ALPHABET[i]);
+    let pos = length - 1;
+    while (pos >= 0 && ++index[pos] === ALPHABET.length) index[pos--] = 0;
+    if (pos < 0) return;
+  }
+}
+
+test('grammatica: tutte le sequenze fino a 6 token coincidono con la specifica', () => {
+  const started = Date.now();
+  let commands = 0;
+  let accepted = 0;
+  const defects = [];
+  for (let length = 1; length <= MAX; length += 1) {
+    for (const tokens of sequences(length)) {
+      commands += 1;
+      const text = tokens.join(' ');
+      const spec = specMatches(text);
+      const got = runners.parseTestCommand(text);
+      if (spec.length > 1) defects.push(`runner non unico: ${text}`);
+      if (!got) {
+        if (spec.length) defects.push(`rifiutato: ${text}`);
+        continue;
+      }
+      accepted += 1;
+      if (!spec.length) { defects.push(`accettato: ${text}`); continue; }
+      const same = spec[0].runner === got.runner && JSON.stringify(spec[0].tests) === JSON.stringify(got.tests)
+        && (got.runner !== 'node' || JSON.stringify(spec[0].flags) === JSON.stringify(got.flags));
+      if (!same) defects.push(`diverso: ${text}`);
+      const again = runners.parseTestCommand(runners.formatTestCommand(got.runner, got.tests));
+      if (!again || again.runner !== got.runner || JSON.stringify(again.tests) !== JSON.stringify(got.tests)) defects.push(`ritorno: ${text}`);
+    }
+  }
+  assert.deepEqual(defects.slice(0, 5), []);
+  assert.ok(accepted > 1000, `accettati ${accepted}`);
+  console.log(`# grammatica: ${commands} comandi, ${accepted} accettati, ${Date.now() - started} ms`);
+});
+
+test('flag di rimappatura: senza = rifiutati, con = accettati in flags', () => {
+  for (const flag of ['--import', '--require', '-r', '--loader', '--experimental-loader']) {
+    assert.equal(runners.parseTestCommand(`node --test ${flag} x a.js`), null, flag);
+    assert.equal(runners.parseTestCommand(`node --test a.js ${flag}`), null, flag);
+    const ok = runners.parseTestCommand(`node --test ${flag}=x a.js`);
+    assert.deepEqual(ok, { runner: 'node', tests: ['a.js'], flags: [`${flag}=x`] }, flag);
+  }
+});
+
+// Comando di delivery.cjs reso relativo alla root e senza il percorso di node.
+function relativeCommand(dir, test) {
+  const [exe, args] = delivery.testCommand(dir, { because: 'prova', ...test });
+  assert.equal(exe, process.execPath);
+  const rel = args.map((a) => (path.isAbsolute(a) ? path.relative(dir, a).split(path.sep).join('/') : a));
+  return ['node', ...rel].join(' ');
+}
+
+test('testCommand di delivery.cjs è riconducibile a un comando accettato', () => {
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'ub-grammar-')));
+  const node = relativeCommand(dir, { runner: 'node', file: 'a.test.js' });
+  assert.deepEqual(runners.parseTestCommand(node), { runner: 'node', tests: ['a.test.js'], flags: ['--test-reporter=tap'] });
+  const vitest = relativeCommand(dir, { runner: 'vitest', file: 'a.test.ts' });
+  assert.equal(vitest, 'node node_modules/vitest/vitest.mjs run a.test.ts');
+  assert.deepEqual(runners.parseTestCommand(vitest), { runner: 'vitest', tests: ['a.test.ts'] });
+  const jest = relativeCommand(dir, { runner: 'jest', file: 'a.test.ts' });
+  assert.equal(jest, 'node node_modules/jest/bin/jest.js --runInBand --runTestsByPath a.test.ts');
+  assert.deepEqual(runners.parseTestCommand(jest), { runner: 'jest', tests: ['a.test.ts'] });
+});
