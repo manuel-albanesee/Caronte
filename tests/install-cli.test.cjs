@@ -53,6 +53,13 @@ test('aiuto e aggiornamento automatico non installano nulla', async () => {
   await assert.rejects(cli(['/p', '--enable-auto-update'], tools), /node install\.cjs/);
   assert.deepEqual(calls, []);
 });
+test('una versione di Node.js precedente alla 22 è rifiutata', async t => {
+  const versions = Object.getOwnPropertyDescriptor(process, 'versions'), { calls, tools } = fakes();
+  t.after(() => Object.defineProperty(process, 'versions', versions));
+  Object.defineProperty(process, 'versions', { ...versions, value: { ...process.versions, node: '21.30.0' } });
+  await assert.rejects(cli(['/p', '--dry-run'], tools), { message: 'Caronte requires Node.js 22 or later.' });
+  assert.deepEqual(calls, []);
+});
 test('--verify: verificato solo se ogni parte è presente e niente cambierebbe', async () => {
   const run = options => { const f = fakes(options); return captured(() => cli(['/p', '--verify', '--ecc-full'], f.tools)).then(r => ({ ...r, calls: f.calls })); };
   const good = await run();
