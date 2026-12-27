@@ -6,6 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { deliveryEvent } = require('./telemetry.cjs');
 const { filePath } = require('./icm.cjs');
 const state = require('./state.cjs');
+const { superviseSync, stopSync } = require('./supervise.cjs');
 const { digestOf, loadPolicy } = require('./formal/config.cjs');
 
 const runner = 'node .claude/routing/delivery.cjs';
@@ -560,6 +561,19 @@ function completeOperation(root, event) {
   if (!event.agent_id || !event.tool_use_id) return false;
   return state.complete(locate(root).state, { agent: event.agent_id, toolUseId: event.tool_use_id });
 }
+// Prima di misurare o scartare il lavoro nulla deve essere ancora in corso. In osservazione si segnala soltanto;
+// in blocco si attende, si fermano i processi rimasti e senza prova della loro fine la delega resta sospesa.
+function settleOperations(repo, id) {
+  const { mode, drainTimeoutMs } = loadPolicy({ root: repo.root }).effective;
+  if (mode === 'enforce') {
+    const stop = proc => (state.sameProcess(proc) ? stopSync(proc.pid) : 'non-provato');
+    state.drain(repo.state, id, { timeoutMs: drainTimeoutMs, stop });
+    return {};
+  }
+  const grant = active(repo);
+  const pending = mode === 'observe' && grant?.id === id ? state.pendingOf(grant) : [];
+  return pending.length ? { drain: { mode, pending } } : {};
+}
 // Fine di un worker (SubagentStop) o della sessione (SessionEnd).
 function stopOperations(root, event) {
   const who = event.agent_id ? { agent: event.agent_id } : { session: event.session_id };
@@ -607,6 +621,45 @@ function freezeIsolated(mod, repo, spec, dir) {
     throw error;
   }
 }
+// Vitest e Jest dicono quanti test sono passati solo nel report JSON.
+const REPORT_ARGS = { vitest: file => ['--reporter=json', '--outputFile', file], jest: file => ['--json', '--outputFile', file] };
+function readTail(log) {
+  const end = fs.statSync(log).size, length = Math.min(end, 8192), last = Buffer.alloc(length), fd = fs.openSync(log, 'r');
+  try { fs.readSync(fd, last, 0, length, end - length); } finally { fs.closeSync(fd); }
+  return last.toString('utf8');
+}
+// Un filtro senza test corrispondenti può terminare con 0: non vale come prova.
+const NO_MATCHES = {
+  node: ({ tail }) => /^1\.\.0\r?$/m.test(tail) || !/^# pass [1-9]\d*\r?$/m.test(tail),
+  dotnet: ({ tail }) => /no test matches|no test is available|total:\s*0\b/i.test(tail),
+  vitest: ({ status, report }) => status === 0 && (!fs.existsSync(report) || !(read(report).numPassedTests > 0)),
+};
+NO_MATCHES.jest = NO_MATCHES.vitest;
+function testEnv(runner) {
+  const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en-US' };
+  if (runner === 'node') delete env.NODE_TEST_CONTEXT;
+  return env;
+}
+// Esegue un test mirato nella radice data (progetto o copia di verifica) e ne descrive l'esito per la ricevuta.
+function runTest(repo, id, test, { root, base }) {
+  const [command, args, cwd] = testCommand(root, test);
+  const report = base + '.json', log = base + '.log';
+  fs.writeFileSync(log, '', { mode: 0o600 });
+  const track = { dir: repo.state, id, runId: randomUUID() };
+  const result = testSpawn(repo.root)(command, [...args, ...(REPORT_ARGS[test.runner]?.(report) ?? [])],
+    { cwd, log, track, timeout: 300000, windowsHide: true, env: testEnv(test.runner) });
+  if (typeof result.stdout === 'string') fs.appendFileSync(log, result.stdout + (result.stderr || ''));
+  return describeRun(test, result, { log, report });
+}
+function describeRun(test, result, { log, report }) {
+  const tail = readTail(log);
+  const error = result.error?.code || (NO_MATCHES[test.runner]?.({ status: result.status, tail, report }) ? 'Filtro senza test corrispondenti' : undefined);
+  const run = { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log, ran: ranCount(test, tail) };
+  if (result.simulated) run.simulated = true;
+  if (!passed(run) && tail) run.tail = tail.slice(-1200);
+  return run;
+}
+const passed = result => result.exitCode === 0 && !result.error;
 const testId = test => test.file + (test.selector ? '#' + test.selector : '');
 // Numero di test eseguiti letto dall'output TAP di node; per gli altri runner il filtro senza corrispondenze è già un errore.
 function ranCount(test, tail) {
@@ -626,42 +679,17 @@ function checkIsolated(repo, spec, grant, mod, started) {
     const derived = mod.deriveVerifyCopy(spec.isolation.candidateDir, verify);
     if (derived.candidateDigest !== frozen.candidateDigest) throw Error('Il candidato è cambiato durante il check: ripeti il check.');
     const runDir = fs.mkdtempSync(path.join(dir, 'check-'));
-    results = spec.tests.map((test, index) => {
-      const [command, args, cwd] = testCommand(verify, test);
-      const report = path.join(runDir, (index + 1) + '.json');
-      if (test.runner === 'vitest') args.push('--reporter=json', '--outputFile', report);
-      if (test.runner === 'jest') args.push('--json', '--outputFile', report);
-      const log = path.join(runDir, (index + 1) + '.log');
-      const fd = fs.openSync(log, 'w', 0o600);
-      let result;
-      try {
-        const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en-US' };
-        if (test.runner === 'node') delete env.NODE_TEST_CONTEXT;
-        result = testSpawn(repo.root)(command, args, { cwd, stdio: ['ignore', fd, fd], timeout: 300000, windowsHide: true, env });
-        if (typeof result.stdout === 'string') fs.writeSync(fd, result.stdout + (result.stderr || ''));
-      } finally { fs.closeSync(fd); }
-      const end = fs.statSync(log).size, n = Math.min(end, 8192), last = Buffer.alloc(n), stream = fs.openSync(log, 'r');
-      try { fs.readSync(stream, last, 0, n, end - n); } finally { fs.closeSync(stream); }
-      const tail = last.toString('utf8');
-      let noMatches = false;
-      if (test.runner === 'node') noMatches = /^1\.\.0\r?$/m.test(tail) || !/^# pass [1-9]\d*\r?$/m.test(tail);
-      if (test.runner === 'dotnet') noMatches = /no test matches|no test is available|total:\s*0\b/i.test(tail);
-      if (result.status === 0 && ['vitest', 'jest'].includes(test.runner)) noMatches = !fs.existsSync(report) || !(read(report).numPassedTests > 0);
-      const error = result.error?.code || (noMatches ? 'Filtro senza test corrispondenti' : undefined);
-      return { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log,
-        ran: ranCount(test, tail), ...(result.simulated ? { simulated: true } : {}),
-        ...((result.status !== 0 || error) ? { tail: tail.slice(-1200) } : {}) };
-    });
+    results = spec.tests.map((test, index) => runTest(repo, spec.id, test, { root: verify, base: path.join(runDir, String(index + 1)) }));
   } finally {
     fs.rmSync(verify, { recursive: true, force: true });
     cleanup();
   }
-  const ok = results.every(r => r.exitCode === 0 && !r.error);
+  const ok = results.every(passed);
   const simulated = results.some(r => r.simulated);
   const attemptId = 'chk-' + Date.now().toString(36);
   const { file: receiptFile } = mod.writeTestReceipt(hostDir, {
     runId: spec.id, attemptId, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest,
-    tests: results.map((r, i) => ({ id: testId(spec.tests[i]), status: r.exitCode === 0 && !r.error ? 'passed' : 'failed', ran: r.ran })),
+    tests: results.map((r, i) => ({ id: testId(spec.tests[i]), status: passed(r) ? 'passed' : 'failed', ran: r.ran })),
     ok, simulated,
   });
   save(receipt, { isolated: true, candidateDigest: frozen.candidateDigest, patchDigest: frozen.patchDigest, receiptFile, ok,
@@ -743,62 +771,32 @@ function applyIsolated(root, id, reportFile, confirm, allowSimulated = false) {
 function discard(root, id) {
   const repo = locate(root), spec = load(repo, id);
   if (!spec.isolation) throw Error('Il piano non è isolato.');
+  settleOperations(repo, id);
   fs.rmSync(spec.isolation.candidateDir, { recursive: true, force: true });
   state.release(repo.state, id);
   return { discarded: true, candidateDir: spec.isolation.candidateDir };
 }
 // Opt-in (CARONTE_ISOLATION=1): i test passano dal runner confinato. Senza modulo valido si blocca, senza fallback.
-function testSpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, spawnSync); }
+function testSpawn(root) { return require("./isolation-guard.cjs").confinedOrPlain(root, superviseSync); }
+// La delega aperta per questo piano, presa da un worker e con test dichiarati; altrimenti il check non parte.
+function testGrant(repo, spec) {
+  const grant = active(repo);
+  if (grant?.id !== spec.id || !grant.agent || !spec.tests.length) throw Error('Nessun test mirato autorizzato per questo piano.');
+  return grant;
+}
 function check(root, id) {
   const started = Date.now();
   const repo = locate(root), spec = load(repo, id);
-  const grant = active(repo);
-  if (grant?.id !== id || !grant.agent || !spec.tests.length) throw Error('Nessun test mirato autorizzato per questo piano.');
+  const grant = testGrant(repo, spec);
   if (spec.isolation) return checkIsolated(repo, spec, grant, isolationModule(root), started);
   const dir = path.join(repo.state, id);
   const receipt = path.join(dir, 'test.json');
   fs.rmSync(receipt, { force: true });
   const before = tree(repo.root, spec.inputs);
   const runDir = fs.mkdtempSync(path.join(dir, 'check-'));
-  const results = spec.tests.map((test, index) => {
-    const [command, args, cwd] = testCommand(repo.root, test);
-    const report = path.join(runDir, (index + 1) + '.json');
-    if (test.runner === 'vitest') args.push('--reporter=json', '--outputFile', report);
-    if (test.runner === 'jest') args.push('--json', '--outputFile', report);
-    const log = path.join(runDir, (index + 1) + '.log');
-    const fd = fs.openSync(log, 'w', 0o600);
-    let result;
-    try {
-      const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en-US' };
-      if (test.runner === 'node') delete env.NODE_TEST_CONTEXT;
-      result = testSpawn(repo.root)(command, args, {
-        cwd, stdio: ['ignore', fd, fd], timeout: 300000, windowsHide: true,
-        env,
-      });
-      if (typeof result.stdout === 'string') fs.writeSync(fd, result.stdout + (result.stderr || ''));
-    } finally { fs.closeSync(fd); }
-    let noMatches = false, tail;
-    if (['dotnet', 'node'].includes(test.runner) || result.status !== 0) {
-      const end = fs.statSync(log).size;
-      const n = Math.min(end, 8192);
-      const last = Buffer.alloc(n);
-      const stream = fs.openSync(log, 'r');
-      try { fs.readSync(stream, last, 0, n, end - n); }
-      finally { fs.closeSync(stream); }
-      tail = last.toString('utf8');
-      noMatches = test.runner === 'dotnet' && /no test matches|no test is available|total:\s*0\b/i.test(tail);
-      if (test.runner === 'node') noMatches = /^1\.\.0\r?$/m.test(tail) || !/^# pass [1-9]\d*\r?$/m.test(tail);
-    }
-    if (result.status === 0 && ['vitest', 'jest'].includes(test.runner)) {
-      noMatches = !fs.existsSync(report) || !(read(report).numPassedTests > 0);
-    }
-    const error = result.error?.code || (noMatches ? 'Filtro senza test corrispondenti' : undefined);
-    return { runner: test.runner, file: test.file, selector: test.selector, exitCode: result.status, error, log,
-      ...(result.simulated ? { simulated: true } : {}),
-      ...((result.status !== 0 || error) && tail ? { tail: tail.slice(-1200) } : {}) };
-  });
+  const results = spec.tests.map((test, index) => runTest(repo, id, test, { root: repo.root, base: path.join(runDir, String(index + 1)) }));
   const unchanged = before === tree(repo.root, spec.inputs);
-  const ok = unchanged && results.every(r => r.exitCode === 0 && !r.error);
+  const ok = unchanged && results.every(passed);
   save(receipt, { tree: before, ok, ...(results.some(r => r.simulated) ? { simulated: true } : {}), results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
     id, inputTree: before, outcome: !unchanged ? 'stale' : ok ? 'pass' : 'fail',
@@ -869,6 +867,7 @@ function attachCriteria(result, spec, dir, checks) {
 function review(root, id) {
   const repo = locate(root), spec = load(repo, id);
   const dir = path.join(repo.state, id);
+  const drain = settleOperations(repo, id);
   const iso = spec.isolation ? reviewIsolated(repo, spec, isolationModule(root), dir) : null;
   if (iso?.rejected) {
     state.release(repo.state, id, () => save(path.join(dir, 'review.json'), iso.rejected));
@@ -878,7 +877,7 @@ function review(root, id) {
   const receipt = path.join(dir, 'test.json');
   const result = {
     patch, changed, diff: changed.length ? 'present' : 'empty', checks, simulated, testEvidence, suite: 'not-run', freshness,
-    nextCheck: nextCheckFor(checks, spec), ...extra,
+    nextCheck: nextCheckFor(checks, spec), ...extra, ...drain,
     ...(fs.existsSync(receipt) ? { receipt } : {}), noTestsReason: spec.noTestsReason,
   };
   attachCriteria(result, spec, dir, checks);

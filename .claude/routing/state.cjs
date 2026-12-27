@@ -16,6 +16,9 @@ const RETIRED_LIMIT = 512;
 const IN_FLIGHT_LIMIT = 64;
 // Gli hook che chiudono un'operazione hanno 5 secondi: attendono più di chi la apre.
 const COMPLETE_WAIT_MS = 3000;
+const DRAIN_POLL_MS = 200;
+// Dopo l'arresto dei processi, tempo lasciato agli hook per registrare la conclusione.
+const SETTLE_WAIT_MS = 5000;
 const LEGACY = 'legacy';
 const TRANSIENT = new Set(['EPERM', 'EBUSY', 'EACCES']);
 const RESUME = 'node .claude/routing/state.cjs resume --confirm ';
@@ -274,6 +277,9 @@ function bindChange(grant, registry, agent) {
   const next = { ...current, agent, phase: 'BOUND', revision: current.revision + 1 };
   return { kind: 'bind', requestId: current.requestId, next, registry: { ...registry, lastGeneration: next.generation } };
 }
+function requireNotClosing(grant) {
+  if (grant.phase === 'DRAINING') throw new StateError('FV_STALE', 'La delega ' + grant.id + ' è in chiusura: nessuna nuova operazione è ammessa.');
+}
 // Aggiunge l'operazione alla delega già legata o alla modifica che la lega: legame e operazione nascono insieme.
 function withOperation(change, op) {
   const inFlight = change.next.inFlight ?? {};
@@ -287,6 +293,7 @@ function begin(dir, seen, agent, op = null) {
   if (!op && seen.agent === agent) return seen;
   return transition(dir, (grant, registry) => {
     requireSameGrant(grant, seen);
+    requireNotClosing(grant);
     const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
     return op ? withOperation(change, op) : change;
   });
@@ -315,6 +322,52 @@ function reconcile(dir, { agent, session }) {
   const owns = grant => Boolean(grant) && (grant.agent === agent || grant.session === session);
   return removeOperations(dir, grant => (owns(grant) ? Object.keys(operationsOf(grant)) : []));
 }
+// ---- Processi dei test mirati e chiusura ordinata ----
+const processIdentity = pid => ({ pid, host: hostId(), startId: startIdOf(pid), at: new Date().toISOString() });
+// Vero solo se il pid è ancora il processo registrato: prima di fermarlo si esclude un pid riusato da altri.
+const sameProcess = proc => proc.host === hostId() && proc.startId !== null && startIdOf(proc.pid) === proc.startId;
+function updateProcesses(dir, id, change) {
+  return transition(dir, grant => {
+    if (grant?.id !== id || grant.generation === LEGACY) return null;
+    const { procs, ...rest } = grant;
+    const next = change({ ...procs });
+    return { kind: 'operation', next: Object.keys(next).length ? { ...rest, procs: next } : rest };
+  }, { timeoutMs: COMPLETE_WAIT_MS });
+}
+const trackProcess = (dir, id, runId, pid) => updateProcesses(dir, id, procs => ({ ...procs, [runId]: processIdentity(pid) }));
+const untrackProcess = (dir, id, runId) => updateProcesses(dir, id, ({ [runId]: ended, ...procs }) => procs);
+const pendingOf = grant => (grant ? [...Object.keys(operationsOf(grant)), ...Object.keys(grant.procs ?? {})] : []);
+function closing(dir, id) {
+  return transition(dir, grant => {
+    if (grant?.id !== id || grant.phase === 'DRAINING') return null;
+    if (grant.generation === LEGACY) throw uncertain('Delega di una versione precedente: chiudila in modalità osservazione.');
+    return { kind: 'drain', requestId: grant.requestId, next: { ...grant, phase: 'DRAINING', revision: grant.revision + 1 }, registry: readRegistry(dir) };
+  });
+}
+function waitIdle(dir, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (pendingOf(readGrant(dir)).length) {
+    if (Date.now() >= deadline) return false;
+    sleep(DRAIN_POLL_MS);
+  }
+  return true;
+}
+function suspend(dir) {
+  const target = files(dir);
+  return withLock(target.lock, stillMine => {
+    const registry = readRegistry(dir);
+    writeAtomic(target.registry, canonicalize({ ...registry, suspended: { generation: registry.lastGeneration, stamp: currentStamp(dir), reason: 'drain' } }), stillMine);
+    return registry.lastGeneration;
+  });
+}
+// Attende la fine di operazioni e processi della delega. stop(proc) ferma un gruppo e ritorna 'cessato' solo con la prova.
+// Senza prova la delega resta sospesa: nessun rilascio anticipato.
+function drain(dir, id, { timeoutMs, stop, settleMs = SETTLE_WAIT_MS }) {
+  if (closing(dir, id)?.id !== id || waitIdle(dir, timeoutMs)) return { drained: true };
+  for (const [runId, proc] of Object.entries(readGrant(dir).procs ?? {})) if (stop(proc) === 'cessato') untrackProcess(dir, id, runId);
+  if (waitIdle(dir, settleMs)) return { drained: true };
+  throw uncertain('Cessazione dei processi non dimostrata: la delega è sospesa; controlla i processi, poi esegui ' + RESUME + suspend(dir) + '.');
+}
 // Chiude la delega del piano dopo avere salvato l'esito con persist, nella stessa sezione. Ritorna la delega chiusa o null.
 function release(dir, id, persist = () => {}) {
   let closed = null;
@@ -326,6 +379,10 @@ function release(dir, id, persist = () => {}) {
   });
   return closed;
 }
+// Chi conferma la ripresa dichiara conclusi operazioni e processi rimasti in sospeso.
+function settled({ inFlight, procs, ...grant }) {
+  return { ...grant, phase: grant.agent ? 'BOUND' : 'OPEN' };
+}
 // Ripresa voluta da una persona: tiene la delega se è leggibile, altrimenti la mette da parte.
 function resume(dir, generation) {
   const target = files(dir);
@@ -336,6 +393,8 @@ function resume(dir, generation) {
     if (registry.suspended.generation !== generation) throw Error('Generazione sbagliata: quella sospesa è ' + registry.suspended.generation + '.');
     const stamp = currentStamp(dir);
     if (stamp === 'illeggibile') fs.renameSync(target.active, target.active + '.' + randomUUID() + '.scartato');
+    const grant = readGrant(dir);
+    if (grant && grant.generation !== LEGACY) writeAtomic(target.active, canonicalize(settled(grant)), stillMine);
     writeAtomic(target.registry, canonicalize({ ...registry, suspended: null }), stillMine);
     appendRecord(target.journal, { kind: 'resume', before: stamp, after: stamp, outcome: 'committed' });
     return { resumed: true, grant: readGrant(dir) };
@@ -358,4 +417,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, release, resume, status, main };
+module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };

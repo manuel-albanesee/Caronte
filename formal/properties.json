@@ -126,8 +126,22 @@
           }
         ],
         "T20": [
-          {"file": "tests/inflight.test.cjs", "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"},
-          {"file": "tests/inflight.test.cjs", "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"}
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F02 T20: la chiusura sopravvive al riavvio e la review la riprende"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F02 T20: processo registrato con pid riusato non viene fermato"
+          }
         ],
         "T22": [],
         "T25": [],
@@ -148,8 +162,70 @@
       },
       "z3": true,
       "casi": {
-        "T08": [],
-        "T09": [],
+        "T08": [
+          {
+            "file": "tests/isolation-boundary.test.cjs",
+            "test": "F03 T08: flusso alternativo a.txt:segreto negato, copia e piano diretto"
+          },
+          {
+            "file": "tests/isolation-boundary.test.cjs",
+            "test": "F03 T08: cartella della copia sostituita da un link esterno negata"
+          },
+          {
+            "file": "tests/isolation-boundary.test.cjs",
+            "test": "F03 T08: file sostituito da un link esterno dopo il permesso, review rifiuta e la sentinella resta immutata"
+          },
+          {
+            "file": "tests/isolation-candidate.test.cjs",
+            "test": "perimetro: percorso con .. negato"
+          },
+          {
+            "file": "tests/isolation-candidate.test.cjs",
+            "test": "perimetro: symlink nella copia negato"
+          },
+          {
+            "file": "tests/isolation-sandbox.test.cjs",
+            "test": "rifiuta link simbolici/giunzioni e non sovrascrive"
+          },
+          {
+            "file": "tests/isolation-toctou.test.cjs",
+            "test": "(a) sostituzione dopo la verifica: gira il contenuto verificato"
+          },
+          {
+            "file": "tests/isolation-toctou.test.cjs",
+            "test": "(b) sostituzione prima della verifica: BLOCCATO, nessuna esecuzione"
+          },
+          {
+            "file": "tests/isolation-enforce.test.cjs",
+            "test": "(REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi"
+          }
+        ],
+        "T09": [
+          {
+            "file": "tests/isolation-boundary.test.cjs",
+            "test": "F03 T09: modulo di isolamento sparito dopo l'ammissione, il comando non gira sull'host"
+          },
+          {
+            "file": "tests/isolation-boundary.test.cjs",
+            "test": "F03 T09: rete richiesta e non attestata negata senza ripiego"
+          },
+          {
+            "file": "tests/isolation-sandbox.test.cjs",
+            "test": "NON_VERIFICATO sempre, con motivo se Windows Sandbox assente"
+          },
+          {
+            "file": "tests/isolation-sandbox.test.cjs",
+            "test": "NON_VERIFICATO anche con Sandbox presente (VM mai avviata)"
+          },
+          {
+            "file": "tests/isolation-enforce.test.cjs",
+            "test": "(1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent"
+          },
+          {
+            "file": "tests/isolation-enforce.test.cjs",
+            "test": "(5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti"
+          }
+        ],
         "T22": []
       }
     },
@@ -281,17 +357,88 @@
       "z3": false,
       "casi": {
         "T07": [
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: Begin registra prima del permesso e la conclusione toglie una volta"},
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: conclusione duplicata o fallimento tardivo non scrivono"},
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: PermissionDenied chiude l'operazione"},
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: due operazioni parallele concluse fuori ordine"},
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia"},
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell"},
-          {"file": "tests/inflight.test.cjs", "test": "F08 T07: costo di una registrazione"}
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: Begin registra prima del permesso e la conclusione toglie una volta"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: conclusione duplicata o fallimento tardivo non scrivono"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: PermissionDenied chiude l'operazione"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: due operazioni parallele concluse fuori ordine"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F08 T07: costo di una registrazione"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: conclusione tardiva dopo il drenaggio non riapre"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: cessazione non provata sospende la delega"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: senza operazioni pendenti il campo drain è assente, anche in off"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: in off non segnala nemmeno con operazioni pendenti"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F08 T07: nessuna nuova operazione durante la chiusura"
+          }
         ],
         "T20": [
-          {"file": "tests/inflight.test.cjs", "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"},
-          {"file": "tests/inflight.test.cjs", "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"}
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"
+          },
+          {
+            "file": "tests/inflight.test.cjs",
+            "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F02 T20: la chiusura sopravvive al riavvio e la review la riprende"
+          },
+          {
+            "file": "tests/drain.test.cjs",
+            "test": "F02 T20: processo registrato con pid riusato non viene fermato"
+          }
         ],
         "T22": [],
         "T32": []
