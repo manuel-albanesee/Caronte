@@ -135,9 +135,21 @@ test('F09 T19: rollback dalla riga di comando: uso errato 2, rifiuto 1, prova a 
   assert.match(err.at(-1), /^ROLLBACK_NONE: /);
   setup(root);
   const before = tree(root);
+  assert.equal(main('2020-assente'), 1);
+  assert.match(err.at(-1), /^ROLLBACK_NONE: /);
   assert.equal(main('--dry-run'), 0);
   assert.match(out[0], /^Da ripristinare: \d+ file/);
   assert.equal(main(backups(root)[0], '--dry-run'), 0);
+  assert.deepEqual(tree(root), before);
+});
+
+test('F09 T19: se nel backup manca un file da ripristinare non viene scritto nulla', () => {
+  const root = folder('incompleto');
+  write(root, 'CLAUDE.md', 'Regole del progetto.\n');
+  setup(root);
+  fs.rmSync(path.join(root, BACKUPS, backups(root)[0], 'CLAUDE.md'));
+  const before = tree(root);
+  assert.throws(() => rollbackModule.rollback(root), /CLAUDE\.md/);
   assert.deepEqual(tree(root), before);
 });
 
@@ -169,6 +181,7 @@ test('F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java',
   const steps = [];
   assert.deepEqual(setupFormal({ tools: fake({ z3: '/z3' }), progress: (...args) => steps.push(args) }), { ...ready, status: 'installed' });
   assert.deepEqual(steps.map(args => args.slice(1)), [[undefined, 'TLA+ e Z3', 0], [undefined, 'TLA+ e Z3', 100]]);
+  assert.equal(setupFormal({ tools: fake() }).status, 'installed');
   const failed = setupFormal({ tools: fake({ fails: true }) });
   assert.equal(failed.status, 'unavailable');
   assert.equal(failed.error, 'TLA+ e Z3: rete assente');
