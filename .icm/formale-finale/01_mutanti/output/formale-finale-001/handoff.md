@@ -28,5 +28,6 @@ Giro completo di crapper e mutator sui 47 file di codice toccati dal piano: 5.74
 - I test di aggiornamento e installazione hanno bisogno di un clone completo: `auto-update.cjs`, `caronte.cjs` e `install.cjs` sono misurati lì.
 - Codice precedente al piano: contato e dichiarato nel rapporto, non corretto qui.
 - Lint, due segnalazioni vecchie lasciate perché fuori dallo scopo: 5b25390b130b90a2 (`os` non usato in grant-concurrency) e 7009e27eec1c81d9 (assegnazione annidata in ptc-handles).
+- Prima CI: il test sullo standard error falliva su Windows, perché il finto isolamento dei test non legge i moduli ESM. Il finto runner ora è CommonJS, asserzioni invariate; il mutante resta ucciso.
 
 Dryer: non applicato (nessun codice di produzione nel diff).

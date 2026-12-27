@@ -248,8 +248,8 @@ test('F08 T07: un runner senza controllo dei test corrispondenti decide con il s
 });
 
 test('F08 T07: copia isolata, il log e la coda riportano anche lo standard error del runner', t => {
-  const files = { 'node_modules/vitest/vitest.mjs': "process.stdout.write('avvio\\n'); process.stderr.write('motivo-del-rosso\\n'); process.exitCode = 1;\n" };
-  const { root, id } = planned(t, [{ file: 'pass.test.cjs', selector: 'ok' }], { isolated: true, runner: 'vitest', files });
+  const files = { 'node_modules/jest/bin/jest.js': "process.stdout.write('avvio\\n'); process.stderr.write('motivo-del-rosso\\n'); process.exitCode = 1;\n" };
+  const { root, id } = planned(t, [{ file: 'pass.test.cjs', selector: 'ok' }], { isolated: true, runner: 'jest', files });
   const [run] = delivery.check(root, id).results;
   assert.equal(run.exitCode, 1);
   assert.equal(fs.readFileSync(run.log, 'utf8'), 'avvio\nmotivo-del-rosso\n');
