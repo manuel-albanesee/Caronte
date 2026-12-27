@@ -7,6 +7,8 @@ const path = require('node:path');
 const { main } = require('../tools/ub-quality/ub-quality.cjs');
 
 const TSC_FILE = 'node_modules/typescript/bin/tsc';
+// tsc scrive sempre / anche su Windows, quindi normalizziamo la root.
+const tsAbs = (root, rel) => `${root.replace(/\\/g, '/')}/${rel}`;
 const isLint = (c) => Boolean(c.args && /lint\.cjs$/.test(c.args[0] || ''));
 
 function put(root, rel, text) {
@@ -35,7 +37,7 @@ function lintRun({ lint, lcov = true, crapperFails = false, files = ['src/a.ts',
   const spawn = (cmd, args, opts) => {
     calls.push({ cmd, args, opts, at: lines.length });
     if (isLint({ args })) return lint ? lint(root) : { status: 0, stdout: '' };
-    if (args && args[0] === TSC_FILE) return { status: 0, stdout: `${root}/src/a.ts\n${root}/tests/a.test.ts\n` };
+    if (args && args[0] === TSC_FILE) return { status: 0, stdout: `${tsAbs(root, 'src/a.ts')}\n${tsAbs(root, 'tests/a.test.ts')}\n` };
     if (cmd === process.execPath) {
       if (lcov) put(root, 'coverage/lcov.info', `SF:${root}/src/a.ts\nend_of_record\n`);
       return { status: 0 };
