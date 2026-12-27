@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "runId": "analisi-statica-blocco-001",
+  "objective": "PR B1 dell'analisi statica: distribuzione di tools/static-analysis, confronto con la base ed eccezioni, blocco nella ricevuta di qualita (decisione in input/decisione.md, fasi 1-3).",
+  "stages": [
+    {
+      "id": "01_distribuzione",
+      "objective": "Distribuire tools/static-analysis con install.cjs e auto-update.cjs; .caronte/lint/* escluso (fase 1 della decisione, A10b).",
+      "contract": ".icm/analisi-statica-blocco/01_distribuzione/CONTEXT.md",
+      "inputs": [
+        ".icm/analisi-statica-blocco/input/base.txt",
+        ".icm/analisi-statica-blocco/input/decisione.md",
+        "install.cjs",
+        "auto-update.cjs",
+        "tests/kit-extra-assets.test.cjs"
+      ],
+      "outputs": [
+        "install.cjs",
+        "auto-update.cjs",
+        "tests/kit-static-analysis.test.cjs",
+        "tests/kit-extra-assets.test.cjs",
+        ".icm/analisi-statica-blocco/01_distribuzione/output/quality.json",
+        ".icm/analisi-statica-blocco/01_distribuzione/output/review.json",
+        ".icm/analisi-statica-blocco/01_distribuzione/output/analisi-statica-blocco-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process');\nconst S='01_distribuzione',R='.icm/analisi-statica-blocco',D=R+'/'+S+'/output',H=D+'/analisi-statica-blocco-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\"install.cjs\",\"auto-update.cjs\"],CHG=[\"install.cjs\",\"auto-update.cjs\"],TESTS=[\"tests/kit-static-analysis.test.cjs\",\"tests/kit-extra-assets.test.cjs\"],RT=[\"tests/kit-static-analysis.test.cjs\",\"tests/kit-extra-assets.test.cjs\"],NEW=[\"tests/kit-static-analysis.test.cjs\"],KEEP=[\".claude/hooks/delegation-context.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/routing/attempts.cjs\",\"CLAUDE.md\",\".github/workflows/tests.yml\",\"tools/formal-tools/formal-tools.cjs\",\"package.json\",\".caronte/lint/eslint-baseline.json\"],FLOOR=[\"tests/kit-extra-assets.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/lint|eslint/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nconst I=require(path.resolve('install.cjs'));if(typeof I.kitAsset!=='function')fail('install.cjs non esporta kitAsset');\nconst L=cp.spawnSync('git',['ls-files','tools/static-analysis'],{encoding:'utf8'}).stdout.split(/\\r?\\n/).filter(Boolean);if(L.length<5)fail('git ls-files tools/static-analysis: attesi almeno 5 file, trovati '+L.length);\nfor(const f of L)if(I.kitAsset(f)!==true)fail('file non distribuito come asset del kit: '+f);\nfor(const f of ['.caronte/lint/eslint-baseline.json','.caronte/lint/eslint-exceptions.json','.caronte/lint/x.json'])if(I.kitAsset(f))fail('non va distribuito: '+f);\nif(!/walk\\(\\s*['\"]tools\\/static-analysis['\"]\\s*\\)/.test(fs.readFileSync('install.cjs','utf8')))fail('install.cjs senza walk(\\'tools/static-analysis\\')');\nif(!/ls-tree[^\\n]*['\"]tools\\/static-analysis['\"]/.test(fs.readFileSync('auto-update.cjs','utf8')))fail('auto-update.cjs: tools/static-analysis assente dal pathspec di git ls-tree');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_confronto",
+      "objective": "Confronto con la base (lint-compare.cjs), check --base, expected, old, RULES_SINCE e cinque eccezioni (fase 2, casi 1-3, 13, 17-20).",
+      "contract": ".icm/analisi-statica-blocco/02_confronto/CONTEXT.md",
+      "inputs": [
+        ".icm/analisi-statica-blocco/input/base.txt",
+        ".icm/analisi-statica-blocco/input/decisione.md",
+        ".icm/analisi-statica-blocco/01_distribuzione/output/analisi-statica-blocco-001/handoff.md",
+        ".gitignore",
+        "tools/static-analysis/lint.cjs",
+        "tools/static-analysis/eslint-rules.cjs",
+        "tools/static-analysis/eslint-runner.cjs",
+        ".caronte/lint/eslint-baseline.json",
+        "tests/lint.test.cjs",
+        "tests/eslint-rules.test.cjs"
+      ],
+      "outputs": [
+        "tools/static-analysis/lint-compare.cjs",
+        "tools/static-analysis/lint.cjs",
+        "tools/static-analysis/eslint-rules.cjs",
+        ".caronte/lint/eslint-exceptions.json",
+        ".gitignore",
+        "tests/lint-compare.test.cjs",
+        "tests/lint.test.cjs",
+        "tests/eslint-rules.test.cjs",
+        ".icm/analisi-statica-blocco/02_confronto/output/quality.json",
+        ".icm/analisi-statica-blocco/02_confronto/output/review.json",
+        ".icm/analisi-statica-blocco/02_confronto/output/analisi-statica-blocco-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_distribuzione"
+      ],
+      "profile": "ecc-tdd-guide",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process');\nconst S='02_confronto',R='.icm/analisi-statica-blocco',D=R+'/'+S+'/output',H=D+'/analisi-statica-blocco-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\"tools/static-analysis/lint-compare.cjs\",\"tools/static-analysis/lint.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\".caronte/lint/eslint-exceptions.json\",\".gitignore\"],CHG=[\".gitignore\",\"tools/static-analysis/lint.cjs\",\"tools/static-analysis/eslint-rules.cjs\",\"tests/lint.test.cjs\",\"tests/eslint-rules.test.cjs\"],TESTS=[\"tests/lint-compare.test.cjs\",\"tests/lint.test.cjs\",\"tests/eslint-rules.test.cjs\"],RT=[\"tests/lint-compare.test.cjs\",\"tests/lint.test.cjs\",\"tests/eslint-rules.test.cjs\"],NEW=[\"tests/lint-compare.test.cjs\"],KEEP=[\".claude/hooks/delegation-context.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/routing/attempts.cjs\",\"CLAUDE.md\",\".github/workflows/tests.yml\",\"tools/formal-tools/formal-tools.cjs\",\"package.json\",\".caronte/lint/eslint-baseline.json\"],FLOOR=[\"tests/lint.test.cjs\",\"tests/eslint-rules.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/lint|eslint/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nif(git(['cat-file','-e',B+':tools/static-analysis/lint-compare.cjs'])===0||git(['cat-file','-e',B+':.caronte/lint/eslint-exceptions.json'])===0)fail('lint-compare.cjs ed eslint-exceptions.json devono essere nuovi rispetto a '+B);\nif(git(['check-ignore','-q','.caronte/lint/eslint-exceptions.json'])!==1)fail('.caronte/lint/eslint-exceptions.json ignorato da Git: deve stare in Git');if(git(['check-ignore','-q','.caronte/altro.json'])!==0||git(['check-ignore','-q','.caronte/lint/altro.json'])!==0)fail('il resto di .caronte/ deve restare ignorato da Git');\nconst LC=require(path.resolve('tools/static-analysis/lint-compare.cjs'));for(const k of ['classify','readExceptions','baseTexts','compare'])if(typeof LC[k]!=='function')fail('lint-compare.cjs non esporta '+k);\nconst Q=require(path.resolve('tools/static-analysis/eslint-rules.cjs'));if(typeof Q.RULES_SINCE!=='string'||isNaN(Date.parse(Q.RULES_SINCE)))fail('eslint-rules.cjs: RULES_SINCE assente o non data ISO');\nconst e=(id,rule,l)=>({id,rule,path:'x.cjs',line:l,severity:'media',message:'m'}),a=e('aaaaaaaaaaaaaaaa','r1',1),b=e('bbbbbbbbbbbbbbbb','r2',2),c=e('cccccccccccccccc','r3',3),ft={id:'fatal:x.cjs',rule:'fatal',path:'x.cjs',line:0,severity:'alta',message:'m'},ids=x=>(x||[]).map(v=>v.id).sort(),M='motivo di prova lungo oltre venti caratteri';\nlet r=LC.classify([a,b],[b,c],[]);eq([ids(r.new),ids(r.old),ids(r.fixed),ids(r.excepted)],[[a.id],[b.id],[c.id],[]],'classify casi 1-2 (new, old, fixed, excepted)');\nr=LC.classify([a,b],[b],[{id:b.id,rule:'r2',path:'x.cjs',reason:M},{id:a.id,rule:'altra',path:'x.cjs',reason:M}]);eq([ids(r.new),ids(r.old),ids(r.excepted)],[[a.id],[],[b.id]],'classify casi 19-20 (eccezione prima di old, regola diversa non vale)');\nr=LC.classify([ft],[ft],[]);eq(ids(r.new),[ft.id],'classify caso 13 (fatal sempre new)');\nconst BL=JSON.parse(fs.readFileSync('.caronte/lint/eslint-baseline.json','utf8')).entries,X=LC.readExceptions(process.cwd());if(!X||!Array.isArray(X.entries)||!Array.isArray(X.errors))fail('readExceptions: forma { entries, errors } attesa');eq(X.errors,[],'errori in .caronte/lint/eslint-exceptions.json');\neq(X.entries.length,5,'numero di eccezioni');const cnt={};for(const x of X.entries){if(typeof x.reason!=='string'||x.reason.trim().length<20)fail('eccezione con motivo sotto i 20 caratteri: '+x.id);if(!BL.some(v=>v.id===x.id&&v.rule===x.rule&&v.path===x.path))fail('eccezione senza voce di pari id, regola e percorso nell\\'elenco: '+x.id);const k=x.rule.replace(/^sonarjs\\//,'');cnt[k]=(cnt[k]||0)+1}\nfor(const [k,n] of [['no-element-overwrite',1],['hashing',3],['code-eval',1]])if(cnt[k]!==n)fail('eccezioni: attese '+n+' voci '+k+', trovate '+(cnt[k]||0));\nlet o=run(['tools/static-analysis/lint.cjs','expected'],{stdio:'pipe',encoding:'utf8'});if(o.status!==0)fail('lint.cjs expected: exit '+o.status);let x;try{x=JSON.parse(o.stdout)}catch{fail('lint.cjs expected: stdout non JSON')}eq(Object.keys(x).sort(),['rulesSha256','since','tool'],'chiavi di lint.cjs expected');eq([x.rulesSha256,x.since],[Q.rulesSha256(),Q.RULES_SINCE],'lint.cjs expected: rulesSha256 e since');\nconst LT=run(['tools/static-analysis/lint-tools.cjs','check'],{stdio:'ignore'}).status===0;o=run(['tools/static-analysis/lint.cjs','check','--base',B,'--json','tools/static-analysis/lint-compare.cjs','tools/static-analysis/lint.cjs'],{stdio:'pipe',encoding:'utf8'});\nif(LT){if(o.status!==0)fail('lint.cjs check --base: exit '+o.status+' con ESLint installato\\n'+(o.stderr||''));try{x=JSON.parse(o.stdout)}catch{fail('lint.cjs check --base --json: stdout non JSON')}eq(Object.keys(x).sort(),['analyzer','base','excepted','files','fixed','new','old','rulesSha256','texts','tool','version'],'chiavi di lint.cjs check --base --json');eq([x.version,x.base],[1,B],'version e base');if(!x.texts||!/^[0-9a-f]{64}$/.test(x.texts['tools/static-analysis/lint.cjs']||''))fail('texts senza sha256 di tools/static-analysis/lint.cjs')}else{if(o.status!==3)fail('lint.cjs check --base senza ESLint: atteso exit 3, trovato '+o.status);console.log('verify '+S+': ESLint non installato, check --base reale non eseguito')}\nif(git(['diff','--quiet',B,'--','.caronte/lint/eslint-baseline.json'])!==0)fail('lint.cjs check ha modificato .caronte/lint/eslint-baseline.json');\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_blocco",
+      "objective": "Blocco nella ricevuta: lint-receipt.cjs, lintStep e readReviewBase in ub-quality, testi e hash precedenti (fase 3, casi 4-12, 21-31, 32 in locale).",
+      "contract": ".icm/analisi-statica-blocco/03_blocco/CONTEXT.md",
+      "inputs": [
+        ".icm/analisi-statica-blocco/input/base.txt",
+        ".icm/analisi-statica-blocco/input/decisione.md",
+        ".icm/analisi-statica-blocco/02_confronto/output/analisi-statica-blocco-001/handoff.md",
+        "tools/static-analysis/lint.cjs",
+        "tools/static-analysis/lint-compare.cjs",
+        "tools/ub-quality/ub-quality.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        "tests/ub-quality-lint.test.cjs",
+        "tests/quality-receipt.test.cjs",
+        "tests/quality-receipt-runners.test.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/ub-quality-select-ts.test.cjs"
+      ],
+      "outputs": [
+        "tools/ub-quality/ub-quality.cjs",
+        ".claude/routing/lint-receipt.cjs",
+        ".claude/routing/quality-receipt.cjs",
+        ".claude/routing/CONSEGNA.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        "CHANGELOG.md",
+        "GUIDA.md",
+        "previous-files.json",
+        "docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md",
+        "tests/helpers/lint-fixture.cjs",
+        "tests/lint-receipt.test.cjs",
+        "tests/ub-quality-lint.test.cjs",
+        "tests/quality-receipt-lint.test.cjs",
+        "tests/quality-receipt.test.cjs",
+        "tests/quality-receipt-runners.test.cjs",
+        "tests/ub-quality.test.cjs",
+        "tests/ub-quality-select-ts.test.cjs",
+        ".icm/analisi-statica-blocco/03_blocco/output/quality.json",
+        ".icm/analisi-statica-blocco/03_blocco/output/review.json",
+        ".icm/analisi-statica-blocco/03_blocco/output/analisi-statica-blocco-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_confronto"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process');\nconst S='03_blocco',R='.icm/analisi-statica-blocco',D=R+'/'+S+'/output',H=D+'/analisi-statica-blocco-001/handoff.md',BF=R+'/input/base.txt';\nconst OUT=[\"tools/ub-quality/ub-quality.cjs\",\".claude/routing/lint-receipt.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/CONSEGNA.md\",\".claude/skills/ub-mode/SKILL.md\",\"CHANGELOG.md\",\"GUIDA.md\",\"previous-files.json\",\"docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md\",\"tests/helpers/lint-fixture.cjs\"],CHG=[\"tools/ub-quality/ub-quality.cjs\",\".claude/routing/quality-receipt.cjs\",\".claude/routing/CONSEGNA.md\",\".claude/skills/ub-mode/SKILL.md\",\"CHANGELOG.md\",\"GUIDA.md\",\"previous-files.json\",\"docs/decisioni/analisi-statica-eslint-ruff-spotbugs.md\",\"tests/ub-quality-lint.test.cjs\",\"tests/quality-receipt.test.cjs\"],TESTS=[\"tests/lint-receipt.test.cjs\",\"tests/ub-quality-lint.test.cjs\",\"tests/quality-receipt-lint.test.cjs\",\"tests/quality-receipt.test.cjs\",\"tests/quality-receipt-runners.test.cjs\",\"tests/ub-quality.test.cjs\",\"tests/ub-quality-select-ts.test.cjs\"],RT=[\"tests/lint-receipt.test.cjs\",\"tests/ub-quality-lint.test.cjs\",\"tests/quality-receipt-lint.test.cjs\"],NEW=[\"tests/lint-receipt.test.cjs\",\"tests/quality-receipt-lint.test.cjs\",\"tests/helpers/lint-fixture.cjs\"],KEEP=[\".claude/hooks/delegation-context.cjs\",\".claude/routing/icm.cjs\",\".claude/routing/delivery.cjs\",\".claude/routing/attempts.cjs\",\"CLAUDE.md\",\".github/workflows/tests.yml\",\"tools/formal-tools/formal-tools.cjs\",\"package.json\",\".caronte/lint/eslint-baseline.json\"],FLOOR=[\"tests/ub-quality-lint.test.cjs\",\"tests/quality-receipt.test.cjs\",\"tests/quality-receipt-runners.test.cjs\",\"tests/ub-quality.test.cjs\",\"tests/ub-quality-select-ts.test.cjs\"];\nconst fail=m=>{console.error('verify '+S+': '+m);process.exit(1)};\nconst B=(fs.existsSync(BF)?fs.readFileSync(BF,'utf8'):'').split(/\\r?\\n/)[0].trim();\nif(!/^[0-9a-f]{7,40}$/.test(B))fail('base Git non registrata: scrivi in '+BF+' l\\'hash del commit base, una riga (trovato '+JSON.stringify(B)+')');\nconst ENV=Object.assign({},process.env);delete ENV.NODE_TEST_CONTEXT;\nconst run=(a,o)=>cp.spawnSync(process.execPath,a,Object.assign({stdio:'inherit',timeout:400000,env:ENV},o||{}));\nconst node=(a,m)=>{const r=run(a);if(r.status!==0)fail(m+' (exit '+r.status+(r.error?', '+r.error.message:'')+')')};\nconst git=a=>cp.spawnSync('git',a,{stdio:'ignore'}).status;\nconst eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))fail(m+': atteso '+JSON.stringify(b)+', trovato '+JSON.stringify(a))};\nif(git(['cat-file','-e',B+'^{commit}'])!==0)fail('base '+B+' (da '+BF+') non trovata come commit in Git');\nfor(const f of OUT.concat(TESTS,[D+'/quality.json',D+'/review.json',H]))if(!fs.existsSync(f)||!fs.statSync(f).isFile()||!fs.readFileSync(f,'utf8').trim())fail('file mancante o vuoto: '+f);\nfor(const f of CHG)if(git(['diff','--quiet',B,'--',f])!==1)fail('file non modificato rispetto a '+B+': '+f);\nif(git(['diff','--quiet',B,'--',...KEEP])!==0)fail('file da non toccare modificati rispetto a '+B+' (uno tra: '+KEEP.join(', ')+')');\nfor(const f of FLOOR){const b=cp.spawnSync('git',['show',B+':'+f],{encoding:'utf8'});if(b.status!==0)fail('versione base di '+f+' non leggibile da '+B);const c=fs.readFileSync(f,'utf8'),na=t=>t.split(/\\r?\\n/).filter(l=>l.includes('assert.')).length,nt=t=>t.split('test(').length-1;if(na(c)<na(b.stdout))fail(f+': righe con assert. scese da '+na(b.stdout)+' a '+na(c)+' rispetto a '+B);if(nt(c)<nt(b.stdout))fail(f+': occorrenze di test( scese da '+nt(b.stdout)+' a '+nt(c)+' rispetto a '+B)}\nif(!/^Dryer: \\d+ coppie toccate, \\d+ motivate, \\d+ non toccate, log [0-9a-f]{12}\\b/m.test(fs.readFileSync(H,'utf8')))fail('riga Dryer assente o malformata in '+H);\nfor(const f of NEW)fs.readFileSync(f,'utf8').split(/\\r?\\n/).forEach((l,i)=>{if(/\\.(skip|todo|only)\\s*\\(|[{,]\\s*(skip|todo|only)\\s*:/.test(l)&&!(/skip/.test(l)&&/lint|eslint/i.test(l)))fail('skip, todo o only non ammesso in '+f+':'+(i+1))});\nnode(['--test',...TESTS],'node --test '+TESTS.join(' ')+' fallito');\nif(git(['cat-file','-e',B+':.claude/routing/lint-receipt.cjs'])===0)fail('lint-receipt.cjs deve essere nuovo rispetto a '+B);if(git(['cat-file','-e',B+':tests/helpers/lint-fixture.cjs'])===0)fail('tests/helpers/lint-fixture.cjs deve essere nuovo rispetto a '+B);\nconst LR=fs.readFileSync('.claude/routing/lint-receipt.cjs','utf8');if(/require\\(\\s*['\"][^'\"]*tools\\//.test(LR))fail('lint-receipt.cjs non deve richiedere file di tools/');if(!LR.includes('lintRequired'))fail('lint-receipt.cjs non legge lintRequired (F7)');\nconst M=require(path.resolve('.claude/routing/lint-receipt.cjs'));if(typeof M.lintReasons!=='function')fail('lint-receipt.cjs non esporta lintReasons');\nconst NS=cp.spawnSync('git',['diff','--numstat',B,'--','.claude/routing/quality-receipt.cjs'],{encoding:'utf8'}).stdout.trim().split(/\\s+/);if(NS.length<2||(+NS[0])-(+NS[1])>4)fail('quality-receipt.cjs cresciuto di piu di 4 righe rispetto a '+B+' (numstat '+NS.slice(0,2).join(' ')+')');\nconst QR=fs.readFileSync('.claude/routing/quality-receipt.cjs','utf8');if(!/lintRequired\\s*:\\s*true/.test(QR))fail('quality-receipt.cjs: lintRequired: true assente (F7)');if(!/require\\([^)]*lint-receipt/.test(QR))fail('quality-receipt.cjs non richiede lint-receipt.cjs');if(!/typecheckReasons\\([^)]*\\)[\\s\\S]{0,300}?lintReasons\\(/.test(QR))fail('quality-receipt.cjs: lintReasons non chiamata dopo typecheckReasons');\nconst UQ=require(path.resolve('tools/ub-quality/ub-quality.cjs'));for(const k of ['readReviewBase','lintStep'])if(typeof UQ[k]!=='function')fail('ub-quality.cjs non esporta '+k);if(!fs.readFileSync('tools/ub-quality/ub-quality.cjs','utf8').includes('lint-failed.json'))fail('ub-quality.cjs non scrive lint-failed.json');\nif(!fs.readFileSync('.claude/routing/CONSEGNA.md','utf8').includes('lint.cjs old'))fail('CONSEGNA.md senza il paragrafo sui problemi vecchi (lint.cjs old)');\nconst PF=JSON.parse(fs.readFileSync('previous-files.json','utf8')).sidebarHashes||{},crypto=require('crypto');for(const f of ['tools/ub-quality/ub-quality.cjs','.claude/skills/ub-mode/SKILL.md','.claude/routing/CONSEGNA.md','.claude/routing/quality-receipt.cjs']){const g=cp.spawnSync('git',['show',B+':'+f]);if(g.status!==0)fail('git show '+B+':'+f+' fallito');const hs=[g.stdout,Buffer.from(g.stdout.toString('utf8').replace(/\\r\\n/g,'\\n'))].map(b=>crypto.createHash('sha256').update(b).digest('hex'));if(!Array.isArray(PF[f])||!hs.some(x=>PF[f].includes(x)))fail('previous-files.json: sidebarHashes[\"'+f+'\"] senza l\\'hash della versione '+B)}\nnode(['.claude/routing/quality-receipt.cjs','check',R+'/'+S,'--tests',...RT],'ricevuta di qualita non valida per '+S);\nconsole.log('verify '+S+' ok');"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
