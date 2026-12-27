@@ -815,3 +815,13 @@ test('withLock: .break occupato per un attimo non resta dopo il recupero', () =>
   assert.equal(failing('unlinkSync', file => file.endsWith('.break'), 2, 'EBUSY', () => assert.equal(state.withLock(lockOf(dir), () => 7), 7)), 3);
   assert.deepEqual(names(dir), []);
 });
+
+test('withLock: lock morto sparito prima della rilettura: si prende subito, senza residui', () => {
+  const dir = fresh(), lock = lockOf(dir), original = fs.linkSync;
+  put(dir, 'active.lock', JSON.stringify(owner({ pid: DEAD, token: 'morto', startId: '1' })));
+  patched(fs, 'linkSync', (from, to) => {
+    if (to === lock + '.break') fs.unlinkSync(lock);
+    return original(from, to);
+  }, () => assert.equal(state.withLock(lock, () => 7, { timeoutMs: 0 }), 7));
+  assert.deepEqual(names(dir), []);
+});
