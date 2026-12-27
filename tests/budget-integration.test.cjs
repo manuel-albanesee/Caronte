@@ -203,3 +203,41 @@ test('F07 T29: caronte formal budget mostra limite, consumo, impegni, scostament
   assert.equal(p.status, 0);
   assert.equal(fs.readFileSync(file(r), 'utf8'), 'x');
 });
+
+test('F07 T29: consumo letto dal transcript: solo messaggi della sessione, token validi sommati, righe estranee ignorate', () => {
+  const { usageSamples, sampleOf } = mod('telemetry.cjs');
+  assert.deepEqual(usageSamples(undefined, 's1'), { samples: [], truncated: false });
+  const row = (id, usage, over) => JSON.stringify({ type: 'assistant', sessionId: 's1', message: { id, usage }, ...over });
+  const full = { input_tokens: 100, output_tokens: 20, cache_creation_input_tokens: 3 };
+  const t = transcript('null', 'rotta', row('a', full), row('b', full, { sessionId: 's2' }), row('c', full, { type: 'user' }), row(7, full), row('d'),
+    row('e', {}), row('f', { input_tokens: '5', output_tokens: -4, cache_creation_input_tokens: 1.5 }));
+  const { samples, truncated } = usageSamples(t, 's1');
+  assert.deepEqual([samples, truncated], [[['a', 123], ['e', 0], ['f', 0]].map(([id, tokens]) => ({ key: 's1\0' + id, tokens })), false]);
+  assert.equal(sampleOf(null, 's1'), null);
+});
+
+test('F07 T29: eventi senza sessione, senza delega o di altri strumenti non toccano il registro', () => {
+  const r = repo();
+  open(r, 1);
+  stop(r, 'agente-1', transcript(line(1, 100)));
+  const before = fs.readFileSync(file(r), 'utf8');
+  const base = { hook_event_name: 'PostToolUse', tool_name: 'Agent', session_id: 's1', tool_use_id: 'u1', tool_response: { agentId: 'agente-1' } };
+  for (const over of [{ session_id: undefined }, { hook_event_name: 'Stop' }, { tool_name: 'Read' }, { tool_use_id: undefined }, { tool_response: undefined }, { tool_response: { agentId: 7 } }]) {
+    assert.equal(settleUsage(r.root, { ...base, ...over }), null, JSON.stringify(over));
+  }
+  assert.equal(fs.readFileSync(file(r), 'utf8'), before);
+  settleUsage(r.root, base);
+  assert.equal(record(r, 1).phase, 'settled');
+});
+
+test('F07 T29: a fine sessione una prenotazione recente resta impegnata finché non scadono attesa e svuotamento', () => {
+  const r = repo(), { plan } = open(r, 1);
+  close(r, plan);
+  const { drainTimeoutMs, lockWaitMs } = B.configOf(r.root);
+  assert.ok(lockWaitMs > 0 && drainTimeoutMs > lockWaitMs);
+  const l = JSON.parse(fs.readFileSync(file(r), 'utf8'));
+  l.records[B.idOf(B.runKey('s1'), 'u1')].at = Date.now() - drainTimeoutMs;
+  fs.writeFileSync(file(r), JSON.stringify(l));
+  end(r, transcript(line(9, 1)));
+  assert.equal(record(r, 1).phase, 'held');
+});
