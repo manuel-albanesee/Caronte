@@ -240,8 +240,15 @@ test('superviseSync track: il gruppo è registrato durante il test e tolto alla 
   const cmd = `
 const fs = require('node:fs');
 const dir = ${JSON.stringify(stateDir)};
-const grant = JSON.parse(fs.readFileSync(dir + '/active.json', 'utf8'));
-fs.writeFileSync(${JSON.stringify(path.join(dir, 'durante.json'))}, JSON.stringify(grant.procs || null));`;
+// La registrazione segue l'avvio: il processo la aspetta, al massimo 10 secondi.
+const deadline = Date.now() + 10000;
+const look = () => {
+  let procs;
+  try { ({ procs } = JSON.parse(fs.readFileSync(dir + '/active.json', 'utf8'))); } catch { /* riscrittura in corso */ }
+  if (procs || Date.now() > deadline) fs.writeFileSync(${JSON.stringify(path.join(dir, 'durante.json'))}, JSON.stringify(procs || null));
+  else setTimeout(look, 25);
+};
+look();`;
   const state = require(stateModule);
   const A = '11111111-1111-4111-8111-111111111111';
   state.authorize(stateDir, { id: A, session: 's1', requestId: 't1', requestDigest: 'a'.repeat(64) }, () => {});
