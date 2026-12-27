@@ -84,7 +84,7 @@ caronte install-project
 caronte install-project --verify
 ```
 
-Look for `"verified": true` in the JSON output. If it says `false`, check `changed` and the Headroom, FSR and RTK entries in the report. Resolve any errors, then repeat installation and verification.
+Look for `"verified": true` in the JSON output. If it says `false`, check `changed` and the Headroom, FSR, RTK, TLA+ and Z3 (`formal`) entries in the report. Resolve any errors, then repeat installation and verification.
 
 **3. Start Claude Code from the same project.**
 
@@ -103,6 +103,8 @@ The first session builds the local search index in the background. This can take
 ## Updates
 
 Run `git pull --ff-only` in the **Caronte clone**. The next `caronte start` in an installed project picks up the new revision. To apply it immediately and update managed dependencies, close active sessions and run `caronte update` in the **target project**.
+
+To put the project files back as they were before the last installation, run `caronte rollback` in the project; add `--dry-run` to preview it. Codes and limits are in [Formal checks (Italian)](docs/Caronte_Formale.md).
 
 ## Documentation
 

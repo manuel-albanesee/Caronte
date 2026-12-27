@@ -55,3 +55,59 @@ Il planner controlla che il piano di lavoro si possa eseguire: dipendenze, scade
 - Se consumo più impegni superano il limite, le ammissioni si sospendono fino a una nuova sessione. Il consumo resta registrato per intero.
 - Comando: `caronte formal budget [--json]`.
 - Nessun tetto reale del provider: il limite vale solo per le prenotazioni di Caronte.
+
+## Installazione degli strumenti
+- `caronte install-project` e `caronte update` scaricano TLA+ e Z3 nelle versioni fissate, ne controllano l'impronta e li mettono in `~/.caronte/formal-tools`. L'avvio di una sessione e gli hook non scaricano nulla.
+- Se il download fallisce i file del kit restano installati, il riepilogo riporta l'errore e il comando esce con 1. Per riprovare: `node tools/formal-tools/formal-tools.cjs install`.
+- `caronte install-project --verify` chiede che TLA+ e Z3 siano presenti e verificati.
+- Java 11 o superiore serve solo a TLA+, cioè al gate con cui si sviluppa Caronte. Nel progetto lavora Z3: senza Java compare un avviso.
+- I modelli TLA+ e il gate (`formal/`) restano nel repository di Caronte e non vengono installati.
+
+## Tornare indietro
+`caronte rollback [<backup>] [--dry-run]` riporta i file del kit a com'erano prima dell'ultima installazione che ha cambiato qualcosa. Con il nome di una cartella di `.claude-routing-backups` sceglie quel backup. Prima controlla tutto, poi scrive.
+
+| Codice | Significato | Cosa fare |
+|---|---|---|
+| ROLLBACK_NONE | nessun backup | niente da ripristinare |
+| ROLLBACK_PATH | nome del backup non valido | usa il nome di una cartella di `.claude-routing-backups` |
+| ROLLBACK_LEGACY | backup di una versione precedente, senza impronte | copia i file a mano dal backup |
+| ROLLBACK_CHANGED | file modificati dopo l'installazione | salva le tue modifiche, poi riprova |
+| ROLLBACK_ACTIVE | una delega è ancora aperta | chiudila con `review` o `discard` |
+
+Uscite: 0 ripristinato o niente da fare, 1 rifiutato, 2 uso errato. Restano come sono le dipendenze sulla macchina e lo stato di deleghe, budget e autopilota: una versione precedente del kit può non leggerlo.
+
+## Prima di ogni nuova delega
+L'autorizzazione si ricontrolla ogni volta. Una continuazione dell'autopilota non è un permesso di scrittura: la delega che segue passa di nuovo da gate della fase, planner, budget e piano di consegna.
+
+## Codici di errore
+| Codice | Significato | Cosa fare |
+|---|---|---|
+| FV_BUSY | un altro processo sta aggiornando la delega | riprova |
+| FV_UNCERTAIN | lo stato della delega non si può dimostrare: nessun permesso | controlla con `node .claude/routing/state.cjs status`, poi `resume --confirm <generazione>` |
+| FV_STALE, FV_RETIRED | l'evento appartiene a una delega già chiusa | prepara una nuova delega |
+| FV_CONFLICT | la stessa richiesta è arrivata con un contenuto diverso | prepara una nuova delega |
+| FV_IDENTITY | sessione o agent mancanti o diversi | delega da capo dal coordinatore |
+| FV_LIMIT | troppe operazioni aperte insieme | attendi la fine di quelle in corso |
+| FV_LOCK_UNSUPPORTED | il disco non permette il blocco dei file | usa un disco locale |
+| FV_CONFIG_* | policy non valida o più larga di quella host | correggi il file indicato da `caronte formal doctor` |
+| FV_POLICY_MISSING | in enforce manca la policy host | crea `~/.caronte/formal/policy.json` |
+| FV_PLAN_INVALID | il piano ha un campo sbagliato | correggi il campo indicato |
+| FV_PLAN_UNSAT | il piano è impossibile | cambia i vincoli elencati |
+| FV_PLAN_FROZEN, FV_PLAN_REPLAN_LIMIT | la nuova versione cambia un campo fisso, o le modifiche sono finite | apri un nuovo run |
+| FV_DISPATCH_STALE | una dipendenza non ha una ricevuta valida | ripeti il check di quella fase |
+| FV_Z3_MISSING, FV_Z3_ALTERED | Z3 assente o diverso da quello installato | `node tools/formal-tools/formal-tools.cjs install` |
+| FV_Z3_TIMEOUT, FV_Z3_UNKNOWN | nessuna risposta in tempo o nessuna decisione | semplifica il piano o alza `solverTimeoutMs` |
+| FV_Z3_CRASH, FV_Z3_OUTPUT, FV_Z3_WITNESS | processo interrotto, risposta non riconosciuta o soluzione che non supera il ricontrollo | reinstalla Z3 e riprova |
+| BUDGET_DENIED | la delega supererebbe il limite | chiudi le deleghe aperte |
+| BUDGET_SUSPENDED | il consumo ha già superato una quota o il limite | apri una nuova sessione |
+| BUDGET_CONFLICT, BUDGET_UNCERTAIN | prenotazione con contenuto diverso o registro illeggibile | prepara una nuova delega, controlla con `caronte formal budget` |
+
+## Cosa è garantito su ogni piattaforma
+| Controllo | Linux | Windows |
+|---|---|---|
+| Delega unica, generazione, budget, planner, ricevute | provato in CI | provato in CI |
+| Copia candidata e applicazione del solo candidato revisionato | provato in CI con backend simulato | provato in CI con backend simulato |
+| Isolamento reale del processo con Sandlock | da provare su kernel 6.12 o successivo | solo in WSL2 |
+| Isolamento reale con MXC | non previsto | l'esecuzione dei test non è ancora disponibile |
+
+Senza isolamento reale i controlli valgono per gli strumenti che passano dagli hook di Claude Code, non per un programma che scrive sul disco da solo.

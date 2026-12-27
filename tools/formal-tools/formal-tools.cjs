@@ -240,7 +240,7 @@ function check(opts) {
   const parts = { tla2tools: checkEntry(c, 'tla2tools', manifest.tla2tools), z3: checkEntry(c, 'z3', manifest.z3) };
   const java = checkJava(c);
   const errors = [java.error, parts.tla2tools.error, parts.z3.error].filter(Boolean);
-  return { ok: errors.length === 0, tools: { java: java.cmd, jar: parts.tla2tools.file || null, z3: parts.z3.file || null }, errors };
+  return { ok: errors.length === 0, tools: { java: java.error ? null : java.cmd, jar: parts.tla2tools.file || null, z3: parts.z3.file || null }, errors };
 }
 
 function checkedOrThrow(opts) {

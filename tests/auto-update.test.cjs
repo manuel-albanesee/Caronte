@@ -56,6 +56,7 @@ function fixture(t) {
     const updaterFiles = [
       'install.cjs', 'auto-update.cjs', 'rtk-setup.cjs', 'rtk-permissions.cjs', 'ecc-setup.cjs', 'headroom-setup.cjs', 'fsr-setup.cjs', 'repository-setup.cjs', 'terminal-ui.cjs',
       'ptc-mcp.cjs', 'mcp-register.cjs',
+      'formal-setup.cjs', 'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs',
       // Modulo dei percorsi .caronte richiesto dall'installer: in un vero git pull arriva insieme ai file in root.
       '.claude/routing/caronte-home.cjs',
     ];
