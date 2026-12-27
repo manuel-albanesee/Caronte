@@ -65,6 +65,34 @@
         ],
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "03_copie-test",
+      "objective": "D9: dopo la CI della PR 65, aggiungere .claude/hooks/gateguard-rtk.cjs (ora richiesto da rtk-setup.cjs) alle due copie parziali del kit costruite dai test: updaterFiles di tests/auto-update.test.cjs e copyKit di tests/formal-doctor.test.cjs. Nessuna asserzione o skip cambia, nessun codice di produzione; i 4 test di auto-update girano senza salti.",
+      "contract": ".icm/regole-ask/03_copie-test/CONTEXT.md",
+      "inputs": [
+        ".icm/regole-ask/input/decisione.md",
+        "rtk-setup.cjs",
+        ".claude/hooks/gateguard-rtk.cjs"
+      ],
+      "outputs": [
+        "tests/auto-update.test.cjs",
+        "tests/formal-doctor.test.cjs",
+        ".icm/regole-ask/03_copie-test/output/regole-ask-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_documenti"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const B='e992ff9',NL=String.fromCharCode(10),AU='tests/auto-update.test.cjs',FD='tests/formal-doctor.test.cjs',HO='.icm/regole-ask/03_copie-test/output/regole-ask-001/handoff.md';const fail=m=>{console.error('verify 03: '+m);process.exit(1)};for(const f of [AU,FD]){const d=cp.execFileSync('git',['diff','--no-color','--no-ext-diff',B,'--',f],{encoding:'utf8',maxBuffer:1<<26}).split(NL);const i=d.findIndex(l=>l.startsWith('@@'));const h=i<0?[]:d.slice(i);const del=h.filter(l=>l.startsWith('-')&&/assert|skip/i.test(l));if(del.length)fail(f+': righe con assert o skip tolte o cambiate rispetto a '+B+' -> '+del.join(' | '));const add=h.filter(l=>l.startsWith('+'));const sk=add.filter(l=>/skip|todo/i.test(l));if(sk.length)fail(f+': righe aggiunte con skip o todo -> '+sk.join(' | '));if(!add.some(l=>l.includes('gateguard-rtk.cjs')))fail(f+': la copia del kit non aggiunge .claude/hooks/gateguard-rtk.cjs (D9)')}const tap=f=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',f],{encoding:'utf8',maxBuffer:1<<26,timeout:290000});if(r.status!==0){process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');fail(f+': test falliti o interrotti (stato '+r.status+')')}return r.stdout.split(NL)};tap(FD);const L=tap(AU);if(L.some(l=>l.includes('SKIP The legacy revision is unavailable')))fail(AU+': test saltati per storia Git assente');const ok=L.filter(l=>l.startsWith('ok ')&&!l.includes('# SKIP')).length;if(ok<4)fail(AU+': '+ok+' test di primo livello non saltati, ne servono almeno 4');if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');console.log('verify 03 ok')"
+        ],
+        "timeoutMs": 600000
+      }
     }
   ]
 }

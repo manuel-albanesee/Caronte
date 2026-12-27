@@ -430,6 +430,9 @@ function copyKit(target) {
   fs.mkdirSync(target, { recursive: true });
   for (const name of fs.readdirSync(real)) if (name.endsWith('.cjs')) fs.copyFileSync(path.join(real, name), path.join(target, name));
   fs.cpSync(path.join(real, '.claude', 'routing'), path.join(target, '.claude', 'routing'), { recursive: true, dereference: true });
+  // rtk-setup.cjs richiede questo hook.
+  fs.mkdirSync(path.join(target, '.claude', 'hooks'), { recursive: true });
+  fs.copyFileSync(path.join(real, '.claude', 'hooks', 'gateguard-rtk.cjs'), path.join(target, '.claude', 'hooks', 'gateguard-rtk.cjs'));
 }
 
 test('caronte.cjs main: una copia npm fuori da un clone Git è rifiutata, altrove no', t => {
