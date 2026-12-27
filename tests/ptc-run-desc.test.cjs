@@ -88,3 +88,8 @@ test('byte canonici e lunghezza entro i limiti', () => {
   assert.ok(Buffer.byteLength(canonical({ tools: TOOLS })) < BYTES_LIMIT);
   assert.ok(desc.length < 1500);
 });
+
+test('il campo use compare dopo gli argomenti, e solo se presente', () => {
+  const text = runDescription({ a: { id: 'uno', args: ['x'], use: 'solo qui' }, b: { id: 'due', args: [] } });
+  assert.ok(text.includes('Ricette:\nuno(x): solo qui\ndue()\n'));
+});
