@@ -18,6 +18,8 @@ const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const LIGHT = 'light:';
 const OBJECT_ID = /^[0-9a-f]{40}$|^[0-9a-f]{64}$/;
 
+const { lintReasons } = require('./lint-receipt.cjs');
+
 class UsageError extends Error {}
 
 const normEol = (text) => String(text).replace(/\r\n/g, '\n');
@@ -247,6 +249,7 @@ function review(root, dir, opts = {}) {
     files,
     diffSha256: diffDigest(files),
     equivalent: opts.equivalent || [],
+    lintRequired: true,
   };
   const file = path.join(outDirOf(t), 'review.json');
   writeAtomic(file, data);
@@ -889,6 +892,7 @@ function collectReasons(root, t, given, spawn, toolsDir) {
     ...checkCrap(quality, rev, outputs),
     ...checkForms(quality, rev),
     ...typecheckReasons(root, quality, outputs),
+    ...lintReasons(ctx, { logReason, readOpt }),
     ...(v2 ? v2Reasons(ctx) : []),
   ];
 }

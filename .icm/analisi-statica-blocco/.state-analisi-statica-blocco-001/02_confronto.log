@@ -1,0 +1,408 @@
+TAP version 13
+# Subtest: ogni regola ha la sua gravità
+ok 1 - ogni regola ha la sua gravità
+  ---
+  duration_ms: 1.460321
+  type: 'test'
+  ...
+# Subtest: no-unused-vars ha le opzioni del punto 3 e le altre non ne hanno
+ok 2 - no-unused-vars ha le opzioni del punto 3 e le altre non ne hanno
+  ---
+  duration_ms: 0.171411
+  type: 'test'
+  ...
+# Subtest: OFF e TEST_OFF hanno gli id attesi e motivi in italiano non vuoti
+ok 3 - OFF e TEST_OFF hanno gli id attesi e motivi in italiano non vuoti
+  ---
+  duration_ms: 0.243498
+  type: 'test'
+  ...
+# Subtest: TEST_FILE: casi positivi e negativi
+ok 4 - TEST_FILE: casi positivi e negativi
+  ---
+  duration_ms: 0.319485
+  type: 'test'
+  ...
+# Subtest: LINT_FILE: tutte le estensioni ammesse e solo quelle
+ok 5 - LINT_FILE: tutte le estensioni ammesse e solo quelle
+  ---
+  duration_ms: 0.229633
+  type: 'test'
+  ...
+# Subtest: rulesSha256 è esadecimale di 64 caratteri e stabile
+ok 6 - rulesSha256 è esadecimale di 64 caratteri e stabile
+  ---
+  duration_ms: 2.844024
+  type: 'test'
+  ...
+# Subtest: A6: rulesSha256 cambia con regola, opzione o versione
+ok 7 - A6: rulesSha256 cambia con regola, opzione o versione
+  ---
+  duration_ms: 3.125523
+  type: 'test'
+  ...
+# Subtest: rulesSha256: l'ordine delle chiavi non conta, nemmeno annidato
+ok 8 - rulesSha256: l'ordine delle chiavi non conta, nemmeno annidato
+  ---
+  duration_ms: 0.370126
+  type: 'test'
+  ...
+# Subtest: rulesSha256: gli array tengono l'ordine
+ok 9 - rulesSha256: gli array tengono l'ordine
+  ---
+  duration_ms: 0.296376
+  type: 'test'
+  ...
+# Subtest: analyzerFor: eslint per LINT_FILE, altrimenti null
+ok 10 - analyzerFor: eslint per LINT_FILE, altrimenti null
+  ---
+  duration_ms: 0.556075
+  type: 'test'
+  ...
+# Subtest: rulesSha256 e RULES_SINCE sono fissati insieme
+ok 11 - rulesSha256 e RULES_SINCE sono fissati insieme
+  ---
+  duration_ms: 0.427494
+  type: 'test'
+  ...
+# Subtest: classify caso 1: problema non presente alla base su una riga uguale a quella della base
+ok 12 - classify caso 1: problema non presente alla base su una riga uguale a quella della base
+  ---
+  duration_ms: 1.633417
+  type: 'test'
+  ...
+# Subtest: classify caso 2: problema spostato di riga resta vecchio; corretto finisce in fixed
+ok 13 - classify caso 2: problema spostato di riga resta vecchio; corretto finisce in fixed
+  ---
+  duration_ms: 0.311043
+  type: 'test'
+  ...
+# Subtest: classify caso 3: base vuota, tutto nuovo
+ok 14 - classify caso 3: base vuota, tutto nuovo
+  ---
+  duration_ms: 0.224554
+  type: 'test'
+  ...
+# Subtest: classify caso 13: fatal sempre nuovo, anche se nella base e con eccezione
+ok 15 - classify caso 13: fatal sempre nuovo, anche se nella base e con eccezione
+  ---
+  duration_ms: 0.12088
+  type: 'test'
+  ...
+# Subtest: classify caso 19: l eccezione vale prima di old e porta il motivo
+ok 16 - classify caso 19: l eccezione vale prima di old e porta il motivo
+  ---
+  duration_ms: 0.129533
+  type: 'test'
+  ...
+# Subtest: classify caso 20: eccezione con id, regola o percorso diversi non vale
+ok 17 - classify caso 20: eccezione con id, regola o percorso diversi non vale
+  ---
+  duration_ms: 0.15023
+  type: 'test'
+  ...
+# Subtest: classify: eccezione su un problema nuovo lo mette in excepted; eccezione senza elenco
+ok 18 - classify: eccezione su un problema nuovo lo mette in excepted; eccezione senza elenco
+  ---
+  duration_ms: 0.216324
+  type: 'test'
+  ...
+# Subtest: readExceptions: file assente, JSON non valido, forma non valida
+ok 19 - readExceptions: file assente, JSON non valido, forma non valida
+  ---
+  duration_ms: 8.738819
+  type: 'test'
+  ...
+# Subtest: readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati, 20 accettato; elenco nudo ammesso
+ok 20 - readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati, 20 accettato; elenco nudo ammesso
+  ---
+  duration_ms: 4.732409
+  type: 'test'
+  ...
+# Subtest: le cinque eccezioni del repository sono valide e corrispondono all elenco
+ok 21 - le cinque eccezioni del repository sono valide e corrispondono all elenco
+  ---
+  duration_ms: 0.83579
+  type: 'test'
+  ...
+# Subtest: baseTexts: testo alla base, file assente vuoto, rinomina con il vecchio percorso
+ok 22 - baseTexts: testo alla base, file assente vuoto, rinomina con il vecchio percorso
+  ---
+  duration_ms: 301.700524
+  type: 'test'
+  ...
+# Subtest: baseTexts caso 18: base assente dal repository
+ok 23 - baseTexts caso 18: base assente dal repository
+  ---
+  duration_ms: 69.522233
+  type: 'test'
+  ...
+# Subtest: baseTexts: git non eseguibile
+ok 24 - baseTexts: git non eseguibile
+  ---
+  duration_ms: 0.256787
+  type: 'test'
+  ...
+# Subtest: baseTexts: la rinomina si legge dall uscita -z, anche con percorsi con spazi
+ok 25 - baseTexts: la rinomina si legge dall uscita -z, anche con percorsi con spazi
+  ---
+  duration_ms: 0.171724
+  type: 'test'
+  ...
+# Subtest: compare caso 1: una seconda occorrenza di una riga identica è nuova
+ok 26 - compare caso 1: una seconda occorrenza di una riga identica è nuova
+  ---
+  duration_ms: 122.842189
+  type: 'test'
+  ...
+# Subtest: compare caso 2: problema spostato è vecchio e corretto è fixed
+ok 27 - compare caso 2: problema spostato è vecchio e corretto è fixed
+  ---
+  duration_ms: 124.589442
+  type: 'test'
+  ...
+# Subtest: compare caso 3: file nuovo, tutto nuovo; i testi sono gli hash dei file attuali
+ok 28 - compare caso 3: file nuovo, tutto nuovo; i testi sono gli hash dei file attuali
+  ---
+  duration_ms: 179.790637
+  type: 'test'
+  ...
+# Subtest: compare caso 13: file non leggibile è fatal e nuovo
+ok 29 - compare caso 13: file non leggibile è fatal e nuovo
+  ---
+  duration_ms: 164.87794
+  type: 'test'
+  ...
+# Subtest: compare caso 17: file rinominato mantiene i problemi vecchi
+ok 30 - compare caso 17: file rinominato mantiene i problemi vecchi
+  ---
+  duration_ms: 116.913435
+  type: 'test'
+  ...
+# Subtest: compare caso 18: base assente, non eseguito
+ok 31 - compare caso 18: base assente, non eseguito
+  ---
+  duration_ms: 70.821041
+  type: 'test'
+  ...
+# Subtest: compare casi 19 e 20: eccezione prima di old, eccezione con percorso diverso non vale
+ok 32 - compare casi 19 e 20: eccezione prima di old, eccezione con percorso diverso non vale
+  ---
+  duration_ms: 243.679601
+  type: 'test'
+  ...
+# Subtest: compare: eccezioni non valide e analizzatore non eseguito fermano il confronto
+ok 33 - compare: eccezioni non valide e analizzatore non eseguito fermano il confronto
+  ---
+  duration_ms: 223.047968
+  type: 'test'
+  ...
+# Subtest: compare: l analisi della base non riceve i fatal della versione corrente
+ok 34 - compare: l analisi della base non riceve i fatal della versione corrente
+  ---
+  duration_ms: 156.527646
+  type: 'test'
+  ...
+# Subtest: normalizeLine: CRLF, trim e spazi interni
+ok 35 - normalizeLine: CRLF, trim e spazi interni
+  ---
+  duration_ms: 2.043123
+  type: 'test'
+  ...
+# Subtest: fingerprint: righe inserite sopra, CRLF e percorso Windows lasciano l id
+ok 36 - fingerprint: righe inserite sopra, CRLF e percorso Windows lasciano l id
+  ---
+  duration_ms: 1.263861
+  type: 'test'
+  ...
+# Subtest: fingerprint: riga modificata, regola o percorso diversi cambiano l id
+ok 37 - fingerprint: riga modificata, regola o percorso diversi cambiano l id
+  ---
+  duration_ms: 0.202104
+  type: 'test'
+  ...
+# Subtest: fingerprint: k per riga e colonna, da 0, anche con ordine in ingresso diverso
+ok 38 - fingerprint: k per riga e colonna, da 0, anche con ordine in ingresso diverso
+  ---
+  duration_ms: 0.486135
+  type: 'test'
+  ...
+# Subtest: fingerprint: ordine per percorso, riga e regola con pareggi
+ok 39 - fingerprint: ordine per percorso, riga e regola con pareggi
+  ---
+  duration_ms: 1.377172
+  type: 'test'
+  ...
+# Subtest: fingerprint: testo assente, gravità e fatal
+ok 40 - fingerprint: testo assente, gravità e fatal
+  ---
+  duration_ms: 0.252166
+  type: 'test'
+  ...
+# Subtest: listFiles: git ls-files -z, filtro ed esclusioni
+ok 41 - listFiles: git ls-files -z, filtro ed esclusioni
+  ---
+  duration_ms: 0.540785
+  type: 'test'
+  ...
+# Subtest: listFiles: git fallito lancia con il motivo
+ok 42 - listFiles: git fallito lancia con il motivo
+  ---
+  duration_ms: 0.385269
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: strumento mancante, nessuno spawn
+ok 43 - runAnalyzer: strumento mancante, nessuno spawn
+  ---
+  duration_ms: 0.452499
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: invio al runner, impronte e file illeggibile
+ok 44 - runAnalyzer: invio al runner, impronte e file illeggibile
+  ---
+  duration_ms: 1.095436
+  type: 'test'
+  ...
+# Subtest: fingerprint: confronto dei percorsi in ordine inverso e pareggi
+ok 45 - fingerprint: confronto dei percorsi in ordine inverso e pareggi
+  ---
+  duration_ms: 0.241257
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: runner non eseguito non espone analyzed
+ok 46 - runAnalyzer: runner non eseguito non espone analyzed
+  ---
+  duration_ms: 0.13734
+  type: 'test'
+  ...
+# Subtest: scan: git fallito non scrive e non lancia il runner
+ok 47 - scan: git fallito non scrive e non lancia il runner
+  ---
+  duration_ms: 0.543314
+  type: 'test'
+  ...
+# Subtest: cli: uscita predefinita con a capo
+ok 48 - cli: uscita predefinita con a capo
+  ---
+  duration_ms: 0.517574
+  type: 'test'
+  ...
+# Subtest: runAnalyzer: timeout di 120 s per default, uscite 0, 1, 2 e stdout non JSON
+ok 49 - runAnalyzer: timeout di 120 s per default, uscite 0, 1, 2 e stdout non JSON
+  ---
+  duration_ms: 1.000071
+  type: 'test'
+  ...
+# Subtest: scan: scrittura, determinismo, written con versione e rulesSha256
+ok 50 - scan: scrittura, determinismo, written con versione e rulesSha256
+  ---
+  duration_ms: 7.531284
+  type: 'test'
+  ...
+# Subtest: scan: strumento mancante non scrive nulla
+ok 51 - scan: strumento mancante non scrive nulla
+  ---
+  duration_ms: 0.413882
+  type: 'test'
+  ...
+# Subtest: checkFiles: nuovi e vecchi, elenco assente o corrotto
+ok 52 - checkFiles: nuovi e vecchi, elenco assente o corrotto
+  ---
+  duration_ms: 2.829433
+  type: 'test'
+  ...
+# Subtest: checkFiles: strumento mancante
+ok 53 - checkFiles: strumento mancante
+  ---
+  duration_ms: 0.16864
+  type: 'test'
+  ...
+# Subtest: cli scan: riepilogo con conteggi, uso errato ed esito 1
+ok 54 - cli scan: riepilogo con conteggi, uso errato ed esito 1
+  ---
+  duration_ms: 2.807477
+  type: 'test'
+  ...
+# Subtest: cli check: stampa i nuovi e il riepilogo, esce 0; 1 se non eseguito
+ok 55 - cli check: stampa i nuovi e il riepilogo, esce 0; 1 se non eseguito
+  ---
+  duration_ms: 0.461895
+  type: 'test'
+  ...
+# Subtest: fingerprint: l ordine per percorso vince sul numero di riga, in entrambi gli ordini di ingresso
+ok 56 - fingerprint: l ordine per percorso vince sul numero di riga, in entrambi gli ordini di ingresso
+  ---
+  duration_ms: 0.199297
+  type: 'test'
+  ...
+# Subtest: fingerprint: l ordine per regola vince su quello per id, a parità di riga
+ok 57 - fingerprint: l ordine per regola vince su quello per id, a parità di riga
+  ---
+  duration_ms: 1.893046
+  type: 'test'
+  ...
+# Subtest: scan: files conta anche i file non leggibili
+ok 58 - scan: files conta anche i file non leggibili
+  ---
+  duration_ms: 0.904224
+  type: 'test'
+  ...
+# Subtest: analyzeSent: analizza i testi dati senza leggere il disco e conta i fatal
+ok 59 - analyzeSent: analizza i testi dati senza leggere il disco e conta i fatal
+  ---
+  duration_ms: 0.220074
+  type: 'test'
+  ...
+# Subtest: cli check --base --json: stampa il JSON del confronto, esce 0 anche con nuovi
+ok 60 - cli check --base --json: stampa il JSON del confronto, esce 0 anche con nuovi
+  ---
+  duration_ms: 1.008597
+  type: 'test'
+  ...
+# Subtest: cli check --base --json: lo stesso problema alla base è vecchio e non scrive l elenco
+ok 61 - cli check --base --json: lo stesso problema alla base è vecchio e non scrive l elenco
+  ---
+  duration_ms: 0.407459
+  type: 'test'
+  ...
+# Subtest: cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per uso errato
+ok 62 - cli check --base: uscita 1 se non eseguito, 3 se manca lo strumento, 2 per uso errato
+  ---
+  duration_ms: 0.832589
+  type: 'test'
+  ...
+# Subtest: cli expected: tool, rulesSha256 e since senza avviare ESLint
+ok 63 - cli expected: tool, rulesSha256 e since senza avviare ESLint
+  ---
+  duration_ms: 0.298382
+  type: 'test'
+  ...
+# Subtest: cli old: voci dell elenco per i file dati, in formato fisso
+ok 64 - cli old: voci dell elenco per i file dati, in formato fisso
+  ---
+  duration_ms: 0.575754
+  type: 'test'
+  ...
+# Subtest: cli: un comando che coincide con una proprietà di Object è un uso errato
+ok 65 - cli: un comando che coincide con una proprietà di Object è un uso errato
+  ---
+  duration_ms: 0.088626
+  type: 'test'
+  ...
+# Subtest: check semplice: i vecchi vengono dall elenco e nessun file viene scritto
+ok 66 - check semplice: i vecchi vengono dall elenco e nessun file viene scritto
+  ---
+  duration_ms: 0.300193
+  type: 'test'
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1875.274614
+OK .icm/analisi-statica-blocco/02_confronto
+verify 02_confronto ok
