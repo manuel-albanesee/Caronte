@@ -2,10 +2,10 @@
 id: dec-20261226-riuso-suggerimento
 type: Decision
 description: Il riuso del codice è un suggerimento, mai un vincolo
-status: attiva
+status: superata
 revision: 1
 validFrom: 2026-12-26
-validTo:
+validTo: 2026-12-27
 supersedes:
 sourceRef: proposta sulla Software Factory approvata dall'utente, 26/12/2026
 ---

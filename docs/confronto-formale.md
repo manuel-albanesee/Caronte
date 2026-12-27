@@ -46,6 +46,24 @@ Z3 ha chiarito una cosa utile: la protezione vera è la regola «quello che non 
 
 Limite: provano il modello, non il codice. Il legame sono i test citati in `formal/ts-quality/properties.json`.
 
+## Criteri legati ai test
+
+Due modelli. TLA+: un criterio è accettato solo se la prova rossa riguarda il test attuale, non una versione vecchia. Z3: la tabella degli stati di `computeCriteria`, dalla classe della baseline all'esito del criterio.
+
+Esito: nessun difetto nuovo. I quattro mutanti sono respinti: prova vecchia riusata, check vecchio accettato, `load-env` accettato come rosso, `green-green` senza test eseguiti. Il gate completo dura 12 secondi. La lettura del codice, non i modelli, ha trovato che l'errore di caricamento andava perso perché si leggevano solo gli ultimi 1200 caratteri del log.
+
+## Requisiti con versione
+
+Un modello TLA+, `RequirementAcceptance`: un criterio è accettato solo se il digest dell'accettazione è quello del testo attuale e il testo accettato è quello del piano provato. Il modello ha generato 43606 stati, 8127 distinti, in pochi secondi.
+
+Esito: nessun difetto nuovo nel progetto. I due mutanti sono violati: `status` che confronta la revisione invece del digest, e `accept` che usa il digest del file attuale invece di quello del piano.
+
+Z3 non è usato: la tabella dello stato è piccola e la copre un test esaustivo. Il modello prova il disegno, non il codice. L'accettazione non è firmata: rileva l'incoerenza, non la frode.
+
 ## Analisi statica
 
 TLA+ e Z3 non sono usati qui: i confronti sono differenze tra insiemi finiti e non c'è concorrenza. ESLint ha trovato problemi veri che test, crapper e mutator non avevano segnalato: argomenti di troppo in `tools/caronte-bench/bench.cjs:152` e `tools/ptc-local/compile-recipe.cjs:103` e `105`, un `delete` senza effetto in `tests/quality-receipt.test.cjs` (corretto) e, durante lo sviluppo, tre ternari annidati appena scritti.
+
+## Scelta di riuso nella delega
+
+Scelta di riuso nella delega: controllo sintattico senza stato né concorrenza. Bastano i test di esempio; un modello formale non aggiunge garanzie.

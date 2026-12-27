@@ -15,14 +15,16 @@ registra; deleghe senza ICM invariate. Ripianificazione entro `maxReplans` (FV_P
 ## Chi scrive cosa
 - implementazione-sonnet: `formal-cli.cjs`, `tools/formal-tools/formal-tools.cjs`, `tests/planner-z3.test.cjs`,
   `tests/formal-doctor.test.cjs`, `docs/Caronte_Formale.md`, `formal/properties.json` (F01, F07.T18),
-  `previous-files.json`, handoff `output/formale-planner-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
+  `previous-files.json`, handoff `output/formale-planner-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`),
+  `.github/workflows/tests.yml` (installa Z3 nel job `test`: in CI i test con il programma vero non si saltano).
 - Orchestratore (riservato .claude/**): `.claude/routing/formal/planner.cjs`, `.claude/routing/icm.cjs`,
-  `.claude/routing/formal/doctor.cjs`; poi `output/review.json`
+  `.claude/routing/formal/doctor.cjs`, `.claude/routing/formal/z3.cjs` (avvio di Z3: `locateZ3`, `runZ3`; separato da
+  planner.cjs perche doctor.cjs non dipenda dal planner); poi `output/review.json`
   (`node .claude/routing/quality-receipt.cjs review .icm/formale-planner/02_z3 --base <commit di base>`) e
-  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/planner-z3.test.cjs tests/formal-doctor.test.cjs" --receipt .icm/formale-planner/02_z3 .claude/routing/formal/planner.cjs .claude/routing/icm.cjs .claude/routing/formal/doctor.cjs formal-cli.cjs tools/formal-tools/formal-tools.cjs`.
+  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/planner-z3.test.cjs tests/formal-doctor.test.cjs" --receipt .icm/formale-planner/02_z3 .claude/routing/formal/planner.cjs .claude/routing/icm.cjs .claude/routing/formal/doctor.cjs .claude/routing/formal/z3.cjs formal-cli.cjs tools/formal-tools/formal-tools.cjs`.
 
 ## File esatti
-Solo gli outputs del manifest. Input in sola lettura; `plan.cjs` di 01 non si modifica qui. Documentazione esente da mutator.
+Solo gli outputs del manifest. Input in sola lettura; `plan.cjs` di 01 non si modifica qui. Documentazione e workflow CI (configurazione) esenti da mutator.
 
 ## Test mirati
 `node --test tests/planner-z3.test.cjs tests/formal-doctor.test.cjs`

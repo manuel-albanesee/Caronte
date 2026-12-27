@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "runId": "formale-finale-001",
+  "objective": "PR 21: chiusura del piano di verifica formale. Test che uccidono i sopravvissuti veri del giro completo di crapper e mutator; rapporto finale della verifica formale confrontato da un test con formal/properties.json. La ripetizione automatica di gitRead e stata tolta: la causa del Git muto e corretta nella PR 14.",
+  "stages": [
+    {
+      "id": "01_mutanti",
+      "objective": "Soli test che uccidono i mutanti sopravvissuti veri del giro completo di mutator (compresi i tre di .claude/routing/icm.cjs righe 245, 246, 249, uccisi da tests/icm-cli.test.cjs che esegue icm.cjs come processo); ogni sopravvissuto non ucciso e motivato (equivalente o fuori portata) nell'handoff, quelli su codice precedente al piano contati e dichiarati, per il rapporto della fase 02. In tests/grant-concurrency.test.cjs il figlio di F01 T03 riprova dopo FV_BUSY e arriva comunque a FV_CONFLICT, asserzioni invariate. In tests/delivery-check.test.cjs un caso nuovo in coda (F08 T07, copia isolata con standard error del runner nel log e nella coda) uccide il mutante di .claude/routing/delivery.cjs riga 657.",
+      "contract": ".icm/formale-finale/01_mutanti/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-finale/input/decisione.md"
+      ],
+      "outputs": [
+        "tests/ptc-handles.test.cjs",
+        "tests/ptc-run-desc.test.cjs",
+        "tests/icm-cli.test.cjs",
+        "tests/grant-concurrency.test.cjs",
+        "tests/delivery-check.test.cjs",
+        ".icm/formale-finale/01_mutanti/output/formale-finale-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/ptc-handles.test.cjs",
+          "tests/ptc-run-desc.test.cjs",
+          "tests/icm-cli.test.cjs",
+          "tests/grant-concurrency.test.cjs",
+          "tests/delivery-check.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_rapporto",
+      "objective": "docs/Caronte_Verifica_formale_Rapporto.md con T01-T32 uguali a formal/properties.json, piattaforme non qualificate dichiarate, CRAP di install() dichiarato preesistente e sopravvissuti motivati; tests/formal-report.test.cjs che confronta il rapporto con formal/properties.json.",
+      "contract": ".icm/formale-finale/02_rapporto/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-finale/input/decisione.md",
+        ".icm/formale-finale/01_mutanti/output/formale-finale-001/handoff.md",
+        "formal/properties.json"
+      ],
+      "outputs": [
+        "docs/Caronte_Verifica_formale_Rapporto.md",
+        "tests/formal-report.test.cjs",
+        ".icm/formale-finale/02_rapporto/output/formale-finale-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_mutanti"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/formal-report.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

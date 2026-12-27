@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "registry": "formal/requirements/findings.json",
+  "properties": {
+    "T01": {
+      "titolo": "un criterio e' accettato solo se il digest dell'accettazione e' uguale a quello del testo corrente e quel testo e' stato provato da un piano",
+      "tlc": {
+        "regge": [
+          "RQ_SAFE"
+        ],
+        "mutanti": [
+          "RQ_M1",
+          "RQ_M2"
+        ],
+        "raggiungibilita": [
+          "RQ_PROBE_NeverAccepted"
+        ]
+      },
+      "z3": false,
+      "casi": {
+        "C01": [
+          {
+            "file": "tests/formal-requirements.test.cjs",
+            "test": "C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted"
+          }
+        ],
+        "C02": [
+          {
+            "file": "tests/requirements-plan.test.cjs",
+            "test": "percorso intero: piano, review provata, accept, righe incollate, status 0"
+          },
+          {
+            "file": "tests/requirements-plan.test.cjs",
+            "test": "testo cambiato con revision 2: accept rifiuta e lo stato e' da rivalutare"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { toolEvent } = require('../routing/telemetry.cjs');
 const { gate, loadRun, filePath } = require('../routing/icm.cjs');
 const { authorize, writingProfiles, readingProfiles, eccFull, isKitProfile, isManagedWorker, loadPlan, ARCHITECT_PROFILE, registerArchitectRun } = require('../routing/delivery.cjs');
@@ -41,7 +43,7 @@ const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 // Una recinzione è una serie di un solo carattere: la chiude una serie dello stesso carattere, non più corta, senza testo dopo.
 function closesFence(mark, fence) { return Boolean(mark) && mark[1].startsWith(fence) && !mark[2].trim(); }
 function metadataLine(line, keys) { return line.match(new RegExp('^(' + keys.join('|') + '):[ \\t]*(.*)$')); }
-function inputMetadata(section, keys = ['INPUT_FILES', 'ICM_RUN', 'ICM_STAGE', 'ECC_TOOLS', 'ECC_QUERY', 'ICM_SKIP', 'FSR_SKIP', 'LAVORO_LEGGERO', 'RIMEDIO', 'PREMESSA']) {
+function inputMetadata(section, keys = ['INPUT_FILES', 'ICM_RUN', 'ICM_STAGE', 'ECC_TOOLS', 'ECC_QUERY', 'ICM_SKIP', 'FSR_SKIP', 'LAVORO_LEGGERO', 'RIMEDIO', 'PREMESSA', 'RIUSO']) {
   const meta = {}; let fence;
   for (const line of section.split('\n')) {
     const mark = line.match(FENCE_LINE);
@@ -177,6 +179,65 @@ function registerArchitect(profile, meta, root) {
   if (profile !== ARCHITECT_PROFILE) return;
   try { registerArchitectRun(root, meta.ICM_RUN); } catch { /* scritture negate dal controllo del worker */ }
 }
+const REUSE_REF = /^([^\s#,]+)(?:#([A-Za-z_$][\w$.]*))?$/;
+const REUSE_NONE = /^nessuno(?::|\s|$)(.*)$/is;
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Suggerimento dell'errore R1: la ricerca è solo consigliata, mai avviata dall'hook.
+function reuseHint(root) {
+  return fs.existsSync(path.join(root, 'tools', 'ptc-local', 'reuse-search.cjs'))
+    ? ' Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    : ' Cita un componente del progetto oppure il motivo per cui nessuno va bene.';
+}
+function parseReuseRef(text) {
+  const m = REUSE_REF.exec(text);
+  return m ? { file: m[1], symbol: m[2] || null } : null;
+}
+function reuseRefOrThrow(text) {
+  const ref = parseReuseRef(text);
+  if (!ref) throw Error(`RIUSO non valido: ${text}. Usa <percorso>#<simbolo>, percorsi relativi separati da virgola.`);
+  return ref;
+}
+function parseReuse(value) {
+  const none = REUSE_NONE.exec(value.trim());
+  if (none) {
+    const motivo = none[1].trim();
+    if (motivo.split(/\s+/).filter(Boolean).length < 3) throw Error('RIUSO: nessuno richiede un motivo di almeno 3 parole.');
+    return { scelta: 'nessuno', motivo };
+  }
+  const parts = value.split(',').map((part) => part.trim());
+  if (parts.length > 3) throw Error('RIUSO accetta al massimo 3 componenti.');
+  return { scelta: 'riuso', refs: parts.map(reuseRefOrThrow) };
+}
+function insideRoot(root, file) {
+  if (path.isAbsolute(file) || path.win32.isAbsolute(file)) return false;
+  const norm = path.normalize(file);
+  return norm !== '..' && !norm.startsWith('..' + path.sep) && path.resolve(root, norm) !== path.resolve(root);
+}
+function checkReuseRef(ref, root, readFile = fs.readFileSync) {
+  const { file, symbol } = ref;
+  if (!insideRoot(root, file)) throw Error(`RIUSO fuori dal progetto: ${file}.`);
+  let text;
+  try { text = String(readFile(path.join(root, file), 'utf8')); } catch { throw Error(`RIUSO indica un file inesistente: ${file}.`); }
+  if (symbol && !new RegExp('(?<![\\w$])' + escapeRegExp(symbol) + '(?![\\w$])').test(text)) throw Error(`RIUSO: simbolo ${symbol} non trovato in ${file}.`);
+}
+function checkReuse(meta, write, root, readFile = fs.readFileSync) {
+  if (!write) return null;
+  if (!meta.RIUSO) throw Error('Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>.' + reuseHint(root));
+  const riuso = parseReuse(meta.RIUSO);
+  if (riuso.scelta === 'nessuno') return riuso;
+  for (const ref of riuso.refs) checkReuseRef(ref, root, readFile);
+  return { scelta: 'riuso', componenti: riuso.refs.map((ref) => ref.symbol ? ref.file + '#' + ref.symbol : ref.file) };
+}
+// Registra la scelta accanto a plan.json; ogni errore è ingoiato, la registrazione non nega mai.
+function recordReuse(root, reviewId, riuso) {
+  try {
+    if (!riuso || !reviewId || path.basename(reviewId) !== reviewId) return;
+    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' }).trim();
+    const dir = path.join(gitDir, 'claude-routing-work', reviewId);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'reuse.json'), JSON.stringify(riuso));
+  } catch { /* la registrazione è accessoria */ }
+}
 function validate(event, root, env = process.env) {
   if (!['Agent', 'Task'].includes(event.tool_name)) return;
   const { subagent_type: profile, prompt } = event.tool_input || {};
@@ -192,10 +253,12 @@ function validate(event, root, env = process.env) {
   const constraints = inputMetadata(sections.VINCOLI, ['CAPABILITY', 'REVIEW_ID', 'ROUTING', 'ESCALATION']);
   checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
   const { write, plan } = writeContext(constraints, meta, profile, root);
+  const riuso = checkReuse(meta, write, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
   const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
   const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission) : undefined;
+  recordReuse(root, constraints.REVIEW_ID, riuso);
   registerArchitect(profile, meta, root);
   return warning;
 }
@@ -224,8 +287,10 @@ function isolationNotice(event, root, env = process.env, platform = process.plat
 }
 function denyReason(error) {
   const message = error.message;
-  return error.reason || (/ICM|manifest|dipendenz/i.test(message) ? 'icm_gate'
-    : /REVIEW_ID|piano|baseline|orchestratore|delega scrivibile/i.test(message) ? 'review_plan' : 'brief_invalid');
+  if (error.reason) return error.reason;
+  if (/ICM|manifest|dipendenz/i.test(message)) return 'icm_gate';
+  if (/REVIEW_ID|piano|baseline|orchestratore|delega scrivibile/i.test(message)) return 'review_plan';
+  return 'brief_invalid';
 }
 function denyOutput(error) {
   return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `${error.message} Brief: ${fields.join(', ')}. Conserva i letterali in blocchi di codice.` } };
@@ -251,4 +316,4 @@ function main() {
   if (output) process.stdout.write(JSON.stringify(output));
 }
 if (require.main === module) main();
-module.exports = { parseBrief, inputMetadata, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, blockTelemetry, hookOutput };
+module.exports = { parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, blockTelemetry, hookOutput };

@@ -31,8 +31,10 @@ const kit = path.resolve(__dirname, '..');
 const base = 'OBIETTIVO: trova il chiamante\nINPUT: nessuno\nFATTI: errore riproducibile\nVINCOLI: sola lettura\nUSCITA: percorso e riga\nVERIFICA: identifica il chiamante e fermati';
 const fsrInput = ['ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []'];
 const stageInput = ['ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a'];
+const RIUSO = 'RIUSO: nessuno: nessuna funzione nuova';
+const writes = (constraints) => constraints.some(c => /^(CAPABILITY: write|REVIEW_ID:)/.test(c));
 const brief = ({ input = [], constraints = [], fsr = true } = {}) => base
-  .replace('INPUT: nessuno', ['INPUT: nessuno', ...(fsr ? fsrInput : []), ...input].join('\n'))
+  .replace('INPUT: nessuno', ['INPUT: nessuno', ...(fsr ? fsrInput : []), ...input, ...(writes(constraints) && !input.some(i => /^RIUSO:/.test(i)) ? [RIUSO] : [])].join('\n'))
   .replace('VINCOLI: sola lettura', ['VINCOLI: perimetro limitato', ...constraints].join('\n'));
 const agent = (subagent_type, prompt, extra = {}) => ({ tool_name: 'Agent', session_id: 'sessione-test', tool_input: { subagent_type, prompt, ...extra } });
 function write(root, name, text) { const p = path.join(root, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); }

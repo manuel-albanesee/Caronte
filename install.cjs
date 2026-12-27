@@ -21,7 +21,8 @@ const staticAnalysisPrefix = 'tools/static-analysis/';
 // Dati generati dal runner (fixture, report, log) mai distribuiti insieme ai moduli.
 const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
 // Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi; includono i moduli richiesti con require relativo.
-const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md']);
+const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md',
+  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md']);
 function kitAsset(rel) {
   if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);
@@ -310,59 +311,92 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   if (fsr?.report.status === 'planned') setupFsr(fsr, { progress });
   return { ...summary, backup: backupName };
 }
-async function cli(args) {
-  const usage = 'Caronte — node install.cjs <project-root> [--dry-run | --verify] [--ecc-full] [--gate-rtk=<percorso-gateguard>]\n' +
-    '         [--ecc-path=<directory>] [--headroom-path=<eseguibile>] [--rtk-path=<eseguibile>]\n' +
-    '         [--headroom-python[=<percorso assoluto>]]\n' +
-    '         node install.cjs --enable-auto-update | --disable-auto-update';
-  if (args.includes('--help') || args.includes('-h')) return console.log(usage);
-  if (Number(process.versions.node.split('.')[0]) < 22) throw Error('Caronte requires Node.js 22 or later.');
-  const { configureAutoUpdate, installFromCheckout } = require('./auto-update.cjs');
-  if (args.length === 1 && ['--enable-auto-update', '--disable-auto-update'].includes(args[0])) {
-    return console.log(JSON.stringify(configureAutoUpdate(args[0] === '--enable-auto-update'), null, 2));
-  }
-  const named = {};
-  const flags = [];
-  const targets = [];
+// A installazione riuscita il manifest del backup riceve l'impronta di ogni file: caronte rollback riconosce così le modifiche fatte dopo.
+function installRecorded(target, ...options) {
+  const result = install(target, ...options);
+  if (result.backup) recordFingerprints(fs.realpathSync(target), result.backup);
+  return result;
+}
+function recordFingerprints(root, backup) {
+  const file = path.join(root, backup, 'manifest.json');
+  const entries = JSON.parse(fs.readFileSync(file, 'utf8')).map(entry => ({ ...entry, installed: hash(fs.readFileSync(path.join(root, entry.path))) }));
+  atomicWrite(file, JSON.stringify({ version: 2, createdAt: new Date().toISOString(), entries }, null, 2));
+}
+
+const USAGE = 'Caronte — node install.cjs <project-root> [--dry-run | --verify] [--ecc-full] [--gate-rtk=<percorso-gateguard>]\n' +
+  '         [--ecc-path=<directory>] [--headroom-path=<eseguibile>] [--rtk-path=<eseguibile>]\n' +
+  '         [--headroom-python[=<percorso assoluto>]]\n' +
+  '         node install.cjs --enable-auto-update | --disable-auto-update';
+const FLAGS = ['--dry-run', '--verify', '--ecc-full', '--headroom-python'];
+function splitArgs(args) {
+  const named = {}, flags = [], targets = [];
   for (const arg of args) {
     const option = /^--(gate-rtk|ecc-path|headroom-path|headroom-python|rtk-path)=(.*)$/.exec(arg);
     if (option) {
       const [, name, value] = option;
-      if (!value.trim() || Object.hasOwn(named, name)) throw Error(usage);
+      if (!value.trim() || Object.hasOwn(named, name)) throw Error(USAGE);
       named[name] = value;
-    } else if (arg.startsWith('--')) flags.push(arg);
-    else targets.push(arg);
+    } else (arg.startsWith('--') ? flags : targets).push(arg);
   }
-  if (targets.length !== 1 || new Set(flags).size !== flags.length ||
-      flags.some(flag => !['--dry-run', '--verify', '--ecc-full', '--headroom-python'].includes(flag)) ||
-      (flags.includes('--dry-run') && flags.includes('--verify')) ||
-      (flags.includes('--headroom-python') && named['headroom-python'])) throw Error(usage);
-  const pythonOption = named['headroom-python'] ?? flags.includes('--headroom-python');
-  if (pythonOption && named['headroom-path']) throw Error('Scegli --headroom-path oppure --headroom-python.');
-  const headroomPython = pythonOption ? resolveHeadroomPython(pythonOption) : undefined;
-  const dependencyPaths = { ecc: named['ecc-path'], headroom: named['headroom-path'], rtk: named['rtk-path'] };
-  const dry = flags.includes('--dry-run'), verify = flags.includes('--verify');
-  const progress = dry || verify ? undefined : installationProgress();
-  if (progress) await showLogo();
-  progress?.('Preparo l’installazione in ' + targets[0] + '.');
-  const result = installFromCheckout(targets[0], dry || verify,
-    config => prepareRtk({ ...config, gateGuard: named['gate-rtk'] }), flags.includes('--ecc-full'),
-    { manageEcc: true, progress, dependencyPaths, headroomPython });
-  if (verify) {
-    result.verified = result.changed.length === 0 && result.headroom.runtime === 'present' &&
-      result.fsr?.status === 'present' && result.rtk.hook === 'reused';
-    if (!result.verified) process.exitCode = 1;
-  } else if (!dry) {
-    if (result.ecc?.error || result.rtk.error || result.headroom.error || result.fsr?.error) {
-      process.exitCode = 1;
-      progress('Installazione incompleta. Il riepilogo indica le dipendenze da verificare.');
-    } else {
-      progress(result.changed.length || result.rtk.binary === 'installed' ? 'Installazione completata.' : 'Installazione già aggiornata.', 7);
-    }
-  }
-  console.log(JSON.stringify(result, null, 2));
+  return { named, flags, targets };
 }
-module.exports = { install, atomicWrite, kitAsset, extraAssets, presentExtraAssets, knownHashes, syncRtkPermissions, installationFile, begin, end, cli };
+function checkArgs({ named, flags, targets }) {
+  const both = (first, second) => first && second;
+  if (targets.length !== 1 || new Set(flags).size !== flags.length || !flags.every(flag => FLAGS.includes(flag)) ||
+      both(flags.includes('--dry-run'), flags.includes('--verify')) ||
+      both(flags.includes('--headroom-python'), named['headroom-python'])) throw Error(USAGE);
+}
+function parseCli(args) {
+  const parts = splitArgs(args), { named, flags, targets } = parts;
+  checkArgs(parts);
+  const python = named['headroom-python'] ?? flags.includes('--headroom-python');
+  if (python && named['headroom-path']) throw Error('Scegli --headroom-path oppure --headroom-python.');
+  return {
+    target: targets[0], verify: flags.includes('--verify'), readOnly: flags.includes('--dry-run') || flags.includes('--verify'),
+    fullEcc: flags.includes('--ecc-full'), gateGuard: named['gate-rtk'], python,
+    dependencyPaths: { ecc: named['ecc-path'], headroom: named['headroom-path'], rtk: named['rtk-path'] },
+  };
+}
+const isComplete = ({ changed, headroom, fsr, rtk, formal }) => changed.length === 0 && headroom.runtime === 'present' &&
+  fsr?.status === 'present' && rtk.hook === 'reused' && formal.status === 'present';
+// Messaggio finale e uscita di un'installazione vera: 1 se una dipendenza ha dato errore.
+function installOutcome({ changed, ecc, rtk, headroom, fsr, formal }) {
+  if ([ecc, rtk, headroom, fsr, formal].some(part => part?.error)) return { exit: 1, message: ['Installazione incompleta. Il riepilogo indica le dipendenze da verificare.'] };
+  return { exit: 0, message: [changed.length || rtk.binary === 'installed' ? 'Installazione completata.' : 'Installazione già aggiornata.', 7] };
+}
+async function runInstall(options, { installFromCheckout, setupFormal }) {
+  const { target, readOnly, fullEcc, gateGuard, python, dependencyPaths } = options;
+  const headroomPython = python ? resolveHeadroomPython(python) : undefined;
+  const progress = readOnly ? undefined : installationProgress();
+  if (progress) await showLogo();
+  progress?.('Preparo l’installazione in ' + target + '.');
+  const result = installFromCheckout(target, readOnly, config => prepareRtk({ ...config, gateGuard }), fullEcc,
+    { manageEcc: true, progress, dependencyPaths, headroomPython });
+  result.formal = setupFormal({ dry: readOnly, progress });
+  return { result, progress };
+}
+function conclude({ verify, readOnly }, { result, progress }) {
+  if (verify) {
+    result.verified = isComplete(result);
+    return result.verified ? 0 : 1;
+  }
+  if (readOnly) return 0;
+  const { exit, message } = installOutcome(result);
+  progress(...message);
+  return exit;
+}
+const AUTO_UPDATE = ['--enable-auto-update', '--disable-auto-update'];
+async function cli(args, tools = { ...require('./auto-update.cjs'), ...require('./formal-setup.cjs') }) {
+  if (args.includes('--help') || args.includes('-h')) return console.log(USAGE);
+  if (Number(process.versions.node.split('.')[0]) < 22) throw Error('Caronte requires Node.js 22 or later.');
+  if (args.length === 1 && AUTO_UPDATE.includes(args[0])) {
+    return console.log(JSON.stringify(tools.configureAutoUpdate(args[0] === AUTO_UPDATE[0]), null, 2));
+  }
+  const options = parseCli(args), done = await runInstall(options, tools);
+  if (conclude(options, done)) process.exitCode = 1;
+  console.log(JSON.stringify(done.result, null, 2));
+}
+module.exports = { install: installRecorded, atomicWrite, kitAsset, extraAssets, presentExtraAssets, knownHashes, syncRtkPermissions, installationFile, begin, end, parseCli, cli };
 if (require.main === module) {
   cli(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
 }

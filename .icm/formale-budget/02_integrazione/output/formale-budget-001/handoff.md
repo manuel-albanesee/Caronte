@@ -16,8 +16,8 @@ Completata. Deleghe, fine dei worker e continuazioni dell'autopilota passano dal
 ## Mutator: sopravvissuti equivalenti
 - `f696a1384375`: con valore zero il risultato è zero in entrambi i casi.
 - `40f1d11a8a37`: con valore zero il risultato è zero in entrambi i casi.
-- `9cfd081bd691`: la voce manca o è un oggetto già controllato.
-- `c25d9890a940`: un buffer vuoto o di un byte non contiene righe.
+- `cfdb1a518909`: una riga null genera un errore già trattato come riga non valida.
+- `67ab04c640e7`: un buffer vuoto o di un byte non contiene righe.
 - `69c18694574b`: il permesso è un oggetto oppure null.
 - `ea3111279f85`: la chiusura ricalcola subito i duplicati.
 - `6a36ac9255e2`: il messaggio di errore non è mai vuoto.
@@ -26,4 +26,4 @@ Completata. Deleghe, fine dei worker e continuazioni dell'autopilota passano dal
 - `0a434fb31301`: evento e radice mancano insieme e un errore di telemetria è ignorato.
 - `e79861d7951e`: l'argomento manca o è una stringa; quella vuota non è un comando.
 
-Dryer: 0 coppie toccate, 0 motivate, 134 non toccate, log 7d2817606045
+Dryer: 0 coppie toccate, 0 motivate, 148 non toccate, log e36f4ef6657c

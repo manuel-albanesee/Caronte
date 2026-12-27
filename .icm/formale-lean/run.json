@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "runId": "formale-lean-001",
+  "objective": "PR 20 (P10; F07): prova Lean 4 del registro budget (solo nucleo, nessun Mathlib, nessun sorry ne assioma aggiunto), vettori JSON fissi ripetuti su budget.cjs senza Lean su Windows e Ubuntu, comando unico formal/lean/check.cjs per il job CI lean separato (solo Ubuntu, archivio Lean con sha256 fissato), documenti e decisione registrata.",
+  "stages": [
+    {
+      "id": "01_lean",
+      "objective": "Caronte/Budget.lean con inv_run per induzione e i teoremi admit_bound, suspended_denies, retry_idem, settle_within, unknown_holds, cancel_needs_proof; Check.lean che stampa gli assiomi; Caronte/Vectors.lean e vectors.json (al massimo 2000 passi); formal/lean/check.cjs (compilazione, assiomi, vettori); tests/budget-lean.test.cjs che ripete i vettori su budget.cjs; job CI lean; documenti, proprieta e decisione.",
+      "contract": ".icm/formale-lean/01_lean/CONTEXT.md",
+      "inputs": [
+        ".icm/formale-lean/input/decisione.md"
+      ],
+      "outputs": [
+        "formal/lean/Caronte/Budget.lean",
+        "formal/lean/Caronte/Vectors.lean",
+        "formal/lean/Main.lean",
+        "formal/lean/Check.lean",
+        "formal/lean/lakefile.lean",
+        "formal/lean/lean-toolchain",
+        "formal/lean/lake-manifest.json",
+        "formal/lean/vectors.json",
+        "formal/lean/check.cjs",
+        "formal/README.md",
+        "formal/properties.json",
+        "tests/budget-lean.test.cjs",
+        ".github/workflows/tests.yml",
+        ".gitignore",
+        "docs/Caronte_Formale.md",
+        "docs/decisioni/prova-lean-registro-budget.md",
+        "previous-files.json",
+        ".icm/formale-lean/01_lean/output/quality.json",
+        ".icm/formale-lean/01_lean/output/review.json",
+        ".icm/formale-lean/01_lean/output/formale-lean-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".claude/routing/quality-receipt.cjs",
+          "check",
+          ".icm/formale-lean/01_lean",
+          "--tests",
+          "tests/budget-lean.test.cjs"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

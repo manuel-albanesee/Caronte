@@ -246,3 +246,12 @@ test('F08 T07: un runner senza controllo dei test corrispondenti decide con il s
   const { ok, results: [result] } = delivery.check(root, id);
   assert.deepEqual([ok, result.exitCode, result.error, result.ran], [true, 0, undefined, 1]);
 });
+
+test('F08 T07: copia isolata, il log e la coda riportano anche lo standard error del runner', t => {
+  const files = { 'node_modules/jest/bin/jest.js': "process.stdout.write('avvio\\n'); process.stderr.write('motivo-del-rosso\\n'); process.exitCode = 1;\n" };
+  const { root, id } = planned(t, [{ file: 'pass.test.cjs', selector: 'ok' }], { isolated: true, runner: 'jest', files });
+  const [run] = delivery.check(root, id).results;
+  assert.equal(run.exitCode, 1);
+  assert.equal(fs.readFileSync(run.log, 'utf8'), 'avvio\nmotivo-del-rosso\n');
+  assert.equal(run.tail, 'avvio\nmotivo-del-rosso\n');
+});

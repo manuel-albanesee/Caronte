@@ -78,7 +78,7 @@ test('lint-tools: costanti e uso', () => {
 test('lint-tools: java da JAVA_HOME se esiste, altrimenti java', () => {
   const home = tmpDir('sb-java-');
   const bin = put(home, 'bin/java');
-  assert.equal(lt.javaBinary({ JAVA_HOME: home }), bin);
+  assert.equal(lt.javaBinary({ JAVA_HOME: home }, 'java', 'linux'), bin);
   assert.equal(lt.javaBinary({ JAVA_HOME: path.join(home, 'no') }), 'java');
   assert.equal(lt.javaBinary({}, 'jar'), 'jar');
   put(home, 'bin/jar.exe');

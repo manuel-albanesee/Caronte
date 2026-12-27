@@ -358,6 +358,7 @@ ICM_RUN: .icm/carrello/run.json
 ICM_STAGE: 02_codice
 ECC_QUERY: fix cart total discount
 ECC_TOOLS: ["ecc-tdd-guide"]
+RIUSO: nessuno: nessuna funzione nuova da introdurre
 FATTI: decisioni, evidenze con fonte, informazioni solo in chat; ipotesi distinte.
 VINCOLI: modifica solo src/cart.js; preserva API e lavoro preesistente.
 CAPABILITY: write
@@ -367,9 +368,11 @@ USCITA: diff sul disco, esito e riferimenti essenziali.
 VERIFICA: node --test tests/cart.test.cjs; fermati al pass o al blocco motivato.
 ```
 
-Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
+Per un lavoro piccolo, entro le soglie del percorso leggero, sostituisci le righe ICM_RUN e ICM_STAGE con `LAVORO_LEGGERO: <motivo di almeno 20 caratteri>` (vedi «Percorso leggero»). In una delega di scrittura `RIUSO` è obbligatorio: `RIUSO: <percorso>#<simbolo>` per il componente riusato, oppure `RIUSO: nessuno: <motivo di almeno 3 parole>`; le deleghe di sola lettura non lo portano. Se l'indice FastSkillRetrieval non trova nulla scrivi `ECC_TOOLS: []`. Se trova strumenti pertinenti e non ne includi nessuno in ECC_TOOLS, motiva l'esclusione con `FSR_SKIP: <motivo di almeno 20 caratteri>`. Senza indice la delega è respinta: costruiscilo con `/fsr-init-index` e ripetila.
 
-Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+Per input/fatti/vincoli realmente assenti è ammesso `nessuno`. Non è ammesso al posto di obiettivo, uscita o verifica. L'hook rifiuta campi vuoti, duplicati, disordinati, placeholder comuni e blocchi di codice non chiusi. Le etichette dentro blocchi di codice chiusi sono dati letterali. I metadati INPUT_FILES, ICM_RUN, ICM_STAGE, LAVORO_LEGGERO, RIMEDIO, ECC_QUERY, ECC_TOOLS, RIUSO e FSR_SKIP devono stare fuori dai blocchi di codice, su righe proprie dentro INPUT; per i nomi riservati citati come esempio usa un blocco di codice.
+
+Nelle deleghe di scrittura `RIUSO: <percorso>#<simbolo>` oppure `RIUSO: nessuno: <motivo di almeno 3 parole>` dichiara la scelta di riuso: l'hook controlla solo forma, file e simbolo e non valuta la scelta (per correzioni meccaniche, test e documenti basta `RIUSO: nessuno: nessuna funzione nuova`).
 
 `INPUT_FILES` viene controllato sul filesystem. Non elencare output ancora da creare. I riferimenti testuali generici non sono interpretati come percorsi. Le liste supportano file relativi al progetto, anche con spazi e Unicode; i riferimenti esterni richiedono una copia o un riferimento locale appropriato prima della delega.
 
@@ -400,6 +403,20 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 I worker di sviluppo sono per default subagent Sonnet 5.5 con effort medium (implementazione-sonnet o ecc-tdd-guide) e lavorano dentro una fase della catena ICM, salvo un lavoro leggero entro le soglie del percorso leggero. Haiku resta per i casi meccanici già previsti, Opus per architettura e decisioni. Dopo ogni consegna che modifica codice l'orchestratore esegue sempre crapper e mutator sui file di codice del piano (`NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`, test command con i soli test mirati); un mutator non eseguito lascia aperto il controllo di qualità.
 
 Lo stato delle soglie è in `<gitdir>/caronte-routing/`, per sessione, e scade dopo tre giorni. Gli errori interni dell'hook delle soglie non bloccano mai. I rifiuti finiscono in telemetria come `routing_policy` e `coordinator_budget`. Le parole chiave delle classi, i limiti e le soglie si adattano al progetto modificando `policy.json`.
+
+## Criteri legati ai test
+
+Un criterio del piano può nominare i test che lo provano: `tests:["file#nome"]` con `expect` `red-green`, `green-green` o `green`. In alternativa `untestable` con il motivo. Quando i test sono verdi, `check` li esegue una volta su una copia del progetto con i file del piano come all'inizio. Un test già verde alla baseline non prova un difetto: il criterio risulta non soddisfatto e `review` dà `blocked`. Per questi criteri conta lo stato calcolato da Caronte, non il resoconto del worker. Dettaglio in `.claude/routing/CONSEGNA.md`.
+
+## Requisiti con versione
+
+Un requisito è un file in `docs/requisiti/` con i criteri a riga singola (`- AC-01: ...`). Ogni criterio accettato ha un digest: se il testo cambia, l'accettazione non vale più. Formato completo: `docs/requisiti/README.md`.
+
+Esempio:
+
+1. Il piano cita il file e gli ID: `delivery.cjs plan` con `requirement: "docs/requisiti/criteri-legati-ai-test.md"` e `criteria` con `AC-01`.
+2. Dopo una review provata: `node .claude/routing/requirements.cjs accept <REVIEW_ID>`. Stampa le righe da incollare sotto `## Accettazioni`; le incolla una delega.
+3. Controllo: `node .claude/routing/requirements.cjs status`. Esce 0 se è tutto a posto, 1 con errori o criteri da rivalutare. Se cambi il testo di un criterio, aumenta `revision`.
 
 ## Percorso leggero
 

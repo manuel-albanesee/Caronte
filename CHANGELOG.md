@@ -1,5 +1,22 @@
 # Changelog
 
+## Requisiti con versione
+
+- Un requisito è un file Markdown in `docs/requisiti/` con criteri a riga singola e una sezione `## Accettazioni`. Ogni accettazione porta il digest del testo del criterio: se il testo cambia, il criterio torna da rivalutare.
+- Il piano può avere `requirement`; Caronte salva `requirementRef` e rifiuta criteri assenti o ritirati.
+- Comandi nuovi: `requirements.cjs status [file...]` e `requirements.cjs accept <REVIEW_ID>`. `accept` non scrive: stampa le righe da incollare, e le incolla una delega.
+- Limite: l'accettazione non è firmata. Rileva l'incoerenza, non la frode.
+- Primo requisito: `docs/requisiti/criteri-legati-ai-test.md`.
+- La CI esegue anche la suite formale `formal/suites/requirements.json` (modello `RequirementAcceptance`).
+
+## Criteri di accettazione legati a test
+
+- Un criterio può nominare i suoi test (`tests`, `expect`) oppure dichiarare `untestable` con il motivo. Senza nessuno dei due resta come prima.
+- `check` esegue una volta i test legati su una copia del progetto con i file del piano com'erano all'inizio. Il risultato sta in `red.json`.
+- `review` calcola lo stato dei criteri legati: `blocked` se uno non è soddisfatto, `proven-pending-coordinator-review` se tutti sono provati. Il resoconto del worker resta come `workerClaim`.
+- Limite: con pip -e o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
+- La CI esegue anche la suite formale `formal/suites/criteria.json`.
+
 ## Non rilasciato: qualità per Java
 
 - La ricevuta di qualità accetta i test Maven (`--test-command "mvn test <file src/test/java/...>"`, tradotto nel comando Maven vero con `-Dtest` e con il wrapper `mvnw` se c'è) con copertura JaCoCo 0.8.12, crapper, dryer e mutator. Maven lavora offline: le dipendenze devono essere già in `~/.m2`. Il `pom.xml` non cambia. Il percorso leggero ammette i `.java` di un solo modulo; `pom.xml`, `.mvn` e più moduli passano dalla catena ICM.
@@ -16,6 +33,18 @@
 - Corretto: l'installatore di ESLint e quello di Ruff non tolgono più la cartella finale se un altro installatore l'ha già completata (difetto trovato dal modello TLA+).
 - Limite: un test che aggiunge a `sys.path` un percorso con `Path(__file__).resolve()` dà sopravvissuti falsi nel mutator.
 - La CI esegue la suite formale `py-quality` e il lavoro `lint` controlla anche i file `.py`.
+
+## Misura del riuso: con la ricerca meno copie di codice
+
+- Tre lavori piccoli, con e senza i risultati di `reuse-search.cjs`: copie di funzioni già presenti da 4 a 1, circa un terzo di codice in meno, test 11/11 in entrambi i casi.
+- Il worker usa il 27% di token in più. Una sola esecuzione per caso: è un'indicazione, non una prova.
+- Dettagli e tabella in `docs/Caronte_Misura_Riuso.md`.
+
+## RIUSO: scelta di riuso scritta nelle deleghe di scrittura
+
+- Ogni delega di scrittura dichiara in INPUT `RIUSO: <percorso>#<simbolo>` oppure `RIUSO: nessuno: <motivo>`. Se manca o è malformato, la delega è negata con `brief_invalid`.
+- Il validatore controlla solo forma, esistenza del file e simbolo. Non valuta la scelta e `nessuno: <motivo>` è sempre accettato. Per correzioni meccaniche, test e documenti: `RIUSO: nessuno: nessuna funzione nuova`.
+- Nuova decisione `dec-20261227-riuso-scelta-scritta`, che supera `dec-20261226-riuso-suggerimento`.
 
 ## Analisi statica: avviso, /correggi-lint e controllo in CI
 

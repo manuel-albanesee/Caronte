@@ -32,6 +32,24 @@ node .claude/routing/delivery.cjs plan -
 
 Il comando salva la baseline del contenuto corrente dei soli file dichiarati, anche se già modificati o nuovi. Un indice Git temporaneo mantiene intatto lo staging dell’utente. Il risultato include un ID e il comando di verifica. In VINCOLI inserisci `CAPABILITY: write`, `REVIEW_ID: <id>` e i percorsi. In VERIFICA includi il comando restituito dal piano e cosa dimostra. L’hook controlla che il piano corrisponda al profilo e che i file siano ancora alla baseline quando autorizza Agent. Se il task ha criteri espliciti, aggiungili al JSON di piano come `criteria: [{"id":"c1","description":"..."}]`; chiedi al worker di restituire per ciascuno esito (`soddisfatto`, `non soddisfatto` o `non verificato`), prova osservabile e vincolo aperto. Il coordinatore registra il resoconto worker prima della review con `node .claude/routing/delivery.cjs handoff <id> <file.json>`. La review espone i criteri uno per uno; un criterio senza prova o con stato non soddisfatto impedisce l’accettazione.
 
+## Criteri legati ai test
+
+Un criterio può nominare i suoi test: `{id, description, tests:["tests/x.test.cjs#nome"], expect:"red-green"|"green-green"|"green"}`. I test devono essere già nel piano. In alternativa: `{id, description, untestable:"motivo"}`. Senza `tests` né `untestable` il criterio resta come prima.
+
+- `red-green`: comportamento nuovo o difetto. Il test deve fallire alla baseline e passare dopo.
+- `green-green`: refactoring. Il test passa prima e dopo.
+- `green`: per i runner senza prova rossa (dotnet, maven, gradle). Conta solo il verde.
+
+Quando i test sono verdi, `check` li esegue una volta su una copia temporanea del progetto: file del piano com'erano all'inizio, test attuali. Il risultato sta in `red.json` e vale finché i test non cambiano. Rosso valido: asserzione fallita, oppure errore di caricamento che nomina un file del piano. Limite totale 600 s (`CARONTE_RED_BUDGET_MS`).
+
+Lo stato dei criteri legati lo calcola Caronte. Il resoconto del worker resta come `workerClaim` e non conta. `review` dà `blocked` se un criterio non è soddisfatto (per esempio «test già verde alla baseline») e `proven-pending-coordinator-review` se tutti sono legati e provati.
+
+Limite: con pacchetti in modalità modificabile (pip -e) o workspace npm la copia può caricare il codice attuale. Con `red-green` il criterio risulta non soddisfatto, mai accettato per errore; con `green-green` la prova alla baseline non è affidabile in quei progetti.
+
+Un piano può citare un requisito con versione: `requirement: "docs/requisiti/x.md"`. In `criteria` vanno gli ID attivi di quel file. Caronte salva `requirementRef` (file, id, revisione e digest dei criteri); quello scritto da chi delega si scarta. Rifiuti: `requirement deve essere un file .md di docs/requisiti.`, `Requisito non trovato: <file>.`, `Requisito superato: <file>.`, `Criterio <id> assente o ritirato nel requisito <file>.`, `Un piano con requirement deve citare almeno un criterio.`
+
+Dopo la review, `node .claude/routing/requirements.cjs accept <REVIEW_ID>` non scrive nulla: stampa le righe da incollare sotto `## Accettazioni`, e le incolla una delega. Hanno la riga solo i criteri con `tests` e soddisfatti. Rifiuti: `Il piano non cita un requisito.`, `La review non è provata: nessuna accettazione.`, `Requisito cambiato dopo il piano: <id>; prepara un nuovo piano.` L'accettazione non è firmata: rileva l'incoerenza, non la frode. Formato e `requirements.cjs status`: `docs/requisiti/README.md`.
+
 ## Test del worker
 
 | Runner | Destinazione esplicita |
@@ -65,6 +83,7 @@ Indica `tests: []` e `noTestsReason` solo quando manca una verifica applicativa 
 ## Metadati del brief e routing
 
 - In INPUT, su righe proprie e fuori dai blocchi di codice: `INPUT_FILES: ["percorso/relativo"]` per gli input necessari già esistenti; per una fase ICM `ICM_RUN: percorso/run.json` e `ICM_STAGE: id` su righe separate; in ogni delega `ECC_QUERY:` con 3-6 parole chiave in inglese (le descrizioni degli strumenti sono in inglese) ed `ECC_TOOLS: ["nome"]` con gli strumenti dell'indice FastSkillRetrieval (skill, agent e comandi, ECC compresi). Se FSR trova strumenti pertinenti, ECC_TOOLS ne include almeno uno, salvo `FSR_SKIP: <motivo concreto>`; `ECC_TOOLS: []` solo se la ricerca non trova nulla. Il subagent li usa prima di cercarne altri.
+- RIUSO: ogni delega di scrittura (CAPABILITY: write o REVIEW_ID, anche con LAVORO_LEGGERO) dichiara in INPUT, su una riga propria fuori dai blocchi di codice, la scelta di riuso. Forma: `RIUSO: <percorso>[#<simbolo>]` con da 1 a 3 componenti separati da virgola, percorsi relativi alla radice, oppure `RIUSO: nessuno: <motivo>` con un motivo di almeno 3 parole. Il validatore controlla solo forma, esistenza del file ed eventuale simbolo come parola intera nel testo: non valuta se il riuso è opportuno e `nessuno: <motivo>` è sempre accettato. Sono esenti le deleghe di sola lettura, quelle di architetto-icm (CAPABILITY: icm) e i brief che il validatore salta già. Per correzioni meccaniche, test e documenti basta `RIUSO: nessuno: nessuna funzione nuova`. Nel diniego, se esiste `tools/ptc-local/reuse-search.cjs`, il messaggio suggerisce di cercare prima con quel comando; la ricerca resta un suggerimento e non parte mai dall'hook. Decisione: `dec-20261227-riuso-scelta-scritta`.
 - In VINCOLI scrivi `ROUTING: <classe>`. Ogni agent installato (kit, utente, plugin ECC, integrati) è ammesso se il suo modello resta entro il tetto della classe, ma general-purpose e claude sono negati quando esiste uno specialista installato per la classe o trovato da FSR (elenco con modello e classi: `node .claude/routing/policy.cjs`). Per superare il tetto o il modello e l'effort dell'agent aggiungi `ESCALATION: <tentativo precedente e nuova evidenza>`; una ricevuta check ICM fallita della fase vale come evidenza.
 
 ## Percorso leggero e debito di qualità
