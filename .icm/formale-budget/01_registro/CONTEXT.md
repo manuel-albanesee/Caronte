@@ -14,10 +14,10 @@ con quota 0), `reserve` nega; registro illeggibile: `reserve` nega, `report` avv
 - implementazione-sonnet: `tests/budget.test.cjs`, `tests/budget-model.test.cjs`, `tests/formal-config.test.cjs`,
   `docs/Caronte_Formale.md`, `formal/properties.json` (F07.T17, T29), `previous-files.json` (hash precedenti dei file
   .claude modificati), handoff `output/formale-budget-001/handoff.md` (log azioni e motivi, riga `Dryer: ...`).
-- Orchestratore (riservato .claude/**): `.claude/routing/formal/budget.cjs`, `.claude/routing/formal/config.cjs`,
-  `.claude/routing/state.cjs`; poi `output/review.json`
+- Orchestratore (riservato .claude/**): `.claude/routing/formal/budget.cjs`, `.claude/routing/formal/config.cjs`;
+  poi `output/review.json`
   (`node .claude/routing/quality-receipt.cjs review .icm/formale-budget/01_registro --base <commit di base>`) e
-  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs" --receipt .icm/formale-budget/01_registro .claude/routing/formal/budget.cjs .claude/routing/formal/config.cjs .claude/routing/state.cjs`.
+  `output/quality.json`: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" node tools/ub-quality/ub-quality.cjs --run --test-command "node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/formal-config.test.cjs" --receipt .icm/formale-budget/01_registro .claude/routing/formal/budget.cjs .claude/routing/formal/config.cjs`.
 
 ## File esatti
 Solo gli outputs del manifest. Unico input: `../input/decisione.md`. Documentazione esente da mutator.
