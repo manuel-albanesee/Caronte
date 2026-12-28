@@ -46,9 +46,15 @@ while (!fs.existsSync(path.join(barrier, 'go-' + name))) {
   if (Date.now() - start > ${WAIT_MS}) { out({ ok: false, timeout: true }); process.exit(3); }
   sleep(1);
 }
+// FV_BUSY vuol dire «riprova»: con Git lento il lock resta occupato oltre il secondo di attesa. Chi perde deve arrivare al suo esito vero.
+function patient(action) {
+  for (let left = 7; ; left--) {
+    try { return action(); } catch (error) { if (error.code !== 'FV_BUSY' || left === 0) throw error; sleep(10); }
+  }
+}
 try {
   if (op === 'enforce') delivery.enforceWorker(root, data);
-  else if (op === 'authorize') delivery.authorize(root, data.id, data.event);
+  else if (op === 'authorize') patient(() => delivery.authorize(root, data.id, data.event));
   else throw Error('operazione ignota ' + op);
   out({ ok: true });
 } catch (error) {
@@ -322,6 +328,29 @@ const fs = require('node:fs'), path = require('node:path');
 const [src, dir, barrier, name] = process.argv.slice(2);
 const state = require(path.join(src, '.claude', 'routing', 'state.cjs'));
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// Contatori attivi solo dentro l'azione (dopo gate): attese con i ms richiesti, fallimenti di fs, fsync, link riusciti, FV_BUSY assorbiti.
+let on = false;
+const c = { waits: 0, minMs: 1e9, maxMs: 0, failures: 0, fsync: 0, linkOk: 0, busy: 0 };
+const realWait = Atomics.wait;
+Atomics.wait = (a, i, v, ms) => {
+  if (on) { c.waits++; c.minMs = Math.min(c.minMs, ms); c.maxMs = Math.max(c.maxMs, ms); }
+  return realWait(a, i, v, ms);
+};
+for (const m of ['linkSync', 'renameSync', 'unlinkSync', 'rmSync', 'readFileSync', 'fsyncSync']) {
+  const real = fs[m];
+  fs[m] = (...a) => {
+    try {
+      const r = real(...a);
+      if (on && m === 'linkSync') c.linkOk++;
+      if (on && m === 'fsyncSync') c.fsync++;
+      return r;
+    } catch (e) {
+      if (on && ['EEXIST', 'EPERM', 'EBUSY', 'EACCES'].includes(e.code)) c.failures++;
+      throw e;
+    }
+  };
+}
+const reset = () => { Object.assign(c, { waits: 0, minMs: 1e9, maxMs: 0, failures: 0, fsync: 0, linkOk: 0, busy: 0 }); on = true; };
 function gate(key) {
   fs.writeFileSync(path.join(barrier, 'ready-' + key + '-' + name), '');
   const start = Date.now();
@@ -333,19 +362,19 @@ function gate(key) {
 // FV_BUSY vuol dire «riprova»: su una macchina lenta il lock può restare occupato oltre il secondo di attesa. Chi perde deve comunque arrivare al suo esito vero.
 function patient(action) {
   for (let left = 20; ; left--) {
-    try { return action(); } catch (error) { if (error.code !== 'FV_BUSY' || left === 0) throw error; }
+    try { return action(); } catch (error) { if (error.code !== 'FV_BUSY' || left === 0) throw error; if (on) c.busy++; }
   }
 }
 function run(msg) {
   if (msg.step === 'authorize') {
-    gate(msg.key);
+    gate(msg.key); reset();
     patient(() => state.authorize(dir, { id: msg.id, session: 's', requestId: msg.requestId, requestDigest: msg.digest }, () => {}));
   } else if (msg.step === 'bind') {
     const seen = state.readGrant(dir);
-    gate(msg.key);
+    gate(msg.key); reset();
     return { agent: patient(() => state.bind(dir, seen, msg.agent)).agent };
   } else if (msg.step === 'count') {
-    gate(msg.key);
+    gate(msg.key); reset();
     const counter = path.join(dir, 'counter.txt');
     for (let i = 0; i < msg.n; i++) {
       state.withLock(path.join(dir, 'active.lock'), () => fs.writeFileSync(counter, String(Number(fs.readFileSync(counter, 'utf8')) + 1)), { timeoutMs: 10000 });
@@ -356,12 +385,13 @@ function run(msg) {
 process.on('message', msg => {
   let reply;
   try { reply = { ok: true, ...run(msg) }; } catch (error) { reply = { ok: false, code: error.code, message: error.message }; }
+  on = false;
+  reply.cost = { ...c };
   process.send(reply);
 });
 `;
 
 test('F01 T03: 50 giri a due processi', async t => {
-  const started = Date.now();
   const scripts = tempDir(t), dir = tempDir(t), barrier = tempDir(t);
   const script = path.join(scripts, 'stress-child.cjs');
   fs.writeFileSync(script, STRESS);
@@ -369,6 +399,21 @@ test('F01 T03: 50 giri a due processi', async t => {
   const children = names.map(name => fork(script, [SRC, dir, barrier, name], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], windowsHide: true }));
   t.after(() => children.forEach(child => { if (child.exitCode === null && child.signalCode === null) child.kill(); }));
   let seq = 0;
+  // Si contano operazioni e attese richieste, non millisecondi: la durata dipende dal disco, i conteggi dipendono dal codice.
+  // Costanti di fsync del vincitore, misurate sul working tree (codice di dba7286) con un contatore temporaneo nei figli: authorize 4, bind 4.
+  const FSYNC_AUTHORIZE = 4, FSYNC_BIND = 4;
+  const journalFile = path.join(dir, 'journal.jsonl');
+  const journalSize = () => fs.existsSync(journalFile) ? fs.statSync(journalFile).size : 0;
+  // Verifiche per passo e figlio: attese solo dopo un fallimento, ms richiesti tra 10 e 40, fsync dello sconfitto 0.
+  function checkCost(tag, replies, winnerFsync) {
+    replies.forEach((reply, index) => {
+      const cost = reply.cost, who = tag + names[index] + ': ';
+      assert.ok(cost, who + 'costi mancanti ' + JSON.stringify(reply));
+      assert.ok(cost.waits <= cost.failures, who + 'attese ' + cost.waits + ' oltre i fallimenti ' + cost.failures);
+      if (cost.waits > 0) { assert.ok(cost.minMs >= 10, who + 'attesa minima ' + cost.minMs + ' ms'); assert.ok(cost.maxMs <= 40, who + 'attesa massima ' + cost.maxMs + ' ms'); }
+      assert.equal(cost.fsync, reply.ok ? winnerFsync : 0, who + 'fsync ' + JSON.stringify(cost));
+    });
+  }
   // Un passo con barriera: ogni figlio segnala ready-<passo>-<nome>, poi il padre rilascia entrambi insieme.
   async function step(msgFor) {
     const key = 'k' + (seq++);
@@ -382,25 +427,36 @@ test('F01 T03: 50 giri a due processi', async t => {
     fs.writeFileSync(path.join(barrier, 'go-' + key), '');
     return Promise.all(replies);
   }
+  let lastSize = 0;
   for (let round = 0; round < 50; round++) {
     const id = randomUUID();
     const tag = 'giro ' + round + ': ';
     const opened = await step((name, index) => ({ step: 'authorize', id, requestId: 'req-' + round + name, digest: createHash('sha256').update(id + name).digest('hex'), index }));
     assert.equal(opened.filter(reply => reply.ok).length, 1, tag + 'deleghe aperte ' + JSON.stringify(opened));
     assert.equal(opened.find(reply => !reply.ok).code, 'FV_CONFLICT', tag + 'lo sconfitto riceve un conflitto');
+    checkCost(tag + 'authorize ', opened, FSYNC_AUTHORIZE);
     assert.equal(state.readGrant(dir).id, id);
     const bound = await step(name => ({ step: 'bind', agent: name + '-' + round }));
     assert.equal(bound.filter(reply => reply.ok).length, 1, tag + 'permessi concessi ' + JSON.stringify(bound));
+    checkCost(tag + 'bind ', bound, FSYNC_BIND);
     const winner = bound.find(reply => reply.ok).agent;
     assert.equal(state.readGrant(dir).agent, winner, tag + 'agente registrato');
     assert.equal(state.release(dir, id)?.id, id);
     assert.equal(state.readGrant(dir), null);
+    // Compattazione del journal esclusa: il file cresce a ogni giro e resta sotto JOURNAL_LIMIT.
+    const size = journalSize();
+    assert.ok(size > lastSize && size < state.JOURNAL_LIMIT, tag + 'journal ' + lastSize + ' -> ' + size + ': compattazione inattesa');
+    lastSize = size;
   }
   assert.equal(state.readRegistry(dir).lastGeneration, '50', '50 deleghe: il bind non consuma una generazione');
   fs.writeFileSync(path.join(dir, 'counter.txt'), '0');
   const counted = await step(() => ({ step: 'count', n: 300 }));
   assert.deepEqual(counted.map(reply => reply.ok), [true, true], JSON.stringify(counted));
+  counted.forEach((reply, index) => {
+    assert.equal(reply.cost.linkOk, 300, 'link riusciti del figlio ' + names[index]);
+    assert.equal(reply.cost.fsync, 0, 'fsync del figlio ' + names[index]);
+  });
+  checkCost('count ', counted, 0);
   assert.equal(Number(fs.readFileSync(path.join(dir, 'counter.txt'), 'utf8')), 600, 'incrementi persi sotto lock');
   children.forEach(child => child.send({ step: 'exit' }));
-  assert.ok(Date.now() - started < 60000, 'durata ' + (Date.now() - started) + ' ms oltre il limite di 60 s');
 });
