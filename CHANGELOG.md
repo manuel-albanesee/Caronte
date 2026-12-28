@@ -1,5 +1,11 @@
 # Changelog
 
+## `caronte install-project --verify`: Java e maiuscole del percorso
+
+- Java è letto nel posto giusto: con Java 11 o superiore il riepilogo non segnala più `java: "missing"`.
+- Su Windows `C:\git\TEST` e `C:\git\test` valgono come la stessa cartella, quindi `--verify` non vede cambiamenti fantasma.
+- Chi ha installato con una grafia diversa da quella su disco vede una volta i file da cambiare e rilancia `caronte install-project`.
+
 ## Solo Headroom, senza RTK
 
 - RTK non è più un componente di Caronte. L'output degli strumenti lo comprime il proxy di Headroom. Motivo: un hook RTK autonomo nei settings utente fermava `caronte install-project` («Sequenza GateGuard → RTK impossibile»).

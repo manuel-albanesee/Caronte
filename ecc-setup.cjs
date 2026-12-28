@@ -3,7 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createRequire } = require('node:module');
-const { planRepository } = require('./repository-setup.cjs');
+const { planRepository, canonicalRoot } = require('./repository-setup.cjs');
 
 const location = '.claude/skills/ecc';
 const gateFile = 'scripts/hooks/gateguard-fact-force.js';
@@ -44,7 +44,7 @@ function registeredEcc(configDir, root, active) {
       for (const entry of entries) {
         if (entry?.scope !== scope || typeof entry.installPath !== 'string' || !path.isAbsolute(entry.installPath)) continue;
         try {
-          if (scope !== 'user' && (typeof entry.projectPath !== 'string' || fs.realpathSync(entry.projectPath) !== root)) continue;
+          if (scope !== 'user' && (typeof entry.projectPath !== 'string' || canonicalRoot(entry.projectPath) !== root)) continue;
           if (spec.validate(entry.installPath)) return fs.realpathSync(entry.installPath);
         } catch {
           // Claude Code's registry can retain paths from removed checkouts.
@@ -154,7 +154,7 @@ function repairManagedEccRuntime(root) {
   const project = readSettings(path.join(root, '.claude', 'settings.json'));
   const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
   if (enabledPlugin(configDir, settings, project) !== plugin) return false;
-  const plan = planRepository(fs.realpathSync(root), spec);
+  const plan = planRepository(canonicalRoot(root), spec);
   try {
     return setupEccRuntime(plan.folder);
   } catch (error) {

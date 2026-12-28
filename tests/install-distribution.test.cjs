@@ -17,6 +17,7 @@ test.after(() => { for (const dir of [TOP, INDEX]) fs.rmSync(dir, { recursive: t
 const { install, kitAsset } = require('../install.cjs');
 const rollbackModule = require('../rollback.cjs');
 const { planFormal, setupFormal } = require('../formal-setup.cjs');
+const formalTools = require('../tools/formal-tools/formal-tools.cjs');
 const { runKey } = require('../.claude/routing/formal/budget.cjs');
 
 const BACKUPS = '.claude-routing-backups';
@@ -168,7 +169,7 @@ test('F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java',
   const calls = [];
   const fake = ({ z3 = null, jar = null, java = 17, fails = false } = {}) => {
     const found = { z3, jar };
-    return { check: () => ({ tools: { ...found }, java }), install: () => {
+    return { check: () => ({ tools: { ...found, java } }), install: () => {
       calls.push('install');
       if (fails) throw Error('rete assente');
       Object.assign(found, { z3: '/z3', jar: '/tla.jar' });
@@ -188,6 +189,22 @@ test('F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java',
   const noJava = planFormal({ tools: fake({ z3: '/z3', jar: '/tla.jar', java: null }) });
   assert.deepEqual([noJava.status, noJava.java], ['present', 'missing']);
   assert.match(noJava.warning, /Java 11/);
+  const root = folder('formale');
+  const real = run => planFormal({ tools: { check: () => formalTools.check({ root, run, env: {} }) } });
+  const withJava = real(() => ({ status: 0, stdout: '', stderr: 'openjdk version "21.0.1" 2023-10-17' }));
+  assert.equal(withJava.java, 'present');
+  assert.equal(withJava.warning, undefined);
+  const without = real(() => ({ status: 1, error: Error('assente'), stdout: '', stderr: '' }));
+  assert.equal(without.java, 'missing');
+  assert.match(without.warning, /Java 11/);
+});
+
+test('install: la stessa cartella con altre maiuscole non cambia nulla', t => {
+  const root = folder('Maiuscole');
+  setup(root);
+  const other = path.join(path.dirname(root), path.basename(root).toUpperCase());
+  if (other === root || !fs.existsSync(other)) return t.skip('file system che distingue le maiuscole');
+  assert.deepEqual(install(other, true, null, true).changed, []);
 });
 
 // ---------------------------------------------------------------- progetto con tre fasi, sempre dal kit installato

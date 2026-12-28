@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "runId": "verify-java-maiuscole-001",
+  "objective": "caronte install-project --verify riconosce Java (letto da tools.java del check formale) e non segnala .mcp.json e .claude/settings.local.json come cambiati quando il progetto è aperto con una grafia delle maiuscole diversa da quella su disco (canonicalRoot in repository-setup.cjs). Base Git f905118d, decisione in input/decisione.md (D1-D3, C1-C5). Solo test mirati, crapper e mutator; suite completa solo all'orchestratore.",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "D1-D3 di decisione.md: formal-setup.cjs legge Java da tools.java; canonicalRoot esportata da repository-setup.cjs e usata nei punti di D3; test F09 T19 con la forma vera del check; voce in CHANGELOG.md.",
+      "contract": ".icm/verify-java-maiuscole/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/verify-java-maiuscole/input/decisione.md",
+        "tools/formal-tools/formal-tools.cjs"
+      ],
+      "outputs": [
+        "repository-setup.cjs",
+        "install.cjs",
+        "auto-update.cjs",
+        "ecc-setup.cjs",
+        "rollback.cjs",
+        "update-cli.cjs",
+        "formal-setup.cjs",
+        "tests/repository-setup.test.cjs",
+        "tests/install-distribution.test.cjs",
+        "CHANGELOG.md",
+        ".icm/verify-java-maiuscole/01_codice/output/quality.json",
+        ".icm/verify-java-maiuscole/01_codice/output/review.json",
+        ".icm/verify-java-maiuscole/01_codice/output/verify-java-maiuscole-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const read=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8'):fail(f+' assente');const NL=String.fromCharCode(10),CR=String.fromCharCode(13);const rs=require('./repository-setup.cjs');if(typeof rs.canonicalRoot!=='function')fail('repository-setup.cjs non esporta canonicalRoot (D2)');const mk=(a,n)=>{const r=()=>a;r.native=()=>{if(n instanceof Error)throw n;return n};return r};if(rs.canonicalRoot('x',mk('C:/git/TEST','C:/git/test'))!=='C:/git/test')fail('canonicalRoot non restituisce native se differisce per sole maiuscole (D2)');if(rs.canonicalRoot('x',mk('Z:/prj','//srv/share/prj'))!=='Z:/prj')fail('canonicalRoot restituisce native anche se differisce non solo per maiuscole (D2)');if(rs.canonicalRoot('x',mk('C:/git/TEST',Error('no')))!=='C:/git/TEST')fail('canonicalRoot non resta su realpathSync se native lancia (D2)');const USE={'install.cjs':['fs.realpathSync(target)','fs.realpathSync(source)'],'auto-update.cjs':['fs.realpathSync(target)','fs.realpathSync(source)'],'ecc-setup.cjs':['fs.realpathSync(entry.projectPath)','fs.realpathSync(root)'],'rollback.cjs':['fs.realpathSync(target)'],'update-cli.cjs':['fs.realpathSync(cwd)']};for(const [f,old] of Object.entries(USE)){const t=read(f);if(!t.includes('canonicalRoot'))fail(f+' non usa canonicalRoot (D3)');for(const o of old)if(t.includes(o))fail(f+' contiene ancora '+o+' (D3)')}const cl=read('CHANGELOG.md').split(CR+NL).join(NL);const a=cl.indexOf(NL+'## ');if(a<0)fail('CHANGELOG.md senza sezioni');const b=cl.indexOf(NL+'## ',a+1);const first=b<0?cl.slice(a):cl.slice(a,b);for(const x of ['Java','maiuscole'])if(!first.includes(x))fail('prima sezione di CHANGELOG.md senza '+x);const HO='.icm/verify-java-maiuscole/01_codice/output/verify-java-maiuscole-001/handoff.md';if(!/^Dryer: [0-9]+ coppie toccate, [0-9]+ motivate, [0-9]+ non toccate, log [0-9a-f]{12}/m.test(read(HO)))fail('handoff senza riga Dryer nel formato richiesto');const t=cp.spawnSync(process.execPath,['--test','tests/repository-setup.test.cjs','tests/install-distribution.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/verify-java-maiuscole/01_codice','--tests','tests/repository-setup.test.cjs','tests/install-distribution.test.cjs'],{encoding:'utf8'});const qo=(r.stdout||'')+NL+(r.stderr||'');process.stdout.write(qo+NL);if(r.status!==0){const DEBT=[/^RIFIUTO: install[.]cjs: install ha CRAP [0-9]+([.][0-9]+)? [(]limite 10[)]$/,/^RIFIUTO: (sopravvissuto|sito non coperto) [0-9a-f]{12} [(]defn[/]install[)] in install[.]cjs senza motivazione$/];const rif=qo.split(NL).map(l=>l.split(CR).join('')).filter(l=>l.startsWith('RIFIUTO: '));if(!rif.length)fail('ricevuta di qualita non valida e senza righe RIFIUTO (uscita '+r.status+')');const bad=rif.filter(l=>!DEBT.some(x=>x.test(l)));if(bad.length)fail('ricevuta di qualita non valida oltre il debito install (C5): '+bad.join(' | '));console.log('ricevuta di qualita: accettate '+rif.length+' righe di debito install (C5)')}console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

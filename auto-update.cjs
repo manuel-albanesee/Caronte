@@ -3,6 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { filePath } = require('./.claude/routing/icm.cjs');
+const { canonicalRoot } = require('./repository-setup.cjs');
 const { install, atomicWrite, kitAsset, extraAssets, installationFile, begin, end } = require('./install.cjs');
 
 // Last revision before the installer started recording the installed commit.
@@ -122,8 +123,8 @@ function applyCheckout(root, revision, previous, dry, configureRtk, fullEcc, aut
 }
 
 function installFromCheckout(target, dry, configureRtk, fullEcc, options = {}) {
-  const root = fs.realpathSync(target);
-  if (root === fs.realpathSync(source)) return install(root, dry, configureRtk, fullEcc);
+  const root = canonicalRoot(target);
+  if (root === canonicalRoot(source)) return install(root, dry, configureRtk, fullEcc);
   const revision = checkoutRevision();
   if (revision) options.progress?.('Sorgente Caronte: ' + source + ' (' + revision.slice(0, 12) + ').');
   const apply = () => revision
@@ -146,8 +147,8 @@ function ancestor(older, newer) {
 }
 
 function updateProject(target) {
-  const root = fs.realpathSync(target);
-  if (root === fs.realpathSync(source) || !hasInstallation(root)) return null;
+  const root = canonicalRoot(target);
+  if (root === canonicalRoot(source) || !hasInstallation(root)) return null;
   const revision = checkoutRevision();
   if (!revision) throw Error('Clone locale di Caronte non disponibile.');
   if (revision === installedRevision(root)) return null;

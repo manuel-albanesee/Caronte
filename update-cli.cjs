@@ -1,6 +1,5 @@
 'use strict';
 // caronte update: applica il clone locale al progetto, poi aggiorna le dipendenze ufficiali, TLA+ e Z3.
-const fs = require('node:fs');
 const autoUpdate = require('./auto-update.cjs');
 const { repairManagedEccRuntime } = require('./ecc-setup.cjs');
 const { sync } = require('./.claude/routing/dependencies.cjs');
@@ -8,6 +7,7 @@ const { setupFormal } = require('./formal-setup.cjs');
 const { selectHeadroom } = require('./headroom-setup.cjs');
 const { retireUserRtkHooks } = require('./rtk-setup.cjs');
 const { atomicWrite } = require('./install.cjs');
+const { canonicalRoot } = require('./repository-setup.cjs');
 
 const labels = { ecc: 'ECC', fsr: 'FastSkillRetrieval', headroom: 'Headroom', headroomCli: 'Headroom' };
 function describe(name, status) {
@@ -58,7 +58,7 @@ function retireUser(tools, executable) {
 }
 async function main(args, { cwd = process.cwd(), tools = { ...autoUpdate, repairManagedEccRuntime, sync, setupFormal, selectHeadroom, retireUserRtkHooks } } = {}) {
   if (args.length) throw Error('caronte update non accetta opzioni.');
-  const root = fs.realpathSync(cwd);
+  const root = canonicalRoot(cwd);
   if (!tools.hasInstallation(root)) throw Error('Caronte non è installato in ' + root + '. Esegui prima caronte install-project nella root del progetto.');
   console.log('Caronte | ' + describeKit(root, tools.updateProject(root), tools));
   const eccFailed = repairEcc(root, tools);
