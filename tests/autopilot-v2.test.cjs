@@ -103,6 +103,24 @@ function cliStop(root) {
   return { code, out, err };
 }
 
+// Orologio virtuale: Date.now e Atomics.wait misurano solo l'attesa voluta da acquire, non la lentezza dei processi Git (flaky su Windows).
+function virtualClock(t, limit = 10000) {
+  const realNow = Date.now;
+  const realWait = Atomics.wait;
+  const base = realNow();
+  let ms = base;
+  Date.now = () => ms;
+  Atomics.wait = (_a, _i, _v, timeout) => {
+    if (!(timeout >= 0 && timeout < Infinity)) throw new Error('attesa senza limite');
+    ms += timeout;
+    if (ms - base > limit) throw new Error(`orologio virtuale oltre ${limit} ms`);
+    return 'timed-out';
+  };
+  const restore = () => { Date.now = realNow; Atomics.wait = realWait; };
+  t.after(restore);
+  return { restore, timed(fn) { const s = ms; const r = fn(); return { r, ms: ms - s }; } };
+}
+
 // Esegue run() e, alla k-esima lettura di file (fuori dal lock dello stato), dopo che la lettura è tornata, esegue action().
 function interpose(root, k, action, run) {
   const orig = fs.readFileSync;
@@ -353,13 +371,28 @@ test('F10 T32: stato occupato: nessuna continuazione, comando rifiutato con mess
   // un lock di un altro host vale come vivo
   fs.writeFileSync(lockOf(root), JSON.stringify({ pid: 1, host: 'altro-host', startId: null, token: 'x' }));
   const file = trans(t, [asst('u1')]);
-  const started = Date.now();
-  assert.deepEqual(A.onStop(root, ev(file), T0 + 1000), { systemMessage: 'Autopilota: stato occupato, nessuna continuazione.' });
-  assert.ok(Date.now() - started < 900, 'Stop attende poco');
-  assert.deepEqual(A.onPrompt(root, { session_id: 's1', prompt: 'ciao' }, T0), {
+  const clock = virtualClock(t);
+  let stop, prompt, c;
+  try {
+    stop = clock.timed(() => A.onStop(root, ev(file), T0 + 1000));
+    prompt = clock.timed(() => A.onPrompt(root, { session_id: 's1', prompt: 'ciao' }, T0));
+    c = clock.timed(() => cliStop(root));
+  } finally {
+    clock.restore();
+  }
+  const stopMs = stop.ms;
+  const promptMs = prompt.ms;
+  const cliMs = c.ms;
+  const cli = c.r;
+  assert.deepEqual(stop.r, { systemMessage: 'Autopilota: stato occupato, nessuna continuazione.' });
+  assert.ok(stopMs < 900, 'Stop attende poco');
+  assert.ok(stopMs >= 250, 'Stop non attende');
+  assert.deepEqual(prompt.r, {
     message: 'Autopilota: stato occupato, comando non eseguito. Ripetilo; per fermare subito usa Esc.',
   });
-  const cli = cliStop(root);
+  assert.ok(promptMs >= 1000, 'Comando non attende');
+  assert.ok(cliMs >= 1000, 'CLI non attende');
+  assert.ok(promptMs > stopMs, 'Comando attende meno di Stop');
   assert.equal(cli.code, 1);
   assert.deepEqual(cli.out, []);
   assert.equal(cli.err.length, 1);
