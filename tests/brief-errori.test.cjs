@@ -104,7 +104,6 @@ test('T2 caso reale: ECC_QUERY, INPUT_FILES non JSON, ROUTING e modello ereditat
   const text = deny(root, event('ecc:python-reviewer', MANUEL));
   assert.equal(text, ECC_QUERY_ERROR + ' Correggi insieme anche: 1) ' + INPUT_FILES_ERROR + ' 2) ' + ROUTING_ERROR + ' Nota: ' + NOTE_ALL + TAIL);
   assert.equal(text.includes('Unexpected token'), false);
-  fs.writeFileSync(path.join(os.tmpdir(), 'brief-errori-t2.txt'), text);
 });
 
 test('T3 dopo una sola correzione la delega passa; con la classe senza model resta solo l errore del modello', (t) => {

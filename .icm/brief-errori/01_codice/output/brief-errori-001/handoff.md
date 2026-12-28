@@ -20,7 +20,7 @@ Quando un brief viene negato, il messaggio elenca insieme anche gli altri requis
 ## Duplicazioni
 Al primo giro 6 coppie riguardavano la funzione `temporary` del nuovo test: tolta, ora il test usa `tempDir` di tests/helpers/formal-lab.cjs.
 
-Dryer: 0 coppie toccate, 0 motivate, 197 non toccate, log aaef51be8b45
+Dryer: 0 coppie toccate, 0 motivate, 197 non toccate, log ba3ebd3ae8e6
 
 ## Log di azioni e motivi
 - La prima bozza chiamava `gate` nella raccolta: il test sulla sola lettura l'ha scoperto, da cui D13.
