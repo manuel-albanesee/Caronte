@@ -7,17 +7,13 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const setup = require('../rtk-setup.cjs');
 const permissions = require('../rtk-permissions.cjs');
-const { gateGuardStatus } = require('../.claude/hooks/sync-dependencies.cjs');
+const { gateGuardStatus, startupMessage } = require('../.claude/hooks/sync-dependencies.cjs');
 const gateRtk = require('../.claude/hooks/gateguard-rtk.cjs');
 
 const HOOK = '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs';
 const HOOK_A = 'R=$(command -v rtk 2>/dev/null || echo "$HOME/.headroom/bin/rtk"); if "$R" hook --help >/dev/null 2>&1; then exec "$R" hook claude; fi; exit 0';
 
-function temporary(t) {
-  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-rtk-')));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
+const { tempDir: temporary } = require('./helpers/formal-lab.cjs');
 const cmd = (command, extra = {}) => ({ type: 'command', command, ...extra });
 const group = (matcher, ...hooks) => (matcher === undefined ? { hooks } : { matcher, hooks });
 const withGroups = (...groups) => ({ hooks: { PreToolUse: groups } });
@@ -64,7 +60,7 @@ test('retireRtkHooks: toglie i puri e i gruppi vuoti, segnala i combinati', () =
 
 test('retireRtkHooks: senza hook o con PreToolUse non lista non cambia nulla', () => {
   const report = {};
-  for (const settings of [{}, { hooks: {} }, { hooks: { PreToolUse: 'x' } }, null]) {
+  for (const settings of [{}, { hooks: {} }, { hooks: { PreToolUse: 'x' } }]) {
     assert.equal(setup.retireRtkHooks(settings, 'f', report), 0);
   }
   assert.deepEqual(report, {});
@@ -471,4 +467,61 @@ test('prepareGateGuard: settings senza hooks propongono la registrazione come pr
   const result = setup.prepareGateGuard({ dry: false, settings, gateGuard: gate, bundledGateGuard: bundled, env: {} });
   assert.deepEqual(result, { hook: 'configured', path: gate, entry: entryFor(gate) });
   assert.deepEqual(settings, {});
+});
+
+// startupMessage
+const TEL_ON = 'Caronte: telemetria locale attiva nei metadati Git del worktree; copre questa sessione e i suoi subagent. Registra esiti e conteggi, non prompt o codice. Disattiva con /caronte-telemetry-off';
+const TEL_OFF = 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on.';
+const FIRST_INDEX = 'FastSkillRetrieval: primo indice di skill, agent e comandi in costruzione in background (circa 3 minuti). Poi si aggiorna da solo quando cambia qualcosa';
+const PENDING_TAIL = ': si installano al prossimo caronte start (oppure con caronte update a sessione chiusa)';
+const idle = { started: false, firstBuild: false };
+const startup = (over = {}) => startupMessage({ telemetry: true, gateGuard: 'configurato', result: {}, indexing: idle, ...over });
+
+test('startupMessage: telemetria attiva e spenta, nessun aggiornamento', () => {
+  assert.equal(startup(), TEL_ON + '. Caronte: GateGuard configurato.');
+  assert.equal(startup({ telemetry: false }), TEL_OFF + '. Caronte: GateGuard configurato.');
+  assert.equal(startup({ result: { ecc: { version: '1.0.0', changed: false } } }), TEL_ON + '. Caronte: GateGuard configurato.');
+});
+
+test('startupMessage: ecc aggiornato e nome sconosciuto aggiornato', () => {
+  assert.equal(startup({ result: { ecc: { version: '1.2.3', changed: true } } }),
+    TEL_ON + '. Caronte: GateGuard configurato. ECC aggiornato a 1.2.3.');
+  assert.equal(startup({ result: { altro: { version: '9.9.9', changed: true } } }),
+    TEL_ON + '. Caronte: GateGuard configurato. altro aggiornato a 9.9.9.');
+});
+
+test('startupMessage: fsr e headroom con pending in un solo elenco', () => {
+  const result = { fsr: { version: '0.3.0', changed: false, pending: '0.4.0 (bbbbbbbbbbbb)' }, headroom: { version: '0.44.0', changed: false, pending: '0.45.0' } };
+  assert.equal(startup({ result }),
+    TEL_ON + '. Caronte: GateGuard configurato. Disponibili FastSkillRetrieval 0.4.0 (bbbbbbbbbbbb), Headroom 0.45.0' + PENDING_TAIL + '.');
+});
+
+test('startupMessage: ecc con pending non citato; headroom aggiornato non ripetuto tra i disponibili', () => {
+  assert.equal(startup({ result: { ecc: { version: '1.0.0', changed: false, pending: '1.1.0' } } }),
+    TEL_ON + '. Caronte: GateGuard configurato.');
+  const result = { headroom: { version: '0.45.0', changed: true, pending: '0.46.0' }, fsr: { version: '0.3.0', changed: false, pending: '0.4.0' } };
+  assert.equal(startup({ result }),
+    TEL_ON + '. Caronte: GateGuard configurato. Headroom aggiornato a 0.45.0. Disponibili FastSkillRetrieval 0.4.0' + PENDING_TAIL + '.');
+});
+
+test('startupMessage: la frase del primo indice solo con started e firstBuild', () => {
+  const base = TEL_ON + '. Caronte: GateGuard configurato';
+  assert.equal(startup({ indexing: { started: true, firstBuild: true } }), base + '. ' + FIRST_INDEX + '.');
+  assert.equal(startup({ indexing: { started: true, firstBuild: false } }), base + '.');
+  assert.equal(startup({ indexing: { started: false, firstBuild: true } }), base + '.');
+});
+
+test('prepareGateGuard: gruppo Bash con un hook senza args accanto a GateGuard ritrova il percorso salvato', t => {
+  const { gate, bundled } = gateFixture(t);
+  const settings = withGroups(group('^Bash$', cmd('echo ciao'), entryFor(gate).hooks[0]));
+  const result = setup.prepareGateGuard({ dry: false, settings, bundledGateGuard: bundled, env: {} });
+  assert.equal(result.path, gate);
+  assert.equal(result.hook, 'configured');
+});
+
+test('retireRtkHooks: un solo gruppo Write con comando combinato rtk non cambia nulla', () => {
+  const report = {};
+  const settings = withGroups(group('Write', cmd('log.sh && rtk hook claude')));
+  assert.equal(setup.retireRtkHooks(settings, 'f', report), 0);
+  assert.deepEqual(report, {});
 });

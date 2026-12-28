@@ -50,7 +50,7 @@ function stripGroup(group) {
 
 // Toglie dai gruppi che coprono Bash gli hook RTK puri; i combinati restano e si segnalano.
 function retireRtkHooks(settings, file, report) {
-  const groups = settings?.hooks?.PreToolUse;
+  const groups = settings.hooks?.PreToolUse;
   if (!Array.isArray(groups)) return 0;
   const results = groups.map(stripGroup);
   const removed = results.reduce((sum, result) => sum + result.removed, 0);
@@ -85,7 +85,7 @@ function migrateGroup(group) {
 
 // Solo per settings.local: la registrazione resta nella stessa posizione e passa a Bash con due argomenti.
 function migrateGateHook(settings) {
-  const groups = settings?.hooks?.PreToolUse;
+  const groups = settings.hooks?.PreToolUse;
   if (!Array.isArray(groups)) return 0;
   const parts = groups.map(group => Array.isArray(group.hooks) ? migrateGroup(group) : { groups: [group], count: 0 });
   const count = parts.reduce((sum, part) => sum + part.count, 0);

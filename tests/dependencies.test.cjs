@@ -400,3 +400,18 @@ test('sync senza cache restituisce la versione ECC del manifest', async t => {
     env: { FSR_HOME: temp(t) }, platform: 'linux', apply: [] });
   assert.deepEqual(result.ecc, { version: manifest.version, changed: false });
 });
+
+test('sync crea la cartella cache mancante e scrive status.json con checkedAt e gli stessi stati', async t => {
+  const manifest = require('../.claude/routing/ecc/manifest.json');
+  const cache = path.join(temp(t), 'non', 'esiste');
+  const get = async (repo, route) => {
+    if (route === 'releases/latest' && repo === 'affaan-m/ECC') return { tag_name: 'v' + manifest.version };
+    throw Object.assign(Error('GitHub HTTP 404'), { status: 404 });
+  };
+  const result = await sync(temp(t), { cache, get, exec: () => ({ status: 1, stdout: '', stderr: '' }),
+    env: { FSR_HOME: temp(t) }, platform: 'linux', apply: [] });
+  assert.deepEqual(result.ecc, { version: manifest.version, changed: false });
+  const { checkedAt, ...states } = JSON.parse(fs.readFileSync(path.join(cache, 'status.json'), 'utf8'));
+  assert.equal(new Date(checkedAt).toISOString(), checkedAt);
+  assert.deepEqual(states, result);
+});

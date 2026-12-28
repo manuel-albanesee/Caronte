@@ -114,6 +114,7 @@ async function updateEcc(dir, get, apply = true) {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
+// Motivo leggibile di un'installazione pip o uv fallita: le ultime due righe dell'errore.
 function pipFailure(result) {
   const lines = String(result.stderr || result.error?.message || '').trim().split(/\r?\n/).filter(Boolean);
   return lines.slice(-2).join(' ').slice(0, 400) || 'codice ' + result.status;

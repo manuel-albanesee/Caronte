@@ -359,7 +359,7 @@ const isComplete = ({ changed, headroom, fsr, gateGuard, rtkHooks, formal }) => 
   fsr?.status === 'present' && gateGuard?.hook === 'reused' && rtkHooksClear(rtkHooks) && formal.status === 'present';
 // Messaggio finale e uscita di un'installazione vera: 1 se una dipendenza ha dato errore.
 function installOutcome({ changed, ecc, headroom, fsr, formal, gateGuard, rtkHooks }) {
-  if ([ecc, headroom, fsr, formal, gateGuard, rtkHooks?.user].some(part => part?.error)) return { exit: 1, message: ['Installazione incompleta. Il riepilogo indica le dipendenze da verificare.'] };
+  if ([ecc, headroom, fsr, formal, gateGuard, rtkHooks.user].some(part => part?.error)) return { exit: 1, message: ['Installazione incompleta. Il riepilogo indica le dipendenze da verificare.'] };
   return { exit: 0, message: [changed.length ? 'Installazione completata.' : 'Installazione già aggiornata.', 7] };
 }
 function retireUser(result, readOnly, tools) {

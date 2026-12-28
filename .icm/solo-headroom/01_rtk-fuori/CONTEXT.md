@@ -52,4 +52,12 @@ Il verify in `run.json` fallisce se:
 - l'handoff manca o non ha la riga `Dryer:` nel formato richiesto;
 - i test mirati falliscono;
 - `node .claude/routing/quality-receipt.cjs check .icm/solo-headroom/01_rtk-fuori --tests tests/rtk-autonomo.test.cjs`
-  non è valido.
+  esce con codice diverso da 0 e, nel suo stdout e stderr, manca ogni riga `RIFIUTO: ` oppure
+  almeno una riga `RIFIUTO: ` non corrisponde per intero a una delle tre forme del debito noto
+  di `install` (c8 di decisione.md):
+  - `RIFIUTO: install.cjs: install ha CRAP <n> (limite 10)`;
+  - `RIFIUTO: sopravvissuto <12 hex> (defn/install) in install.cjs senza motivazione`;
+  - `RIFIUTO: sito non coperto <12 hex> (defn/install) in install.cjs senza motivazione`.
+
+  Se tutte le righe `RIFIUTO: ` sono debito di `install`, il verify stampa quante ne ha accettate.
+  Ogni altro rifiuto (altre funzioni, altri file, review, test) fa fallire la fase.

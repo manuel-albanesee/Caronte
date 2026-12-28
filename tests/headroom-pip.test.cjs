@@ -9,11 +9,7 @@ const { sync, launcherPython } = require('../.claude/routing/dependencies.cjs');
 const { headroomPaths } = require('../.claude/routing/caronte-home.cjs');
 
 const win = process.platform === 'win32';
-const temp = t => {
-  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-hrpip-')));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  return dir;
-};
+const { tempDir: temp } = require('./helpers/formal-lab.cjs');
 const put = (file, content = '') => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content); return file; };
 const installArgs = (target, user) => ['-P', '-m', 'pip', '--disable-pip-version-check', 'install', ...(user ? ['--user'] : []),
   '--no-input', '--only-binary=headroom-ai', 'headroom-ai[proxy]==' + target];

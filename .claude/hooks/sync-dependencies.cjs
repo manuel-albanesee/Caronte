@@ -46,32 +46,47 @@ function gateGuardStatus(root, env = process.env) {
   return gateStatus(hooks, env) + leftover;
 }
 
-async function main() {
-  const event = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, ''));
-  if (!['startup', 'resume'].includes(event.source)) return;
-  const root = process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
+const labels = { ecc: 'ECC', fsr: 'FastSkillRetrieval', headroom: 'Headroom' };
+
+function updateMessages(result) {
+  const entries = Object.entries(result);
+  const messages = entries.filter(([, status]) => status.changed)
+    .map(([name, status]) => (labels[name] || name) + ' aggiornato a ' + status.version);
+  const pending = entries.filter(([name, status]) => !status.changed && status.pending && ['fsr', 'headroom'].includes(name))
+    .map(([name, status]) => labels[name] + ' ' + status.pending);
+  if (pending.length) messages.push('Disponibili ' + pending.join(', ') + ': si installano al prossimo caronte start (oppure con caronte update a sessione chiusa)');
+  return messages;
+}
+
+function telemetryMessage(enabled) {
+  return enabled
+    ? 'Caronte: telemetria locale attiva nei metadati Git del worktree; copre questa sessione e i suoi subagent. Registra esiti e conteggi, non prompt o codice. Disattiva con /caronte-telemetry-off'
+    : 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on.';
+}
+
+// Messaggio di avvio: telemetria, GateGuard, aggiornamenti e primo indice, in quest'ordine.
+function startupMessage({ telemetry, gateGuard, result, indexing }) {
+  const messages = [telemetryMessage(telemetry), 'Caronte: GateGuard ' + gateGuard, ...updateMessages(result)];
+  if (indexing.started && indexing.firstBuild) {
+    messages.push('FastSkillRetrieval: primo indice di skill, agent e comandi in costruzione in background (circa 3 minuti). Poi si aggiorna da solo quando cambia qualcosa');
+  }
+  return messages.join('. ') + '.';
+}
+
+async function start(root) {
   initialize(root);
   const result = await sync(root).catch(error => {
     process.stderr.write('Aggiornamento dipendenze del kit: ' + error.message + '\n');
     return {};
   });
-  const labels = { ecc: 'ECC', fsr: 'FastSkillRetrieval', headroom: 'Headroom' };
-  const messages = Object.entries(result)
-    .filter(([, status]) => status.changed)
-    .map(([name, status]) => (labels[name] || name) + ' aggiornato a ' + status.version);
-  const pending = Object.entries(result)
-    .filter(([name, status]) => !status.changed && status.pending && ['fsr', 'headroom'].includes(name))
-    .map(([name, status]) => labels[name] + ' ' + status.pending);
-  if (pending.length) messages.push('Disponibili ' + pending.join(', ') + ': si installano al prossimo caronte start (oppure con caronte update a sessione chiusa)');
   const indexing = startIndexing(root);
-  if (indexing.started && indexing.firstBuild) {
-    messages.push('FastSkillRetrieval: primo indice di skill, agent e comandi in costruzione in background (circa 3 minuti). Poi si aggiorna da solo quando cambia qualcosa');
-  }
-  messages.unshift('Caronte: GateGuard ' + gateGuardStatus(root));
-  messages.unshift(readStatus(root)
-    ? 'Caronte: telemetria locale attiva nei metadati Git del worktree; copre questa sessione e i suoi subagent. Registra esiti e conteggi, non prompt o codice. Disattiva con /caronte-telemetry-off'
-    : 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on.');
-  if (messages.length) process.stdout.write(JSON.stringify({ systemMessage: messages.join('. ') + '.' }));
+  const systemMessage = startupMessage({ telemetry: readStatus(root), gateGuard: gateGuardStatus(root), result, indexing });
+  process.stdout.write(JSON.stringify({ systemMessage }));
+}
+
+async function main() {
+  const event = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, ''));
+  if (['startup', 'resume'].includes(event.source)) await start(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
 }
 if (require.main === module) main().catch(error => process.stderr.write('Aggiornamento dipendenze del kit: ' + error.message + '\n'));
-module.exports = { gateGuardStatus };
+module.exports = { gateGuardStatus, startupMessage };
