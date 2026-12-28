@@ -366,6 +366,31 @@ function classNote(x) {
     .map(([cls, rule]) => cls + ' (' + rule.maxModel + (rule.maxEffort ? ', effort ' + rule.maxEffort : '') + ')');
   return over.length ? ['con il modello attuale superano il tetto le classi ' + over.join(', ') + ': per queste passa anche model nella chiamata.'] : [];
 }
+// INPUT_FILES assente ma INPUT cita un file fuori da metadati e blocchi di codice: nota solo informativa.
+const FILE_TOKEN = /(?:^|[\s"'`(])((?:[\w.:-]+[\\/])*[\w-]+\.[a-z][a-z0-9]{1,4})(?=$|[\s"'`),;:.])/;
+const METADATA_LINE = /^[A-Z][A-Z_]+:/;
+function freeLines(text) {
+  const lines = []; let fence;
+  for (const line of text.split('\n')) {
+    const mark = line.match(FENCE_LINE);
+    if (fence) { if (closesFence(mark, fence)) fence = null; continue; }
+    if (mark) fence = mark[1];
+    else if (!METADATA_LINE.test(line)) lines.push(line);
+  }
+  return lines;
+}
+function citedFile(text) {
+  for (const line of freeLines(text)) {
+    const m = line.match(FILE_TOKEN);
+    if (m) return m[1];
+  }
+  return null;
+}
+function inputFilesNote(meta, input) {
+  if (meta === SKIP || meta.INPUT_FILES !== undefined) return [];
+  const file = citedFile(input);
+  return file === null ? [] : ['Se indichi i file, usa INPUT_FILES: ' + JSON.stringify([file]) + ' a inizio riga.'];
+}
 function classChecks(x, cls, fsrAgents) {
   const { errors, policy, root, env } = x;
   if (fsrAgents !== SKIP) attempt(errors, () => policyRules.checkSpecialist(policy, root, cls, x.name, fsrAgents, env));
@@ -398,7 +423,7 @@ function collectProblems(event, root, env) {
   const meta = attempt(errors, () => inputMetadata(st.sections.INPUT));
   const notes = gather({ event, root, env, policy, input, sections: st.sections, errors, meta });
   if (errors.some(e => e.reason === 'fsr_index')) return none();
-  return { problems: errors.map(e => e.message), notes };
+  return { problems: errors.map(e => e.message), notes: notes.concat(inputFilesNote(meta, st.sections.INPUT)) };
 }
 // Altri requisiti del brief, oltre al primo errore di validate; non lancia mai, vuoto se la raccolta non parte.
 function extraProblems(event, root, env = process.env, error) {
