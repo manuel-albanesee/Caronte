@@ -8,7 +8,6 @@ const { spawnSync } = require('node:child_process');
 const { filePath } = require('./.claude/routing/icm.cjs');
 const { readGrant } = require('./.claude/routing/state.cjs');
 const { atomicWrite } = require('./install.cjs');
-const { canonicalRoot } = require('./repository-setup.cjs');
 const { withInstallLock } = require('./auto-update.cjs');
 
 const BACKUPS = '.claude-routing-backups';
@@ -51,7 +50,7 @@ function actionOf(root, folder, { path: rel, existed, installed }) {
   return { path: rel, op: existed ? 'restore' : 'remove' };
 }
 function planRollback(target, { backup } = {}) {
-  const root = canonicalRoot(target), picked = pickBackup(root, backup);
+  const root = fs.realpathSync(target), picked = pickBackup(root, backup);
   if (!picked) return refuse('ROLLBACK_PATH');
   if (!picked.manifest) return refuse('ROLLBACK_NONE');
   if (picked.manifest.version !== 2) return refuse('ROLLBACK_LEGACY');

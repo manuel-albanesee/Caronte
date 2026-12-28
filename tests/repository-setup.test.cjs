@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { canonicalRoot, planRepository, applyRepositories, ignoreCheckouts, cloneArgs, gitEnv } = require('../repository-setup.cjs');
+const { planRepository, applyRepositories, ignoreCheckouts, cloneArgs, gitEnv } = require('../repository-setup.cjs');
 const { repositorySpec } = require('../headroom-setup.cjs');
 const { headroomPaths, ensureCaronteDir } = require('../.claude/routing/caronte-home.cjs');
 
@@ -492,14 +492,4 @@ test('reportInstalled: solo ECC segnala il 100%', () => {
   applyRepositories(root, [ecc], () => {}, progress);
   assert.deepEqual(calls.at(-1), ['ECC: repository installato nel progetto.', undefined, 'ECC', 100]);
   assert.equal(calls.filter(call => call[3] === 100).length, 1);
-});
-
-test('canonicalRoot: usa la grafia su disco solo se cambiano le sole maiuscole', () => {
-  const fake = (typed, native) => Object.assign(() => typed, { native: () => { if (native instanceof Error) throw native; return native; } });
-  assert.equal(canonicalRoot('x', fake('C:\\git\\test', 'C:\\git\\TEST')), 'C:\\git\\TEST');
-  assert.equal(canonicalRoot('x', fake('Z:\\progetto', '\\\\server\\share\\progetto')), 'Z:\\progetto');
-  assert.equal(canonicalRoot('x', fake('C:\\git\\test', Error('native assente'))), 'C:\\git\\test');
-  assert.equal(canonicalRoot('x', fake('/a/b', '/a/b')), '/a/b');
-  const dir = temp();
-  assert.equal(canonicalRoot(dir), fs.realpathSync(dir));
 });

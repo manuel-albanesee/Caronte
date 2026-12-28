@@ -4,7 +4,7 @@ Run: `.icm/verify-java-maiuscole/run.json`, base Git `f905118d`.
 Nessuna precondizione: è l'unica fase. I comandi si eseguono dalla root.
 
 ## Obiettivo
-Implementare D1-D3 di [decisione.md](../input/decisione.md) con i criteri C1-C5. Il testo
+Implementare D1-D4 di [decisione.md](../input/decisione.md) con i criteri C1-C6. Il testo
 vincolante è decisione.md: questo contratto rimanda, non riassume.
 
 ## Input
@@ -13,24 +13,27 @@ vincolante è decisione.md: questo contratto rimanda, non riassume.
   `{ ok, tools: { java, jar, z3 }, errors }`). Se servono cambi lì, BLOCCATO.
 
 ## Scelte (riferimenti, non riassunti)
-- D1 `formal-setup.cjs` (`planFormal`): Java da `tools.java`; il finto check di
-  `F09 T19: TLA+ e Z3...` in `tests/install-distribution.test.cjs` prende la forma vera (C1).
-- D2 `canonicalRoot(target, real = fs.realpathSync)` in `repository-setup.cjs`, esportata,
-  con test in `tests/repository-setup.test.cjs` sui tre casi: sole maiuscole diverse, percorso
-  diverso (unità mappata e UNC), `native` che lancia (C2, C3).
-- D3 i punti d'uso e le esclusioni elencati in decisione.md; il confronto con la cartella del
-  kit usa `canonicalRoot` su entrambi i lati (C4). Le righe escluse restano come sono.
+- D1 `formal-setup.cjs` (`planFormal`): Java da `tools.java` (C1).
+- D2 `canonicalRoot` in `repository-setup.cjs`, esportata (C2, C3).
+- D3 `canonicalRoot` solo in `install.cjs` e in `ecc-setup.cjs` per `entry.projectPath`;
+  `registeredEcc` divisa in funzioni piccole senza cambiare comportamento (C4, C5).
+  `auto-update.cjs`, `rollback.cjs`, `update-cli.cjs` tornano come in f905118d (C6).
+- D4 test mirati nel file nuovo `tests/install-verify.test.cjs`; `tests/repository-setup.test.cjs`
+  torna come in f905118d; in `tests/install-distribution.test.cjs` cambia solo il finto check di
+  `F09 T19: TLA+ e Z3...` (C6).
 - `CHANGELOG.md`: nuova prima sezione `## ...` che nomina Java e maiuscole, con i limiti.
 
+I quattro file che tornano come in f905118d sono tra gli output della fase perché il ripristino
+è una scrittura; il verify li confronta con f905118d.
+
 ## Chi scrive cosa
-- Worker: implementazione-sonnet (o ecc-tdd-guide), in TDD: prima i test di D2 e il finto
-  check di D1, poi il codice.
+- Worker: implementazione-sonnet (o ecc-tdd-guide), in TDD: prima `tests/install-verify.test.cjs`
+  e il finto check di F09 T19, poi il codice.
 - Orchestratore: piano, revisione del diff, crapper e mutator sui file di codice del piano
   con `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"` e
-  `--test-command "node --test tests/repository-setup.test.cjs tests/install-distribution.test.cjs"`;
-  poi il check.
-- Test mirati:
-  `node --test tests/repository-setup.test.cjs tests/install-distribution.test.cjs`.
+  `--test-command "node --test tests/install-verify.test.cjs"`; poi il check.
+- Test mirati: `node --test tests/install-verify.test.cjs tests/install-distribution.test.cjs`;
+  solo il primo entra in ricevuta, mutator e `--tests`.
 
 ## Output
 - I file elencati in `run.json` per questa fase.
@@ -42,11 +45,16 @@ vincolante è decisione.md: questo contratto rimanda, non riassume.
 Il verify in `run.json` fallisce se:
 - `repository-setup.cjs` non esporta `canonicalRoot`, o con un `real` finto non restituisce
   `native` per sole maiuscole diverse, `realpathSync` per un percorso diverso o se `native` lancia;
-- `install.cjs`, `auto-update.cjs`, `ecc-setup.cjs`, `rollback.cjs`, `update-cli.cjs` non
-  usano `canonicalRoot` o contengono ancora le chiamate `fs.realpathSync(...)` sostituite da D3;
+- `install.cjs` non usa `canonicalRoot` o contiene ancora `fs.realpathSync(target)` o
+  `fs.realpathSync(source)`; `ecc-setup.cjs` non usa `canonicalRoot` o contiene ancora
+  `fs.realpathSync(entry.projectPath)`;
+- `git diff --quiet f905118d -- auto-update.cjs rollback.cjs update-cli.cjs tests/repository-setup.test.cjs`
+  non esce con 0 (file diversi da f905118d o git non disponibile);
+- `tests/install-verify.test.cjs` manca o non nomina `canonicalRoot`, `planFormal` e
+  `installed_plugins.json`;
 - la prima sezione di `CHANGELOG.md` non contiene «Java» e «maiuscole»;
 - l'handoff manca o non ha la riga `Dryer:` nel formato richiesto;
-- i test mirati falliscono;
-- `node .claude/routing/quality-receipt.cjs check .icm/verify-java-maiuscole/01_codice --tests tests/repository-setup.test.cjs tests/install-distribution.test.cjs`
+- `node --test tests/install-verify.test.cjs tests/install-distribution.test.cjs` fallisce;
+- `node .claude/routing/quality-receipt.cjs check .icm/verify-java-maiuscole/01_codice --tests tests/install-verify.test.cjs`
   non è valido per righe `RIFIUTO` diverse dal debito della funzione `install` di
   `install.cjs` (CRAP, mutanti sopravvissuti o siti non coperti in `defn/install`), C5.
