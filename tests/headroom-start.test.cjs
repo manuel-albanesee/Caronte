@@ -116,6 +116,8 @@ function fakeHeadroom(t, dir) {
   fs.writeFileSync(file + '.js', js);
   // Stesso criterio di routing: Windows può bloccare gli eseguibili non firmati.
   if (spawnSync(file, ['--help'], { windowsHide: true, cwd: dir }).error) return null;
+  // La prova non conta tra le chiamate.
+  fs.rmSync(path.join(dir, 'calls'), { force: true });
   return file;
 }
 

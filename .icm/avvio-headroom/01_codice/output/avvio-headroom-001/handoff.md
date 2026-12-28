@@ -22,13 +22,14 @@
 ## Duplicazioni
 Nessuna coppia toccata: il test usa `tempDir` e `put` di tests/helpers/formal-lab.cjs.
 
-Dryer: 0 coppie toccate, 0 motivate, 177 non toccate, log 05aa8dd05984
+Dryer: 0 coppie toccate, 0 motivate, 177 non toccate, log b0b586ea404a
 
 ## Log di azioni e motivi
 - `--no-rtk` al posto dell'alias `--no-context-tool`: copre anche la 0.21.8.
 - `start` divisa perché non era caricabile nei test e superava il limite di complessità.
 - Verify corretto una volta: T8 può saltare solo se Windows blocca l'eseguibile finto, come in routing.test.cjs.
 - Tolta un'espressione ridondante segnalata dal mutator (`python ?? executable`).
+- CI Windows: T8 contava anche la prova con cui il test controlla se l eseguibile finto è bloccato. Ora quella chiamata si toglie, le attese non cambiano.
 
 ## Limiti
 - Un hook già scritto non viene tolto.

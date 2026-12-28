@@ -1,13 +1,7 @@
-KILLED    headroom-setup.cjs:30 === -> !==
-SURVIVED  headroom-setup.cjs:30 true -> false
 UNCOVERED headroom-setup.cjs:31 === -> !==
 UNCOVERED headroom-setup.cjs:33 || -> &&
 UNCOVERED headroom-setup.cjs:34 || -> &&
 UNCOVERED headroom-setup.cjs:35 || -> &&
-KILLED    headroom-setup.cjs:38 delete !
-KILLED    headroom-setup.cjs:39 delete !
-SURVIVED  headroom-setup.cjs:39 false -> true
-SURVIVED  headroom-setup.cjs:39 ?. -> .
 UNCOVERED headroom-setup.cjs:40 + -> -
 UNCOVERED headroom-setup.cjs:40 + -> -
 UNCOVERED headroom-setup.cjs:46 ?? -> ||
@@ -20,14 +14,6 @@ UNCOVERED headroom-setup.cjs:60 true -> false
 UNCOVERED headroom-setup.cjs:61 === -> !==
 UNCOVERED headroom-setup.cjs:61 && -> ||
 UNCOVERED headroom-setup.cjs:61 ?. -> .
-KILLED    headroom-setup.cjs:69 false -> true
-SURVIVED  headroom-setup.cjs:71 true -> false
-KILLED    headroom-setup.cjs:71 * -> /
-KILLED    headroom-setup.cjs:71 * -> /
-SURVIVED  headroom-setup.cjs:89 false -> true
-SURVIVED  headroom-setup.cjs:94 === -> !==
-SURVIVED  headroom-setup.cjs:96 + -> -
-KILLED    headroom-setup.cjs:96 + -> -
 UNCOVERED headroom-setup.cjs:107 delete !
 UNCOVERED headroom-setup.cjs:111 + -> -
 UNCOVERED headroom-setup.cjs:111 + -> -
@@ -81,14 +67,6 @@ UNCOVERED headroom-setup.cjs:171 + -> -
 UNCOVERED headroom-setup.cjs:173 delete ?.
 UNCOVERED headroom-setup.cjs:173 + -> -
 UNCOVERED headroom-setup.cjs:173 + -> -
-KILLED    headroom-setup.cjs:177 ?. -> .
-KILLED    headroom-setup.cjs:178 ?. -> .
-KILLED    headroom-setup.cjs:178 || -> &&
-SURVIVED  headroom-setup.cjs:178 ?. -> .
-KILLED    headroom-setup.cjs:178 delete -
-KILLED    headroom-setup.cjs:178 0 -> 1
-KILLED    headroom-setup.cjs:178 || -> &&
-KILLED    headroom-setup.cjs:178 + -> -
 KILLED    headroom-setup.cjs:196 < -> <=
 KILLED    headroom-setup.cjs:196 0 -> 1
 KILLED    headroom-setup.cjs:196 0 -> 1
@@ -165,20 +143,20 @@ KILLED    headroom-setup.cjs:310 + -> -
 KILLED    headroom-setup.cjs:310 + -> -
 Function              Namespace       Killed  Survived  Uncovered  Sites   Score
 --------------------------------------------------------------------------------
+commandError          headroom-setup       0         0          0      8    n/a
+execute               headroom-setup       0         0          0      4    n/a
 findExternalHeadroom  headroom-setup       0         0          4      4    n/a
+locateHeadroom        headroom-setup       0         0          0      4    n/a
 planHeadroom          headroom-setup       0         0         10     10    n/a
 probeHeadroom         headroom-setup       0         0         13     13    n/a
 readLocalSettings     headroom-setup       0         0          0      0    n/a
+resolveHeadroomPython headroom-setup       0         0          6     12    n/a
 setupHeadroom         headroom-setup       0         0         36     36    n/a
 startDependencies     headroom-setup       0         0          0      0    n/a
-locateHeadroom        headroom-setup       1         3          0      4  25.0%
-resolveHeadroomPython headroom-setup       3         3          6     12  50.0%
 supportsNoRtk         headroom-setup       6         2          0      8  75.0%
-execute               headroom-setup       3         1          0      4  75.0%
 selectExecutable      headroom-setup       3         1          0      4  75.0%
 addRtkToPath          headroom-setup       6         1          0      7  85.7%
 splitPythonOption     headroom-setup      14         2          0     16  87.5%
-commandError          headroom-setup       7         1          0      8  87.5%
 exitCodeFor           headroom-setup       7         1          0      8  87.5%
 headroomLaunchArgs    headroom-setup       9         0          0      9 100.0%
 launchEnvironment     headroom-setup       5         0          0      5 100.0%
@@ -189,7 +167,13 @@ startHeadroom         headroom-setup       3         0          0      3 100.0%
 syncDependencies      headroom-setup       1         0          0      1 100.0%
 watchChild            headroom-setup       1         0          0      1 100.0%
 --------------------------------------------------------------------------------
-Total                                     81        15         69    165   84.4%
-WARNING: 96 covered mutations selected in headroom-setup.cjs.
-Wrote /tmp/avvio/.metrics/mutate/caronte.edn
-Wrote /tmp/avvio/.metrics/mutate/headroom-setup.edn
+Total                                     67         7         69    165   90.5%
+WARNING: 74 covered mutations selected in headroom-setup.cjs.
+Wrote /home/user/Caronte/.metrics/mutate/.claude.hooks.gateguard-rtk.edn
+Wrote /home/user/Caronte/.metrics/mutate/.claude.hooks.sync-dependencies.edn
+Wrote /home/user/Caronte/.metrics/mutate/.claude.hooks.validate-agent-brief.edn
+Wrote /home/user/Caronte/.metrics/mutate/caronte.edn
+Wrote /home/user/Caronte/.metrics/mutate/headroom-setup.edn
+Wrote /home/user/Caronte/.metrics/mutate/install.edn
+Wrote /home/user/Caronte/.metrics/mutate/rtk-permissions.edn
+Wrote /home/user/Caronte/.metrics/mutate/rtk-setup.edn

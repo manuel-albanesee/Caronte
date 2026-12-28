@@ -3,15 +3,15 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      1.63,
-      0.95,
-      0.48
+      1.2,
+      0.36,
+      0.13
     ]
   },
   "stage": "01_codice",
-  "createdAt": "2026-12-28T01:02:53.785Z",
-  "startedAt": "2026-12-28T01:01:32.159Z",
-  "finishedAt": "2026-12-28T01:02:53.785Z",
+  "createdAt": "2026-12-28T01:44:58.945Z",
+  "startedAt": "2026-12-28T01:43:39.701Z",
+  "finishedAt": "2026-12-28T01:44:58.945Z",
   "testCommand": "node --test tests/headroom-start.test.cjs",
   "files": [
     {
@@ -19,8 +19,10 @@
       "test": false,
       "sha256": "aa96e595bad3fa020339f1ab050864400c611a79b90eea8d2c53216ff5d169ed",
       "mutation": {
-        "mode": "full",
-        "lines": null,
+        "mode": "lines",
+        "lines": [
+          17
+        ],
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
           "source": "aa96e595bad3fa020339f1ab050864400c611a79b90eea8d2c53216ff5d169ed",
@@ -29,24 +31,24 @@
           "timeoutFactor": 10,
           "tests": {
             "tests/headroom-start.test.cjs": {
-              "size": 13921,
-              "sha256": "93668ec1ced4ada2f5bf20932225bcade1956c7995b2466c83a8d28d32da6c37"
+              "size": 14017,
+              "sha256": "5e6a61ada0f855b104055bfcb21ca7d2e73ae5f12619a7ab2a77201b93e24e00"
             }
           },
-          "deps": "7979bbcabd94caa4834c85e4b19dd130976048ea2fb0a1b8a41b85ecd02c93f5"
+          "deps": "45bd12e66a7d56304c8b73dafaadc1ef39ebfb521e465e3b32272eca355b1efb"
         },
         "workers": 3,
-        "exit": 3,
+        "exit": 0,
         "log": {
           "path": ".icm/avvio-headroom/01_codice/output/logs/mutator-1.log",
-          "sha256": "211b73cca06e667bacd8490103e5f671c0d25d4467bf1abd14da69ffd650e9dd"
+          "sha256": "40a90a452472fb58cf26b120a3c8f2cf6a296f1f9ae37409fb08288c53f76945"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/headroom-start.test.cjs",
         "sites": 12,
-        "killed": 1,
-        "survived": 8,
+        "killed": 0,
+        "survived": 0,
         "uncovered": 3,
-        "executed": 9,
+        "executed": 0,
         "forms": [
           {
             "id": "defn/start",
@@ -62,8 +64,8 @@
             "line": 20,
             "endLine": 23,
             "sites": 5,
-            "killed": 1,
-            "survived": 4,
+            "killed": 0,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -72,7 +74,7 @@
             "endLine": 31,
             "sites": 3,
             "killed": 0,
-            "survived": 3,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -90,48 +92,11 @@
             "endLine": 60,
             "sites": 2,
             "killed": 0,
-            "survived": 1,
+            "survived": 0,
             "uncovered": 1
           }
         ],
-        "outcomes": [
-          {
-            "id": "a1155132c02e",
-            "outcome": "survived"
-          },
-          {
-            "id": "a28642fdb41b",
-            "outcome": "survived"
-          },
-          {
-            "id": "cc39517a212c",
-            "outcome": "survived"
-          },
-          {
-            "id": "79d703a0d89d",
-            "outcome": "survived"
-          },
-          {
-            "id": "9c645a7837a1",
-            "outcome": "killed"
-          },
-          {
-            "id": "bd152c8c719d",
-            "outcome": "survived"
-          },
-          {
-            "id": "e0a735013951",
-            "outcome": "survived"
-          },
-          {
-            "id": "7284a1edba9c",
-            "outcome": "survived"
-          },
-          {
-            "id": "80f8f95accea",
-            "outcome": "survived"
-          }
-        ],
+        "outcomes": [],
         "timeoutFactor": 10,
         "tests": {
           "selected": [
@@ -141,8 +106,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "a01db89049afa9bb7edff30641108f782684fb49d2986b916b3336d0ea522cc2",
-          "after": "61be575ac8407c15b15e8d2321cc7db7b7664bc991fa3292ae6ad33e9d07bfe7"
+          "before": "3df0db505e2e937d00aeff5f3afbb15c8537c2a06681b813a42400e4d524230c",
+          "after": "3df0db505e2e937d00aeff5f3afbb15c8537c2a06681b813a42400e4d524230c"
         }
       }
     },
@@ -151,8 +116,127 @@
       "test": false,
       "sha256": "9a9fdb464a59ba7de890ed2ef398a6a272dd0974dcca06259e87f21d1c5c348d",
       "mutation": {
-        "mode": "full",
-        "lines": null,
+        "mode": "lines",
+        "lines": [
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          205,
+          206,
+          207,
+          208,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          232,
+          233,
+          234,
+          235,
+          236,
+          238,
+          239,
+          240,
+          241,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          256,
+          257,
+          258,
+          259,
+          260,
+          262,
+          263,
+          264,
+          265,
+          266,
+          267,
+          269,
+          270,
+          271,
+          272,
+          273,
+          274,
+          275,
+          277,
+          278,
+          279,
+          280,
+          282,
+          283,
+          284,
+          285,
+          286,
+          287,
+          288,
+          289,
+          290,
+          291,
+          292,
+          294,
+          295,
+          296,
+          297,
+          298,
+          299,
+          301,
+          302,
+          303,
+          304,
+          305,
+          306,
+          307,
+          308,
+          309,
+          310,
+          311,
+          312,
+          313,
+          314
+        ],
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
           "source": "9a9fdb464a59ba7de890ed2ef398a6a272dd0974dcca06259e87f21d1c5c348d",
@@ -161,32 +245,32 @@
           "timeoutFactor": 10,
           "tests": {
             "tests/headroom-start.test.cjs": {
-              "size": 13921,
-              "sha256": "93668ec1ced4ada2f5bf20932225bcade1956c7995b2466c83a8d28d32da6c37"
+              "size": 14017,
+              "sha256": "5e6a61ada0f855b104055bfcb21ca7d2e73ae5f12619a7ab2a77201b93e24e00"
             }
           },
-          "deps": "d73ec75d4aadd8c651fe8658b0324eff9f16f7a8de8c69d5ebf1eb19fbbafe76"
+          "deps": "07928a9a5af8eea8e61a87cce4e9d3cbbf7c90d6961ea01843ccb15258d2c59f"
         },
         "workers": 3,
         "exit": 3,
         "log": {
           "path": ".icm/avvio-headroom/01_codice/output/logs/mutator-2.log",
-          "sha256": "422c4e9b44353d3a38c4990c1b80a7222b15c6c010628d9ee95ce9f8aa26d151"
+          "sha256": "6c3b8505231bcb9926e6250e628bca93cca334532c2db99c985e3a5f19a44a72"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/headroom-start.test.cjs",
         "sites": 165,
-        "killed": 81,
-        "survived": 15,
+        "killed": 67,
+        "survived": 7,
         "uncovered": 69,
-        "executed": 96,
+        "executed": 74,
         "forms": [
           {
             "id": "defn/resolveHeadroomPython",
             "line": 28,
             "endLine": 43,
             "sites": 12,
-            "killed": 3,
-            "survived": 3,
+            "killed": 0,
+            "survived": 0,
             "uncovered": 6
           },
           {
@@ -203,8 +287,8 @@
             "line": 69,
             "endLine": 75,
             "sites": 4,
-            "killed": 3,
-            "survived": 1,
+            "killed": 0,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -212,8 +296,8 @@
             "line": 86,
             "endLine": 99,
             "sites": 4,
-            "killed": 1,
-            "survived": 3,
+            "killed": 0,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -248,8 +332,8 @@
             "line": 176,
             "endLine": 179,
             "sites": 8,
-            "killed": 7,
-            "survived": 1,
+            "killed": 0,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -418,54 +502,6 @@
             "outcome": "survived"
           },
           {
-            "id": "e8eb0206101b",
-            "outcome": "killed"
-          },
-          {
-            "id": "f69d4605f818",
-            "outcome": "killed"
-          },
-          {
-            "id": "915b56690c29",
-            "outcome": "killed"
-          },
-          {
-            "id": "f87fa0ec68c5",
-            "outcome": "survived"
-          },
-          {
-            "id": "ddcad693879d",
-            "outcome": "killed"
-          },
-          {
-            "id": "849f71ee21ba",
-            "outcome": "killed"
-          },
-          {
-            "id": "9bc5cb5a43d1",
-            "outcome": "killed"
-          },
-          {
-            "id": "bb979a3d5aa5",
-            "outcome": "killed"
-          },
-          {
-            "id": "4df92ab19a2e",
-            "outcome": "killed"
-          },
-          {
-            "id": "2fac142a8b14",
-            "outcome": "survived"
-          },
-          {
-            "id": "a65af5d8b4bd",
-            "outcome": "killed"
-          },
-          {
-            "id": "50ee049d8373",
-            "outcome": "killed"
-          },
-          {
             "id": "0c800cda578f",
             "outcome": "killed"
           },
@@ -554,22 +590,6 @@
             "outcome": "killed"
           },
           {
-            "id": "7bf04c5ee99f",
-            "outcome": "survived"
-          },
-          {
-            "id": "8d9d79e5015c",
-            "outcome": "survived"
-          },
-          {
-            "id": "52e54a26af03",
-            "outcome": "survived"
-          },
-          {
-            "id": "8fea9602f286",
-            "outcome": "killed"
-          },
-          {
             "id": "14d41f9a0b4d",
             "outcome": "killed"
           },
@@ -616,30 +636,6 @@
           {
             "id": "c24e16cbaefd",
             "outcome": "killed"
-          },
-          {
-            "id": "387faf135a52",
-            "outcome": "killed"
-          },
-          {
-            "id": "6e292816d04d",
-            "outcome": "survived"
-          },
-          {
-            "id": "5a6b43474345",
-            "outcome": "killed"
-          },
-          {
-            "id": "7c8bc04b2dd6",
-            "outcome": "killed"
-          },
-          {
-            "id": "7a14796d6fed",
-            "outcome": "survived"
-          },
-          {
-            "id": "6398fc783184",
-            "outcome": "survived"
           },
           {
             "id": "3e076d932c2d",
@@ -783,15 +779,15 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "e7453c86a5e6b4e1283542d81973cd551790ac366257945a519f5d2dff8905e8",
-          "after": "3d167bb3b218c1e4d99d44ebab9ed6aa0a0a936beafb842557b6cfec45a12c54"
+          "before": "176e83f8313c23d3a2ac2a4a51d0af23dd9242e131bd2c023fbd663b39c98062",
+          "after": "2aeb98c660914441fbd7a4e89419248e7b6ab4bcf21efaa519a62c1c65a55540"
         }
       }
     },
     {
       "path": "tests/headroom-start.test.cjs",
       "test": true,
-      "sha256": "93668ec1ced4ada2f5bf20932225bcade1956c7995b2466c83a8d28d32da6c37"
+      "sha256": "5e6a61ada0f855b104055bfcb21ca7d2e73ae5f12619a7ab2a77201b93e24e00"
     },
     {
       "path": "tests/routing.test.cjs",
@@ -801,23 +797,23 @@
   ],
   "coverage": {
     "log": ".icm/avvio-headroom/01_codice/output/logs/lcov.info",
-    "sha256": "0b78537d5fcab67bffa7b1371354ed084fb2708e3827054be94bf3d770b7a9ba"
+    "sha256": "0fa15330ee3e24f41ea9ead1cd7c1fc950b5d4838fb2e8640d4929f8a8648303"
   },
   "tools": {
     "crapper": {
       "exit": 0,
       "log": ".icm/avvio-headroom/01_codice/output/logs/crapper.log",
-      "logSha256": "6abc8198c7af6a3c9383fe3297cfc60352a8e9fa505b1cd0d631f79ce1ecdc3b"
+      "logSha256": "349786a736fd4421a0ee45a48ee00723313c0d7d80ecfeb8508a8a3bce378a10"
     },
     "dryer": {
       "exit": 0,
       "log": ".icm/avvio-headroom/01_codice/output/logs/dryer.log",
-      "logSha256": "efe6bdfbeb1f6ec46de613b233a8f692fc8e7df8662755f1973326375f10f58d"
+      "logSha256": "8b6ddf57f9df94b4e1109c40237fde9c1667f8c545402252f5ed95e97cb84c98"
     },
     "mutator": {
       "exit": 3,
       "log": ".icm/avvio-headroom/01_codice/output/logs/mutator.log",
-      "logSha256": "b5681cb47d1a44b211fb875a9ccc71d4d955e29c3c11b589839a6a540eae9c3f"
+      "logSha256": "8b54c07d11dc459e90bee5444b053a22f9d5505eebc3f0b18355e1ce89eda1e7"
     }
   },
   "dry": {
@@ -826,11 +822,11 @@
     "minNodes": 20,
     "edn": {
       "path": ".icm/avvio-headroom/01_codice/output/logs/dry.edn",
-      "sha256": "05aa8dd05984c27a94fcfc263fdf3e74c909448efa65fe556eb5a24a7ff3b23e"
+      "sha256": "b0b586ea404a3d47cd6f67009fbb4157ec21e0735f53a430e12a72037b7f8f83"
     },
     "corpus": {
       "count": 315,
-      "sha256": "b3fada863c879308746ce34029466b56a77423b771f3744ab0c83423e1064a9d"
+      "sha256": "32db9a725831ed2016d40cbc6318251b285c8b3b370ec5c4a681197b363af82c"
     },
     "analyzed": [
       {
@@ -923,7 +919,7 @@
       }
     ],
     "log": ".icm/avvio-headroom/01_codice/output/logs/lint.log",
-    "logSha256": "f451cb7940d332b373852c36da865f71e691f640bd5f9c3df7b8f251b52a095e"
+    "logSha256": "37ec4c666a5886ee086198bc97c862128749dee0279eb8e1ea92731418b425c1"
   },
   "crap": [
     {
@@ -1125,78 +1121,6 @@
   ],
   "survivors": [
     {
-      "id": "a1155132c02e",
-      "file": "caronte.cjs",
-      "form": "defn/assertClone",
-      "start": 1589,
-      "end": 1592,
-      "line": 25,
-      "endLine": 31
-    },
-    {
-      "id": "a28642fdb41b",
-      "file": "caronte.cjs",
-      "form": "defn/assertClone",
-      "start": 1609,
-      "end": 1611,
-      "line": 25,
-      "endLine": 31
-    },
-    {
-      "id": "cc39517a212c",
-      "file": "caronte.cjs",
-      "form": "defn/assertClone",
-      "start": 1618,
-      "end": 1619,
-      "line": 25,
-      "endLine": 31
-    },
-    {
-      "id": "79d703a0d89d",
-      "file": "caronte.cjs",
-      "form": "defn/main",
-      "start": 2558,
-      "end": 2559,
-      "line": 46,
-      "endLine": 60
-    },
-    {
-      "id": "bd152c8c719d",
-      "file": "caronte.cjs",
-      "form": "defn/wantsHelp",
-      "start": 1341,
-      "end": 1343,
-      "line": 20,
-      "endLine": 23
-    },
-    {
-      "id": "e0a735013951",
-      "file": "caronte.cjs",
-      "form": "defn/wantsHelp",
-      "start": 1372,
-      "end": 1374,
-      "line": 20,
-      "endLine": 23
-    },
-    {
-      "id": "7284a1edba9c",
-      "file": "caronte.cjs",
-      "form": "defn/wantsHelp",
-      "start": 1388,
-      "end": 1391,
-      "line": 20,
-      "endLine": 23
-    },
-    {
-      "id": "80f8f95accea",
-      "file": "caronte.cjs",
-      "form": "defn/wantsHelp",
-      "start": 1410,
-      "end": 1412,
-      "line": 20,
-      "endLine": 23
-    },
-    {
       "id": "c01477b89842",
       "file": "headroom-setup.cjs",
       "form": "defn/addRtkToPath",
@@ -1206,24 +1130,6 @@
       "endLine": 228
     },
     {
-      "id": "f87fa0ec68c5",
-      "file": "headroom-setup.cjs",
-      "form": "defn/commandError",
-      "start": 9090,
-      "end": 9092,
-      "line": 176,
-      "endLine": 179
-    },
-    {
-      "id": "2fac142a8b14",
-      "file": "headroom-setup.cjs",
-      "form": "defn/execute",
-      "start": 3235,
-      "end": 3239,
-      "line": 69,
-      "endLine": 75
-    },
-    {
       "id": "4576730f1f7e",
       "file": "headroom-setup.cjs",
       "form": "defn/exitCodeFor",
@@ -1231,60 +1137,6 @@
       "end": 13570,
       "line": 277,
       "endLine": 280
-    },
-    {
-      "id": "7bf04c5ee99f",
-      "file": "headroom-setup.cjs",
-      "form": "defn/locateHeadroom",
-      "start": 4011,
-      "end": 4016,
-      "line": 86,
-      "endLine": 99
-    },
-    {
-      "id": "8d9d79e5015c",
-      "file": "headroom-setup.cjs",
-      "form": "defn/locateHeadroom",
-      "start": 4197,
-      "end": 4200,
-      "line": 86,
-      "endLine": 99
-    },
-    {
-      "id": "52e54a26af03",
-      "file": "headroom-setup.cjs",
-      "form": "defn/locateHeadroom",
-      "start": 4341,
-      "end": 4342,
-      "line": 86,
-      "endLine": 99
-    },
-    {
-      "id": "6e292816d04d",
-      "file": "headroom-setup.cjs",
-      "form": "defn/resolveHeadroomPython",
-      "start": 1194,
-      "end": 1198,
-      "line": 28,
-      "endLine": 43
-    },
-    {
-      "id": "7a14796d6fed",
-      "file": "headroom-setup.cjs",
-      "form": "defn/resolveHeadroomPython",
-      "start": 1783,
-      "end": 1788,
-      "line": 28,
-      "endLine": 43
-    },
-    {
-      "id": "6398fc783184",
-      "file": "headroom-setup.cjs",
-      "form": "defn/resolveHeadroomPython",
-      "start": 1791,
-      "end": 1793,
-      "line": 28,
-      "endLine": 43
     },
     {
       "id": "f0f9a45ca73b",
