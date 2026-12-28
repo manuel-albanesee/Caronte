@@ -26,7 +26,7 @@ function isPureRtkHook(hook) {
 
 function coversBash(group) {
   try {
-    return !group?.matcher || new RegExp(group.matcher).test('Bash');
+    return !group.matcher || new RegExp(group.matcher).test('Bash');
   } catch {
     // Un matcher non valido non viene toccato.
     return false;
@@ -69,7 +69,7 @@ function toNewGate(hook) {
 
 // Vecchia registrazione: tre argomenti, oppure matcher Bash|PowerShell.
 function isOldGate(hook, group) {
-  return hook?.args?.[0] === GATE_HOOK && (hook.args.length > 2 || group.matcher === OLD_MATCHER);
+  return hook.args?.[0] === GATE_HOOK && (hook.args.length > 2 || group.matcher === OLD_MATCHER);
 }
 
 function migrateGroup(group) {
@@ -87,7 +87,7 @@ function migrateGroup(group) {
 function migrateGateHook(settings) {
   const groups = settings?.hooks?.PreToolUse;
   if (!Array.isArray(groups)) return 0;
-  const parts = groups.map(group => Array.isArray(group?.hooks) ? migrateGroup(group) : { groups: [group], count: 0 });
+  const parts = groups.map(group => Array.isArray(group.hooks) ? migrateGroup(group) : { groups: [group], count: 0 });
   const count = parts.reduce((sum, part) => sum + part.count, 0);
   if (count) settings.hooks.PreToolUse = parts.flatMap(part => part.groups);
   return count;
@@ -184,13 +184,13 @@ function removeGateRegistration(settings) {
   const groups = settings.hooks?.PreToolUse;
   if (!Array.isArray(groups)) return;
   settings.hooks.PreToolUse = groups
-    .map(group => ({ ...group, hooks: (group.hooks || []).filter(hook => hook?.args?.[0] !== GATE_HOOK) }))
+    .map(group => ({ ...group, hooks: (group.hooks || []).filter(hook => hook.args?.[0] !== GATE_HOOK) }))
     .filter((group, index) => group.hooks.length || !(groups[index].hooks || []).length);
 }
 
 function savedGateGuard(settings) {
   const hooks = (settings.hooks?.PreToolUse || []).flatMap(group => group.hooks || []);
-  return hooks.find(hook => hook?.args?.[0] === GATE_HOOK)?.args[1];
+  return hooks.find(hook => hook.args?.[0] === GATE_HOOK)?.args[1];
 }
 
 function resolveGateGuard({ settings, gateGuard, bundledGateGuard, env }) {

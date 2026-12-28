@@ -445,3 +445,30 @@ test('hook come processo con vecchia registrazione a tre argomenti e rtk inesist
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /^Caronte GateGuard: /);
 });
+
+test('retireRtk: env nullo, valore numerico o stringa vuota restano conservati', () => {
+  for (const env of [null, { RTK_DB_PATH: 5 }, { RTK_CONFIG_DIR: '' }]) {
+    const settings = { env: env && { ...env } };
+    setup.retireRtk('/proj', settings, {});
+    assert.deepEqual(settings, { env });
+  }
+});
+
+test('migrateGateHook: un gruppo senza hooks non blocca né sposta gli altri', () => {
+  const stray = { matcher: 'Read' };
+  const other = group('Read', cmd('a'));
+  const settings = withGroups(stray, other);
+  assert.equal(setup.migrateGateHook(settings), 0);
+  assert.deepEqual(settings, withGroups({ matcher: 'Read' }, group('Read', cmd('a'))));
+  const mixed = withGroups(stray, group('^(Bash|PowerShell)$', oldGate()));
+  assert.equal(setup.migrateGateHook(mixed), 1);
+  assert.deepEqual(mixed, withGroups({ matcher: 'Read' }, group('^Bash$', cmd('node', { args: [HOOK, '/g/gateguard-fact-force.js'], timeout: 20, onFailure: 'block' }))));
+});
+
+test('prepareGateGuard: settings senza hooks propongono la registrazione come prima installazione', t => {
+  const { gate, bundled } = gateFixture(t);
+  const settings = {};
+  const result = setup.prepareGateGuard({ dry: false, settings, gateGuard: gate, bundledGateGuard: bundled, env: {} });
+  assert.deepEqual(result, { hook: 'configured', path: gate, entry: entryFor(gate) });
+  assert.deepEqual(settings, {});
+});

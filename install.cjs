@@ -354,7 +354,7 @@ function parseCli(args) {
   };
 }
 const rtkHooksClear = ({ removed, manual, user }) => !removed.length && !manual.length &&
-  ['nessun hook', 'rimosso'].includes(user?.status) && !user?.manual;
+  ['nessun hook', 'rimosso'].includes(user.status) && !user.manual;
 const isComplete = ({ changed, headroom, fsr, gateGuard, rtkHooks, formal }) => changed.length === 0 && headroom.runtime === 'present' &&
   fsr?.status === 'present' && gateGuard?.hook === 'reused' && rtkHooksClear(rtkHooks) && formal.status === 'present';
 // Messaggio finale e uscita di un'installazione vera: 1 se una dipendenza ha dato errore.
@@ -372,8 +372,8 @@ function retireUser(result, readOnly, tools) {
 }
 function reportUserRtk({ rtkHooks }, progress) {
   const user = rtkHooks.user;
-  if (user?.status === 'rimosso') progress('RTK: hook autonomo tolto da ' + user.file + ' (copia: ' + user.backup + ').');
-  if (user?.note) progress('RTK: ' + user.note);
+  if (user.status === 'rimosso') progress('RTK: hook autonomo tolto da ' + user.file + ' (copia: ' + user.backup + ').');
+  if (user.note) progress('RTK: ' + user.note);
 }
 async function runInstall(options, tools) {
   const { installFromCheckout, setupFormal } = tools;

@@ -318,6 +318,14 @@ function manualCommand(python, args, platform) {
   // PowerShell esegue un percorso tra virgolette solo con &.
   return platform === 'win32' && quoted.startsWith('"') ? '& ' + quoted : quoted;
 }
+function pipArgs(target, user) {
+  const args = ['-P', ...headroomPip(target)];
+  if (user) args.splice(args.indexOf('install') + 1, 0, '--user');
+  return args;
+}
+function pipBusy(executable, target, exec, platform, root) {
+  return platform === 'win32' ? busyError(pipHeadroomProcesses(executable, exec, root), target) : null;
+}
 async function reportForeign(executable, get, exec, root) {
   const current = cliVersion(executable, exec, root);
   const target = current && await headroomRelease(get, current);
@@ -341,10 +349,9 @@ async function updatePipHeadroom(executable, get, exec, platform, apply, root) {
   if (!target) return { version: state.version, changed: false };
   const waiting = { version: state.version, changed: false, pending: target };
   if (!apply) return waiting;
-  const args = ['-P', ...headroomPip(target)];
-  if (state.user) args.splice(args.indexOf('install') + 1, 0, '--user');
+  const args = pipArgs(target, state.user);
   const manual = ' Per farlo a mano, a sessioni Headroom chiuse: ' + manualCommand(python, args, platform);
-  const busy = platform === 'win32' ? busyError(pipHeadroomProcesses(executable, exec, root), target) : null;
+  const busy = pipBusy(executable, target, exec, platform, root);
   if (busy) return { ...waiting, error: busy + manual };
   const { installed, reason } = installPipHeadroom(executable, python, args, target, exec, root);
   if (reason) return { ...waiting, version: installed || state.version, error: 'Installazione Headroom ' + target + ' con pip non riuscita: ' + reason + '.' + manual };
