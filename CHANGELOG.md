@@ -1,5 +1,12 @@
 # Changelog
 
+## La nota su `INPUT_FILES` propone un percorso che il controllo accetta
+
+- La nota ripeteva il percorso assoluto scritto nel brief, che il controllo poi rifiutava. Ora propone il percorso relativo alla radice del progetto, per esempio `INPUT_FILES: ["prova.py"]`.
+- Se il file citato non esiste o è fuori dal progetto, la nota non compare.
+- Quando manca la classe, la nota sul modello dice subito quale `model` passare, raggruppando le classi: per esempio sonnet per revisione e sviluppo, haiku per ricerca.
+- Nessun controllo cambia.
+
 ## Solo Headroom, senza RTK
 
 - RTK non è più un componente di Caronte. L'output degli strumenti lo comprime il proxy di Headroom. Motivo: un hook RTK autonomo nei settings utente fermava `caronte install-project` («Sequenza GateGuard → RTK impossibile»).
