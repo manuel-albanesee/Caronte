@@ -9,6 +9,12 @@
 - `caronte update` e `caronte start` aggiornano il runtime Headroom del progetto e un Headroom esterno installato con uv o con pip, senza cambiare major. Con pipx o conda mostrano la versione disponibile; se l'aggiornamento fallisce stampano il comando da lanciare a mano.
 - Decisione: `docs/decisioni/headroom-senza-rtk.md`.
 
+## Il primo diniego del brief mostra come scrivere `INPUT_FILES`
+
+- Se il brief è negato, `INPUT_FILES` manca e `INPUT` cita un file, il diniego aggiunge una nota: «Se indichi i file, usa INPUT_FILES: ["prova.py"] a inizio riga». L'esempio usa il primo file citato.
+- La nota è solo informativa: `INPUT_FILES` resta facoltativo e nessun controllo cambia.
+- Limite: non sono riconosciuti i nomi senza estensione, o con un'estensione maiuscola, di una sola lettera o di più di cinque caratteri.
+
 ## `caronte start` e l'hook RTK di Headroom
 
 - Headroom fino alla 0.33.0 eseguiva `rtk init --global` a ogni avvio e riscriveva l'hook RTK autonomo `rtk hook claude` in `~/.claude/settings.json`, che bloccava `caronte install-project`.

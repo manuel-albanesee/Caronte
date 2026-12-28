@@ -320,3 +320,58 @@ test('T10 denyText e denyOutput: zero, uno e due extra, sola nota, deduplica', (
   assert.deepEqual(denyOutput(e), { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'primo' + TAIL } });
   assert.equal(denyOutput(e, { problems: ['A'], notes: [] }).hookSpecificOutput.permissionDecisionReason, 'primo Correggi insieme anche: 1) A' + TAIL);
 });
+
+const FILES_NOTE = 'Se indichi i file, usa INPUT_FILES: ["prova.py"] a inizio riga.';
+const filesNotes = (root, input, over = {}) => extraProblems(event('ricerca-haiku', { INPUT: input, VINCOLI: 'sola lettura\nROUTING: ricerca', ...over }), root, process.env, Error('x')).notes;
+const filesNote = (file) => 'Se indichi i file, usa INPUT_FILES: ' + JSON.stringify([file]) + ' a inizio riga.';
+
+test('T13 caso reale: INPUT cita prova.py senza INPUT_FILES, nota dopo quella sulle classi', (t) => {
+  const root = repo(t);
+  const ev = event('ecc:python-reviewer', { INPUT: 'file prova.py', VINCOLI: 'sola lettura' });
+  assert.throws(() => validate(ev, root), (e) => e.message.startsWith(ECC_QUERY_ERROR));
+  assert.equal(deny(root, ev), ECC_QUERY_ERROR + ' Correggi insieme anche: 1) ' + ROUTING_ERROR + ' Nota: ' + NOTE_ALL + ' ' + FILES_NOTE + TAIL);
+  assert.deepEqual(extraProblems(ev, root, process.env, Error('x')), { problems: [ECC_QUERY_ERROR, ROUTING_ERROR], notes: [NOTE_ALL, FILES_NOTE] });
+});
+
+test('T14 INPUT_FILES non a inizio riga non conta; primo file citato, blocchi chiusi, punteggiatura, estensioni', (t) => {
+  const root = repo(t);
+  assert.deepEqual(filesNotes(root, 'leggi INPUT_FILES: ["prova.py"]'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'testo\n  INPUT_FILES: prova.py'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'leggi b.js e a.js'), [filesNote('b.js')]);
+  assert.deepEqual(filesNotes(root, 'testo\n```\nx.js\n```\nfile prova.py'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'testo\n```js\nx.js\n```\nfile prova.py'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'testo\n~~~\n```\nfoo.js\n~~~\nfile prova.py'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'vedi `prova.py`.'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'vedi (prova.py).'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'vedi "prova.py", poi'), [FILES_NOTE]);
+  assert.deepEqual(filesNotes(root, 'file prova.python'), []);
+  assert.deepEqual(filesNotes(root, 'file prova.c'), []);
+  assert.deepEqual(filesNotes(root, 'file prova.PY'), []);
+  assert.deepEqual(filesNotes(root, 'file prova.p1'), [filesNote('prova.p1')]);
+  assert.deepEqual(filesNotes(root, 'file prova.pytho'), [filesNote('prova.pytho')]);
+});
+
+test('T15 nota da sola con percorso relativo; percorso Windows con esempio JSON valido', (t) => {
+  const root = repo(t);
+  const ev = event('ricerca-haiku', { INPUT: FSR + '\nleggi src/a.js', VINCOLI: 'sola lettura\nROUTING: ricerca' });
+  assert.deepEqual(extraProblems(ev, root, process.env, Error('x')), { problems: [], notes: [filesNote('src/a.js')] });
+  const [note] = filesNotes(root, 'leggi C:\\x\\prova.py');
+  const json = note.slice(note.indexOf('['), note.lastIndexOf(']') + 1);
+  assert.deepEqual(JSON.parse(json), ['C:\\x\\prova.py']);
+});
+
+test('T16 nessuna nota: blocchi, metadati, prosa, duplicato, raccolta non partita', (t) => {
+  const root = repo(t);
+  assert.deepEqual(filesNotes(root, 'testo\n```\nfile prova.py\n```'), []);
+  assert.deepEqual(filesNotes(root, 'testo\n~~~\nfile prova.py\n~~~'), []);
+  assert.deepEqual(filesNotes(root, 'ECC_QUERY: leggi prova.py\nECC_TOOLS: []'), []);
+  assert.deepEqual(filesNotes(root, 'ad es. e.g. versione 1.2'), []);
+  assert.deepEqual(filesNotes(root, 'ECC_QUERY: a b\nECC_QUERY: c d\nfile prova.py'), []);
+  assert.deepEqual(filesNotes(root, 'file prova.py\nINPUT_FILES: ["prova.py"]'), []);
+  const missing = event('ricerca-haiku', 'OBIETTIVO: leggi prova.py\nINPUT: file prova.py\nFATTI: uno');
+  assert.deepEqual(extraProblems(missing, root, process.env, Error('x')), { problems: ['Mancano: VINCOLI, USCITA, VERIFICA.'], notes: [] });
+  const web = event('ricerca-web-haiku', { INPUT: 'file prova.py', VINCOLI: 'sola lettura\nROUTING: ricerca' });
+  assert.deepEqual(extraProblems(web, root, process.env, Error('x')), { problems: [], notes: [] });
+  const ev = event('ricerca-haiku', { INPUT: 'file prova.py', VINCOLI: 'sola lettura\nROUTING: ricerca' });
+  assert.deepEqual(extraProblems(ev, root, process.env, Object.assign(Error('x'), { reason: 'fsr_index' })), { problems: [], notes: [] });
+});
