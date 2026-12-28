@@ -1,45 +1,55 @@
 const fs = require('node:fs');
 const { initialize, readStatus } = require('../routing/telemetry.cjs');
 const { sync } = require('../routing/dependencies.cjs');
-const { isGateGuardDisabled } = require('./gateguard-rtk.cjs');
+const { isGateGuardDisabled, isAutonomousRtkHook } = require('./gateguard-rtk.cjs');
 const { startIndexing } = require('../routing/fsr-index.cjs');
 const path = require('node:path');
 
-function gateRtkStatus(root, env = process.env) {
-  const files = [
-    path.join(root, '.claude/settings.local.json'), path.join(root, '.claude/settings.json'),
-    path.join(env.CLAUDE_CONFIG_DIR || path.join(require('node:os').homedir(), '.claude'), 'settings.json'),
-  ];
+function coversBash(group) {
+  try { return !group.matcher || new RegExp(group.matcher).test('Bash'); } catch { return false; }
+}
+
+function readBashHooks(files) {
   const hooks = [];
   try {
     for (const file of files) {
       if (!fs.existsSync(file)) continue;
       const settings = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
       const groups = settings.hooks?.PreToolUse || [];
-      if (!Array.isArray(groups)) return 'indeterminato: hook PreToolUse non valido';
-      hooks.push(...groups.filter(group => {
-        try { return !group.matcher || new RegExp(group.matcher).test('Bash'); } catch { return false; }
-      }).flatMap(group => group.hooks || []));
+      if (!Array.isArray(groups)) return { error: 'indeterminato: hook PreToolUse non valido' };
+      hooks.push(...groups.filter(coversBash).flatMap(group => group.hooks || []));
     }
-  } catch { return 'indeterminato: settings non leggibili'; }
+  } catch { return { error: 'indeterminato: settings non leggibili' }; }
+  return { hooks };
+}
+
+function rtkConflictStatus(hooks) {
   const coordinator = hooks.find(hook => (hook.args || []).some(arg => /gateguard-rtk\.cjs$/.test(arg)));
-  const autonomous = hooks.some(hook => {
-    if (hook.type !== 'command') return false;
-    const command = (hook.command || '').replaceAll('\\', '/');
-    if (Array.isArray(hook.args)) return /(?:^|\/)rtk(?:\.exe)?$/i.test(command) &&
-      hook.args[0] === 'hook' && hook.args[1] === 'claude';
-    return /(?:^|[\s/"'])rtk(?:\.exe)?["']?\s+hook\s+claude(?:\s|$)/i.test(command) ||
-      /(?:^|[\s/"'])rtk-rewrite\.sh(?:["'\s]|$)/i.test(command);
-  });
-  if (coordinator && autonomous) return 'conflitto: hook RTK autonomo rilevato';
-  if (!coordinator) return autonomous ? 'conflitto: RTK autonomo senza GateGuard' : 'disattivata: hook sequenziale assente';
-  const gate = coordinator.args?.find(arg => path.basename(arg).toLowerCase() === 'gateguard-fact-force.js');
-  const rtk = coordinator.args?.find(arg => ['rtk', 'rtk.exe'].includes(path.basename(arg).toLowerCase()));
+  const autonomous = hooks.some(isAutonomousRtkHook);
+  if (coordinator && autonomous) return { status: 'conflitto: hook RTK autonomo rilevato' };
+  if (!coordinator) return { status: autonomous ? 'conflitto: RTK autonomo senza GateGuard' : 'disattivata: hook sequenziale assente' };
+  return { coordinator };
+}
+
+function coordinatorStatus(coordinator, env) {
+  const gate = coordinator.args.find(arg => path.basename(arg).toLowerCase() === 'gateguard-fact-force.js');
+  const rtk = coordinator.args.find(arg => ['rtk', 'rtk.exe'].includes(path.basename(arg).toLowerCase()));
   if (!rtk || !fs.existsSync(rtk) || (gate && !fs.existsSync(gate))) return 'indeterminato: eseguibile o modulo non trovato';
   // RTK è obbligatorio: resta attivo anche con GateGuard spento o non configurato.
   if (!gate) return 'configurata: RTK obbligatorio, GateGuard non configurato';
   if (isGateGuardDisabled(env)) return 'configurata: RTK obbligatorio, GateGuard disattivato nell’ambiente';
   return 'configurata: GateGuard → RTK obbligatorio';
+}
+
+function gateRtkStatus(root, env = process.env) {
+  const files = [
+    path.join(root, '.claude/settings.local.json'), path.join(root, '.claude/settings.json'),
+    path.join(env.CLAUDE_CONFIG_DIR || path.join(require('node:os').homedir(), '.claude'), 'settings.json'),
+  ];
+  const read = readBashHooks(files);
+  if (read.error) return read.error;
+  const result = rtkConflictStatus(read.hooks);
+  return result.status ?? coordinatorStatus(result.coordinator, env);
 }
 
 async function main() {

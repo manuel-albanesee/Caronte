@@ -3,6 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { isAutonomousRtkHook } = require('./.claude/hooks/gateguard-rtk.cjs');
 
 const releaseAssets = {
   'linux-x64': ['x86_64-unknown-linux-musl', '70fee7b4a548c43dde94c77e2335550981b0bc2fb013691d8c8109b5bd0eda37'],
@@ -59,22 +60,20 @@ function hasBashHook(settings) {
     } catch {
       return false;
     }
-    return group.hooks?.some?.(hook => {
-      if (hook.type !== 'command') return false;
-      const command = (hook.command || '').replaceAll('\\', '/');
-      if (Array.isArray(hook.args)) {
-        return /(?:^|\/)rtk(?:\.exe)?$/i.test(command) &&
-          hook.args[0] === 'hook' && hook.args[1] === 'claude';
-      }
-      return /(?:^|[\s/"'])rtk(?:\.exe)?["']?\s+hook\s+claude(?:\s|$)/i.test(command) ||
-        /(?:^|[\s/"'])rtk-rewrite\.sh(?:["'\s]|$)/i.test(command);
-    });
+    return group.hooks?.some?.(isAutonomousRtkHook);
   });
 }
 
+function userSettingsFile(env, home) {
+  return path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'settings.json');
+}
+
+function autonomousRtkHookFiles(sources) {
+  return sources.filter(([, settings]) => hasBashHook(settings)).map(([file]) => file);
+}
+
 function readUserSettings(env, home) {
-  const dir = env.CLAUDE_CONFIG_DIR || path.join(home, '.claude');
-  const file = path.join(dir, 'settings.json');
+  const file = userSettingsFile(env, home);
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   } catch (error) {
@@ -264,4 +263,20 @@ function prepareRtk({ dry, settings, project, gateGuard, bundledGateGuard, progr
   };
 }
 
-module.exports = { prepareRtk, removeStandaloneRtk };
+// Segnala il conflitto con i file coinvolti prima di preparare RTK.
+function prepareCheckedRtk(config, options = {}) {
+  const { env = process.env, home = os.homedir() } = options;
+  const userSettings = 'userSettings' in options ? options.userSettings : readUserSettings(env, home);
+  removeStandaloneRtk(config.settings);
+  const files = autonomousRtkHookFiles([
+    ['.claude/settings.json', config.project],
+    [userSettingsFile(env, home), userSettings],
+    ['.claude/settings.local.json', config.settings],
+  ]);
+  if (files.length) {
+    throw Error(`Sequenza GateGuard → RTK impossibile: hook RTK autonomi in ${files.join(', ')}. Rimuovili e rilancia l'installazione.`);
+  }
+  return prepareRtk(config, { ...options, env, home, userSettings });
+}
+
+module.exports = { autonomousRtkHookFiles, prepareRtk: prepareCheckedRtk, removeStandaloneRtk };

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "runId": "regole-ask-001",
+  "objective": "Rendere efficaci le 8 regole ask con `*` interno e suffisso `:*` (letterale per Claude Code 2.1.358): `X:*)` diventa `X*)` nelle 6 di .claude/settings.routing.example.json e nelle 2 di RTK_ASK; migrazione dei progetti installati con OBSOLETE_ASK/removeObsoleteAsk chiamata da syncRtkPermissions; messaggio di prepareRtk che nomina i file con hook RTK autonomo; riconoscimento unico dell'hook RTK autonomo (anche lanciato tramite variabile) con isAutonomousRtkHook in .claude/hooks/gateguard-rtk.cjs, usata da rtk-setup.cjs e sync-dependencies.cjs; impronte precedenti dei 3 file distribuiti in previous-files.json; CHANGELOG allineato; con D8 prepareRtk resta identica a e992ff9 dietro prepareCheckedRtk, gateRtkStatus si divide e i test delle funzioni toccate stanno in tests/rtk-autonomo.test.cjs. Base Git e992ff9, decisione in input/decisione.md (D1-D4, D6, D7 che sostituisce D5, D8; T1-T7; c1-c7), fatti in input/fatti.md. Una sola PR piccola; solo test mirati, crapper e mutator light.",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "D1-D4, D6, D7 e D8: regole ask `X*)` nell'esempio e in RTK_ASK; OBSOLETE_ASK (8 voci, congelato) e removeObsoleteAsk esportati da rtk-permissions.cjs; removeObsoleteAsk prima istruzione di syncRtkPermissions in install.cjs (corpo di install intatto); autonomousRtkHookFiles e userSettingsFile in rtk-setup.cjs; prepareRtk identica a e992ff9 e prepareCheckedRtk davanti con il nuovo messaggio, esportata come prepareRtk (D8a); isAutonomousRtkHook esportata da .claude/hooks/gateguard-rtk.cjs (riconosce anche l'hook A di fatti.md) e usata da hasBashHook e da sync-dependencies.cjs, con gateRtkStatus divisa in readBashHooks, rtkConflictStatus e coordinatorStatus (D8b); impronte a e992ff9 dei 3 file distribuiti in fondo a sidebarHashes; T1 e T3 in tests/rtk-allow.test.cjs, T2, T4-T7, syncRtkPermissions e copertura delle funzioni toccate in tests/rtk-autonomo.test.cjs (D8c); tests/routing.test.cjs non toccato.",
+      "contract": ".icm/regole-ask/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/regole-ask/input/decisione.md",
+        ".icm/regole-ask/input/fatti.md",
+        "tests/routing.test.cjs"
+      ],
+      "outputs": [
+        "rtk-permissions.cjs",
+        "install.cjs",
+        "rtk-setup.cjs",
+        ".claude/hooks/gateguard-rtk.cjs",
+        ".claude/hooks/sync-dependencies.cjs",
+        ".claude/settings.routing.example.json",
+        "previous-files.json",
+        "tests/rtk-allow.test.cjs",
+        "tests/rtk-autonomo.test.cjs",
+        ".icm/regole-ask/01_codice/output/quality.json",
+        ".icm/regole-ask/01_codice/output/review.json",
+        ".icm/regole-ask/01_codice/output/regole-ask-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process'),cr=require('crypto'),assert=require('assert');const B='e992ff9',EX='.claude/settings.routing.example.json',GR='.claude/hooks/gateguard-rtk.cjs',SD='.claude/hooks/sync-dependencies.cjs',HO='.icm/regole-ask/01_codice/output/regole-ask-001/handoff.md';const NL=String.fromCharCode(10),CR=String.fromCharCode(13);const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const d=cp.spawnSync('git',['diff','--quiet',B,'--','tests/routing.test.cjs']);if(d.status!==0)fail('tests/routing.test.cjs diverso da '+B+' (c2)');const fnText=t=>{const L=t.split(NL);const i=L.findIndex(l=>l.startsWith('function prepareRtk('));if(i<0)return null;const j=L.findIndex((l,k)=>k>i&&(l.endsWith(CR)?l.slice(0,-1):l)==='}');return j<0?null:L.slice(i,j+1).join(NL)};const pb=fnText(git(['show',B+':rtk-setup.cjs']).toString());if(pb===null)fail('prepareRtk non trovata in rtk-setup.cjs a '+B);if(fnText(fs.readFileSync('rtk-setup.cjs','utf8'))!==pb)fail('prepareRtk in rtk-setup.cjs diversa da '+B+' (D8a)');const cur=JSON.parse(fs.readFileSync('previous-files.json','utf8')),base=JSON.parse(git(['show',B+':previous-files.json']).toString());const sh=cur.sidebarHashes||{},bs=base.sidebarHashes||{};for(const f of [EX,GR,SD]){const h=cr.createHash('sha256').update(git(['show',B+':'+f])).digest('hex');const a=sh[f];if(!Array.isArray(a)||a[a.length-1]!==h)fail('sidebarHashes['+f+'] non termina con '+h+' (D6, D7, c6)');a.pop();if(!a.length&&!Object.prototype.hasOwnProperty.call(bs,f))delete sh[f]}try{assert.deepStrictEqual(cur,base)}catch(e){fail('previous-files.json diverso dalla base oltre le 3 nuove impronte (D6, D7)')}const OLD=['Bash(node *delivery.cjs apply:*)','Bash(node *caronte.cjs isolate enable:*)','Bash(node *caronte.cjs isolate disable:*)','PowerShell(node *delivery.cjs apply:*)','PowerShell(node *caronte.cjs isolate enable:*)','PowerShell(node *caronte.cjs isolate disable:*)','Bash(rtk node *delivery.cjs apply:*)','Bash(rtk proxy node *delivery.cjs apply:*)'];const p=require(path.resolve('rtk-permissions.cjs')),s=require(path.resolve('rtk-setup.cjs')),g=require(path.resolve(GR));const ex=JSON.parse(fs.readFileSync(EX,'utf8'));const ask=[...((ex.permissions||{}).ask||[]),...(p.RTK_ASK||[])];const inner=r=>r.slice(r.indexOf('(')+1,-1);const bad=ask.filter(r=>{const c=inner(r);return c.endsWith(':*')&&c.slice(0,-2).includes('*')});if(bad.length)fail('regole ask con * interno e suffisso :* -> '+bad.join(', ')+' (D1, c4)');const O=p.OBSOLETE_ASK;if(!Array.isArray(O)||!Object.isFrozen(O)||O.length!==8)fail('OBSOLETE_ASK deve essere un array congelato di 8 voci (D2)');try{assert.deepStrictEqual([...O].sort(),[...OLD].sort())}catch(e){fail('OBSOLETE_ASK non contiene esattamente le 8 regole vecchie (D2)')}for(const r of OLD){const n=r.slice(0,-3)+'*)';if(!ask.includes(n))fail('manca tra le regole distribuite la sostituta '+n+' (D1, c4)')}if(typeof p.removeObsoleteAsk!=='function')fail('rtk-permissions.cjs non esporta removeObsoleteAsk (D2)');const st={permissions:{ask:[...OLD,'Bash(utente:*)']}};if(p.removeObsoleteAsk(st)!==st)fail('removeObsoleteAsk non restituisce settings (D2)');try{assert.deepStrictEqual(st,{permissions:{ask:['Bash(utente:*)']}})}catch(e){fail('removeObsoleteAsk non toglie solo le 8 regole vecchie (D2)')}const em={};p.removeObsoleteAsk(em);if(Object.keys(em).length)fail('removeObsoleteAsk crea chiavi su settings vuoti (D2)');if(typeof s.autonomousRtkHookFiles!=='function')fail('rtk-setup.cjs non esporta autonomousRtkHookFiles (D4)');const AR=g.isAutonomousRtkHook;if(typeof AR!=='function')fail(GR+' non esporta isAutonomousRtkHook (D7)');const A='R=$(command -v rtk 2>/dev/null || echo \"$HOME/.headroom/bin/rtk\"); if \"$R\" hook --help >/dev/null 2>&1; then exec \"$R\" hook claude; fi; exit 0';const KIT={type:'command',command:'node',args:['${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs','/usr/local/bin/gateguard','/usr/local/bin/rtk'],timeout:20,onFailure:'block'};if(AR({type:'command',command:'rtk hook claude'})!==true)fail('isAutonomousRtkHook non riconosce rtk hook claude (D7)');if(AR({type:'command',command:A})!==true)fail('isAutonomousRtkHook non riconosce l hook A di fatti.md (D7)');if(AR(null)!==false)fail('isAutonomousRtkHook(null) deve essere false (D7)');if(AR(KIT)!==false)fail('isAutonomousRtkHook riconosce l hook del kit con command node e args (D7)');if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').includes('Dryer:'))fail('handoff assente o senza riga Dryer:');const t=cp.spawnSync(process.execPath,['--test','tests/rtk-allow.test.cjs','tests/rtk-autonomo.test.cjs','tests/routing.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti (rtk-allow, rtk-autonomo, routing)');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/regole-ask/01_codice','--tests','tests/rtk-autonomo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_documenti",
+      "objective": "Nuova prima sezione di CHANGELOG.md dopo il titolo: effetto misurato (forma `apply*`, `:*` con `*` interno letterale), migrazione automatica delle 8 regole vecchie lasciando intatte quelle dell'utente, messaggio di prepareRtk con i file (compreso `.claude/settings.local.json`), riconoscimento dell'hook RTK autonomo lanciato tramite una variabile (D7) con il suo limite; limiti: PowerShell non provato, avviso d'avvio di sync-dependencies ancora senza file. README invariato.",
+      "contract": ".icm/regole-ask/02_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/regole-ask/input/decisione.md",
+        ".icm/regole-ask/input/fatti.md",
+        ".icm/regole-ask/01_codice/output/regole-ask-001/handoff.md",
+        "tests/regole-sviluppo.test.cjs"
+      ],
+      "outputs": [
+        "CHANGELOG.md",
+        ".icm/regole-ask/02_documenti/output/regole-ask-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_codice"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const NL=String.fromCharCode(10),B='e992ff9',HO='.icm/regole-ask/02_documenti/output/regole-ask-001/handoff.md';const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const first=t=>t.split(NL+'## ')[1]||'';const txt=fs.readFileSync('CHANGELOG.md','utf8'),old=first(cp.execFileSync('git',['show',B+':CHANGELOG.md']).toString()),cur=first(txt);if(!cur||cur===old)fail('CHANGELOG.md senza una nuova prima sezione rispetto a '+B);if(!txt.includes(NL+'## '+old))fail('la vecchia prima sezione di CHANGELOG.md non e piu intatta');for(const x of ['apply*','PowerShell','settings.local.json','variabile'])if(!cur.includes(x))fail('prima sezione di CHANGELOG.md senza '+x);if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');const r=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('tests/regole-sviluppo.test.cjs fallito');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "03_copie-test",
+      "objective": "D9: dopo la CI della PR 65, aggiungere .claude/hooks/gateguard-rtk.cjs (ora richiesto da rtk-setup.cjs) alle due copie parziali del kit costruite dai test: updaterFiles di tests/auto-update.test.cjs e copyKit di tests/formal-doctor.test.cjs. Nessuna asserzione o skip cambia, nessun codice di produzione; i 4 test di auto-update girano senza salti.",
+      "contract": ".icm/regole-ask/03_copie-test/CONTEXT.md",
+      "inputs": [
+        ".icm/regole-ask/input/decisione.md",
+        "rtk-setup.cjs",
+        ".claude/hooks/gateguard-rtk.cjs"
+      ],
+      "outputs": [
+        "tests/auto-update.test.cjs",
+        "tests/formal-doctor.test.cjs",
+        ".icm/regole-ask/03_copie-test/output/regole-ask-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_documenti"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const B='e992ff9',NL=String.fromCharCode(10),AU='tests/auto-update.test.cjs',FD='tests/formal-doctor.test.cjs',HO='.icm/regole-ask/03_copie-test/output/regole-ask-001/handoff.md';const fail=m=>{console.error('verify 03: '+m);process.exit(1)};for(const f of [AU,FD]){const d=cp.execFileSync('git',['diff','--no-color','--no-ext-diff',B,'--',f],{encoding:'utf8',maxBuffer:1<<26}).split(NL);const i=d.findIndex(l=>l.startsWith('@@'));const h=i<0?[]:d.slice(i);const del=h.filter(l=>l.startsWith('-')&&/assert|skip/i.test(l));if(del.length)fail(f+': righe con assert o skip tolte o cambiate rispetto a '+B+' -> '+del.join(' | '));const add=h.filter(l=>l.startsWith('+'));const sk=add.filter(l=>/skip|todo/i.test(l));if(sk.length)fail(f+': righe aggiunte con skip o todo -> '+sk.join(' | '));if(!add.some(l=>l.includes('gateguard-rtk.cjs')))fail(f+': la copia del kit non aggiunge .claude/hooks/gateguard-rtk.cjs (D9)')}const tap=f=>{const r=cp.spawnSync(process.execPath,['--test','--test-reporter=tap',f],{encoding:'utf8',maxBuffer:1<<26,timeout:290000});if(r.status!==0){process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');fail(f+': test falliti o interrotti (stato '+r.status+')')}return r.stdout.split(NL)};tap(FD);const L=tap(AU);if(L.some(l=>l.includes('SKIP The legacy revision is unavailable')))fail(AU+': test saltati per storia Git assente');const ok=L.filter(l=>l.startsWith('ok ')&&!l.includes('# SKIP')).length;if(ok<4)fail(AU+': '+ok+' test di primo livello non saltati, ne servono almeno 4');if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');console.log('verify 03 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}

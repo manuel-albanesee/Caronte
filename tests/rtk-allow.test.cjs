@@ -57,8 +57,8 @@ test('A8 le regole consentite sono 14 uniche, senza apply/check/discard/remove/-
   assert.deepEqual(RTK_ALLOW.slice(11), ['plan', 'review', 'handoff'].map(c => `Bash(rtk proxy node .claude/routing/delivery.cjs ${c}:*)`));
   assert.deepEqual(RTK_ASK, [
     'Bash(rtk git *--ou*)', 'Bash(git *--ou*)',
-    'Bash(rtk node .claude/routing/delivery.cjs apply:*)', 'Bash(rtk node *delivery.cjs apply:*)',
-    'Bash(rtk proxy node .claude/routing/delivery.cjs apply:*)', 'Bash(rtk proxy node *delivery.cjs apply:*)',
+    'Bash(rtk node .claude/routing/delivery.cjs apply:*)', 'Bash(rtk node *delivery.cjs apply*)',
+    'Bash(rtk proxy node .claude/routing/delivery.cjs apply:*)', 'Bash(rtk proxy node *delivery.cjs apply*)',
   ]);
 });
 
@@ -262,4 +262,34 @@ test('syncRtkPermissions: manuale senza RTK non tocca nulla, RTK funzionante app
   assert.ok(present(settings.permissions.allow, RTK_ALLOW));
   syncRtkPermissions(settings, { configureRtk: () => {}, status: { executable: '/x', error: 'e' }, automatic: false });
   assert.deepEqual(settings.permissions.allow, []);
+});
+
+const OLD_ASK = [
+  'Bash(node *delivery.cjs apply:*)', 'PowerShell(node *delivery.cjs apply:*)',
+  'Bash(node *caronte.cjs isolate enable:*)', 'Bash(node *caronte.cjs isolate disable:*)',
+  'PowerShell(node *caronte.cjs isolate enable:*)', 'PowerShell(node *caronte.cjs isolate disable:*)',
+  'Bash(rtk node *delivery.cjs apply:*)', 'Bash(rtk proxy node *delivery.cjs apply:*)',
+];
+const newForm = rule => rule.replace(/:\*\)$/, '*)');
+const NEW_ASK = OLD_ASK.slice(0, 6).map(newForm);
+
+test('T3 migrazione: con RTK, senza RTK e automatica le vecchie spariscono, l’utente resta, le nuove ci sono', t => {
+  const modes = [
+    root => install(root, false, fakeRtk('/bin/rtk'), true),
+    root => install(root, false, null, true),
+    root => install(root, false, null, true, { automatic: true }),
+  ];
+  for (const run of modes) {
+    const root = temporary(t);
+    withUser(root, [], ['MiaRegola', ...OLD_ASK]);
+    run(root);
+    const ask = settingsOf(root).permissions.ask;
+    assert.ok(absent(ask, OLD_ASK));
+    assert.equal(ask.filter(rule => rule === 'MiaRegola').length, 1);
+    assert.ok(present(ask, NEW_ASK));
+    assert.equal(new Set(ask).size, ask.length);
+    const before = fs.readFileSync(path.join(root, local), 'utf8');
+    run(root);
+    assert.equal(fs.readFileSync(path.join(root, local), 'utf8'), before);
+  }
 });

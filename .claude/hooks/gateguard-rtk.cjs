@@ -59,6 +59,26 @@ function isRtkDisabled(env = process.env) {
   return Boolean(value) && !['0', 'false', 'off', 'no'].includes(value);
 }
 
+const DIRECT_RTK_HOOK = /(?:^|[\s/"'])rtk(?:\.exe)?["']?\s+hook\s+claude(?=[\s;&|)"']|$)/i;
+const RTK_REWRITE = /(?:^|[\s/"'])rtk-rewrite\.sh(?:["'\s]|$)/i;
+const RTK_WORD = /(?:^|[^\w.-])rtk(?:\.exe)?(?![\w.-])/i;
+const VARIABLE_HOOK = /(?:^|[\s;&|(])["']?\$\{?\w+\}?["']?\s+hook\s+claude(?=[\s;&|)"']|$)/i;
+
+function isArgsRtkHook(command, args) {
+  return /(?:^|\/)rtk(?:\.exe)?$/i.test(command) && args[0] === 'hook' && args[1] === 'claude';
+}
+
+function isTextRtkHook(command) {
+  return DIRECT_RTK_HOOK.test(command) || RTK_REWRITE.test(command) ||
+    (RTK_WORD.test(command) && VARIABLE_HOOK.test(command));
+}
+
+function isAutonomousRtkHook(hook) {
+  if (hook?.type !== 'command') return false;
+  const command = (hook.command || '').replaceAll('\\', '/');
+  return Array.isArray(hook.args) ? isArgsRtkHook(command, hook.args) : isTextRtkHook(command);
+}
+
 if (require.main === module) {
   Promise.resolve().then(async () => {
     const [, , gatePath, rtkPath] = process.argv;
@@ -84,4 +104,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { run, isGateGuardDisabled, isRtkDisabled };
+module.exports = { run, isGateGuardDisabled, isRtkDisabled, isAutonomousRtkHook };

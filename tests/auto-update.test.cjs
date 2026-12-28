@@ -59,6 +59,8 @@ function fixture(t) {
       'formal-setup.cjs', 'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs',
       // Modulo dei percorsi .caronte richiesto dall'installer: in un vero git pull arriva insieme ai file in root.
       '.claude/routing/caronte-home.cjs',
+      // Riconoscimento degli hook RTK, richiesto da rtk-setup.cjs.
+      '.claude/hooks/gateguard-rtk.cjs',
     ];
     for (const name of updaterFiles) {
       fs.mkdirSync(path.dirname(path.join(remote, name)), { recursive: true });

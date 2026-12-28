@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { showLogo, installationProgress } = require('./terminal-ui.cjs');
 const { filePath } = require('./.claude/routing/icm.cjs');
 const { prepareRtk, removeStandaloneRtk } = require('./rtk-setup.cjs');
-const { applyRtkPermissions, removeRtkPermissions, rtkConfigured } = require('./rtk-permissions.cjs');
+const { applyRtkPermissions, removeRtkPermissions, removeObsoleteAsk, rtkConfigured } = require('./rtk-permissions.cjs');
 const { location: eccLocation, planEcc, setupEccRuntime } = require('./ecc-setup.cjs');
 const { location: headroomLocation, planHeadroom, resolveHeadroomPython, setupHeadroom } = require('./headroom-setup.cjs');
 const { planFsr, setupFsr } = require('./fsr-setup.cjs');
@@ -94,6 +94,7 @@ function presentExtraAssets(root) {
 
 // Con RTK funzionante le regole restano; l'aggiornamento automatico le conserva solo se hook ed env sono coerenti.
 function syncRtkPermissions(settings, { configureRtk, status, automatic }) {
+  removeObsoleteAsk(settings);
   const enabled = configureRtk ? Boolean(status.executable && !status.error) : automatic && rtkConfigured(settings);
   if (enabled) applyRtkPermissions(settings);
   else if (configureRtk || automatic) removeRtkPermissions(settings);
