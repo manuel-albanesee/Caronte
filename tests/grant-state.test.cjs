@@ -14,7 +14,7 @@ const STATE_FILE = path.join(__dirname, '..', '.claude', 'routing', 'state.cjs')
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
 const sha = value => createHash('sha256').update(value).digest('hex');
-const DEAD = spawnSync(process.execPath, ['-e', '']).pid;
+const DEAD = 2147483646; // pid mai assegnabile: oltre pid_max di Linux (4194304), non multiplo di 4 su Windows. Il pid di un processo finito può essere riassegnato subito.
 const HOST = (() => { try { return os.hostname() + '|' + fs.readlinkSync('/proc/self/ns/pid'); } catch { return os.hostname(); } })();
 const startOf = pid => {
   try { const s = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return s.slice(s.lastIndexOf(')') + 2).split(' ')[19]; } catch { return null; }

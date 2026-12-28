@@ -3,7 +3,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
-const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const runners = require(path.join(root, '.claude', 'routing', 'runners.cjs'));
@@ -127,7 +126,7 @@ test('bail-runner: venv relativo risolto sulla cartella corrente', () => {
   } finally { process.chdir(before); }
 });
 
-function deadPid() { return spawnSync(process.execPath, ['-e', '']).pid; }
+function deadPid() { return 2147483646; } // pid mai assegnabile: quello di un processo finito può essere riassegnato subito
 
 function killThrowing(code) { return () => { const e = new Error('x'); e.code = code; throw e; }; }
 
