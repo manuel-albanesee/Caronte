@@ -360,11 +360,20 @@ function modelInput(x, cls) {
 function exceeds(x, cls) {
   try { policyRules.checkModel(x.policy, x.root, modelInput(x, cls), x.env); return false; } catch { return true; }
 }
-// Classe mancante o sconosciuta: elenca le classi il cui tetto è superato dal modello attuale (solo informativo).
+// Tetti superati dal modello attuale, raggruppati per "modello[ con effort E]" nell'ordine della policy.
+function ceilingGroups(x) {
+  const groups = new Map();
+  for (const [cls, rule] of Object.entries(x.policy.classes)) {
+    if (!exceeds(x, cls)) continue;
+    const key = rule.maxModel + (rule.maxEffort ? ' con effort ' + rule.maxEffort : '');
+    groups.set(key, [...(groups.get(key) || []), cls]);
+  }
+  return [...groups].map(([key, list]) => key + ' per ' + list.join(', '));
+}
+// Classe mancante o sconosciuta: nota informativa sui tetti superati dal modello attuale.
 function classNote(x) {
-  const over = Object.entries(x.policy.classes).filter(([cls]) => exceeds(x, cls))
-    .map(([cls, rule]) => cls + ' (' + rule.maxModel + (rule.maxEffort ? ', effort ' + rule.maxEffort : '') + ')');
-  return over.length ? ['con il modello attuale superano il tetto le classi ' + over.join(', ') + ': per queste passa anche model nella chiamata.'] : [];
+  const parts = ceilingGroups(x);
+  return parts.length ? ['con il modello attuale, per la classe che indichi in ROUTING passa anche model nella chiamata: ' + parts.join('; ') + '.'] : [];
 }
 // INPUT_FILES assente ma INPUT cita un file fuori da metadati e blocchi di codice: nota solo informativa.
 const FILE_TOKEN = /(?:^|[\s"'`(])((?:[\w.:-]+[\\/])*[\w-]+\.[a-z][a-z0-9]{1,4})(?=$|[\s"'`),;:.])/;
@@ -386,10 +395,22 @@ function citedFile(text) {
   }
   return null;
 }
-function inputFilesNote(meta, input) {
+// Percorso citato reso relativo alla radice, con barre /; null per un assoluto di un altro sistema.
+function relativeCandidate(root, file, p = path) {
+  if (!p.isAbsolute(file) && path.win32.isAbsolute(file)) return null;
+  const rel = p.isAbsolute(file) ? p.relative(root, file) : p.normalize(file);
+  return rel.split(p.sep).join('/');
+}
+// Valore per INPUT_FILES solo se filePath, lo stesso giudice del controllo, lo accetta come file esistente.
+function suggestedPath(root, file) {
+  const rel = relativeCandidate(root, file);
+  try { filePath(root, rel, true); return rel; } catch { return null; }
+}
+function inputFilesNote(meta, input, root) {
   if (meta === SKIP || meta.INPUT_FILES !== undefined) return [];
   const file = citedFile(input);
-  return file === null ? [] : ['Se indichi i file, usa INPUT_FILES: ' + JSON.stringify([file]) + ' a inizio riga.'];
+  const rel = file === null ? null : suggestedPath(root, file);
+  return rel === null ? [] : ['Se indichi i file, usa INPUT_FILES: ' + JSON.stringify([rel]) + ' a inizio riga.'];
 }
 function classChecks(x, cls, fsrAgents) {
   const { errors, policy, root, env } = x;
@@ -423,7 +444,7 @@ function collectProblems(event, root, env) {
   const meta = attempt(errors, () => inputMetadata(st.sections.INPUT));
   const notes = gather({ event, root, env, policy, input, sections: st.sections, errors, meta });
   if (errors.some(e => e.reason === 'fsr_index')) return none();
-  return { problems: errors.map(e => e.message), notes: notes.concat(inputFilesNote(meta, st.sections.INPUT)) };
+  return { problems: errors.map(e => e.message), notes: notes.concat(inputFilesNote(meta, st.sections.INPUT, root)) };
 }
 // Altri requisiti del brief, oltre al primo errore di validate; non lancia mai, vuoto se la raccolta non parte.
 function extraProblems(event, root, env = process.env, error) {
@@ -463,4 +484,4 @@ function main() {
   if (output) process.stdout.write(JSON.stringify(output));
 }
 if (require.main === module) main();
-module.exports = { readStage, parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, extraProblems, denyText, blockTelemetry, hookOutput };
+module.exports = { readStage, parseBrief, inputMetadata, reuseHint, parseReuseRef, parseReuse, insideRoot, checkReuseRef, checkReuse, recordReuse, stageContext, writeContext, validate, suggestTools, fsrHits, checkFsr, noticeText, needsIsolationNotice, isolationNotice, denyReason, denyOutput, extraProblems, denyText, blockTelemetry, hookOutput, relativeCandidate, suggestedPath };

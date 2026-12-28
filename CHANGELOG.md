@@ -1,5 +1,12 @@
 # Changelog
 
+## La nota su `INPUT_FILES` propone un percorso che il controllo accetta
+
+- La nota ripeteva il percorso assoluto scritto nel brief, che il controllo poi rifiutava. Ora propone il percorso relativo alla radice del progetto, per esempio `INPUT_FILES: ["prova.py"]`.
+- Se il file citato non esiste o è fuori dal progetto, la nota non compare.
+- Quando manca la classe, la nota sul modello dice subito quale `model` passare, raggruppando le classi: per esempio sonnet per revisione e sviluppo, haiku per ricerca.
+- Nessun controllo cambia.
+
 ## Il primo diniego del brief mostra come scrivere `INPUT_FILES`
 
 - Se il brief è negato, `INPUT_FILES` manca e `INPUT` cita un file, il diniego aggiunge una nota: «Se indichi i file, usa INPUT_FILES: ["prova.py"] a inizio riga». L'esempio usa il primo file citato.
