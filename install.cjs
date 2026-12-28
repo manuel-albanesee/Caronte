@@ -8,7 +8,7 @@ const { syncPermissions } = require('./rtk-permissions.cjs');
 const { location: eccLocation, planEcc, setupEccRuntime } = require('./ecc-setup.cjs');
 const { location: headroomLocation, planHeadroom, resolveHeadroomPython, setupHeadroom } = require('./headroom-setup.cjs');
 const { planFsr, setupFsr } = require('./fsr-setup.cjs');
-const { applyRepositories } = require('./repository-setup.cjs');
+const { applyRepositories, canonicalRoot } = require('./repository-setup.cjs');
 const { DIR, caronteEnv, ensureCaronteDir } = require('./.claude/routing/caronte-home.cjs');
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const begin = '<!-- claude-routing-kit:begin -->', end = '<!-- claude-routing-kit:end -->';
@@ -95,8 +95,8 @@ function presentExtraAssets(root) {
 function install(target, dry = false, configureGate = null, enableFullEcc = false, {
   snapshot, installedFiles, automatic = false, manageEcc = false, progress, dependencyPaths = {}, headroomPython,
 } = {}) {
-  const root = fs.realpathSync(target), source = __dirname;
-  if (root === fs.realpathSync(source)) throw Error('Scegli la root del progetto, non la cartella del kit.');
+  const root = canonicalRoot(target), source = __dirname;
+  if (root === canonicalRoot(source)) throw Error('Scegli la root del progetto, non la cartella del kit.');
   const readSource = rel => snapshot ? snapshot.files.get(rel) : fs.readFileSync(path.join(source, rel));
   const previous = JSON.parse(readSource('previous-files.json'));
   const changes = [];
@@ -308,7 +308,7 @@ function install(target, dry = false, configureGate = null, enableFullEcc = fals
 // A installazione riuscita il manifest del backup riceve l'impronta di ogni file: caronte rollback riconosce così le modifiche fatte dopo.
 function installRecorded(target, ...options) {
   const result = install(target, ...options);
-  if (result.backup) recordFingerprints(fs.realpathSync(target), result.backup);
+  if (result.backup) recordFingerprints(canonicalRoot(target), result.backup);
   return result;
 }
 function recordFingerprints(root, backup) {

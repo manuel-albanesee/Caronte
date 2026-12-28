@@ -168,7 +168,7 @@ test('F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java',
   const calls = [];
   const fake = ({ z3 = null, jar = null, java = 17, fails = false } = {}) => {
     const found = { z3, jar };
-    return { check: () => ({ tools: { ...found }, java }), install: () => {
+    return { check: () => ({ tools: { ...found, java } }), install: () => {
       calls.push('install');
       if (fails) throw Error('rete assente');
       Object.assign(found, { z3: '/z3', jar: '/tla.jar' });

@@ -159,4 +159,13 @@ function ignoreCheckouts(file, entries, atomicWrite) {
   if (text !== null) atomicWrite(file, text, stat?.mode);
 }
 
-module.exports = { planRepository, applyRepositories, ignoreCheckouts, cloneArgs, gitEnv };
+// Su Windows realpathSync conserva le maiuscole digitate, la variante native quelle su disco.
+// Si usa native solo se differisce per le sole maiuscole: altrimenti un'unità mappata diventerebbe un percorso UNC.
+function canonicalRoot(target, real = fs.realpathSync) {
+  const typed = real(target);
+  let onDisk;
+  try { onDisk = real.native(target); } catch { return typed; }
+  return onDisk.toLowerCase() === typed.toLowerCase() ? onDisk : typed;
+}
+
+module.exports = { canonicalRoot, planRepository, applyRepositories, ignoreCheckouts, cloneArgs, gitEnv };

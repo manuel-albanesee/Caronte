@@ -5,7 +5,8 @@ const formalTools = require('./tools/formal-tools/formal-tools.cjs');
 
 const JAVA_HINT = 'Java 11 o superiore assente: Z3 e il planner funzionano, il gate TLA+ di sviluppo no.';
 function planFormal({ tools = formalTools } = {}) {
-  const { tools: found, java } = tools.check();
+  const { tools: found } = tools.check();
+  const java = found.java;
   const state = file => (file ? 'present' : 'planned');
   const report = { status: state(found.z3 && found.jar), z3: state(found.z3), tla: state(found.jar), java: java ? 'present' : 'missing' };
   return java ? report : { ...report, warning: JAVA_HINT };

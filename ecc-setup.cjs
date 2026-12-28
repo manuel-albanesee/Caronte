@@ -3,7 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createRequire } = require('node:module');
-const { planRepository } = require('./repository-setup.cjs');
+const { planRepository, canonicalRoot } = require('./repository-setup.cjs');
 
 const location = '.claude/skills/ecc';
 const gateFile = 'scripts/hooks/gateguard-fact-force.js';
@@ -34,25 +34,43 @@ function enabledPlugin(configDir, settings, project) {
     .find(([id, enabled]) => /^ecc@/.test(id) && id !== plugin && enabled === true)?.[0] ?? plugin;
 }
 
-function registeredEcc(configDir, root, active) {
-  if (active === plugin) return null;
+function readRegistry(configDir) {
   try {
-    const registry = JSON.parse(fs.readFileSync(path.join(configDir, 'plugins', 'installed_plugins.json'), 'utf8').replace(/^\uFEFF/, ''));
-    const entries = registry.plugins?.[active];
-    if (!Array.isArray(entries)) return null;
-    for (const scope of ['local', 'project', 'user']) {
-      for (const entry of entries) {
-        if (entry?.scope !== scope || typeof entry.installPath !== 'string' || !path.isAbsolute(entry.installPath)) continue;
-        try {
-          if (scope !== 'user' && (typeof entry.projectPath !== 'string' || fs.realpathSync(entry.projectPath) !== root)) continue;
-          if (spec.validate(entry.installPath)) return fs.realpathSync(entry.installPath);
-        } catch {
-          // Claude Code's registry can retain paths from removed checkouts.
-        }
-      }
-    }
+    return JSON.parse(fs.readFileSync(path.join(configDir, 'plugins', 'installed_plugins.json'), 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     // A missing or unreadable registry leaves the project checkout available.
+    return null;
+  }
+}
+
+function hasInstallPath(entry, scope) {
+  return entry?.scope === scope && typeof entry.installPath === 'string' && path.isAbsolute(entry.installPath);
+}
+
+function belongsToProject(entry, scope, root) {
+  if (scope === 'user') return true;
+  return typeof entry.projectPath === 'string' && canonicalRoot(entry.projectPath) === root;
+}
+
+function usableEntry(entry, scope, root) {
+  if (!hasInstallPath(entry, scope)) return null;
+  try {
+    return belongsToProject(entry, scope, root) && spec.validate(entry.installPath) ? fs.realpathSync(entry.installPath) : null;
+  } catch {
+    // Claude Code's registry can retain paths from removed checkouts.
+    return null;
+  }
+}
+
+function registeredEcc(configDir, root, active) {
+  if (active === plugin) return null;
+  const entries = readRegistry(configDir)?.plugins?.[active];
+  if (!Array.isArray(entries)) return null;
+  for (const scope of ['local', 'project', 'user']) {
+    for (const entry of entries) {
+      const found = usableEntry(entry, scope, root);
+      if (found) return found;
+    }
   }
   return null;
 }

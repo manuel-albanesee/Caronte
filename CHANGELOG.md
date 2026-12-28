@@ -1,5 +1,11 @@
 # Changelog
 
+## `caronte install-project --verify`: Java e maiuscole del percorso
+
+- Java è letto nel posto giusto: con Java 11 o superiore il riepilogo non segnala più `java: "missing"`.
+- Su Windows `C:\git\TEST` e `C:\git\test` valgono come la stessa cartella, quindi `--verify` non vede cambiamenti fantasma.
+- Chi ha installato con una grafia diversa da quella su disco vede una volta i file da cambiare e rilancia `caronte install-project`.
+
 ## La nota su `INPUT_FILES` propone un percorso che il controllo accetta
 
 - La nota ripeteva il percorso assoluto scritto nel brief, che il controllo poi rifiutava. Ora propone il percorso relativo alla radice del progetto, per esempio `INPUT_FILES: ["prova.py"]`.
