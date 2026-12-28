@@ -227,9 +227,7 @@ function uvManaged(executable, exec, platform, root) {
   const relative = path.relative(norm(path.join(tools.stdout.trim(), 'headroom-ai')), target);
   return Boolean(relative) && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
-async function updateUvHeadroom(executable, get, exec, platform, apply, root) {
-  const current = uvHeadroomVersion(exec, root);
-  if (!current) return { version: null, changed: false };
+async function updateUvHeadroom(current, get, exec, platform, apply, root) {
   const target = await headroomRelease(get, current);
   if (!target) return { version: current, changed: false };
   if (!apply) return { version: current, changed: false, pending: target };
@@ -346,8 +344,9 @@ async function updateExternalHeadroom(executable, get, exec, platform, apply, ro
   if (!executable) return { version: null, changed: false };
   const relative = path.relative(path.join(root, headroomVenv), path.resolve(executable));
   if (!relative.startsWith('..') && !path.isAbsolute(relative)) return { version: null, changed: false };
-  const update = uvManaged(executable, exec, platform, root) ? updateUvHeadroom : updatePipHeadroom;
-  return update(executable, get, exec, platform, apply, root);
+  // Anche pip --user scrive in ~/.local/bin, la cartella di uv: decide l'elenco dei tool uv.
+  const uv = uvManaged(executable, exec, platform, root) ? uvHeadroomVersion(exec, root) : null;
+  return uv ? updateUvHeadroom(uv, get, exec, platform, apply, root) : updatePipHeadroom(executable, get, exec, platform, apply, root);
 }
 async function guard(operation) {
   try { return await operation(); }

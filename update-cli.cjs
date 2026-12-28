@@ -37,12 +37,12 @@ function repairEcc(root, { repairManagedEccRuntime: repair }) {
   }
 }
 const silent = status => !status.version && !status.error;
-// Le righe Headroom vuote si omettono: senza eseguibile tutte, altrimenti quella senza versione se l'altra ne ha una.
+// Le righe Headroom vuote si omettono: quella di progetto (headroom) sempre; quella della CLI (headroomCli) solo con eseguibile e senza versione di progetto.
 function visible(name, status, results, executable) {
   if (name !== 'headroom' && name !== 'headroomCli') return true;
   if (!silent(status)) return true;
-  const other = results[name === 'headroom' ? 'headroomCli' : 'headroom'];
-  return Boolean(executable) && !(other && other.version);
+  if (name === 'headroom') return false;
+  return Boolean(executable) && !results.headroom?.version;
 }
 // Toglie l'hook RTK autonomo dai settings utente: true se il ritiro è fallito.
 function retireUser(tools, executable) {

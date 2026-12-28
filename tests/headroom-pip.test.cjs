@@ -22,7 +22,8 @@ const tail = ' Chiudi le sessioni Headroom aperte e rilancia caronte update.';
 
 // Headroom esterno con pip: interprete, launcher, exec e get finti, nessuna rete né pip reali.
 function fake(t, { dir = 'bin', states, release = 'v0.46.0', versionOut = 'headroom, version 0.28.0', versionStatus = 0,
-  install = { status: 0, stdout: '', stderr: '' }, onInstall, running = 0, launcher } = {}) {
+  install = { status: 0, stdout: '', stderr: '' }, onInstall, running = 0, launcher,
+  uv = () => ({ status: 1, stdout: '', stderr: '' }) } = {}) {
   const home = temp(t);
   const python = put(path.join(home, dir, 'python'));
   const executable = put(path.join(home, dir, 'headroom'), launcher ?? '#!' + python + '\n');
@@ -30,7 +31,7 @@ function fake(t, { dir = 'bin', states, release = 'v0.46.0', versionOut = 'headr
   const calls = [];
   const exec = (exe, args, cwd) => {
     calls.push({ exe, args, cwd });
-    if (exe === 'uv') return { status: 1, stdout: '', stderr: '' };
+    if (exe === 'uv') return uv(args);
     if (exe === 'powershell') return running === 'fail' ? { status: 1, stdout: '', stderr: 'x' } : { status: 0, stdout: running + '\n' };
     if (exe === python && args[1] === '-c') {
       const state = queue.length > 1 ? queue.shift() : queue[0];
@@ -70,6 +71,20 @@ test('pip --user: --user segue subito install', async t => {
   const args = installs(f)[0].args;
   assert.deepEqual(args, installArgs('0.46.0', true));
   assert.equal(args[args.indexOf('install') + 1], '--user');
+});
+
+test('pip --user nella cartella di uv: uv installato ma senza headroom-ai, si aggiorna con pip', async t => {
+  const f = fake(t, {
+    states: [{ version: '0.28.0', installer: 'pip', user: true, direct: false }, { version: '0.46.0', installer: 'pip', user: true, direct: false }],
+    uv: args => args.join(' ') === 'tool dir --bin'
+      ? { status: 0, stdout: path.dirname(f.executable) + '\n', stderr: '' }
+      : args.join(' ') === 'tool list' ? { status: 0, stdout: 'altro v1.0.0\n', stderr: '' } : { status: 1, stdout: '', stderr: '' },
+  });
+  assert.deepEqual(await f.run(['headroomCli'], 'linux'), { version: '0.46.0', changed: true });
+  const uvCalls = f.calls.filter(call => call.exe === 'uv').map(call => call.args.join(' '));
+  assert.deepEqual(uvCalls, ['tool dir --bin', 'tool list']);
+  assert.ok(!uvCalls.some(call => call.includes('upgrade')));
+  assert.deepEqual(installs(f).map(call => call.args), [installArgs('0.46.0', true)]);
 });
 
 test('solo verifica: pending senza installare', async t => {
