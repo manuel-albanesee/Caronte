@@ -46,9 +46,15 @@ while (!fs.existsSync(path.join(barrier, 'go-' + name))) {
   if (Date.now() - start > ${WAIT_MS}) { out({ ok: false, timeout: true }); process.exit(3); }
   sleep(1);
 }
+// FV_BUSY vuol dire «riprova»: con Git lento il lock resta occupato oltre il secondo di attesa. Chi perde deve arrivare al suo esito vero.
+function patient(action) {
+  for (let left = 7; ; left--) {
+    try { return action(); } catch (error) { if (error.code !== 'FV_BUSY' || left === 0) throw error; sleep(10); }
+  }
+}
 try {
   if (op === 'enforce') delivery.enforceWorker(root, data);
-  else if (op === 'authorize') delivery.authorize(root, data.id, data.event);
+  else if (op === 'authorize') patient(() => delivery.authorize(root, data.id, data.event));
   else throw Error('operazione ignota ' + op);
   out({ ok: true });
 } catch (error) {
