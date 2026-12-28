@@ -1,0 +1,348 @@
+TAP version 13
+# Subtest: la SessionStart applica solo ECC; FastSkillRetrieval e Headroom sono segnalati
+ok 1 - la SessionStart applica solo ECC; FastSkillRetrieval e Headroom sono segnalati
+  ---
+  duration_ms: 2.772248
+  type: 'test'
+  ...
+# Subtest: FastSkillRetrieval senza release segue il ramo predefinito, solo in avanti, e reinstalla con caronte update
+ok 2 - FastSkillRetrieval senza release segue il ramo predefinito, solo in avanti, e reinstalla con caronte update
+  ---
+  duration_ms: 7.066565
+  type: 'test'
+  ...
+# Subtest: Headroom del progetto: release stabile, stessa major, installazione verificata con caronte update
+ok 3 - Headroom del progetto: release stabile, stessa major, installazione verificata con caronte update
+  ---
+  duration_ms: 2.228537
+  type: 'test'
+  ...
+# Subtest: caronte update rifiuta un progetto senza installazione e opzioni sconosciute; l’aiuto lo documenta
+ok 4 - caronte update rifiuta un progetto senza installazione e opzioni sconosciute; l’aiuto lo documenta
+  ---
+  duration_ms: 93.379421
+  type: 'test'
+  ...
+# Subtest: startSync aggiorna la CLI Headroom installata con uv
+ok 5 - startSync aggiorna la CLI Headroom installata con uv
+  ---
+  duration_ms: 1.696239
+  type: 'test'
+  ...
+# Subtest: startSync riconosce l’interprete sotto la cartella dei tool uv
+ok 6 - startSync riconosce l’interprete sotto la cartella dei tool uv
+  ---
+  duration_ms: 0.834699
+  type: 'test'
+  ...
+# Subtest: startSync non tocca un eseguibile non gestito da uv
+ok 7 - startSync non tocca un eseguibile non gestito da uv
+  ---
+  duration_ms: 1.125317
+  type: 'test'
+  ...
+# Subtest: startSync rifiuta il cambio di major della CLI uv senza aggiornarla
+ok 8 - startSync rifiuta il cambio di major della CLI uv senza aggiornarla
+  ---
+  duration_ms: 0.730247
+  type: 'test'
+  ...
+# Subtest: startSync segnala un upgrade uv fallito e mantiene la versione in uso
+ok 9 - startSync segnala un upgrade uv fallito e mantiene la versione in uso
+  ---
+  duration_ms: 0.895745
+  type: 'test'
+  ...
+# Subtest: startSync rimanda l’upgrade uv se Headroom è in uso (win32)
+ok 10 - startSync rimanda l’upgrade uv se Headroom è in uso (win32)
+  ---
+  duration_ms: 1.053777
+  type: 'test'
+  ...
+# Subtest: startSync rimanda l’upgrade uv se non verifica i processi Headroom (win32)
+ok 11 - startSync rimanda l’upgrade uv se non verifica i processi Headroom (win32)
+  ---
+  duration_ms: 1.282985
+  type: 'test'
+  ...
+# Subtest: startSync aggiorna la CLI uv senza processi attivi e controlla la cartella del tool (win32)
+ok 12 - startSync aggiorna la CLI uv senza processi attivi e controlla la cartella del tool (win32)
+  ---
+  duration_ms: 1.188367
+  type: 'test'
+  ...
+# Subtest: startSync non interroga powershell fuori da Windows
+ok 13 - startSync non interroga powershell fuori da Windows
+  ---
+  duration_ms: 0.82823
+  type: 'test'
+  ...
+# Subtest: startSync applica FastSkillRetrieval
+ok 14 - startSync applica FastSkillRetrieval
+  ---
+  duration_ms: 1.536966
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto (win32): già all’ultima versione
+ok 15 - runtime Headroom del progetto (win32): già all’ultima versione
+  ---
+  duration_ms: 1.849752
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto (win32): installa e verifica headroom.exe
+ok 16 - runtime Headroom del progetto (win32): installa e verifica headroom.exe
+  ---
+  duration_ms: 1.398491
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto (win32): ogni causa di fallimento da sola dà l’errore completo
+ok 17 - runtime Headroom del progetto (win32): ogni causa di fallimento da sola dà l’errore completo
+  ---
+  duration_ms: 4.170173
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto (linux): già all’ultima versione
+ok 18 - runtime Headroom del progetto (linux): già all’ultima versione
+  ---
+  duration_ms: 0.765178
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto (linux): installa e verifica headroom
+ok 19 - runtime Headroom del progetto (linux): installa e verifica headroom
+  ---
+  duration_ms: 0.922763
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto (linux): ogni causa di fallimento da sola dà l’errore completo
+ok 20 - runtime Headroom del progetto (linux): ogni causa di fallimento da sola dà l’errore completo
+  ---
+  duration_ms: 3.444786
+  type: 'test'
+  ...
+# Subtest: runtime Headroom del progetto: la sola verifica e un runtime illeggibile non installano
+ok 21 - runtime Headroom del progetto: la sola verifica e un runtime illeggibile non installano
+  ---
+  duration_ms: 1.592369
+  type: 'test'
+  ...
+# Subtest: CLI uv: già all’ultima versione e sola verifica non lanciano upgrade
+ok 22 - CLI uv: già all’ultima versione e sola verifica non lanciano upgrade
+  ---
+  duration_ms: 1.292342
+  type: 'test'
+  ...
+# Subtest: CLI uv: ogni esito di upgrade non riuscito dà l’errore completo
+ok 23 - CLI uv: ogni esito di upgrade non riuscito dà l’errore completo
+  ---
+  duration_ms: 6.783998
+  type: 'test'
+  ...
+# Subtest: CLI uv (win32): senza verifica dei processi l’upgrade è rinviato
+ok 24 - CLI uv (win32): senza verifica dei processi l’upgrade è rinviato
+  ---
+  duration_ms: 2.719304
+  type: 'test'
+  ...
+# Subtest: startSync senza eseguibile non gestisce nessuna CLI e aggiorna il runtime vecchio del progetto
+ok 25 - startSync senza eseguibile non gestisce nessuna CLI e aggiorna il runtime vecchio del progetto
+  ---
+  duration_ms: 1.257218
+  type: 'test'
+  ...
+# Subtest: sync senza cache restituisce la versione ECC del manifest
+ok 26 - sync senza cache restituisce la versione ECC del manifest
+  ---
+  duration_ms: 0.47292
+  type: 'test'
+  ...
+# Subtest: sync crea la cartella cache mancante e scrive status.json con checkedAt e gli stessi stati
+ok 27 - sync crea la cartella cache mancante e scrive status.json con checkedAt e gli stessi stati
+  ---
+  duration_ms: 1.399757
+  type: 'test'
+  ...
+# Subtest: pip normale: installa la versione successiva con lo stesso interprete dalla cartella utente
+ok 28 - pip normale: installa la versione successiva con lo stesso interprete dalla cartella utente
+  ---
+  duration_ms: 4.296288
+  type: 'test'
+  ...
+# Subtest: pip --user: --user segue subito install
+ok 29 - pip --user: --user segue subito install
+  ---
+  duration_ms: 0.856027
+  type: 'test'
+  ...
+# Subtest: pip --user nella cartella di uv: uv installato ma senza headroom-ai, si aggiorna con pip
+ok 30 - pip --user nella cartella di uv: uv installato ma senza headroom-ai, si aggiorna con pip
+  ---
+  duration_ms: 1.223756
+  type: 'test'
+  ...
+# Subtest: solo verifica: pending senza installare
+ok 31 - solo verifica: pending senza installare
+  ---
+  duration_ms: 0.823654
+  type: 'test'
+  ...
+# Subtest: già all’ultima versione: nessuna azione
+ok 32 - già all’ultima versione: nessuna azione
+  ---
+  duration_ms: 0.903326
+  type: 'test'
+  ...
+# Subtest: altri gestori e installazione diretta: solo un suggerimento, mai pip
+ok 33 - altri gestori e installazione diretta: solo un suggerimento, mai pip
+  ---
+  duration_ms: 3.860254
+  type: 'test'
+  ...
+# Subtest: launcher senza python o file mancante: stesso suggerimento; --version illeggibile o fallito: versione nulla
+ok 34 - launcher senza python o file mancante: stesso suggerimento; --version illeggibile o fallito: versione nulla
+  ---
+  duration_ms: 2.351068
+  type: 'test'
+  ...
+# Subtest: major diverso: errore e nessun pip
+ok 35 - major diverso: errore e nessun pip
+  ---
+  duration_ms: 0.901148
+  type: 'test'
+  ...
+# Subtest: installazione fallita: errore con causa e comando manuale, percorso con spazi tra virgolette
+ok 36 - installazione fallita: errore con causa e comando manuale, percorso con spazi tra virgolette
+  ---
+  duration_ms: 2.637329
+  type: 'test'
+  ...
+# Subtest: pip riesce ma l’installazione non è verificabile
+ok 37 - pip riesce ma l’installazione non è verificabile
+  ---
+  duration_ms: 1.518401
+  type: 'test'
+  ...
+# Subtest: win32: installa solo se nessun processo Headroom è in uso; lo script PowerShell è esatto
+ok 38 - win32: installa solo se nessun processo Headroom è in uso; lo script PowerShell è esatto
+  ---
+  duration_ms: 2.395191
+  type: 'test'
+  ...
+# Subtest: l’eseguibile nel venv di progetto non si tocca; una cartella simile sì
+ok 39 - l’eseguibile nel venv di progetto non si tocca; una cartella simile sì
+  ---
+  duration_ms: 1.246975
+  type: 'test'
+  ...
+# Subtest: launcherPython: script, binario con byte nulli, più \#!, virgolette, nome non ASCII, env, inesistente, già python
+ok 40 - launcherPython: script, binario con byte nulli, più \#!, virgolette, nome non ASCII, env, inesistente, già python
+  ---
+  duration_ms: 0.813469
+  type: 'test'
+  ...
+# Subtest: script di stato reale con python3
+ok 41 - script di stato reale con python3
+  ---
+  duration_ms: 419.92315
+  type: 'test'
+  ...
+# Subtest: opzioni di installazione: valori predefiniti, percorsi con nome e sola lettura
+ok 42 - opzioni di installazione: valori predefiniti, percorsi con nome e sola lettura
+  ---
+  duration_ms: 1.468785
+  type: 'test'
+  ...
+# Subtest: opzioni di installazione non valide: uso stampato, scelta di Headroom ambigua spiegata
+ok 43 - opzioni di installazione non valide: uso stampato, scelta di Headroom ambigua spiegata
+  ---
+  duration_ms: 0.456688
+  type: 'test'
+  ...
+# Subtest: aiuto e aggiornamento automatico non installano nulla
+ok 44 - aiuto e aggiornamento automatico non installano nulla
+  ---
+  duration_ms: 0.631721
+  type: 'test'
+  ...
+# Subtest: una versione di Node.js precedente alla 22 è rifiutata
+ok 45 - una versione di Node.js precedente alla 22 è rifiutata
+  ---
+  duration_ms: 0.660475
+  type: 'test'
+  ...
+# Subtest: --verify: verificato solo se ogni parte è presente e niente cambierebbe
+ok 46 - --verify: verificato solo se ogni parte è presente e niente cambierebbe
+  ---
+  duration_ms: 1.01374
+  type: 'test'
+  ...
+# Subtest: --dry-run mostra il riepilogo ed esce con 0 anche con parti mancanti
+ok 47 - --dry-run mostra il riepilogo ed esce con 0 anche con parti mancanti
+  ---
+  duration_ms: 0.20927
+  type: 'test'
+  ...
+# Subtest: installazione: conclusa, già aggiornata o incompleta con uscita 1
+ok 48 - installazione: conclusa, già aggiornata o incompleta con uscita 1
+  ---
+  duration_ms: 1.287033
+  type: 'test'
+  ...
+# Subtest: ritiro dell’hook RTK utente: dopo l’installazione e prima del formale, con gli argomenti attesi
+ok 49 - ritiro dell’hook RTK utente: dopo l’installazione e prima del formale, con gli argomenti attesi
+  ---
+  duration_ms: 0.327317
+  type: 'test'
+  ...
+# Subtest: errore del ritiro: stato errore, uscita 1 e installazione incompleta
+ok 50 - errore del ritiro: stato errore, uscita 1 e installazione incompleta
+  ---
+  duration_ms: 0.282185
+  type: 'test'
+  ...
+# Subtest: messaggi sull’hook RTK utente: rimosso con copia e nota, solo nell’installazione vera
+ok 51 - messaggi sull’hook RTK utente: rimosso con copia e nota, solo nell’installazione vera
+  ---
+  duration_ms: 0.279274
+  type: 'test'
+  ...
+# Subtest: stato di una dipendenza: aggiornata, fallita, assente, in attesa, già all'ultima
+ok 52 - stato di una dipendenza: aggiornata, fallita, assente, in attesa, già all'ultima
+  ---
+  duration_ms: 0.112203
+  type: 'test'
+  ...
+# Subtest: caronte update: kit, dipendenze, TLA+ e Z3 in ordine; un errore qualsiasi dà uscita 1 senza fermare il resto
+ok 53 - caronte update: kit, dipendenze, TLA+ e Z3 in ordine; un errore qualsiasi dà uscita 1 senza fermare il resto
+  ---
+  duration_ms: 1.333294
+  type: 'test'
+  ...
+# Subtest: caronte update: righe Headroom, assenza e hint
+ok 54 - caronte update: righe Headroom, assenza e hint
+  ---
+  duration_ms: 0.748894
+  type: 'test'
+  ...
+# Subtest: caronte update: ritiro dell’hook RTK autonomo
+ok 55 - caronte update: ritiro dell’hook RTK autonomo
+  ---
+  duration_ms: 0.53756
+  type: 'test'
+  ...
+# Subtest: caronte update rifiuta opzioni e progetti senza installazione
+ok 56 - caronte update rifiuta opzioni e progetti senza installazione
+  ---
+  duration_ms: 0.239406
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 507.643054
+OK .icm/solo-headroom/02_aggiornamento
+verify 02 ok
