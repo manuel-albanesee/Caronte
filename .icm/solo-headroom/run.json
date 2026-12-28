@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "runId": "solo-headroom-001",
+  "objective": "Caronte usa solo Headroom recente e spegne RTK: il kit non installa, non avvia e non registra più RTK, toglie gli hook RTK autonomi puri (settings utente solo con comando dell'utente e Headroom pronto, con copia), migra la registrazione GateGuard vecchia, e caronte update aggiorna anche un Headroom esterno installato con pip o mostra versione e comando. Base Git a7444ee3, decisione in input/decisione.md (D1-D10, E1-E8, c1-c8), fatti in input/fatti.md. File condivisi tra fasi (caronte.cjs, previous-files.json, tests/install-cli.test.cjs) sono output della sola fase 03. Solo test mirati, crapper e mutator light; suite completa solo all'orchestratore.",
+  "stages": [
+    {
+      "id": "01_rtk-fuori",
+      "objective": "Fase 01 di decisione.md (D1-D10, E1-E3) ed E6 per la parte in headroom-setup.cjs (export selectHeadroom): RTK fuori dal kit, hook RTK autonomi puri ritirati, GateGuard da solo su Bash, regole allow senza rtk, Headroom 0.46.0 fissato.",
+      "contract": ".icm/solo-headroom/01_rtk-fuori/CONTEXT.md",
+      "inputs": [
+        ".icm/solo-headroom/input/decisione.md",
+        ".icm/solo-headroom/input/fatti.md"
+      ],
+      "outputs": [
+        "rtk-setup.cjs",
+        "rtk-permissions.cjs",
+        "install.cjs",
+        "headroom-setup.cjs",
+        ".claude/hooks/gateguard-rtk.cjs",
+        ".claude/hooks/sync-dependencies.cjs",
+        ".claude/routing/caronte-home.cjs",
+        "tests/rtk-autonomo.test.cjs",
+        "tests/rtk-allow.test.cjs",
+        "tests/headroom-start.test.cjs",
+        "tests/caronte-home.test.cjs",
+        "tests/routing.test.cjs",
+        ".icm/solo-headroom/01_rtk-fuori/output/quality.json",
+        ".icm/solo-headroom/01_rtk-fuori/output/review.json",
+        ".icm/solo-headroom/01_rtk-fuori/output/solo-headroom-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const read=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8'):fail(f+' assente');for(const f of ['rtk-setup.cjs','install.cjs']){const t=read(f);if(t.toLowerCase().includes('winget'))fail(f+' contiene winget (D6)');if(t.includes('Sequenza GateGuard'))fail(f+' contiene Sequenza GateGuard (D9)')}if(read('.claude/hooks/gateguard-rtk.cjs').includes('spawnSync'))fail('gateguard-rtk.cjs contiene spawnSync: lancia ancora un processo (D8)');const HO='.icm/solo-headroom/01_rtk-fuori/output/solo-headroom-001/handoff.md';if(!/^Dryer: [0-9]+ coppie toccate, [0-9]+ motivate, [0-9]+ non toccate, log [0-9a-f]{12}/m.test(read(HO)))fail('handoff senza riga Dryer nel formato richiesto');const t=cp.spawnSync(process.execPath,['--test','tests/rtk-autonomo.test.cjs','tests/rtk-allow.test.cjs','tests/install-cli.test.cjs','tests/headroom-start.test.cjs','tests/caronte-home.test.cjs','tests/routing.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/solo-headroom/01_rtk-fuori','--tests','tests/rtk-autonomo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_aggiornamento",
+      "objective": "Fase 02 di decisione.md (E4-E8): caronte update senza RTK, aggiorna un Headroom esterno (uv o pip, anche --user) o mostra versione e comando, e ritira l'hook RTK autonomo dei settings utente.",
+      "contract": ".icm/solo-headroom/02_aggiornamento/CONTEXT.md",
+      "inputs": [
+        ".icm/solo-headroom/input/decisione.md",
+        ".icm/solo-headroom/input/fatti.md",
+        ".icm/solo-headroom/01_rtk-fuori/output/solo-headroom-001/handoff.md",
+        "headroom-setup.cjs",
+        "rtk-setup.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/dependencies.cjs",
+        "update-cli.cjs",
+        "tests/dependencies.test.cjs",
+        "tests/headroom-pip.test.cjs",
+        ".icm/solo-headroom/02_aggiornamento/output/quality.json",
+        ".icm/solo-headroom/02_aggiornamento/output/review.json",
+        ".icm/solo-headroom/02_aggiornamento/output/solo-headroom-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_rtk-fuori"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const read=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8'):fail(f+' assente');if(read('.claude/routing/dependencies.cjs').includes('rtk-ai'))fail('dependencies.cjs contiene rtk-ai: aggiornamento RTK ancora presente');const HO='.icm/solo-headroom/02_aggiornamento/output/solo-headroom-001/handoff.md';if(!/^Dryer: [0-9]+ coppie toccate, [0-9]+ motivate, [0-9]+ non toccate, log [0-9a-f]{12}/m.test(read(HO)))fail('handoff senza riga Dryer nel formato richiesto');const t=cp.spawnSync(process.execPath,['--test','tests/headroom-pip.test.cjs','tests/dependencies.test.cjs','tests/install-cli.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/solo-headroom/02_aggiornamento','--tests','tests/headroom-pip.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "03_documenti",
+      "objective": "Fase 03 di decisione.md: CLAUDE.md senza RTK (GateGuard e FSR restano), documenti utente, testo KEPT di rollback.cjs, nuova prima sezione di CHANGELOG.md, nuova decisione in docs/decisioni; chiusura dei file condivisi caronte.cjs, previous-files.json e tests/install-cli.test.cjs.",
+      "contract": ".icm/solo-headroom/03_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/solo-headroom/input/decisione.md",
+        ".icm/solo-headroom/input/fatti.md",
+        ".icm/solo-headroom/01_rtk-fuori/output/solo-headroom-001/handoff.md",
+        ".icm/solo-headroom/02_aggiornamento/output/solo-headroom-001/handoff.md",
+        "tests/regole-sviluppo.test.cjs",
+        "tools/ptc-local/decision-search.cjs"
+      ],
+      "outputs": [
+        "CLAUDE.md",
+        "README.md",
+        "README.it.md",
+        "GUIDA.md",
+        "DIPENDENZE.md",
+        "TECHNICAL.md",
+        "INSTALL_PROMPT.md",
+        "NOTICE.md",
+        "TELEMETRY.md",
+        ".claude/skills/ub-mode/SKILL.md",
+        "rollback.cjs",
+        "CHANGELOG.md",
+        "docs/decisioni/headroom-senza-rtk.md",
+        "caronte.cjs",
+        "previous-files.json",
+        "tests/install-cli.test.cjs",
+        ".icm/solo-headroom/03_documenti/output/solo-headroom-001/handoff.md"
+      ],
+      "dependsOn": [
+        "02_aggiornamento"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const fail=m=>{console.error('verify 03: '+m);process.exit(1)};const read=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8'):fail(f+' assente');const NL=String.fromCharCode(10),CR=String.fromCharCode(13);if(/(^|[^A-Za-z0-9_])RTK([^A-Za-z0-9]|$)/m.test(read('CLAUDE.md')))fail('CLAUDE.md contiene ancora la parola RTK');const cl=read('CHANGELOG.md').split(CR+NL).join(NL);const a=cl.indexOf(NL+'## ');if(a<0)fail('CHANGELOG.md senza sezioni');const b=cl.indexOf(NL+'## ',a+1);const first=b<0?cl.slice(a):cl.slice(a,b);for(const x of ['Headroom','RTK','pip'])if(!first.includes(x))fail('prima sezione di CHANGELOG.md senza '+x);const HO='.icm/solo-headroom/03_documenti/output/solo-headroom-001/handoff.md';if(!read(HO).trim())fail('handoff vuoto');const d=cp.spawnSync(process.execPath,['tools/ptc-local/decision-search.cjs','--check'],{stdio:'inherit'});if(d.status!==0)fail('decision-search --check fallito');const t=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs','tests/install-cli.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti');console.log('verify 03 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
