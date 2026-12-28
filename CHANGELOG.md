@@ -1,5 +1,12 @@
 # Changelog
 
+## Giro completo finale della Software Factory
+
+- Misurati i 24 file della Software Factory rimasti fuori dal giro formale: 2194 mutanti, 2178 uccisi dai test esistenti, 4 da tre test nuovi (`rules.cjs`, `lint-backlog.cjs`, `lint.cjs`) e 12 equivalenti motivati. Crapper al massimo 9.
+- Tolte dieci funzioni di aiuto copiate in sei file di test, ora si usano `put` e `tmpDir` di `tests/helpers/lint-fixture.cjs`. Le coppie viste da Dryer in quei file passano da 17 a 0.
+- `put` accetta un testo assente e scrive un file vuoto.
+- Il dettaglio per file è in `docs/confronto-formale.md`, sezione «Giro completo finale». Il codice di produzione non è cambiato.
+
 ## Requisiti con versione
 
 - Un requisito è un file Markdown in `docs/requisiti/` con criteri a riga singola e una sezione `## Accettazioni`. Ogni accettazione porta il digest del testo del criterio: se il testo cambia, il criterio torna da rivalutare.
