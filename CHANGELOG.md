@@ -7,6 +7,15 @@
 - `put` accetta un testo assente e scrive un file vuoto.
 - Il dettaglio per file è in `docs/confronto-formale.md`, sezione «Giro completo finale». Il codice di produzione non è cambiato.
 
+## Regole di conferma e hook RTK autonomi
+
+- Le 8 regole ask con asterisco interno usavano il suffisso `:*`. Claude Code 2.1.358 lo tratta come testo letterale, quindi il comando `apply` di `delivery.cjs` partiva senza conferma se un'altra regola lo consentiva. Ora la forma è `apply*`.
+- Installazione e aggiornamento tolgono da `.claude/settings.local.json` solo le 8 regole vecchie del kit. Le regole dell'utente restano.
+- Il messaggio di conflitto RTK nomina ogni file che contiene un hook RTK autonomo, per esempio `.claude/settings.json` e `.claude/settings.local.json`.
+- Viene riconosciuto anche l'hook che lancia rtk tramite una variabile, se il comando cita rtk.
+- Limite: una variabile che non cita rtk, come `"$RTK_BIN" hook claude`, non è riconosciuta.
+- Limiti: le regole `PowerShell` hanno la stessa forma e seguono la documentazione, ma non sono state provate. L'avviso di avvio di `sync-dependencies` non nomina ancora il file.
+
 ## Requisiti con versione
 
 - Un requisito è un file Markdown in `docs/requisiti/` con criteri a riga singola e una sezione `## Accettazioni`. Ogni accettazione porta il digest del testo del criterio: se il testo cambia, il criterio torna da rivalutare.
