@@ -1,5 +1,13 @@
 # Changelog
 
+## `caronte start` e l'hook RTK di Headroom
+
+- Headroom fino alla 0.33.0 eseguiva `rtk init --global` a ogni avvio e riscriveva l'hook RTK autonomo `rtk hook claude` in `~/.claude/settings.json`, che bloccava `caronte install-project`.
+- Ora `caronte start` aggiunge `--no-rtk` a `headroom wrap claude` quando l'aiuto di Headroom lo elenca. Le versioni dalla 0.34.0 non lo elencano e non cambiano.
+- Se l'utente ha già scelto con `--no-context-tool`, `--no-rtk`, `--context-tool` o `HEADROOM_CONTEXT_TOOL`, la scelta resta.
+- Se l'aiuto non risponde, l'avvio continua.
+- Limite: un hook già scritto non viene tolto, `headroom wrap claude` lanciato senza Caronte non è protetto, e ogni avvio lancia Headroom una volta in più (circa 0,3 s misurati su Linux).
+
 ## Un solo diniego con tutti i requisiti mancanti del brief
 
 - Un brief negato riceve un solo diniego. Il diniego si apre con il primo errore e aggiunge «Correggi insieme anche» con gli altri requisiti mancanti, per esempio `ECC_QUERY`, `INPUT_FILES` e `ROUTING`.

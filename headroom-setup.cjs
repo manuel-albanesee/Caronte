@@ -275,8 +275,8 @@ async function syncDependencies(root, executable, deps) {
 }
 
 function exitCodeFor(code, signal) {
-  const { constants } = os;
-  return code !== null && code >= 0 ? code : signal ? 128 + (constants.signals[signal] ?? 0) : 1;
+  if (code !== null && code >= 0) return code;
+  return signal ? 128 + (os.constants.signals[signal] ?? 0) : 1;
 }
 
 function watchChild(child, log) {
@@ -305,7 +305,7 @@ async function startHeadroom(root, args, deps = startDependencies()) {
   const python = split.pythonOption === undefined ? undefined : resolveHeadroomPython(split.pythonOption);
   const executable = selectExecutable(root, settings, python);
   if (deps.repairManagedEccRuntime(root)) deps.log('Caronte | Ripristinate le dipendenze Node di ECC.');
-  await syncDependencies(root, python ?? executable, deps);
+  await syncDependencies(root, executable, deps);
   await deps.showLogo();
   deps.log('Caronte | Avvio Headroom ' + (python ? 'tramite Python da ' : 'da ') + executable);
   const env = launchEnvironment(root, settings, split.wrapOptions);

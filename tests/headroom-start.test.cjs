@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { spawnSync } = require('node:child_process');
@@ -50,6 +49,9 @@ test('T3: una scelta già fatta prima di -- evita la prova', () => {
     assert.deepEqual(out, ['wrap', 'claude', option, '--verbose']);
     assert.deepEqual(calls, []);
   }
+  const dashed = launch(['--no-rtk', '--', 'x'], ok(help028));
+  assert.deepEqual(dashed.out, ['wrap', 'claude', '--no-rtk', '--', 'x']);
+  assert.deepEqual(dashed.calls, []);
 });
 
 test('T4: quello che segue -- non conta', () => {
@@ -138,7 +140,7 @@ function fakeDeps(root, events, over = {}) {
     repairManagedEccRuntime: () => { events.push('ecc'); return false; },
     startSync: async (r, e) => { events.push('sync:' + e); return {}; },
     showLogo: async () => { events.push('logo'); },
-    run: (r, e, args) => { events.push('probe'); return ok(help028); },
+    run: () => { events.push('probe'); return ok(help028); },
     spawn: (e, args, options) => { events.push('spawn'); deps.spawned = { e, args, options }; return child; },
     log: m => events.push('log:' + m),
     ...over,
@@ -182,12 +184,21 @@ test('T9: senza .git niente aggiornamento; doppio --headroom-python; eseguibile 
   const empty = tempDir(t);
   const saved = process.env.PATH;
   const home = process.env.HOME;
+  const savedHeadroom = process.env.CARONTE_HEADROOM_PATH;
   process.env.PATH = empty;
   process.env.HOME = empty;
   try {
+    delete process.env.CARONTE_HEADROOM_PATH;
+    await assert.rejects(setup.startHeadroom(empty, [], fakeDeps(empty, []).deps), { message: 'Headroom assente. Esegui caronte install-project nella root del progetto.' });
+    put(empty, '.claude/settings.local.json', { env: { CARONTE_HEADROOM_PATH: '' } });
+    process.env.CARONTE_HEADROOM_PATH = localHeadroom(t).file;
     const none = fakeDeps(empty, []);
     await assert.rejects(setup.startHeadroom(empty, [], none.deps), { message: 'Headroom assente. Esegui caronte install-project nella root del progetto.' });
-  } finally { process.env.PATH = saved; process.env.HOME = home; }
+  } finally {
+    process.env.PATH = saved;
+    process.env.HOME = home;
+    if (savedHeadroom === undefined) delete process.env.CARONTE_HEADROOM_PATH; else process.env.CARONTE_HEADROOM_PATH = savedHeadroom;
+  }
 });
 
 test('T9: errore di startSync registrato e avvio che continua; stato di sync riportato', async t => {
@@ -242,5 +253,6 @@ test('T9: splitPythonOption e launchEnvironment', t => {
   assert.equal(kept.Path, 'x');
   assert.equal(setup.launchEnvironment(root, { env: { CARONTE_RTK_EXECUTABLE: 'relativo' } }, [], { PATH: 'p' }).PATH, 'p');
   assert.equal(setup.launchEnvironment(root, { env: { CARONTE_RTK_EXECUTABLE: path.join(root, 'manca') } }, [], { PATH: 'p' }).PATH, 'p');
+  assert.deepEqual(setup.splitPythonOption(['--', '--headroom-python']), { args: ['--', '--headroom-python'], wrapOptions: [], pythonOption: undefined });
   assert.equal(typeof setup.startDependencies().run, 'function');
 });
