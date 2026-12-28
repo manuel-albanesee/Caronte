@@ -76,9 +76,13 @@ test('pip --user: --user segue subito install', async t => {
 test('pip --user nella cartella di uv: uv installato ma senza headroom-ai, si aggiorna con pip', async t => {
   const f = fake(t, {
     states: [{ version: '0.28.0', installer: 'pip', user: true, direct: false }, { version: '0.46.0', installer: 'pip', user: true, direct: false }],
-    uv: args => args.join(' ') === 'tool dir --bin'
-      ? { status: 0, stdout: path.dirname(f.executable) + '\n', stderr: '' }
-      : args.join(' ') === 'tool list' ? { status: 0, stdout: 'altro v1.0.0\n', stderr: '' } : { status: 1, stdout: '', stderr: '' },
+    uv: args => {
+      const replies = {
+        'tool dir --bin': { status: 0, stdout: path.dirname(f.executable) + '\n', stderr: '' },
+        'tool list': { status: 0, stdout: 'altro v1.0.0\n', stderr: '' },
+      };
+      return replies[args.join(' ')] ?? { status: 1, stdout: '', stderr: '' };
+    },
   });
   assert.deepEqual(await f.run(['headroomCli'], 'linux'), { version: '0.46.0', changed: true });
   const uvCalls = f.calls.filter(call => call.exe === 'uv').map(call => call.args.join(' '));

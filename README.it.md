@@ -31,7 +31,7 @@ L’ultima decisione serve solo se la correzione cambia il contratto. Il coordin
 
 **Skill retrieval e MCP.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indicizza in locale skill, agenti e comandi installati. Una ricerca BM25 seleziona dal catalogo ECC i candidati pertinenti. Tramite il server MCP `fsr`, l’agente può esaminare un risultato e caricarne le istruzioni quando servono. Il catalogo completo resta fuori dal prompt.
 
-**Budget di token.** Headroom gestisce il contesto come proxy di Claude Code. RTK filtra l’output della shell e Caronte può ridurre ulteriormente i log di build e test. Il kit limita anche i turni in base al ruolo. Il profilo di ricerca ne ha cinque, quello di implementazione con Sonnet dodici.
+**Budget di token.** Headroom gestisce il contesto come proxy di Claude Code e comprime l’output degli strumenti. Caronte può ridurre ulteriormente i log di build e test. Il kit limita anche i turni in base al ruolo. Il profilo di ricerca ne ha cinque, quello di implementazione con Sonnet dodici.
 
 **PTC locale di default.** Per un lookup singolo usa gli strumenti nativi (Read, Grep, Glob); quando un singolo Read o Grep non basta, gli agent di sola lettura senza Bash (ricerca-haiku, Explore, decisione-opus, reviewer ECC) possono usare il server MCP locale `ptc` (`mcp__ptc__ptc_run`) solo per tre ricette: `icm_summary`, `file_stats` e `multi_grep`. Nel contesto entra solo il risultato finale. Il server rifiuta con `E_SCOPE` le altre ricette e i piani liberi, che restano nel CLI (debug e banchi di misura). Il coordinatore non usa `ptc_run` (negato, `ptc_scope`): delega l'aggregazione a ricerca-haiku o usa gli strumenti nativi. Gli agent con Bash e quelli sconosciuti sono negati. Nessuna soglia numerica (il benchmark A/B non ha mostrato risparmio di token); `ptc_run` valida internamente, quindi `ptc_validate` non serve prima. Install e update lo registrano di default; con `CARONTE_PTC_MCP=off` lo disattivi. La PTC dell’API Anthropic resta opt-in. Ricette e interruttori: [docs/Caronte_PTC_Ricette.md](docs/Caronte_PTC_Ricette.md).
 
@@ -47,9 +47,9 @@ L’ultima decisione serve solo se la correzione cambia il contratto. Il coordin
 
 ## Isolamento degli agenti
 
-**GateGuard** controlla il comando Bash originale prima che RTK lo riscriva. Gli specialisti in sola lettura possono esaminare una patch senza modificarla. Per separare ulteriormente i processi, Caronte supporta sandbox opzionali con Sandlock su Linux e MXC su Windows. In modalità isolata l’accesso alla rete è negato per impostazione predefinita.
+**GateGuard** controlla il comando Bash originale prima che venga eseguito. Gli specialisti in sola lettura possono esaminare una patch senza modificarla. Per separare ulteriormente i processi, Caronte supporta sandbox opzionali con Sandlock su Linux e MXC su Windows. In modalità isolata l’accesso alla rete è negato per impostazione predefinita.
 
-**Permessi RTK.** Con RTK configurato, l'installazione aggiunge a `.claude/settings.local.json` 20 regole minime: lettura Git e `delivery.cjs plan|review|handoff` senza richiesta, `apply` e i comandi Git con `--output`, che scrivono file, con richiesta. Le regole proprie dell'utente non cambiano e quelle del kit si tolgono se RTK non è più configurato.
+**Permessi.** L'installazione aggiunge a `.claude/settings.local.json` 9 regole minime: `delivery.cjs plan|review|handoff` senza richiesta, `apply` e i comandi Git con `--output`, che scrivono file, con richiesta. Le regole proprie dell'utente non cambiano e le vecchie regole del kit con RTK si tolgono.
 
 **L’isolamento dei subagenti è disattivato per impostazione predefinita.** Controlla lo stato con `caronte isolate status`. Consulta le [configurazioni verificate e i limiti](docs/Caronte_Dossier_Accettazione_Isolamento.md) prima di attivarlo. Con ECC completo, Caronte ti avvisa una volta per sessione quando deleghi senza piano a un subagent che non è suo: non blocca nulla e ti invita ad attivare l'isolamento. Su Windows usa Caronte in WSL2 con Sandlock: il backend MXC non esegue ancora le consegne in isolamento.
 
@@ -66,7 +66,7 @@ Con `/caronte-panel` in Claude Code puoi seguire i subagenti attivi, l’avanzam
 
 ## Installazione
 
-Servono Git, Node.js 22+ con npm, Claude Code 2.1.327+ e Python 3.13. Su Windows, se manca RTK, il programma di installazione usa WinGet.
+Servono Git, Node.js 22+ con npm, Claude Code 2.1.327+ e Python 3.13.
 
 **1. Collega la CLI una volta sola.** Conserva il clone. Il comando continuerà a puntare a questa cartella.
 
@@ -84,7 +84,7 @@ caronte install-project
 caronte install-project --verify
 ```
 
-Cerca `"verified": true` nel riepilogo JSON. Se trovi `false`, controlla il campo `changed` e le voci relative a Headroom, FSR, RTK, TLA+ e Z3 (`formal`). Risolvi gli eventuali errori, poi ripeti installazione e verifica.
+Cerca `"verified": true` nel riepilogo JSON. Se trovi `false`, controlla il campo `changed` e le voci relative a Headroom, FSR, TLA+ e Z3 (`formal`). Risolvi gli eventuali errori, poi ripeti installazione e verifica.
 
 **3. Avvia Claude Code dallo stesso progetto.**
 

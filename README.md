@@ -31,7 +31,7 @@ The last step only matters if the fix changes the contract. A cheaper model can 
 
 **Skill retrieval & MCP.** [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) indexes installed skills, agents and commands locally. A BM25 search narrows the ECC catalogue to candidates for the current task. Through the `fsr` MCP server, agents can inspect a match and load its instructions on demand. The full catalogue stays out of the prompt.
 
-**Token budget.** Headroom manages context as a proxy for Claude Code. RTK filters shell output, then Caronte can further condense build and test logs. The kit also sets turn limits by role. Its research profile gets five turns, while its Sonnet implementation profile gets twelve.
+**Token budget.** Headroom manages context as a proxy for Claude Code. The Headroom proxy compresses tool output, then Caronte can further condense build and test logs. The kit also sets turn limits by role. Its research profile gets five turns, while its Sonnet implementation profile gets twelve.
 
 **Local PTC by default.** Use native tools (Read, Grep, Glob) for single lookups; when one Read or Grep is not enough, read-only agents without Bash (ricerca-haiku, Explore, decisione-opus, ECC reviewers) can use the local `ptc` MCP server (`mcp__ptc__ptc_run`) for three recipes only: `icm_summary`, `file_stats` and `multi_grep`. Only the final result enters the context. The server rejects other recipes and free-form plans with `E_SCOPE` (they remain in the CLI, for debugging and benchmarks). The coordinator never uses `ptc_run` (denied, `ptc_scope`): it delegates the aggregation to ricerca-haiku or uses native tools. Agents with Bash and unknown agents are denied. There is no numeric threshold (the A/B benchmark showed no token saving), and `ptc_run` validates internally, so `ptc_validate` is not needed first. Install and update register it by default; set `CARONTE_PTC_MCP=off` to opt out. The Anthropic API's own programmatic tool calling stays opt-in. Recipes and switches: [docs/Caronte_PTC_Ricette.md](docs/Caronte_PTC_Ricette.md).
 
@@ -47,9 +47,9 @@ The last step only matters if the fix changes the contract. A cheaper model can 
 
 ## Agent isolation
 
-**GateGuard** checks the original Bash command before RTK rewrites it. Read-only specialists can inspect a patch without editing it. For stronger separation, optional sandboxing supports Sandlock on Linux and MXC on Windows, with network access denied by default in isolated mode.
+**GateGuard** checks the original Bash command before the command runs. Read-only specialists can inspect a patch without editing it. For stronger separation, optional sandboxing supports Sandlock on Linux and MXC on Windows, with network access denied by default in isolated mode.
 
-**RTK permissions.** When RTK is configured, installation adds 20 minimal rules to `.claude/settings.local.json`: Git reads and `delivery.cjs plan|review|handoff` run without a prompt, while `apply` and Git commands with `--output`, which write files, ask first. Your own rules are untouched, and the kit rules are removed if RTK is no longer configured.
+**Permissions.** Installation adds 9 minimal rules to `.claude/settings.local.json`: `delivery.cjs plan|review|handoff` run without a prompt, while `apply` and Git commands with `--output`, which write files, ask first. Your own rules are untouched, and older kit rules are removed on update.
 
 **Worker isolation is off by default.** Check `caronte isolate status` before relying on confinement. Read the [tested configurations and limitations](docs/Caronte_Dossier_Accettazione_Isolamento.md) before enabling either backend. With full ECC, Caronte warns you once per session when you delegate without a plan to an agent it does not ship: nothing is blocked, and the notice suggests enabling isolation. On Windows, run Caronte in WSL2 with Sandlock: the MXC backend does not yet run isolated deliveries.
 
@@ -66,7 +66,7 @@ Open `/caronte-panel` in Claude Code to see active subagents, progress and estim
 
 ## Quick start
 
-You need Git, Node.js 22+ with npm, Claude Code 2.1.327+ and Python 3.13. On Windows, the installer uses WinGet if RTK is missing.
+You need Git, Node.js 22+ with npm, Claude Code 2.1.327+ and Python 3.13. Headroom 0.46.0 is installed if missing, and an existing one (PATH, uv, pip) is reused. A standalone RTK hook in your settings is removed on install and update, leaving a `.bak` copy next to user settings.
 
 **1. Link the CLI once.** Keep this clone on disk. The command points to it.
 
@@ -84,7 +84,7 @@ caronte install-project
 caronte install-project --verify
 ```
 
-Look for `"verified": true` in the JSON output. If it says `false`, check `changed` and the Headroom, FSR, RTK, TLA+ and Z3 (`formal`) entries in the report. Resolve any errors, then repeat installation and verification.
+Look for `"verified": true` in the JSON output. If it says `false`, check `changed` and the Headroom, FSR, `gateGuard`, `rtkHooks`, TLA+ and Z3 (`formal`) entries in the report. Resolve any errors, then repeat installation and verification.
 
 **3. Start Claude Code from the same project.**
 

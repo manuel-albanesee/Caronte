@@ -56,23 +56,22 @@ checks already present in Caronte are a separate feature.
 ## Test and build output filter
 
 Caronte uses Claude Code's synchronous `PostToolUse` hook to shorten verbose
-stdout from successful standalone test and build commands in Bash and
-compatible PowerShell responses. It considers stdout of at least 8 KiB and
-returns a replacement only when it removes at least 2 KiB. It keeps the
-beginning and end of the log, recognized warnings and summaries with
-surrounding lines, stderr, and the tool's status fields. Each omitted block
-has a visible marker. When Claude Code supplies a `persistedOutputPath`, the
-filter leaves that result untouched and the path is the recovery route. For a
-filtered result without a saved log path, rerun the same command with
-`rtk proxy <command>` if RTK is available, or redirect output to a log file and
-inspect that file. Failed runs, structured reports such as TAP or JSON,
+stdout from successful standalone test and build commands in Bash and compatible
+PowerShell responses. It considers stdout of at least 8 KiB and returns a
+replacement only when it removes at least 2 KiB. It keeps the beginning and end
+of the log, recognized warnings and summaries with surrounding lines, stderr,
+and the tool's status fields. Each omitted block has a visible marker. When
+Claude Code supplies a `persistedOutputPath`, the filter leaves that result
+untouched and the path is the recovery route. For a filtered result without a
+saved log path, rerun the same command with its output redirected to a log file
+and inspect that file. Failed runs, structured reports such as TAP or JSON,
 background tasks, and results already saved to a file keep their original
-output. The filter runs after RTK and also works when telemetry is off.
+output. The filter also works when telemetry is off.
 
-Use `rtk proxy <command>` when you need the original command's output and RTK
-is available. To turn off Caronte's filter for a project, add
-`"CARONTE_FILTER_BUILD_OUTPUT": "0"` to the `env` object in
-`.claude/settings.local.json` and start a new Claude Code session.
+Redirect the command's output to a log file when you need it in full. To turn
+off Caronte's filter for a project, add `"CARONTE_FILTER_BUILD_OUTPUT": "0"` to
+the `env` object in `.claude/settings.local.json` and start a new Claude Code
+session.
 
 ## How to read the report
 
@@ -106,8 +105,8 @@ is available. To turn off Caronte's filter for a project, add
   or an estimate of wasted tokens. The report does not infer token attribution
   for an individual tool call. To measure a token difference, compare two
   sessions with the same command, model, starting context, cache conditions,
-  and RTK settings. Change only the filter setting and compare request counts
-  and the four token categories under `usage`.
+  and Headroom settings. Change only the filter setting and compare request
+  counts and the four token categories under `usage`.
 - The worker's ordinary test result is reported as a targeted check. Running a
   check again after editing code is part of a normal delivery workflow.
 

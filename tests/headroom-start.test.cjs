@@ -131,7 +131,7 @@ test('T8: caronte start vero passa --no-rtk con un Headroom 0.28', t => {
   const result = spawnSync(process.execPath, [path.join(kit, 'caronte.cjs'), 'start', '--verbose'], { cwd: root, encoding: 'utf8', env });
   assert.equal(result.status, 23, result.stderr);
   const lines = fs.readFileSync(path.join(root, 'calls'), 'utf8').trim().split('\n');
-  assert.deepEqual(lines, ['["wrap","claude","--help"]', '["wrap","claude","--no-rtk","--verbose"]']);
+  assert.deepEqual(lines, ['["--version"]', '["wrap","claude","--help"]', '["wrap","claude","--no-rtk","--verbose"]']);
 });
 
 function fakeDeps(root, events, over = {}) {

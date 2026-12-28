@@ -4,7 +4,7 @@ Aggiornato il 26 dicembre 2026. Brief preparati dal coordinatore, ricerca e svil
 
 ## Installazione
 
-Servono Git, Node.js 22+, Python 3.13 (richiesto da FastSkillRetrieval) e Claude Code 2.1.327+. Per installare RTK su Windows serve WinGet se il binario manca.
+Servono Git, Node.js 22+, Python 3.13 (richiesto da FastSkillRetrieval) e Claude Code 2.1.327+.
 
 Nel clone permanente di Caronte esegui `npm link` una volta per collegare il comando `caronte` al clone. Da quel momento `git pull` aggiorna anche il comando collegato. L’installer mostra il percorso del clone e la revisione usata. Apri la root del progetto e lancia:
 
@@ -12,15 +12,15 @@ Nel clone permanente di Caronte esegui `npm link` una volta per collegare il com
 caronte install-project
 ```
 
-Il comando installa Caronte, ECC, Headroom, RTK e FastSkillRetrieval nella cartella corrente. FastSkillRetrieval è obbligatorio: viene scaricato dal [repository ufficiale](https://github.com/manuel-albanesee/FastSkillRetrieval) a una revisione fissata in `.caronte/.fsr/venv` e richiede Python 3.13. Senza di lui l’installazione risulta incompleta. All’avvio di ogni sessione costruisce o aggiorna in background l’indice `.caronte/.fsr/index/claude` (la prima volta circa 3 minuti); indicizzazione e suggerimenti non si disattivano. FastSkillRetrieval è registrato anche come server MCP `fsr` in `.mcp.json` del progetto (modalità registry) da `caronte install-project` e `caronte update`: i tool di lettura (`search_capabilities`, `plan_capabilities`, `prepare_capability_use`, `load_capability`, `read_capability_resource`, `registry_diagnostics`) sono consentiti senza richiesta in `.claude/settings.local.json`; i tool operatore (`discover_capabilities`, `inspect_capability_source`, `submit_capability_descriptor`, `publish_catalog`) chiedono conferma.
+Il comando installa Caronte, ECC, Headroom e FastSkillRetrieval nella cartella corrente. FastSkillRetrieval è obbligatorio: viene scaricato dal [repository ufficiale](https://github.com/manuel-albanesee/FastSkillRetrieval) a una revisione fissata in `.caronte/.fsr/venv` e richiede Python 3.13. Senza di lui l’installazione risulta incompleta. All’avvio di ogni sessione costruisce o aggiorna in background l’indice `.caronte/.fsr/index/claude` (la prima volta circa 3 minuti); indicizzazione e suggerimenti non si disattivano. FastSkillRetrieval è registrato anche come server MCP `fsr` in `.mcp.json` del progetto (modalità registry) da `caronte install-project` e `caronte update`: i tool di lettura (`search_capabilities`, `plan_capabilities`, `prepare_capability_use`, `load_capability`, `read_capability_resource`, `registry_diagnostics`) sono consentiti senza richiesta in `.claude/settings.local.json`; i tool operatore (`discover_capabilities`, `inspect_capability_source`, `submit_capability_descriptor`, `publish_catalog`) chiedono conferma.
 
-Tutti i dati locali delle dipendenze stanno in `.caronte/` nella root del progetto, esclusa da Git con un proprio `.gitignore`: `.caronte/.fsr` (FastSkillRetrieval), `.caronte/.headroom` (runtime, workspace e configurazione di Headroom) e `.caronte/.rtk` (configurazione, database, recall, tee e audit di RTK; il binario resta al gestore pacchetti). L’installer scrive in `.claude/settings.local.json` le variabili che puntano a queste cartelle. Aggiungi `--dry-run` per vedere le modifiche previste oppure `--verify` per verificare l’installazione.
+Tutti i dati locali delle dipendenze stanno in `.caronte/` nella root del progetto, esclusa da Git con un proprio `.gitignore`: `.caronte/.fsr` (FastSkillRetrieval) e `.caronte/.headroom` (runtime, workspace e configurazione di Headroom). L’installer scrive in `.claude/settings.local.json` le variabili che puntano a queste cartelle. Aggiungi `--dry-run` per vedere le modifiche previste oppure `--verify` per verificare l’installazione.
 
 Nel terminale interattivo Caronte mostra il logo ASCII arancione, una percentuale per ciascun componente, aggiornata al completamento delle fasi, e le percentuali di download degli strumenti che le espongono. Le copie riutilizzate sono indicate durante il controllo. I messaggi di avanzamento usano stderr. Il riepilogo JSON finale esce su stdout.
 
 Caronte cerca Headroom nel PATH e nella cartella utente `.local/bin`. Una copia funzionante viene riutilizzata prima dell’ambiente del progetto. Se Windows nega l’avvio e manca un’altra copia funzionante, il riepilogo indica l’eseguibile bloccato.
 
-Caronte riusa ECC se il plugin è già abilitato, registrato per il progetto o l’utente, e il suo percorso contiene GateGuard. Cerca RTK anche nelle directory utente di Scoop, WinGet e Cargo. `caronte start` aggiunge il percorso RTK selezionato al PATH della sessione Claude Code.
+Caronte riusa ECC se il plugin è già abilitato, registrato per il progetto o l’utente, e il suo percorso contiene GateGuard.
 
 Per puntare direttamente all’eseguibile Headroom già installato, passa il suo percorso:
 
@@ -28,7 +28,7 @@ Per puntare direttamente all’eseguibile Headroom già installato, passa il suo
 caronte install-project "--headroom-path=C:\strumenti\headroom.exe"
 ```
 
-Puoi indicare anche `--ecc-path=<directory>` per un plugin ECC già abilitato in Claude Code e `--rtk-path=<eseguibile>` per RTK. La riscrittura Bash richiede anche che il binario RTK scelto sia raggiungibile col nome `rtk` nel PATH. I percorsi espliciti vengono salvati nei settings locali del progetto e usati dalle verifiche successive.
+Puoi indicare anche `--ecc-path=<directory>` per un plugin ECC già abilitato in Claude Code; `--rtk-path` non esiste più e dà errore. I percorsi espliciti vengono salvati nei settings locali del progetto e usati dalle verifiche successive.
 
 Puoi anche avviare lo script direttamente dal clone o da uno ZIP estratto in una cartella separata dal progetto:
 
@@ -53,7 +53,7 @@ Il comando mostra il logo con il link GitHub e usa la copia Headroom selezionata
 
 L’avvio salta per impostazione predefinita la preparazione di Serena gestita da Headroom. Per abilitarla esplicitamente usa `caronte start --code-memory serena`. Caronte mostra il percorso scelto e lancia direttamente Headroom. Le verifiche della CLI avvengono durante l’installazione o con `caronte install-project --verify`. Se il percorso salvato è mancante, Caronte cerca Headroom nel PATH, in `.local/bin` e poi nella copia del progetto. Se Windows nega l’avvio dell’eseguibile selezionato, Caronte riporta l’errore.
 
-Puoi anche aprire Claude Code nella root del progetto e incollare il [prompt di installazione autonoma](INSTALL_PROMPT.md). `--verify` verifica i file, ECC, il runtime Headroom, FastSkillRetrieval e l’hook RTK. Se un’installazione precedente aveva solo Caronte, riesegui `caronte install-project` per aggiungere le dipendenze.
+Puoi anche aprire Claude Code nella root del progetto e incollare il [prompt di installazione autonoma](INSTALL_PROMPT.md). `--verify` verifica i file, ECC, il runtime Headroom, FastSkillRetrieval e l’hook GateGuard. Se un’installazione precedente aveva solo Caronte, riesegui `caronte install-project` per aggiungere le dipendenze.
 
 Per avviare Headroom con il Python dell’installazione `uv` esistente, usa questo comando. Caronte cerca nella directory standard degli strumenti `uv` o in `UV_TOOL_DIR`, se impostata.
 
@@ -77,7 +77,7 @@ Per aggiornare tutto a richiesta, esegui dalla root del progetto, con le session
 caronte update
 ```
 
-Il comando applica la revisione committata del clone locale di Caronte (esegui prima `git pull` nel clone se vuoi le novità remote), poi aggiorna ECC, RTK, FastSkillRetrieval e il runtime Headroom installato nel progetto. Per ogni componente stampa la versione in uso e l’esito; un errore lascia in uso la copia precedente e chiude con codice 1. Una CLI Headroom esterna (PATH o uv) resta al suo gestore.
+Il comando applica la revisione committata del clone locale di Caronte (esegui prima `git pull` nel clone se vuoi le novità remote), poi aggiorna ECC, FastSkillRetrieval e il runtime Headroom del progetto e un Headroom esterno installato con uv o con pip. Per ogni componente stampa la versione in uso e l’esito; un errore lascia in uso la copia precedente e chiude con codice 1. Con un gestore diverso da uv e pip (pipx, conda) mostra la versione disponibile e come aggiornare; se l’aggiornamento fallisce o su Windows Headroom è in uso, stampa il comando da lanciare a mano.
 
 Attiva l'hook una volta nel clone Git che userai come sorgente. Su Windows, per
 esempio:
@@ -103,30 +103,21 @@ l'aggiornamento e producono un messaggio con il percorso da verificare.
 Gli aggiornamenti applicati conservano un backup. Le eventuali risorse già
 caricate da Claude Code all'inizio della sessione vengono rilette al riavvio.
 
-L'aggiornamento del kit funziona anche senza RTK o WinGet. L'installer manuale
-continua a gestire ECC, Headroom e RTK. Il controllo delle dipendenze segue
-[la propria procedura](DIPENDENZE.md).
+L'installer manuale continua a gestire ECC e Headroom. Il controllo delle
+dipendenze segue [la propria procedura](DIPENDENZE.md).
 
 Se sposti il clone, esegui di nuovo `--enable-auto-update` dalla nuova posizione.
 Per rimuovere l'hook utente usa `node install.cjs --disable-auto-update`.
 Se un'interruzione forzata lascia `.claude-routing-backups/.caronte-install.lock`,
 rimuovilo solo dopo aver verificato che nessuna installazione sia in corso.
 
-## RTK per Git, build e test
+## RTK non serve più
 
-`node install.cjs` cerca RTK (Rust Token Killer) nel PATH e nelle posizioni utente più comuni e verifica binario e comandi. Se manca lo installa con WinGet (`rtk-ai.rtk`, scope utente) su Windows. Su macOS e Linux usa Homebrew o Cargo, oppure una release ufficiale verificata in `~/.local/bin` se trova `curl` e `tar`. Il dry-run mostra il metodo previsto.
+L'output degli strumenti lo comprime il proxy di Headroom, che ha tolto RTK dalla 0.34.0. Il kit installa Headroom 0.46.0 se manca e usa quello già presente (PATH, uv, pip). Installazione e `caronte update` tolgono dai settings utente e di progetto l'hook RTK autonomo (`rtk hook claude`) e lasciano una copia `.bak` accanto a quelli utente. Un hook che fa anche altro resta ed è segnalato. Il binario RTK non viene disinstallato. Se Headroom manca, l'hook utente resta. La cartella `.caronte/.rtk` e le variabili `RTK_*` non si creano più e quelle scritte da Caronte si tolgono dai settings.
 
-Il kit registra un hook Bash in `.claude/settings.local.json` e invoca RTK dopo il via libera di GateGuard. Per impostazione predefinita usa il GateGuard incluso nella copia di ECC del progetto.
+### GateGuard ECC
 
-In PowerShell puoi eseguire direttamente i comandi compatibili, per esempio `rtk git status`. Dopo l'installazione riapri il terminale se WinGet ha appena aggiornato il PATH. Controlla `rtk --version` nel terminale e `/hooks` in Claude Code. Fai eseguire `git status` tramite Bash e controlla le attività RTK con `rtk gain --history`.
-
-Se l'installer trova un altro programma con nome `rtk`, ti segnala la collisione. Con una versione vecchia priva di hook nativo riusa un hook legacy già configurato o indica di aggiornare RTK. Se RTK resta indisponibile, il routing viene comunque installato e il comando termina con codice 1 e un motivo nel campo `rtk.error`. Risolto il problema, puoi rieseguire lo stesso comando.
-
-[Riferimento RTK per installazione e hook](https://github.com/rtk-ai/rtk/blob/develop/INSTALL.md).
-
-### GateGuard ECC prima di RTK
-
-La sequenza è il comportamento predefinito della riscrittura automatica su Bash. Per usare un altro GateGuard, imposta `CARONTE_ECC_GATEGUARD` oppure passa `--gate-rtk` con il percorso al file
+L'hook di Caronte su Bash (matcher `^Bash$`) esegue solo GateGuard, con il file `.claude/hooks/gateguard-rtk.cjs` (nome tenuto per compatibilità). PowerShell non passa più dall'hook. Per usare un altro GateGuard, imposta `CARONTE_ECC_GATEGUARD` oppure passa `--gate-rtk` con il percorso al file
 `scripts/hooks/gateguard-fact-force.js` di una copia di ECC che amministri
 e consideri attendibile.
 
@@ -136,14 +127,10 @@ node install.cjs "C:\progetto" "--gate-rtk=C:\ECC\scripts\hooks\gateguard-fact-f
 node install.cjs "C:\progetto" --verify
 ```
 
-Il nuovo hook Bash chiama il modulo GateGuard con il payload originale.
-Invoca RTK solo quando il modulo restituisce il payload come via libera.
-In caso di riscrittura mantiene gli altri argomenti e lascia il controllo
-dei permessi a Claude Code. La sequenza resta configurata agli aggiornamenti.
+L'hook Bash chiama il modulo GateGuard con il payload originale e lascia il controllo
+dei permessi a Claude Code. La scelta resta configurata agli aggiornamenti.
 
-L'installer sostituisce la registrazione locale RTK standard di Caronte.
-Gli hook RTK autonomi riconoscibili nei settings utente o di progetto
-devono essere rimossi prima della migrazione. Usa `/hooks` in una nuova
+Usa `/hooks` in una nuova
 sessione per controllare anche gli hook caricati da plugin e policy.
 Se usi il plugin ECC completo, disattiva la sua registrazione Bash autonoma
 `pre:bash:gateguard-fact-force` per questa configurazione, così GateGuard
@@ -156,7 +143,7 @@ e gli altri tool continuano a seguire la configurazione di ECC.
 
 I sette profili ECC inclusi si aggiungono a quelli del kit. Il coordinatore seleziona il ruolo quando si adatta al problema, prepara un brief autosufficiente e un piano mirato per ogni delega che modifica file. La revisione del lavoro resta all’orchestratore, che apre il diff Git e controlla la ricevuta dei test. L’unico soggetto che esegue la suite completa è l’orchestratore dopo il controllo. La procedura e i runner sono in [.claude/routing/CONSEGNA.md](.claude/routing/CONSEGNA.md).
 
-Avvia Claude Code normalmente dopo l’installazione. Il controllo dei riferimenti ECC e di RTK è in [DIPENDENZE.md](DIPENDENZE.md).
+Avvia Claude Code normalmente dopo l’installazione. Il controllo dei riferimenti ECC è in [DIPENDENZE.md](DIPENDENZE.md).
 
 ### ECC completo e Caronte
 
@@ -185,7 +172,7 @@ l'impostazione dei fork già decisa per il progetto.
 
 ## Messaggi nella chat principale
 
-All’avvio compare un avviso quando il kit aggiorna ECC o RTK. Durante il lavoro, il coordinatore comunica i passaggi che incidono sul risultato o richiedono una decisione. Alla consegna espone l’effetto della modifica, le evidenze che ha controllato e ciò che resta da fare. Per una richiesta di sola analisi, riporta i risultati e le fonti pertinenti.
+All’avvio compare un avviso quando il kit aggiorna ECC. Durante il lavoro, il coordinatore comunica i passaggi che incidono sul risultato o richiedono una decisione. Alla consegna espone l’effetto della modifica, le evidenze che ha controllato e ciò che resta da fare. Per una richiesta di sola analisi, riporta i risultati e le fonti pertinenti.
 
 Esempio di consegna per una correzione .NET:
 
@@ -380,14 +367,13 @@ Il chiamante verifica contenuto e tool nel proprio turno. Lo script non può pro
 
 ## Policy di delega e routing dei modelli
 
-`.claude/routing/policy.json` traduce in controlli la scelta del modello. Routing, ICM, RTK e FastSkillRetrieval sono obbligatori: la modalità si imposta nel campo `mode` o con `CARONTE_DELEGATION` (`balanced` di default, `strict` con meno letture per turno e soglie più basse per il percorso leggero; in entrambe il coordinatore non modifica file del progetto), il valore `off` è ignorato e senza il file ogni delega viene respinta.
+`.claude/routing/policy.json` traduce in controlli la scelta del modello. Routing, ICM e FastSkillRetrieval sono obbligatori: la modalità si imposta nel campo `mode` o con `CARONTE_DELEGATION` (`balanced` di default, `strict` con meno letture per turno e soglie più basse per il percorso leggero; in entrambe il coordinatore non modifica file del progetto), il valore `off` è ignorato e senza il file ogni delega viene respinta.
 
 | Obbligo | Controllo |
 |---|---|
 | Specialista | `general-purpose`, `claude` (elenco `genericAgents` della policy) e una chiamata senza `subagent_type` sono negati se per la classe esiste uno specialista installato (nomi in `preferred` o `specialists`, entro il tetto di modello) oppure un agent trovato da FSR |
 | ICM | Ogni delega di scrittura dichiara `ICM_RUN` e `ICM_STAGE` oppure, entro le soglie del percorso leggero, `LAVORO_LEGGERO`; non insieme. `ICM_SKIP` non è ammesso |
 | FastSkillRetrieval | Ogni brief porta in INPUT `ECC_QUERY` (parole chiave inglesi) ed `ECC_TOOLS` con gli strumenti dell'indice FSR; se FSR trova strumenti pertinenti almeno uno va incluso, salvo `FSR_SKIP: <motivo>` di almeno 20 caratteri. Senza indice le deleghe sono respinte |
-| RTK | L'hook su Bash e PowerShell riscrive i comandi con RTK anche quando GateGuard è spento o non configurato; `RTK_DISABLED` o un binario irraggiungibile negano il comando. Per l'output esatto usa `rtk proxy <comando>` |
 
 | Controllo | Dove | Effetto |
 |---|---|---|
@@ -508,7 +494,7 @@ Via MCP (`mcp__ptc__ptc_run`) usalo solo da un agent di sola lettura senza Bash 
 
 Solo in quel caso la misura mostra un risparmio, dovuto in gran parte alle risposte corrette in più. Con Bash libero non c'è risparmio misurato. Per un lookup singolo e per leggere e capire il codice si usano gli strumenti nativi (Read, Grep, Glob). Nessuna soglia numerica. I dettagli sono in `docs/Caronte_PTC_Benchmark.md`.
 
-`ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). Il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` è negato sempre al coordinatore (`ptc_scope`): deve delegare a ricerca-haiku o usare Read, Grep, Glob. Tra i subagent lo usano solo gli agent di sola lettura senza Bash in un'allowlist per nome; è negato a implementazione-haiku, implementazione-sonnet, ecc-tdd-guide, ecc-build-error-resolver, ecc-java-build-resolver, ricerca-web-haiku e agli agent sconosciuti (limite noto: anche un agent utente senza Bash), e in isolamento strict a tutti i worker. Il server MCP rifiuta con `E_SCOPE` le altre ricette e i piani liberi, che restano nel runner via Bash con RTK (debug e banchi di misura); il runner via Bash costa 1 lettura al coordinatore. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
+`ptc_run` valida il piano internamente, quindi `ptc_validate` non va chiamato prima (resta per debug). Il server MCP `ptc` (`mcp__ptc__ptc_run`, `ptc_validate`) è registrato di default da install e update (opt-out con `CARONTE_PTC_MCP=off`); `ptc_run` è negato sempre al coordinatore (`ptc_scope`): deve delegare a ricerca-haiku o usare Read, Grep, Glob. Tra i subagent lo usano solo gli agent di sola lettura senza Bash in un'allowlist per nome; è negato a implementazione-haiku, implementazione-sonnet, ecc-tdd-guide, ecc-build-error-resolver, ecc-java-build-resolver, ricerca-web-haiku e agli agent sconosciuti (limite noto: anche un agent utente senza Bash), e in isolamento strict a tutti i worker. Il server MCP rifiuta con `E_SCOPE` le altre ricette e i piani liberi, che restano nel runner via Bash (debug e banchi di misura); il runner via Bash costa 1 lettura al coordinatore. La PTC dell'API Anthropic resta opt-in: richiede chiave, rete e un costo separato, e gira in un container ospitato senza ZDR. L'installer e l'aggiornamento da revisione Git distribuiscono la cartella `tools/ptc-local/` insieme alla skill `ptc-locale`, che descrive quando e come usarlo.
 
 ```
 node tools/ptc-local/ptc-local.cjs <piano.json|->
