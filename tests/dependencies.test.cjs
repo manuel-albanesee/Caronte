@@ -22,22 +22,16 @@ const blob = text => {
   return { type: 'file', encoding: 'base64', content: bytes.toString('base64'),
     sha: createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex') };
 };
-// ECC e RTK fuori gioco: nessuna cache Git e rtk assente.
+// ECC fuori gioco: nessuna cache Git.
 const quiet = { cache: null };
 
-test('la SessionStart applica solo ECC e RTK; FastSkillRetrieval e Headroom sono segnalati', async t => {
-  assert.deepEqual(sessionApply, ['ecc', 'rtk']);
+test('la SessionStart applica solo ECC; FastSkillRetrieval e Headroom sono segnalati', async t => {
+  assert.deepEqual(sessionApply, ['ecc']);
   // Senza apply la verifica non lancia mai un gestore pacchetti.
-  const exec = name => {
-    if (name === 'rtk') return { status: 0, stdout: 'rtk 1.2.0' };
-    throw Error('nessuna installazione attesa: ' + name);
-  };
-  const get = async (repo, route) => {
-    if (repo === 'rtk-ai/rtk' && route === 'releases/latest') return { tag_name: 'v1.2.1' };
-    throw Object.assign(Error('GitHub HTTP 404'), { status: 404 });
-  };
+  const exec = name => { throw Error('nessuna installazione attesa: ' + name); };
+  const get = async () => { throw Object.assign(Error('GitHub HTTP 404'), { status: 404 }); };
   const result = await sync(temp(t), { ...quiet, get, exec, env: { FSR_HOME: temp(t) }, apply: [], platform: 'win32' });
-  assert.deepEqual(result.rtk, { version: '1.2.0', changed: false, pending: '1.2.1' });
+  assert.equal(result.rtk, undefined);
 });
 
 test('FastSkillRetrieval senza release segue il ramo predefinito, solo in avanti, e reinstalla con caronte update', async t => {
@@ -49,7 +43,6 @@ test('FastSkillRetrieval senza release segue il ramo predefinito, solo in avanti
   let comparison = 'ahead', pyVersion = '0.3.0', major = '0.4.0';
   const calls = [];
   const exec = (exe, args) => {
-    if (exe === 'rtk') return { status: 1 };
     calls.push(args);
     if (args.includes('pip')) return { status: 0, stdout: '', stderr: '' };
     if (args.at(-1).includes('fastskillretrieval")')) return { status: 0, stdout: pyVersion + '\n' };
@@ -97,7 +90,6 @@ test('Headroom del progetto: release stabile, stessa major, installazione verifi
   let installed = '0.44.0', pipStatus = 0, release = 'v0.45.0';
   const calls = [];
   const exec = (exe, args) => {
-    if (exe === 'rtk') return { status: 1 };
     calls.push([exe, ...args]);
     if (args.includes('pip')) { if (pipStatus === 0) installed = args.at(-1).split('==')[1]; return { status: pipStatus, stderr: 'file in uso' }; }
     if (args.at(-1).includes('headroom-ai")')) return { status: 0, stdout: installed + '\n' };
@@ -141,7 +133,6 @@ function uvFake(t, { installed = '0.44.0', upgradeStatus = 0, release = 'v0.45.0
   const bin = temp(t), tools = temp(t);
   const state = { installed, calls: [] };
   const exec = (exe, args) => {
-    if (exe === 'rtk') throw Error('rtk non va chiamato da startSync');
     state.calls.push([exe, ...args]);
     if (exe === 'powershell') return queryFails ? { status: 1, stdout: '', stderr: 'errore' } : { status: 0, stdout: String(running) + '\n' };
     if (exe !== 'uv') return { status: 1, stdout: '', stderr: '' };
@@ -242,7 +233,7 @@ test('startSync non interroga powershell fuori da Windows', async t => {
   assert.ok(fake.upgraded());
 });
 
-test('startSync applica FastSkillRetrieval senza chiamare rtk', async t => {
+test('startSync applica FastSkillRetrieval', async t => {
   const home = temp(t);
   const venv = path.join(home, 'venv');
   touch(pythonIn(venv));
@@ -250,7 +241,6 @@ test('startSync applica FastSkillRetrieval senza chiamare rtk', async t => {
   fs.writeFileSync(path.join(venv, 'caronte-fsr-revision'), old + '\n');
   const calls = [];
   const exec = (exe, args) => {
-    assert.notEqual(exe, 'rtk');
     calls.push([exe, ...args]);
     if (args.includes('pip')) return { status: 0, stdout: '', stderr: '' };
     if (args.at(-1).includes('fastskillretrieval")')) return { status: 0, stdout: '0.3.0\n' };
@@ -268,6 +258,4 @@ test('startSync applica FastSkillRetrieval senza chiamare rtk', async t => {
   const result = await startSync(temp(t), undefined, { get, exec, env: { FSR_HOME: home }, platform: process.platform });
   assert.deepEqual(result.fsr, { version: '0.3.0', revision: next, changed: true });
   assert.ok(calls.some(call => call.includes('pip')));
-  assert.ok(!calls.some(call => call[0] === 'rtk'));
-  assert.deepEqual(sessionApply, ['ecc', 'rtk']);
 });

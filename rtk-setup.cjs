@@ -7,7 +7,7 @@ const { isAutonomousRtkHook } = require('./.claude/hooks/gateguard-rtk.cjs');
 const GATE_HOOK = '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs';
 const OLD_MATCHER = '^(Bash|PowerShell)$';
 const GATE_MATCHER = '^Bash$';
-const BUNDLED_GATE = /[\/]\.claude[\/]skills[\/]ecc[\/]scripts[\/]hooks[\/]gateguard-fact-force\.js$/i;
+const BUNDLED_GATE = /\/\.claude\/skills\/ecc\/scripts\/hooks\/gateguard-fact-force\.js$/i;
 
 // Percorso di un eseguibile: tra virgolette può contenere spazi, senza no. Mai `;`, `&`, `|`, `$(` fuori dal percorso.
 const bare = name => `(?:[^\\s;&|$()\`"'\\n]*/)?${name}`;

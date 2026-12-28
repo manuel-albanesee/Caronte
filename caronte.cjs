@@ -10,7 +10,8 @@ const usage = 'Usage: caronte install-project [--dry-run | --verify] [--ecc-full
   '       caronte formal doctor|budget|plan [--json]   (controlli formali: strumenti, budget e piani)\n' +
   'Installs Caronte, ECC, Headroom, and FastSkillRetrieval for the current project.\n' +
   'update applies the local Caronte clone to the current project, then updates ECC,\n' +
-  'FastSkillRetrieval, and the project Headroom runtime from their official repositories.\n' +
+  'FastSkillRetrieval, and the project Headroom runtime from their official repositories;\n' +
+  'it also updates an external Headroom installed with pip or uv.\n' +
   'start updates FastSkillRetrieval and Headroom (including the uv-installed CLI) before starting the proxy.';
 const [command, ...flags] = process.argv.slice(2);
 

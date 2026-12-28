@@ -140,7 +140,8 @@ test('messaggi sull’hook RTK utente: rimosso con copia e nota, solo nell’ins
 
 // ---------------------------------------------------------------- caronte update
 test('stato di una dipendenza: aggiornata, fallita, assente, in attesa, già all\'ultima', () => {
-  assert.equal(update.describe('rtk', { changed: true, version: '2' }), 'RTK aggiornato a 2.');
+  assert.equal(update.describe('headroom', { changed: true, version: '2' }), 'Headroom aggiornato a 2.');
+  assert.equal(update.describe('headroomCli', { version: '0.28.0', pending: '0.46.0', hint: 'esegui uv tool upgrade headroom-ai' }), 'Headroom 0.28.0: disponibile la 0.46.0, esegui uv tool upgrade headroom-ai.');
   assert.equal(update.describe('ecc', { error: 'rete', version: '1' }), 'ECC: aggiornamento non riuscito (rete). Resta in uso la 1.');
   assert.equal(update.describe('ecc', { error: 'rete' }), 'ECC: aggiornamento non riuscito (rete). Resta in uso la copia precedente.');
   assert.equal(update.describe('altro', {}), 'altro: non gestito dal kit qui (assente o installato esternamente).');
@@ -151,21 +152,62 @@ test('caronte update: kit, dipendenze, TLA+ e Z3 in ordine; un errore qualsiasi 
   const cwd = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-update-')));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const asked = [];
+  const retired = [];
   const run = over => captured(() => update.main([], { cwd, tools: {
     hasInstallation: () => true, installedRevision: () => 'abcdef0123456789', updateMessage: kit => 'Kit ' + kit.revision, updateProject: () => null,
-    repairManagedEccRuntime: () => false, sync: async (root, options) => { asked.push([root, options]); return { rtk: { version: '1' } }; }, setupFormal: () => ({ status: 'present' }), ...over } }));
+    repairManagedEccRuntime: () => false, selectHeadroom: () => '/bin/headroom',
+    sync: async (root, options) => { asked.push([root, options]); return { fsr: { version: '1' } }; },
+    retireUserRtkHooks: options => { retired.push(options); return { file: '/u/settings.json', status: 'nessun hook' }; },
+    setupFormal: () => ({ status: 'present' }), ...over } }));
   const plain = await run();
   assert.deepEqual([plain.exit, plain.err], [0, []]);
-  assert.deepEqual(plain.out, ['Caronte | Kit già alla revisione abcdef012345 del clone locale.', 'Caronte | RTK 1: già all’ultima versione compatibile.', 'Caronte | TLA+ e Z3: già presenti e verificati.']);
-  assert.deepEqual(asked, [[fs.realpathSync(cwd), { apply: ['ecc', 'rtk', 'fsr', 'headroom', 'headroomCli'] }]]);
+  assert.deepEqual(plain.out, ['Caronte | Kit già alla revisione abcdef012345 del clone locale.', 'Caronte | FastSkillRetrieval 1: già all’ultima versione compatibile.', 'Caronte | TLA+ e Z3: già presenti e verificati.']);
+  assert.deepEqual(asked, [[fs.realpathSync(cwd), { apply: ['ecc', 'fsr', 'headroom', 'headroomCli'], headroomExecutable: '/bin/headroom' }]]);
+  assert.equal(retired.length, 1);
+  assert.deepEqual(Object.keys(retired[0]), ['dry', 'headroom', 'write']);
+  assert.deepEqual([retired[0].dry, retired[0].headroom, typeof retired[0].write], [false, { runtime: 'present' }, 'function']);
   assert.match((await run({ installedRevision: () => null })).out[0], /revisione sconosciuta del/);
   const changed = await run({ updateProject: () => ({ revision: '9' }), repairManagedEccRuntime: () => true, setupFormal: () => ({ status: 'installed' }) });
   assert.deepEqual(changed.out.filter((_, i) => i !== 2), ['Caronte | Kit 9', 'Caronte | Ripristinate le dipendenze Node di ECC.', 'Caronte | TLA+ e Z3: installati.']);
   const ecc = await run({ repairManagedEccRuntime: () => { throw Error('npm assente'); } });
   assert.deepEqual([ecc.exit, ecc.err, ecc.out.length], [1, ['Caronte | npm assente'], 3]);
-  assert.equal((await run({ sync: async () => ({ ecc: { error: 'rete' }, rtk: {} }) })).exit, 1);
+  assert.equal((await run({ sync: async () => ({ ecc: { error: 'rete' }, fsr: {} }) })).exit, 1);
   const formal = await run({ setupFormal: () => ({ error: 'TLA+ e Z3: rete assente' }) });
   assert.deepEqual([formal.exit, formal.out.at(-1)], [1, 'Caronte | TLA+ e Z3: rete assente']);
+});
+test('caronte update: righe Headroom, assenza e hint', async t => {
+  const cwd = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-update-')));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const run = (results, over = {}) => captured(() => update.main([], { cwd, tools: {
+    hasInstallation: () => true, installedRevision: () => 'abc', updateProject: () => null, repairManagedEccRuntime: () => false,
+    selectHeadroom: () => '/bin/headroom', sync: async () => results, retireUserRtkHooks: () => ({ file: '/f', status: 'nessun hook' }),
+    setupFormal: () => ({ status: 'present' }), ...over } }));
+  const lines = r => r.out.filter(l => l.includes('Headroom'));
+  const hint = await run({ headroomCli: { version: '0.28.0', pending: '0.46.0', hint: 'esegui uv tool upgrade headroom-ai' }, headroom: { version: null } });
+  assert.deepEqual(lines(hint), ['Caronte | Headroom 0.28.0: disponibile la 0.46.0, esegui uv tool upgrade headroom-ai.']);
+  const external = await run({ headroom: { version: null }, headroomCli: { version: '0.46.0' } });
+  assert.deepEqual(lines(external), ['Caronte | Headroom 0.46.0: già all’ultima versione compatibile.']);
+  const project = await run({ headroom: { version: '0.45.0' }, headroomCli: { version: null } });
+  assert.deepEqual(lines(project), ['Caronte | Headroom 0.45.0: già all’ultima versione compatibile.']);
+  const absent = await run({ headroom: { version: null }, headroomCli: { version: null } }, { selectHeadroom: () => null });
+  assert.deepEqual(lines(absent), ['Caronte | Headroom assente: esegui caronte install-project per installarlo.']);
+});
+test('caronte update: ritiro dell’hook RTK autonomo', async t => {
+  const cwd = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-update-')));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const run = retire => captured(() => update.main([], { cwd, tools: {
+    hasInstallation: () => true, installedRevision: () => 'abc', updateProject: () => null, repairManagedEccRuntime: () => false,
+    selectHeadroom: () => null, sync: async () => ({}), retireUserRtkHooks: retire, setupFormal: () => ({ status: 'present' }) } }));
+  const seen = [];
+  const removed = await run(options => { seen.push(options.headroom); return { file: '/u/s.json', status: 'rimosso', backup: '/u/s.bak' }; });
+  assert.deepEqual(seen, [{ runtime: 'missing' }]);
+  assert.ok(removed.out.includes('Caronte | Hook RTK autonomo tolto da /u/s.json (copia: /u/s.bak).'));
+  const note = await run(() => ({ file: '/u/s.json', status: 'mantenuto', note: 'resta' }));
+  assert.ok(note.out.includes('Caronte | /u/s.json: resta'));
+  assert.equal(note.out.some(l => l.includes('tolto')), false);
+  const failed = await run(() => { throw Error('disco pieno'); });
+  assert.deepEqual([failed.exit, failed.err], [1, ['Caronte | Hook RTK autonomo non tolto: disco pieno']]);
+  assert.equal(failed.out.at(-1), 'Caronte | TLA+ e Z3: già presenti e verificati.');
 });
 test('caronte update rifiuta opzioni e progetti senza installazione', async () => {
   await assert.rejects(update.main(['--forza']), { message: 'caronte update non accetta opzioni.' });

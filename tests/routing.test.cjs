@@ -343,7 +343,12 @@ test('caronte start launches Headroom directly and forwards Claude options', t =
     assert.equal(result.status, status, result.stderr);
     assert.ok(result.stderr.includes('da ' + selected), result.stderr);
     if (status === 23) {
-      assert.equal(fs.readFileSync(invocationsFile, 'utf8'), JSON.stringify(helpArgs) + '\n' + JSON.stringify(expectedArgs) + '\n');
+      // Le sonde di versione (--version, python -P -c) precedono aiuto e avvio: si contano a parte.
+      const isProbe = args => args[0] === '-P' || (args.length === 1 && args[0] === '--version');
+      const calls = fs.readFileSync(invocationsFile, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+      // Con uv le sonde non ci sono.
+      assert.ok(calls.slice(-2).every(args => !isProbe(args)), 'le sonde precedono l’avvio');
+      assert.deepEqual(calls.filter(args => !isProbe(args)), [helpArgs, expectedArgs]);
     } else {
       assert.equal(fs.existsSync(invocationsFile), false);
     }
@@ -762,7 +767,7 @@ test('handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non
   assert.equal(review(root, planned.id).acceptance, 'blocked');
 });
 
-test('avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cambiare le regole locali', async t => {
+test('avvio aggiorna i profili ECC validati senza cambiare le regole locali', async t => {
   const { createHash } = require('node:crypto');
   const { sync, profileReference } = require('../.claude/routing/dependencies.cjs');
   const manifest = require('../.claude/routing/ecc/manifest.json');
@@ -772,14 +777,8 @@ test('avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cam
     type: 'file', encoding: 'base64', content: bytes.toString('base64'),
     sha: createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'),
   });
-  let flipped = false, version = '1.2.0', upstream = '2.2.4';
-  const exec = (name, args) => {
-    if (name === 'rtk') return { status: 0, stdout: 'rtk ' + version };
-    assert.equal(name, 'winget');
-    assert.deepEqual(args.slice(0, 4), ['upgrade', '--id', 'rtk-ai.rtk', '--exact']);
-    version = '1.2.1';
-    return { status: 0, stdout: 'ok' };
-  };
+  let flipped = false, upstream = '2.2.4';
+  const exec = () => ({ status: 1, stdout: '', stderr: '' });
   const get = async (repo, route) => {
     if (route === 'releases/latest') return { tag_name: 'v' + (repo.endsWith('ECC') ? upstream : '1.2.1') };
     if (route.startsWith('commits/')) return { sha: commit };
@@ -792,7 +791,6 @@ test('avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cam
   };
   const next = await sync(root, { get, exec, platform: 'win32', env: { FSR_HOME: path.join(root, 'fsr') } });
   assert.deepEqual(next.ecc, { version: '2.2.4', changed: true });
-  assert.deepEqual(next.rtk, { version: '1.2.1', changed: true });
   const active = profileReference(root, 'ecc-tdd-guide');
   assert.match(fs.readFileSync(active, 'utf8'), /Nuovo riferimento ECC/);
   assert.equal(git('status', '--short'), '');

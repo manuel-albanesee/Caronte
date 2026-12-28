@@ -360,7 +360,7 @@ test('syncPermissions: toglie le 8 regole ask obsolete, idempotente', () => {
 test('T4: nessuna regola ask unisce un * interno al suffisso :*', () => {
   const example = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'settings.routing.example.json'), 'utf8'));
   const rules = [...(example.permissions?.ask || []), ...permissions.CARONTE_ASK, ...permissions.CARONTE_ALLOW];
-  for (const rule of rules) assert.equal(/\*.*:\*\)$/.test(rule), false, rule);
+  for (const rule of rules) assert.equal(rule.endsWith(':*)') && rule.slice(0, -3).includes('*'), false, rule);
 });
 
 // gateGuardStatus

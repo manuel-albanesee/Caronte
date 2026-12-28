@@ -5,13 +5,17 @@ const autoUpdate = require('./auto-update.cjs');
 const { repairManagedEccRuntime } = require('./ecc-setup.cjs');
 const { sync } = require('./.claude/routing/dependencies.cjs');
 const { setupFormal } = require('./formal-setup.cjs');
+const { selectHeadroom } = require('./headroom-setup.cjs');
+const { retireUserRtkHooks } = require('./rtk-setup.cjs');
+const { atomicWrite } = require('./install.cjs');
 
-const labels = { ecc: 'ECC', rtk: 'RTK', fsr: 'FastSkillRetrieval', headroom: 'Headroom', headroomCli: 'Headroom (uv)' };
+const labels = { ecc: 'ECC', fsr: 'FastSkillRetrieval', headroom: 'Headroom', headroomCli: 'Headroom' };
 function describe(name, status) {
   const label = labels[name] || name;
   if (status.changed) return label + ' aggiornato a ' + status.version + '.';
   if (status.error) return label + ': aggiornamento non riuscito (' + status.error + '). Resta in uso ' + (status.version ? 'la ' + status.version : 'la copia precedente') + '.';
   if (!status.version) return label + ': non gestito dal kit qui (assente o installato esternamente).';
+  if (status.hint && status.pending) return label + ' ' + status.version + ': disponibile la ' + status.pending + ', ' + status.hint + '.';
   if (status.pending) return label + ' ' + status.version + ': ' + status.pending + ' disponibile ma non installato dal gestore pacchetti.';
   return label + ' ' + status.version + ': già all’ultima versione compatibile.';
 }
@@ -32,16 +36,39 @@ function repairEcc(root, { repairManagedEccRuntime: repair }) {
     return true;
   }
 }
-async function main(args, { cwd = process.cwd(), tools = { ...autoUpdate, repairManagedEccRuntime, sync, setupFormal } } = {}) {
+const silent = status => !status.version && !status.error;
+// Le righe Headroom vuote si omettono: senza eseguibile tutte, altrimenti quella senza versione se l'altra ne ha una.
+function visible(name, status, results, executable) {
+  if (name !== 'headroom' && name !== 'headroomCli') return true;
+  if (!silent(status)) return true;
+  const other = results[name === 'headroom' ? 'headroomCli' : 'headroom'];
+  return Boolean(executable) && !(other && other.version);
+}
+// Toglie l'hook RTK autonomo dai settings utente: true se il ritiro è fallito.
+function retireUser(tools, executable) {
+  try {
+    const result = tools.retireUserRtkHooks({ dry: false, headroom: { runtime: executable ? 'present' : 'missing' }, write: atomicWrite });
+    if (result.status === 'rimosso') console.log('Caronte | Hook RTK autonomo tolto da ' + result.file + ' (copia: ' + result.backup + ').');
+    if (result.note) console.log('Caronte | ' + result.file + ': ' + result.note);
+    return false;
+  } catch (error) {
+    console.error('Caronte | Hook RTK autonomo non tolto: ' + error.message);
+    return true;
+  }
+}
+async function main(args, { cwd = process.cwd(), tools = { ...autoUpdate, repairManagedEccRuntime, sync, setupFormal, selectHeadroom, retireUserRtkHooks } } = {}) {
   if (args.length) throw Error('caronte update non accetta opzioni.');
   const root = fs.realpathSync(cwd);
   if (!tools.hasInstallation(root)) throw Error('Caronte non è installato in ' + root + '. Esegui prima caronte install-project nella root del progetto.');
   console.log('Caronte | ' + describeKit(root, tools.updateProject(root), tools));
   const eccFailed = repairEcc(root, tools);
-  const results = await tools.sync(root, { apply: Object.keys(labels) });
-  for (const [name, status] of Object.entries(results)) console.log('Caronte | ' + describe(name, status));
+  const executable = tools.selectHeadroom(root);
+  const results = await tools.sync(root, { apply: Object.keys(labels), headroomExecutable: executable });
+  for (const [name, status] of Object.entries(results)) if (visible(name, status, results, executable)) console.log('Caronte | ' + describe(name, status));
+  if (!executable) console.log('Caronte | Headroom assente: esegui caronte install-project per installarlo.');
+  const retireFailed = retireUser(tools, executable);
   const formal = tools.setupFormal();
   console.log('Caronte | ' + describeFormal(formal));
-  if (eccFailed || [formal, ...Object.values(results)].some(status => status.error)) process.exitCode = 1;
+  if (eccFailed || retireFailed || [formal, ...Object.values(results)].some(status => status.error)) process.exitCode = 1;
 }
 module.exports = { describe, main };
