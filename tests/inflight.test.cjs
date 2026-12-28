@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const childProcess = require('node:child_process');
+const { spawnSync } = childProcess;
 const { gitRepo, tempDir } = require('./helpers/formal-lab.cjs');
 const state = require('../.claude/routing/state.cjs');
 const delivery = require('../.claude/routing/delivery.cjs');
@@ -331,17 +332,55 @@ test('F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica
 });
 
 test('F08 T07: costo di una registrazione', () => {
-  const dir = boundDir();
-  let seen = seenBound(dir);
-  const times = [];
-  for (let i = 0; i < 50; i++) {
-    const s = process.hrtime.bigint();
-    seen = state.begin(dir, seen, 'ag', { id: 'c' + i, tool: 'Write', kind: 'edit' });
-    times.push(Number(process.hrtime.bigint() - s) / 1e6);
+  // Si contano le operazioni costose e non i millisecondi: il tempo reale dipende dal disco, le operazioni dipendono dal codice.
+  const calls = { fsync: 0, rename: 0, link: 0, spawn: 0, waits: [] };
+  const originals = {
+    fsyncSync: fs.fsyncSync, renameSync: fs.renameSync, linkSync: fs.linkSync, wait: Atomics.wait, spawnSync: childProcess.spawnSync,
+  };
+  const stateKey = require.resolve('../.claude/routing/state.cjs');
+  const cached = require.cache[stateKey];
+  try {
+    fs.fsyncSync = (...a) => { calls.fsync++; return originals.fsyncSync(...a); };
+    fs.renameSync = (...a) => { calls.rename++; return originals.renameSync(...a); };
+    fs.linkSync = (...a) => { calls.link++; return originals.linkSync(...a); };
+    Atomics.wait = (...a) => { calls.waits.push(a[3]); return originals.wait(...a); };
+    childProcess.spawnSync = (...a) => { calls.spawn++; return originals.spawnSync(...a); };
+    // state.cjs destruttura spawnSync al caricamento: serve una copia fresca dopo la sostituzione.
+    delete require.cache[stateKey];
+    const counted = require('../.claude/routing/state.cjs');
+    const dir = boundDir();
+    let seen = seenBound(dir);
+    const per = [];
+    for (let i = 0; i < 50; i++) {
+      const before = { fsync: calls.fsync, rename: calls.rename, link: calls.link, waits: calls.waits.length };
+      seen = counted.begin(dir, seen, 'ag', { id: 'c' + i, tool: 'Write', kind: 'edit' });
+      per.push({ fsync: calls.fsync - before.fsync, rename: calls.rename - before.rename, link: calls.link - before.link, waits: calls.waits.length - before.waits });
+    }
+    const median = key => per.map(p => p[key]).sort((x, y) => x - y)[24];
+    assert.deepEqual(per.map(p => p.fsync), Array(50).fill(1), 'un fsync per ogni begin');
+    assert.equal(median('rename'), 1);
+    assert.equal(median('link'), 1);
+    assert.equal(median('waits'), 0);
+    assert.equal(calls.spawn, 0);
+    assert.equal(Object.keys(active(dir).inFlight).length, 50);
+    // Contesa deterministica: il lock è di un altro processo vivo, quindi begin attende e poi rinuncia con FV_BUSY.
+    const contested = boundDir();
+    busy(contested);
+    const lockBefore = get(contested, 'active.lock');
+    const waitsBefore = calls.waits.length;
+    assert.throws(() => counted.begin(contested, seenBound(contested), 'ag', { id: 'x', tool: 'Write', kind: 'edit' }), { code: 'FV_BUSY' });
+    const waited = calls.waits.slice(waitsBefore);
+    assert.ok(waited.length >= 1, 'almeno un\'attesa');
+    for (const ms of waited) assert.ok(ms >= 10 && ms <= 40, 'attesa di ' + ms + ' ms fuori da 10-40');
+    assert.equal(get(contested, 'active.lock'), lockBefore);
+  } finally {
+    fs.fsyncSync = originals.fsyncSync;
+    fs.renameSync = originals.renameSync;
+    fs.linkSync = originals.linkSync;
+    Atomics.wait = originals.wait;
+    childProcess.spawnSync = originals.spawnSync;
+    if (cached) require.cache[stateKey] = cached; else delete require.cache[stateKey];
   }
-  times.sort((a, b) => a - b);
-  assert.ok(times[24] < 100, 'mediana ' + times[24] + ' ms');
-  assert.equal(Object.keys(active(dir).inFlight).length, 50);
 });
 
 test('uno strumento negato dai controlli non registra nulla', t => {
