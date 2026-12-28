@@ -10,6 +10,8 @@ Dryer: 0 coppie toccate, 0 motivate, 167 non toccate, log 56f3789f36a8
 - Aggiornamento pip fermato se Headroom è in uso. Motivo: su Windows il file aperto non si può sostituire.
 - update-cli.cjs: messaggi e ritiro dell'hook RTK utente con copia.
 
+- tests/dependencies.test.cjs: uvRun usa la piattaforma reale. Motivo: due test fallivano solo su Windows perché cercavano `headroom` al posto di `headroom.exe`.
+
 ## Prove reali
 - Headroom 0.28.0 da pip in un venv e con --user portato alla 0.46.0 (nel caso --user la versione da installare è stata fornita a mano, perché GitHub limitava le richieste).
 

@@ -3,15 +3,15 @@
   "host": {
     "cpus": 4,
     "loadavg": [
-      4.21,
-      2.31,
-      2.21
+      2.45,
+      2.45,
+      2.65
     ]
   },
   "stage": "02_aggiornamento",
-  "createdAt": "2026-12-28T09:59:52.736Z",
-  "startedAt": "2026-12-28T09:58:11.611Z",
-  "finishedAt": "2026-12-28T09:59:52.736Z",
+  "createdAt": "2026-12-28T10:13:31.837Z",
+  "startedAt": "2026-12-28T10:12:28.078Z",
+  "finishedAt": "2026-12-28T10:13:31.837Z",
   "testCommand": "node --test tests/headroom-pip.test.cjs tests/dependencies.test.cjs tests/install-cli.test.cjs",
   "files": [
     {
@@ -216,8 +216,8 @@
           "timeoutFactor": 10,
           "tests": {
             "tests/dependencies.test.cjs": {
-              "size": 24714,
-              "sha256": "7eb8a848c82d8e3d903e815e95c7358ef7a94ab47998c53dc9bdb421a0a3734a"
+              "size": 24723,
+              "sha256": "fe93f92627e1616b86b3bc9b7eb32a29b58b1896bfe66bf944a98d6b6d36598a"
             },
             "tests/headroom-pip.test.cjs": {
               "size": 17048,
@@ -228,13 +228,13 @@
               "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
             }
           },
-          "deps": "4cdbbc009c21981cd5eb425ccf5c3943847bab767d35bacd8bf9d3630def5d20"
+          "deps": "5f21da275faede5d963148ee3ddb56be29ccb6f2666629ab025fcf208cb4ac5a"
         },
-        "workers": 2,
+        "workers": 4,
         "exit": 0,
         "log": {
           "path": ".icm/solo-headroom/02_aggiornamento/output/logs/mutator-1.log",
-          "sha256": "6bf4de74a352ce4a81dd0f94698a3a41afe7307c3741d5d3150e177f4b12357e"
+          "sha256": "8cc3c9b0120eb37b5676ee5b95834d4906c1db51644f7805e23ca083f2935e55"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/dependencies.test.cjs tests/headroom-pip.test.cjs tests/install-cli.test.cjs",
         "sites": 333,
@@ -1219,8 +1219,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "fa00a43a42da2dc576436a29951654748fecb181aac49d2ecfe9cd9c42b6c8c0",
-          "after": "83b5e97c01c6544bd2a7d6cf6ef264f4339e8f7ae294017c8ae7a595848d7bb1"
+          "before": "e1c73f680035fafc651071c0b9549dbb77c39c0e6328f10a0ecb0ecef4c3a3c6",
+          "after": "5d87a94b43c637eb66d4dd1894d8f3a2db149b38ae64ecbdf41e8bf85bafea50"
         }
       }
     },
@@ -1229,8 +1229,51 @@
       "test": false,
       "sha256": "2ce5b6340df8bf67e3f487b61543936d7fea32689277e50e983bda066d17a4ee",
       "mutation": {
-        "mode": "full",
-        "lines": null,
+        "mode": "lines",
+        "lines": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          39,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73
+        ],
         "fingerprint": {
           "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
           "source": "2ce5b6340df8bf67e3f487b61543936d7fea32689277e50e983bda066d17a4ee",
@@ -1239,8 +1282,8 @@
           "timeoutFactor": 10,
           "tests": {
             "tests/dependencies.test.cjs": {
-              "size": 24714,
-              "sha256": "7eb8a848c82d8e3d903e815e95c7358ef7a94ab47998c53dc9bdb421a0a3734a"
+              "size": 24723,
+              "sha256": "fe93f92627e1616b86b3bc9b7eb32a29b58b1896bfe66bf944a98d6b6d36598a"
             },
             "tests/headroom-pip.test.cjs": {
               "size": 17048,
@@ -1251,20 +1294,20 @@
               "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
             }
           },
-          "deps": "57eb16c758c60df1f7d817fe7f0e3528b7981c1dfcb93b11892f2c4999e2a148"
+          "deps": "4ecaa6d1662e5487559e9438938456373dc6d26d1f0d538d3bcfdd8baf460ad6"
         },
-        "workers": 2,
-        "exit": 3,
+        "workers": 4,
+        "exit": 0,
         "log": {
           "path": ".icm/solo-headroom/02_aggiornamento/output/logs/mutator-2.log",
-          "sha256": "04bd2b226ef2c670a328edf1471e0cb654a33a01a95c61b52a8247b98be9df7d"
+          "sha256": "8d94882b6ba64fde5c63e0a7239fe2234e04c86d254eaf17f847c2bb9c4dde36"
         },
         "command": "node tools/ub-quality/bail-runner.cjs tests/headroom-pip.test.cjs tests/install-cli.test.cjs tests/dependencies.test.cjs",
         "sites": 74,
-        "killed": 73,
-        "survived": 1,
+        "killed": 64,
+        "survived": 0,
         "uncovered": 0,
-        "executed": 74,
+        "executed": 64,
         "forms": [
           {
             "id": "defn/describe",
@@ -1280,7 +1323,7 @@
             "line": 23,
             "endLine": 25,
             "sites": 4,
-            "killed": 4,
+            "killed": 0,
             "survived": 0,
             "uncovered": 0
           },
@@ -1289,8 +1332,8 @@
             "line": 26,
             "endLine": 28,
             "sites": 3,
-            "killed": 2,
-            "survived": 1,
+            "killed": 0,
+            "survived": 0,
             "uncovered": 0
           },
           {
@@ -1298,7 +1341,7 @@
             "line": 30,
             "endLine": 38,
             "sites": 3,
-            "killed": 3,
+            "killed": 0,
             "survived": 0,
             "uncovered": 0
           },
@@ -1453,34 +1496,6 @@
             "outcome": "killed"
           },
           {
-            "id": "fd2e17edb7bf",
-            "outcome": "survived"
-          },
-          {
-            "id": "c2e59fe4cc79",
-            "outcome": "killed"
-          },
-          {
-            "id": "36fb1326402d",
-            "outcome": "killed"
-          },
-          {
-            "id": "febf0d591a9c",
-            "outcome": "killed"
-          },
-          {
-            "id": "4e53c886e7b4",
-            "outcome": "killed"
-          },
-          {
-            "id": "1e2e5a68fac8",
-            "outcome": "killed"
-          },
-          {
-            "id": "29984f3a803e",
-            "outcome": "killed"
-          },
-          {
             "id": "f587a0eacc68",
             "outcome": "killed"
           },
@@ -1518,18 +1533,6 @@
           },
           {
             "id": "93bc21f2d267",
-            "outcome": "killed"
-          },
-          {
-            "id": "afde2af8e86a",
-            "outcome": "killed"
-          },
-          {
-            "id": "0176b81c1762",
-            "outcome": "killed"
-          },
-          {
-            "id": "f4b126ebfb47",
             "outcome": "killed"
           },
           {
@@ -1648,8 +1651,8 @@
         },
         "timeouts": 0,
         "snapshot": {
-          "before": "4dd12b3686f27294c52c6d760588d7ca44dd069768f2e5c83990391bf91881cb",
-          "after": "af8cfbee7dcfefc11b5cc8b6fb0d78ec43140b0ea9ccee09a3376c736740a814"
+          "before": "ba43bbe8659fe230461e834f1ae6d40e4cbecff910752e7a7f6be69432bc5e2c",
+          "after": "979ff0f5379a5b0565ca1ddc4aa29491c6fbccc498bd400ef1e4ac43dac124dd"
         }
       }
     },
@@ -1661,12 +1664,12 @@
     {
       "path": "tests/dependencies.test.cjs",
       "test": true,
-      "sha256": "7eb8a848c82d8e3d903e815e95c7358ef7a94ab47998c53dc9bdb421a0a3734a"
+      "sha256": "fe93f92627e1616b86b3bc9b7eb32a29b58b1896bfe66bf944a98d6b6d36598a"
     }
   ],
   "coverage": {
     "log": ".icm/solo-headroom/02_aggiornamento/output/logs/lcov.info",
-    "sha256": "ba8ccf342c2b0a987f99730cbdba46cb39d98267180b008eacbfc6de4ade9e1a"
+    "sha256": "f7487c64a3a0b9aa4f809dcb8490aa4f7a22abbadecd90a9fa79f3d722dd48c5"
   },
   "tools": {
     "crapper": {
@@ -1677,12 +1680,12 @@
     "dryer": {
       "exit": 0,
       "log": ".icm/solo-headroom/02_aggiornamento/output/logs/dryer.log",
-      "logSha256": "383d6f69b08b3f2112698c960dcdb1fb77d78b38257f90cf3dce6f90528532bc"
+      "logSha256": "9e3f702166da24222b902093521e0e5f6965c7b6009d0e74e6b000c752f30aef"
     },
     "mutator": {
-      "exit": 3,
+      "exit": 0,
       "log": ".icm/solo-headroom/02_aggiornamento/output/logs/mutator.log",
-      "logSha256": "d11be65173851c55db88cb57363495e54c95b8debff50c5bd6c5c21e2b9c513c"
+      "logSha256": "2e756e1e7c31f30a65a42a105f113a78e56d4e109b3c5dadd1651c11d07a7dfc"
     }
   },
   "dry": {
@@ -1695,7 +1698,7 @@
     },
     "corpus": {
       "count": 318,
-      "sha256": "b36ab6c38a47526e70485f0ecafba9ef30297eea3b8e458e89a1b059b22398fa"
+      "sha256": "b74ee5757493cdb7d4ad34abb13485e713dc081f540d04caf7f490eba982eccf"
     },
     "analyzed": [
       {
@@ -1764,7 +1767,7 @@
       }
     ],
     "log": ".icm/solo-headroom/02_aggiornamento/output/logs/lint.log",
-    "logSha256": "7eaa95edba205ef92117f02c4d1d5d5b5514e7389115348187020e34db3b977d"
+    "logSha256": "007a11ebe58e3a05c43b717f45b398d87c6f8cd360d6811ed84fbae063f15fa1"
   },
   "crap": [
     {
@@ -2118,17 +2121,7 @@
       "crap": 2
     }
   ],
-  "survivors": [
-    {
-      "id": "fd2e17edb7bf",
-      "file": "update-cli.cjs",
-      "form": "defn/describeFormal",
-      "start": 1740,
-      "end": 1742,
-      "line": 26,
-      "endLine": 28
-    }
-  ],
+  "survivors": [],
   "uncovered": [
     {
       "id": "f3512d656c6c",
