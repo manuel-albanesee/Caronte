@@ -1,19 +1,24 @@
-// Regole di permesso per i comandi rtk: letture e plan/review/handoff senza conferma, il resto chiede.
-const GATEGUARD_HOOK = '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs';
+// Regole di permesso di Caronte: plan/review/handoff senza conferma, apply e simili chiedono.
 const DELIVERY = 'node .claude/routing/delivery.cjs';
-const prefixes = ['', 'rtk ', 'rtk proxy '];
+const rtkPrefixes = ['rtk ', 'rtk proxy '];
+const deliveryRules = (prefixes, names) =>
+  prefixes.flatMap(prefix => names.map(name => `Bash(${prefix}${DELIVERY} ${name}:*)`));
 
-const RTK_ALLOW = Object.freeze([
-  ...['status', 'log', 'show', 'ls-files', 'diff'].map(name => `Bash(rtk git ${name}:*)`),
-  ...prefixes.flatMap(prefix => ['plan', 'review', 'handoff'].map(name => `Bash(${prefix}${DELIVERY} ${name}:*)`)),
-]);
-const RTK_ASK = Object.freeze([
+const CARONTE_ALLOW = Object.freeze(deliveryRules([''], ['plan', 'review', 'handoff']));
+// Le regole ask con rtk restano: proteggono il comando anche se l'utente usa ancora il suo binario.
+const CARONTE_ASK = Object.freeze([
   'Bash(rtk git *--ou*)',
   'Bash(git *--ou*)',
   'Bash(rtk node .claude/routing/delivery.cjs apply:*)',
   'Bash(rtk node *delivery.cjs apply*)',
   'Bash(rtk proxy node .claude/routing/delivery.cjs apply:*)',
   'Bash(rtk proxy node *delivery.cjs apply*)',
+]);
+
+// Allow che Caronte scriveva quando gestiva RTK.
+const OBSOLETE_ALLOW = Object.freeze([
+  ...['status', 'log', 'show', 'ls-files', 'diff'].map(name => `Bash(rtk git ${name}:*)`),
+  ...deliveryRules(rtkPrefixes, ['plan', 'review', 'handoff']),
 ]);
 
 // Regole ask con `*` interno e suffisso `:*`: per Claude Code il `*` è letterale, non chiedevano mai conferma.
@@ -28,45 +33,23 @@ const OBSOLETE_ASK = Object.freeze([
   'Bash(rtk proxy node *delivery.cjs apply:*)',
 ]);
 
-function ruleList(settings, key, create) {
-  if (create) settings.permissions ??= {};
-  const list = settings.permissions?.[key];
+function ruleList(settings, key) {
+  settings.permissions ??= {};
+  const list = settings.permissions[key];
   if (list !== undefined && !Array.isArray(list)) throw Error('permissions.' + key + ' non valido.');
-  return list ?? (create ? [] : null);
+  return list ?? [];
 }
 
-function applyRtkPermissions(settings) {
-  for (const [key, rules] of [['allow', RTK_ALLOW], ['ask', RTK_ASK]]) {
-    const list = ruleList(settings, key, true);
-    settings.permissions[key] = [...list, ...rules.filter(rule => !list.includes(rule))];
-  }
+function syncList(settings, key, obsolete, wanted) {
+  const list = ruleList(settings, key).filter(rule => !obsolete.includes(rule));
+  settings.permissions[key] = [...list, ...wanted.filter(rule => !list.includes(rule))];
+}
+
+// Toglie le regole obsolete e aggiunge quelle attuali senza toccare le regole dell'utente.
+function syncPermissions(settings) {
+  syncList(settings, 'allow', OBSOLETE_ALLOW, CARONTE_ALLOW);
+  syncList(settings, 'ask', OBSOLETE_ASK, CARONTE_ASK);
   return settings;
 }
 
-function removeRtkPermissions(settings) {
-  for (const [key, rules] of [['allow', RTK_ALLOW], ['ask', RTK_ASK]]) {
-    const list = ruleList(settings, key, false);
-    if (list) settings.permissions[key] = list.filter(rule => !rules.includes(rule));
-  }
-  return settings;
-}
-
-function removeObsoleteAsk(settings) {
-  const list = ruleList(settings, 'ask', false);
-  if (list) settings.permissions.ask = list.filter(rule => !OBSOLETE_ASK.includes(rule));
-  return settings;
-}
-
-// L'hook coordinatore è valido se l'eseguibile rtk coincide con quello salvato nell'env.
-function isRtkHook(hook, executable) {
-  const args = hook?.args;
-  return args?.[0] === GATEGUARD_HOOK && typeof args[2] === 'string' && args[2] !== '' && args[2] === executable;
-}
-
-function rtkConfigured(settings) {
-  const groups = settings?.hooks?.PreToolUse;
-  const executable = settings?.env?.CARONTE_RTK_EXECUTABLE;
-  return Array.isArray(groups) && groups.some(group => (group?.hooks ?? []).some(hook => isRtkHook(hook, executable)));
-}
-
-module.exports = { RTK_ALLOW, RTK_ASK, OBSOLETE_ASK, applyRtkPermissions, removeRtkPermissions, removeObsoleteAsk, rtkConfigured };
+module.exports = { CARONTE_ALLOW, CARONTE_ASK, OBSOLETE_ALLOW, OBSOLETE_ASK, syncPermissions };

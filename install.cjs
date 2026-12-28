@@ -3,8 +3,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { showLogo, installationProgress } = require('./terminal-ui.cjs');
 const { filePath } = require('./.claude/routing/icm.cjs');
-const { prepareRtk, removeStandaloneRtk } = require('./rtk-setup.cjs');
-const { applyRtkPermissions, removeRtkPermissions, removeObsoleteAsk, rtkConfigured } = require('./rtk-permissions.cjs');
+const { prepareGateGuard, retireRtk, retireRtkHooks, retireUserRtkHooks } = require('./rtk-setup.cjs');
+const { syncPermissions } = require('./rtk-permissions.cjs');
 const { location: eccLocation, planEcc, setupEccRuntime } = require('./ecc-setup.cjs');
 const { location: headroomLocation, planHeadroom, resolveHeadroomPython, setupHeadroom } = require('./headroom-setup.cjs');
 const { planFsr, setupFsr } = require('./fsr-setup.cjs');
@@ -92,15 +92,7 @@ function presentExtraAssets(root) {
   return [...[...extraAssets].filter(rel => fs.existsSync(path.join(root, rel))), ...staticAnalysisFiles(root)];
 }
 
-// Con RTK funzionante le regole restano; l'aggiornamento automatico le conserva solo se hook ed env sono coerenti.
-function syncRtkPermissions(settings, { configureRtk, status, automatic }) {
-  removeObsoleteAsk(settings);
-  const enabled = configureRtk ? Boolean(status.executable && !status.error) : automatic && rtkConfigured(settings);
-  if (enabled) applyRtkPermissions(settings);
-  else if (configureRtk || automatic) removeRtkPermissions(settings);
-}
-
-function install(target, dry = false, configureRtk = null, enableFullEcc = false, {
+function install(target, dry = false, configureGate = null, enableFullEcc = false, {
   snapshot, installedFiles, automatic = false, manageEcc = false, progress, dependencyPaths = {}, headroomPython,
 } = {}) {
   const root = fs.realpathSync(target), source = __dirname;
@@ -170,6 +162,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   if (!settings || Array.isArray(settings) || typeof settings !== 'object') throw Error('settings.local.json deve essere un oggetto JSON.');
   const sample = JSON.parse(readSource('.claude/settings.routing.example.json'));
   const projectPath = filePath(root, '.claude/settings.json');
+  const rtkHooks = { removed: [], manual: [] };
   let project = {};
   if (fs.existsSync(projectPath)) {
     project = JSON.parse(fs.readFileSync(projectPath, 'utf8').replace(/^\uFEFF/, ''));
@@ -182,6 +175,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
         project.hooks[event] = project.hooks[event].map(g => ({...g, hooks:(g.hooks || []).filter(h => !names.some(n => (h.args || []).some(a => a.replaceAll('\\', '/').endsWith('/' + n))))})).filter(g => g.hooks.length);
       }
     }
+    retireRtkHooks(project, '.claude/settings.json', rtkHooks);
     if (JSON.stringify(project) !== before) plan('.claude/settings.json', Buffer.from(JSON.stringify(project, null, 2) + '\n'));
   }
   settings.model ??= sample.model; settings.effortLevel ??= sample.effortLevel;
@@ -197,7 +191,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   }
   const configuredPaths = {};
   if (manageEcc) {
-    for (const name of ['ecc', 'headroom', 'rtk']) {
+    for (const name of ['ecc', 'headroom']) {
       const key = 'CARONTE_' + name.toUpperCase() + '_PATH';
       const value = dependencyPaths[name] ?? settings.env?.[key] ?? process.env[key];
       if (value) configuredPaths[name] = path.resolve(root, value);
@@ -217,6 +211,7 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
   settings.env = fullEcc ? { ...settings.env } : automatic
     ? { ...sample.env, ...settings.env } : { ...settings.env, ...sample.env };
   settings.env = { ...settings.env, ...caronteEnv(root) };
+  retireRtk(root, settings, rtkHooks);
   const overrides = ['CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE', 'DISABLE_AUTO_COMPACT', 'DISABLE_COMPACT']
     .filter(key => [process.env, settings.env, project.env].some(env => env?.[key]));
   const summary = { model: settings.model, autoCompactWindow: settings.autoCompactWindow, caronte: DIR };
@@ -255,16 +250,14 @@ function install(target, dry = false, configureRtk = null, enableFullEcc = false
     if (!Array.isArray(ask)) throw Error('permissions.ask non valido.');
     settings.permissions.ask = [...ask, ...sample.permissions.ask.filter(rule => !ask.includes(rule))];
   }
-  if (configureRtk) {
-    progress?.('Controllo RTK e il collegamento a GateGuard.', 1, 'RTK', 0);
-    const { entry, ...status } = configureRtk({ dry, settings, project, bundledGateGuard: ecc?.gateGuard, progress, rtkPath: configuredPaths.rtk });
+  if (configureGate) {
+    progress?.('Controllo GateGuard.', 1, 'GateGuard', 0);
+    const { entry, ...status } = configureGate({ dry, settings, bundledGateGuard: ecc?.gateGuard });
     if (entry) settings.hooks.PreToolUse.unshift(entry);
-    summary.rtk = status;
-    if (status.executable && !status.error) settings.env = { ...settings.env, CARONTE_RTK_EXECUTABLE: status.executable };
-  } else if (automatic) {
-    removeStandaloneRtk(settings);
+    summary.gateGuard = status;
   }
-  syncRtkPermissions(settings, { configureRtk, status: summary.rtk, automatic });
+  summary.rtkHooks = rtkHooks;
+  syncPermissions(settings);
   planMcp(root, settings, !!fsr, plan);
   plan(localSettingsFile, Buffer.from(JSON.stringify(settings, null, 2) + '\n'));
   if (snapshot) plan(installationFile, Buffer.from(JSON.stringify({ revision: snapshot.revision }) + '\n'));
@@ -325,19 +318,21 @@ function recordFingerprints(root, backup) {
 }
 
 const USAGE = 'Caronte — node install.cjs <project-root> [--dry-run | --verify] [--ecc-full] [--gate-rtk=<percorso-gateguard>]\n' +
-  '         [--ecc-path=<directory>] [--headroom-path=<eseguibile>] [--rtk-path=<eseguibile>]\n' +
+  '         [--ecc-path=<directory>] [--headroom-path=<eseguibile>]\n' +
   '         [--headroom-python[=<percorso assoluto>]]\n' +
   '         node install.cjs --enable-auto-update | --disable-auto-update';
+const RTK_PATH_GONE = 'L’opzione --rtk-path non è più supportata: Caronte non gestisce più RTK, l’output lo comprime Headroom.';
 const FLAGS = ['--dry-run', '--verify', '--ecc-full', '--headroom-python'];
 function splitArgs(args) {
   const named = {}, flags = [], targets = [];
   for (const arg of args) {
-    const option = /^--(gate-rtk|ecc-path|headroom-path|headroom-python|rtk-path)=(.*)$/.exec(arg);
+    const option = /^--(gate-rtk|ecc-path|headroom-path|headroom-python)=(.*)$/.exec(arg);
     if (option) {
       const [, name, value] = option;
       if (!value.trim() || Object.hasOwn(named, name)) throw Error(USAGE);
       named[name] = value;
-    } else (arg.startsWith('--') ? flags : targets).push(arg);
+    } else if (/^--rtk-path(=|$)/.test(arg)) throw Error(RTK_PATH_GONE);
+    else (arg.startsWith('--') ? flags : targets).push(arg);
   }
   return { named, flags, targets };
 }
@@ -355,24 +350,42 @@ function parseCli(args) {
   return {
     target: targets[0], verify: flags.includes('--verify'), readOnly: flags.includes('--dry-run') || flags.includes('--verify'),
     fullEcc: flags.includes('--ecc-full'), gateGuard: named['gate-rtk'], python,
-    dependencyPaths: { ecc: named['ecc-path'], headroom: named['headroom-path'], rtk: named['rtk-path'] },
+    dependencyPaths: { ecc: named['ecc-path'], headroom: named['headroom-path'] },
   };
 }
-const isComplete = ({ changed, headroom, fsr, rtk, formal }) => changed.length === 0 && headroom.runtime === 'present' &&
-  fsr?.status === 'present' && rtk.hook === 'reused' && formal.status === 'present';
+const rtkHooksClear = ({ removed, manual, user }) => !removed.length && !manual.length &&
+  ['nessun hook', 'rimosso'].includes(user.status) && !user.manual;
+const isComplete = ({ changed, headroom, fsr, gateGuard, rtkHooks, formal }) => changed.length === 0 && headroom.runtime === 'present' &&
+  fsr?.status === 'present' && gateGuard?.hook === 'reused' && rtkHooksClear(rtkHooks) && formal.status === 'present';
 // Messaggio finale e uscita di un'installazione vera: 1 se una dipendenza ha dato errore.
-function installOutcome({ changed, ecc, rtk, headroom, fsr, formal }) {
-  if ([ecc, rtk, headroom, fsr, formal].some(part => part?.error)) return { exit: 1, message: ['Installazione incompleta. Il riepilogo indica le dipendenze da verificare.'] };
-  return { exit: 0, message: [changed.length || rtk.binary === 'installed' ? 'Installazione completata.' : 'Installazione già aggiornata.', 7] };
+function installOutcome({ changed, ecc, headroom, fsr, formal, gateGuard, rtkHooks }) {
+  if ([ecc, headroom, fsr, formal, gateGuard, rtkHooks.user].some(part => part?.error)) return { exit: 1, message: ['Installazione incompleta. Il riepilogo indica le dipendenze da verificare.'] };
+  return { exit: 0, message: [changed.length ? 'Installazione completata.' : 'Installazione già aggiornata.', 7] };
 }
-async function runInstall(options, { installFromCheckout, setupFormal }) {
+function retireUser(result, readOnly, tools) {
+  const retire = tools.retireUserRtkHooks ?? retireUserRtkHooks;
+  try {
+    result.rtkHooks.user = retire({ dry: readOnly, headroom: result.headroom, write: atomicWrite });
+  } catch (error) {
+    result.rtkHooks.user = { status: 'errore', error: error.message };
+  }
+}
+function reportUserRtk({ rtkHooks }, progress) {
+  const user = rtkHooks.user;
+  if (user.status === 'rimosso') progress('RTK: hook autonomo tolto da ' + user.file + ' (copia: ' + user.backup + ').');
+  if (user.note) progress('RTK: ' + user.note);
+}
+async function runInstall(options, tools) {
+  const { installFromCheckout, setupFormal } = tools;
   const { target, readOnly, fullEcc, gateGuard, python, dependencyPaths } = options;
   const headroomPython = python ? resolveHeadroomPython(python) : undefined;
   const progress = readOnly ? undefined : installationProgress();
   if (progress) await showLogo();
   progress?.('Preparo l’installazione in ' + target + '.');
-  const result = installFromCheckout(target, readOnly, config => prepareRtk({ ...config, gateGuard }), fullEcc,
+  const result = installFromCheckout(target, readOnly, config => prepareGateGuard({ ...config, gateGuard }), fullEcc,
     { manageEcc: true, progress, dependencyPaths, headroomPython });
+  retireUser(result, readOnly, tools);
+  if (progress) reportUserRtk(result, progress);
   result.formal = setupFormal({ dry: readOnly, progress });
   return { result, progress };
 }
@@ -397,7 +410,7 @@ async function cli(args, tools = { ...require('./auto-update.cjs'), ...require('
   if (conclude(options, done)) process.exitCode = 1;
   console.log(JSON.stringify(done.result, null, 2));
 }
-module.exports = { install: installRecorded, atomicWrite, kitAsset, extraAssets, presentExtraAssets, knownHashes, syncRtkPermissions, installationFile, begin, end, parseCli, cli };
+module.exports = { install: installRecorded, atomicWrite, kitAsset, extraAssets, presentExtraAssets, knownHashes, installationFile, begin, end, parseCli, cli };
 if (require.main === module) {
   cli(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
 }

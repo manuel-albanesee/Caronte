@@ -1,0 +1,1084 @@
+TAP version 13
+# Subtest: percorsi di .caronte per FSR, Headroom e RTK
+ok 1 - percorsi di .caronte per FSR, Headroom e RTK
+  ---
+  duration_ms: 1.027421
+  type: 'test'
+  ...
+# Subtest: caronteEnv espone le variabili con percorsi assoluti dentro .caronte
+ok 2 - caronteEnv espone le variabili con percorsi assoluti dentro .caronte
+  ---
+  duration_ms: 0.182258
+  type: 'test'
+  ...
+# Subtest: ensureCaronteDir crea le cartelle e un .gitignore con * senza sovrascriverlo
+ok 3 - ensureCaronteDir crea le cartelle e un .gitignore con * senza sovrascriverlo
+  ---
+  duration_ms: 2.034818
+  type: 'test'
+  ...
+# Subtest: T1: aiuto 0.28 aggiunge --no-rtk dopo wrap claude con una sola prova
+ok 4 - T1: aiuto 0.28 aggiunge --no-rtk dopo wrap claude con una sola prova
+  ---
+  duration_ms: 1.790089
+  type: 'test'
+  ...
+# Subtest: T2: aiuto senza opzione o con solo --no-rtk dentro una parola: invariato e muto
+ok 5 - T2: aiuto senza opzione o con solo --no-rtk dentro una parola: invariato e muto
+  ---
+  duration_ms: 0.394441
+  type: 'test'
+  ...
+# Subtest: T3: una scelta già fatta prima di -- evita la prova
+ok 6 - T3: una scelta già fatta prima di -- evita la prova
+  ---
+  duration_ms: 0.230854
+  type: 'test'
+  ...
+# Subtest: T4: quello che segue -- non conta
+ok 7 - T4: quello che segue -- non conta
+  ---
+  duration_ms: 0.121033
+  type: 'test'
+  ...
+# Subtest: T5: HEADROOM_CONTEXT_TOOL decide la prova
+ok 8 - T5: HEADROOM_CONTEXT_TOOL decide la prova
+  ---
+  duration_ms: 0.164773
+  type: 'test'
+  ...
+# Subtest: T6: con l’interprete Python la prova e l’avvio hanno pythonEntry davanti
+ok 9 - T6: con l’interprete Python la prova e l’avvio hanno pythonEntry davanti
+  ---
+  duration_ms: 0.807794
+  type: 'test'
+  ...
+# Subtest: T7: una prova fallita non blocca e scrive una riga
+ok 10 - T7: una prova fallita non blocca e scrive una riga
+  ---
+  duration_ms: 0.28234
+  type: 'test'
+  ...
+# Subtest: T8: caronte start vero passa --no-rtk con un Headroom 0.28
+ok 11 - T8: caronte start vero passa --no-rtk con un Headroom 0.28
+  ---
+  duration_ms: 189.096745
+  type: 'test'
+  ...
+# Subtest: T9: startHeadroom rispetta l’ordine e i messaggi
+ok 12 - T9: startHeadroom rispetta l’ordine e i messaggi
+  ---
+  duration_ms: 10.716188
+  type: 'test'
+  ...
+# Subtest: T9: senza .git niente aggiornamento; doppio --headroom-python; eseguibile assente
+ok 13 - T9: senza .git niente aggiornamento; doppio --headroom-python; eseguibile assente
+  ---
+  duration_ms: 2.984068
+  type: 'test'
+  ...
+# Subtest: T9: errore di startSync registrato e avvio che continua; stato di sync riportato
+ok 14 - T9: errore di startSync registrato e avvio che continua; stato di sync riportato
+  ---
+  duration_ms: 1.488195
+  type: 'test'
+  ...
+# Subtest: T9: python, close ed error del figlio, exitCodeFor
+ok 15 - T9: python, close ed error del figlio, exitCodeFor
+  ---
+  duration_ms: 1.341354
+  type: 'test'
+  ...
+# Subtest: T9: splitPythonOption e launchEnvironment
+ok 16 - T9: splitPythonOption e launchEnvironment
+  ---
+  duration_ms: 1.148022
+  type: 'test'
+  ...
+# Subtest: selectHeadroom: percorso salvato, ambiente, altrimenti null con PATH e casa vuoti
+ok 17 - selectHeadroom: percorso salvato, ambiente, altrimenti null con PATH e casa vuoti
+  ---
+  duration_ms: 4.590089
+  type: 'test'
+  ...
+# Subtest: opzioni di installazione: valori predefiniti, percorsi con nome e sola lettura
+ok 18 - opzioni di installazione: valori predefiniti, percorsi con nome e sola lettura
+  ---
+  duration_ms: 2.005905
+  type: 'test'
+  ...
+# Subtest: opzioni di installazione non valide: uso stampato, scelta di Headroom ambigua spiegata
+ok 19 - opzioni di installazione non valide: uso stampato, scelta di Headroom ambigua spiegata
+  ---
+  duration_ms: 0.737862
+  type: 'test'
+  ...
+# Subtest: aiuto e aggiornamento automatico non installano nulla
+ok 20 - aiuto e aggiornamento automatico non installano nulla
+  ---
+  duration_ms: 0.820222
+  type: 'test'
+  ...
+# Subtest: una versione di Node.js precedente alla 22 è rifiutata
+ok 21 - una versione di Node.js precedente alla 22 è rifiutata
+  ---
+  duration_ms: 0.548334
+  type: 'test'
+  ...
+# Subtest: --verify: verificato solo se ogni parte è presente e niente cambierebbe
+ok 22 - --verify: verificato solo se ogni parte è presente e niente cambierebbe
+  ---
+  duration_ms: 1.253516
+  type: 'test'
+  ...
+# Subtest: --dry-run mostra il riepilogo ed esce con 0 anche con parti mancanti
+ok 23 - --dry-run mostra il riepilogo ed esce con 0 anche con parti mancanti
+  ---
+  duration_ms: 0.243099
+  type: 'test'
+  ...
+# Subtest: installazione: conclusa, già aggiornata o incompleta con uscita 1
+ok 24 - installazione: conclusa, già aggiornata o incompleta con uscita 1
+  ---
+  duration_ms: 1.54191
+  type: 'test'
+  ...
+# Subtest: ritiro dell’hook RTK utente: dopo l’installazione e prima del formale, con gli argomenti attesi
+ok 25 - ritiro dell’hook RTK utente: dopo l’installazione e prima del formale, con gli argomenti attesi
+  ---
+  duration_ms: 0.378511
+  type: 'test'
+  ...
+# Subtest: errore del ritiro: stato errore, uscita 1 e installazione incompleta
+ok 26 - errore del ritiro: stato errore, uscita 1 e installazione incompleta
+  ---
+  duration_ms: 0.29224
+  type: 'test'
+  ...
+# Subtest: messaggi sull’hook RTK utente: rimosso con copia e nota, solo nell’installazione vera
+ok 27 - messaggi sull’hook RTK utente: rimosso con copia e nota, solo nell’installazione vera
+  ---
+  duration_ms: 0.277842
+  type: 'test'
+  ...
+# Subtest: stato di una dipendenza: aggiornata, fallita, assente, in attesa, già all'ultima
+ok 28 - stato di una dipendenza: aggiornata, fallita, assente, in attesa, già all'ultima
+  ---
+  duration_ms: 0.15297
+  type: 'test'
+  ...
+# Subtest: caronte update: kit, dipendenze, TLA+ e Z3 in ordine; un errore qualsiasi dà uscita 1 senza fermare il resto
+ok 29 - caronte update: kit, dipendenze, TLA+ e Z3 in ordine; un errore qualsiasi dà uscita 1 senza fermare il resto
+  ---
+  duration_ms: 1.298858
+  type: 'test'
+  ...
+# Subtest: caronte update: righe Headroom, assenza e hint
+ok 30 - caronte update: righe Headroom, assenza e hint
+  ---
+  duration_ms: 0.777275
+  type: 'test'
+  ...
+# Subtest: caronte update: ritiro dell’hook RTK autonomo
+ok 31 - caronte update: ritiro dell’hook RTK autonomo
+  ---
+  duration_ms: 0.552488
+  type: 'test'
+  ...
+# Subtest: caronte update rifiuta opzioni e progetti senza installazione
+ok 32 - caronte update rifiuta opzioni e progetti senza installazione
+  ---
+  duration_ms: 0.18385
+  type: 'test'
+  ...
+# (node:18186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati
+ok 33 - regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati
+  ---
+  duration_ms: 1.806459
+  type: 'test'
+  ...
+# Subtest: brief corretto e CRLF
+ok 34 - brief corretto e CRLF
+  ---
+  duration_ms: 0.805562
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder TODO
+ok 35 - rifiuta placeholder TODO
+  ---
+  duration_ms: 0.367852
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder TBD
+ok 36 - rifiuta placeholder TBD
+  ---
+  duration_ms: 0.217066
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder ...
+ok 37 - rifiuta placeholder ...
+  ---
+  duration_ms: 0.121926
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder <da compilare>
+ok 38 - rifiuta placeholder <da compilare>
+  ---
+  duration_ms: 0.099392
+  type: 'test'
+  ...
+# Subtest: rifiuta placeholder N/A
+ok 39 - rifiuta placeholder N/A
+  ---
+  duration_ms: 0.087244
+  type: 'test'
+  ...
+# Subtest: rifiuta campo mancante
+ok 40 - rifiuta campo mancante
+  ---
+  duration_ms: 0.107081
+  type: 'test'
+  ...
+# Subtest: rifiuta duplicato reale
+ok 41 - rifiuta duplicato reale
+  ---
+  duration_ms: 0.314456
+  type: 'test'
+  ...
+# Subtest: rifiuta ordine errato
+ok 42 - rifiuta ordine errato
+  ---
+  duration_ms: 0.320172
+  type: 'test'
+  ...
+# Subtest: rifiuta vuoto e nessuno obbligatorio
+ok 43 - rifiuta vuoto e nessuno obbligatorio
+  ---
+  duration_ms: 0.249408
+  type: 'test'
+  ...
+# Subtest: etichette dentro fence conservate
+ok 44 - etichette dentro fence conservate
+  ---
+  duration_ms: 0.327172
+  type: 'test'
+  ...
+# Subtest: fence annidati con lunghezza diversa
+ok 45 - fence annidati con lunghezza diversa
+  ---
+  duration_ms: 0.118189
+  type: 'test'
+  ...
+# Subtest: fence tilde e righe indentate
+ok 46 - fence tilde e righe indentate
+  ---
+  duration_ms: 0.20964
+  type: 'test'
+  ...
+# Subtest: fence aperto rifiutato
+ok 47 - fence aperto rifiutato
+  ---
+  duration_ms: 0.100131
+  type: 'test'
+  ...
+# Subtest: metadata citati non attivi
+ok 48 - metadata citati non attivi
+  ---
+  duration_ms: 0.673404
+  type: 'test'
+  ...
+# Subtest: metadata duplicati rifiutati
+ok 49 - metadata duplicati rifiutati
+  ---
+  duration_ms: 0.242249
+  type: 'test'
+  ...
+# Subtest: file esistente con spazi e unicode
+ok 50 - file esistente con spazi e unicode
+  ---
+  duration_ms: 9.809746
+  type: 'test'
+  ...
+# Subtest: file assente e path esterno rifiutati
+ok 51 - file assente e path esterno rifiutati
+  ---
+  duration_ms: 0.467703
+  type: 'test'
+  ...
+# Subtest: INPUT_FILES schema errato rifiutato
+ok 52 - INPUT_FILES schema errato rifiutato
+  ---
+  duration_ms: 0.479848
+  type: 'test'
+  ...
+# Subtest: stesso controllo ogni modello e depth
+ok 53 - stesso controllo ogni modello e depth
+  ---
+  duration_ms: 3.668883
+  type: 'test'
+  ...
+# Subtest: Task validato, altri tool fuori scope
+ok 54 - Task validato, altri tool fuori scope
+  ---
+  duration_ms: 2.429574
+  type: 'test'
+  ...
+# Subtest: worker lettore non riceve capability write
+ok 55 - worker lettore non riceve capability write
+  ---
+  duration_ms: 0.661104
+  type: 'test'
+  ...
+# Subtest: stdin malformato negato con JSON valido
+ok 56 - stdin malformato negato con JSON valido
+  ---
+  duration_ms: 48.695956
+  type: 'test'
+  ...
+# Subtest: SubagentStart propaga la procedura
+ok 57 - SubagentStart propaga la procedura
+  ---
+  duration_ms: 50.449341
+  type: 'test'
+  ...
+# Subtest: ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill
+ok 58 - ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill
+  ---
+  duration_ms: 534.335032
+  type: 'test'
+  ...
+# Subtest: ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin
+ok 59 - ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin
+  ---
+  duration_ms: 553.251552
+  type: 'test'
+  ...
+# Subtest: l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo
+ok 60 - l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo
+  ---
+  duration_ms: 31.176094
+  type: 'test'
+  ...
+# Subtest: install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration
+ok 61 - install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration
+  ---
+  duration_ms: 721.299614
+  type: 'test'
+  ...
+# Subtest: a working Headroom environment is reused even if its version differs from the fresh install
+ok 62 - a working Headroom environment is reused even if its version differs from the fresh install
+  ---
+  duration_ms: 5.905546
+  type: 'test'
+  ...
+# Subtest: install-project skips the Headroom checkout when the CLI is already on PATH
+ok 63 - install-project skips the Headroom checkout when the CLI is already on PATH
+  ---
+  duration_ms: 712.935099
+  type: 'test'
+  ...
+# Subtest: Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download
+ok 64 - Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download
+  ---
+  duration_ms: 61.637828
+  type: 'test'
+  ...
+# Subtest: caronte start launches Headroom directly and forwards Claude options
+ok 65 - caronte start launches Headroom directly and forwards Claude options
+  ---
+  duration_ms: 949.148676
+  type: 'test'
+  ...
+# Subtest: l’aggiornamento ignora i settings locali del clone di Caronte
+ok 66 - l’aggiornamento ignora i settings locali del clone di Caronte
+  ---
+  duration_ms: 33.816788
+  type: 'test'
+  ...
+# Subtest: la copia del kit non segue i symlink annidati verso il file reale
+ok 67 - la copia del kit non segue i symlink annidati verso il file reale
+  ---
+  duration_ms: 2.003259
+  type: 'test'
+  ...
+# Subtest: fase successiva bloccata prima del check
+ok 68 - fase successiva bloccata prima del check
+  ---
+  duration_ms: 1.592153
+  type: 'test'
+  ...
+# Subtest: ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa
+ok 69 - ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa
+  ---
+  duration_ms: 140.033435
+  type: 'test'
+  ...
+# Subtest: due fasi e ripresa in nuovo processo
+ok 70 - due fasi e ripresa in nuovo processo
+  ---
+  duration_ms: 369.110965
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output input.txt
+ok 71 - invalida input/contratto/output input.txt
+  ---
+  duration_ms: 274.830838
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output contract-a.md
+ok 72 - invalida input/contratto/output contract-a.md
+  ---
+  duration_ms: 270.974578
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output out-a.txt
+ok 73 - invalida input/contratto/output out-a.txt
+  ---
+  duration_ms: 272.640042
+  type: 'test'
+  ...
+# Subtest: invalida input/contratto/output verify.cjs
+ok 74 - invalida input/contratto/output verify.cjs
+  ---
+  duration_ms: 280.589722
+  type: 'test'
+  ...
+# Subtest: cambio comando invalida
+ok 75 - cambio comando invalida
+  ---
+  duration_ms: 143.523885
+  type: 'test'
+  ...
+# Subtest: test fallito elimina vecchio pass
+ok 76 - test fallito elimina vecchio pass
+  ---
+  duration_ms: 216.78394
+  type: 'test'
+  ...
+# Subtest: output mancante non puo passare
+ok 77 - output mancante non puo passare
+  ---
+  duration_ms: 134.03707
+  type: 'test'
+  ...
+# Subtest: input assente blocca gate
+ok 78 - input assente blocca gate
+  ---
+  duration_ms: 52.563912
+  type: 'test'
+  ...
+# Subtest: input cambiato dal verificatore rifiutato
+ok 79 - input cambiato dal verificatore rifiutato
+  ---
+  duration_ms: 133.521264
+  type: 'test'
+  ...
+# Subtest: timeout registrato come fallimento
+ok 80 - timeout registrato come fallimento
+  ---
+  duration_ms: 94.806081
+  type: 'test'
+  ...
+# Subtest: dipendenze cicliche rifiutate
+ok 81 - dipendenze cicliche rifiutate
+  ---
+  duration_ms: 0.892382
+  type: 'test'
+  ...
+# Subtest: ricevuta corrotta non accettata
+ok 82 - ricevuta corrotta non accettata
+  ---
+  duration_ms: 135.051265
+  type: 'test'
+  ...
+# Subtest: hook ICM blocca dipendenza obsoleta
+ok 83 - hook ICM blocca dipendenza obsoleta
+  ---
+  duration_ms: 195.117155
+  type: 'test'
+  ...
+# Subtest: metadata ICM incompleti rifiutati
+ok 84 - metadata ICM incompleti rifiutati
+  ---
+  duration_ms: 0.768397
+  type: 'test'
+  ...
+# Subtest: installazione conserva proxy e hook, ripetibile
+ok 85 - installazione conserva proxy e hook, ripetibile
+  ---
+  duration_ms: 25.159423
+  type: 'test'
+  ...
+# Subtest: startup distingue configurazione GateGuard, opt-out, hook RTK autonomo e stato indeterminato
+ok 86 - startup distingue configurazione GateGuard, opt-out, hook RTK autonomo e stato indeterminato
+  ---
+  duration_ms: 1.600951
+  type: 'test'
+  ...
+# Subtest: dry run senza modifiche
+ok 87 - dry run senza modifiche
+  ---
+  duration_ms: 3.475426
+  type: 'test'
+  ...
+# Subtest: conflitto personalizzato non sovrascritto
+ok 88 - conflitto personalizzato non sovrascritto
+  ---
+  duration_ms: 1.025273
+  type: 'test'
+  ...
+# Subtest: comandi utente restano nel coordinatore
+ok 89 - comandi utente restano nel coordinatore
+  ---
+  duration_ms: 0.162473
+  type: 'test'
+  ...
+# Subtest: worker di sviluppo ha scrittura e test
+ok 90 - worker di sviluppo ha scrittura e test
+  ---
+  duration_ms: 0.080487
+  type: 'test'
+  ...
+# Subtest: CAPABILITY citata in codice non cambia il tipo
+ok 91 - CAPABILITY citata in codice non cambia il tipo
+  ---
+  duration_ms: 1.928834
+  type: 'test'
+  ...
+# Subtest: upgrade kit precedente e deduplica scope hook
+ok 92 - upgrade kit precedente e deduplica scope hook
+  ---
+  duration_ms: 22.413318
+  type: 'test'
+  ...
+# Subtest: an enabled ECC plugin registered for this project is reused without another checkout
+ok 93 - an enabled ECC plugin registered for this project is reused without another checkout
+  ---
+  duration_ms: 342.820206
+  type: 'test'
+  ...
+# Subtest: ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce
+ok 94 - ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce
+  ---
+  duration_ms: 2.872913
+  type: 'test'
+  ...
+# Subtest: installer migra i file gestiti della versione precedente
+ok 95 - installer migra i file gestiti della versione precedente
+  ---
+  duration_ms: 250.862693
+  type: 'test'
+  ...
+# Subtest: lock impedisce verifiche concorrenti
+ok 96 - lock impedisce verifiche concorrenti
+  ---
+  duration_ms: 1.227145
+  type: 'test'
+  ...
+# Subtest: routing CLAUDE personalizzato non duplicato
+ok 97 - routing CLAUDE personalizzato non duplicato
+  ---
+  duration_ms: 3.70456
+  type: 'test'
+  ...
+# Subtest: installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli
+ok 98 - installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli
+  ---
+  duration_ms: 20.763978
+  type: 'test'
+  ...
+# Subtest: installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati
+ok 99 - installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati
+  ---
+  duration_ms: 19.520391
+  type: 'test'
+  ...
+# Subtest: installer segnala un override del wrapper senza cancellarlo
+ok 100 - installer segnala un override del wrapper senza cancellarlo
+  ---
+  duration_ms: 13.83774
+  type: 'test'
+  ...
+# Subtest: install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore
+ok 101 - install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore
+  ---
+  duration_ms: 17.834694
+  type: 'test'
+  ...
+# Subtest: un hook RTK autonomo del progetto viene tolto e l’installazione riesce con GateGuard
+ok 102 - un hook RTK autonomo del progetto viene tolto e l’installazione riesce con GateGuard
+  ---
+  duration_ms: 16.232807
+  type: 'test'
+  ...
+# Subtest: delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging
+ok 103 - delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging
+  ---
+  duration_ms: 930.654721
+  type: 'test'
+  ...
+# Subtest: recezione senza match e test divenuti obsoleti non validano il diff
+ok 104 - recezione senza match e test divenuti obsoleti non validano il diff
+  ---
+  duration_ms: 590.017648
+  type: 'test'
+  ...
+# Subtest: piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti
+ok 105 - piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti
+  ---
+  duration_ms: 166.129958
+  type: 'test'
+  ...
+# Subtest: handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti
+ok 106 - handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti
+  ---
+  duration_ms: 379.06387
+  type: 'test'
+  ...
+# Subtest: avvio aggiorna i profili ECC validati senza cambiare le regole locali
+ok 107 - avvio aggiorna i profili ECC validati senza cambiare le regole locali
+  ---
+  duration_ms: 250.215011
+  type: 'test'
+  ...
+# Subtest: GateGuard conserva il diniego originale, propaga gli errori e rispetta l’opt-out
+ok 108 - GateGuard conserva il diniego originale, propaga gli errori e rispetta l’opt-out
+  ---
+  duration_ms: 0.756512
+  type: 'test'
+  ...
+# Subtest: la registrazione ordinata sostituisce il vecchio hook locale e sopravvive a una reinstallazione
+ok 109 - la registrazione ordinata sostituisce il vecchio hook locale e sopravvive a una reinstallazione
+  ---
+  duration_ms: 34.073766
+  type: 'test'
+  ...
+# Subtest: la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows)
+ok 110 - la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) # SKIP Solo Windows.
+  ---
+  duration_ms: 0.062176
+  type: 'test'
+  ...
+# Subtest: le regole consentite sono 3 uniche, senza rtk, apply/check/discard/remove/--ou e senza * fuori da :*
+ok 111 - le regole consentite sono 3 uniche, senza rtk, apply/check/discard/remove/--ou e senza * fuori da :*
+  ---
+  duration_ms: 1.861147
+  type: 'test'
+  ...
+# Subtest: le regole obsolete sono 11 uniche e tutte con rtk; nessuna coincide con le attuali
+ok 112 - le regole obsolete sono 11 uniche e tutte con rtk; nessuna coincide con le attuali
+  ---
+  duration_ms: 0.233492
+  type: 'test'
+  ...
+# Subtest: syncPermissions: unione idempotente, regole utente in ordine, nessun duplicato, seconda applicazione senza cambi
+ok 113 - syncPermissions: unione idempotente, regole utente in ordine, nessun duplicato, seconda applicazione senza cambi
+  ---
+  duration_ms: 0.207259
+  type: 'test'
+  ...
+# Subtest: syncPermissions toglie le 11 allow e le 8 ask obsolete e conserva le regole utente in ordine
+ok 114 - syncPermissions toglie le 11 allow e le 8 ask obsolete e conserva le regole utente in ordine
+  ---
+  duration_ms: 0.125618
+  type: 'test'
+  ...
+# Subtest: syncPermissions su settings vuoti crea permissions, allow e ask
+ok 115 - syncPermissions su settings vuoti crea permissions, allow e ask
+  ---
+  duration_ms: 0.088382
+  type: 'test'
+  ...
+# Subtest: syncPermissions con ask già presenti non le duplica
+ok 116 - syncPermissions con ask già presenti non le duplica
+  ---
+  duration_ms: 0.06559
+  type: 'test'
+  ...
+# Subtest: liste non array: errore con il nome della chiave
+ok 117 - liste non array: errore con il nome della chiave
+  ---
+  duration_ms: 0.287334
+  type: 'test'
+  ...
+# Subtest: installazione: regole senza rtk, obsolete tolte, utente in ordine, seconda installazione identica byte per byte
+ok 118 - installazione: regole senza rtk, obsolete tolte, utente in ordine, seconda installazione identica byte per byte
+  ---
+  duration_ms: 51.199921
+  type: 'test'
+  ...
+# Subtest: installazione manuale e aggiornamento automatico danno lo stesso risultato sulle regole
+ok 119 - installazione manuale e aggiornamento automatico danno lo stesso risultato sulle regole
+  ---
+  duration_ms: 71.673798
+  type: 'test'
+  ...
+# Subtest: knownHashes raccoglie un hash per ciascun gruppo e ignora i file sconosciuti
+ok 120 - knownHashes raccoglie un hash per ciascun gruppo e ignora i file sconosciuti
+  ---
+  duration_ms: 0.446329
+  type: 'test'
+  ...
+# Subtest: T3 migrazione: manuale e automatica le vecchie spariscono, l’utente resta, le nuove ci sono
+ok 121 - T3 migrazione: manuale e automatica le vecchie spariscono, l’utente resta, le nuove ci sono
+  ---
+  duration_ms: 57.527369
+  type: 'test'
+  ...
+# Subtest: aggiornamento automatico: registrazione vecchia di GateGuard su ^Bash$ con due argomenti, env RTK tolte, settings utente intatti
+ok 122 - aggiornamento automatico: registrazione vecchia di GateGuard su ^Bash$ con due argomenti, env RTK tolte, settings utente intatti
+  ---
+  duration_ms: 32.18758
+  type: 'test'
+  ...
+# Subtest: isPureRtkHook: forme pure
+ok 123 - isPureRtkHook: forme pure
+  ---
+  duration_ms: 2.654368
+  type: 'test'
+  ...
+# Subtest: isPureRtkHook: combinati e altro non sono puri
+ok 124 - isPureRtkHook: combinati e altro non sono puri
+  ---
+  duration_ms: 0.182365
+  type: 'test'
+  ...
+# Subtest: retireRtkHooks: toglie i puri e i gruppi vuoti, segnala i combinati
+ok 125 - retireRtkHooks: toglie i puri e i gruppi vuoti, segnala i combinati
+  ---
+  duration_ms: 0.94129
+  type: 'test'
+  ...
+# Subtest: retireRtkHooks: senza hook o con PreToolUse non lista non cambia nulla
+ok 126 - retireRtkHooks: senza hook o con PreToolUse non lista non cambia nulla
+  ---
+  duration_ms: 0.172361
+  type: 'test'
+  ...
+# Subtest: migrateGateHook: vecchia registrazione passa a Bash con due argomenti
+ok 127 - migrateGateHook: vecchia registrazione passa a Bash con due argomenti
+  ---
+  duration_ms: 0.256965
+  type: 'test'
+  ...
+# Subtest: migrateGateHook: tre argomenti con matcher Bash, nuova forma intatta, gate vuoto rimosso
+ok 128 - migrateGateHook: tre argomenti con matcher Bash, nuova forma intatta, gate vuoto rimosso
+  ---
+  duration_ms: 0.212574
+  type: 'test'
+  ...
+# Subtest: migrateGateHook: altri hook nello stesso gruppo restano con il loro matcher
+ok 129 - migrateGateHook: altri hook nello stesso gruppo restano con il loro matcher
+  ---
+  duration_ms: 0.182368
+  type: 'test'
+  ...
+# Subtest: retireRtk: hook, registrazione e variabili env sotto .caronte/.rtk
+ok 130 - retireRtk: hook, registrazione e variabili env sotto .caronte/.rtk
+  ---
+  duration_ms: 0.558225
+  type: 'test'
+  ...
+# Subtest: retireRtk: env vuoto sparisce, env non oggetto resta
+ok 131 - retireRtk: env vuoto sparisce, env non oggetto resta
+  ---
+  duration_ms: 2.512338
+  type: 'test'
+  ...
+# Subtest: c1: hook utente puro con Headroom presente: rimosso con backup, altri hook intatti
+ok 132 - c1: hook utente puro con Headroom presente: rimosso con backup, altri hook intatti
+  ---
+  duration_ms: 3.022637
+  type: 'test'
+  ...
+# Subtest: c1: file utente symlink: scrive il bersaglio e conserva il link
+ok 133 - c1: file utente symlink: scrive il bersaglio e conserva il link
+  ---
+  duration_ms: 1.28302
+  type: 'test'
+  ...
+# Subtest: c2: dry-run non scrive nulla
+ok 134 - c2: dry-run non scrive nulla
+  ---
+  duration_ms: 0.724201
+  type: 'test'
+  ...
+# Subtest: c3: hook combinato intatto e segnalato, anche con uno puro rimosso
+ok 135 - c3: hook combinato intatto e segnalato, anche con uno puro rimosso
+  ---
+  duration_ms: 1.355415
+  type: 'test'
+  ...
+# Subtest: c3: solo combinato: nessun hook da togliere, segnalato
+ok 136 - c3: solo combinato: nessun hook da togliere, segnalato
+  ---
+  duration_ms: 0.708191
+  type: 'test'
+  ...
+# Subtest: c4: Headroom non disponibile: hook utente intatto
+ok 137 - c4: Headroom non disponibile: hook utente intatto
+  ---
+  duration_ms: 0.615946
+  type: 'test'
+  ...
+# Subtest: retireUserRtkHooks: nessun file, nessun hook, illeggibile
+ok 138 - retireUserRtkHooks: nessun file, nessun hook, illeggibile
+  ---
+  duration_ms: 2.175264
+  type: 'test'
+  ...
+# Subtest: retireUserRtkHooks: CLAUDE_CONFIG_DIR vince su home
+ok 139 - retireUserRtkHooks: CLAUDE_CONFIG_DIR vince su home
+  ---
+  duration_ms: 0.528419
+  type: 'test'
+  ...
+# Subtest: prepareGateGuard: configurato, pianificato e riusato
+ok 140 - prepareGateGuard: configurato, pianificato e riusato
+  ---
+  duration_ms: 0.78568
+  type: 'test'
+  ...
+# Subtest: prepareGateGuard: scelta del file GateGuard
+ok 141 - prepareGateGuard: scelta del file GateGuard
+  ---
+  duration_ms: 0.799222
+  type: 'test'
+  ...
+# Subtest: prepareGateGuard: errori sul file indicato
+ok 142 - prepareGateGuard: errori sul file indicato
+  ---
+  duration_ms: 0.812554
+  type: 'test'
+  ...
+# Subtest: prepareGateGuard: senza GateGuard toglie la registrazione
+ok 143 - prepareGateGuard: senza GateGuard toglie la registrazione
+  ---
+  duration_ms: 0.119132
+  type: 'test'
+  ...
+# Subtest: c5: vecchia registrazione migrata, GateGuard ancora su Bash
+ok 144 - c5: vecchia registrazione migrata, GateGuard ancora su Bash
+  ---
+  duration_ms: 0.432038
+  type: 'test'
+  ...
+# Subtest: costanti dei permessi
+ok 145 - costanti dei permessi
+  ---
+  duration_ms: 0.078716
+  type: 'test'
+  ...
+# Subtest: syncPermissions: sostituisce le regole obsolete e conserva quelle dell’utente
+ok 146 - syncPermissions: sostituisce le regole obsolete e conserva quelle dell’utente
+  ---
+  duration_ms: 0.199501
+  type: 'test'
+  ...
+# Subtest: syncPermissions: crea le liste mancanti e rifiuta quelle non valide
+ok 147 - syncPermissions: crea le liste mancanti e rifiuta quelle non valide
+  ---
+  duration_ms: 0.105486
+  type: 'test'
+  ...
+# Subtest: syncPermissions: toglie le 8 regole ask obsolete, idempotente
+ok 148 - syncPermissions: toglie le 8 regole ask obsolete, idempotente
+  ---
+  duration_ms: 0.096152
+  type: 'test'
+  ...
+# Subtest: T4: nessuna regola ask unisce un * interno al suffisso :*
+ok 149 - T4: nessuna regola ask unisce un * interno al suffisso :*
+  ---
+  duration_ms: 0.159213
+  type: 'test'
+  ...
+# Subtest: gateGuardStatus: tutti gli stati
+ok 150 - gateGuardStatus: tutti gli stati
+  ---
+  duration_ms: 4.136006
+  type: 'test'
+  ...
+# Subtest: gateGuardStatus: suffisso se resta un hook RTK autonomo
+ok 151 - gateGuardStatus: suffisso se resta un hook RTK autonomo
+  ---
+  duration_ms: 2.960422
+  type: 'test'
+  ...
+# Subtest: run: pass-through, negazione conservata, opt-out, PowerShell
+ok 152 - run: pass-through, negazione conservata, opt-out, PowerShell
+  ---
+  duration_ms: 0.368428
+  type: 'test'
+  ...
+# Subtest: run: evento non valido e risultato inatteso
+ok 153 - run: evento non valido e risultato inatteso
+  ---
+  duration_ms: 0.457937
+  type: 'test'
+  ...
+# Subtest: hook come processo con vecchia registrazione a tre argomenti e rtk inesistente
+ok 154 - hook come processo con vecchia registrazione a tre argomenti e rtk inesistente
+  ---
+  duration_ms: 50.125761
+  type: 'test'
+  ...
+# Subtest: retireRtk: env nullo, valore numerico o stringa vuota restano conservati
+ok 155 - retireRtk: env nullo, valore numerico o stringa vuota restano conservati
+  ---
+  duration_ms: 0.226052
+  type: 'test'
+  ...
+# Subtest: migrateGateHook: un gruppo senza hooks non blocca né sposta gli altri
+ok 156 - migrateGateHook: un gruppo senza hooks non blocca né sposta gli altri
+  ---
+  duration_ms: 0.181257
+  type: 'test'
+  ...
+# Subtest: prepareGateGuard: settings senza hooks propongono la registrazione come prima installazione
+ok 157 - prepareGateGuard: settings senza hooks propongono la registrazione come prima installazione
+  ---
+  duration_ms: 0.656446
+  type: 'test'
+  ...
+# Subtest: startupMessage: telemetria attiva e spenta, nessun aggiornamento
+ok 158 - startupMessage: telemetria attiva e spenta, nessun aggiornamento
+  ---
+  duration_ms: 0.302088
+  type: 'test'
+  ...
+# Subtest: startupMessage: ecc aggiornato e nome sconosciuto aggiornato
+ok 159 - startupMessage: ecc aggiornato e nome sconosciuto aggiornato
+  ---
+  duration_ms: 0.095716
+  type: 'test'
+  ...
+# Subtest: startupMessage: fsr e headroom con pending in un solo elenco
+ok 160 - startupMessage: fsr e headroom con pending in un solo elenco
+  ---
+  duration_ms: 0.077519
+  type: 'test'
+  ...
+# Subtest: startupMessage: ecc con pending non citato; headroom aggiornato non ripetuto tra i disponibili
+ok 161 - startupMessage: ecc con pending non citato; headroom aggiornato non ripetuto tra i disponibili
+  ---
+  duration_ms: 0.067335
+  type: 'test'
+  ...
+# Subtest: startupMessage: la frase del primo indice solo con started e firstBuild
+ok 162 - startupMessage: la frase del primo indice solo con started e firstBuild
+  ---
+  duration_ms: 0.087772
+  type: 'test'
+  ...
+# Subtest: prepareGateGuard: gruppo Bash con un hook senza args accanto a GateGuard ritrova il percorso salvato
+ok 163 - prepareGateGuard: gruppo Bash con un hook senza args accanto a GateGuard ritrova il percorso salvato
+  ---
+  duration_ms: 0.552265
+  type: 'test'
+  ...
+# Subtest: retireRtkHooks: un solo gruppo Write con comando combinato rtk non cambia nulla
+ok 164 - retireRtkHooks: un solo gruppo Write con comando combinato rtk non cambia nulla
+  ---
+  duration_ms: 0.113895
+  type: 'test'
+  ...
+# Subtest: sync-dependencies come processo: startup, resume, clear e JSON non valido
+ok 165 - sync-dependencies come processo: startup, resume, clear e JSON non valido
+  ---
+  duration_ms: 132.840038
+  type: 'test'
+  ...
+# Subtest: sync-dependencies come processo: senza CLAUDE_PROJECT_DIR usa il cwd dell’evento
+ok 166 - sync-dependencies come processo: senza CLAUDE_PROJECT_DIR usa il cwd dell’evento
+  ---
+  duration_ms: 38.118167
+  type: 'test'
+  ...
+# Subtest: run: evento Bash senza tool_input è rifiutato
+ok 167 - run: evento Bash senza tool_input è rifiutato
+  ---
+  duration_ms: 0.176913
+  type: 'test'
+  ...
+# Subtest: gateGuardStatus: un hook null accanto a GateGuard è ignorato
+ok 168 - gateGuardStatus: un hook null accanto a GateGuard è ignorato
+  ---
+  duration_ms: 1.713883
+  type: 'test'
+  ...
+1..168
+# tests 168
+# suites 0
+# pass 167
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 9722.76228
+RIFIUTO: install.cjs: install ha CRAP 2519.8322 (limite 10)
+RIFIUTO: sopravvissuto efa8444f97c5 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto e216f0f69384 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 0a4cfe8c21f6 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 862ea40372c8 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto fbd391b83510 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 3b37d5f9e8a9 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 8bb037827043 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 1378bc1fe06e (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto be76db75600f (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 8e566cd349be (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 658e0e9a333f (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 47546165503c (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto ad36818bb813 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 6fdcbfcba621 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 9454170cbd86 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 6a1a38d1f0ed (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto cbccf13ffcb1 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 6ef696aaff73 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 47e70b92e095 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 4650ad5dcc49 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 875a7657f483 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 44ef174e6301 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto a3e150102743 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 288ee121f1b1 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto a0148d66d633 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 38e9c4110d81 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto e4dbbd9d51cb (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto c715291ae484 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto d74dcf38f4f9 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 9922013e22b2 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto e0d56dee0ca3 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto fdc346774945 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 55e6fa7b252c (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto f5c00711b11c (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 5613fb008620 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto c2491f82de60 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto a25f41628a18 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto a302b57d7ab6 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto d8555308a6bd (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto dcbfe444652c (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 7a51cdf249fd (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 87b9502a3c66 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto a02ae9de3ccc (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 966093518265 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 30d26781edbf (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto d130ad44ebea (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 931d274cc16d (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto e0cbfa7f836b (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto f1fd20d0345b (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 1f17c08ce5a3 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 3ffe7e0d54f6 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 173ec0cd0190 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto a04ad3978921 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto bc3908a45520 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto fcd1b8310b4b (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto aef96b85dff7 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 81c923366787 (defn/install) in install.cjs senza motivazione
+RIFIUTO: sopravvissuto 541b666b09cd (defn/install) in install.cjs senza motivazione
+RIFIUTO: sito non coperto 212c7302012c (defn/install) in install.cjs senza motivazione
+
+
+ricevuta di qualita: accettate 60 righe di debito install (c8)
+verify 01 ok

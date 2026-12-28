@@ -21,4 +21,4 @@ The original material is distributed under the [Caronte Source-Available License
 
 ## Runtime integrations
 
-Caronte integrates with [Claude Code](https://code.claude.com/docs). Its installer can fetch [ECC](https://github.com/affaan-m/ECC), [Headroom](https://github.com/headroomlabs-ai/headroom), [RTK](https://github.com/rtk-ai/rtk), and [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) from their upstream distributions. Each distribution retains its own terms. Caronte is an independent project.
+Caronte integrates with [Claude Code](https://code.claude.com/docs). Its installer can fetch [ECC](https://github.com/affaan-m/ECC), [Headroom](https://github.com/headroomlabs-ai/headroom), and [FastSkillRetrieval](https://github.com/manuel-albanesee/FastSkillRetrieval) from their upstream distributions. Each distribution retains its own terms. Caronte is an independent project.

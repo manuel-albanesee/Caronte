@@ -12,7 +12,7 @@ const { withInstallLock } = require('./auto-update.cjs');
 
 const BACKUPS = '.claude-routing-backups';
 const USAGE = 'Uso: caronte rollback [<backup>] [--dry-run]';
-const KEPT = 'Restano come sono le dipendenze (ECC, RTK, Headroom, FastSkillRetrieval, TLA+ e Z3) e lo stato delle deleghe, del budget e dell\'autopilota: una versione precedente del kit può non leggerlo.';
+const KEPT = 'Restano come sono le dipendenze (ECC, Headroom, FastSkillRetrieval, TLA+ e Z3) e lo stato delle deleghe, del budget e dell\'autopilota: una versione precedente del kit può non leggerlo.';
 const NAME = /^[\w.-]+$/;
 const MESSAGES = {
   ROLLBACK_NONE: () => 'Nessun backup di un\'installazione in ' + BACKUPS + '.',

@@ -1,0 +1,5273 @@
+{
+  "version": 2,
+  "host": {
+    "cpus": 4,
+    "loadavg": [
+      4.05,
+      3.52,
+      3.01
+    ]
+  },
+  "stage": "01_rtk-fuori",
+  "createdAt": "2026-12-28T10:10:18.432Z",
+  "startedAt": "2026-12-28T10:07:43.265Z",
+  "finishedAt": "2026-12-28T10:10:18.432Z",
+  "testCommand": "node --test tests/rtk-autonomo.test.cjs tests/rtk-allow.test.cjs tests/install-cli.test.cjs tests/headroom-start.test.cjs tests/caronte-home.test.cjs",
+  "files": [
+    {
+      "path": "rtk-setup.cjs",
+      "test": false,
+      "sha256": "fa398aa4ea5d31020a03a5683ca5652bafa06b479f1100def93a0c93b275ee93",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "fa398aa4ea5d31020a03a5683ca5652bafa06b479f1100def93a0c93b275ee93",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "5032b79ef9c615424fec751d03608a5fdc970e12a3172e9d77494f80f038f765"
+        },
+        "workers": 4,
+        "exit": 3,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-1.log",
+          "sha256": "853805f27d8f9f6fd545594d5d50407e4f5a10e3915a0d0245fe937188b1e29e"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 107,
+        "killed": 104,
+        "survived": 3,
+        "uncovered": 0,
+        "executed": 107,
+        "forms": [
+          {
+            "id": "defn/bare",
+            "line": 13,
+            "endLine": 13,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/program",
+            "line": 14,
+            "endLine": 14,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isPureRtkHook",
+            "line": 20,
+            "endLine": 25,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/coversBash",
+            "line": 27,
+            "endLine": 34,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/note",
+            "line": 36,
+            "endLine": 39,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/stripGroup",
+            "line": 42,
+            "endLine": 49,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retireRtkHooks",
+            "line": 52,
+            "endLine": 63,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/toNewGate",
+            "line": 65,
+            "endLine": 68,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isOldGate",
+            "line": 71,
+            "endLine": 73,
+            "sites": 7,
+            "killed": 7,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/migrateGroup",
+            "line": 75,
+            "endLine": 84,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/migrateGateHook",
+            "line": 87,
+            "endLine": 94,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isUnder",
+            "line": 96,
+            "endLine": 100,
+            "sites": 10,
+            "killed": 10,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retireEnv",
+            "line": 104,
+            "endLine": 113,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retireRtk",
+            "line": 115,
+            "endLine": 120,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/userSettingsFile",
+            "line": 122,
+            "endLine": 124,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readText",
+            "line": 126,
+            "endLine": 133,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseSettings",
+            "line": 135,
+            "endLine": 142,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/headroomReady",
+            "line": 144,
+            "endLine": 144,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/backupName",
+            "line": 146,
+            "endLine": 148,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/writeSettings",
+            "line": 150,
+            "endLine": 157,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/withManual",
+            "line": 159,
+            "endLine": 161,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retireUserRtkHooks",
+            "line": 164,
+            "endLine": 181,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/removeGateRegistration",
+            "line": 183,
+            "endLine": 189,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/savedGateGuard",
+            "line": 191,
+            "endLine": 194,
+            "sites": 8,
+            "killed": 8,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/resolveGateGuard",
+            "line": 196,
+            "endLine": 200,
+            "sites": 5,
+            "killed": 3,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkGateGuard",
+            "line": 202,
+            "endLine": 208,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/hasEntry",
+            "line": 210,
+            "endLine": 212,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/prepareGateGuard",
+            "line": 215,
+            "endLine": 226,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "e61353ce3b15",
+            "outcome": "killed"
+          },
+          {
+            "id": "ef470aee0cc5",
+            "outcome": "killed"
+          },
+          {
+            "id": "f1de65e449d9",
+            "outcome": "killed"
+          },
+          {
+            "id": "217df0d49bcd",
+            "outcome": "killed"
+          },
+          {
+            "id": "273386a486a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "0974ef2e7293",
+            "outcome": "killed"
+          },
+          {
+            "id": "b5d118185ca8",
+            "outcome": "killed"
+          },
+          {
+            "id": "7904569a2e6c",
+            "outcome": "killed"
+          },
+          {
+            "id": "2325547d6ef4",
+            "outcome": "killed"
+          },
+          {
+            "id": "5dbf840945d0",
+            "outcome": "killed"
+          },
+          {
+            "id": "166769a80aa0",
+            "outcome": "killed"
+          },
+          {
+            "id": "c5e586e74cbe",
+            "outcome": "killed"
+          },
+          {
+            "id": "45a472f0502a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7ff37ad0ce16",
+            "outcome": "killed"
+          },
+          {
+            "id": "1586ad26d844",
+            "outcome": "killed"
+          },
+          {
+            "id": "e576213cdf75",
+            "outcome": "killed"
+          },
+          {
+            "id": "589159e16326",
+            "outcome": "killed"
+          },
+          {
+            "id": "85b1e9c4acf6",
+            "outcome": "killed"
+          },
+          {
+            "id": "9d2f75e8e3c0",
+            "outcome": "killed"
+          },
+          {
+            "id": "7457d41b9c93",
+            "outcome": "killed"
+          },
+          {
+            "id": "4ec2c82e0cd3",
+            "outcome": "killed"
+          },
+          {
+            "id": "d26a19d63157",
+            "outcome": "killed"
+          },
+          {
+            "id": "db1993240a3a",
+            "outcome": "killed"
+          },
+          {
+            "id": "8a3448912736",
+            "outcome": "killed"
+          },
+          {
+            "id": "76831c942da8",
+            "outcome": "killed"
+          },
+          {
+            "id": "d60e63914c19",
+            "outcome": "killed"
+          },
+          {
+            "id": "216ffd18370c",
+            "outcome": "killed"
+          },
+          {
+            "id": "417c180ea5d2",
+            "outcome": "killed"
+          },
+          {
+            "id": "1c722943ba17",
+            "outcome": "killed"
+          },
+          {
+            "id": "69f3a12eb04b",
+            "outcome": "killed"
+          },
+          {
+            "id": "163102e80b7b",
+            "outcome": "killed"
+          },
+          {
+            "id": "552abd8d84bc",
+            "outcome": "killed"
+          },
+          {
+            "id": "e815b8253dd1",
+            "outcome": "killed"
+          },
+          {
+            "id": "a0ac40701833",
+            "outcome": "killed"
+          },
+          {
+            "id": "50919d23666e",
+            "outcome": "killed"
+          },
+          {
+            "id": "133b31db1f0a",
+            "outcome": "killed"
+          },
+          {
+            "id": "df0c320f171e",
+            "outcome": "killed"
+          },
+          {
+            "id": "4238336d40e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "65b28d3f8e0b",
+            "outcome": "killed"
+          },
+          {
+            "id": "d8e7bab9118a",
+            "outcome": "killed"
+          },
+          {
+            "id": "e3a0ca7db6a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "b117c1a96123",
+            "outcome": "killed"
+          },
+          {
+            "id": "c6af8284c6a4",
+            "outcome": "killed"
+          },
+          {
+            "id": "eed0aa9f0d1a",
+            "outcome": "killed"
+          },
+          {
+            "id": "95d4f9902f2c",
+            "outcome": "killed"
+          },
+          {
+            "id": "23bfcb064f9c",
+            "outcome": "killed"
+          },
+          {
+            "id": "4767ab059f95",
+            "outcome": "killed"
+          },
+          {
+            "id": "dc6f51cf1976",
+            "outcome": "killed"
+          },
+          {
+            "id": "da60f860f4c0",
+            "outcome": "killed"
+          },
+          {
+            "id": "b2e316aad212",
+            "outcome": "killed"
+          },
+          {
+            "id": "5e96fddd3b03",
+            "outcome": "killed"
+          },
+          {
+            "id": "9aa960b324c2",
+            "outcome": "killed"
+          },
+          {
+            "id": "f1cc3d774a9d",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0158d3177b6",
+            "outcome": "killed"
+          },
+          {
+            "id": "19c04efdb20f",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f425677ec6c",
+            "outcome": "killed"
+          },
+          {
+            "id": "77d23d6e9584",
+            "outcome": "killed"
+          },
+          {
+            "id": "36fb2a47c32e",
+            "outcome": "killed"
+          },
+          {
+            "id": "264267804eaf",
+            "outcome": "killed"
+          },
+          {
+            "id": "6df6bf013c60",
+            "outcome": "killed"
+          },
+          {
+            "id": "cf2172bcb17a",
+            "outcome": "killed"
+          },
+          {
+            "id": "4470cc93b3e3",
+            "outcome": "killed"
+          },
+          {
+            "id": "6669273234f8",
+            "outcome": "killed"
+          },
+          {
+            "id": "902ce71711cf",
+            "outcome": "killed"
+          },
+          {
+            "id": "9d81f227f939",
+            "outcome": "killed"
+          },
+          {
+            "id": "e271b6d16e89",
+            "outcome": "killed"
+          },
+          {
+            "id": "d7b4545fe8f4",
+            "outcome": "survived"
+          },
+          {
+            "id": "7f31ffa7f713",
+            "outcome": "survived"
+          },
+          {
+            "id": "6b5dc2ec76b8",
+            "outcome": "killed"
+          },
+          {
+            "id": "c6ada38263a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "ba7d8c70d335",
+            "outcome": "killed"
+          },
+          {
+            "id": "34d4dff344b1",
+            "outcome": "killed"
+          },
+          {
+            "id": "271b60effd1e",
+            "outcome": "killed"
+          },
+          {
+            "id": "104d41116a94",
+            "outcome": "killed"
+          },
+          {
+            "id": "66b940c1ee9c",
+            "outcome": "killed"
+          },
+          {
+            "id": "f5c8ff5728ff",
+            "outcome": "killed"
+          },
+          {
+            "id": "5b0f74e2881a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7663f45d6d93",
+            "outcome": "killed"
+          },
+          {
+            "id": "417706861e75",
+            "outcome": "killed"
+          },
+          {
+            "id": "8bd7694cc2ba",
+            "outcome": "killed"
+          },
+          {
+            "id": "29321b678a41",
+            "outcome": "killed"
+          },
+          {
+            "id": "fa139c4dcfca",
+            "outcome": "killed"
+          },
+          {
+            "id": "689989221dda",
+            "outcome": "killed"
+          },
+          {
+            "id": "40ac4b868f6c",
+            "outcome": "killed"
+          },
+          {
+            "id": "897508b45e85",
+            "outcome": "killed"
+          },
+          {
+            "id": "752544209374",
+            "outcome": "killed"
+          },
+          {
+            "id": "5ade5cf867a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "dbe03dc6f694",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ba35e37b468",
+            "outcome": "killed"
+          },
+          {
+            "id": "9f23112df60a",
+            "outcome": "killed"
+          },
+          {
+            "id": "c4ac2e450f95",
+            "outcome": "killed"
+          },
+          {
+            "id": "0f0c6b3acad3",
+            "outcome": "killed"
+          },
+          {
+            "id": "e0c50e3373c5",
+            "outcome": "killed"
+          },
+          {
+            "id": "a176afe6810d",
+            "outcome": "killed"
+          },
+          {
+            "id": "cceb98297c51",
+            "outcome": "killed"
+          },
+          {
+            "id": "8ded1d9b8cfd",
+            "outcome": "killed"
+          },
+          {
+            "id": "d4c9ee753184",
+            "outcome": "killed"
+          },
+          {
+            "id": "23ce61e0a51c",
+            "outcome": "killed"
+          },
+          {
+            "id": "38a1bbcc47a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb800df91e85",
+            "outcome": "killed"
+          },
+          {
+            "id": "d82468375764",
+            "outcome": "killed"
+          },
+          {
+            "id": "ef17d70dd0be",
+            "outcome": "killed"
+          },
+          {
+            "id": "8c43ed4b620b",
+            "outcome": "killed"
+          },
+          {
+            "id": "eaa3ff39a876",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae0d7235a300",
+            "outcome": "survived"
+          },
+          {
+            "id": "b43a4beb89c8",
+            "outcome": "killed"
+          },
+          {
+            "id": "48aaf9fd4560",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "5168d86e067ce4cd28ce9e60a7bc85b64c89647caf74bc45560d8a43d0c6accc",
+          "after": "82d73cd7e3ca8e8497f9e01ac0c8bbd1ba71c676d53a819abc920c620630760e"
+        }
+      }
+    },
+    {
+      "path": "rtk-permissions.cjs",
+      "test": false,
+      "sha256": "1c5e68d7a6fc5a21697fa9d6045664fbac0d165bb2328cdb40e62193f6b73c1a",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "1c5e68d7a6fc5a21697fa9d6045664fbac0d165bb2328cdb40e62193f6b73c1a",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "952e8f14b02c2bcd7c2dcfca84c78362f04e7707abe8fcc347aaebfc6e6cd356"
+        },
+        "workers": 4,
+        "exit": 3,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-2.log",
+          "sha256": "64fb98e3e0291f2b856b72c956a199f422bdf8b1c3af35a1d5f604e3fe7b5d0e"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 8,
+        "killed": 7,
+        "survived": 1,
+        "uncovered": 0,
+        "executed": 8,
+        "forms": [
+          {
+            "id": "defn/deliveryRules",
+            "line": 4,
+            "endLine": 5,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ruleList",
+            "line": 36,
+            "endLine": 41,
+            "sites": 6,
+            "killed": 5,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/syncList",
+            "line": 43,
+            "endLine": 46,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/syncPermissions",
+            "line": 49,
+            "endLine": 53,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "181619106258",
+            "outcome": "killed"
+          },
+          {
+            "id": "944b04c3491a",
+            "outcome": "killed"
+          },
+          {
+            "id": "11e63041ab5d",
+            "outcome": "killed"
+          },
+          {
+            "id": "670746b76daf",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0f228f80ae8",
+            "outcome": "killed"
+          },
+          {
+            "id": "5bdf9944ecae",
+            "outcome": "survived"
+          },
+          {
+            "id": "c1c940f6f1fc",
+            "outcome": "killed"
+          },
+          {
+            "id": "aca9d42097e0",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "5883a306230662dfb0b20b81789cb239fd1f04dfcea254bc6608e7f6238a6ebe",
+          "after": "cd0369e747d91468d00d34c09d0f800913a0661aac5718480d8e4d1e91f1f3d7"
+        }
+      }
+    },
+    {
+      "path": "install.cjs",
+      "test": false,
+      "sha256": "6fc3e099ff645da3a7ff694ac71ec9db4dfb475b847502d65d4a4708f5025f66",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "6fc3e099ff645da3a7ff694ac71ec9db4dfb475b847502d65d4a4708f5025f66",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "739748bdc77a6c646aaafc80b72351be2f49ffa1aa6042661f0f2ed2b786639e"
+        },
+        "workers": 4,
+        "exit": 3,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-3.log",
+          "sha256": "2398e970a52cba0ac08d48b7f5439f9834981a0684c472de23242eab9ac6f86d"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 259,
+        "killed": 119,
+        "survived": 83,
+        "uncovered": 57,
+        "executed": 202,
+        "forms": [
+          {
+            "id": "defn/hash",
+            "line": 13,
+            "endLine": 13,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/kitAsset",
+            "line": 26,
+            "endLine": 35,
+            "sites": 14,
+            "killed": 0,
+            "survived": 14,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/atomicWrite",
+            "line": 37,
+            "endLine": 45,
+            "sites": 4,
+            "killed": 2,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/mcpSteps",
+            "line": 49,
+            "endLine": 58,
+            "sites": 1,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 1
+          },
+          {
+            "id": "defn/planMcp",
+            "line": 59,
+            "endLine": 69,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/knownHashes",
+            "line": 75,
+            "endLine": 77,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/staticAnalysisFiles",
+            "line": 79,
+            "endLine": 89,
+            "sites": 5,
+            "killed": 2,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/presentExtraAssets",
+            "line": 91,
+            "endLine": 93,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/install",
+            "line": 95,
+            "endLine": 307,
+            "sites": 167,
+            "killed": 53,
+            "survived": 58,
+            "uncovered": 56
+          },
+          {
+            "id": "defn/installRecorded",
+            "line": 309,
+            "endLine": 313,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/recordFingerprints",
+            "line": 314,
+            "endLine": 318,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/splitArgs",
+            "line": 326,
+            "endLine": 338,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/checkArgs",
+            "line": 339,
+            "endLine": 344,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/parseCli",
+            "line": 345,
+            "endLine": 355,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/rtkHooksClear",
+            "line": 356,
+            "endLine": 357,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isComplete",
+            "line": 358,
+            "endLine": 359,
+            "sites": 13,
+            "killed": 13,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/installOutcome",
+            "line": 361,
+            "endLine": 364,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/retireUser",
+            "line": 365,
+            "endLine": 372,
+            "sites": 1,
+            "killed": 0,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportUserRtk",
+            "line": 373,
+            "endLine": 377,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/runInstall",
+            "line": 378,
+            "endLine": 391,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/conclude",
+            "line": 392,
+            "endLine": 401,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/cli",
+            "line": 403,
+            "endLine": 412,
+            "sites": 11,
+            "killed": 11,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "f0592659713e",
+            "outcome": "survived"
+          },
+          {
+            "id": "dd6772e507ff",
+            "outcome": "survived"
+          },
+          {
+            "id": "1fd3edb48538",
+            "outcome": "killed"
+          },
+          {
+            "id": "01c991c89a24",
+            "outcome": "killed"
+          },
+          {
+            "id": "88828152d8e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "f55c6bc7d2dc",
+            "outcome": "killed"
+          },
+          {
+            "id": "f0674c6342df",
+            "outcome": "killed"
+          },
+          {
+            "id": "f16a43a8d3a3",
+            "outcome": "killed"
+          },
+          {
+            "id": "bdd441f6cd51",
+            "outcome": "killed"
+          },
+          {
+            "id": "467dd0886943",
+            "outcome": "killed"
+          },
+          {
+            "id": "cd28ec3443c1",
+            "outcome": "killed"
+          },
+          {
+            "id": "d3c1d776099c",
+            "outcome": "killed"
+          },
+          {
+            "id": "e6f87e797c19",
+            "outcome": "killed"
+          },
+          {
+            "id": "91e524fc5315",
+            "outcome": "killed"
+          },
+          {
+            "id": "304f42b8ccaa",
+            "outcome": "killed"
+          },
+          {
+            "id": "1f186b73e959",
+            "outcome": "killed"
+          },
+          {
+            "id": "831ebb6d53f9",
+            "outcome": "killed"
+          },
+          {
+            "id": "02337a13ab83",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b969b77af33",
+            "outcome": "killed"
+          },
+          {
+            "id": "73770f466d6a",
+            "outcome": "killed"
+          },
+          {
+            "id": "61a10265dbf5",
+            "outcome": "killed"
+          },
+          {
+            "id": "8ef9f4302d12",
+            "outcome": "killed"
+          },
+          {
+            "id": "9fcdcf92f5f7",
+            "outcome": "killed"
+          },
+          {
+            "id": "10dee2f42881",
+            "outcome": "killed"
+          },
+          {
+            "id": "ca30998f7d0f",
+            "outcome": "killed"
+          },
+          {
+            "id": "025c92c14151",
+            "outcome": "killed"
+          },
+          {
+            "id": "cc90b3f8a47b",
+            "outcome": "killed"
+          },
+          {
+            "id": "4b5c850e3b85",
+            "outcome": "killed"
+          },
+          {
+            "id": "efa8444f97c5",
+            "outcome": "survived"
+          },
+          {
+            "id": "e216f0f69384",
+            "outcome": "survived"
+          },
+          {
+            "id": "0a4cfe8c21f6",
+            "outcome": "survived"
+          },
+          {
+            "id": "862ea40372c8",
+            "outcome": "survived"
+          },
+          {
+            "id": "03c72cf6a53b",
+            "outcome": "killed"
+          },
+          {
+            "id": "fbd391b83510",
+            "outcome": "survived"
+          },
+          {
+            "id": "3b37d5f9e8a9",
+            "outcome": "survived"
+          },
+          {
+            "id": "8bb037827043",
+            "outcome": "survived"
+          },
+          {
+            "id": "1378bc1fe06e",
+            "outcome": "survived"
+          },
+          {
+            "id": "be76db75600f",
+            "outcome": "survived"
+          },
+          {
+            "id": "7392bf73e948",
+            "outcome": "killed"
+          },
+          {
+            "id": "8e566cd349be",
+            "outcome": "survived"
+          },
+          {
+            "id": "658e0e9a333f",
+            "outcome": "survived"
+          },
+          {
+            "id": "014d53813951",
+            "outcome": "killed"
+          },
+          {
+            "id": "7581ee39c7ca",
+            "outcome": "killed"
+          },
+          {
+            "id": "63b77946922a",
+            "outcome": "killed"
+          },
+          {
+            "id": "47546165503c",
+            "outcome": "survived"
+          },
+          {
+            "id": "40abcf420deb",
+            "outcome": "killed"
+          },
+          {
+            "id": "e4b8e9bb4460",
+            "outcome": "killed"
+          },
+          {
+            "id": "b0cd1ea64ce0",
+            "outcome": "killed"
+          },
+          {
+            "id": "334b5799affa",
+            "outcome": "killed"
+          },
+          {
+            "id": "83fe7aa082ce",
+            "outcome": "killed"
+          },
+          {
+            "id": "ad36818bb813",
+            "outcome": "survived"
+          },
+          {
+            "id": "6fdcbfcba621",
+            "outcome": "survived"
+          },
+          {
+            "id": "9454170cbd86",
+            "outcome": "survived"
+          },
+          {
+            "id": "21f20cd11459",
+            "outcome": "killed"
+          },
+          {
+            "id": "3ea77065ce8a",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a1a38d1f0ed",
+            "outcome": "survived"
+          },
+          {
+            "id": "cbccf13ffcb1",
+            "outcome": "survived"
+          },
+          {
+            "id": "6d00fdb72288",
+            "outcome": "killed"
+          },
+          {
+            "id": "6ef696aaff73",
+            "outcome": "survived"
+          },
+          {
+            "id": "f5f8cd43b2de",
+            "outcome": "killed"
+          },
+          {
+            "id": "1b31f9fb9f0a",
+            "outcome": "killed"
+          },
+          {
+            "id": "47e70b92e095",
+            "outcome": "survived"
+          },
+          {
+            "id": "4650ad5dcc49",
+            "outcome": "survived"
+          },
+          {
+            "id": "78ae51e52519",
+            "outcome": "killed"
+          },
+          {
+            "id": "875a7657f483",
+            "outcome": "survived"
+          },
+          {
+            "id": "44ef174e6301",
+            "outcome": "survived"
+          },
+          {
+            "id": "a3e150102743",
+            "outcome": "survived"
+          },
+          {
+            "id": "f469a4569bc1",
+            "outcome": "killed"
+          },
+          {
+            "id": "288ee121f1b1",
+            "outcome": "survived"
+          },
+          {
+            "id": "4d7430c045e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "8c4f027bd9a8",
+            "outcome": "killed"
+          },
+          {
+            "id": "37d8311c974d",
+            "outcome": "killed"
+          },
+          {
+            "id": "02c2f83c6fe1",
+            "outcome": "killed"
+          },
+          {
+            "id": "a0148d66d633",
+            "outcome": "survived"
+          },
+          {
+            "id": "0dcf97c9dc1a",
+            "outcome": "killed"
+          },
+          {
+            "id": "19be4c8e5130",
+            "outcome": "killed"
+          },
+          {
+            "id": "0d675164e9fd",
+            "outcome": "killed"
+          },
+          {
+            "id": "38e9c4110d81",
+            "outcome": "survived"
+          },
+          {
+            "id": "e4dbbd9d51cb",
+            "outcome": "survived"
+          },
+          {
+            "id": "c715291ae484",
+            "outcome": "survived"
+          },
+          {
+            "id": "5551e24f14c0",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec9dda6186c4",
+            "outcome": "killed"
+          },
+          {
+            "id": "88713cb40643",
+            "outcome": "killed"
+          },
+          {
+            "id": "1d47c8f0b789",
+            "outcome": "killed"
+          },
+          {
+            "id": "8109389a5d94",
+            "outcome": "killed"
+          },
+          {
+            "id": "d74dcf38f4f9",
+            "outcome": "survived"
+          },
+          {
+            "id": "3ff90adf54db",
+            "outcome": "killed"
+          },
+          {
+            "id": "f5ef83550193",
+            "outcome": "killed"
+          },
+          {
+            "id": "9922013e22b2",
+            "outcome": "survived"
+          },
+          {
+            "id": "e0d56dee0ca3",
+            "outcome": "survived"
+          },
+          {
+            "id": "fdc346774945",
+            "outcome": "survived"
+          },
+          {
+            "id": "82f62f688483",
+            "outcome": "killed"
+          },
+          {
+            "id": "1153430c2bc4",
+            "outcome": "killed"
+          },
+          {
+            "id": "e9a02440d521",
+            "outcome": "killed"
+          },
+          {
+            "id": "9dbba54c8307",
+            "outcome": "killed"
+          },
+          {
+            "id": "7efedc891daf",
+            "outcome": "killed"
+          },
+          {
+            "id": "55e6fa7b252c",
+            "outcome": "survived"
+          },
+          {
+            "id": "3064e6321f4a",
+            "outcome": "killed"
+          },
+          {
+            "id": "3a113d6ff2e8",
+            "outcome": "killed"
+          },
+          {
+            "id": "72c5171d112a",
+            "outcome": "killed"
+          },
+          {
+            "id": "f5c00711b11c",
+            "outcome": "survived"
+          },
+          {
+            "id": "5613fb008620",
+            "outcome": "survived"
+          },
+          {
+            "id": "c2491f82de60",
+            "outcome": "survived"
+          },
+          {
+            "id": "a25f41628a18",
+            "outcome": "survived"
+          },
+          {
+            "id": "a302b57d7ab6",
+            "outcome": "survived"
+          },
+          {
+            "id": "d8555308a6bd",
+            "outcome": "survived"
+          },
+          {
+            "id": "dcbfe444652c",
+            "outcome": "survived"
+          },
+          {
+            "id": "7a51cdf249fd",
+            "outcome": "survived"
+          },
+          {
+            "id": "87b9502a3c66",
+            "outcome": "survived"
+          },
+          {
+            "id": "93093bce62f8",
+            "outcome": "killed"
+          },
+          {
+            "id": "b50be92e2994",
+            "outcome": "killed"
+          },
+          {
+            "id": "f4cce14aca45",
+            "outcome": "killed"
+          },
+          {
+            "id": "a02ae9de3ccc",
+            "outcome": "survived"
+          },
+          {
+            "id": "ac927e5e0897",
+            "outcome": "killed"
+          },
+          {
+            "id": "966093518265",
+            "outcome": "survived"
+          },
+          {
+            "id": "30d26781edbf",
+            "outcome": "survived"
+          },
+          {
+            "id": "d130ad44ebea",
+            "outcome": "survived"
+          },
+          {
+            "id": "db479f7fa09e",
+            "outcome": "killed"
+          },
+          {
+            "id": "4aeff421bc66",
+            "outcome": "killed"
+          },
+          {
+            "id": "59be7ebc7c24",
+            "outcome": "killed"
+          },
+          {
+            "id": "931d274cc16d",
+            "outcome": "survived"
+          },
+          {
+            "id": "e0cbfa7f836b",
+            "outcome": "survived"
+          },
+          {
+            "id": "91d836b6f5f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "f1fd20d0345b",
+            "outcome": "survived"
+          },
+          {
+            "id": "8efc31b8557b",
+            "outcome": "killed"
+          },
+          {
+            "id": "1f17c08ce5a3",
+            "outcome": "survived"
+          },
+          {
+            "id": "3ffe7e0d54f6",
+            "outcome": "survived"
+          },
+          {
+            "id": "173ec0cd0190",
+            "outcome": "survived"
+          },
+          {
+            "id": "a04ad3978921",
+            "outcome": "survived"
+          },
+          {
+            "id": "32e4736c19f5",
+            "outcome": "killed"
+          },
+          {
+            "id": "bc3908a45520",
+            "outcome": "survived"
+          },
+          {
+            "id": "fcd1b8310b4b",
+            "outcome": "survived"
+          },
+          {
+            "id": "aef96b85dff7",
+            "outcome": "survived"
+          },
+          {
+            "id": "2f5ef8e08bd9",
+            "outcome": "killed"
+          },
+          {
+            "id": "7345dfbb91f9",
+            "outcome": "killed"
+          },
+          {
+            "id": "81c923366787",
+            "outcome": "survived"
+          },
+          {
+            "id": "541b666b09cd",
+            "outcome": "survived"
+          },
+          {
+            "id": "298406eba76c",
+            "outcome": "killed"
+          },
+          {
+            "id": "11416e981a9c",
+            "outcome": "killed"
+          },
+          {
+            "id": "86b2eaf84b67",
+            "outcome": "killed"
+          },
+          {
+            "id": "c9a9e1a8e213",
+            "outcome": "killed"
+          },
+          {
+            "id": "59f312dadeee",
+            "outcome": "killed"
+          },
+          {
+            "id": "60e6c06a09bb",
+            "outcome": "killed"
+          },
+          {
+            "id": "a528c043dc7c",
+            "outcome": "killed"
+          },
+          {
+            "id": "d364ffb958a0",
+            "outcome": "killed"
+          },
+          {
+            "id": "963f9b4de4b8",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ec1e2853426",
+            "outcome": "killed"
+          },
+          {
+            "id": "cac31461315f",
+            "outcome": "killed"
+          },
+          {
+            "id": "d8536016b9f0",
+            "outcome": "killed"
+          },
+          {
+            "id": "d2d535f5103b",
+            "outcome": "killed"
+          },
+          {
+            "id": "e7104bd65942",
+            "outcome": "killed"
+          },
+          {
+            "id": "4bb7e919e453",
+            "outcome": "killed"
+          },
+          {
+            "id": "fde686d3ae00",
+            "outcome": "killed"
+          },
+          {
+            "id": "ec5f51c4633f",
+            "outcome": "killed"
+          },
+          {
+            "id": "178632952c46",
+            "outcome": "survived"
+          },
+          {
+            "id": "e7fe4beda60e",
+            "outcome": "survived"
+          },
+          {
+            "id": "a94ace7b07d4",
+            "outcome": "survived"
+          },
+          {
+            "id": "d6d767b32d8d",
+            "outcome": "survived"
+          },
+          {
+            "id": "2517762636b7",
+            "outcome": "survived"
+          },
+          {
+            "id": "059cdb74b564",
+            "outcome": "survived"
+          },
+          {
+            "id": "d9efddc2979a",
+            "outcome": "survived"
+          },
+          {
+            "id": "af4677e6521f",
+            "outcome": "survived"
+          },
+          {
+            "id": "fa3fbe278185",
+            "outcome": "survived"
+          },
+          {
+            "id": "92dda4a33256",
+            "outcome": "survived"
+          },
+          {
+            "id": "c98b74c2f75a",
+            "outcome": "survived"
+          },
+          {
+            "id": "a237afcf8791",
+            "outcome": "survived"
+          },
+          {
+            "id": "28b4d91ecb96",
+            "outcome": "survived"
+          },
+          {
+            "id": "949b4eeb0fb7",
+            "outcome": "survived"
+          },
+          {
+            "id": "93238958128b",
+            "outcome": "killed"
+          },
+          {
+            "id": "ae3d053b874e",
+            "outcome": "survived"
+          },
+          {
+            "id": "50dfd22d1887",
+            "outcome": "survived"
+          },
+          {
+            "id": "f4624733fe8f",
+            "outcome": "killed"
+          },
+          {
+            "id": "448f80aeee73",
+            "outcome": "killed"
+          },
+          {
+            "id": "ef1fcf7370ac",
+            "outcome": "killed"
+          },
+          {
+            "id": "1e993f8dcef1",
+            "outcome": "survived"
+          },
+          {
+            "id": "9dff350747dd",
+            "outcome": "survived"
+          },
+          {
+            "id": "3d161810b049",
+            "outcome": "survived"
+          },
+          {
+            "id": "22265bd9a339",
+            "outcome": "killed"
+          },
+          {
+            "id": "2ce054a66b33",
+            "outcome": "killed"
+          },
+          {
+            "id": "01d5012bba28",
+            "outcome": "killed"
+          },
+          {
+            "id": "35cda9353515",
+            "outcome": "killed"
+          },
+          {
+            "id": "4862eb58b659",
+            "outcome": "killed"
+          },
+          {
+            "id": "8a36bcf33880",
+            "outcome": "killed"
+          },
+          {
+            "id": "f75f440b8e1d",
+            "outcome": "killed"
+          },
+          {
+            "id": "a54f3bfbc914",
+            "outcome": "survived"
+          },
+          {
+            "id": "6b7c1b4bae61",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e6a36749970",
+            "outcome": "killed"
+          },
+          {
+            "id": "0cd6c48876ff",
+            "outcome": "killed"
+          },
+          {
+            "id": "98c91e0ce57f",
+            "outcome": "killed"
+          },
+          {
+            "id": "e781d9e81d5a",
+            "outcome": "killed"
+          },
+          {
+            "id": "9d7c84760ed2",
+            "outcome": "killed"
+          },
+          {
+            "id": "2e9a243cd212",
+            "outcome": "killed"
+          },
+          {
+            "id": "237c02490303",
+            "outcome": "killed"
+          },
+          {
+            "id": "65a4e9cd0503",
+            "outcome": "killed"
+          },
+          {
+            "id": "165378617685",
+            "outcome": "killed"
+          },
+          {
+            "id": "24720e8a224b",
+            "outcome": "killed"
+          },
+          {
+            "id": "2ba8f4fc069a",
+            "outcome": "killed"
+          },
+          {
+            "id": "711e13b78c48",
+            "outcome": "survived"
+          },
+          {
+            "id": "78cbbf1e66a2",
+            "outcome": "killed"
+          },
+          {
+            "id": "9b827213b39f",
+            "outcome": "survived"
+          },
+          {
+            "id": "eccbb4da3707",
+            "outcome": "killed"
+          },
+          {
+            "id": "fb9cd27ba787",
+            "outcome": "survived"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 1,
+        "snapshot": {
+          "before": "c99ef71af5186d95c9f228f185b2db568a2ef61ba60d4a6a3b592ca67941d05c",
+          "after": "1b0031123dc37c19001149abfb9899da670415ad7f328f6008adffa2f74a9bf7"
+        }
+      }
+    },
+    {
+      "path": "headroom-setup.cjs",
+      "test": false,
+      "sha256": "cfc00b79cf1f8e92bec481fabfd649a26183989a52b25db0511f39b51551d719",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "cfc00b79cf1f8e92bec481fabfd649a26183989a52b25db0511f39b51551d719",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "2c5d81ae8a94cd0aaa3bcbbdf1b7874871c6dabfff61982b0e3173ce220af9c6"
+        },
+        "workers": 4,
+        "exit": 3,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-4.log",
+          "sha256": "54cab9b685dd6178e2eebd29cef2ea91c67ed1518b943707c6beecc36c333586"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 160,
+        "killed": 75,
+        "survived": 16,
+        "uncovered": 69,
+        "executed": 91,
+        "forms": [
+          {
+            "id": "defn/resolveHeadroomPython",
+            "line": 28,
+            "endLine": 43,
+            "sites": 12,
+            "killed": 3,
+            "survived": 3,
+            "uncovered": 6
+          },
+          {
+            "id": "defn/planHeadroom",
+            "line": 45,
+            "endLine": 67,
+            "sites": 10,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 10
+          },
+          {
+            "id": "defn/execute",
+            "line": 69,
+            "endLine": 75,
+            "sites": 4,
+            "killed": 3,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/locateHeadroom",
+            "line": 86,
+            "endLine": 99,
+            "sites": 4,
+            "killed": 1,
+            "survived": 3,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/findExternalHeadroom",
+            "line": 104,
+            "endLine": 115,
+            "sites": 4,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 4
+          },
+          {
+            "id": "defn/probeHeadroom",
+            "line": 117,
+            "endLine": 125,
+            "sites": 13,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 13
+          },
+          {
+            "id": "defn/setupHeadroom",
+            "line": 127,
+            "endLine": 174,
+            "sites": 36,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 36
+          },
+          {
+            "id": "defn/commandError",
+            "line": 176,
+            "endLine": 179,
+            "sites": 8,
+            "killed": 7,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/startDependencies",
+            "line": 181,
+            "endLine": 192,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/splitPythonOption",
+            "line": 194,
+            "endLine": 203,
+            "sites": 16,
+            "killed": 14,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readLocalSettings",
+            "line": 205,
+            "endLine": 208,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/launchEnvironment",
+            "line": 210,
+            "endLine": 222,
+            "sites": 6,
+            "killed": 5,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/needsContextGuard",
+            "line": 226,
+            "endLine": 230,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/supportsNoRtk",
+            "line": 232,
+            "endLine": 235,
+            "sites": 8,
+            "killed": 6,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/headroomLaunchArgs",
+            "line": 237,
+            "endLine": 248,
+            "sites": 9,
+            "killed": 9,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportUpdate",
+            "line": 250,
+            "endLine": 254,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/reportSync",
+            "line": 256,
+            "endLine": 261,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/syncDependencies",
+            "line": 263,
+            "endLine": 269,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/exitCodeFor",
+            "line": 271,
+            "endLine": 274,
+            "sites": 8,
+            "killed": 7,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/watchChild",
+            "line": 276,
+            "endLine": 286,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/selectHeadroom",
+            "line": 289,
+            "endLine": 292,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/selectExecutable",
+            "line": 294,
+            "endLine": 298,
+            "sites": 2,
+            "killed": 1,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/startHeadroom",
+            "line": 300,
+            "endLine": 313,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "e8eb0206101b",
+            "outcome": "killed"
+          },
+          {
+            "id": "f69d4605f818",
+            "outcome": "killed"
+          },
+          {
+            "id": "915b56690c29",
+            "outcome": "killed"
+          },
+          {
+            "id": "f87fa0ec68c5",
+            "outcome": "survived"
+          },
+          {
+            "id": "ddcad693879d",
+            "outcome": "killed"
+          },
+          {
+            "id": "849f71ee21ba",
+            "outcome": "killed"
+          },
+          {
+            "id": "9bc5cb5a43d1",
+            "outcome": "killed"
+          },
+          {
+            "id": "bb979a3d5aa5",
+            "outcome": "killed"
+          },
+          {
+            "id": "4df92ab19a2e",
+            "outcome": "killed"
+          },
+          {
+            "id": "2fac142a8b14",
+            "outcome": "survived"
+          },
+          {
+            "id": "a65af5d8b4bd",
+            "outcome": "killed"
+          },
+          {
+            "id": "50ee049d8373",
+            "outcome": "killed"
+          },
+          {
+            "id": "e3fd871f139c",
+            "outcome": "killed"
+          },
+          {
+            "id": "67307b0a4339",
+            "outcome": "killed"
+          },
+          {
+            "id": "fa3685f35474",
+            "outcome": "killed"
+          },
+          {
+            "id": "aaf73a1c56c7",
+            "outcome": "killed"
+          },
+          {
+            "id": "ce02978214ee",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c1811185a37",
+            "outcome": "survived"
+          },
+          {
+            "id": "2489c1249b66",
+            "outcome": "killed"
+          },
+          {
+            "id": "629792b92e2e",
+            "outcome": "killed"
+          },
+          {
+            "id": "1178c2ed991c",
+            "outcome": "killed"
+          },
+          {
+            "id": "4a2d923deab8",
+            "outcome": "killed"
+          },
+          {
+            "id": "ee33c5eabe0e",
+            "outcome": "killed"
+          },
+          {
+            "id": "f9b25d36b11d",
+            "outcome": "killed"
+          },
+          {
+            "id": "b207faecf2ec",
+            "outcome": "killed"
+          },
+          {
+            "id": "9c5a9693f173",
+            "outcome": "killed"
+          },
+          {
+            "id": "b8c504d1fd0b",
+            "outcome": "killed"
+          },
+          {
+            "id": "80ad1f919042",
+            "outcome": "killed"
+          },
+          {
+            "id": "d30654003945",
+            "outcome": "killed"
+          },
+          {
+            "id": "a9ab02caa59e",
+            "outcome": "killed"
+          },
+          {
+            "id": "5adb4f7155b0",
+            "outcome": "killed"
+          },
+          {
+            "id": "2edfef35c640",
+            "outcome": "killed"
+          },
+          {
+            "id": "3b631f984c86",
+            "outcome": "killed"
+          },
+          {
+            "id": "63f7d7a644c2",
+            "outcome": "survived"
+          },
+          {
+            "id": "47a002faf539",
+            "outcome": "killed"
+          },
+          {
+            "id": "7bf04c5ee99f",
+            "outcome": "survived"
+          },
+          {
+            "id": "8d9d79e5015c",
+            "outcome": "survived"
+          },
+          {
+            "id": "52e54a26af03",
+            "outcome": "survived"
+          },
+          {
+            "id": "8fea9602f286",
+            "outcome": "killed"
+          },
+          {
+            "id": "5b9a8ab1284d",
+            "outcome": "killed"
+          },
+          {
+            "id": "e81819d77964",
+            "outcome": "killed"
+          },
+          {
+            "id": "e8c383f1b6e7",
+            "outcome": "killed"
+          },
+          {
+            "id": "b91e6728b4b2",
+            "outcome": "killed"
+          },
+          {
+            "id": "3652439f4100",
+            "outcome": "killed"
+          },
+          {
+            "id": "aee8be652987",
+            "outcome": "killed"
+          },
+          {
+            "id": "4a56d5141b96",
+            "outcome": "killed"
+          },
+          {
+            "id": "6a896899ae42",
+            "outcome": "killed"
+          },
+          {
+            "id": "f294a6bf2ab0",
+            "outcome": "killed"
+          },
+          {
+            "id": "061b339403bf",
+            "outcome": "killed"
+          },
+          {
+            "id": "205e43682402",
+            "outcome": "killed"
+          },
+          {
+            "id": "b13ced49e021",
+            "outcome": "killed"
+          },
+          {
+            "id": "387faf135a52",
+            "outcome": "killed"
+          },
+          {
+            "id": "6e292816d04d",
+            "outcome": "survived"
+          },
+          {
+            "id": "5a6b43474345",
+            "outcome": "killed"
+          },
+          {
+            "id": "7c8bc04b2dd6",
+            "outcome": "killed"
+          },
+          {
+            "id": "7a14796d6fed",
+            "outcome": "survived"
+          },
+          {
+            "id": "6398fc783184",
+            "outcome": "survived"
+          },
+          {
+            "id": "6253315f43c2",
+            "outcome": "survived"
+          },
+          {
+            "id": "c1851b947f3c",
+            "outcome": "killed"
+          },
+          {
+            "id": "0ab0baf12e47",
+            "outcome": "killed"
+          },
+          {
+            "id": "42187ad2e31c",
+            "outcome": "killed"
+          },
+          {
+            "id": "898ffbd755b8",
+            "outcome": "survived"
+          },
+          {
+            "id": "a5b7d2a4a994",
+            "outcome": "killed"
+          },
+          {
+            "id": "b7e38ccb7fdc",
+            "outcome": "killed"
+          },
+          {
+            "id": "8db0078794fc",
+            "outcome": "killed"
+          },
+          {
+            "id": "8bfa63e95424",
+            "outcome": "survived"
+          },
+          {
+            "id": "e341731b3cfe",
+            "outcome": "survived"
+          },
+          {
+            "id": "c918ede3b45a",
+            "outcome": "killed"
+          },
+          {
+            "id": "d144fb52e669",
+            "outcome": "killed"
+          },
+          {
+            "id": "83d728b1d11e",
+            "outcome": "killed"
+          },
+          {
+            "id": "e026cecfd81b",
+            "outcome": "killed"
+          },
+          {
+            "id": "f61ff570c3fa",
+            "outcome": "killed"
+          },
+          {
+            "id": "b4fd7280987c",
+            "outcome": "killed"
+          },
+          {
+            "id": "9ea865142af1",
+            "outcome": "killed"
+          },
+          {
+            "id": "4dd6c51f1de2",
+            "outcome": "killed"
+          },
+          {
+            "id": "8c53b87ad5e3",
+            "outcome": "killed"
+          },
+          {
+            "id": "e073bd4775f4",
+            "outcome": "killed"
+          },
+          {
+            "id": "94bea6e00016",
+            "outcome": "killed"
+          },
+          {
+            "id": "b1d349a3131a",
+            "outcome": "killed"
+          },
+          {
+            "id": "5844d2a7ef05",
+            "outcome": "killed"
+          },
+          {
+            "id": "adb313ac5e44",
+            "outcome": "killed"
+          },
+          {
+            "id": "731a72b3ab12",
+            "outcome": "killed"
+          },
+          {
+            "id": "96c44f1d9493",
+            "outcome": "killed"
+          },
+          {
+            "id": "7cc028de1659",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b67ad2d0f5a",
+            "outcome": "killed"
+          },
+          {
+            "id": "20c56a76c40e",
+            "outcome": "survived"
+          },
+          {
+            "id": "562ad683cce6",
+            "outcome": "killed"
+          },
+          {
+            "id": "1ee589bd371d",
+            "outcome": "killed"
+          },
+          {
+            "id": "011a993db0ea",
+            "outcome": "survived"
+          },
+          {
+            "id": "e04ca3d00dbf",
+            "outcome": "killed"
+          },
+          {
+            "id": "d38249227e8e",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "af0434c6e93ca67a198250e0d581cc472aee1207633e3406681f23859e337d66",
+          "after": "c7a6b03c5fc4bdeca2a1b4f6efe0d0d0dcfce1f4058e26c06d734379ca9af408"
+        }
+      }
+    },
+    {
+      "path": ".claude/hooks/gateguard-rtk.cjs",
+      "test": false,
+      "sha256": "44d6a2c5e92cab8ada7ee183a3b389006a198c281f629f9ee0b3b9b09f7c1975",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "44d6a2c5e92cab8ada7ee183a3b389006a198c281f629f9ee0b3b9b09f7c1975",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "bbc0eeaddccea13ccba073a6e8a0bcc927dc1656ac88d90b314afc1a16cc1664"
+        },
+        "workers": 4,
+        "exit": 3,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-5.log",
+          "sha256": "8a27680a097732aaea5ff09854ffd76d9dd85bb87c6660d8620ec1aed86b82d4"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 28,
+        "killed": 25,
+        "survived": 3,
+        "uncovered": 0,
+        "executed": 28,
+        "forms": [
+          {
+            "id": "defn/isShellEvent",
+            "line": 3,
+            "endLine": 6,
+            "sites": 5,
+            "killed": 5,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/run",
+            "line": 11,
+            "endLine": 24,
+            "sites": 6,
+            "killed": 6,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isGateGuardDisabled",
+            "line": 26,
+            "endLine": 30,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isArgsRtkHook",
+            "line": 37,
+            "endLine": 39,
+            "sites": 6,
+            "killed": 4,
+            "survived": 2,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isTextRtkHook",
+            "line": 41,
+            "endLine": 44,
+            "sites": 3,
+            "killed": 2,
+            "survived": 1,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isAutonomousRtkHook",
+            "line": 46,
+            "endLine": 50,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "6de2ca629b05",
+            "outcome": "survived"
+          },
+          {
+            "id": "c19609415ace",
+            "outcome": "killed"
+          },
+          {
+            "id": "5cc901bb673e",
+            "outcome": "killed"
+          },
+          {
+            "id": "d67cdc5a92b8",
+            "outcome": "survived"
+          },
+          {
+            "id": "3650d93c18e6",
+            "outcome": "killed"
+          },
+          {
+            "id": "efd9e613e35e",
+            "outcome": "killed"
+          },
+          {
+            "id": "361447a3c3c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "3647cfb35fd4",
+            "outcome": "killed"
+          },
+          {
+            "id": "bcef20eebca8",
+            "outcome": "killed"
+          },
+          {
+            "id": "8856fcdd4a35",
+            "outcome": "killed"
+          },
+          {
+            "id": "be6451fe6076",
+            "outcome": "killed"
+          },
+          {
+            "id": "059fc0586399",
+            "outcome": "killed"
+          },
+          {
+            "id": "fa46e06240c4",
+            "outcome": "killed"
+          },
+          {
+            "id": "000594a1cc9a",
+            "outcome": "killed"
+          },
+          {
+            "id": "95459cfe8d6f",
+            "outcome": "killed"
+          },
+          {
+            "id": "80418a488c5a",
+            "outcome": "killed"
+          },
+          {
+            "id": "0a075e1dedf5",
+            "outcome": "killed"
+          },
+          {
+            "id": "4ad812d05566",
+            "outcome": "killed"
+          },
+          {
+            "id": "c8f10d47632d",
+            "outcome": "killed"
+          },
+          {
+            "id": "84d45ec2ccdb",
+            "outcome": "killed"
+          },
+          {
+            "id": "129bafd8031e",
+            "outcome": "killed"
+          },
+          {
+            "id": "50bdedc102e2",
+            "outcome": "survived"
+          },
+          {
+            "id": "cf7898113f20",
+            "outcome": "killed"
+          },
+          {
+            "id": "1d516b6939c1",
+            "outcome": "killed"
+          },
+          {
+            "id": "4c62bb949959",
+            "outcome": "killed"
+          },
+          {
+            "id": "77296f41fbe3",
+            "outcome": "killed"
+          },
+          {
+            "id": "3eb35802590a",
+            "outcome": "killed"
+          },
+          {
+            "id": "7b0b97d07c6c",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "9f27b57f8b83253abc4d06661b48bf1ebed1867025ed7664e181d172349ab063",
+          "after": "89a81381b9a8ab5e5d6749fcf14a72eb48ee14da44df2bd02ac7bc280bb8cfe5"
+        }
+      }
+    },
+    {
+      "path": ".claude/hooks/sync-dependencies.cjs",
+      "test": false,
+      "sha256": "54727f12de0b463081b6dbe9b2d8dc53fc3e2f634da64d343f5d11777ce46fed",
+      "mutation": {
+        "mode": "lines",
+        "lines": [
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          61,
+          62,
+          63,
+          64,
+          65,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          87,
+          88,
+          89,
+          90
+        ],
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "54727f12de0b463081b6dbe9b2d8dc53fc3e2f634da64d343f5d11777ce46fed",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "a755e51162b199e4c3f023c2a22bf502371521a5bfc3b8015dc1ff6f0bcc02bf"
+        },
+        "workers": 4,
+        "exit": 0,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-6.log",
+          "sha256": "31dacc6627e776b2a4d057e06f00205b1a82741a3a6596f38196b55eeab47b67"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 34,
+        "killed": 24,
+        "survived": 0,
+        "uncovered": 2,
+        "executed": 24,
+        "forms": [
+          {
+            "id": "defn/coversBash",
+            "line": 8,
+            "endLine": 10,
+            "sites": 3,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/readBashHooks",
+            "line": 12,
+            "endLine": 24,
+            "sites": 5,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/isGateHook",
+            "line": 26,
+            "endLine": 28,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gateStatus",
+            "line": 30,
+            "endLine": 35,
+            "sites": 4,
+            "killed": 4,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/gateGuardStatus",
+            "line": 37,
+            "endLine": 47,
+            "sites": 2,
+            "killed": 2,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/updateMessages",
+            "line": 51,
+            "endLine": 59,
+            "sites": 10,
+            "killed": 10,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/telemetryMessage",
+            "line": 61,
+            "endLine": 65,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/startupMessage",
+            "line": 68,
+            "endLine": 74,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/start",
+            "line": 76,
+            "endLine": 85,
+            "sites": 2,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 2
+          },
+          {
+            "id": "defn/main",
+            "line": 87,
+            "endLine": 90,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "ff010a2dba11",
+            "outcome": "killed"
+          },
+          {
+            "id": "5ce457d0d815",
+            "outcome": "killed"
+          },
+          {
+            "id": "0c949d9b6a14",
+            "outcome": "killed"
+          },
+          {
+            "id": "ca1b30242eb2",
+            "outcome": "killed"
+          },
+          {
+            "id": "33acdc79b57d",
+            "outcome": "killed"
+          },
+          {
+            "id": "c0024a42c70d",
+            "outcome": "killed"
+          },
+          {
+            "id": "104ecb8cb280",
+            "outcome": "killed"
+          },
+          {
+            "id": "32f5e25a72e7",
+            "outcome": "killed"
+          },
+          {
+            "id": "431ec8615ee9",
+            "outcome": "killed"
+          },
+          {
+            "id": "4899f9cbd835",
+            "outcome": "killed"
+          },
+          {
+            "id": "5552ca938e2e",
+            "outcome": "killed"
+          },
+          {
+            "id": "cc49837ce49a",
+            "outcome": "killed"
+          },
+          {
+            "id": "e41b7c797ae3",
+            "outcome": "killed"
+          },
+          {
+            "id": "ac138bd9552e",
+            "outcome": "killed"
+          },
+          {
+            "id": "b4e5ad93fd84",
+            "outcome": "killed"
+          },
+          {
+            "id": "538f2b757ed7",
+            "outcome": "killed"
+          },
+          {
+            "id": "dfe2e02db6de",
+            "outcome": "killed"
+          },
+          {
+            "id": "07ee891234ae",
+            "outcome": "killed"
+          },
+          {
+            "id": "2e0b66d85462",
+            "outcome": "killed"
+          },
+          {
+            "id": "4e29882e30f1",
+            "outcome": "killed"
+          },
+          {
+            "id": "d09fb4c1485c",
+            "outcome": "killed"
+          },
+          {
+            "id": "6168b0a436c3",
+            "outcome": "killed"
+          },
+          {
+            "id": "546a5f287f77",
+            "outcome": "killed"
+          },
+          {
+            "id": "07d677e427b9",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": [
+            "tests/caronte-home.test.cjs"
+          ]
+        },
+        "timeouts": 1,
+        "snapshot": {
+          "before": "2b64dc4131bb9b4714e23b4857e0667d06324709a0d6684e6bed7ba440510794",
+          "after": "5073c38d7636df38e6b72af2c572623f91c6f3f79fbdcaee5b73bacd81e9fd2a"
+        }
+      }
+    },
+    {
+      "path": ".claude/routing/caronte-home.cjs",
+      "test": false,
+      "sha256": "75c64c18726e033a70926236460145b9d50bcbb389636aa4cdb7f210dcce804d",
+      "mutation": {
+        "mode": "full",
+        "lines": null,
+        "fingerprint": {
+          "mutator": "869d98af457a6cbbfad57482820738f21852b27f87a2e89c243efea5820defde",
+          "source": "75c64c18726e033a70926236460145b9d50bcbb389636aa4cdb7f210dcce804d",
+          "command": "node tools/ub-quality/bail-runner.cjs tests/caronte-home.test.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+          "node": "v22.24.0",
+          "timeoutFactor": 10,
+          "tests": {
+            "tests/caronte-home.test.cjs": {
+              "size": 2270,
+              "sha256": "1d58dc79bf14c5622d793437c3c0c9a8f9b800d61843d38629325328ff4ebcb3"
+            },
+            "tests/headroom-start.test.cjs": {
+              "size": 15543,
+              "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+            },
+            "tests/install-cli.test.cjs": {
+              "size": 17308,
+              "sha256": "849b30656567d621ae48dcc540dc711eea6f6a1833d9694616487e1137bba7d4"
+            },
+            "tests/rtk-allow.test.cjs": {
+              "size": 9242,
+              "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+            },
+            "tests/rtk-autonomo.test.cjs": {
+              "size": 33569,
+              "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+            }
+          },
+          "deps": "e775956aa36b2aab8d9e73bfde35d675a5f5ce87e02e7fb9710b34dfb4a38b7a"
+        },
+        "workers": 4,
+        "exit": 0,
+        "log": {
+          "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator-7.log",
+          "sha256": "508e2c06f3f8328aa4f0855ed31ab1b1dfc6dbf15bad274f6d6bf6fd62f8c3d5"
+        },
+        "command": "node tools/ub-quality/bail-runner.cjs tests/caronte-home.test.cjs tests/rtk-allow.test.cjs tests/headroom-start.test.cjs tests/install-cli.test.cjs tests/rtk-autonomo.test.cjs",
+        "sites": 4,
+        "killed": 4,
+        "survived": 0,
+        "uncovered": 0,
+        "executed": 4,
+        "forms": [
+          {
+            "id": "defn/caronteDir",
+            "line": 12,
+            "endLine": 12,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/fsrHome",
+            "line": 13,
+            "endLine": 13,
+            "sites": 1,
+            "killed": 1,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/headroomPaths",
+            "line": 15,
+            "endLine": 18,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/caronteEnv",
+            "line": 21,
+            "endLine": 28,
+            "sites": 0,
+            "killed": 0,
+            "survived": 0,
+            "uncovered": 0
+          },
+          {
+            "id": "defn/ensureCaronteDir",
+            "line": 31,
+            "endLine": 39,
+            "sites": 3,
+            "killed": 3,
+            "survived": 0,
+            "uncovered": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "1b5decd81efc",
+            "outcome": "killed"
+          },
+          {
+            "id": "7bf4e36c621f",
+            "outcome": "killed"
+          },
+          {
+            "id": "b06665bab071",
+            "outcome": "killed"
+          },
+          {
+            "id": "3ade9898b2be",
+            "outcome": "killed"
+          }
+        ],
+        "timeoutFactor": 10,
+        "tests": {
+          "selected": [
+            "tests/caronte-home.test.cjs",
+            "tests/rtk-allow.test.cjs",
+            "tests/headroom-start.test.cjs",
+            "tests/install-cli.test.cjs",
+            "tests/rtk-autonomo.test.cjs"
+          ],
+          "excluded": []
+        },
+        "timeouts": 0,
+        "snapshot": {
+          "before": "b51fa1ee0422ac1bef49fe38df37563f14973acf04067abe8bbf4ba0a74bcdb1",
+          "after": "3d9ddc6da8a030f114e459bb0c8695110bba0406fc8aeadf2045cff0088be14f"
+        }
+      }
+    },
+    {
+      "path": "tests/rtk-autonomo.test.cjs",
+      "test": true,
+      "sha256": "87ba2dd337d91e8ffb3b8337d38211141b9fe09bcff6530655d9e2290711730d"
+    },
+    {
+      "path": "tests/rtk-allow.test.cjs",
+      "test": true,
+      "sha256": "3fba3b1a259eade94c705afec58fccb5b73b1c1bde5ac2d26cc32d9fc0a99563"
+    },
+    {
+      "path": "tests/headroom-start.test.cjs",
+      "test": true,
+      "sha256": "e4f315318cf612c9f6559a23d3c21d374bca6d8964bcf984d481394ca4cfc726"
+    },
+    {
+      "path": "tests/caronte-home.test.cjs",
+      "test": true,
+      "sha256": "1d58dc79bf14c5622d793437c3c0c9a8f9b800d61843d38629325328ff4ebcb3"
+    },
+    {
+      "path": "tests/routing.test.cjs",
+      "test": true,
+      "sha256": "77157dceedbf668228d112565cf9356aecbb1d35e21489da8454f0799a4d72e1"
+    }
+  ],
+  "coverage": {
+    "log": ".icm/solo-headroom/01_rtk-fuori/output/logs/lcov.info",
+    "sha256": "3a79ac31152ed8f20a5e59415f2ded7959d6badd22e4b2fecfcc9aa7b016060c"
+  },
+  "tools": {
+    "crapper": {
+      "exit": 0,
+      "log": ".icm/solo-headroom/01_rtk-fuori/output/logs/crapper.log",
+      "logSha256": "143876dc9f2acba53cc3b2e7f828d1fecd68e96e673d8d0c7e444c2826b85800"
+    },
+    "dryer": {
+      "exit": 0,
+      "log": ".icm/solo-headroom/01_rtk-fuori/output/logs/dryer.log",
+      "logSha256": "dda972d36e59c7e200f86dffa216caad83fa1e133cb893f6874304ad20af6335"
+    },
+    "mutator": {
+      "exit": 3,
+      "log": ".icm/solo-headroom/01_rtk-fuori/output/logs/mutator.log",
+      "logSha256": "ddd0de9569ac8068e59da2247dd34d9b46eb8d6dc1dba6bf8f8b139f7d8e6b40"
+    }
+  },
+  "dry": {
+    "threshold": 0.8,
+    "minLines": 4,
+    "minNodes": 20,
+    "edn": {
+      "path": ".icm/solo-headroom/01_rtk-fuori/output/logs/dry.edn",
+      "sha256": "b3a70884b7b14b80486e93227b1fa23bf6383cf36945c0d112e7e345e4547598"
+    },
+    "corpus": {
+      "count": 318,
+      "sha256": "377957c1b127b4d47ef15c1feb2230d4701a98cf8d3c2d2a034f275b4e5bde9a"
+    },
+    "analyzed": [
+      {
+        "file": "rtk-setup.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "rtk-permissions.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "install.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "headroom-setup.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/hooks/gateguard-rtk.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/hooks/sync-dependencies.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": ".claude/routing/caronte-home.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/rtk-autonomo.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/rtk-allow.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/headroom-start.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/caronte-home.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      },
+      {
+        "file": "tests/routing.test.cjs",
+        "ext": ".cjs",
+        "canary": true,
+        "nodeCheck": 0
+      }
+    ],
+    "pairs": [],
+    "untouched": 167
+  },
+  "lint": {
+    "analyzer": "eslint",
+    "tool": "eslint@10.17.0",
+    "rulesSha256": "a787fe96c6209137a5e6cab685776a39e80611b1621bb86479986f0a1df3ccb0",
+    "command": "node tools/static-analysis/lint.cjs check --base a7444ee3a891988853948f10fa59d083588ee4ca --json tests/rtk-autonomo.test.cjs tests/rtk-allow.test.cjs tests/install-cli.test.cjs tests/headroom-start.test.cjs tests/caronte-home.test.cjs rtk-setup.cjs rtk-permissions.cjs install.cjs headroom-setup.cjs .claude/hooks/gateguard-rtk.cjs .claude/hooks/sync-dependencies.cjs .claude/routing/caronte-home.cjs tests/routing.test.cjs",
+    "exit": 0,
+    "base": "a7444ee3a891988853948f10fa59d083588ee4ca",
+    "files": [
+      "tests/rtk-autonomo.test.cjs",
+      "tests/rtk-allow.test.cjs",
+      "tests/install-cli.test.cjs",
+      "tests/headroom-start.test.cjs",
+      "tests/caronte-home.test.cjs",
+      "rtk-setup.cjs",
+      "rtk-permissions.cjs",
+      "install.cjs",
+      "headroom-setup.cjs",
+      ".claude/hooks/gateguard-rtk.cjs",
+      ".claude/hooks/sync-dependencies.cjs",
+      ".claude/routing/caronte-home.cjs",
+      "tests/routing.test.cjs"
+    ],
+    "new": [],
+    "old": [
+      {
+        "id": "3321568a39caff00",
+        "rule": "sonarjs/super-linear-regex",
+        "severity": "media",
+        "path": "headroom-setup.cjs",
+        "line": 120,
+        "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."
+      },
+      {
+        "id": "7f5db1369df70f82",
+        "rule": "sonarjs/no-nested-conditional",
+        "severity": "bassa",
+        "path": "install.cjs",
+        "line": 211,
+        "message": "Extract this nested ternary operation into an independent statement."
+      },
+      {
+        "id": "fc9d36f457f23512",
+        "rule": "sonarjs/no-nested-assignment",
+        "severity": "bassa",
+        "path": "tests/routing.test.cjs",
+        "line": 53,
+        "message": "Extract the assignment of \"stubFile\" from this expression."
+      },
+      {
+        "id": "2d30fa62bd162e74",
+        "rule": "sonarjs/no-nested-assignment",
+        "severity": "bassa",
+        "path": "tests/routing.test.cjs",
+        "line": 54,
+        "message": "Extract the assignment of \"stubFile\" from this expression."
+      }
+    ],
+    "fixed": [
+      {
+        "id": "1eb1490db67ba66e",
+        "rule": "sonarjs/single-char-in-character-classes",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 109,
+        "message": "Replace this character class by the character itself."
+      },
+      {
+        "id": "378c26a7b4ddae08",
+        "rule": "sonarjs/single-char-in-character-classes",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 109,
+        "message": "Replace this character class by the character itself."
+      },
+      {
+        "id": "46a795fe583a173a",
+        "rule": "sonarjs/single-char-in-character-classes",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 109,
+        "message": "Replace this character class by the character itself."
+      },
+      {
+        "id": "50f01976c1799aff",
+        "rule": "sonarjs/single-char-in-character-classes",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 109,
+        "message": "Replace this character class by the character itself."
+      },
+      {
+        "id": "6272cff36e7be0a1",
+        "rule": "sonarjs/single-char-in-character-classes",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 109,
+        "message": "Replace this character class by the character itself."
+      },
+      {
+        "id": "881aac7002d4d989",
+        "rule": "sonarjs/single-char-in-character-classes",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 109,
+        "message": "Replace this character class by the character itself."
+      },
+      {
+        "id": "afcb5615b0cdd6a2",
+        "rule": "sonarjs/no-nested-conditional",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 176,
+        "message": "Extract this nested ternary operation into an independent statement."
+      },
+      {
+        "id": "08ea1733498cdc21",
+        "rule": "sonarjs/no-nested-conditional",
+        "severity": "bassa",
+        "path": "rtk-setup.cjs",
+        "line": 178,
+        "message": "Extract this nested ternary operation into an independent statement."
+      }
+    ],
+    "excepted": [
+      {
+        "id": "9345e15043ca9a99",
+        "rule": "sonarjs/hashing",
+        "severity": "media",
+        "path": "tests/routing.test.cjs",
+        "line": 778,
+        "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+        "reason": "Il test costruisce un blob finto con l'impronta SHA-1 che Git assegna ai contenuti, per far passare la verifica di coerenza; l'algoritmo è imposto da Git e non protegge nulla."
+      }
+    ],
+    "log": ".icm/solo-headroom/01_rtk-fuori/output/logs/lint.log",
+    "logSha256": "974f8392d471b03345e398a98f56cf26c066b45933e716797aa4c784ef898e48"
+  },
+  "crap": [
+    {
+      "file": "rtk-setup.cjs",
+      "name": "removeGateRegistration",
+      "line": 183,
+      "endLine": 189,
+      "crap": 7.2945
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "isPureRtkHook",
+      "line": 20,
+      "endLine": 25,
+      "crap": 7.0672
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "resolveGateGuard",
+      "line": 196,
+      "endLine": 200,
+      "crap": 7
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "savedGateGuard",
+      "line": 191,
+      "endLine": 194,
+      "crap": 6.0703
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "retireEnv",
+      "line": 104,
+      "endLine": 113,
+      "crap": 6
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "retireUserRtkHooks",
+      "line": 164,
+      "endLine": 181,
+      "crap": 6
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "stripGroup",
+      "line": 42,
+      "endLine": 49,
+      "crap": 6
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "checkGateGuard",
+      "line": 202,
+      "endLine": 208,
+      "crap": 5
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "isUnder",
+      "line": 96,
+      "endLine": 100,
+      "crap": 5
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "migrateGateHook",
+      "line": 87,
+      "endLine": 94,
+      "crap": 5
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "parseSettings",
+      "line": 135,
+      "endLine": 142,
+      "crap": 5
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "retireRtkHooks",
+      "line": 52,
+      "endLine": 63,
+      "crap": 5
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "isOldGate",
+      "line": 71,
+      "endLine": 73,
+      "crap": 4
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "migrateGroup",
+      "line": 75,
+      "endLine": 84,
+      "crap": 4
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "prepareGateGuard",
+      "line": 215,
+      "endLine": 226,
+      "crap": 4
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "readText",
+      "line": 126,
+      "endLine": 133,
+      "crap": 3.3333
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "coversBash",
+      "line": 27,
+      "endLine": 34,
+      "crap": 3
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "hasEntry",
+      "line": 210,
+      "endLine": 212,
+      "crap": 3
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "headroomReady",
+      "line": 144,
+      "endLine": 144,
+      "crap": 3
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "withManual",
+      "line": 159,
+      "endLine": 161,
+      "crap": 3
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "note",
+      "line": 36,
+      "endLine": 39,
+      "crap": 2
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "toNewGate",
+      "line": 65,
+      "endLine": 68,
+      "crap": 2
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "userSettingsFile",
+      "line": 122,
+      "endLine": 124,
+      "crap": 2
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "writeSettings",
+      "line": 150,
+      "endLine": 157,
+      "crap": 2
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "backupName",
+      "line": 146,
+      "endLine": 148,
+      "crap": 1
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "bare",
+      "line": 13,
+      "endLine": 13,
+      "crap": 1
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "program",
+      "line": 14,
+      "endLine": 14,
+      "crap": 1
+    },
+    {
+      "file": "rtk-setup.cjs",
+      "name": "retireRtk",
+      "line": 115,
+      "endLine": 120,
+      "crap": 1
+    },
+    {
+      "file": "rtk-permissions.cjs",
+      "name": "ruleList",
+      "line": 36,
+      "endLine": 41,
+      "crap": 4
+    },
+    {
+      "file": "rtk-permissions.cjs",
+      "name": "deliveryRules",
+      "line": 4,
+      "endLine": 5,
+      "crap": 1
+    },
+    {
+      "file": "rtk-permissions.cjs",
+      "name": "syncList",
+      "line": 43,
+      "endLine": 46,
+      "crap": 1
+    },
+    {
+      "file": "rtk-permissions.cjs",
+      "name": "syncPermissions",
+      "line": 49,
+      "endLine": 53,
+      "crap": 1
+    },
+    {
+      "file": "install.cjs",
+      "name": "install",
+      "line": 95,
+      "endLine": 307,
+      "crap": 2519.8322
+    },
+    {
+      "file": "install.cjs",
+      "name": "planMcp",
+      "line": 59,
+      "endLine": 69,
+      "crap": 10.136
+    },
+    {
+      "file": "install.cjs",
+      "name": "kitAsset",
+      "line": 26,
+      "endLine": 35,
+      "crap": 9.081
+    },
+    {
+      "file": "install.cjs",
+      "name": "isComplete",
+      "line": 358,
+      "endLine": 359,
+      "crap": 8
+    },
+    {
+      "file": "install.cjs",
+      "name": "checkArgs",
+      "line": 339,
+      "endLine": 344,
+      "crap": 7
+    },
+    {
+      "file": "install.cjs",
+      "name": "cli",
+      "line": 403,
+      "endLine": 412,
+      "crap": 7
+    },
+    {
+      "file": "install.cjs",
+      "name": "splitArgs",
+      "line": 326,
+      "endLine": 338,
+      "crap": 7
+    },
+    {
+      "file": "install.cjs",
+      "name": "staticAnalysisFiles",
+      "line": 79,
+      "endLine": 89,
+      "crap": 6.3184
+    },
+    {
+      "file": "install.cjs",
+      "name": "runInstall",
+      "line": 378,
+      "endLine": 391,
+      "crap": 6.105
+    },
+    {
+      "file": "install.cjs",
+      "name": "parseCli",
+      "line": 345,
+      "endLine": 355,
+      "crap": 5
+    },
+    {
+      "file": "install.cjs",
+      "name": "conclude",
+      "line": 392,
+      "endLine": 401,
+      "crap": 4
+    },
+    {
+      "file": "install.cjs",
+      "name": "installOutcome",
+      "line": 361,
+      "endLine": 364,
+      "crap": 4
+    },
+    {
+      "file": "install.cjs",
+      "name": "rtkHooksClear",
+      "line": 356,
+      "endLine": 357,
+      "crap": 4
+    },
+    {
+      "file": "install.cjs",
+      "name": "retireUser",
+      "line": 365,
+      "endLine": 372,
+      "crap": 3.3333
+    },
+    {
+      "file": "install.cjs",
+      "name": "knownHashes",
+      "line": 75,
+      "endLine": 77,
+      "crap": 3
+    },
+    {
+      "file": "install.cjs",
+      "name": "reportUserRtk",
+      "line": 373,
+      "endLine": 377,
+      "crap": 3
+    },
+    {
+      "file": "install.cjs",
+      "name": "mcpSteps",
+      "line": 49,
+      "endLine": 58,
+      "crap": 2.5
+    },
+    {
+      "file": "install.cjs",
+      "name": "installRecorded",
+      "line": 309,
+      "endLine": 313,
+      "crap": 2
+    },
+    {
+      "file": "install.cjs",
+      "name": "atomicWrite",
+      "line": 37,
+      "endLine": 45,
+      "crap": 1
+    },
+    {
+      "file": "install.cjs",
+      "name": "hash",
+      "line": 13,
+      "endLine": 13,
+      "crap": 1
+    },
+    {
+      "file": "install.cjs",
+      "name": "presentExtraAssets",
+      "line": 91,
+      "endLine": 93,
+      "crap": 1
+    },
+    {
+      "file": "install.cjs",
+      "name": "recordFingerprints",
+      "line": 314,
+      "endLine": 318,
+      "crap": 1
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "setupHeadroom",
+      "line": 127,
+      "endLine": 174,
+      "crap": 756
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "planHeadroom",
+      "line": 45,
+      "endLine": 67,
+      "crap": 156
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "probeHeadroom",
+      "line": 117,
+      "endLine": 125,
+      "crap": 90
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "resolveHeadroomPython",
+      "line": 28,
+      "endLine": 43,
+      "crap": 52.1875
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "findExternalHeadroom",
+      "line": 104,
+      "endLine": 115,
+      "crap": 30
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "locateHeadroom",
+      "line": 86,
+      "endLine": 99,
+      "crap": 9.2983
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "launchEnvironment",
+      "line": 210,
+      "endLine": 222,
+      "crap": 7.0957
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "splitPythonOption",
+      "line": 194,
+      "endLine": 203,
+      "crap": 7
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "commandError",
+      "line": 176,
+      "endLine": 179,
+      "crap": 6
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "headroomLaunchArgs",
+      "line": 237,
+      "endLine": 248,
+      "crap": 6
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "reportSync",
+      "line": 256,
+      "endLine": 261,
+      "crap": 6
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "exitCodeFor",
+      "line": 271,
+      "endLine": 274,
+      "crap": 5
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "startHeadroom",
+      "line": 300,
+      "endLine": 313,
+      "crap": 5
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "supportsNoRtk",
+      "line": 232,
+      "endLine": 235,
+      "crap": 5
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "needsContextGuard",
+      "line": 226,
+      "endLine": 230,
+      "crap": 4
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "selectHeadroom",
+      "line": 289,
+      "endLine": 292,
+      "crap": 4
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "reportUpdate",
+      "line": 250,
+      "endLine": 254,
+      "crap": 3
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "selectExecutable",
+      "line": 294,
+      "endLine": 298,
+      "crap": 3
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "execute",
+      "line": 69,
+      "endLine": 75,
+      "crap": 2.5
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "watchChild",
+      "line": 276,
+      "endLine": 286,
+      "crap": 2.0625
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "readLocalSettings",
+      "line": 205,
+      "endLine": 208,
+      "crap": 2
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "syncDependencies",
+      "line": 263,
+      "endLine": 269,
+      "crap": 2
+    },
+    {
+      "file": "headroom-setup.cjs",
+      "name": "startDependencies",
+      "line": 181,
+      "endLine": 192,
+      "crap": 1
+    },
+    {
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "name": "run",
+      "line": 11,
+      "endLine": 24,
+      "crap": 7
+    },
+    {
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "name": "isAutonomousRtkHook",
+      "line": 46,
+      "endLine": 50,
+      "crap": 5.0729
+    },
+    {
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "name": "isGateGuardDisabled",
+      "line": 26,
+      "endLine": 30,
+      "crap": 4
+    },
+    {
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "name": "isShellEvent",
+      "line": 3,
+      "endLine": 6,
+      "crap": 4
+    },
+    {
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "name": "isTextRtkHook",
+      "line": 41,
+      "endLine": 44,
+      "crap": 4
+    },
+    {
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "name": "isArgsRtkHook",
+      "line": 37,
+      "endLine": 39,
+      "crap": 3
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "readBashHooks",
+      "line": 12,
+      "endLine": 24,
+      "crap": 8.0233
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "main",
+      "line": 87,
+      "endLine": 90,
+      "crap": 6
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "gateStatus",
+      "line": 30,
+      "endLine": 35,
+      "crap": 5
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "updateMessages",
+      "line": 51,
+      "endLine": 59,
+      "crap": 5
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "gateGuardStatus",
+      "line": 37,
+      "endLine": 47,
+      "crap": 4.0741
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "coversBash",
+      "line": 8,
+      "endLine": 10,
+      "crap": 3
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "isGateHook",
+      "line": 26,
+      "endLine": 28,
+      "crap": 3
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "startupMessage",
+      "line": 68,
+      "endLine": 74,
+      "crap": 3
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "telemetryMessage",
+      "line": 61,
+      "endLine": 65,
+      "crap": 2
+    },
+    {
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "name": "start",
+      "line": 76,
+      "endLine": 85,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/caronte-home.cjs",
+      "name": "ensureCaronteDir",
+      "line": 31,
+      "endLine": 39,
+      "crap": 3
+    },
+    {
+      "file": ".claude/routing/caronte-home.cjs",
+      "name": "fsrHome",
+      "line": 13,
+      "endLine": 13,
+      "crap": 2
+    },
+    {
+      "file": ".claude/routing/caronte-home.cjs",
+      "name": "caronteDir",
+      "line": 12,
+      "endLine": 12,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/caronte-home.cjs",
+      "name": "caronteEnv",
+      "line": 21,
+      "endLine": 28,
+      "crap": 1
+    },
+    {
+      "file": ".claude/routing/caronte-home.cjs",
+      "name": "headroomPaths",
+      "line": 15,
+      "endLine": 18,
+      "crap": 1
+    }
+  ],
+  "survivors": [
+    {
+      "id": "d7b4545fe8f4",
+      "file": "rtk-setup.cjs",
+      "form": "defn/resolveGateGuard",
+      "start": 8580,
+      "end": 8582,
+      "line": 196,
+      "endLine": 200
+    },
+    {
+      "id": "7f31ffa7f713",
+      "file": "rtk-setup.cjs",
+      "form": "defn/resolveGateGuard",
+      "start": 8607,
+      "end": 8609,
+      "line": 196,
+      "endLine": 200
+    },
+    {
+      "id": "ae0d7235a300",
+      "file": "rtk-setup.cjs",
+      "form": "defn/withManual",
+      "start": 6634,
+      "end": 6636,
+      "line": 159,
+      "endLine": 161
+    },
+    {
+      "id": "5bdf9944ecae",
+      "file": "rtk-permissions.cjs",
+      "form": "defn/ruleList",
+      "start": 1811,
+      "end": 1813,
+      "line": 36,
+      "endLine": 41
+    },
+    {
+      "id": "f0592659713e",
+      "file": "install.cjs",
+      "form": "defn/atomicWrite",
+      "start": 2615,
+      "end": 2616,
+      "line": 37,
+      "endLine": 45
+    },
+    {
+      "id": "dd6772e507ff",
+      "file": "install.cjs",
+      "form": "defn/atomicWrite",
+      "start": 2621,
+      "end": 2622,
+      "line": 37,
+      "endLine": 45
+    },
+    {
+      "id": "efa8444f97c5",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11371,
+      "end": 11373,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "e216f0f69384",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11425,
+      "end": 11426,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "0a4cfe8c21f6",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11442,
+      "end": 11443,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "862ea40372c8",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11472,
+      "end": 11473,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "fbd391b83510",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 11945,
+      "end": 11947,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "3b37d5f9e8a9",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12043,
+      "end": 12045,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "8bb037827043",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12062,
+      "end": 12064,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "1378bc1fe06e",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12076,
+      "end": 12078,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "be76db75600f",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12096,
+      "end": 12099,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "8e566cd349be",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 12700,
+      "end": 12704,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "658e0e9a333f",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 13710,
+      "end": 13712,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "47546165503c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 13962,
+      "end": 13963,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "ad36818bb813",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14378,
+      "end": 14380,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "6fdcbfcba621",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14383,
+      "end": 14385,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "9454170cbd86",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14424,
+      "end": 14427,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "6a1a38d1f0ed",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14464,
+      "end": 14466,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "cbccf13ffcb1",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14503,
+      "end": 14505,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "6ef696aaff73",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 14663,
+      "end": 14665,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "47e70b92e095",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15213,
+      "end": 15214,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "4650ad5dcc49",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15214,
+      "end": 15215,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "875a7657f483",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15408,
+      "end": 15409,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "44ef174e6301",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15774,
+      "end": 15775,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "a3e150102743",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15814,
+      "end": 15816,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "288ee121f1b1",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 15971,
+      "end": 15972,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "a0148d66d633",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16215,
+      "end": 16216,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "38e9c4110d81",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16485,
+      "end": 16486,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "e4dbbd9d51cb",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16486,
+      "end": 16487,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "c715291ae484",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 16634,
+      "end": 16638,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "d74dcf38f4f9",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 17454,
+      "end": 17459,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "9922013e22b2",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5082,
+      "end": 5087,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "e0d56dee0ca3",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5127,
+      "end": 5132,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "fdc346774945",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5176,
+      "end": 5181,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "55e6fa7b252c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 5866,
+      "end": 5867,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "f5c00711b11c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6221,
+      "end": 6223,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "5613fb008620",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6268,
+      "end": 6270,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "c2491f82de60",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6271,
+      "end": 6272,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "a25f41628a18",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6273,
+      "end": 6275,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "a302b57d7ab6",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6294,
+      "end": 6295,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "d8555308a6bd",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6316,
+      "end": 6318,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "dcbfe444652c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6360,
+      "end": 6363,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "7a51cdf249fd",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6369,
+      "end": 6371,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "87b9502a3c66",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 6429,
+      "end": 6432,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "a02ae9de3ccc",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7405,
+      "end": 7406,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "966093518265",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7435,
+      "end": 7436,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "30d26781edbf",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7450,
+      "end": 7452,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "d130ad44ebea",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7457,
+      "end": 7460,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "931d274cc16d",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 7980,
+      "end": 7981,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "e0cbfa7f836b",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8014,
+      "end": 8016,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "f1fd20d0345b",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8078,
+      "end": 8080,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "1f17c08ce5a3",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8110,
+      "end": 8112,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "3ffe7e0d54f6",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8133,
+      "end": 8134,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "173ec0cd0190",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8232,
+      "end": 8233,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "a04ad3978921",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8256,
+      "end": 8257,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "bc3908a45520",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8295,
+      "end": 8296,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "fcd1b8310b4b",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8604,
+      "end": 8605,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "aef96b85dff7",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8634,
+      "end": 8635,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "81c923366787",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8904,
+      "end": 8906,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "541b666b09cd",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "start": 8931,
+      "end": 8933,
+      "line": 95,
+      "endLine": 307
+    },
+    {
+      "id": "178632952c46",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 1957,
+      "end": 1961,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "e7fe4beda60e",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2008,
+      "end": 2009,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "a94ace7b07d4",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2089,
+      "end": 2090,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "d6d767b32d8d",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2167,
+      "end": 2169,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "2517762636b7",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2174,
+      "end": 2175,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "059cdb74b564",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2265,
+      "end": 2267,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "d9efddc2979a",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2272,
+      "end": 2273,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "af4677e6521f",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2340,
+      "end": 2343,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "fa3fbe278185",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2353,
+      "end": 2355,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "92dda4a33256",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2394,
+      "end": 2395,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "c98b74c2f75a",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2402,
+      "end": 2404,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "a237afcf8791",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2409,
+      "end": 2410,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "28b4d91ecb96",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2479,
+      "end": 2481,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "949b4eeb0fb7",
+      "file": "install.cjs",
+      "form": "defn/kitAsset",
+      "start": 2490,
+      "end": 2493,
+      "line": 26,
+      "endLine": 35
+    },
+    {
+      "id": "ae3d053b874e",
+      "file": "install.cjs",
+      "form": "defn/knownHashes",
+      "start": 4451,
+      "end": 4453,
+      "line": 75,
+      "endLine": 77
+    },
+    {
+      "id": "50dfd22d1887",
+      "file": "install.cjs",
+      "form": "defn/parseCli",
+      "start": 19906,
+      "end": 19908,
+      "line": 345,
+      "endLine": 355
+    },
+    {
+      "id": "1e993f8dcef1",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "start": 3459,
+      "end": 3461,
+      "line": 59,
+      "endLine": 69
+    },
+    {
+      "id": "9dff350747dd",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "start": 3480,
+      "end": 3483,
+      "line": 59,
+      "endLine": 69
+    },
+    {
+      "id": "3d161810b049",
+      "file": "install.cjs",
+      "form": "defn/planMcp",
+      "start": 3936,
+      "end": 3939,
+      "line": 59,
+      "endLine": 69
+    },
+    {
+      "id": "a54f3bfbc914",
+      "file": "install.cjs",
+      "form": "defn/retireUser",
+      "start": 21361,
+      "end": 21363,
+      "line": 365,
+      "endLine": 372
+    },
+    {
+      "id": "711e13b78c48",
+      "file": "install.cjs",
+      "form": "defn/staticAnalysisFiles",
+      "start": 4545,
+      "end": 4546,
+      "line": 79,
+      "endLine": 89
+    },
+    {
+      "id": "9b827213b39f",
+      "file": "install.cjs",
+      "form": "defn/staticAnalysisFiles",
+      "start": 4727,
+      "end": 4728,
+      "line": 79,
+      "endLine": 89
+    },
+    {
+      "id": "fb9cd27ba787",
+      "file": "install.cjs",
+      "form": "defn/staticAnalysisFiles",
+      "start": 4755,
+      "end": 4756,
+      "line": 79,
+      "endLine": 89
+    },
+    {
+      "id": "f87fa0ec68c5",
+      "file": "headroom-setup.cjs",
+      "form": "defn/commandError",
+      "start": 9090,
+      "end": 9092,
+      "line": 176,
+      "endLine": 179
+    },
+    {
+      "id": "2fac142a8b14",
+      "file": "headroom-setup.cjs",
+      "form": "defn/execute",
+      "start": 3235,
+      "end": 3239,
+      "line": 69,
+      "endLine": 75
+    },
+    {
+      "id": "4c1811185a37",
+      "file": "headroom-setup.cjs",
+      "form": "defn/exitCodeFor",
+      "start": 13338,
+      "end": 13340,
+      "line": 271,
+      "endLine": 274
+    },
+    {
+      "id": "63f7d7a644c2",
+      "file": "headroom-setup.cjs",
+      "form": "defn/launchEnvironment",
+      "start": 11168,
+      "end": 11170,
+      "line": 210,
+      "endLine": 222
+    },
+    {
+      "id": "7bf04c5ee99f",
+      "file": "headroom-setup.cjs",
+      "form": "defn/locateHeadroom",
+      "start": 4011,
+      "end": 4016,
+      "line": 86,
+      "endLine": 99
+    },
+    {
+      "id": "8d9d79e5015c",
+      "file": "headroom-setup.cjs",
+      "form": "defn/locateHeadroom",
+      "start": 4197,
+      "end": 4200,
+      "line": 86,
+      "endLine": 99
+    },
+    {
+      "id": "52e54a26af03",
+      "file": "headroom-setup.cjs",
+      "form": "defn/locateHeadroom",
+      "start": 4341,
+      "end": 4342,
+      "line": 86,
+      "endLine": 99
+    },
+    {
+      "id": "6e292816d04d",
+      "file": "headroom-setup.cjs",
+      "form": "defn/resolveHeadroomPython",
+      "start": 1194,
+      "end": 1198,
+      "line": 28,
+      "endLine": 43
+    },
+    {
+      "id": "7a14796d6fed",
+      "file": "headroom-setup.cjs",
+      "form": "defn/resolveHeadroomPython",
+      "start": 1783,
+      "end": 1788,
+      "line": 28,
+      "endLine": 43
+    },
+    {
+      "id": "6398fc783184",
+      "file": "headroom-setup.cjs",
+      "form": "defn/resolveHeadroomPython",
+      "start": 1791,
+      "end": 1793,
+      "line": 28,
+      "endLine": 43
+    },
+    {
+      "id": "6253315f43c2",
+      "file": "headroom-setup.cjs",
+      "form": "defn/selectExecutable",
+      "start": 14227,
+      "end": 14229,
+      "line": 294,
+      "endLine": 298
+    },
+    {
+      "id": "898ffbd755b8",
+      "file": "headroom-setup.cjs",
+      "form": "defn/selectHeadroom",
+      "start": 14135,
+      "end": 14137,
+      "line": 289,
+      "endLine": 292
+    },
+    {
+      "id": "8bfa63e95424",
+      "file": "headroom-setup.cjs",
+      "form": "defn/splitPythonOption",
+      "start": 10186,
+      "end": 10187,
+      "line": 194,
+      "endLine": 203
+    },
+    {
+      "id": "e341731b3cfe",
+      "file": "headroom-setup.cjs",
+      "form": "defn/splitPythonOption",
+      "start": 10188,
+      "end": 10189,
+      "line": 194,
+      "endLine": 203
+    },
+    {
+      "id": "20c56a76c40e",
+      "file": "headroom-setup.cjs",
+      "form": "defn/supportsNoRtk",
+      "start": 11736,
+      "end": 11738,
+      "line": 232,
+      "endLine": 235
+    },
+    {
+      "id": "011a993db0ea",
+      "file": "headroom-setup.cjs",
+      "form": "defn/supportsNoRtk",
+      "start": 11767,
+      "end": 11769,
+      "line": 232,
+      "endLine": 235
+    },
+    {
+      "id": "6de2ca629b05",
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "form": "defn/isArgsRtkHook",
+      "start": 1773,
+      "end": 1775,
+      "line": 37,
+      "endLine": 39
+    },
+    {
+      "id": "d67cdc5a92b8",
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "form": "defn/isArgsRtkHook",
+      "start": 1795,
+      "end": 1797,
+      "line": 37,
+      "endLine": 39
+    },
+    {
+      "id": "50bdedc102e2",
+      "file": ".claude/hooks/gateguard-rtk.cjs",
+      "form": "defn/isTextRtkHook",
+      "start": 1956,
+      "end": 1958,
+      "line": 41,
+      "endLine": 44
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "edc3fa2abe81",
+      "file": "install.cjs",
+      "form": "defn/mcpSteps",
+      "line": 49,
+      "endLine": 58,
+      "count": 1
+    },
+    {
+      "id": "212c7302012c",
+      "file": "install.cjs",
+      "form": "defn/install",
+      "line": 95,
+      "endLine": 307,
+      "count": 56
+    },
+    {
+      "id": "7f0ac730c483",
+      "file": "headroom-setup.cjs",
+      "form": "defn/resolveHeadroomPython",
+      "line": 28,
+      "endLine": 43,
+      "count": 6
+    },
+    {
+      "id": "55777113364f",
+      "file": "headroom-setup.cjs",
+      "form": "defn/planHeadroom",
+      "line": 45,
+      "endLine": 67,
+      "count": 10
+    },
+    {
+      "id": "4a8ccbc4faef",
+      "file": "headroom-setup.cjs",
+      "form": "defn/findExternalHeadroom",
+      "line": 104,
+      "endLine": 115,
+      "count": 4
+    },
+    {
+      "id": "6d3955e4e312",
+      "file": "headroom-setup.cjs",
+      "form": "defn/probeHeadroom",
+      "line": 117,
+      "endLine": 125,
+      "count": 13
+    },
+    {
+      "id": "c7e6a7e0a4af",
+      "file": "headroom-setup.cjs",
+      "form": "defn/setupHeadroom",
+      "line": 127,
+      "endLine": 174,
+      "count": 36
+    },
+    {
+      "id": "49b05c029f77",
+      "file": ".claude/hooks/sync-dependencies.cjs",
+      "form": "defn/start",
+      "line": 76,
+      "endLine": 85,
+      "count": 2
+    }
+  ]
+}
