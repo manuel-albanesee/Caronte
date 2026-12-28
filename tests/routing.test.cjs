@@ -7,7 +7,8 @@ const { spawnSync } = require('node:child_process');
 const { parseBrief, inputMetadata, validate } = require('../.claude/hooks/validate-agent-brief.cjs');
 const { loadRun, valid, gate, check, status } = require('../.claude/routing/icm.cjs');
 const { install } = require('../install.cjs');
-const { gateRtkStatus } = require('../.claude/hooks/sync-dependencies.cjs');
+const { CARONTE_ALLOW, CARONTE_ASK } = require('../rtk-permissions.cjs');
+const { gateGuardStatus } = require('../.claude/hooks/sync-dependencies.cjs');
 const { makeIndex } = require('./helpers/fsr-index.cjs');
 // Isolate the suite from the developer's own Caronte installation (ECC full mode is set in the user's shell).
 delete process.env.CARONTE_ECC_FULL;
@@ -399,7 +400,7 @@ test('l’aggiornamento ignora i settings locali del clone di Caronte', t => {
   const result = update(target, false, null, true);
   const settings = JSON.parse(fs.readFileSync(path.join(target, settingsFile), 'utf8'));
   assert.equal(settings.model, projectSettings.model);
-  assert.deepEqual(settings.permissions.allow, [...projectSettings.permissions.allow, 'mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
+  assert.deepEqual(settings.permissions.allow, [...projectSettings.permissions.allow, ...CARONTE_ALLOW, 'mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
   assert.ok(settings.permissions.ask.includes('Bash(node .claude/routing/delivery.cjs apply:*)'));
   assert.deepEqual(settings.enabledPlugins, projectSettings.enabledPlugins);
   assert.deepEqual(settings.env, { ...projectSettings.env, CARONTE_ECC_FULL: '1', ...require('../.claude/routing/caronte-home.cjs').caronteEnv(fs.realpathSync(target)) });
@@ -469,23 +470,28 @@ test('ricevuta corrotta non accettata',t=>{const f=fixture(t);check(f.run(),'a')
 test('hook ICM blocca dipendenza obsoleta',t=>{const f=fixture(t);kitFiles(f.root);const e=event(brief.replace('INPUT: nessuno','INPUT: contratto\nICM_RUN: .icm/task/run.json\nICM_STAGE: b'));assert.throws(()=>validate(e,f.root));check(f.run(),'a');validate(e,f.root);write(f.root,'input.txt','new');assert.throws(()=>validate(e,f.root));});
 test('metadata ICM incompleti rifiutati',t=>{const f=fixture(t);assert.throws(()=>validate(event(brief.replace('INPUT: nessuno','INPUT: dati\nICM_RUN: .icm/task/run.json')),f.root));});
 test('installazione conserva proxy e hook, ripetibile',t=>{const r=temporary(t);write(r,'CLAUDE.md','# Regole aziendali\nMantieni naming.\n');write(r,'.claude/settings.local.json',JSON.stringify({model:'custom-model',env:{ANTHROPIC_BASE_URL:'http://localhost:8787'},hooks:{PreToolUse:[{matcher:'Bash',hooks:[{type:'command',command:'ecc-check'}]}]}}));install(r);const s=JSON.parse(fs.readFileSync(path.join(r,'.claude/settings.local.json')));assert.equal(s.env.ANTHROPIC_BASE_URL,'http://localhost:8787');assert.equal(s.model,'custom-model');assert.equal(s.hooks.PreToolUse[0].hooks[0].command,'ecc-check');assert.match(fs.readFileSync(path.join(r,'CLAUDE.md'),'utf8'),/Regole aziendali/);assert.equal(install(r).changed.length,0);});
-test('startup distingue configurazione GateGuard→RTK, opt-out, conflitti e stato indeterminato', t => {
-  const root = temporary(t), user = temporary(t), gate = path.join(root, 'gateguard-fact-force.js'), rtk = path.join(root, 'rtk');
-  write(root, 'gateguard-fact-force.js', ''); write(root, 'rtk', '');
+test('startup distingue configurazione GateGuard, opt-out, hook RTK autonomo e stato indeterminato', t => {
+  const root = temporary(t), user = temporary(t), gate = path.join(root, 'gateguard-fact-force.js');
+  write(root, 'gateguard-fact-force.js', '');
   const env = { CLAUDE_CONFIG_DIR: user };
-  assert.match(gateRtkStatus(root, env), /^disattivata:/);
-  write(root, '.claude/settings.local.json', JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{
-    type: 'command', command: 'node', args: ['${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs', gate, rtk],
-  }] }] } }));
-  assert.match(gateRtkStatus(root, env), /^configurata:/);
-  assert.equal(gateRtkStatus(root, { ...env, ECC_GATEGUARD: 'off' }), 'configurata: RTK obbligatorio, GateGuard disattivato nell’ambiente');
-  assert.equal(gateRtkStatus(root, env), 'configurata: GateGuard → RTK obbligatorio');
+  assert.equal(gateGuardStatus(root, env), 'non configurato');
+  const settingsWith = args => JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{
+    type: 'command', command: 'node', args,
+  }] }] } });
+  write(root, '.claude/settings.local.json', settingsWith(['${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs', gate]));
+  assert.equal(gateGuardStatus(root, env), 'configurato');
+  assert.equal(gateGuardStatus(root, { ...env, ECC_GATEGUARD: 'off' }), 'disattivato nell’ambiente');
   write(user, 'settings.json', JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{
     type: 'command', command: 'rtk', args: ['hook', 'claude'],
   }] }] } }));
-  assert.match(gateRtkStatus(root, env), /^conflitto:/);
+  assert.equal(gateGuardStatus(root, env), 'configurato; hook RTK autonomo presente: esegui caronte update o caronte install-project per toglierlo');
+  fs.rmSync(path.join(user, 'settings.json'));
+  write(root, '.claude/settings.local.json', settingsWith(['${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs', path.join(root, 'assente', 'gateguard-fact-force.js')]));
+  assert.equal(gateGuardStatus(root, env), 'indeterminato: modulo non trovato');
+  write(root, '.claude/settings.local.json', '{"hooks":{"PreToolUse":"x"}}');
+  assert.equal(gateGuardStatus(root, env), 'indeterminato: hook PreToolUse non valido');
   write(root, '.claude/settings.local.json', '{bad');
-  assert.match(gateRtkStatus(root, env), /^indeterminato:/);
+  assert.equal(gateGuardStatus(root, env), 'indeterminato: settings non leggibili');
 });
 test('dry run senza modifiche',t=>{const r=temporary(t);assert.ok(install(r,true).changed.length);assert.deepEqual(fs.readdirSync(r),[]);});
 test('conflitto personalizzato non sovrascritto',t=>{const r=temporary(t);write(r,'.claude/agents/ricerca-haiku.md','personalizzato');assert.throws(()=>install(r),/Conflitto/);assert.equal(fs.readFileSync(path.join(r,'.claude/agents/ricerca-haiku.md'),'utf8'),'personalizzato');assert.equal(fs.existsSync(path.join(r,'CLAUDE.md')),false);});
@@ -537,26 +543,6 @@ test('ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conse
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, dep), 'utf8')).version, '4.3.2');
   assert.equal(setupEccRuntime(root, { run: () => assert.fail('ECC già pronto') }), false);
   assert.deepEqual(fs.readdirSync(path.join(root, '.git')), []);
-});
-
-test('RTK outside PATH is reused from a known Windows install location', t => {
-  const { prepareRtk } = require('../rtk-setup.cjs');
-  const root = temporary(t);
-  const gate = path.join(root, 'gateguard-fact-force.js');
-  const location = path.join(root, 'scoop', 'apps', 'rtk', 'current');
-  const executable = path.join(location, 'rtk.exe');
-  write(root, 'gateguard-fact-force.js', '');
-  const result = prepareRtk({ dry: false, settings: { hooks: {} }, project: {}, gateGuard: gate }, {
-    platform: 'win32', home: root, env: { PATH: '' }, userSettings: {},
-    lookup: (name, directories) => name === 'rtk' && directories.includes(location) ? executable : null,
-    run: (name) => {
-      assert.equal(name, executable);
-      return { status: 0, stdout: 'rtk 1.2.0' };
-    },
-  });
-  assert.equal(result.binary, 'existing');
-  assert.equal(result.executable, executable);
-  assert.match(result.pathNote, /caronte start/);
 });
 
 test('installer migra i file gestiti della versione precedente', t => {
@@ -612,9 +598,10 @@ test('installer aggiorna matcher enforce-worker a .* e unisce permissions.ask se
   const enforce = s.hooks.PreToolUse.filter(e => JSON.stringify(e).includes('enforce-worker.cjs'));
   assert.equal(enforce.length, 1);
   assert.equal(enforce[0].matcher, '.*');
-  assert.deepEqual(s.permissions.allow, ['Bash(ls:*)', 'mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
+  assert.deepEqual(s.permissions.allow, ['Bash(ls:*)', ...CARONTE_ALLOW, 'mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate']);
   assert.deepEqual(s.permissions.deny, ['Read(.env)']);
   assert.ok(s.permissions.ask.includes('Bash(utente:*)'));
+  for (const rule of CARONTE_ASK) assert.ok(s.permissions.ask.includes(rule), rule);
   assert.ok(s.permissions.ask.includes('Bash(node .claude/routing/delivery.cjs apply:*)'));
   assert.equal(s.permissions.ask.length, new Set(s.permissions.ask).size);
   assert.equal(install(root).changed.length, 0);
@@ -642,89 +629,20 @@ test('install non dry scrive caronteEnv in settings.local.json e crea .caronte/.
   assert.match(fs.readFileSync(path.join(root, '.caronte', '.gitignore'), 'utf8'), /^\*$/m);
 });
 
-test('un hook RTK autonomo utente impedisce la configurazione predefinita', t => {
-  const { prepareRtk } = require('../rtk-setup.cjs');
-  const root = temporary(t);
-  const calls = [];
-  const fakeRtk = path.join(root, 'rtk');
-  const globalHook = { hooks: { PreToolUse: [{
-    matcher: 'Bash',
-    hooks: [{ type: 'command', command: '"C:/Users/Someone/App Data/rtk.exe" hook claude' }],
-  }] } };
-  const setup = config => prepareRtk(config, {
-    platform: 'win32',
-    home: root,
-    userSettings: globalHook,
-    lookup: name => name === 'rtk' ? fakeRtk : null,
-    run: (command, args) => {
-      calls.push([command, ...args]);
-      return { status: 0, stdout: 'rtk 1.2.0' };
-    },
-  });
-  assert.throws(() => install(root, false, setup), /hook RTK autonomi/);
-  assert.equal(fs.existsSync(path.join(root, '.claude/settings.local.json')), false);
-  assert.deepEqual(calls, []);
-});
-
-test('RTK mancante usa WinGet soltanto dopo il dry-run e configura il progetto una volta', t => {
-  const { prepareRtk } = require('../rtk-setup.cjs');
+test('un hook RTK autonomo del progetto viene tolto e l’installazione riesce con GateGuard', t => {
+  const { prepareGateGuard } = require('../rtk-setup.cjs');
   const root = temporary(t);
   const gateGuard = path.join(root, 'gateguard-fact-force.js');
   write(root, 'gateguard-fact-force.js', 'exports.run = input => input;');
-  const calls = [];
-  const messages = [];
-  const progress = message => messages.push(message);
-  let installed = false;
-  const setup = config => prepareRtk(config, {
-    platform: 'win32',
-    home: root,
-    userSettings: {},
-    env: { CARONTE_ECC_GATEGUARD: gateGuard },
-    lookup: name => name === 'winget' || (installed && name === 'rtk') ? name : null,
-    run: (command, args) => {
-      calls.push([command, ...args]);
-      if (command === 'winget') {
-        assert.equal(messages.at(-1), 'RTK: installazione tramite WinGet.');
-        installed = true;
-      }
-      return { status: 0, stdout: 'rtk 1.2.0' };
-    },
-  });
-  assert.equal(install(root, true, setup).rtk.hook, 'planned');
-  assert.deepEqual(fs.readdirSync(root), ['gateguard-fact-force.js']);
-  assert.deepEqual(calls, []);
-  const result = install(root, false, setup, false, { progress });
-  assert.equal(result.rtk.binary, 'installed');
-  assert.equal(result.rtk.hook, 'configured');
-  assert.deepEqual(calls[0].slice(0, 7), ['winget', 'install', '--id', 'rtk-ai.rtk', '--exact', '--source', 'winget']);
-  const settings = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8'));
-  const bash = settings.hooks.PreToolUse.find(group => group.matcher === '^(Bash|PowerShell)$');
-  assert.deepEqual(bash.hooks[0].args.slice(1), [gateGuard, 'rtk']);
-  const repeated = install(root, false, setup, false, { progress });
-  assert.equal(repeated.rtk.hook, 'reused');
-  assert.deepEqual(repeated.changed, []);
-  assert.equal(calls.filter(call => call[0] === 'winget').length, 1);
-  assert.match(messages.at(-1), /RTK 1\.2\.0: binario già disponibile/);
-});
-
-test('installazione RTK fallita mantiene il routing e non aggiunge un hook inutilizzabile', t => {
-  const { prepareRtk } = require('../rtk-setup.cjs');
-  const root = temporary(t);
-  const gateGuard = path.join(root, 'gateguard-fact-force.js');
-  write(root, 'gateguard-fact-force.js', 'exports.run = input => input;');
-  const result = install(root, false, config => prepareRtk(config, {
-    platform: 'win32',
-    home: root,
-    userSettings: {},
-    env: { CARONTE_ECC_GATEGUARD: gateGuard },
-    lookup: name => name === 'winget' ? name : null,
-    run: () => ({ status: 5, stdout: '' }),
+  write(root, '.claude/settings.json', JSON.stringify({
+    hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'rtk', args: ['hook', 'claude'] }] }] },
   }));
-  assert.match(result.rtk.error, /Installazione RTK fallita \(5\)/);
-  assert.equal(result.rtk.hook, 'unavailable');
-  const settings = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8'));
-  assert.equal(settings.autoCompactWindow, 200000);
-  assert.equal(settings.hooks.PreToolUse.some(group => group.hooks.some(hook => hook.command === 'rtk')), false);
+  const result = install(root, false, config => prepareGateGuard({ ...config, gateGuard, env: {} }));
+  assert.equal(result.gateGuard.hook, 'configured');
+  const project = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.json'), 'utf8'));
+  assert.equal(JSON.stringify(project).includes('"rtk"'), false);
+  const local = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8'));
+  assert.equal(local.hooks.PreToolUse.filter(group => group.matcher === '^Bash$').length, 1);
 });
 
 function gitRepo(t) {
@@ -742,6 +660,7 @@ function gitRepo(t) {
   git('commit', '-qm', 'kit');
   return { root, git };
 }
+
 
 test('delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging', t => {
   const { plan, enforceWorker, check, review } = require('../.claude/routing/delivery.cjs');
@@ -886,7 +805,7 @@ test('avvio aggiorna i profili ECC validati e prova RTK tramite WinGet senza cam
   assert.equal(profileReference(root, 'ecc-tdd-guide'), active);
 });
 
-test('GateGuard runs before RTK and preserves the original denial', async () => {
+test('GateGuard conserva il diniego originale, propaga gli errori e rispetta l’opt-out', async () => {
   const { run } = require('../.claude/hooks/gateguard-rtk.cjs');
   const input = JSON.stringify({
     hook_event_name: 'PreToolUse', tool_name: 'Bash',
@@ -895,92 +814,50 @@ test('GateGuard runs before RTK and preserves the original denial', async () => 
   const denial = { stdout: JSON.stringify({ hookSpecificOutput: {
     hookEventName: 'PreToolUse', permissionDecision: 'deny',
   } }), exitCode: 0 };
-  assert.equal(await run(input, () => denial, () => assert.fail('RTK ran after denial')), denial);
-  await assert.rejects(run(input, () => { throw Error('gate unavailable'); },
-    () => assert.fail('RTK ran after gate failure')), /gate unavailable/);
-  const calls = [];
-  const result = await run(input, original => {
-    calls.push('GateGuard');
-    return original;
-  }, original => {
-    assert.equal(original, input);
-    calls.push('RTK');
-    return { status: 0, stdout: JSON.stringify({ hookSpecificOutput: {
-      hookEventName: 'PreToolUse', permissionDecision: 'allow',
-      updatedInput: { command: 'rtk git status' },
-    } }) };
-  });
-  assert.deepEqual(calls, ['GateGuard', 'RTK']);
-  assert.deepEqual(JSON.parse(result.stdout).hookSpecificOutput, {
-    hookEventName: 'PreToolUse',
-    updatedInput: { command: 'rtk git status', description: 'Check working tree' },
-  });
-  // GateGuard disattivato: nessuna chiamata al gate, RTK resta obbligatorio.
-  for (const env of [{ GATEGUARD_DISABLED: '1' }, ...['0','false','off','disabled','disable'].map(value => ({ ECC_GATEGUARD: value }))]) {
-    let gateCalls = 0, rtkCalls = 0;
-    const rewritten = await run(input, () => { gateCalls++; return input; }, original => { rtkCalls++; assert.equal(original, input); return { status: 0, stdout: JSON.stringify({ hookSpecificOutput: {
-      hookEventName: 'PreToolUse', permissionDecision: 'allow', updatedInput: { command: 'rtk git status' },
-    } }) }; }, env);
-    assert.equal(gateCalls, 0);
-    assert.equal(rtkCalls, 1);
-    assert.equal(JSON.parse(rewritten.stdout).hookSpecificOutput.updatedInput.command, 'rtk git status');
+  assert.deepEqual(await run(input, () => denial, {}), denial);
+  await assert.rejects(run(input, () => { throw Error('gate unavailable'); }, {}), /gate unavailable/);
+  const seen = [];
+  assert.deepEqual(await run(input, original => { seen.push(original); return original; }, {}), {});
+  assert.deepEqual(seen, [input]);
+  for (const env of [{ GATEGUARD_DISABLED: '1' }, ...['0', 'false', 'off', 'disabled', 'disable'].map(value => ({ ECC_GATEGUARD: value }))]) {
+    let gateCalls = 0;
+    assert.deepEqual(await run(input, () => { gateCalls++; return input; }, env), {});
+    assert.equal(gateCalls, 0, JSON.stringify(env));
   }
-  // PowerShell: mai GateGuard, sempre RTK.
   const ps = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'PowerShell', tool_input: { command: 'git status' } });
-  let psRtk = 0;
-  const psResult = await run(ps, () => assert.fail('GateGuard non si applica a PowerShell'), () => { psRtk++; return { status: 0, stdout: JSON.stringify({ hookSpecificOutput: {
-    hookEventName: 'PreToolUse', permissionDecision: 'allow', updatedInput: { command: 'rtk git status' },
-  } }) }; });
-  assert.equal(psRtk, 1);
-  assert.equal(JSON.parse(psResult.stdout).hookSpecificOutput.updatedInput.command, 'rtk git status');
-  // RTK_DISABLED e RTK non raggiungibile negano; nessuna riscrittura lascia il comando invariato.
-  for (const value of ['1', 'true', 'yes']) {
-    const denied = await run(input, original => original, () => assert.fail('RTK disattivato'), { RTK_DISABLED: value });
-    assert.equal(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecision, 'deny');
-  }
-  const unreachable = await run(input, original => original, () => ({ error: new Error('spawn rtk ENOENT') }));
-  const unreachableOut = JSON.parse(unreachable.stdout).hookSpecificOutput;
-  assert.equal(unreachableOut.permissionDecision, 'deny');
-  assert.match(unreachableOut.permissionDecisionReason, /RTK non raggiungibile/);
-  assert.deepEqual(await run(input, original => original, () => ({ status: 0, stdout: '' })), {});
+  assert.deepEqual(await run(ps, () => assert.fail('GateGuard non si applica a PowerShell'), {}), {});
 });
 
-test('ordered RTK replaces the old local hook and survives an installer rerun', t => {
-  const { prepareRtk } = require('../rtk-setup.cjs');
+test('la registrazione ordinata sostituisce il vecchio hook locale e sopravvive a una reinstallazione', t => {
+  const { prepareGateGuard } = require('../rtk-setup.cjs');
   const root = temporary(t);
   const gateGuard = path.join(root, 'gateguard-fact-force.js');
+  const other = path.join(root, 'altro', 'gateguard-fact-force.js');
   write(root, 'gateguard-fact-force.js', 'exports.run = input => input;');
-  const setup = (config, options = {}) => prepareRtk({ ...config, ...options }, {
-    userSettings: {},
-    lookup: name => name === 'rtk' ? path.join(root, 'rtk') : null,
-    run: () => ({ status: 0, stdout: 'rtk 1.2.0' }),
-  });
+  write(root, 'altro/gateguard-fact-force.js', 'exports.run = input => input;');
+  const setup = (gate = gateGuard) => config => prepareGateGuard({ ...config, gateGuard: gate, env: {} });
+  const hookPath = '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs';
+  const file = path.join(root, '.claude/settings.local.json');
   write(root, '.claude/settings.local.json', JSON.stringify({
-    hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [
-      { type: 'command', command: 'rtk', args: ['hook', 'claude'], timeout: 5 },
-    ] }] },
+    hooks: { PreToolUse: [
+      { matcher: '^(Bash|PowerShell)$', hooks: [{ type: 'command', command: 'node', args: [hookPath, '', 'rtk'] }] },
+      { matcher: 'Bash', hooks: [{ type: 'command', command: 'rtk', args: ['hook', 'claude'], timeout: 5 }] },
+    ] },
   }));
-  assert.equal(install(root, true, setup).rtk.hook, 'planned');
-  const noGate = install(root, false, setup).rtk;
-  assert.equal(noGate.hook, 'configured');
-  assert.equal(noGate.gateGuard, 'non configurato');
-  const migrated = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json')));
-  assert.equal(migrated.hooks.PreToolUse.some(group =>
-    group.hooks.some(hook => hook.command === 'rtk')), false);
-  const rtkOnly = migrated.hooks.PreToolUse.find(group => group.matcher === '^(Bash|PowerShell)$');
-  assert.equal(rtkOnly.hooks[0].args[1], '');
-  assert.equal(install(root, false, config => setup(config, { gateGuard })).rtk.ordered, true);
-  const settings = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json')));
-  const bash = settings.hooks.PreToolUse.filter(group => group.matcher === '^(Bash|PowerShell)$');
+  assert.equal(install(root, true, setup()).gateGuard.hook, 'planned');
+  assert.equal(install(root, false, setup()).gateGuard.hook, 'configured');
+  const read = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+  const settings = read();
+  assert.equal(settings.hooks.PreToolUse.some(group => group.hooks.some(hook => hook.command === 'rtk')), false);
+  assert.equal(settings.hooks.PreToolUse.some(group => group.matcher === '^(Bash|PowerShell)$'), false);
+  const bash = settings.hooks.PreToolUse.filter(group => group.matcher === '^Bash$');
   assert.equal(bash.length, 1);
-  assert.equal(bash[0].hooks[0].args[1], gateGuard);
-  assert.deepEqual(install(root, false, setup).changed, []);
-  write(root, '.claude/settings.json', JSON.stringify({
-    hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [
-      { type: 'command', command: 'rtk', args: ['hook', 'claude'] },
-    ] }] },
-  }));
-  assert.throws(() => install(root, false, setup), /hook RTK autonomi/);
+  assert.deepEqual(bash[0].hooks.map(hook => hook.args), [[hookPath, gateGuard]]);
+  assert.deepEqual(install(root, false, setup()).changed, []);
+  assert.equal(install(root, false, setup(other)).gateGuard.hook, 'configured');
+  const changed = read().hooks.PreToolUse.filter(group => group.matcher === '^Bash$');
+  assert.equal(changed.length, 1);
+  assert.deepEqual(changed[0].hooks[0].args, [hookPath, other]);
 });
 
 test('la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows)', { skip: process.platform !== 'win32' ? 'Solo Windows.' : false }, t => {

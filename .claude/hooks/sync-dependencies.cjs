@@ -23,33 +23,27 @@ function readBashHooks(files) {
   return { hooks };
 }
 
-function rtkConflictStatus(hooks) {
-  const coordinator = hooks.find(hook => (hook.args || []).some(arg => /gateguard-rtk\.cjs$/.test(arg)));
-  const autonomous = hooks.some(isAutonomousRtkHook);
-  if (coordinator && autonomous) return { status: 'conflitto: hook RTK autonomo rilevato' };
-  if (!coordinator) return { status: autonomous ? 'conflitto: RTK autonomo senza GateGuard' : 'disattivata: hook sequenziale assente' };
-  return { coordinator };
+function isGateHook(hook) {
+  return (hook?.args || []).some(arg => /gateguard-rtk\.cjs$/.test(arg));
 }
 
-function coordinatorStatus(coordinator, env) {
-  const gate = coordinator.args.find(arg => path.basename(arg).toLowerCase() === 'gateguard-fact-force.js');
-  const rtk = coordinator.args.find(arg => ['rtk', 'rtk.exe'].includes(path.basename(arg).toLowerCase()));
-  if (!rtk || !fs.existsSync(rtk) || (gate && !fs.existsSync(gate))) return 'indeterminato: eseguibile o modulo non trovato';
-  // RTK è obbligatorio: resta attivo anche con GateGuard spento o non configurato.
-  if (!gate) return 'configurata: RTK obbligatorio, GateGuard non configurato';
-  if (isGateGuardDisabled(env)) return 'configurata: RTK obbligatorio, GateGuard disattivato nell’ambiente';
-  return 'configurata: GateGuard → RTK obbligatorio';
+function gateStatus(hooks, env) {
+  const gate = hooks.find(isGateHook)?.args.find(arg => path.basename(arg).toLowerCase() === 'gateguard-fact-force.js');
+  if (!gate) return 'non configurato';
+  if (!fs.existsSync(gate)) return 'indeterminato: modulo non trovato';
+  return isGateGuardDisabled(env) ? 'disattivato nell’ambiente' : 'configurato';
 }
 
-function gateRtkStatus(root, env = process.env) {
+function gateGuardStatus(root, env = process.env) {
   const files = [
     path.join(root, '.claude/settings.local.json'), path.join(root, '.claude/settings.json'),
     path.join(env.CLAUDE_CONFIG_DIR || path.join(require('node:os').homedir(), '.claude'), 'settings.json'),
   ];
-  const read = readBashHooks(files);
-  if (read.error) return read.error;
-  const result = rtkConflictStatus(read.hooks);
-  return result.status ?? coordinatorStatus(result.coordinator, env);
+  const { hooks, error } = readBashHooks(files);
+  if (error) return error;
+  const leftover = hooks.some(isAutonomousRtkHook)
+    ? '; hook RTK autonomo presente: esegui caronte update o caronte install-project per toglierlo' : '';
+  return gateStatus(hooks, env) + leftover;
 }
 
 async function main() {
@@ -61,7 +55,7 @@ async function main() {
     process.stderr.write('Aggiornamento dipendenze del kit: ' + error.message + '\n');
     return {};
   });
-  const labels = { ecc: 'ECC', rtk: 'RTK', fsr: 'FastSkillRetrieval', headroom: 'Headroom' };
+  const labels = { ecc: 'ECC', fsr: 'FastSkillRetrieval', headroom: 'Headroom' };
   const messages = Object.entries(result)
     .filter(([, status]) => status.changed)
     .map(([name, status]) => (labels[name] || name) + ' aggiornato a ' + status.version);
@@ -73,11 +67,11 @@ async function main() {
   if (indexing.started && indexing.firstBuild) {
     messages.push('FastSkillRetrieval: primo indice di skill, agent e comandi in costruzione in background (circa 3 minuti). Poi si aggiorna da solo quando cambia qualcosa');
   }
-  messages.unshift('Caronte: GateGuard → RTK ' + gateRtkStatus(root));
+  messages.unshift('Caronte: GateGuard ' + gateGuardStatus(root));
   messages.unshift(readStatus(root)
     ? 'Caronte: telemetria locale attiva nei metadati Git del worktree; copre questa sessione e i suoi subagent. Registra esiti e conteggi, non prompt o codice. Disattiva con /caronte-telemetry-off'
     : 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on.');
   if (messages.length) process.stdout.write(JSON.stringify({ systemMessage: messages.join('. ') + '.' }));
 }
 if (require.main === module) main().catch(error => process.stderr.write('Aggiornamento dipendenze del kit: ' + error.message + '\n'));
-module.exports = { gateRtkStatus };
+module.exports = { gateGuardStatus };

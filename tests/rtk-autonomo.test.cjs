@@ -3,389 +3,445 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { RTK_ALLOW, RTK_ASK, OBSOLETE_ASK, removeObsoleteAsk } = require('../rtk-permissions.cjs');
-const { autonomousRtkHookFiles, prepareRtk } = require('../rtk-setup.cjs');
-const { isAutonomousRtkHook } = require('../.claude/hooks/gateguard-rtk.cjs');
-const { gateRtkStatus } = require('../.claude/hooks/sync-dependencies.cjs');
-const { syncRtkPermissions } = require('../install.cjs');
+const { spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const setup = require('../rtk-setup.cjs');
+const permissions = require('../rtk-permissions.cjs');
+const { gateGuardStatus } = require('../.claude/hooks/sync-dependencies.cjs');
+const gateRtk = require('../.claude/hooks/gateguard-rtk.cjs');
 
-const HOOK_A = String.raw`R=$(command -v rtk 2>/dev/null || echo "$HOME/.headroom/bin/rtk"); if "$R" hook --help >/dev/null 2>&1; then exec "$R" hook claude; fi; exit 0`;
-const GATE = '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs';
-const OLD_ASK = [
-  'Bash(node *delivery.cjs apply:*)', 'PowerShell(node *delivery.cjs apply:*)',
-  'Bash(node *caronte.cjs isolate enable:*)', 'Bash(node *caronte.cjs isolate disable:*)',
-  'PowerShell(node *caronte.cjs isolate enable:*)', 'PowerShell(node *caronte.cjs isolate disable:*)',
-  'Bash(rtk node *delivery.cjs apply:*)', 'Bash(rtk proxy node *delivery.cjs apply:*)',
-];
-const NEW_ASK = OLD_ASK.map(rule => rule.replace(/:\*\)$/, '*)'));
-const MESSAGE_END = '. Rimuovili e rilancia l\'installazione.';
-const MESSAGE_START = 'Sequenza GateGuard → RTK impossibile: hook RTK autonomi in ';
-const UNVERIFIABLE = 'Impossibile verificare la presenza di hook RTK autonomi nei settings utente.';
+const HOOK = '${CLAUDE_PROJECT_DIR}/.claude/hooks/gateguard-rtk.cjs';
+const HOOK_A = 'R=$(command -v rtk 2>/dev/null || echo "$HOME/.headroom/bin/rtk"); if "$R" hook --help >/dev/null 2>&1; then exec "$R" hook claude; fi; exit 0';
 
 function temporary(t) {
-  const p = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'rtk autonomo-')));
-  t.after(() => fs.rmSync(p, { recursive: true, force: true }));
-  return p;
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-rtk-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
 }
-const cmd = command => ({ type: 'command', command });
-const bashGroup = (...hooks) => ({ matcher: 'Bash', hooks });
+const cmd = (command, extra = {}) => ({ type: 'command', command, ...extra });
+const group = (matcher, ...hooks) => (matcher === undefined ? { hooks } : { matcher, hooks });
 const withGroups = (...groups) => ({ hooks: { PreToolUse: groups } });
-const autonomousSettings = () => withGroups(bashGroup(cmd('rtk hook claude')));
-const STANDARD = () => ({ type: 'command', command: 'rtk', args: ['hook', 'claude'], timeout: 5 });
-const message = (...files) => MESSAGE_START + files.join(', ') + MESSAGE_END;
-
-function config(overrides = {}) {
-  return { dry: true, project: {}, settings: { hooks: {} }, ...overrides };
-}
-function options(t, extra = {}) {
-  const home = temporary(t);
-  return { home, platform: 'linux', env: { PATH: '' }, lookup: () => null, run: () => { throw Error('run non atteso'); }, userSettings: {}, ...extra };
-}
 function writeJson(file, value, bom = false) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, (bom ? '\uFEFF' : '') + (typeof value === 'string' ? value : JSON.stringify(value)));
+  fs.writeFileSync(file, (bom ? '\uFEFF' : '') + JSON.stringify(value, null, 2));
 }
+const plainWrite = (file, text) => fs.writeFileSync(file, text);
 
-// T2
-test('removeObsoleteAsk toglie le 8 regole vecchie e conserva il resto', () => {
-  assert.deepEqual([...OBSOLETE_ASK], OLD_ASK);
-  const settings = { permissions: { ask: [...OLD_ASK, 'Bash(utente)', ...NEW_ASK] } };
-  assert.equal(removeObsoleteAsk(settings), settings);
-  assert.deepEqual(settings.permissions.ask, ['Bash(utente)', ...NEW_ASK]);
-  removeObsoleteAsk(settings);
-  assert.deepEqual(settings.permissions.ask, ['Bash(utente)', ...NEW_ASK]);
+test('isPureRtkHook: forme pure', () => {
+  const pure = ['rtk hook claude', '"C:/Users/Someone/App Data/rtk.exe" hook claude', 'C:\\Users\\x\\rtk.exe hook claude',
+    '~/.claude/hooks/rtk-rewrite.sh', 'bash "/home/a b/.claude/hooks/rtk-rewrite.sh"', HOOK_A,
+    HOOK_A.replace('$HOME', '/home/altro')];
+  for (const command of pure) assert.equal(setup.isPureRtkHook(cmd(command)), true, command);
+  assert.equal(setup.isPureRtkHook(cmd('rtk', { args: ['hook', 'claude'], timeout: 5 })), true);
+  assert.equal(setup.isPureRtkHook(cmd('/usr/bin/rtk.exe', { args: ['hook', 'claude'] })), true);
 });
 
-test('removeObsoleteAsk non crea chiavi e rifiuta ask non lista', () => {
-  const empty = {};
-  removeObsoleteAsk(empty);
-  assert.deepEqual(empty, {});
-  const noAsk = { permissions: {} };
-  removeObsoleteAsk(noAsk);
-  assert.deepEqual(noAsk, { permissions: {} });
-  assert.throws(() => removeObsoleteAsk({ permissions: { ask: 'x' } }), /permissions\.ask non valido/);
+test('isPureRtkHook: combinati e altro non sono puri', () => {
+  const notPure = ['log.sh && rtk hook claude', 'rtk hook claude; echo x', 'log.sh rtk hook claude', 'echo ciao', 'rtk hook claude | tee x'];
+  for (const command of notPure) assert.equal(setup.isPureRtkHook(cmd(command)), false, command);
+  assert.equal(setup.isPureRtkHook(cmd('rtk', { args: ['hook', 'claude', 'x'] })), false);
+  assert.equal(setup.isPureRtkHook({ type: 'http', command: 'rtk hook claude' }), false);
+  assert.equal(setup.isPureRtkHook(undefined), false);
 });
 
-// T4
-test('nessuna regola ask unisce un * interno al suffisso :*', () => {
-  const example = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.claude', 'settings.routing.example.json'), 'utf8'));
-  const distributed = [...(example.permissions?.ask ?? []), ...RTK_ASK];
-  assert.ok(distributed.length > 0);
-  for (const rule of distributed) assert.ok(!(rule.endsWith(':*)') && rule.slice(0, -3).includes('*')), rule);
-  for (const rule of OBSOLETE_ASK) assert.ok(distributed.includes(rule.replace(/:\*\)$/, '*)')), rule);
+test('retireRtkHooks: toglie i puri e i gruppi vuoti, segnala i combinati', () => {
+  const settings = withGroups(
+    group('Bash', cmd('rtk hook claude')),
+    group(undefined, cmd('rtk hook claude'), cmd('echo utente')),
+    group('Bash', cmd('log.sh && rtk hook claude')),
+    group('Write', cmd('rtk hook claude')),
+    group('[', cmd('rtk hook claude')));
+  const report = {};
+  assert.equal(setup.retireRtkHooks(settings, 'f.json', report), 2);
+  assert.deepEqual(settings.hooks.PreToolUse, [
+    group(undefined, cmd('echo utente')),
+    group('Bash', cmd('log.sh && rtk hook claude')),
+    group('Write', cmd('rtk hook claude')),
+    group('[', cmd('rtk hook claude')),
+  ]);
+  assert.deepEqual(report, { removed: ['f.json'], manual: ['f.json'] });
 });
 
-// T5
-test('autonomousRtkHookFiles: solo file con hook, nell\'ordine dato', () => {
-  const bad = autonomousSettings();
-  assert.deepEqual(autonomousRtkHookFiles([]), []);
-  assert.deepEqual(autonomousRtkHookFiles([['a', null], ['b', bad], ['c', {}], ['d', bad]]), ['b', 'd']);
-  assert.deepEqual(autonomousRtkHookFiles([['z', bad], ['a', bad]]), ['z', 'a']);
-});
-
-test('autonomousRtkHookFiles scarta i settings senza hook valido', () => {
-  const hook = cmd('rtk hook claude');
-  const cases = {
-    null: null,
-    'PreToolUse assente': { hooks: {} },
-    'senza hooks': {},
-    'PreToolUse non lista': { hooks: { PreToolUse: { matcher: 'Bash', hooks: [hook] } } },
-    'matcher Edit': withGroups({ matcher: 'Edit', hooks: [hook] }),
-    'espressione non valida': withGroups({ matcher: '(', hooks: [hook] }),
-    'gruppo senza hooks': withGroups({ matcher: 'Bash' }),
-    'hooks non lista': withGroups({ matcher: 'Bash', hooks: {} }),
-    'hook non autonomo': withGroups(bashGroup(cmd('node altro.cjs'))),
-  };
-  for (const [name, settings] of Object.entries(cases)) {
-    assert.deepEqual(autonomousRtkHookFiles([['f', settings]]), [], name);
+test('retireRtkHooks: senza hook o con PreToolUse non lista non cambia nulla', () => {
+  const report = {};
+  for (const settings of [{}, { hooks: {} }, { hooks: { PreToolUse: 'x' } }, null]) {
+    assert.equal(setup.retireRtkHooks(settings, 'f', report), 0);
   }
+  assert.deepEqual(report, {});
+  const solo = withGroups(group('Bash', cmd('echo ciao')));
+  assert.equal(setup.retireRtkHooks(solo, 'f', report), 0);
+  assert.deepEqual(solo, withGroups(group('Bash', cmd('echo ciao'))));
+  assert.deepEqual(report, {});
 });
 
-test('autonomousRtkHookFiles accetta il gruppo senza matcher e il matcher che include Bash', () => {
-  const hook = cmd('rtk hook claude');
-  assert.deepEqual(autonomousRtkHookFiles([['f', withGroups({ hooks: [hook] })]]), ['f']);
-  assert.deepEqual(autonomousRtkHookFiles([['g', withGroups({ matcher: 'Bash|Edit', hooks: [cmd('x'), hook] })]]), ['g']);
+const oldGate = (...extra) => cmd('node', { args: [HOOK, '/g/gateguard-fact-force.js', ...extra], timeout: 20, onFailure: 'block' });
+
+test('migrateGateHook: vecchia registrazione passa a Bash con due argomenti', () => {
+  const settings = withGroups(group('Read', cmd('a')), group('^(Bash|PowerShell)$', oldGate('/x/rtk')), group('Write', cmd('b')));
+  assert.equal(setup.migrateGateHook(settings), 1);
+  assert.deepEqual(settings.hooks.PreToolUse, [
+    group('Read', cmd('a')),
+    group('^Bash$', oldGate()),
+    group('Write', cmd('b')),
+  ]);
 });
 
-// prepareRtk
-test('prepareRtk nomina il solo file di progetto', t => {
-  assert.throws(() => prepareRtk(config({ project: autonomousSettings() }), options(t)), { message: message('.claude/settings.json') });
+test('migrateGateHook: tre argomenti con matcher Bash, nuova forma intatta, gate vuoto rimosso', () => {
+  const three = withGroups(group('^Bash$', oldGate('/x/rtk')));
+  assert.equal(setup.migrateGateHook(three), 1);
+  assert.deepEqual(three.hooks.PreToolUse, [group('^Bash$', oldGate())]);
+  const current = withGroups(group('^Bash$', oldGate()));
+  assert.equal(setup.migrateGateHook(current), 0);
+  assert.deepEqual(current, withGroups(group('^Bash$', oldGate())));
+  const empty = withGroups(group('^(Bash|PowerShell)$', cmd('node', { args: [HOOK, '', '/x/rtk'] })));
+  assert.equal(setup.migrateGateHook(empty), 1);
+  assert.deepEqual(empty.hooks.PreToolUse, []);
+  assert.equal(setup.migrateGateHook({}), 0);
 });
 
-test('prepareRtk nomina il file utente con CLAUDE_CONFIG_DIR', t => {
-  const dir = temporary(t);
-  const opts = options(t, { env: { PATH: '', CLAUDE_CONFIG_DIR: dir }, userSettings: autonomousSettings() });
-  assert.throws(() => prepareRtk(config(), opts), { message: message(path.join(dir, 'settings.json')) });
+test('migrateGateHook: altri hook nello stesso gruppo restano con il loro matcher', () => {
+  const settings = withGroups(group('^(Bash|PowerShell)$', cmd('altro'), oldGate('/x/rtk')));
+  assert.equal(setup.migrateGateHook(settings), 1);
+  assert.deepEqual(settings.hooks.PreToolUse, [group('^(Bash|PowerShell)$', cmd('altro')), group('^Bash$', oldGate())]);
 });
 
-test('prepareRtk nomina il file utente nella home senza CLAUDE_CONFIG_DIR', t => {
-  const opts = options(t, { userSettings: autonomousSettings() });
-  assert.throws(() => prepareRtk(config(), opts), { message: message(path.join(opts.home, '.claude', 'settings.json')) });
-});
-
-test('prepareRtk nomina il solo file locale', t => {
-  assert.throws(() => prepareRtk(config({ settings: autonomousSettings() }), options(t)), { message: message('.claude/settings.local.json') });
-});
-
-test('prepareRtk nomina i tre file in ordine', t => {
-  const opts = options(t, { userSettings: autonomousSettings() });
-  const expected = message('.claude/settings.json', path.join(opts.home, '.claude', 'settings.json'), '.claude/settings.local.json');
-  assert.throws(() => prepareRtk(config({ project: autonomousSettings(), settings: autonomousSettings() }), opts), { message: expected });
-});
-
-test('prepareRtk riconosce l\'hook A nei settings utente', t => {
-  const opts = options(t, { userSettings: withGroups(bashGroup(cmd(HOOK_A))) });
-  assert.throws(() => prepareRtk(config(), opts), { message: message(path.join(opts.home, '.claude', 'settings.json')) });
-});
-
-test('prepareRtk toglie l\'hook standard dal locale senza errore di conflitto', t => {
-  const settings = withGroups(bashGroup(STANDARD()));
-  const result = prepareRtk(config({ settings }), options(t));
-  assert.deepEqual(settings.hooks.PreToolUse, []);
-  assert.equal(result.binary, 'missing');
-});
-
-test('prepareRtk non toglie un hook standard con campi diversi', t => {
-  for (const change of [{ timeout: 10 }, { extra: 1 }, { command: 'rtk.exe' }]) {
-    const settings = withGroups(bashGroup({ ...STANDARD(), ...change }));
-    assert.throws(() => prepareRtk(config({ settings }), options(t)), { message: message('.claude/settings.local.json') });
-    assert.equal(settings.hooks.PreToolUse[0].hooks.length, 1);
-  }
-  const other = withGroups(bashGroup({ ...STANDARD(), args: ['hook', 'altro'] }));
-  assert.equal(prepareRtk(config({ settings: other }), options(t)).binary, 'missing');
-  assert.equal(other.hooks.PreToolUse[0].hooks.length, 1);
-});
-
-test('prepareRtk legge i settings utente dal disco: file con hook', t => {
-  const dir = temporary(t);
-  writeJson(path.join(dir, 'settings.json'), autonomousSettings());
-  const opts = options(t, { env: { PATH: '', CLAUDE_CONFIG_DIR: dir } });
-  delete opts.userSettings;
-  assert.throws(() => prepareRtk(config(), opts), { message: message(path.join(dir, 'settings.json')) });
-});
-
-test('prepareRtk legge i settings utente dalla home senza CLAUDE_CONFIG_DIR', t => {
-  const opts = options(t);
-  delete opts.userSettings;
-  writeJson(path.join(opts.home, '.claude', 'settings.json'), autonomousSettings());
-  assert.throws(() => prepareRtk(config(), opts), { message: message(path.join(opts.home, '.claude', 'settings.json')) });
-});
-
-test('prepareRtk con BOM nei settings utente rileva l\'hook', t => {
-  const opts = options(t);
-  delete opts.userSettings;
-  writeJson(path.join(opts.home, '.claude', 'settings.json'), autonomousSettings(), true);
-  assert.throws(() => prepareRtk(config(), opts), { message: message(path.join(opts.home, '.claude', 'settings.json')) });
-});
-
-test('prepareRtk: CLAUDE_CONFIG_DIR prevale sulla home', t => {
-  const dir = temporary(t);
-  const opts = options(t, { env: { PATH: '', CLAUDE_CONFIG_DIR: dir } });
-  delete opts.userSettings;
-  writeJson(path.join(opts.home, '.claude', 'settings.json'), autonomousSettings());
-  assert.equal(prepareRtk(config(), opts).binary, 'missing');
-});
-
-test('prepareRtk: file utente assente vale come settings vuoti', t => {
-  const opts = options(t);
-  delete opts.userSettings;
-  const result = prepareRtk(config(), opts);
-  assert.equal(result.binary, 'missing');
-  assert.equal(result.hook, 'unavailable');
-});
-
-test('prepareRtk: JSON utente non valido non è verificabile', t => {
-  const opts = options(t);
-  delete opts.userSettings;
-  writeJson(path.join(opts.home, '.claude', 'settings.json'), '{non json');
-  assert.throws(() => prepareRtk(config(), opts), { message: UNVERIFIABLE });
-});
-
-test('prepareRtk con userSettings null passato non è verificabile', t => {
-  assert.throws(() => prepareRtk(config(), options(t, { userSettings: null })), { message: UNVERIFIABLE });
-});
-
-test('prepareRtk: percorso buono senza RTK né installatori', t => {
-  const result = prepareRtk(config(), options(t));
-  assert.equal(result.binary, 'missing');
-  assert.equal(result.hook, 'unavailable');
-  assert.equal(typeof result.error, 'string');
-});
-
-// gateRtkStatus
-function statusFixture(t) {
-  const root = temporary(t);
-  const configDir = temporary(t);
-  return {
-    root, configDir, env: { CLAUDE_CONFIG_DIR: configDir },
-    local: value => writeJson(path.join(root, '.claude', 'settings.local.json'), value),
-    project: value => writeJson(path.join(root, '.claude', 'settings.json'), value),
-    user: value => writeJson(path.join(configDir, 'settings.json'), value),
-  };
-}
-const coordinatorHook = (...args) => ({ type: 'command', command: 'node', args: [GATE, ...args] });
-const NO_HOOK = 'disattivata: hook sequenziale assente';
-const INDETERMINATE = 'indeterminato: eseguibile o modulo non trovato';
-
-test('gateRtkStatus: file assenti', t => {
-  const f = statusFixture(t);
-  assert.equal(gateRtkStatus(f.root, f.env), NO_HOOK);
-});
-
-test('gateRtkStatus: PreToolUse non lista, JSON non valido, BOM', t => {
-  const f = statusFixture(t);
-  f.local({ hooks: { PreToolUse: {} } });
-  assert.equal(gateRtkStatus(f.root, f.env), 'indeterminato: hook PreToolUse non valido');
-  f.local('{non json');
-  assert.equal(gateRtkStatus(f.root, f.env), 'indeterminato: settings non leggibili');
-  writeJson(path.join(f.root, '.claude', 'settings.local.json'), autonomousSettings(), true);
-  assert.equal(gateRtkStatus(f.root, f.env), 'conflitto: RTK autonomo senza GateGuard');
-});
-
-test('gateRtkStatus ignora matcher Edit, espressioni non valide, gruppi e settings senza hooks', t => {
-  const f = statusFixture(t);
-  const hook = cmd('rtk hook claude');
-  f.local(withGroups({ matcher: 'Edit', hooks: [hook] }));
-  assert.equal(gateRtkStatus(f.root, f.env), NO_HOOK);
-  f.local(withGroups({ matcher: '(', hooks: [hook] }));
-  assert.equal(gateRtkStatus(f.root, f.env), NO_HOOK);
-  f.local(withGroups({ matcher: 'Bash' }));
-  assert.equal(gateRtkStatus(f.root, f.env), NO_HOOK);
-  f.local({});
-  assert.equal(gateRtkStatus(f.root, f.env), NO_HOOK);
-});
-
-test('gateRtkStatus: coordinatore e autonomo, solo autonomo, hook A', t => {
-  const f = statusFixture(t);
-  f.local(withGroups(bashGroup(coordinatorHook(), cmd('rtk hook claude'))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'conflitto: hook RTK autonomo rilevato');
-  f.local(withGroups(bashGroup(cmd('rtk hook claude'))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'conflitto: RTK autonomo senza GateGuard');
-  f.local(withGroups(bashGroup(cmd(HOOK_A))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'conflitto: RTK autonomo senza GateGuard');
-  f.local(withGroups(bashGroup(coordinatorHook()), bashGroup(cmd(HOOK_A))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'conflitto: hook RTK autonomo rilevato');
-});
-
-test('gateRtkStatus legge anche settings di progetto e utente', t => {
-  const f = statusFixture(t);
-  f.project(withGroups(bashGroup(coordinatorHook())));
-  f.user(withGroups(bashGroup(cmd('rtk hook claude'))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'conflitto: hook RTK autonomo rilevato');
-});
-
-test('gateRtkStatus: eseguibili mancanti', t => {
-  const f = statusFixture(t);
-  const bin = temporary(t);
-  const rtk = path.join(bin, 'rtk');
-  const gate = path.join(bin, 'gateguard-fact-force.js');
-  fs.writeFileSync(rtk, '');
-  fs.writeFileSync(gate, '');
-  const cases = [
-    [[gate]],
-    [['', path.join(bin, 'inesistente', 'rtk')]],
-    [[gate, path.join(bin, 'inesistente', 'rtk')]],
-    [[path.join(bin, 'inesistente', 'gateguard-fact-force.js'), rtk]],
-  ];
-  for (const [args] of cases) {
-    f.local(withGroups(bashGroup(coordinatorHook(...args))));
-    assert.equal(gateRtkStatus(f.root, f.env), INDETERMINATE, args.join('|'));
-  }
-});
-
-test('gateRtkStatus: configurazioni complete', t => {
-  const f = statusFixture(t);
-  const bin = temporary(t);
-  const rtk = path.join(bin, 'rtk');
-  const gate = path.join(bin, 'gateguard-fact-force.js');
-  fs.writeFileSync(rtk, '');
-  fs.writeFileSync(gate, '');
-  f.local(withGroups(bashGroup(coordinatorHook('', rtk))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'configurata: RTK obbligatorio, GateGuard non configurato');
-  f.local(withGroups(bashGroup(coordinatorHook(gate, rtk))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'configurata: GateGuard → RTK obbligatorio');
-  assert.equal(gateRtkStatus(f.root, { ...f.env, ECC_GATEGUARD: 'off' }), 'configurata: RTK obbligatorio, GateGuard disattivato nell’ambiente');
-  assert.equal(gateRtkStatus(f.root, { ...f.env, GATEGUARD_DISABLED: '1' }), 'configurata: RTK obbligatorio, GateGuard disattivato nell’ambiente');
-});
-
-test('gateRtkStatus riconosce RTK.EXE e GateGuard-Fact-Force.js', t => {
-  const f = statusFixture(t);
-  const bin = temporary(t);
-  const rtk = path.join(bin, 'RTK.EXE');
-  const gate = path.join(bin, 'GateGuard-Fact-Force.js');
-  fs.writeFileSync(rtk, '');
-  fs.writeFileSync(gate, '');
-  f.local(withGroups(bashGroup(coordinatorHook(gate, rtk))));
-  assert.equal(gateRtkStatus(f.root, f.env), 'configurata: GateGuard → RTK obbligatorio');
-});
-
-// syncRtkPermissions
-test('syncRtkPermissions: regole vecchie tolte con RTK attivo', () => {
-  const settings = { permissions: { ask: [...OLD_ASK, 'Bash(utente)'] } };
-  syncRtkPermissions(settings, { configureRtk: () => {}, status: { executable: '/x' }, automatic: false });
-  for (const rule of OLD_ASK) assert.ok(!settings.permissions.ask.includes(rule), rule);
-  assert.ok(settings.permissions.ask.includes('Bash(utente)'));
-  for (const rule of [...RTK_ALLOW]) assert.ok(settings.permissions.allow.includes(rule), rule);
-  for (const rule of [...RTK_ASK]) assert.ok(settings.permissions.ask.includes(rule), rule);
-});
-
-test('syncRtkPermissions: RTK con errore toglie le regole RTK', () => {
-  const settings = { permissions: { allow: [...RTK_ALLOW, 'Bash(utente)'], ask: [...OLD_ASK, ...RTK_ASK] } };
-  syncRtkPermissions(settings, { configureRtk: () => {}, status: { executable: '/x', error: 'e' }, automatic: false });
-  assert.deepEqual(settings.permissions.allow, ['Bash(utente)']);
-  assert.deepEqual(settings.permissions.ask, []);
-});
-
-test('syncRtkPermissions: automatico senza RTK toglie le regole RTK', () => {
-  const settings = { permissions: { allow: [...RTK_ALLOW, 'Bash(utente)'], ask: [...OLD_ASK, ...RTK_ASK] } };
-  syncRtkPermissions(settings, { configureRtk: null, status: null, automatic: true });
-  assert.deepEqual(settings.permissions.allow, ['Bash(utente)']);
-  assert.deepEqual(settings.permissions.ask, []);
-});
-
-test('syncRtkPermissions: manuale senza RTK lascia le regole dell\'utente e non aggiunge nulla', () => {
-  const settings = { permissions: { allow: ['Bash(utente)'], ask: [...OLD_ASK, 'Bash(altra)'] } };
-  syncRtkPermissions(settings, { configureRtk: null, status: null, automatic: false });
-  assert.deepEqual(settings.permissions.allow, ['Bash(utente)']);
-  assert.deepEqual(settings.permissions.ask, ['Bash(altra)']);
-});
-
-test('syncRtkPermissions: automatico con RTK configurato applica le regole', () => {
-  const executable = '/opt/rtk';
+test('retireRtk: hook, registrazione e variabili env sotto .caronte/.rtk', () => {
+  const base = path.join('/proj', '.caronte', '.rtk');
   const settings = {
-    env: { CARONTE_RTK_EXECUTABLE: executable },
-    hooks: { PreToolUse: [bashGroup(coordinatorHook('', executable))] },
-    permissions: { ask: [...OLD_ASK] },
+    ...withGroups(group('Bash', cmd('rtk hook claude')), group('^(Bash|PowerShell)$', oldGate('/x/rtk'))),
+    env: {
+      CARONTE_RTK_PATH: '/x/rtk', CARONTE_RTK_EXECUTABLE: '1', RTK_CONFIG_DIR: path.join(base, 'cfg'),
+      RTK_DB_PATH: path.join(base, 'db'), RTK_RECALL_DB: '/utente/recall', RTK_TEE_DIR: '/proj/.caronte/.rtkx/t',
+      RTK_AUDIT_DIR: path.join(base, 'audit'), ALTRA: 'x',
+    },
   };
-  syncRtkPermissions(settings, { configureRtk: null, status: null, automatic: true });
-  assert.deepEqual(settings.permissions.allow, [...RTK_ALLOW]);
-  assert.deepEqual(settings.permissions.ask, [...RTK_ASK]);
+  const report = {};
+  assert.equal(setup.retireRtk('/proj', settings, report), settings);
+  assert.deepEqual(settings.hooks.PreToolUse, [group('^Bash$', oldGate())]);
+  assert.deepEqual(settings.env, { RTK_RECALL_DB: '/utente/recall', RTK_TEE_DIR: '/proj/.caronte/.rtkx/t', ALTRA: 'x' });
+  assert.deepEqual(report, { removed: ['.claude/settings.local.json'] });
 });
 
-// T6
-test('isAutonomousRtkHook: casi veri', () => {
-  const texts = [
-    HOOK_A, 'rtk hook claude', 'rtk hook claude; exit 0', 'rtk hook claude && true', 'sh -c "rtk hook claude"',
-    'RTK=$(command -v rtk); "${RTK}" hook claude', 'bash ~/.claude/hooks/rtk-rewrite.sh', 'rtk-rewrite.sh',
-  ];
-  for (const text of texts) assert.equal(isAutonomousRtkHook(cmd(text)), true, text);
-  assert.equal(isAutonomousRtkHook({ type: 'command', command: 'C:\\bin\\rtk.exe', args: ['hook', 'claude'] }), true);
-  assert.equal(isAutonomousRtkHook({ type: 'command', command: 'rtk', args: ['hook', 'claude'] }), true);
+test('retireRtk: env vuoto sparisce, env non oggetto resta', () => {
+  const only = { env: { CARONTE_RTK_PATH: 'x' } };
+  setup.retireRtk('/proj', only, {});
+  assert.deepEqual(only, {});
+  const odd = { env: 'x' };
+  setup.retireRtk('/proj', odd, {});
+  assert.deepEqual(odd, { env: 'x' });
 });
 
-test('isAutonomousRtkHook: casi falsi', () => {
-  const texts = [
-    'R=$(command -v rtk); "$R" hook --help', '"$X" hook claude', 'node rtk-setup.cjs; "$R" hook claude',
-    'rtk hook claudex', 'rtk hook claude-code', 'rtk gain', '',
-  ];
-  for (const text of texts) assert.equal(isAutonomousRtkHook(cmd(text)), false, text);
-  assert.equal(isAutonomousRtkHook(coordinatorHook('', '/x/rtk')), false);
-  assert.equal(isAutonomousRtkHook({ type: 'prompt', command: HOOK_A }), false);
-  assert.equal(isAutonomousRtkHook(null), false);
-  assert.equal(isAutonomousRtkHook(undefined), false);
-  assert.equal(isAutonomousRtkHook({ type: 'command' }), false);
-  assert.equal(isAutonomousRtkHook({ type: 'command', args: ['hook', 'claude'] }), false);
-  assert.equal(isAutonomousRtkHook({ type: 'command', command: 'rtk', args: ['x', 'claude'] }), false);
-  assert.equal(isAutonomousRtkHook({ type: 'command', command: 'rtk', args: ['hook', 'x'] }), false);
-  assert.equal(isAutonomousRtkHook({ type: 'command', command: 'node', args: ['hook', 'claude'] }), false);
+function userHome(t, settings, bom) {
+  const home = temporary(t);
+  const file = path.join(home, '.claude', 'settings.json');
+  if (settings !== undefined) writeJson(file, settings, bom);
+  return { home, file, env: {} };
+}
+const READY = { runtime: 'present' };
+
+test('c1: hook utente puro con Headroom presente: rimosso con backup, altri hook intatti', t => {
+  const { home, env, file } = userHome(t, withGroups(group('Bash', cmd(HOOK_A)), group('Bash', cmd('echo utente'))), true);
+  const calls = [];
+  const result = setup.retireUserRtkHooks({ dry: false, headroom: READY, env, home, write(...args) { calls.push(args); plainWrite(...args); } });
+  assert.equal(result.status, 'rimosso');
+  assert.equal(result.hooks, 1);
+  assert.equal(result.file, file);
+  assert.match(result.backup, /\.caronte-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.bak$/);
+  assert.equal(result.backup.startsWith(file + '.caronte-'), true);
+  assert.equal(JSON.parse(fs.readFileSync(result.backup, 'utf8').replace(/^\uFEFF/, '')).hooks.PreToolUse.length, 2);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], file);
+  assert.equal(calls[0][2], fs.statSync(file).mode & 0o777);
+  const text = fs.readFileSync(file, 'utf8');
+  assert.equal(text.startsWith('\uFEFF'), true);
+  assert.equal(text.endsWith('}\n'), true);
+  assert.deepEqual(JSON.parse(text.slice(1)), withGroups(group('Bash', cmd('echo utente'))));
+  assert.equal(text, '\uFEFF' + JSON.stringify(withGroups(group('Bash', cmd('echo utente'))), null, 2) + '\n');
+  assert.equal(result.manual, undefined);
+});
+
+test('c1: file utente symlink: scrive il bersaglio e conserva il link', t => {
+  const { home, env, file } = userHome(t, undefined);
+  const target = path.join(home, 'dotfiles', 'settings.json');
+  writeJson(target, withGroups(group('Bash', cmd('rtk hook claude'))));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.symlinkSync(target, file);
+  const calls = [];
+  const result = setup.retireUserRtkHooks({ dry: false, headroom: { runtime: 'installed' }, env, home, write(f, ...rest) { calls.push(f); plainWrite(f, ...rest); } });
+  assert.equal(result.status, 'rimosso');
+  assert.deepEqual(calls, [target]);
+  assert.equal(fs.lstatSync(file).isSymbolicLink(), true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(target, 'utf8')), withGroups());
+});
+
+test('c2: dry-run non scrive nulla', t => {
+  const { home, env, file } = userHome(t, withGroups(group('Bash', cmd('rtk hook claude'))));
+  const before = fs.readFileSync(file, 'utf8');
+  const result = setup.retireUserRtkHooks({ dry: true, headroom: READY, env, home, write() { throw Error('no'); } });
+  assert.deepEqual(result, { file, status: 'da rimuovere', hooks: 1 });
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+  assert.deepEqual(fs.readdirSync(path.dirname(file)), ['settings.json']);
+});
+
+test('c3: hook combinato intatto e segnalato, anche con uno puro rimosso', t => {
+  const combined = group('Bash', cmd('log.sh && rtk hook claude'));
+  const { home, env, file } = userHome(t, withGroups(combined, group('Bash', cmd('rtk hook claude'))));
+  const result = setup.retireUserRtkHooks({ dry: false, headroom: READY, env, home, write: plainWrite });
+  assert.equal(result.status, 'rimosso');
+  assert.equal(result.manual, true);
+  assert.equal(result.note, 'Hook RTK combinati con altri comandi: toglili a mano.');
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), withGroups(combined));
+});
+
+test('c3: solo combinato: nessun hook da togliere, segnalato', t => {
+  const { home, env, file } = userHome(t, withGroups(group('Bash', cmd('rtk hook claude; echo x'))));
+  const result = setup.retireUserRtkHooks({ dry: false, headroom: READY, env, home, write() { throw Error('no'); } });
+  assert.deepEqual(result, { file, status: 'nessun hook', manual: true, note: 'Hook RTK combinati con altri comandi: toglili a mano.' });
+});
+
+test('c4: Headroom non disponibile: hook utente intatto', t => {
+  const { home, env, file } = userHome(t, withGroups(group('Bash', cmd('rtk hook claude'))));
+  const before = fs.readFileSync(file, 'utf8');
+  const note = 'Headroom non disponibile: l’hook RTK autonomo resta finché Headroom non è installato.';
+  for (const headroom of [undefined, { runtime: 'missing' }, { runtime: 'present', error: 'rotto' }]) {
+    const result = setup.retireUserRtkHooks({ dry: false, headroom, env, home, write() { throw Error('no'); } });
+    assert.deepEqual(result, { file, status: 'mantenuto', hooks: 1, note });
+  }
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+});
+
+test('retireUserRtkHooks: nessun file, nessun hook, illeggibile', t => {
+  const none = userHome(t, undefined);
+  assert.deepEqual(setup.retireUserRtkHooks({ dry: false, headroom: READY, env: none.env, home: none.home, write: plainWrite }),
+    { file: none.file, status: 'nessun hook' });
+  const clean = userHome(t, withGroups(group('Bash', cmd('echo x'))));
+  assert.deepEqual(setup.retireUserRtkHooks({ dry: false, headroom: READY, env: clean.env, home: clean.home, write: plainWrite }),
+    { file: clean.file, status: 'nessun hook' });
+  const note = 'Settings utente illeggibili: non modificati. Togli a mano gli hook RTK autonomi.';
+  for (const body of ['{rotto', '[]', 'null']) {
+    const bad = userHome(t, undefined);
+    fs.mkdirSync(path.dirname(bad.file), { recursive: true });
+    fs.writeFileSync(bad.file, body);
+    assert.deepEqual(setup.retireUserRtkHooks({ dry: false, headroom: READY, env: bad.env, home: bad.home, write: plainWrite }),
+      { file: bad.file, status: 'illeggibile', note });
+    assert.equal(fs.readFileSync(bad.file, 'utf8'), body);
+  }
+});
+
+test('retireUserRtkHooks: CLAUDE_CONFIG_DIR vince su home', t => {
+  const home = temporary(t);
+  const dir = temporary(t);
+  writeJson(path.join(dir, 'settings.json'), withGroups(group('Bash', cmd('rtk hook claude'))));
+  const result = setup.retireUserRtkHooks({ dry: true, headroom: READY, env: { CLAUDE_CONFIG_DIR: dir }, home, write: plainWrite });
+  assert.deepEqual(result, { file: path.join(dir, 'settings.json'), status: 'da rimuovere', hooks: 1 });
+});
+
+// prepareGateGuard
+function gateFixture(t) {
+  const dir = temporary(t);
+  const gate = path.join(dir, 'gateguard-fact-force.js');
+  fs.writeFileSync(gate, '');
+  const bundled = path.join(dir, 'bundled', 'gateguard-fact-force.js');
+  return { dir, gate, bundled };
+}
+const entryFor = gate => ({ matcher: '^Bash$', hooks: [{ type: 'command', command: 'node', args: [HOOK, gate], timeout: 20, onFailure: 'block' }] });
+
+test('prepareGateGuard: configurato, pianificato e riusato', t => {
+  const { gate, bundled } = gateFixture(t);
+  const settings = withGroups(group('^(Bash|PowerShell)$', oldGate('/x/rtk')), group('Read', cmd('a')));
+  const result = setup.prepareGateGuard({ dry: false, settings, gateGuard: gate, bundledGateGuard: bundled, env: {} });
+  assert.deepEqual(result, { hook: 'configured', path: gate, entry: entryFor(gate) });
+  assert.deepEqual(settings.hooks.PreToolUse, [group('Read', cmd('a'))]);
+  const planned = setup.prepareGateGuard({ dry: true, settings: withGroups(), gateGuard: gate, bundledGateGuard: bundled, env: {} });
+  assert.equal(planned.hook, 'planned');
+  const same = withGroups(entryFor(gate));
+  const reused = setup.prepareGateGuard({ dry: false, settings: same, gateGuard: gate, bundledGateGuard: bundled, env: {} });
+  assert.deepEqual(reused, { hook: 'reused', path: gate });
+  assert.deepEqual(same, withGroups(entryFor(gate)));
+});
+
+test('prepareGateGuard: scelta del file GateGuard', t => {
+  const { dir, gate, bundled } = gateFixture(t);
+  const envGate = path.join(dir, 'env', 'gateguard-fact-force.js');
+  fs.mkdirSync(path.dirname(envGate));
+  fs.writeFileSync(envGate, '');
+  const fromEnv = setup.prepareGateGuard({ dry: true, settings: withGroups(), bundledGateGuard: bundled, env: { CARONTE_ECC_GATEGUARD: envGate } });
+  assert.equal(fromEnv.path, envGate);
+  const saved = withGroups(group('Bash', cmd('node', { args: [HOOK, gate] })));
+  assert.equal(setup.prepareGateGuard({ dry: true, settings: saved, bundledGateGuard: bundled, env: {} }).path, gate);
+  const old = withGroups(group('Bash', cmd('node', { args: [HOOK, 'C:\\vecchio\\.claude\\skills\\ecc\\scripts\\hooks\\gateguard-fact-force.js'] })));
+  assert.equal(setup.prepareGateGuard({ dry: true, settings: old, bundledGateGuard: gate, env: {} }).path, gate);
+  assert.equal(setup.prepareGateGuard({ dry: true, settings: withGroups(), bundledGateGuard: bundled, env: {} }).path, bundled);
+  const link = path.join(dir, 'link', 'gateguard-fact-force.js');
+  fs.mkdirSync(path.dirname(link));
+  fs.symlinkSync(gate, link);
+  assert.equal(setup.prepareGateGuard({ dry: true, settings: withGroups(), gateGuard: link, bundledGateGuard: bundled, env: {} }).path, gate);
+});
+
+test('prepareGateGuard: errori sul file indicato', t => {
+  const { dir, gate, bundled } = gateFixture(t);
+  const message = 'Indica il file ECC scripts/hooks/gateguard-fact-force.js.';
+  const other = path.join(dir, 'altro.js');
+  fs.writeFileSync(other, '');
+  for (const bad of [other, path.join(dir, 'manca', 'gateguard-fact-force.js'), dir]) {
+    assert.throws(() => setup.prepareGateGuard({ dry: true, settings: withGroups(), gateGuard: bad, bundledGateGuard: bundled, env: {} }),
+      { message });
+  }
+  assert.equal(setup.prepareGateGuard({ dry: true, settings: withGroups(), gateGuard: gate, bundledGateGuard: bundled, env: {} }).hook, 'planned');
+});
+
+test('prepareGateGuard: senza GateGuard toglie la registrazione', () => {
+  const settings = withGroups(group('Bash', cmd('node', { args: [HOOK, ''] })), group('Read', cmd('a')));
+  const result = setup.prepareGateGuard({ dry: false, settings, env: {} });
+  assert.deepEqual(result, { hook: 'non configurato' });
+  assert.deepEqual(settings.hooks.PreToolUse, [group('Read', cmd('a'))]);
+  assert.deepEqual(setup.prepareGateGuard({ dry: false, settings: {}, env: {} }), { hook: 'non configurato' });
+});
+
+test('c5: vecchia registrazione migrata, GateGuard ancora su Bash', t => {
+  const { gate, bundled } = gateFixture(t);
+  const settings = withGroups(group('^(Bash|PowerShell)$', oldGate('/x/rtk')));
+  settings.hooks.PreToolUse[0].hooks[0].args[1] = gate;
+  setup.migrateGateHook(settings);
+  assert.deepEqual(settings.hooks.PreToolUse, [entryFor(gate)]);
+  const result = setup.prepareGateGuard({ dry: false, settings, bundledGateGuard: bundled, env: {} });
+  assert.equal(result.hook, 'reused');
+});
+
+// Permessi
+test('costanti dei permessi', () => {
+  assert.deepEqual([...permissions.CARONTE_ALLOW], [
+    'Bash(node .claude/routing/delivery.cjs plan:*)', 'Bash(node .claude/routing/delivery.cjs review:*)', 'Bash(node .claude/routing/delivery.cjs handoff:*)']);
+  assert.deepEqual([...permissions.CARONTE_ASK], [
+    'Bash(rtk git *--ou*)', 'Bash(git *--ou*)', 'Bash(rtk node .claude/routing/delivery.cjs apply:*)', 'Bash(rtk node *delivery.cjs apply*)',
+    'Bash(rtk proxy node .claude/routing/delivery.cjs apply:*)', 'Bash(rtk proxy node *delivery.cjs apply*)']);
+  assert.deepEqual([...permissions.OBSOLETE_ALLOW], [
+    'Bash(rtk git status:*)', 'Bash(rtk git log:*)', 'Bash(rtk git show:*)', 'Bash(rtk git ls-files:*)', 'Bash(rtk git diff:*)',
+    'Bash(rtk node .claude/routing/delivery.cjs plan:*)', 'Bash(rtk node .claude/routing/delivery.cjs review:*)', 'Bash(rtk node .claude/routing/delivery.cjs handoff:*)',
+    'Bash(rtk proxy node .claude/routing/delivery.cjs plan:*)', 'Bash(rtk proxy node .claude/routing/delivery.cjs review:*)', 'Bash(rtk proxy node .claude/routing/delivery.cjs handoff:*)']);
+  assert.deepEqual([...permissions.OBSOLETE_ASK], [
+    'Bash(node *delivery.cjs apply:*)', 'PowerShell(node *delivery.cjs apply:*)', 'Bash(node *caronte.cjs isolate enable:*)',
+    'Bash(node *caronte.cjs isolate disable:*)', 'PowerShell(node *caronte.cjs isolate enable:*)', 'PowerShell(node *caronte.cjs isolate disable:*)',
+    'Bash(rtk node *delivery.cjs apply:*)', 'Bash(rtk proxy node *delivery.cjs apply:*)']);
+});
+
+test('syncPermissions: sostituisce le regole obsolete e conserva quelle dell’utente', () => {
+  const settings = { permissions: { allow: ['Bash(ls:*)', ...permissions.OBSOLETE_ALLOW, 'Bash(node .claude/routing/delivery.cjs plan:*)'], ask: ['Bash(x)', ...permissions.OBSOLETE_ASK, 'Bash(git *--ou*)'], deny: ['Bash(rm:*)'] }, altro: 1 };
+  assert.equal(permissions.syncPermissions(settings), settings);
+  assert.deepEqual(settings.permissions.allow, ['Bash(ls:*)', ...permissions.CARONTE_ALLOW]);
+  assert.deepEqual(settings.permissions.ask, ['Bash(x)', 'Bash(git *--ou*)', ...permissions.CARONTE_ASK.filter(rule => rule !== 'Bash(git *--ou*)')]);
+  assert.deepEqual(settings.permissions.deny, ['Bash(rm:*)']);
+  assert.equal(settings.altro, 1);
+  const again = JSON.stringify(settings);
+  permissions.syncPermissions(settings);
+  assert.equal(JSON.stringify(settings), again);
+});
+
+test('syncPermissions: crea le liste mancanti e rifiuta quelle non valide', () => {
+  const settings = permissions.syncPermissions({});
+  assert.deepEqual(settings.permissions.allow, [...permissions.CARONTE_ALLOW]);
+  assert.deepEqual(settings.permissions.ask, [...permissions.CARONTE_ASK]);
+  assert.throws(() => permissions.syncPermissions({ permissions: { allow: 'x' } }), { message: 'permissions.allow non valido.' });
+  assert.throws(() => permissions.syncPermissions({ permissions: { allow: [], ask: {} } }), { message: 'permissions.ask non valido.' });
+});
+
+test('syncPermissions: toglie le 8 regole ask obsolete, idempotente', () => {
+  assert.equal(permissions.OBSOLETE_ASK.length, 8);
+  const settings = { permissions: { ask: ['Bash(x)', ...permissions.OBSOLETE_ASK] } };
+  permissions.syncPermissions(settings);
+  assert.deepEqual(settings.permissions.ask, ['Bash(x)', ...permissions.CARONTE_ASK]);
+  for (const rule of permissions.OBSOLETE_ASK) assert.equal(settings.permissions.ask.includes(rule), false, rule);
+  const again = JSON.stringify(settings);
+  permissions.syncPermissions(settings);
+  assert.equal(JSON.stringify(settings), again);
+  assert.throws(() => permissions.syncPermissions({ permissions: { ask: 'x' } }), { message: 'permissions.ask non valido.' });
+});
+
+test('T4: nessuna regola ask unisce un * interno al suffisso :*', () => {
+  const example = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'settings.routing.example.json'), 'utf8'));
+  const rules = [...(example.permissions?.ask || []), ...permissions.CARONTE_ASK, ...permissions.CARONTE_ALLOW];
+  for (const rule of rules) assert.equal(/\*.*:\*\)$/.test(rule), false, rule);
+});
+
+// gateGuardStatus
+function statusFixture(t, local, user) {
+  const dir = temporary(t);
+  const home = temporary(t);
+  if (local !== undefined) writeJson(path.join(dir, '.claude', 'settings.local.json'), local);
+  if (user !== undefined) writeJson(path.join(home, 'settings.json'), user);
+  return { dir, env: { CLAUDE_CONFIG_DIR: home } };
+}
+const gateHookGroup = gate => group('^Bash$', cmd('node', { args: [HOOK, gate] }));
+
+test('gateGuardStatus: tutti gli stati', t => {
+  const { gate } = gateFixture(t);
+  let f = statusFixture(t, {}, {});
+  assert.equal(gateGuardStatus(f.dir, f.env), 'non configurato');
+  f = statusFixture(t, withGroups(gateHookGroup(path.join(gate, '..', 'altro.js'))));
+  assert.equal(gateGuardStatus(f.dir, f.env), 'non configurato');
+  f = statusFixture(t, withGroups(gateHookGroup(path.join(os.tmpdir(), 'manca-xyz', 'gateguard-fact-force.js'))));
+  assert.equal(gateGuardStatus(f.dir, f.env), 'indeterminato: modulo non trovato');
+  f = statusFixture(t, withGroups(gateHookGroup(gate)));
+  assert.equal(gateGuardStatus(f.dir, f.env), 'configurato');
+  assert.equal(gateGuardStatus(f.dir, { ...f.env, GATEGUARD_DISABLED: '1' }), 'disattivato nell’ambiente');
+  assert.equal(gateGuardStatus(f.dir, { ...f.env, ECC_GATEGUARD: 'off' }), 'disattivato nell’ambiente');
+  f = statusFixture(t, { hooks: { PreToolUse: 'x' } });
+  assert.equal(gateGuardStatus(f.dir, f.env), 'indeterminato: hook PreToolUse non valido');
+  f = statusFixture(t, undefined, undefined);
+  fs.mkdirSync(path.join(f.dir, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(f.dir, '.claude', 'settings.local.json'), '{rotto');
+  assert.equal(gateGuardStatus(f.dir, f.env), 'indeterminato: settings non leggibili');
+});
+
+test('gateGuardStatus: suffisso se resta un hook RTK autonomo', t => {
+  const { gate } = gateFixture(t);
+  const suffix = '; hook RTK autonomo presente: esegui caronte update o caronte install-project per toglierlo';
+  let f = statusFixture(t, withGroups(gateHookGroup(gate)), withGroups(group('Bash', cmd('rtk hook claude'))));
+  assert.equal(gateGuardStatus(f.dir, f.env), 'configurato' + suffix);
+  f = statusFixture(t, withGroups(gateHookGroup(gate)), withGroups(group('Write', cmd('rtk hook claude')), group('[', cmd('rtk hook claude'))));
+  assert.equal(gateGuardStatus(f.dir, f.env), 'configurato');
+  f = statusFixture(t, withGroups(gateHookGroup(gate)), withGroups(group(undefined, cmd('rtk hook claude'))));
+  assert.equal(gateGuardStatus(f.dir, { ...f.env, ECC_GATEGUARD: 'disabled' }), 'disattivato nell’ambiente' + suffix);
+});
+
+// run del hook
+const event = (tool, command = 'ls') => JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command } });
+
+test('run: pass-through, negazione conservata, opt-out, PowerShell', async () => {
+  const input = event('Bash');
+  assert.deepEqual(await gateRtk.run(input, text => text, {}), {});
+  const denial = { exitCode: 2, stderr: 'no', stdout: '{"x":1}' };
+  assert.equal(await gateRtk.run(input, () => denial, {}), denial);
+  let calls = 0;
+  const count = () => { calls++; return denial; };
+  assert.deepEqual(await gateRtk.run(input, count, { GATEGUARD_DISABLED: '1' }), {});
+  assert.deepEqual(await gateRtk.run(event('PowerShell'), count, {}), {});
+  assert.equal(calls, 0);
+  assert.deepEqual(await gateRtk.run(input, async text => text, {}), {});
+});
+
+test('run: evento non valido e risultato inatteso', async () => {
+  const message = 'Expected a Claude Code Bash or PowerShell PreToolUse event.';
+  const gate = () => { throw Error('non deve essere chiamato'); };
+  for (const bad of [JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'x' } }),
+    event('Read'), JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {} })]) {
+    await assert.rejects(gateRtk.run(bad, gate, {}), { message });
+  }
+  for (const odd of ['altro', null, undefined]) {
+    await assert.rejects(gateRtk.run(event('Bash'), () => odd, {}), { message: 'Unexpected ECC GateGuard result.' });
+  }
+});
+
+test('hook come processo con vecchia registrazione a tre argomenti e rtk inesistente', t => {
+  const dir = temporary(t);
+  const gate = path.join(dir, 'gate.js');
+  fs.writeFileSync(gate, 'exports.run = text => text;');
+  const hook = path.join(root, '.claude', 'hooks', 'gateguard-rtk.cjs');
+  const result = spawnSync(process.execPath, [hook, gate, path.join(dir, 'rtk-inesistente')], { input: event('Bash'), encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, '');
+  const bad = spawnSync(process.execPath, [hook, gate], { input: 'non json', encoding: 'utf8' });
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /^Caronte GateGuard: /);
 });

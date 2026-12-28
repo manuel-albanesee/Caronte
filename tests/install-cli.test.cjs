@@ -17,30 +17,34 @@ async function captured(action) {
   process.exitCode = undefined;
   try { await action(); return { ...lines, exit: process.exitCode ?? 0 }; } finally { Object.assign(console, { log, error }); process.stderr.write = write; process.exitCode = exit; }
 }
-const ready = () => ({ changed: [], headroom: { runtime: 'present' }, fsr: { status: 'present' }, rtk: { hook: 'reused' }, ecc: {} });
+const ready = () => ({ changed: [], headroom: { runtime: 'present' }, fsr: { status: 'present' }, gateGuard: { hook: 'reused' }, rtkHooks: { removed: [], manual: [] }, ecc: {} });
 // Strumenti finti: registrano le chiamate e restituiscono l'esito scelto.
-function fakes({ result = ready(), formal = { status: 'present' } } = {}) {
-  const calls = [];
-  return { calls, tools: {
+function fakes({ result = ready(), formal = { status: 'present' }, retire = () => ({ status: 'nessun hook' }) } = {}) {
+  const calls = [], retired = [], order = [];
+  return { calls, retired, order, tools: {
     configureAutoUpdate: on => ({ autoUpdate: on }),
-    installFromCheckout: (...args) => { calls.push(args); return result; },
-    setupFormal: options => { calls.push(options); return formal; },
+    installFromCheckout: (...args) => { order.push('install'); calls.push(args); return result; },
+    retireUserRtkHooks: options => { order.push('retire'); retired.push(options); return retire(options); },
+    setupFormal: options => { order.push('formal'); calls.push(options); return formal; },
   } };
 }
 
 test('opzioni di installazione: valori predefiniti, percorsi con nome e sola lettura', () => {
-  const base = { target: '/p', verify: false, readOnly: false, fullEcc: false, gateGuard: undefined, python: false, dependencyPaths: { ecc: undefined, headroom: undefined, rtk: undefined } };
+  const base = { target: '/p', verify: false, readOnly: false, fullEcc: false, gateGuard: undefined, python: false, dependencyPaths: { ecc: undefined, headroom: undefined } };
   assert.deepEqual(parseCli(['/p']), base);
   assert.deepEqual(parseCli(['/p', '--dry-run', '--ecc-full']), { ...base, readOnly: true, fullEcc: true });
   assert.deepEqual(parseCli(['--verify', '/p', '--headroom-python']), { ...base, verify: true, readOnly: true, python: true });
-  assert.deepEqual(parseCli(['/p', '--ecc-path=/e', '--headroom-path=/h', '--rtk-path=/r', '--gate-rtk=/g=1']),
-    { ...base, gateGuard: '/g=1', dependencyPaths: { ecc: '/e', headroom: '/h', rtk: '/r' } });
+  assert.deepEqual(parseCli(['/p', '--ecc-path=/e', '--headroom-path=/h', '--gate-rtk=/g=1']),
+    { ...base, gateGuard: '/g=1', dependencyPaths: { ecc: '/e', headroom: '/h' } });
   assert.equal(parseCli(['/p', '--headroom-python=/py']).python, '/py');
 });
 test('opzioni di installazione non valide: uso stampato, scelta di Headroom ambigua spiegata', () => {
   for (const args of [[], ['/a', '/b'], ['/p', '--forza'], ['/p', '--verify', '--verify'], ['/p', '--dry-run', '--verify'], ['/p', '--ecc-path= '],
     ['/p', '--ecc-path=/a', '--ecc-path=/b'], ['/p', '--headroom-python', '--headroom-python=/py'], ['/p', '--dry-run=1']]) {
     assert.throws(() => parseCli(args), /^Error: Caronte — node install\.cjs <project-root>/, args.join(' '));
+  }
+  for (const args of [['/p', '--rtk-path'], ['/p', '--rtk-path=/r']]) {
+    assert.throws(() => parseCli(args), { message: 'L’opzione --rtk-path non è più supportata: Caronte non gestisce più RTK, l’output lo comprime Headroom.' }, args.join(' '));
   }
   for (const python of ['--headroom-python', '--headroom-python=/py']) assert.throws(() => parseCli(['/p', '--headroom-path=/h', python]), { message: 'Scegli --headroom-path oppure --headroom-python.' });
 });
@@ -67,7 +71,15 @@ test('--verify: verificato solo se ogni parte è presente e niente cambierebbe',
   const [target, readOnly, , fullEcc, options] = good.calls[0];
   assert.deepEqual([target, readOnly, fullEcc, options.manageEcc, options.progress, options.headroomPython], ['/p', true, true, true, undefined, undefined]);
   assert.deepEqual(good.calls[1], { dry: true, progress: undefined });
-  const missing = [{ changed: ['x'] }, { headroom: { runtime: 'planned' } }, { fsr: undefined }, { fsr: { status: 'planned' } }, { rtk: { hook: 'added' } }];
+  const missing = [{ changed: ['x'] }, { headroom: { runtime: 'planned' } }, { fsr: undefined }, { fsr: { status: 'planned' } }, { gateGuard: { hook: 'added' } }, { gateGuard: undefined },
+    { rtkHooks: { removed: ['x'], manual: [] } }, { rtkHooks: { removed: [], manual: ['x'] } }];
+  const bad = [{ status: 'da rimuovere' }, { status: 'illeggibile' }, { status: 'mantenuto' }, { status: 'nessun hook', manual: true }];
+  for (const user of bad) {
+    const r = await run({ result: { ...ready(), rtkHooks: { removed: [], manual: [] } }, retire: () => user });
+    assert.deepEqual([r.exit, JSON.parse(r.out[0]).verified], [1, false], JSON.stringify(user));
+  }
+  const removed = await run({ retire: () => ({ status: 'rimosso' }) });
+  assert.deepEqual([removed.exit, JSON.parse(removed.out[0]).verified], [0, true]);
   for (const over of missing) {
     const r = await run({ result: { ...ready(), ...over } });
     assert.deepEqual([r.exit, JSON.parse(r.out[0]).verified], [1, false], JSON.stringify(over));
@@ -87,14 +99,43 @@ test('installazione: conclusa, già aggiornata o incompleta con uscita 1', async
   assert.match(same.text, /Installazione già aggiornata\./);
   assert.equal(same.calls[0][1], false);
   assert.equal(typeof same.calls[1].progress, 'function');
-  for (const over of [{ changed: ['x'] }, { rtk: { binary: 'installed' } }]) assert.match((await run({ result: { ...ready(), ...over } })).text, /Installazione completata\./);
-  for (const part of ['ecc', 'rtk', 'headroom', 'fsr']) {
+  assert.match((await run({ result: { ...ready(), changed: ['x'] } })).text, /Installazione completata\./);
+  for (const part of ['ecc', 'gateGuard', 'headroom', 'fsr']) {
     const r = await run({ result: { ...ready(), [part]: { error: 'rotto' } } });
     assert.equal(r.exit, 1, part);
     assert.match(r.text, /Installazione incompleta\. Il riepilogo indica le dipendenze da verificare\./);
   }
   assert.equal((await run({ formal: { error: 'rete assente' } })).exit, 1);
   assert.equal((await run({ result: { ...ready(), fsr: undefined } })).exit, 0);
+});
+test('ritiro dell’hook RTK utente: dopo l’installazione e prima del formale, con gli argomenti attesi', async () => {
+  const { atomicWrite } = require('../install.cjs');
+  for (const [flag, dry] of [['--verify', true], ['--dry-run', true], [undefined, false]]) {
+    const result = ready(), f = fakes({ result });
+    await captured(() => cli(flag ? ['/p', flag] : ['/p'], f.tools));
+    assert.deepEqual(f.order, ['install', 'retire', 'formal'], String(flag));
+    assert.equal(f.retired.length, 1);
+    assert.equal(f.retired[0].dry, dry, String(flag));
+    assert.equal(f.retired[0].headroom, result.headroom);
+    assert.equal(f.retired[0].write, atomicWrite);
+    assert.deepEqual(result.rtkHooks.user, { status: 'nessun hook' });
+  }
+});
+test('errore del ritiro: stato errore, uscita 1 e installazione incompleta', async () => {
+  const f = fakes({ retire: () => { throw Error('disco pieno'); } });
+  const r = await captured(() => cli(['/p'], f.tools));
+  assert.equal(r.exit, 1);
+  assert.match(r.err.join(''), /Installazione incompleta\./);
+  assert.deepEqual(JSON.parse(r.out[0]).rtkHooks.user, { status: 'errore', error: 'disco pieno' });
+});
+test('messaggi sull’hook RTK utente: rimosso con copia e nota, solo nell’installazione vera', async () => {
+  const user = { status: 'rimosso', file: '/u/settings.json', backup: '/u/settings.json.bak', note: 'da controllare' };
+  const real = await captured(() => cli(['/p'], fakes({ retire: () => user }).tools));
+  const text = real.err.join('');
+  assert.ok(text.includes('RTK: hook autonomo tolto da /u/settings.json (copia: /u/settings.json.bak).'));
+  assert.ok(text.includes('RTK: da controllare'));
+  const dry = await captured(() => cli(['/p', '--dry-run'], fakes({ retire: () => user }).tools));
+  assert.equal(dry.err.join('').includes('RTK:'), false);
 });
 
 // ---------------------------------------------------------------- caronte update

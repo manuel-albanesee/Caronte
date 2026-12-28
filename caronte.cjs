@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 
 const usage = 'Usage: caronte install-project [--dry-run | --verify] [--ecc-full]\n' +
-  '        [--headroom-path=<executable>] [--ecc-path=<directory>] [--rtk-path=<executable>]\n' +
+  '        [--headroom-path=<executable>] [--ecc-path=<directory>]\n' +
   '        [--headroom-python[=<absolute-path>]]\n' +
   '       caronte start [--headroom-python[=<absolute-path>]] [Claude Code options]\n' +
   '       caronte update\n' +
   '       caronte isolate status|probe|enable|disable|run   (isolamento opt-in, mai attivo di default)\n' +
   '       caronte rollback [<backup>] [--dry-run]   (riporta i file del kit a prima dell\'ultima installazione)\n' +
   '       caronte formal doctor|budget|plan [--json]   (controlli formali: strumenti, budget e piani)\n' +
-  'Installs Caronte, ECC, Headroom, RTK, and FastSkillRetrieval for the current project.\n' +
-  'update applies the local Caronte clone to the current project, then updates ECC, RTK,\n' +
+  'Installs Caronte, ECC, Headroom, and FastSkillRetrieval for the current project.\n' +
+  'update applies the local Caronte clone to the current project, then updates ECC,\n' +
   'FastSkillRetrieval, and the project Headroom runtime from their official repositories.\n' +
   'start updates FastSkillRetrieval and Headroom (including the uv-installed CLI) before starting the proxy.';
 const [command, ...flags] = process.argv.slice(2);
