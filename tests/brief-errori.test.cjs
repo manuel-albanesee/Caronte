@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { makeIndex } = require('./helpers/fsr-index.cjs');
-const { validate, hookOutput, extraProblems, denyText, denyOutput, readStage } = require('../.claude/hooks/validate-agent-brief.cjs');
+const { validate, hookOutput, extraProblems, denyText, denyOutput, readStage, relativeCandidate, suggestedPath } = require('../.claude/hooks/validate-agent-brief.cjs');
 const { tempDir } = require('./helpers/formal-lab.cjs');
 const { loadRun } = require('../.claude/routing/icm.cjs');
 
@@ -43,7 +43,7 @@ const ECC_QUERY_ERROR = 'Aggiungi in INPUT ECC_QUERY: <3-6 parole chiave in ingl
 const INPUT_FILES_ERROR = 'INPUT_FILES non è JSON valido: usa un array JSON di percorsi, per esempio INPUT_FILES: ["src/a.js"].';
 const ROUTING_ERROR = 'Indica in VINCOLI ROUTING: <classe> (decisione, build, regressione, revisione, sviluppo, meccanica, ricerca, catena, catena-architettura). Qualsiasi agent installato è ammesso entro il tetto di modello della classe.';
 const RIUSO_ERROR = 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.';
-const NOTE_ALL = 'con il modello attuale superano il tetto le classi build (sonnet), regressione (sonnet), revisione (sonnet), sviluppo (sonnet), meccanica (sonnet, effort low), ricerca (haiku, effort low), catena (haiku, effort low): per queste passa anche model nella chiamata.';
+const NOTE_ALL = 'con il modello attuale, per la classe che indichi in ROUTING passa anche model nella chiamata: sonnet per build, regressione, revisione, sviluppo; sonnet con effort low per meccanica; haiku con effort low per ricerca, catena.';
 const MODEL_ERROR_REVIEW = 'ecc:python-reviewer: modello opus (modello ereditato dalla sessione) oltre il tetto sonnet della classe revisione. Passa nella chiamata model: sonnet, oppure aggiungi in VINCOLI ESCALATION: <tentativo precedente e nuova evidenza>. In una fase ICM una ricevuta check fallita vale come motivazione.';
 const FSR = 'ECC_QUERY: zzqq wwvv\nECC_TOOLS: []';
 const STAGE_META = 'ICM_RUN: .icm/task/run.json\nICM_STAGE: a\n' + FSR;
@@ -112,13 +112,13 @@ test('T3 dopo una sola correzione la delega passa; con la classe senza model res
   assert.equal(deny(root, event('ecc:python-reviewer', GOOD)), MODEL_ERROR_REVIEW + TAIL);
 });
 
-test('T4 classe mancante: nota solo se un tetto è superato, con effort nella forma (haiku, effort low)', (t) => {
+test('T4 classe mancante: nota solo se un tetto è superato, raggruppata per modello ed effort', (t) => {
   const root = repo(t);
   const x = (ev) => extraProblems(ev, root, process.env, Error('x'));
   const manuel = [ECC_QUERY_ERROR, INPUT_FILES_ERROR, ROUTING_ERROR];
   assert.deepEqual(x(event('ricerca-haiku', MANUEL)), { problems: manuel, notes: [] });
   assert.deepEqual(x(event('ecc:python-reviewer', MANUEL)), { problems: manuel, notes: [NOTE_ALL] });
-  assert.equal(NOTE_ALL.includes('ricerca (haiku, effort low)'), true);
+  assert.equal(NOTE_ALL.includes('haiku con effort low per ricerca, catena'), true);
   const unknown = x(event('ecc:python-reviewer', { INPUT: GOOD.INPUT, VINCOLI: 'sola lettura\nROUTING: inesistente' }));
   assert.deepEqual(unknown, { problems: ['Classe di routing sconosciuta: inesistente. Classi: decisione, build, regressione, revisione, sviluppo, meccanica, ricerca, catena, catena-architettura.'], notes: [NOTE_ALL] });
 });
@@ -335,6 +335,7 @@ test('T13 caso reale: INPUT cita prova.py senza INPUT_FILES, nota dopo quella su
 
 test('T14 INPUT_FILES non a inizio riga non conta; primo file citato, blocchi chiusi, punteggiatura, estensioni', (t) => {
   const root = repo(t);
+  for (const f of ['b.js', 'a.js', 'prova.p1', 'prova.pytho', 'src/a.js']) write(root, f, 'x');
   assert.deepEqual(filesNotes(root, 'leggi INPUT_FILES: ["prova.py"]'), [FILES_NOTE]);
   assert.deepEqual(filesNotes(root, 'testo\n  INPUT_FILES: prova.py'), [FILES_NOTE]);
   assert.deepEqual(filesNotes(root, 'leggi b.js e a.js'), [filesNote('b.js')]);
@@ -351,13 +352,12 @@ test('T14 INPUT_FILES non a inizio riga non conta; primo file citato, blocchi ch
   assert.deepEqual(filesNotes(root, 'file prova.pytho'), [filesNote('prova.pytho')]);
 });
 
-test('T15 nota da sola con percorso relativo; percorso Windows con esempio JSON valido', (t) => {
+test('T15 nota da sola con percorso relativo; percorso Windows esterno senza nota', (t) => {
   const root = repo(t);
+  for (const f of ['b.js', 'a.js', 'prova.p1', 'prova.pytho', 'src/a.js']) write(root, f, 'x');
   const ev = event('ricerca-haiku', { INPUT: FSR + '\nleggi src/a.js', VINCOLI: 'sola lettura\nROUTING: ricerca' });
   assert.deepEqual(extraProblems(ev, root, process.env, Error('x')), { problems: [], notes: [filesNote('src/a.js')] });
-  const [note] = filesNotes(root, 'leggi C:\\x\\prova.py');
-  const json = note.slice(note.indexOf('['), note.lastIndexOf(']') + 1);
-  assert.deepEqual(JSON.parse(json), ['C:\\x\\prova.py']);
+  assert.deepEqual(filesNotes(root, 'leggi C:\\x\\prova.py'), []);
 });
 
 test('T16 nessuna nota: blocchi, metadati, prosa, duplicato, raccolta non partita', (t) => {
@@ -374,4 +374,35 @@ test('T16 nessuna nota: blocchi, metadati, prosa, duplicato, raccolta non partit
   assert.deepEqual(extraProblems(web, root, process.env, Error('x')), { problems: [], notes: [] });
   const ev = event('ricerca-haiku', { INPUT: 'file prova.py', VINCOLI: 'sola lettura\nROUTING: ricerca' });
   assert.deepEqual(extraProblems(ev, root, process.env, Object.assign(Error('x'), { reason: 'fsr_index' })), { problems: [], notes: [] });
+});
+
+test('T17a nessuna nota se il percorso non è valido: inesistente, esterno, fuori radice', (t) => {
+  const root = repo(t);
+  assert.deepEqual(filesNotes(root, 'leggi nuovo.py'), []);
+  assert.deepEqual(filesNotes(root, 'leggi ../prova.py'), []);
+  assert.equal(suggestedPath(root, path.join(path.dirname(root), 'prova.py')), null);
+});
+
+test('T17b percorso normalizzato accettato; assoluto nativo reso relativo', (t) => {
+  const root = repo(t);
+  assert.deepEqual(filesNotes(root, 'leggi src/../prova.py'), [FILES_NOTE]);
+  assert.equal(suggestedPath(root, path.join(root, 'prova.py')), 'prova.py');
+});
+
+test('T17c il valore suggerito dalla nota passa validate', (t) => {
+  const root = repo(t);
+  const [note] = filesNotes(root, 'leggi src/../prova.py');
+  const json = note.slice(note.indexOf('['), note.lastIndexOf(']') + 1);
+  const input = 'ECC_QUERY: zzqq wwvv\nECC_TOOLS: []\nINPUT_FILES: ' + json;
+  assert.doesNotThrow(() => validate(event('ecc:python-reviewer', { INPUT: input, VINCOLI: 'sola lettura\nROUTING: revisione' }, { model: 'sonnet' }), root));
+});
+
+test('T17d relativeCandidate con path di Windows e POSIX', () => {
+  const w = path.win32;
+  assert.equal(relativeCandidate('C:\\git\\test', 'C:\\git\\TEST\\prova.py', w), 'prova.py');
+  assert.equal(relativeCandidate('C:\\git\\test', 'C:/git/test/src/a.js', w), 'src/a.js');
+  assert.equal(relativeCandidate('C:\\git\\test', 'C:\\x\\p.py', w), '../../x/p.py');
+  assert.equal(relativeCandidate('C:\\git\\test', 'D:\\x\\p.py', w), 'D:/x/p.py');
+  assert.equal(relativeCandidate('/r', 'C:\\x\\p.py', path.posix), null);
+  assert.equal(relativeCandidate('/r', 'src/../a.js', path.posix), 'a.js');
 });

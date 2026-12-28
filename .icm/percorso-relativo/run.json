@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "runId": "percorso-relativo-001",
+  "objective": "La nota su INPUT_FILES del diniego propone solo un percorso relativo alla radice che filePath di icm.cjs accetta (altrimenti nessuna nota), e la nota sulle classi diventa diretta, legata a ROUTING e raggruppata per modello ed effort. Solo testo: validate, checkInputFiles, ammissioni, dinieghi, primo messaggio, error.reason e telemetria invariati. File: .claude/hooks/validate-agent-brief.cjs, tests/brief-errori.test.cjs (cambiano solo le attese A1-A4, poi T17), previous-files.json (impronta a 96ae9bf in coda), CHANGELOG.md. Invariati policy.cjs, icm.cjs, gli altri sette test, .icm/brief-errori e .icm/nota-input-files. Base Git 96ae9bf, decisione in input/decisione.md, fatti in input/fatti.md. Solo test mirati, crapper e mutator light; niente suite completa in locale.",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "Codice e test secondo decisione.md (D1-D4, A1-A4, T17a-d): relativeCandidate e suggestedPath esportate, inputFilesNote col root, classNote raggruppata; validate, checkInputFiles e citedFile identiche a 96ae9bf; titoli T1-T16 della base conservati, almeno un T17, nessuna asserzione persa; impronta a 96ae9bf in fondo a sidebarHashes.",
+      "contract": ".icm/percorso-relativo/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-relativo/input/decisione.md",
+        ".icm/percorso-relativo/input/fatti.md",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/icm.cjs",
+        "tests/brief-reuse.test.cjs",
+        "tests/attempts-hook.test.cjs",
+        "tests/architect-profile.test.cjs",
+        "tests/routing.test.cjs",
+        "tests/isolation-notice.test.cjs",
+        "tests/chain-profile.test.cjs",
+        "tests/install-distribution.test.cjs"
+      ],
+      "outputs": [
+        ".claude/hooks/validate-agent-brief.cjs",
+        "previous-files.json",
+        "tests/brief-errori.test.cjs",
+        ".icm/percorso-relativo/01_codice/output/quality.json",
+        ".icm/percorso-relativo/01_codice/output/review.json",
+        ".icm/percorso-relativo/01_codice/output/percorso-relativo-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process'),cr=require('crypto'),assert=require('assert'),path=require('path');const B='96ae9bf',VA='.claude/hooks/validate-agent-brief.cjs',TB='tests/brief-errori.test.cjs',HO='.icm/percorso-relativo/01_codice/output/percorso-relativo-001/handoff.md',H='f98ca30a3d36e074dff81339d2e4090deca603414d6c2c1a61bf659e8ba8030a';const NL=String.fromCharCode(10),CR=String.fromCharCode(13),Q=String.fromCharCode(39),BS=String.fromCharCode(92);const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26});const SEVEN=['tests/brief-reuse.test.cjs','tests/attempts-hook.test.cjs','tests/architect-profile.test.cjs','tests/routing.test.cjs','tests/isolation-notice.test.cjs','tests/chain-profile.test.cjs','tests/install-distribution.test.cjs'];for(const f of [...SEVEN,'.claude/routing/policy.cjs','.claude/routing/icm.cjs','.icm/brief-errori','.icm/nota-input-files']){if(cp.spawnSync('git',['diff','--quiet',B,'--',f]).status!==0)fail(f+' diverso da '+B);if(git(['ls-files','--others','--exclude-standard','--',f]).toString().trim())fail(f+': file non tracciati aggiunti')}const fnText=(t,n)=>{const L=t.split(NL).map(l=>l.endsWith(CR)?l.slice(0,-1):l);const i=L.findIndex(l=>l.startsWith('function '+n+'('));if(i<0)return null;const j=L.findIndex((l,k)=>k>i&&l==='}');return j<0?null:L.slice(i,j+1).join(NL)};const baseVA=git(['show',B+':'+VA]),curVA=fs.readFileSync(VA,'utf8');if(cr.createHash('sha256').update(baseVA).digest('hex')!==H)fail('impronta di '+VA+' a '+B+' diversa da '+H);for(const n of ['validate','checkInputFiles','citedFile']){const b=fnText(baseVA.toString(),n);if(b===null)fail(n+' non trovata a '+B);if(fnText(curVA,n)!==b)fail(n+' diversa da '+B)}const tb=fs.readFileSync(TB,'utf8'),tb0=git(['show',B+':'+TB]).toString();const ids=tb0.split(NL).filter(l=>l.startsWith('test('+Q+'T')).map(l=>l.slice(6).split(' ')[0]);for(let k=1;k<=16;k++)if(!ids.includes('T'+k))fail('titolo T'+k+' non trovato in '+TB+' a '+B);for(const id of ids)if(!tb.includes(NL+'test('+Q+id+' '))fail('test '+id+' della base assente in '+TB);if(!tb.includes(NL+'test('+Q+'T17'))fail(TB+': nessun test T17');for(const x of ['relativeCandidate','suggestedPath'])if(!tb.includes(x))fail(TB+' non cita '+x);const na=t=>t.split('assert.').length-1;if(na(tb)<na(tb0))fail(TB+': occorrenze di assert. scese da '+na(tb0)+' a '+na(tb));for(const x of ['.skip(','.only('])if(tb.includes(x))fail(TB+' contiene '+x);let m;try{m=require(path.resolve(VA))}catch(e){fail(VA+' non caricabile: '+e.message)}for(const n of ['relativeCandidate','suggestedPath'])if(typeof m[n]!=='function')fail(n+' non esportata da '+VA);let rc;try{rc=m.relativeCandidate('C:'+BS+'git'+BS+'test','C:'+BS+'git'+BS+'TEST'+BS+'prova.py',path.win32)}catch(e){fail('relativeCandidate lancia: '+e.message)}if(rc!=='prova.py')fail('relativeCandidate win32 con maiuscole diverse dà '+JSON.stringify(rc)+' invece di prova.py');const cur=JSON.parse(fs.readFileSync('previous-files.json','utf8')),base=JSON.parse(git(['show',B+':previous-files.json']).toString());const a=(cur.sidebarHashes||{})[VA];if(!Array.isArray(a)||a[a.length-1]!==H)fail('sidebarHashes['+VA+'] non termina con '+H);a.pop();try{assert.deepStrictEqual(cur,base)}catch(e){fail('previous-files.json diverso da '+B+' oltre la nuova impronta in coda')}if(!fs.existsSync(HO)||!/^Dryer: [0-9]+ coppie toccate, [0-9]+ motivate, [0-9]+ non toccate, log [0-9a-f]{12}/m.test(fs.readFileSync(HO,'utf8')))fail('handoff assente o senza riga Dryer nel formato richiesto');const t=cp.spawnSync(process.execPath,['--test',TB,...SEVEN],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/percorso-relativo/01_codice','--tests',TB],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_documenti",
+      "objective": "Nuova prima sezione di CHANGELOG.md dopo il titolo: la nota su INPUT_FILES propone solo un percorso relativo alla radice accettato dal controllo, o nessuna nota; la nota sulle classi indica model per ROUTING, raggruppata per modello ed effort. Nessun controllo cambia. Vecchia prima sezione intatta.",
+      "contract": ".icm/percorso-relativo/02_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/percorso-relativo/input/decisione.md",
+        ".icm/percorso-relativo/input/fatti.md",
+        ".icm/percorso-relativo/01_codice/output/percorso-relativo-001/handoff.md",
+        "tests/regole-sviluppo.test.cjs"
+      ],
+      "outputs": [
+        "CHANGELOG.md",
+        ".icm/percorso-relativo/02_documenti/output/percorso-relativo-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_codice"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const NL=String.fromCharCode(10),B='96ae9bf',HO='.icm/percorso-relativo/02_documenti/output/percorso-relativo-001/handoff.md';const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const first=t=>t.split(NL+'## ')[1]||'';const txt=fs.readFileSync('CHANGELOG.md','utf8').split(String.fromCharCode(13)).join(''),old=first(cp.execFileSync('git',['show',B+':CHANGELOG.md']).toString()),cur=first(txt);if(!old)fail('prima sezione di CHANGELOG.md a '+B+' non trovata');if(!cur||cur===old)fail('CHANGELOG.md senza una nuova prima sezione rispetto a '+B);if(!txt.includes(NL+'## '+old))fail('la vecchia prima sezione di CHANGELOG.md non e piu intatta');for(const x of ['INPUT_FILES','relativo'])if(!cur.includes(x))fail('prima sezione di CHANGELOG.md senza '+x);if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');const r=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('tests/regole-sviluppo.test.cjs fallito');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 300000
+      }
+    }
+  ]
+}
