@@ -2,7 +2,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
@@ -10,21 +9,12 @@ const cli = path.join(__dirname, '..', 'tools', 'ub-quality', 'ub-quality.cjs');
 const { main } = require(cli);
 const { ensureCaronteDir } = require(path.join(__dirname, '..', '.claude', 'routing', 'caronte-home.cjs'));
 
-const { checkOutput } = require('./helpers/lint-fixture.cjs');
+const { checkOutput, put, tmpDir } = require('./helpers/lint-fixture.cjs');
 const BASE_COMMIT = 'a'.repeat(40);
 
 const MARK = '# Dati locali di Caronte: non versionare.\n*\n';
 const posix = { skip: process.platform === 'win32' ? 'tool finti POSIX e git reale' : false };
 const EDN = '{:entries []}';
-
-const MADE = [];
-const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ub-metrics-')); MADE.push(d); return d; };
-test.after(() => { for (const d of MADE) fs.rmSync(d, { recursive: true, force: true }); });
-
-function put(root, rel, text) {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
-}
 
 function snap(p, base = p, acc = {}) {
   const st = fs.statSync(p);
@@ -37,7 +27,7 @@ function snap(p, base = p, acc = {}) {
 }
 
 function toolsDir() {
-  const dir = tmp();
+  const dir = tmpDir('ub-metrics-');
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(dir, t));
   return dir;
 }
@@ -53,7 +43,7 @@ function fault(name, match, code) {
 }
 
 // Esegue --run con tool finti in-process. onTool(tool, root) simula i tool.
-function scenario({ root = tmp(), caronte = false, pre, onTool, deps = {}, receipt = false, mutatorStatus = 0 } = {}) {
+function scenario({ root = tmpDir('ub-metrics-'), caronte = false, pre, onTool, deps = {}, receipt = false, mutatorStatus = 0 } = {}) {
   if (caronte) put(root, '.caronte/.gitignore', MARK);
   put(root, 'a.cjs', 'x\n');
   if (pre) pre(root);
@@ -117,7 +107,7 @@ test('M1 con --receipt quality.json contiene i dati dei tool', () => {
 });
 
 test('M2 con .caronte i dati finiscono in .caronte/.metrics e il resto non cambia', () => {
-  const root = tmp();
+  const root = tmpDir('ub-metrics-');
   put(root, '.caronte/altro.txt', 'tieni');
   const before = snap(path.join(root, '.caronte'));
   const r = scenario({ root, onTool: writes });
@@ -134,13 +124,13 @@ test('M3 e M11 durante i tool il marcatore c e gia e coincide con ensureCaronteD
   const seen = [];
   scenario({ onTool: (tool, root) => seen.push(read(root, '.metrics/.gitignore')) });
   assert.deepEqual(seen, [MARK, MARK]);
-  const home = tmp();
+  const home = tmpDir('ub-metrics-');
   ensureCaronteDir(home);
   assert.equal(read(home, '.caronte/.gitignore'), seen[0]);
 });
 
 test('M4 i dati si riusano tra due esecuzioni tramite .caronte/.metrics', () => {
-  const root = tmp();
+  const root = tmpDir('ub-metrics-');
   scenario({ root, caronte: true, onTool: writes });
   assert.equal(exists(root, '.metrics'), false);
   assert.equal(read(root, '.caronte/.metrics/mutate/a.edn'), 'dati');
@@ -151,7 +141,7 @@ test('M4 i dati si riusano tra due esecuzioni tramite .caronte/.metrics', () => 
 });
 
 test('M5 il residuo marcato ha la precedenza e sostituisce la cache', () => {
-  const root = tmp();
+  const root = tmpDir('ub-metrics-');
   put(root, '.metrics/.gitignore', MARK);
   put(root, '.metrics/mutate/x.edn', 'nuovo');
   put(root, '.caronte/.metrics/mutate/old.edn', 'vecchio');
@@ -172,7 +162,7 @@ const userCases = {
 for (const [nome, prep] of Object.entries(userCases)) {
   for (const caronte of [false, true]) {
     test(`M6 cartella dell'utente (${nome}, caronte=${caronte}) resta intatta`, () => {
-      const root = tmp();
+      const root = tmpDir('ub-metrics-');
       if (caronte) put(root, '.caronte/.metrics/mutate/c.edn', 'cache');
       prep(root);
       const before = snap(path.join(root, '.metrics'));
@@ -188,7 +178,7 @@ for (const [nome, prep] of Object.entries(userCases)) {
 
 test('M7 un errore del tool si propaga e la root resta pulita', () => {
   for (const caronte of [false, true]) {
-    const root = tmp();
+    const root = tmpDir('ub-metrics-');
     assert.throws(() => scenario({ root, caronte, onTool: (tool, r) => { writes(tool, r); throw new Error('boom'); } }), /boom/);
     assert.equal(exists(root, '.metrics'), false);
     assert.equal(exists(root, '.caronte/.metrics'), caronte);
@@ -205,7 +195,7 @@ for (const [nome, caronte, name, code] of [
   test(`M8 ${nome}: .metrics resta marcata con i dati, esito invariato, un solo avviso`, () => {
     for (const status of [0, 3]) {
       const base = scenario({ caronte, onTool: writes, receipt: true, mutatorStatus: status });
-      const root = tmp();
+      const root = tmpDir('ub-metrics-');
       const f = fault(name, metricsPath, code);
       const r = scenario({ root, caronte, onTool: writes, receipt: true, mutatorStatus: status, deps: { fs: f } });
       assert.equal(r.status, base.status);
@@ -223,7 +213,7 @@ for (const [nome, caronte, name, code] of [
 }
 
 test('M8 con rm fallito la cartella parziale riceve di nuovo il marcatore', () => {
-  const root = tmp();
+  const root = tmpDir('ub-metrics-');
   const f = { ...fs, rmSync: (p, o) => { fs.rmSync(path.join(p, '.gitignore'), { force: true }); throw Object.assign(new Error('x'), { code: 'EBUSY' }); } };
   const r = scenario({ root, onTool: writes, deps: { fs: f } });
   assert.equal(read(root, '.metrics/.gitignore'), MARK);
@@ -244,7 +234,7 @@ test('M10 errori di preparazione: avviso e stesso esito', () => {
 });
 
 test('M10 ripresa fallita: tool su .metrics vuota e root pulita', () => {
-  const root = tmp();
+  const root = tmpDir('ub-metrics-');
   put(root, '.caronte/.metrics/mutate/old.edn', 'vecchio');
   let seen;
   const f = fault('renameSync', (a) => String(a[0]).includes(`${path.sep}.caronte${path.sep}.metrics`) && String(a[1]).endsWith(`${path.sep}.metrics`) && !String(a[1]).includes('.caronte'), 'EPERM');
@@ -256,10 +246,10 @@ test('M10 ripresa fallita: tool su .metrics vuota e root pulita', () => {
 });
 
 test('M12 con tool mancanti non si tocca nulla', () => {
-  const root = tmp();
+  const root = tmpDir('ub-metrics-');
   put(root, '.caronte/.metrics/mutate/c.edn', 'cache');
   const before = snap(path.join(root, '.caronte'));
-  const status = main(['--run', 'a.cjs'], { UB_TOOLS_DIR: tmp() }, () => {}, { spawn: () => ({ status: 0 }), platform: 'linux', exists: () => true, root });
+  const status = main(['--run', 'a.cjs'], { UB_TOOLS_DIR: tmpDir('ub-metrics-') }, () => {}, { spawn: () => ({ status: 0 }), platform: 'linux', exists: () => true, root });
   assert.equal(status, 1);
   assert.equal(exists(root, '.metrics'), false);
   assert.deepEqual(snap(path.join(root, '.caronte')), before);
@@ -271,8 +261,8 @@ function git(root, ...args) {
 
 for (const caronte of [false, true]) {
   test(`M9 git resta pulito anche a meta esecuzione (caronte=${caronte})`, posix, () => {
-    const root = tmp();
-    const tools = tmp();
+    const root = tmpDir('ub-metrics-');
+    const tools = tmpDir('ub-metrics-');
     const log = path.join(tools, 'git.log');
     for (const t of ['crapper', 'dryer', 'mutator']) {
       fs.mkdirSync(path.join(tools, t));

@@ -259,3 +259,14 @@ test('bail-runner: ENOSPC restituisce 1, altro codice rilanciato', () => {
   assert.deepEqual(msgs, ['boom\n']);
   assert.throws(() => bail.run(['a.test.js'], { UB_BAIL_TMP: base }, { fs: failing('EACCES'), spawn }), /boom/);
 });
+
+test('rules: le tabelle annidate sono congelate', () => {
+  const rules = require(path.join(root, '.claude', 'routing', 'rules.cjs'));
+  assert.ok(Object.isFrozen(rules));
+  assert.ok(Object.isFrozen(rules.RUNNERS));
+  assert.ok(Object.isFrozen(rules.RUNNERS.node));
+  assert.ok(Object.isFrozen(rules.RUNNERS.node.prefix));
+  assert.ok(Object.isFrozen(rules.TS_MAP));
+  assert.ok(Object.isFrozen(rules.TS_MAP['.js']));
+  assert.ok(Object.isFrozen(rules.OPAQUE));
+});

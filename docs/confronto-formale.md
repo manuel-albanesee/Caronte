@@ -67,3 +67,72 @@ TLA+ e Z3 non sono usati qui: i confronti sono differenze tra insiemi finiti e n
 ## Scelta di riuso nella delega
 
 Scelta di riuso nella delega: controllo sintattico senza stato né concorrenza. Bastano i test di esempio; un modello formale non aggiunge garanzie.
+
+## Giro completo finale
+
+Il 27 e 28 dicembre 2026 abbiamo misurato i 24 file di codice della Software Factory che il giro della verifica formale (`docs/Caronte_Verifica_formale_Rapporto.md`, 47 file) non aveva misurato. Il valore massimo di Crapper è 9, sotto il limite di 10.
+
+Per ogni file la tabella dà i mutanti totali, quelli uccisi dai test che c'erano già, quelli uccisi dai test nuovi e gli equivalenti. Ogni riga somma al totale del file.
+
+| File | Mutanti | Uccisi dai test esistenti | Uccisi dai test nuovi | Equivalenti |
+|---|---|---|---|---|
+| `lint-notice.cjs` | 18 | 18 | 0 | 0 |
+| `rules.cjs` | 3 | 1 | 2 | 0 |
+| `runners.cjs` | 101 | 101 | 0 | 0 |
+| `requirements.cjs` | 102 | 100 | 0 | 2 |
+| `criteria-proof.cjs` | 212 | 212 | 0 | 0 |
+| `lint-receipt.cjs` | 58 | 58 | 0 | 0 |
+| `quality-receipt.cjs` | 451 | 450 | 0 | 1 |
+| `criteria/queries.cjs` | 23 | 23 | 0 | 0 |
+| `java-quality/queries.cjs` | 3 | 3 | 0 | 0 |
+| `py-quality/queries.cjs` | 9 | 9 | 0 | 0 |
+| `ts-quality/queries.cjs` | 9 | 9 | 0 | 0 |
+| `analyzers.cjs` | 3 | 3 | 0 | 0 |
+| `eslint-rules.cjs` | 3 | 3 | 0 | 0 |
+| `eslint-runner.cjs` | 9 | 8 | 0 | 1 |
+| `lint-backlog.cjs` | 90 | 86 | 1 | 3 |
+| `lint-compare.cjs` | 67 | 67 | 0 | 0 |
+| `lint-tools.cjs` | 120 | 119 | 0 | 1 |
+| `lint.cjs` | 137 | 136 | 1 | 0 |
+| `ruff-rules.cjs` | 0 | 0 | 0 | 0 |
+| `ruff-runner.cjs` | 29 | 29 | 0 | 0 |
+| `spotbugs-rules.cjs` | 0 | 0 | 0 | 0 |
+| `spotbugs-runner.cjs` | 79 | 79 | 0 | 0 |
+| `bail-runner.cjs` | 36 | 36 | 0 | 0 |
+| `ub-quality.cjs` | 632 | 628 | 0 | 4 |
+| Totale | 2194 | 2178 | 4 | 12 |
+
+`ruff-rules.cjs` e `spotbugs-rules.cjs` contengono solo tabelle: non hanno mutanti, nessun sopravvissuto. In ogni altro file nessun mutante resta senza test: 2178 sono uccisi dai test esistenti, 4 da tre test nuovi e 12 sono equivalenti.
+
+### Test nuovi
+
+- `rules.cjs:9` (due mutanti): `rules: le tabelle annidate sono congelate`, in `tests/ub-runners.test.cjs`.
+- `lint-backlog.cjs:44`: `withEntries: un elenco con una sola voce conta`, in `tests/lint-backlog.test.cjs`.
+- `lint.cjs:104`: `readFiles: file non leggibile diventa fatal alla riga 1 colonna 1`, in `tests/lint.test.cjs`.
+
+Ogni test è stato provato mettendo il mutante in una copia del progetto: fallisce con il mutante e passa senza. Il mutante `bail-runner.cjs:82` era già ucciso da `tests/ub-runners-python.test.cjs`, che mancava tra i test scelti per la misura.
+
+### Equivalenti
+
+- `requirements.cjs:42` (due mutanti): motivati in `.icm/requisiti-versione`.
+- `eslint-runner.cjs:62`: provato con ESLint vero, le due varianti danno la stessa risposta.
+- `lint-backlog.cjs:72` (due mutanti): i percorsi sono sempre diversi e l'ordinamento guarda solo il segno.
+- `lint-backlog.cjs:120`: chi scrive la memoria mette sempre `version: 1`.
+- `lint-tools.cjs:311`: lo zip esiste sempre, è appena stato letto.
+- `ub-quality.cjs:36`: tutte le estensioni ammesse dal kit sono accettate anche da Dryer.
+- `ub-quality.cjs:240`: `0 || 0` e `0 ?? 0` danno 0; il valore è un numero o assente.
+- `ub-quality.cjs:412`: il file di copertura è cancellato prima del giro, quindi l'esito resta comunque negativo.
+- `ub-quality.cjs:422` (`force`): la cartella è appena stata creata.
+- `quality-receipt.cjs:576` (`block[1]` letto come `block[0]`): il testo in più è solo il tag `<modules>`, che la ricerca di `<module>` non trova.
+
+### Copie tolte e rimaste
+
+Abbiamo tolto dieci funzioni di aiuto copiate in sei file di test e le abbiamo sostituite con `put` e `tmpDir` di `tests/helpers/lint-fixture.cjs`. Le coppie viste da Dryer in quei file passano da 17 a 0. Il codice di produzione non è cambiato. `put` ora accetta un testo assente e scrive un file vuoto.
+
+Restano `tmp` e `mk` in `tests/ub-quality.test.cjs`, `git` in `tests/lint-compare.test.cjs` e `tests/quality-receipt-runners.test.cjs`, più le copie di aiuti nei test di altri lavori.
+
+### Limiti
+
+- I due file più grandi, `ub-quality.cjs` e `quality-receipt.cjs`, sono misurati in due passaggi: prima con i test veloci, poi con quelli lenti sui soli mutanti rimasti. Per `quality-receipt.cjs` il secondo passaggio esegue solo i test che toccano la riga cambiata.
+- Il mutator misura solo funzioni con nome: tabelle e funzioni anonime restano fuori.
+- I 660 mutanti non scoperti su codice precedente, elencati nel rapporto della verifica formale, non rientrano in questo giro.

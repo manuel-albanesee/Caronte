@@ -1,5 +1,12 @@
 # Changelog
 
+## Giro completo finale della Software Factory
+
+- Misurati i 24 file della Software Factory rimasti fuori dal giro formale: 2194 mutanti, 2178 uccisi dai test esistenti, 4 da tre test nuovi (`rules.cjs`, `lint-backlog.cjs`, `lint.cjs`) e 12 equivalenti motivati. Crapper al massimo 9.
+- Tolte dieci funzioni di aiuto copiate in sei file di test, ora si usano `put` e `tmpDir` di `tests/helpers/lint-fixture.cjs`. Le coppie viste da Dryer in quei file passano da 17 a 0.
+- `put` accetta un testo assente e scrive un file vuoto.
+- Il dettaglio per file è in `docs/confronto-formale.md`, sezione «Giro completo finale». Il codice di produzione non è cambiato.
+
 ## Regole di conferma e hook RTK autonomi
 
 - Le 8 regole ask con asterisco interno usavano il suffisso `:*`. Claude Code 2.1.358 lo tratta come testo letterale, quindi il comando `apply` di `delivery.cjs` partiva senza conferma se un'altra regola lo consentiva. Ora la forma è `apply*`.

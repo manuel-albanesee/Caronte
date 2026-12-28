@@ -569,3 +569,13 @@ test('cli expected: senza argomenti ESLint, ruff Ruff, due argomenti o nome igno
     assert.deepEqual(u.lines.out, []);
   }
 });
+
+test('readFiles: file non leggibile diventa fatal alla riga 1 colonna 1', () => {
+  const root = project({ 'a.js': 'x\n' });
+  const r = lint.readFiles(root, ['a.js', 'manca.js']);
+  assert.equal(r.sent.length, 1);
+  assert.equal(r.fatal.length, 1);
+  assert.equal(r.fatal[0].line, 1);
+  assert.equal(r.fatal[0].column, 1);
+  assert.equal(r.fatal[0].ruleId, 'fatal');
+});

@@ -3,33 +3,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
 const cli = path.join(__dirname, '..', 'tools', 'ub-quality', 'ub-quality.cjs');
 const crypto = require('node:crypto');
 const { main, selectTests, normalizeLcov, parseTsc } = require(cli);
 const rules = require('../.claude/routing/rules.cjs');
-const { checkOutput } = require('./helpers/lint-fixture.cjs');
+const { checkOutput, put, tmpDir } = require('./helpers/lint-fixture.cjs');
 
 const BASE_COMMIT = 'a'.repeat(40);
 const { keptModel } = require('../formal/ts-quality/queries.cjs');
 
-const MADE = [];
-function mkdir(prefix) {
-  const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
-  MADE.push(d);
-  return d;
-}
-test.after(() => { for (const d of MADE) fs.rmSync(d, { recursive: true, force: true }); });
-
-function put(root, rel, text = '') {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
-}
-
 function project(files) {
-  const root = mkdir('ub-select-');
+  const root = tmpDir('ub-select-');
   for (const [rel, text] of Object.entries(files)) put(root, rel, text);
   return root;
 }
@@ -237,7 +223,7 @@ function pairsOf(kind) {
 
 test('C05b: selectTests coincide con keptModel per ogni tipo e coppia di estensioni', () => {
   const ast = parseSmt(keptModel(rules));
-  const base = mkdir('ub-c05b-');
+  const base = tmpDir('ub-c05b-');
   const diffs = [];
   let n = 0;
   const t0 = Date.now();
@@ -283,7 +269,7 @@ function tscRun({ tsc, withTsc = true, tsconfig = true, files = ['src/a.ts', 'te
   if (withTsc) put(root, TSC_FILE, '');
   for (const [rel, text] of Object.entries(extraFiles)) put(root, rel, text);
   if (tsconfig) put(root, 'tsconfig.json', '{}');
-  const toolsDir = mkdir('ub-tools-');
+  const toolsDir = tmpDir('ub-tools-');
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(toolsDir, t));
   const calls = [];
   const lines = [];
