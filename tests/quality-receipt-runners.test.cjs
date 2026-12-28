@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const qr = require('../.claude/routing/quality-receipt.cjs');
-const { writeLint } = require('./helpers/lint-fixture.cjs');
+const { writeLint, put } = require('./helpers/lint-fixture.cjs');
 const rules = require('../.claude/routing/rules.cjs');
 
 const DIR = '.icm/r/02';
@@ -22,11 +22,6 @@ const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 function git(cwd, ...args) {
   const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-}
-
-function put(root, rel, text) {
-  fs.mkdirSync(path.dirname(path.resolve(root, rel)), { recursive: true });
-  fs.writeFileSync(path.resolve(root, rel), text);
 }
 
 const read = (root, rel) => fs.readFileSync(path.resolve(root, rel));

@@ -3,39 +3,25 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
 const cli = path.join(__dirname, '..', 'tools', 'ub-quality', 'ub-quality.cjs');
 const { main, withCoverageDir, lcovPath } = require(cli);
-const { checkOutput } = require('./helpers/lint-fixture.cjs');
+const { checkOutput, put, tmpDir } = require('./helpers/lint-fixture.cjs');
 
 const BASE_COMMIT = 'a'.repeat(40);
 const FREE = { bavail: 4e9, bsize: 1, files: 1e6, ffree: 1e6 };
 const LOW = { bavail: 5, bsize: 1, files: 1e6, ffree: 1e6 };
-const MADE = [];
-function mkdir(prefix) {
-  const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
-  MADE.push(d);
-  return d;
-}
-test.after(() => { for (const d of MADE) fs.rmSync(d, { recursive: true, force: true }); });
-
-function put(root, rel, text = '') {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
-}
-
 const SNAP = '{:source "src/a.cjs" :namespace "src.a" :forms [{:id "defn/a" :line 1 :end-line 1 :sites 1 :killed 1 :survived 0 :uncovered 0}]}\n';
 
 // Giro completo: il mutator finto esce con exits[n] e scrive lo snapshot se richiesto.
 function run({ exits = [0], stdout = '', ranges = 'new', snapshot = true, lowAfter = 0 } = {}) {
-  const root = mkdir('ub-mut-');
+  const root = tmpDir('ub-mut-');
   put(root, 'src/a.cjs', 'module.exports = 1;\n');
   put(root, 'tests/a.test.cjs', 'x\n');
   put(root, 'phase/output/review.json', JSON.stringify({ baseCommit: BASE_COMMIT, files: [{ path: 'src/a.cjs', ranges }] }));
   put(root, 'run.json', JSON.stringify({ stages: [{ id: '02', contract: 'phase/CONTEXT.md', inputs: [], outputs: [] }] }));
-  const toolsDir = mkdir('ub-tools-');
+  const toolsDir = tmpDir('ub-tools-');
   for (const t of ['crapper', 'dryer', 'mutator']) fs.mkdirSync(path.join(toolsDir, t));
   put(toolsDir, 'mutator/src/mutator/engine.py', 'x = 1\n');
   const calls = [];
@@ -70,7 +56,7 @@ const mutOf = (r) => r.quality.files.find((f) => f.path === 'src/a.cjs').mutatio
 const hasLine = (r, text) => r.lines.some((l) => l.includes(text));
 
 test('withCoverageDir: toglie le cartelle create durante fn, lascia quelle preesistenti', () => {
-  const fresh = mkdir('ub-cov-');
+  const fresh = tmpDir('ub-cov-');
   const mid = withCoverageDir(fresh, () => {
     fs.mkdirSync(path.dirname(lcovPath(fresh, 'node')), { recursive: true });
     fs.writeFileSync(lcovPath(fresh, 'node'), 'x');
@@ -78,7 +64,7 @@ test('withCoverageDir: toglie le cartelle create durante fn, lascia quelle prees
   });
   assert.equal(mid, 7);
   assert.equal(fs.existsSync(path.dirname(lcovPath(fresh, 'node'))), false);
-  const old = mkdir('ub-cov-');
+  const old = tmpDir('ub-cov-');
   fs.mkdirSync(path.dirname(lcovPath(old, 'node')), { recursive: true });
   fs.writeFileSync(path.join(path.dirname(lcovPath(old, 'node')), 'tieni.txt'), 'k');
   withCoverageDir(old, () => fs.writeFileSync(lcovPath(old, 'node'), 'x'));
