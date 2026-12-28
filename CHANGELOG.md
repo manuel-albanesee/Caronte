@@ -1,5 +1,13 @@
 # Changelog
 
+## Un solo diniego con tutti i requisiti mancanti del brief
+
+- Un brief negato riceve un solo diniego. Il diniego si apre con il primo errore e aggiunge «Correggi insieme anche» con gli altri requisiti mancanti, per esempio `ECC_QUERY`, `INPUT_FILES` e `ROUTING`.
+- `INPUT_FILES` che non è JSON ora ha un messaggio comprensibile, che lo nomina.
+- Quando manca la classe, una nota indica per quali classi serve passare anche `model`.
+- Nessun controllo è allentato. La telemetria registra ancora un solo motivo.
+- Limite: l'obbligo di una fase ICM per scrivere e lo stop dopo due correzioni fallite sono ancora segnalati da soli. Con una fase ICM errata, i problemi di `ROUTING` e di modello compaiono dopo averla corretta.
+
 ## Giro completo finale della Software Factory
 
 - Misurati i 24 file della Software Factory rimasti fuori dal giro formale: 2194 mutanti, 2178 uccisi dai test esistenti, 4 da tre test nuovi (`rules.cjs`, `lint-backlog.cjs`, `lint.cjs`) e 12 equivalenti motivati. Crapper al massimo 9.
