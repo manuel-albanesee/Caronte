@@ -33,34 +33,32 @@ function coversBash(group) {
   }
 }
 
-function pruneGroup(group, hooks) {
-  return hooks.length === group.hooks.length ? group : { ...group, hooks };
-}
-
 function note(report, key, file) {
   const list = (report[key] ??= []);
   if (!list.includes(file)) list.push(file);
+}
+
+// Un gruppo che copre Bash: toglie gli hook RTK puri. Restituisce il gruppo da tenere (null se resta vuoto), gli hook tolti e se restano hook RTK combinati.
+function stripGroup(group) {
+  if (!coversBash(group) || !Array.isArray(group.hooks)) return { group, removed: 0, manual: false };
+  const hooks = group.hooks.filter(hook => !isPureRtkHook(hook));
+  const removed = group.hooks.length - hooks.length;
+  const manual = hooks.some(isAutonomousRtkHook);
+  if (!hooks.length && removed) return { group: null, removed, manual };
+  return { group: removed ? { ...group, hooks } : group, removed, manual };
 }
 
 // Toglie dai gruppi che coprono Bash gli hook RTK puri; i combinati restano e si segnalano.
 function retireRtkHooks(settings, file, report) {
   const groups = settings?.hooks?.PreToolUse;
   if (!Array.isArray(groups)) return 0;
-  let removed = 0;
-  let manual = false;
-  const kept = [];
-  for (const group of groups) {
-    if (!coversBash(group) || !Array.isArray(group.hooks)) { kept.push(group); continue; }
-    const hooks = group.hooks.filter(hook => !isPureRtkHook(hook));
-    removed += group.hooks.length - hooks.length;
-    manual ||= hooks.some(isAutonomousRtkHook);
-    if (hooks.length || !(group.hooks.length - hooks.length)) kept.push(pruneGroup(group, hooks));
-  }
+  const results = groups.map(stripGroup);
+  const removed = results.reduce((sum, result) => sum + result.removed, 0);
   if (removed) {
-    settings.hooks.PreToolUse = kept;
+    settings.hooks.PreToolUse = results.filter(result => result.group).map(result => result.group);
     note(report, 'removed', file);
   }
-  if (manual) note(report, 'manual', file);
+  if (results.some(result => result.manual)) note(report, 'manual', file);
   return removed;
 }
 

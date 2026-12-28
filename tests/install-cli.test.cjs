@@ -193,6 +193,8 @@ test('caronte update: righe Headroom, assenza e hint', async t => {
   assert.deepEqual(lines(absent), ['Caronte | Headroom assente: esegui caronte install-project per installarlo.']);
   const unreadable = await run({ headroom: { version: null }, headroomCli: { version: null } });
   assert.deepEqual(lines(unreadable), ['Caronte | Headroom: non gestito dal kit qui (assente o installato esternamente).']);
+  const keyless = await run({ headroomCli: { version: null } });
+  assert.deepEqual(lines(keyless), ['Caronte | Headroom: non gestito dal kit qui (assente o installato esternamente).']);
 });
 test('caronte update: ritiro dell’hook RTK autonomo', async t => {
   const cwd = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-update-')));

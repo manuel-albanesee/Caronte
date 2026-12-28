@@ -1,12 +1,16 @@
 const fs = require('node:fs');
 
+function isShellEvent(event) {
+  return event.hook_event_name === 'PreToolUse' && ['Bash', 'PowerShell'].includes(event.tool_name) &&
+    typeof event.tool_input?.command === 'string';
+}
+
 // PreToolUse su Bash: GateGuard ECC, se attivo, decide prima dell'esecuzione. Caronte non usa più RTK:
 // l'output lo comprime Headroom. Il nome del file resta perché le registrazioni già installate puntano qui;
 // il loro terzo argomento (l'eseguibile rtk) è ignorato.
 async function run(input, gate, env = process.env) {
   const event = JSON.parse(input);
-  if (event.hook_event_name !== 'PreToolUse' || !['Bash', 'PowerShell'].includes(event.tool_name) ||
-      typeof event.tool_input?.command !== 'string') {
+  if (!isShellEvent(event)) {
     throw Error('Expected a Claude Code Bash or PowerShell PreToolUse event.');
   }
   // GateGuard valuta solo eventi Bash.
