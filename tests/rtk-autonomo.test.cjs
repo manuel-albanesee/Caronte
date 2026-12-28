@@ -471,7 +471,7 @@ test('prepareGateGuard: settings senza hooks propongono la registrazione come pr
 
 // startupMessage
 const TEL_ON = 'Caronte: telemetria locale attiva nei metadati Git del worktree; copre questa sessione e i suoi subagent. Registra esiti e conteggi, non prompt o codice. Disattiva con /caronte-telemetry-off';
-const TEL_OFF = 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on.';
+const TEL_OFF = 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on';
 const FIRST_INDEX = 'FastSkillRetrieval: primo indice di skill, agent e comandi in costruzione in background (circa 3 minuti). Poi si aggiorna da solo quando cambia qualcosa';
 const PENDING_TAIL = ': si installano al prossimo caronte start (oppure con caronte update a sessione chiusa)';
 const idle = { started: false, firstBuild: false };
@@ -524,4 +524,52 @@ test('retireRtkHooks: un solo gruppo Write con comando combinato rtk non cambia 
   const settings = withGroups(group('Write', cmd('log.sh && rtk hook claude')));
   assert.equal(setup.retireRtkHooks(settings, 'f', report), 0);
   assert.deepEqual(report, {});
+});
+
+// hook di avvio come processo
+const SYNC_HOOK = path.join(root, '.claude', 'hooks', 'sync-dependencies.cjs');
+function runSync(t, input, { project = true, dir = temporary(t), home = temporary(t) } = {}) {
+  const env = { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: home };
+  delete env.FSR_HOME;
+  delete env.CARONTE_HEADROOM_PATH;
+  if (project) env.CLAUDE_PROJECT_DIR = dir; else delete env.CLAUDE_PROJECT_DIR;
+  return spawnSync(process.execPath, [SYNC_HOOK], { input, encoding: 'utf8', env, cwd: dir });
+}
+
+test('sync-dependencies come processo: startup, resume, clear e JSON non valido', t => {
+  const expected = TEL_OFF + '. Caronte: GateGuard non configurato.';
+  for (const source of ['startup', 'resume']) {
+    const result = runSync(t, JSON.stringify({ source }));
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assert.deepEqual(JSON.parse(result.stdout), { systemMessage: expected });
+  }
+  const clear = runSync(t, JSON.stringify({ source: 'clear' }));
+  assert.equal(clear.status, 0);
+  assert.equal(clear.stdout, '');
+  const bad = runSync(t, 'non json');
+  assert.equal(bad.status, 0);
+  assert.equal(bad.stdout, '');
+  assert.match(bad.stderr, /^Aggiornamento dipendenze del kit: /);
+});
+
+test('sync-dependencies come processo: senza CLAUDE_PROJECT_DIR usa il cwd dell’evento', t => {
+  const { gate } = gateFixture(t);
+  const dir = temporary(t);
+  writeJson(path.join(dir, '.claude', 'settings.local.json'), withGroups(gateHookGroup(gate)));
+  const result = runSync(t, JSON.stringify({ source: 'startup', cwd: dir }), { project: false, dir: temporary(t) });
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  assert.deepEqual(JSON.parse(result.stdout), { systemMessage: TEL_OFF + '. Caronte: GateGuard configurato.' });
+});
+
+test('run: evento Bash senza tool_input è rifiutato', async () => {
+  const input = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash' });
+  await assert.rejects(gateRtk.run(input, () => { throw Error('non deve essere chiamato'); }, {}), /Expected a Claude Code/);
+});
+
+test('gateGuardStatus: un hook null accanto a GateGuard è ignorato', t => {
+  const { gate } = gateFixture(t);
+  const f = statusFixture(t, withGroups(group('^Bash$', null, gateHookGroup(gate).hooks[0])));
+  assert.equal(gateGuardStatus(f.dir, f.env), 'configurato');
 });

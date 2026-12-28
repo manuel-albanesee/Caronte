@@ -61,7 +61,7 @@ function updateMessages(result) {
 function telemetryMessage(enabled) {
   return enabled
     ? 'Caronte: telemetria locale attiva nei metadati Git del worktree; copre questa sessione e i suoi subagent. Registra esiti e conteggi, non prompt o codice. Disattiva con /caronte-telemetry-off'
-    : 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on.';
+    : 'Caronte: telemetria locale disattivata per questo worktree. Riattiva con /caronte-telemetry-on';
 }
 
 // Messaggio di avvio: telemetria, GateGuard, aggiornamenti e primo indice, in quest'ordine.
