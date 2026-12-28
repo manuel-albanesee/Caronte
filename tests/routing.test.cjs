@@ -329,7 +329,7 @@ test('caronte start launches Headroom directly and forwards Claude options', t =
   const headroomFile = fixtureExecutable(path.join(root, 'tools with spaces', 'headroom' + exeSuffix));
   write(root, '.claude/settings.local.json', JSON.stringify({ env: { CARONTE_HEADROOM_PATH: headroomFile } }));
   const options = ['--verbose', '--resume', 'session id'];
-  function start(args, selected = headroomFile, status = 23, expectedArgs = ['wrap', 'claude', ...args]) {
+  function start(args, selected = headroomFile, status = 23, expectedArgs = ['wrap', 'claude', ...args], helpArgs = ['wrap', 'claude', '--help']) {
     const invocationsFile = path.join(root, 'headroom-invocations');
     fs.rmSync(invocationsFile, { force: true });
     const result = spawnSync(process.execPath, [path.join(kit, 'caronte.cjs'), 'start', ...args], {
@@ -342,7 +342,7 @@ test('caronte start launches Headroom directly and forwards Claude options', t =
     assert.equal(result.status, status, result.stderr);
     assert.ok(result.stderr.includes('da ' + selected), result.stderr);
     if (status === 23) {
-      assert.equal(fs.readFileSync(invocationsFile, 'utf8'), JSON.stringify(expectedArgs) + '\n');
+      assert.equal(fs.readFileSync(invocationsFile, 'utf8'), JSON.stringify(helpArgs) + '\n' + JSON.stringify(expectedArgs) + '\n');
     } else {
       assert.equal(fs.existsSync(invocationsFile), false);
     }
@@ -358,11 +358,12 @@ test('caronte start launches Headroom directly and forwards Claude options', t =
   const failed = start(options, blocked, 1);
   assert.match(failed.stderr, win ? /(?:UNKNOWN|EFTYPE|EPERM)/ : /Avvio di Headroom fallito: .*EACCES/);
   const pythonArgs = ['-I', '-c', 'from headroom.cli import main; main()', 'wrap', 'claude', ...options];
-  const python = start([`--headroom-python=${headroomFile}`, ...options], headroomFile, 23, pythonArgs);
+  const pythonHelp = ['-I', '-c', 'from headroom.cli import main; main()', 'wrap', 'claude', '--help'];
+  const python = start([`--headroom-python=${headroomFile}`, ...options], headroomFile, 23, pythonArgs, pythonHelp);
   assert.match(python.stderr, /Avvio Headroom tramite Python/);
   assert.deepEqual(JSON.parse(python.stdout), { args: pythonArgs, memory: 'none' });
   const uvPython = fixtureExecutable(path.join(root, 'uv tools', 'headroom-ai', win ? 'Scripts' : 'bin', 'python' + exeSuffix));
-  const detected = start(['--headroom-python', ...options], uvPython, 23, pythonArgs);
+  const detected = start(['--headroom-python', ...options], uvPython, 23, pythonArgs, pythonHelp);
   assert.deepEqual(JSON.parse(detected.stdout), { args: pythonArgs, memory: 'none' });
   fs.rmSync(blocked);
   const fallback = start(options);
