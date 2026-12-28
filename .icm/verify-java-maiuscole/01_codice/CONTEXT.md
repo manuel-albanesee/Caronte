@@ -23,8 +23,9 @@ vincolante è decisione.md: questo contratto rimanda, non riassume.
   `F09 T19: TLA+ e Z3...` (C6).
 - `CHANGELOG.md`: nuova prima sezione `## ...` che nomina Java e maiuscole, con i limiti.
 
-I quattro file che tornano come in f905118d sono tra gli output della fase perché il ripristino
-è una scrittura; il verify li confronta con f905118d.
+I quattro file che tornano come in f905118d sono già identici a f905118d e non sono tra gli
+output della fase (la ricevuta rifiuta output senza righe cambiate); il verify li confronta
+con f905118d.
 
 ## Chi scrive cosa
 - Worker: implementazione-sonnet (o ecc-tdd-guide), in TDD: prima `tests/install-verify.test.cjs`
@@ -36,7 +37,8 @@ I quattro file che tornano come in f905118d sono tra gli output della fase perch
   solo il primo entra in ricevuta, mutator e `--tests`.
 
 ## Output
-- I file elencati in `run.json` per questa fase.
+- I file elencati in `run.json` per questa fase (senza `auto-update.cjs`, `rollback.cjs`,
+  `update-cli.cjs`, `tests/repository-setup.test.cjs`, identici a f905118d).
 - `output/quality.json`, `output/review.json`.
 - `output/verify-java-maiuscole-001/handoff.md`: log di azioni e motivi e la riga
   `Dryer: <T> coppie toccate, <M> motivate, <U> non toccate, log <12 hex>`.

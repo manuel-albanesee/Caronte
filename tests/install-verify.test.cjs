@@ -79,6 +79,13 @@ test('planFormal: Java si legge da tools.java del vero check', t => {
   assert.match(without.warning, /Java 11/);
 });
 
+test('planFormal: con un solo strumento presente lo stato è planned', () => {
+  const onlyZ3 = planFormal({ tools: { check: () => ({ tools: { z3: '/z3', jar: null, java: 'java' } }) } });
+  assert.deepEqual(onlyZ3, { status: 'planned', z3: 'present', tla: 'planned', java: 'present' });
+  const onlyJar = planFormal({ tools: { check: () => ({ tools: { z3: null, jar: '/tla.jar', java: 'java' } }) } });
+  assert.deepEqual(onlyJar, { status: 'planned', z3: 'planned', tla: 'present', java: 'present' });
+});
+
 // ---------------------------------------------------------------- registro dei plugin ECC
 function eccCopy(t, valid = true) {
   const dir = tempDir(t);
@@ -137,7 +144,7 @@ test('planEcc: registro senza voci valide lascia il checkout del progetto', t =>
   const install = eccCopy(t);
   const registries = [
     entries([null]), () => ({ 'ecc@ecc': { scope: 'user', installPath: install } }), () => ({ 'ecc@ecc': 'x' }),
-    () => ({}), '{non json', 'null', null,
+    () => ({}), '{}', '{non json', 'null', null,
   ];
   for (const registry of registries) assert.notEqual(eccScenario(t, registry).status, 'external');
 });
