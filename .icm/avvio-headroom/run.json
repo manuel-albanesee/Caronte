@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "runId": "avvio-headroom-001",
+  "objective": "caronte start non deve più far scrivere a Headroom (fino alla 0.33.0) l'hook autonomo `rtk hook claude` nei settings utente, che rompe la sequenza GateGuard → RTK di install-project. start in caronte.cjs diventa una riga che chiama startHeadroom di headroom-setup.cjs; dopo startSync una prova `wrap claude --help` (timeout 10000, che se fallisce non blocca l'avvio) decide se aggiungere `--no-rtk` subito dopo `wrap claude`, rispettando scelte esplicite (--no-context-tool, --no-rtk, --context-tool[=x], HEADROOM_CONTEXT_TOOL diverso da rtk). Base Git 21f7641, decisione in input/decisione.md (D1-D8, T1-T10, c1-c4), fatti in input/fatti.md. Solo test mirati, crapper e mutator light; niente suite completa in locale.",
+  "stages": [
+    {
+      "id": "01_codice",
+      "objective": "D1-D8: funzioni esportate in headroom-setup.cjs (startHeadroom, startDependencies, splitPythonOption, launchEnvironment, needsContextGuard, supportsNoRtk, headroomLaunchArgs, reportSync, exitCodeFor), ciascuna sotto CRAP 10; start in caronte.cjs di una riga e describe tolta; tests/routing.test.cjs aggiornato solo nel confronto di D8; T1-T10 in tests/headroom-start.test.cjs; tests/auto-update.test.cjs invariato.",
+      "contract": ".icm/avvio-headroom/01_codice/CONTEXT.md",
+      "inputs": [
+        ".icm/avvio-headroom/input/decisione.md",
+        ".icm/avvio-headroom/input/fatti.md",
+        "tests/auto-update.test.cjs",
+        "tests/dependencies.test.cjs",
+        "tests/formal-doctor.test.cjs",
+        "tests/install-distribution.test.cjs",
+        "tests/rtk-autonomo.test.cjs"
+      ],
+      "outputs": [
+        "caronte.cjs",
+        "headroom-setup.cjs",
+        "tests/routing.test.cjs",
+        "tests/headroom-start.test.cjs",
+        ".icm/avvio-headroom/01_codice/output/quality.json",
+        ".icm/avvio-headroom/01_codice/output/review.json",
+        ".icm/avvio-headroom/01_codice/output/avvio-headroom-001/handoff.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),path=require('path'),cp=require('child_process');const B='21f7641',CA='caronte.cjs',HS='headroom-setup.cjs',RT='tests/routing.test.cjs',AU='tests/auto-update.test.cjs',TH='tests/headroom-start.test.cjs',HO='.icm/avvio-headroom/01_codice/output/avvio-headroom-001/handoff.md';const NL=String.fromCharCode(10),CR=String.fromCharCode(13);const norm=t=>String(t).split(CR+NL).join(NL);const fail=m=>{console.error('verify 01: '+m);process.exit(1)};const git=a=>cp.execFileSync('git',a,{maxBuffer:1<<26}).toString();const read=f=>fs.existsSync(f)?norm(fs.readFileSync(f,'utf8')):fail(f+' assente');if(cp.spawnSync('git',['diff','--quiet',B,'--',AU]).status!==0)fail(AU+' diverso da '+B+' (c3)');const added=norm(git(['diff','-U0',B,'--',RT])).split(NL).filter(l=>l.startsWith('+')&&!l.startsWith('+++'));const bad=added.filter(l=>/skip|todo|[.]only/i.test(l));if(bad.length)fail(RT+': righe aggiunte con skip/todo/only (c1, c3): '+bad.join(' | '));const count=t=>t.split('test(').length-1;const cb=count(norm(git(['show',B+':'+RT]))),cc=count(read(RT));if(cb!==cc)fail(RT+': test( '+cc+' contro '+cb+' a '+B+' (c3)');const ca=read(CA);const st=ca.split(NL).filter(l=>l.startsWith('async function start('));if(st.length!==1||!st[0].includes('startHeadroom(')||!st[0].trim().endsWith('}'))fail('start in '+CA+' non e una riga che chiama startHeadroom (D6)');if(/^const describe *=/m.test(ca))fail('describe ancora definita in '+CA+' (D6)');const h=require(path.resolve(HS));for(const k of ['startHeadroom','startDependencies','splitPythonOption','launchEnvironment','needsContextGuard','supportsNoRtk','headroomLaunchArgs','reportSync','exitCodeFor'])if(typeof h[k]!=='function')fail(HS+' non esporta la funzione '+k);if(h.exitCodeFor(23,null)!==23||h.exitCodeFor(null,'SIGINT')!==130||h.exitCodeFor(null,null)!==1)fail('exitCodeFor diverso da decisione.md (T9)');const help='  --no-context-tool, --no-rtk  Skip CLI context-tool setup';if(h.supportsNoRtk({status:0,stdout:help,stderr:''})!==true||h.supportsNoRtk({status:0,stdout:'',stderr:help})!==true||h.supportsNoRtk({status:0,stdout:'  --verbose  More output',stderr:''})!==false||h.supportsNoRtk({status:0,stdout:'  --no-rtkx',stderr:''})!==false)fail('supportsNoRtk non segue D1 (T1, T2)');const tt=read(TH);for(const x of ['startHeadroom','headroomLaunchArgs','--no-rtk','--help','ETIMEDOUT','EACCES','lean-ctx','10000'])if(!tt.includes(x))fail(TH+' non cita '+x+' (T1-T9)');if(/[.]skip|[.]todo|skip:|todo:/.test(tt))fail(TH+' contiene test saltati (c1)');if(!/^Dryer: [0-9]+ coppie toccate, [0-9]+ motivate, [0-9]+ non toccate, log [0-9a-f]{12}/m.test(read(HO)))fail('handoff senza riga Dryer nel formato richiesto');const t=cp.spawnSync(process.execPath,['--test',TH,RT,AU,'tests/dependencies.test.cjs','tests/formal-doctor.test.cjs','tests/install-distribution.test.cjs','tests/rtk-autonomo.test.cjs'],{stdio:'inherit'});if(t.status!==0)fail('test mirati falliti (c1)');const r=cp.spawnSync(process.execPath,['.claude/routing/quality-receipt.cjs','check','.icm/avvio-headroom/01_codice','--tests',TH],{stdio:'inherit'});if(r.status!==0)fail('ricevuta di qualita non valida (c2)');console.log('verify 01 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "02_documenti",
+      "objective": "Nuova prima sezione di CHANGELOG.md dopo il titolo: caronte start passa --no-rtk a Headroom quando l'aiuto lo offre (fino alla 0.33.0), rispetta le scelte esplicite e non si blocca se la prova fallisce; Limite: un hook già scritto non viene tolto, headroom wrap claude lanciato senza Caronte non è protetto, un avvio di Headroom in più (circa 0,3 s). Resto del file identico a 21f7641.",
+      "contract": ".icm/avvio-headroom/02_documenti/CONTEXT.md",
+      "inputs": [
+        ".icm/avvio-headroom/input/decisione.md",
+        ".icm/avvio-headroom/input/fatti.md",
+        ".icm/avvio-headroom/01_codice/output/avvio-headroom-001/handoff.md",
+        "tests/regole-sviluppo.test.cjs"
+      ],
+      "outputs": [
+        "CHANGELOG.md",
+        ".icm/avvio-headroom/02_documenti/output/avvio-headroom-001/handoff.md"
+      ],
+      "dependsOn": [
+        "01_codice"
+      ],
+      "profile": "implementazione-haiku",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const fs=require('fs'),cp=require('child_process');const B='21f7641',CL='CHANGELOG.md',HO='.icm/avvio-headroom/02_documenti/output/avvio-headroom-001/handoff.md';const NL=String.fromCharCode(10),CR=String.fromCharCode(13);const norm=t=>String(t).split(CR+NL).join(NL);const fail=m=>{console.error('verify 02: '+m);process.exit(1)};const base=norm(cp.execFileSync('git',['show',B+':'+CL],{maxBuffer:1<<26}).toString());if(!fs.existsSync(CL))fail(CL+' assente');const cur=norm(fs.readFileSync(CL,'utf8'));const i=base.indexOf(NL+'## ');if(i<0)fail('prima sezione di '+CL+' a '+B+' non trovata');const head=base.slice(0,i),rest=base.slice(i);if(!cur.startsWith(head)||!cur.endsWith(rest)||cur.length<=base.length)fail(CL+': il titolo o il resto del file non sono identici a '+B+', o manca la nuova sezione');const mid=cur.slice(head.length,cur.length-rest.length);if(!mid.startsWith(NL+'## ')||mid.split(NL+'## ').length!==2)fail(CL+': serve esattamente una nuova sezione ## prima di quelle di '+B);for(const x of ['caronte start','--no-rtk','0.33.0','Limite'])if(!mid.includes(x))fail('nuova sezione di '+CL+' senza '+x);if(!fs.existsSync(HO)||!fs.readFileSync(HO,'utf8').trim())fail('handoff assente o vuoto');const r=cp.spawnSync(process.execPath,['--test','tests/regole-sviluppo.test.cjs'],{stdio:'inherit'});if(r.status!==0)fail('tests/regole-sviluppo.test.cjs fallito');console.log('verify 02 ok')"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ]
+}
