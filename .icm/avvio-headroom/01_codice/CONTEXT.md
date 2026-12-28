@@ -81,7 +81,11 @@ c1-c4 di decisione.md. Il verify (in `run.json`, robusto a CRLF) fallisce se:
 - `supportsNoRtk` non riconosce l'aiuto della 0.28 in stdout o stderr, o lo riconosce in un aiuto
   senza l'opzione o con `--no-rtkx`;
 - `tests/headroom-start.test.cjs` manca, non cita `startHeadroom`, `headroomLaunchArgs`,
-  `--no-rtk`, `--help`, `ETIMEDOUT`, `EACCES`, `lean-ctx` e `10000`, o contiene test saltati;
+  `--no-rtk`, `--help`, `ETIMEDOUT`, `EACCES`, `lean-ctx` e `10000`, o contiene test saltati
+  (`.skip`, `.todo`, `skip:`, `todo:`) dopo aver tolto una sola volta l'occorrenza esatta
+  `t.skip('Windows blocca gli eseguibili non firmati su questa macchina.')`: è il salto di T8,
+  raggiungibile solo se Windows rifiuta l'eseguibile finto, con lo stesso criterio di
+  `tests/routing.test.cjs`;
 - l'handoff manca della riga `Dryer:` nel formato indicato;
 - i test mirati falliscono;
 - `node .claude/routing/quality-receipt.cjs check .icm/avvio-headroom/01_codice --tests tests/headroom-start.test.cjs`
