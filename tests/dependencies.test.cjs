@@ -336,7 +336,7 @@ test('runtime Headroom del progetto: la sola verifica e un runtime illeggibile n
   assert.deepEqual(await broken.run(), { changed: false, error: 'Runtime Headroom del progetto incompleto o con versione non riconosciuta.' });
 });
 
-const uvRun = (fake, t, apply, executable = fake.cli, platform = 'linux') =>
+const uvRun = (fake, t, apply, executable = fake.cli, platform = process.platform) =>
   sync(temp(t), { cache: null, get: fake.get, exec: fake.exec, platform, apply, env: { FSR_HOME: temp(t) }, headroomExecutable: executable }).then(result => result.headroomCli);
 const uvError = reason => 'Aggiornamento di Headroom con uv non riuscito: ' + reason + ' Chiudi le sessioni Headroom aperte e riprova.' +
   ' Se Headroom non si avvia più, chiudi le sessioni Headroom ed esegui: uv tool upgrade --reinstall headroom-ai';
