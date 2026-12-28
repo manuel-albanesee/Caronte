@@ -7,12 +7,12 @@ const { filePath } = require('./.claude/routing/icm.cjs');
 
 const location = require('./.claude/routing/caronte-home.cjs').relative.headroom;
 const legacyLocation = '.claude/vendor/headroom';
-const version = '0.44.0';
+const version = '0.46.0';
 const spec = {
   name: 'Headroom', location,
   repository: 'https://github.com/headroomlabs-ai/headroom.git',
   release: 'v' + version,
-  revision: 'b21479e0fa84db5f3e46bb79f96c962de4d5fdc6',
+  revision: 'af9f752c802aa9f249aa5be89e10f3f6bccb5623',
   shared: ['workspace', 'config'],
   validate: folder => /^name\s*=\s*"headroom-ai"\s*$/m.test(fs.readFileSync(path.join(folder, 'pyproject.toml'), 'utf8')),
 };
@@ -217,13 +217,7 @@ function launchEnvironment(root, settings, wrapOptions, base = process.env) {
   if (!wrapOptions.some(arg => ['--code-memory', '--serena', '--no-serena'].includes(arg.split('=')[0]))) {
     env.HEADROOM_CODE_MEMORY = 'none';
   }
-  return addRtkToPath(env, settings.env?.CARONTE_RTK_EXECUTABLE);
-}
-
-function addRtkToPath(env, rtk) {
-  if (!rtk || !path.isAbsolute(rtk) || !fs.existsSync(rtk)) return env;
-  const key = Object.keys(env).find(name => name.toLowerCase() === 'path') ?? 'PATH';
-  env[key] = [path.dirname(rtk), env[key]].filter(Boolean).join(path.delimiter);
+  if (String(env.HEADROOM_CONTEXT_TOOL ?? '').trim().toLowerCase() === 'rtk') delete env.HEADROOM_CONTEXT_TOOL;
   return env;
 }
 
@@ -291,9 +285,14 @@ function watchChild(child, log) {
   return child;
 }
 
-function selectExecutable(root, settings, python) {
+// Stesso ordine di `caronte start`: percorso salvato, ambiente, PATH, ~/.local/bin, progetto. Null se manca.
+function selectHeadroom(root, settings = readLocalSettings(root)) {
   const configured = settings.env?.CARONTE_HEADROOM_PATH ?? process.env.CARONTE_HEADROOM_PATH;
-  const executable = python ?? locateHeadroom(root, configured);
+  return locateHeadroom(root, configured) ?? null;
+}
+
+function selectExecutable(root, settings, python) {
+  const executable = python ?? selectHeadroom(root, settings);
   if (!executable) throw Error('Headroom assente. Esegui caronte install-project nella root del progetto.');
   return executable;
 }
@@ -315,6 +314,6 @@ async function startHeadroom(root, args, deps = startDependencies()) {
 
 module.exports = {
   repositorySpec: spec, location, legacyLocation, locateHeadroom, planHeadroom, pythonEntry, resolveHeadroomPython, setupHeadroom,
-  startHeadroom, startDependencies, splitPythonOption, launchEnvironment, needsContextGuard, supportsNoRtk, headroomLaunchArgs,
+  startHeadroom, startDependencies, splitPythonOption, launchEnvironment, selectHeadroom, needsContextGuard, supportsNoRtk, headroomLaunchArgs,
   reportSync, exitCodeFor,
 };

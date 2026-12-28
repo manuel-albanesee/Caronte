@@ -1,5 +1,14 @@
 # Changelog
 
+## Solo Headroom, senza RTK
+
+- RTK non è più un componente di Caronte. L'output degli strumenti lo comprime il proxy di Headroom. Motivo: un hook RTK autonomo nei settings utente fermava `caronte install-project` («Sequenza GateGuard → RTK impossibile»).
+- Headroom ha reso RTK facoltativo nella 0.33.0 e l'ha tolto nella 0.34.0. Il kit installa Headroom 0.46.0 se manca e usa quello già presente (PATH, uv, pip).
+- Installazione e `caronte update` tolgono l'hook RTK autonomo dai settings utente e di progetto, con una copia `.bak` accanto a quelli utente. Un hook che fa anche altro resta ed è segnalato. Il binario RTK non viene disinstallato.
+- L'hook di Caronte su Bash esegue solo GateGuard (`.claude/hooks/gateguard-rtk.cjs`, nome tenuto per compatibilità). `--rtk-path` dà errore. Le regole di permesso passano da 20 a 9. Il riepilogo JSON ha `gateGuard` e `rtkHooks` al posto di `rtk`.
+- `caronte update` e `caronte start` aggiornano il runtime Headroom del progetto e un Headroom esterno installato con uv o con pip, senza cambiare major. Con pipx o conda mostrano la versione disponibile; se l'aggiornamento fallisce stampano il comando da lanciare a mano.
+- Decisione: `docs/decisioni/headroom-senza-rtk.md`.
+
 ## Il primo diniego del brief mostra come scrivere `INPUT_FILES`
 
 - Se il brief è negato, `INPUT_FILES` manca e `INPUT` cita un file, il diniego aggiunge una nota: «Se indichi i file, usa INPUT_FILES: ["prova.py"] a inizio riga». L'esempio usa il primo file citato.

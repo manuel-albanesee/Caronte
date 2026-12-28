@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { install, installationFile } = require('../install.cjs');
+const { CARONTE_ALLOW, CARONTE_ASK } = require('../rtk-permissions.cjs');
 
 const kit = path.resolve(__dirname, '..');
 const preUpdate = 'd78360d77b823e751dc6af36ddf58a8637e54921';
@@ -178,10 +179,12 @@ test('one user hook updates legacy projects and worktrees after pulling Caronte'
   // L'aggiornamento aggiunge le variabili della cartella .caronte e conserva il resto dei settings.
   const { caronteEnv } = require('../.claude/routing/caronte-home.cjs');
   // Registra anche il server MCP ptc di default: regole allow dopo quelle dell'utente e abilitazione, senza duplicati.
+  // L'aggiornamento toglie l'hook RTK autonomo (primo gruppo PreToolUse) e scrive le regole di permesso di Caronte.
   const ptcRules = ['mcp__ptc__ptc_run', 'mcp__ptc__ptc_validate'];
   assert.deepEqual(json(project, local), {
     ...settings,
-    permissions: { ...settings.permissions, allow: [...settings.permissions.allow, ...ptcRules] },
+    hooks: { ...settings.hooks, PreToolUse: settings.hooks.PreToolUse.slice(1) },
+    permissions: { ...settings.permissions, allow: ['Read', ...CARONTE_ALLOW, ...ptcRules], ask: [...CARONTE_ASK] },
     enabledMcpjsonServers: ['ptc'],
     env: { ...settings.env, ...caronteEnv(fs.realpathSync(project)) },
   });

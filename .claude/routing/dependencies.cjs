@@ -8,12 +8,12 @@ const bundled = require('./ecc/manifest.json');
 const { fsrPython } = require('./fsr-index.cjs');
 
 const repositories = {
-  ecc: 'affaan-m/ECC', rtk: 'rtk-ai/rtk',
+  ecc: 'affaan-m/ECC',
   fsr: 'manuel-albanesee/FastSkillRetrieval', headroom: 'headroomlabs-ai/headroom',
 };
 // Componenti che la SessionStart aggiorna da sola. FastSkillRetrieval (pip da Git, minuti) e Headroom
 // (eseguibile in uso a sessione aperta) sono solo segnalati: li aggiorna startSync in caronte start, prima del proxy.
-const sessionApply = ['ecc', 'rtk'];
+const sessionApply = ['ecc'];
 const headroomVenv = require('./caronte-home.cjs').relative.headroom + '/.venv';
 const fsrVerify = 'import fastskillretrieval.agent_index, fastskillretrieval.install_agent';
 const headroomRuntime = 'import importlib.metadata as m\nm.version("fastapi")\nm.version("uvicorn")\nprint(m.version("headroom-ai"))';
@@ -114,39 +114,7 @@ async function updateEcc(dir, get, apply = true) {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
-function rtkVersion(exec, root) {
-  const result = exec('rtk', ['--version'], root);
-  return result.status === 0 ? version(result.stdout.trim().match(/^rtk\s+(v?\d+\.\d+\.\d+)\b/i)?.[1]) : null;
-}
-async function updateRtk(root, get, exec, platform, apply = true) {
-  const current = rtkVersion(exec, root);
-  if (!current || exec('rtk', ['gain', '--help'], root).status !== 0) return { version: current, changed: false };
-  const candidate = await stableRelease(get, repositories.rtk);
-  if (!newer(candidate.version, current)) return { version: current, changed: false };
-  if (candidate.version.split('.')[0] !== current.split('.')[0]) {
-    throw Error('RTK ' + candidate.version + ' cambia major. In uso RTK ' + current + '.');
-  }
-  if (!apply) return { version: current, changed: false, pending: candidate.version };
-
-  let result;
-  if (platform === 'win32') {
-    result = exec('winget', ['upgrade', '--id', 'rtk-ai.rtk', '--exact', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity'], root, 80000);
-  } else if (['darwin', 'linux'].includes(platform)) {
-    if (exec('brew', ['list', '--versions', 'rtk'], root).status === 0) {
-      result = exec('brew', ['upgrade', 'rtk'], root, 80000);
-    } else {
-      const list = exec('cargo', ['install', '--list'], root);
-      if (list.status === 0 && /^rtk v[^\n]*https:\/\/github\.com\/rtk-ai\/rtk\b/im.test(list.stdout)) {
-        result = exec('cargo', ['install', '--locked', '--git', 'https://github.com/rtk-ai/rtk', '--tag', candidate.tag, 'rtk'], root, 80000);
-      }
-    }
-  }
-  const installed = rtkVersion(exec, root) || current;
-  if (!newer(installed, current)) {
-    return { version: current, changed: false, pending: candidate.version, managerStatus: result?.status ?? null };
-  }
-  return { version: installed, changed: true };
-}
+// Motivo leggibile di un'installazione pip o uv fallita: le ultime due righe dell'errore.
 function pipFailure(result) {
   const lines = String(result.stderr || result.error?.message || '').trim().split(/\r?\n/).filter(Boolean);
   return lines.slice(-2).join(' ').slice(0, 400) || 'codice ' + result.status;
@@ -202,32 +170,50 @@ async function updateFsr(env, get, exec, apply, root) {
   fs.writeFileSync(marker, candidate.commit + '\n');
   return { version: versionOf() || next, revision: candidate.commit, changed: true };
 }
-// Aggiorna solo il runtime Headroom installato dal kit nel progetto; una CLI esterna (PATH, uv) resta al suo gestore.
-async function updateHeadroom(root, get, exec, platform, apply) {
-  const bin = path.join(root, headroomVenv, platform === 'win32' ? 'Scripts' : 'bin');
-  const python = path.join(bin, platform === 'win32' ? 'python.exe' : 'python');
-  if (!fs.existsSync(python)) return { version: null, changed: false };
-  const versionOf = () => {
-    const result = exec(python, ['-I', '-B', '-c', headroomRuntime], root, 15000);
-    return result.status === 0 ? version(result.stdout.trim()) : null;
-  };
-  const current = versionOf();
-  if (!current) throw Error('Runtime Headroom del progetto incompleto o con versione non riconosciuta.');
+// Versione stabile successiva a quella in uso, senza cambio di major; null se non ce n'è.
+async function headroomRelease(get, current) {
   const candidate = await stableRelease(get, repositories.headroom);
-  if (!newer(candidate.version, current)) return { version: current, changed: false };
+  if (!newer(candidate.version, current)) return null;
   if (candidate.version.split('.')[0] !== current.split('.')[0]) {
     throw Error('Headroom ' + candidate.version + ' cambia major. In uso Headroom ' + current + '.');
   }
-  if (!apply) return { version: current, changed: false, pending: candidate.version };
-  const result = exec(python, ['-I', '-m', 'pip', '--disable-pip-version-check', 'install', '--no-input',
-    '--only-binary=headroom-ai', 'headroom-ai[proxy]==' + candidate.version], root, 600000);
-  const installed = versionOf();
-  const command = path.join(bin, platform === 'win32' ? 'headroom.exe' : 'headroom');
-  if (result.status !== 0 || installed !== candidate.version || exec(command, ['--version'], root, 15000).status !== 0) {
-    return { version: installed || current, changed: false, pending: candidate.version,
-      error: 'Installazione Headroom ' + candidate.version + ' fallita: ' + pipFailure(result) + ' Chiudi le sessioni avviate con caronte start e riprova.' };
+  return candidate.version;
+}
+const headroomPip = target => ['-m', 'pip', '--disable-pip-version-check', 'install', '--no-input', '--only-binary=headroom-ai', 'headroom-ai[proxy]==' + target];
+function projectHeadroom(root, platform) {
+  const base = path.join(root, headroomVenv);
+  return platform === 'win32'
+    ? { python: path.join(base, 'Scripts', 'python.exe'), command: path.join(base, 'Scripts', 'headroom.exe') }
+    : { python: path.join(base, 'bin', 'python'), command: path.join(base, 'bin', 'headroom') };
+}
+function runtimeVersion(python, exec, root) {
+  const result = exec(python, ['-I', '-B', '-c', headroomRuntime], root, 15000);
+  return result.status === 0 ? version(result.stdout.trim()) : null;
+}
+// Aggiorna solo il runtime Headroom installato dal kit nel progetto; una CLI esterna la segue updateExternalHeadroom.
+async function updateHeadroom(root, get, exec, platform, apply) {
+  const { python, command } = projectHeadroom(root, platform);
+  if (!fs.existsSync(python)) return { version: null, changed: false };
+  const current = runtimeVersion(python, exec, root);
+  if (!current) throw Error('Runtime Headroom del progetto incompleto o con versione non riconosciuta.');
+  const target = await headroomRelease(get, current);
+  if (!target) return { version: current, changed: false };
+  if (!apply) return { version: current, changed: false, pending: target };
+  const result = exec(python, ['-I', ...headroomPip(target)], root, 600000);
+  const installed = runtimeVersion(python, exec, root);
+  if (result.status !== 0 || installed !== target || exec(command, ['--version'], root, 15000).status !== 0) {
+    return { version: installed || current, changed: false, pending: target,
+      error: 'Installazione Headroom ' + target + ' fallita: ' + pipFailure(result) + ' Chiudi le sessioni avviate con caronte start e riprova.' };
   }
   return { version: installed, changed: true };
+}
+// Windows non cancella file caricati da un processo: l'aggiornamento lascerebbe l'ambiente a metà. Null se si può procedere.
+function busyError(running, target) {
+  if (running === 0) return null;
+  return (running === null
+    ? 'non è stato possibile verificare se Headroom è in uso: aggiornamento a ' + target + ' rimandato.'
+    : 'Headroom è in uso da ' + running + ' processi: aggiornamento a ' + target + ' rimandato.') +
+    ' Chiudi le sessioni Headroom aperte e rilancia caronte update.';
 }
 // CLI Headroom installata con uv tool: si aggiorna solo se è l'eseguibile che caronte start sta per lanciare.
 function uvHeadroomVersion(exec, root) {
@@ -246,31 +232,26 @@ function uvManaged(executable, exec, platform, root) {
   const relative = path.relative(norm(path.join(tools.stdout.trim(), 'headroom-ai')), target);
   return Boolean(relative) && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
-async function updateUvHeadroom(executable, get, exec, platform, apply, root) {
-  const current = uvHeadroomVersion(exec, root);
-  if (!current || !uvManaged(executable, exec, platform, root)) return { version: null, changed: false };
-  const candidate = await stableRelease(get, repositories.headroom);
-  if (!newer(candidate.version, current)) return { version: current, changed: false };
-  if (candidate.version.split('.')[0] !== current.split('.')[0]) {
-    throw Error('Headroom ' + candidate.version + ' cambia major. In uso Headroom ' + current + '.');
-  }
-  if (!apply) return { version: current, changed: false, pending: candidate.version };
+// Motivo per cui l'aggiornamento uv non è riuscito, null se è riuscito.
+function uvFailure(result, installed, current) {
+  if (result.status !== 0) return pipFailure(result).replace(/\.?$/, '.');
+  if (!installed) return 'versione installata non leggibile.';
+  const upgraded = newer(installed, current) && installed.split('.')[0] === current.split('.')[0];
+  return upgraded ? null : 'versione installata ' + installed + '.';
+}
+async function updateUvHeadroom(current, get, exec, platform, apply, root) {
+  const target = await headroomRelease(get, current);
+  if (!target) return { version: current, changed: false };
+  if (!apply) return { version: current, changed: false, pending: target };
   if (platform === 'win32') {
-    // Windows non cancella file caricati da un processo: uv disinstallerebbe a metà l'ambiente e lo lascerebbe rotto.
-    const running = uvHeadroomProcesses(exec, root);
-    if (running !== 0) {
-      return { version: current, changed: false, pending: candidate.version,
-        error: (running === null
-          ? 'non è stato possibile verificare se Headroom è in uso: aggiornamento a ' + candidate.version + ' rimandato.'
-          : 'Headroom è in uso da ' + running + ' processi: aggiornamento a ' + candidate.version + ' rimandato per non danneggiare l’installazione uv.') +
-          ' Chiudi le sessioni Headroom aperte e rilancia caronte start.' };
-    }
+    const error = busyError(uvHeadroomProcesses(exec, root), target);
+    if (error) return { version: current, changed: false, pending: target, error };
   }
   const result = exec('uv', ['tool', 'upgrade', 'headroom-ai'], root, 600000);
   const installed = uvHeadroomVersion(exec, root);
-  if (result.status !== 0 || !installed || !newer(installed, current) || installed.split('.')[0] !== current.split('.')[0]) {
-    const reason = result.status !== 0 ? pipFailure(result).replace(/\.?$/, '.') :'versione installata ' + (installed || 'non leggibile') + '.';
-    return { version: installed || current, changed: false, pending: candidate.version,
+  const reason = uvFailure(result, installed, current);
+  if (reason) {
+    return { version: installed || current, changed: false, pending: target,
       error: 'Aggiornamento di Headroom con uv non riuscito: ' + reason + ' Chiudi le sessioni Headroom aperte e riprova.' +
         ' Se Headroom non si avvia più, chiudi le sessioni Headroom ed esegui: uv tool upgrade --reinstall headroom-ai' };
   }
@@ -281,36 +262,137 @@ function uvHeadroomProcesses(exec, root) {
   const tools = exec('uv', ['tool', 'dir'], root, 15000);
   const dir = String(tools.stdout || '').trim();
   if (tools.status !== 0 || !dir) return null;
-  const prefix = (path.win32.join(dir, 'headroom-ai') + '\\').replace(/'/g, "''");
-  const script = "$p = '" + prefix + "'; @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and " +
-    "$_.ExecutablePath.StartsWith($p, [System.StringComparison]::OrdinalIgnoreCase) }).Count";
+  return countProcesses(path.win32.join(dir, 'headroom-ai') + '\\', exec, root,
+    '$_.ExecutablePath -and $_.ExecutablePath.StartsWith($p, [System.StringComparison]::OrdinalIgnoreCase)');
+}
+// Numero di processi Windows che soddisfano la condizione su $p; null se la query non riesce.
+function countProcesses(value, exec, root, condition) {
+  const script = "$p = '" + value.replace(/'/g, "''") + "'; @(Get-CimInstance Win32_Process | Where-Object { " + condition + ' }).Count';
   const result = exec('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], root, 15000);
   const count = String(result.stdout || '').trim();
   return result.status === 0 && /^\d+$/.test(count) ? Number(count) : null;
+}
+// Con pip il processo può essere il launcher headroom.exe oppure python con headroom nella riga di comando.
+function pipHeadroomProcesses(executable, exec, root) {
+  const python = "($_.Name -like 'python*' -and $_.CommandLine -like '*headroom*')";
+  // L'interprete da solo non basta: può eseguire altri programmi dell'utente.
+  return countProcesses(executable, exec, root, isPython(executable) ? python : '$_.ExecutablePath -eq $p -or ' + python);
+}
+const isPython = file => /^python[\d.]*(?:\.exe)?$/i.test(path.basename(file));
+// Interprete scritto nel launcher: prima riga dello script su Unix, riga in coda all'eseguibile di pip su Windows.
+function launcherPython(executable) {
+  if (isPython(executable)) return executable;
+  let content;
+  try { content = fs.readFileSync(executable, 'latin1'); } catch { return null; }
+  const candidates = content.split(/[\r\n]/).filter(line => line.includes('#!'))
+    .map(line => line.slice(line.lastIndexOf('#!') + 2).replaceAll('"', '').trim());
+  const python = Buffer.from(candidates.findLast(isPython) || '', 'latin1').toString('utf8');
+  return path.isAbsolute(python) && fs.existsSync(python) ? python : null;
+}
+// pipx installa con pip ma tiene un proprio registro: vale come un altro gestore.
+const pipState = [
+  'import importlib.metadata as m, json, os, site, sys',
+  'd = m.distribution("headroom-ai")',
+  'user = os.path.normcase(os.path.realpath(site.getusersitepackages()))',
+  'here = os.path.normcase(os.path.realpath(str(d.locate_file(""))))',
+  'pipx = os.path.exists(os.path.join(sys.prefix, "pipx_metadata.json"))',
+  'print(json.dumps({"version": d.version, "installer": "pipx" if pipx else (d.read_text("INSTALLER") or "").strip(),',
+  '  "user": here == user, "direct": d.read_text("direct_url.json") is not None}))',
+].join('\n');
+function readPipState(python, exec) {
+  if (!python) return null;
+  // -P e non -I: un pacchetto installato con --user deve restare visibile.
+  const result = exec(python, ['-P', '-c', pipState], os.homedir(), 15000);
+  if (result.status !== 0) return null;
+  try {
+    const state = JSON.parse(result.stdout);
+    return version(state.version) ? state : null;
+  } catch { return null; }
+}
+function cliVersion(executable, exec, root) {
+  const result = exec(executable, ['--version'], root, 15000);
+  if (result.status !== 0) return null;
+  return version(String(result.stdout || '').match(/\bheadroom\D{1,12}(\d+\.\d+\.\d+)\b/i)?.[1]);
+}
+function manualCommand(python, args, platform) {
+  const quoted = [python, ...args].map(value => /^[\w.:\\/=-]+$/.test(value) ? value : '"' + value + '"').join(' ');
+  // PowerShell esegue un percorso tra virgolette solo con &.
+  return platform === 'win32' && quoted.startsWith('"') ? '& ' + quoted : quoted;
+}
+function pipArgs(target, user) {
+  const args = ['-P', ...headroomPip(target)];
+  if (user) args.splice(args.indexOf('install') + 1, 0, '--user');
+  return args;
+}
+function pipBusy(executable, target, exec, platform, root) {
+  return platform === 'win32' ? busyError(pipHeadroomProcesses(executable, exec, root), target) : null;
+}
+async function reportForeign(executable, get, exec, root) {
+  const current = cliVersion(executable, exec, root);
+  const target = current && await headroomRelease(get, current);
+  if (!target) return { version: current, changed: false };
+  return { version: current, changed: false, pending: target,
+    hint: 'installato con un altro gestore (' + executable + '): aggiornalo con quello' };
+}
+function installPipHeadroom(executable, python, args, target, exec, root) {
+  const result = exec(python, args, os.homedir(), 600000);
+  const installed = readPipState(python, exec)?.version;
+  const ready = installed === target && exec(executable, ['--version'], root, 15000).status === 0;
+  if (result.status === 0 && ready) return { installed };
+  return { installed, reason: result.status === 0 ? 'versione installata ' + (installed || 'non leggibile') : pipFailure(result).replace(/\.$/, '') };
+}
+// Headroom installato con pip, anche --user: lo aggiorna lo stesso interprete che lo esegue.
+async function updatePipHeadroom(executable, get, exec, platform, apply, root) {
+  const python = launcherPython(executable);
+  const state = readPipState(python, exec);
+  if (!state || state.installer !== 'pip' || state.direct) return reportForeign(executable, get, exec, root);
+  const target = await headroomRelease(get, state.version);
+  if (!target) return { version: state.version, changed: false };
+  const waiting = { version: state.version, changed: false, pending: target };
+  if (!apply) return waiting;
+  const args = pipArgs(target, state.user);
+  const manual = ' Per farlo a mano, a sessioni Headroom chiuse: ' + manualCommand(python, args, platform);
+  const busy = pipBusy(executable, target, exec, platform, root);
+  if (busy) return { ...waiting, error: busy + manual };
+  const { installed, reason } = installPipHeadroom(executable, python, args, target, exec, root);
+  if (reason) return { ...waiting, version: installed || state.version, error: 'Installazione Headroom ' + target + ' con pip non riuscita: ' + reason + '.' + manual };
+  return { version: installed, changed: true };
+}
+// Headroom fuori dal progetto: uv o pip lo aggiornano, per gli altri gestori si segnala la versione disponibile.
+async function updateExternalHeadroom(executable, get, exec, platform, apply, root) {
+  if (!executable) return { version: null, changed: false };
+  const relative = path.relative(path.join(root, headroomVenv), path.resolve(executable));
+  if (!relative.startsWith('..') && !path.isAbsolute(relative)) return { version: null, changed: false };
+  // Anche pip --user scrive in ~/.local/bin, la cartella di uv: decide l'elenco dei tool uv.
+  const uv = uvManaged(executable, exec, platform, root) ? uvHeadroomVersion(exec, root) : null;
+  return uv ? updateUvHeadroom(uv, get, exec, platform, apply, root) : updatePipHeadroom(executable, get, exec, platform, apply, root);
 }
 async function guard(operation) {
   try { return await operation(); }
   catch (error) { return { changed: false, error: error.message }; }
 }
 // caronte start, prima di avviare il proxy: niente timeout di hook e nessun eseguibile Headroom in uso da questa sessione.
-// ECC e RTK restano alla SessionStart; status.json resta della SessionStart.
+// ECC resta alla SessionStart, come status.json.
 async function startSync(root, executable, { get = api, exec = run, platform = process.platform, env = process.env } = {}) {
   return {
     fsr: await guard(() => updateFsr(env, get, exec, true, root)),
     headroom: await guard(() => updateHeadroom(root, get, exec, platform, true)),
-    headroomCli: await guard(() => updateUvHeadroom(executable, get, exec, platform, true, root)),
+    headroomCli: await guard(() => updateExternalHeadroom(executable, get, exec, platform, true, root)),
   };
 }
 async function sync(root, {
   get = api, exec = run, platform = process.platform, cache = cacheDirectory(root), env = process.env, apply = sessionApply,
+  headroomExecutable,
 } = {}) {
   const safe = guard;
   const results = {
     ecc: cache ? await safe(() => updateEcc(cache, get, apply.includes('ecc'))) : { version: bundled.version, changed: false },
-    rtk: await safe(() => updateRtk(os.homedir(), get, exec, platform, apply.includes('rtk'))),
     fsr: await safe(() => updateFsr(env, get, exec, apply.includes('fsr'), root)),
     headroom: await safe(() => updateHeadroom(root, get, exec, platform, apply.includes('headroom'))),
   };
+  if (headroomExecutable) {
+    results.headroomCli = await safe(() => updateExternalHeadroom(headroomExecutable, get, exec, platform, apply.includes('headroomCli'), root));
+  }
   if (cache) {
     fs.mkdirSync(cache, { recursive: true });
     fs.writeFileSync(path.join(cache, 'status.json'), JSON.stringify({ checkedAt: new Date().toISOString(), ...results }, null, 2) + '\n');
@@ -337,4 +419,4 @@ if (require.main === module) {
     .then(result => console.log(JSON.stringify(result, null, 2)))
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }
-module.exports = { sync, startSync, profileReference, sessionApply };
+module.exports = { sync, startSync, profileReference, sessionApply, launcherPython };

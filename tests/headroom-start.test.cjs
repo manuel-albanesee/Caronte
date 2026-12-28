@@ -131,7 +131,7 @@ test('T8: caronte start vero passa --no-rtk con un Headroom 0.28', t => {
   const result = spawnSync(process.execPath, [path.join(kit, 'caronte.cjs'), 'start', '--verbose'], { cwd: root, encoding: 'utf8', env });
   assert.equal(result.status, 23, result.stderr);
   const lines = fs.readFileSync(path.join(root, 'calls'), 'utf8').trim().split('\n');
-  assert.deepEqual(lines, ['["wrap","claude","--help"]', '["wrap","claude","--no-rtk","--verbose"]']);
+  assert.deepEqual(lines, ['["--version"]', '["wrap","claude","--help"]', '["wrap","claude","--no-rtk","--verbose"]']);
 });
 
 function fakeDeps(root, events, over = {}) {
@@ -249,12 +249,36 @@ test('T9: splitPythonOption e launchEnvironment', t => {
   const settings = { env: { CARONTE_RTK_EXECUTABLE: rtk } };
   const env = setup.launchEnvironment(root, settings, [], { PATH: '/usr/bin' });
   assert.equal(env.HEADROOM_CODE_MEMORY, 'none');
-  assert.equal(env.PATH, path.dirname(rtk) + path.delimiter + '/usr/bin');
+  assert.equal(env.PATH, '/usr/bin');
+  assert.equal(env.FSR_HOME, path.join(root, '.caronte', '.fsr'));
+  assert.equal(env.HEADROOM_CONFIG_DIR, path.join(root, '.caronte', '.headroom', 'config'));
+  assert.equal(env.HEADROOM_WORKSPACE_DIR, path.join(root, '.caronte', '.headroom', 'workspace'));
+  for (const tool of ['rtk', ' RTK ']) assert.equal('HEADROOM_CONTEXT_TOOL' in setup.launchEnvironment(root, {}, [], { HEADROOM_CONTEXT_TOOL: tool }), false, tool);
+  assert.equal(setup.launchEnvironment(root, {}, [], { HEADROOM_CONTEXT_TOOL: 'lean-ctx' }).HEADROOM_CONTEXT_TOOL, 'lean-ctx');
   const kept = setup.launchEnvironment(root, {}, ['--code-memory=serena'], { Path: 'x', HEADROOM_CODE_MEMORY: 'serena' });
   assert.equal(kept.HEADROOM_CODE_MEMORY, 'serena');
   assert.equal(kept.Path, 'x');
   assert.equal(setup.launchEnvironment(root, { env: { CARONTE_RTK_EXECUTABLE: 'relativo' } }, [], { PATH: 'p' }).PATH, 'p');
-  assert.equal(setup.launchEnvironment(root, { env: { CARONTE_RTK_EXECUTABLE: path.join(root, 'manca') } }, [], { PATH: 'p' }).PATH, 'p');
   assert.deepEqual(setup.splitPythonOption(['--', '--headroom-python']), { args: ['--', '--headroom-python'], wrapOptions: [], pythonOption: undefined });
   assert.equal(typeof setup.startDependencies().run, 'function');
+});
+
+test('selectHeadroom: percorso salvato, ambiente, altrimenti null con PATH e casa vuoti', t => {
+  const root = tempDir(t);
+  const saved = put(root, 'saved/headroom', '');
+  const fromEnv = put(root, 'envdir/headroom', '');
+  put(root, '.claude/settings.local.json', JSON.stringify({ env: { CARONTE_HEADROOM_PATH: saved } }));
+  const keys = ['PATH', 'HOME', 'USERPROFILE', 'CARONTE_HEADROOM_PATH'];
+  const original = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  t.after(() => { for (const key of keys) { if (original[key] === undefined) delete process.env[key]; else process.env[key] = original[key]; } });
+  const empty = tempDir(t);
+  process.env.PATH = '';
+  process.env.HOME = empty;
+  if (process.platform === 'win32') process.env.USERPROFILE = empty;
+  process.env.CARONTE_HEADROOM_PATH = fromEnv;
+  assert.equal(setup.selectHeadroom(root), path.resolve(root, saved));
+  fs.rmSync(path.join(root, '.claude', 'settings.local.json'));
+  assert.equal(setup.selectHeadroom(root), path.resolve(root, fromEnv));
+  delete process.env.CARONTE_HEADROOM_PATH;
+  assert.equal(setup.selectHeadroom(root), null);
 });
