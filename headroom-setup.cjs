@@ -178,4 +178,143 @@ function commandError(result) {
   return result.error?.message || output?.slice(-3).join(' ').slice(0, 600) || 'codice ' + result.status;
 }
 
-module.exports = { repositorySpec: spec, location, legacyLocation, locateHeadroom, planHeadroom, pythonEntry, resolveHeadroomPython, setupHeadroom };
+function startDependencies() {
+  return {
+    updateProject: root => require('./auto-update.cjs').updateProject(root),
+    startSync: (root, executable) => require('./.claude/routing/dependencies.cjs').startSync(root, executable),
+    showLogo: () => require('./terminal-ui.cjs').showLogo(),
+    repairManagedEccRuntime: root => require('./ecc-setup.cjs').repairManagedEccRuntime(root),
+    spawn: (...args) => require('node:child_process').spawn(...args),
+    log: message => console.error(message),
+    hasGit: () => fs.existsSync(path.join(__dirname, '.git')),
+    run: execute,
+  };
+}
+
+function splitPythonOption(args) {
+  const separator = args.indexOf('--');
+  const wrapOptions = separator < 0 ? args : args.slice(0, separator);
+  const found = wrapOptions.filter(arg => arg === '--headroom-python' || arg.startsWith('--headroom-python='));
+  if (found.length > 1) throw Error('Usa --headroom-python una sola volta.');
+  if (!found.length) return { args, wrapOptions, pythonOption: undefined };
+  const rest = separator < 0 ? [] : args.slice(separator);
+  const pythonOption = found[0] === '--headroom-python' || found[0].slice('--headroom-python='.length);
+  return { args: [...wrapOptions.filter(arg => arg !== found[0]), ...rest], wrapOptions, pythonOption };
+}
+
+function readLocalSettings(root) {
+  const file = path.join(root, '.claude', 'settings.local.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) : {};
+}
+
+function launchEnvironment(root, settings, wrapOptions, base = process.env) {
+  const { caronteEnv } = require('./.claude/routing/caronte-home.cjs');
+  const own = caronteEnv(root);
+  const env = { ...base, ...own };
+  for (const key of Object.keys(own)) {
+    if (typeof settings.env?.[key] === 'string') env[key] = settings.env[key];
+  }
+  if (!wrapOptions.some(arg => ['--code-memory', '--serena', '--no-serena'].includes(arg.split('=')[0]))) {
+    env.HEADROOM_CODE_MEMORY = 'none';
+  }
+  return addRtkToPath(env, settings.env?.CARONTE_RTK_EXECUTABLE);
+}
+
+function addRtkToPath(env, rtk) {
+  if (!rtk || !path.isAbsolute(rtk) || !fs.existsSync(rtk)) return env;
+  const key = Object.keys(env).find(name => name.toLowerCase() === 'path') ?? 'PATH';
+  env[key] = [path.dirname(rtk), env[key]].filter(Boolean).join(path.delimiter);
+  return env;
+}
+
+const contextOptions = ['--no-context-tool', '--no-rtk', '--context-tool'];
+
+function needsContextGuard(wrapOptions, env) {
+  const chosen = wrapOptions.some(arg => contextOptions.includes(arg) || arg.startsWith('--context-tool='));
+  const tool = env.HEADROOM_CONTEXT_TOOL;
+  return !chosen && (!tool || tool.toLowerCase() === 'rtk');
+}
+
+function supportsNoRtk(result) {
+  if (result.error || result.status !== 0) return false;
+  return /(^|\s)--no-rtk\b/m.test((result.stdout ?? '') + '\n' + (result.stderr ?? ''));
+}
+
+function headroomLaunchArgs(root, executable, entry, args, env, { run = execute, log = message => console.error(message) } = {}) {
+  const separator = args.indexOf('--');
+  const wrapOptions = separator < 0 ? args : args.slice(0, separator);
+  const base = [...entry, 'wrap', 'claude'];
+  if (!needsContextGuard(wrapOptions, env)) return [...base, ...args];
+  const help = run(root, executable, [...base, '--help'], 10000);
+  if (help.error || help.status !== 0) {
+    log('Caronte | Aiuto di Headroom non disponibile (' + commandError(help) + '): avvio senza --no-rtk.');
+    return [...base, ...args];
+  }
+  return supportsNoRtk(help) ? [...base, '--no-rtk', ...args] : [...base, ...args];
+}
+
+function reportUpdate(root, deps) {
+  if (!deps.hasGit()) return;
+  const update = deps.updateProject(root);
+  if (update) deps.log('Caronte | ' + require('./auto-update.cjs').updateMessage(update));
+}
+
+function reportSync(results, log) {
+  const { describe } = require('./update-cli.cjs');
+  for (const [name, status] of Object.entries(results)) {
+    if (status.version && (status.changed || status.error || status.pending)) log('Caronte | ' + describe(name, status));
+  }
+}
+
+async function syncDependencies(root, executable, deps) {
+  try {
+    reportSync(await deps.startSync(root, executable), deps.log);
+  } catch (error) {
+    deps.log('Caronte | Aggiornamento delle dipendenze non riuscito: ' + error.message);
+  }
+}
+
+function exitCodeFor(code, signal) {
+  if (code !== null && code >= 0) return code;
+  return signal ? 128 + (os.constants.signals[signal] ?? 0) : 1;
+}
+
+function watchChild(child, log) {
+  // The foreground child receives Ctrl+C directly from the shared terminal.
+  const waitForHeadroom = () => {};
+  if (process.stdin.isTTY) process.on('SIGINT', waitForHeadroom);
+  child.once('error', error => log('Caronte | Avvio di Headroom fallito: ' + error.message));
+  child.once('close', (code, signal) => {
+    process.off('SIGINT', waitForHeadroom);
+    process.exitCode = exitCodeFor(code, signal);
+  });
+  return child;
+}
+
+function selectExecutable(root, settings, python) {
+  const configured = settings.env?.CARONTE_HEADROOM_PATH ?? process.env.CARONTE_HEADROOM_PATH;
+  const executable = python ?? locateHeadroom(root, configured);
+  if (!executable) throw Error('Headroom assente. Esegui caronte install-project nella root del progetto.');
+  return executable;
+}
+
+async function startHeadroom(root, args, deps = startDependencies()) {
+  reportUpdate(root, deps);
+  const settings = readLocalSettings(root);
+  const split = splitPythonOption(args);
+  const python = split.pythonOption === undefined ? undefined : resolveHeadroomPython(split.pythonOption);
+  const executable = selectExecutable(root, settings, python);
+  if (deps.repairManagedEccRuntime(root)) deps.log('Caronte | Ripristinate le dipendenze Node di ECC.');
+  await syncDependencies(root, executable, deps);
+  await deps.showLogo();
+  deps.log('Caronte | Avvio Headroom ' + (python ? 'tramite Python da ' : 'da ') + executable);
+  const env = launchEnvironment(root, settings, split.wrapOptions);
+  const launch = headroomLaunchArgs(root, executable, python ? pythonEntry : [], split.args, env, { run: deps.run, log: deps.log });
+  return watchChild(deps.spawn(executable, launch, { stdio: 'inherit', env }), deps.log);
+}
+
+module.exports = {
+  repositorySpec: spec, location, legacyLocation, locateHeadroom, planHeadroom, pythonEntry, resolveHeadroomPython, setupHeadroom,
+  startHeadroom, startDependencies, splitPythonOption, launchEnvironment, needsContextGuard, supportsNoRtk, headroomLaunchArgs,
+  reportSync, exitCodeFor,
+};
