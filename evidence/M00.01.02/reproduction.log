@@ -1,0 +1,43 @@
+✔ F01 T18: un piano completo è accettato così com'è (3.339043ms)
+✔ F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome (1.36589ms)
+✔ F01 T18: ogni campo del task sbagliato è rifiutato con campo e task (1.496162ms)
+✔ F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati (0.612566ms)
+✔ F01 T18: senza piano dichiarato ogni fase del manifest è un task (0.926378ms)
+✔ F01 T18: il testo per Z3 è esatto e non contiene nomi del piano (3.18168ms)
+✔ F01 T18: senza limiti di costo, conflitti o scadenze quei vincoli non compaiono (1.808011ms)
+✔ F01 T18: dai valori di Z3 al testimone per task (0.352392ms)
+✔ F01 T18: il validatore spiega ogni testimone sbagliato (3.921909ms)
+✔ F07 T18: validatore ed enumerazione concordano (due scrittori) (0.871523ms)
+✔ F07 T18: validatore ed enumerazione concordano (scadenza impossibile) (0.140671ms)
+✔ F07 T18: validatore ed enumerazione concordano (catena con scadenza) (0.332124ms)
+✔ F07 T18: validatore ed enumerazione concordano (risorsa comune) (1.989314ms)
+✔ F07 T18: validatore ed enumerazione concordano (costo) (0.502479ms)
+✔ F01 T18: anche due task non vicini che scrivono nello stesso worktree sono esclusi (0.337561ms)
+✔ F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output (2.484034ms)
+✔ F07 T18: su Windows passa solo SystemRoot (0.903346ms)
+✔ F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta (2.42427ms)
+✔ F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano (4.733724ms)
+✔ F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato (1.084098ms)
+﹣ F01 T18: scadenza impossibile, poi valida, con Z3 vero (0.143529ms) # Z3 non installato
+﹣ F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli (0.181219ms) # Z3 non installato
+✔ F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo (5.738963ms)
+✔ F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla (13.33315ms)
+✔ F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via (29.080659ms)
+✔ F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3 (24.16844ms)
+✔ F07 T18: con le prenotazioni attive il limite di token entra nel piano (2.901849ms)
+✔ F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso (13.057085ms)
+✔ F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta (1.382841ms)
+✔ F01 T18: ogni esito ha una spiegazione (0.303216ms)
+﹣ F01 T18: gate vero di icm.cjs e comando caronte formal plan (0.036352ms) # Z3 non installato
+✔ F01 T18: inspect su file assente, JSON errato o piano non valido (1.10036ms)
+✔ F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi (20.859454ms)
+✔ F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto (8.702291ms)
+✔ F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1 (1140.041313ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1437.724075

@@ -1,0 +1,5 @@
+# M00.03 — Divergenze e misura
+
+I test in tests/dispatch-divergences.test.cjs riproducono la baseline, non la proprietà finale desiderata. Il solver è simulato con risposte SAT valide: testimone A, routing e authorize ammettono B; una fase senza profilo produce il profilo derivato orchestratore anche quando routing ammette uno specialista fornito come risultato FSR simulato; due gate accettano e registrano testimoni successivi A e B. Il primo caso passa attraverso gateCheck e poi routing/authorize, non attraverso il validatore integrato; il passaggio integrato è coperto separatamente da dispatch-baseline.test.cjs. Al momento dell'enforcement il caso deve essere convertito in un'asserzione di rifiuto.
+
+measure.cjs misura separatamente 20 gate e 20 check sequenziali su fixture temporanea, con Z3 reale, includendo solve, p50, p95 e chiamate writeFileSync/renameSync nello stato. Il file measure.json riporta il campione osservato; i tempi dipendono dall'host, le chiamate non sono conteggi di file unici e includono temporanei. Comando: HOME=<home-con-z3-installato> node .icm/caronte-m00/03_divergenze/measure.cjs.

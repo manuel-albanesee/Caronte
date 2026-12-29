@@ -1,0 +1,17 @@
+{
+  "id": "M00.03.01",
+  "revision": "d75f0f5374c9220a0d428f91d8334aeb57971a57",
+  "inputs": [
+    "evidence/M00.02.05/receipt.json",
+    "tests/helpers/light-lab.cjs",
+    ".claude/routing/formal/planner.cjs",
+    ".claude/routing/policy.cjs",
+    ".claude/routing/delivery.cjs"
+  ],
+  "output": "evidence/M00.03.01/regression.cjs",
+  "sha256": "9ead428373770d94c0ebafa0fbc269c426541fe097f14c0f9241ae5203db9644",
+  "proof": "HOME=<dedicated-home> node --test tests/dispatch-divergences.test.cjs",
+  "log": "evidence/M00.03.01/test.log",
+  "outcome": "invariant violated; baseline reproduction passed",
+  "observed": "with a simulated valid SAT witness A, independent routing and authorize admit B; no provider session is created; direct gateCheck followed by actual routing and authorize, not a fully integrated hook test"
+}
