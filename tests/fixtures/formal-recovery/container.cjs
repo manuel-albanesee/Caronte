@@ -13,6 +13,19 @@ if (process.argv[2] === 'host') {
   fs.cpSync('/source/tools/formal-tools', runtime + '/tools/formal-tools', { recursive: true });
   for (const name of fs.readdirSync('/source').filter(n => n.endsWith('.cjs'))) fs.copyFileSync('/source/' + name, runtime + '/' + name);
   fs.cpSync('/tools', base + '/tools', { recursive: true });
+  // Verify content before changing permissions, and make only its ancestors traversable.
+  const z3 = require(runtime + '/.claude/routing/formal/z3.cjs');
+  const checked = z3.locateZ3({ root: base + '/tools' });
+  assert.ok(checked.file, JSON.stringify(checked));
+  let parent = path.dirname(checked.file);
+  while (parent === base + '/tools' || parent.startsWith(base + '/tools/')) {
+    assert.equal(fs.lstatSync(parent).uid, 0, 'directory non amministrativa: ' + parent);
+    fs.chmodSync(parent, 0o755);
+    if (parent === base + '/tools') break;
+    parent = path.dirname(parent);
+  }
+  assert.equal(fs.lstatSync(checked.file).uid, 0, 'solver non amministrativo');
+  fs.chmodSync(checked.file, 0o755);
   const config = require(runtime + '/.claude/routing/formal/config.cjs');
   fs.writeFileSync(base + '/policy.json', JSON.stringify(config.installPolicy()));
   const digest = require(runtime + '/.claude/routing/isolation-guard.cjs').moduleDigest(runtime);
@@ -32,7 +45,20 @@ if (process.argv[2] === 'host') {
   const grantFile = '/work/grant.json';
   if (process.argv[2] === 'before') {
     const solver = z3.locateZ3({ root: base + '/tools' }); assert.ok(solver.file);
-    const result = z3.runZ3(solver.file, '(check-sat)\n', 5000); assert.match(result.stdout, /^sat/);
+    for (const file of ['/etc', '/etc/caronte', base, base + '/tools', path.dirname(path.dirname(solver.file)), path.dirname(solver.file), solver.file]) {
+      const st = fs.statSync(file);
+      console.log(`stat ${file}: uid=${st.uid} mode=${(st.mode & 0o777).toString(8)}`);
+      assert.equal(st.uid, 0, 'proprietario inatteso: ' + file);
+      assert.equal(st.mode & 0o022, 0, 'percorso modificabile dal worker: ' + file);
+      fs.accessSync(file, fs.constants.X_OK);
+    }
+    fs.accessSync(solver.file, fs.constants.R_OK);
+    const deps = spawnSync('ldd', [solver.file], { encoding: 'utf8' });
+    assert.equal(deps.status, 0, `ldd error=${deps.error} status=${deps.status} stdout=${deps.stdout} stderr=${deps.stderr}`);
+    assert.doesNotMatch(deps.stdout || '', /not found/);
+    const result = z3.runZ3(solver.file, '(check-sat)\n', 5000);
+    assert.equal(result.status, 0, `Z3 error=${result.error} status=${result.status} signal=${result.signal} stdout=${result.stdout} stderr=${result.stderr}`);
+    assert.match(result.stdout || '', /^sat/);
     verify(); state.authorize(dir, request, () => [], verify);
     const first = state.readGrant(dir); fs.writeFileSync(grantFile, JSON.stringify(first));
     state.begin(dir, first, 'worker', { id: 'running', tool: 'Write', kind: 'edit' }, verify);
