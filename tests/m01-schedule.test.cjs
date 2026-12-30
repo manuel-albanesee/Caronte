@@ -33,9 +33,52 @@ test('pubblicazione verifica il vincitore e conserva la revisione sotto lock', (
     const winner = publishSchedule(dir, first, -1);
     const second = input(); second.revision = 1; second.witness.a.profile = 'y';
     assert.deepEqual(publishSchedule(dir, second, 0), winner);
+    require('../.claude/routing/formal/schedule.cjs').markStarted(dir, winner.digest, 'a');
     second.effectivePlan.tasks[0].duration = 2;
-    assert.throws(() => publishSchedule(dir, second, 0, { started: ['a'] }), { code: 'FV_SCHEDULE_STARTED' });
+    assert.throws(() => publishSchedule(dir, second, 0), { code: 'FV_SCHEDULE_STARTED' });
     fs.writeFileSync(path.join(dir, 'schedule-active.json'), '{}');
     assert.throws(() => publishSchedule(dir, first, 0), /non valida/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('processi concorrenti convergono sul primo testimone pubblicato', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { spawn } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schedule-race-'));
+  const script = `const {publishSchedule}=require(process.argv[1]); const i=JSON.parse(process.argv[3]); console.log(JSON.stringify(publishSchedule(process.argv[2],i,-1,{timeoutMs:5000})))`;
+  const modulePath = require.resolve('../.claude/routing/formal/schedule.cjs');
+  const run = value => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['-e', script, modulePath, dir, JSON.stringify(value)]);
+    let out = '', err = ''; child.stdout.on('data', x => out += x); child.stderr.on('data', x => err += x);
+    child.on('error', reject); child.on('close', code => code ? reject(Error(err)) : resolve(JSON.parse(out)));
+  });
+  try {
+    const a = input(), b = input(); a.revision = b.revision = 0; b.witness.a.profile = 'y';
+    const [left, right] = await Promise.all([run(a), run(b)]);
+    assert.deepEqual(left, right);
+    assert.ok(['x', 'y'].includes(left.schedule.witness.a.profile));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+test('la ripianificazione congela accesso, worktree, fase e risorsa', () => {
+  const { replan } = require('../.claude/routing/formal/planner.cjs');
+  const old = replan(null, plan, 2).record;
+  for (const [field, value] of [['access', 'read'], ['worktreeId', 'altro'], ['stage', 's'], ['reservation', 'risorsa']]) {
+    const next = structuredClone(plan); next.tasks[0][field] = value;
+    assert.deepEqual(replan(old, next, 2).problem, { code: 'FV_PLAN_FROZEN', field });
+  }
+});
+
+test('una richiesta di scrittura non modifica il permesso read del task', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { assertWriteAccess } = require('../.claude/routing/formal/planner.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schedule-access-'));
+  try {
+    const p = structuredClone(plan); p.tasks[0].stage = 'build'; p.tasks[0].access = 'read';
+    const run = { root: dir, data: { formalPlan: 'plan.json', stages: [{ id: 'build', dependsOn: [] }] } };
+    fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify(p));
+    const filePath = (root, name) => path.join(root, name);
+    assert.throws(() => assertWriteAccess(run, 'build', filePath), { code: 'FV_PLAN_READ_ONLY' });
+    p.tasks[0].access = 'write'; fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify(p));
+    assert.doesNotThrow(() => assertWriteAccess(run, 'build', filePath));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

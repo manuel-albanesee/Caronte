@@ -327,9 +327,11 @@ function checkRouting(policy, root, event, ctx, env = process.env) {
   const eff = checkModel(policy, root, { input, name, cls, constraints, run, stage }, env);
   checkWriteLimits(policy, eff, plan);
   if (!write) return undefined;
+  const checkAccess = () => { if (run && stage) require('./formal/planner.cjs').assertWriteAccess(run, stage.id, require('./icm.cjs').filePath); };
+  checkAccess();
   writeGate(policy, root, ctx, meta.ICM_RUN, env);
-  // Sotto lock si rivaluta; la chiusura dei debiti trasferiti è già stata tentata qui sopra e non si ripete.
-  return () => writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false });
+  // Anche l'accesso viene ricontrollato prima dell'ammissione sotto lock.
+  return () => { checkAccess(); return writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false }); };
 }
 // ---- Run ICM aperti sotto .icm (profondità massima 3) ----
 function findManifests(root) {
