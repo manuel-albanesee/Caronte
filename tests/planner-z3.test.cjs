@@ -126,9 +126,11 @@ test('F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli', rea
 });
 
 // ---- gate ICM ----
-const stageOf = (id, dependsOn = [], over = {}) => ({ id, dependsOn, contract: 'c.md', inputs: [], outputs: ['o.txt'], verify: { command: 'node', args: ['-v'] }, ...over });
+const stageOf = (id, dependsOn = [], over = {}) => ({ id, dependsOn, class: 'decisione', contract: 'c.md', inputs: [], outputs: ['o.txt'], verify: { command: 'node', args: ['-v'] }, ...over });
 function runOf(t, stages, plan) {
   const root = tempDir(t);
+  fs.mkdirSync(path.join(root, '.claude', 'routing'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.claude', 'routing', 'policy.json'), JSON.stringify({ version: 1, classes: { decisione: { maxModel: 'opus' } }, builtinModels: { a: 'sonnet', b: 'sonnet', 'implementazione-sonnet': 'sonnet' } }));
   fs.writeFileSync(path.join(root, 'c.md'), 'contratto\n');
   if (plan !== undefined) fs.writeFileSync(path.join(root, 'plan.dag.json'), typeof plan === 'string' ? plan : JSON.stringify(plan));
   fs.writeFileSync(path.join(root, 'run.json'), JSON.stringify({ version: 1, runId: 'r', stages, ...(plan === undefined ? {} : { formalPlan: 'plan.dag.json' }) }));
@@ -176,7 +178,7 @@ test('F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati 
   assert.equal(blockedBy(goodRun, '02', { passed: id => id !== '01' }), 'FV_DISPATCH_STALE, il task prep non ha una ricevuta ICM valida');
   assert.equal(blockedBy(goodRun, '01'), null);
   const badProfile = planOf([task('prep', { stage: '01' }), task('fare', { stage: '02', allowedProfiles: ['b'] }), task('end', { stage: '03' })]);
-  assert.equal(blockedBy(runOf(t, stages, badProfile), '02'), 'FV_PLAN_INVALID, piano non valido nel task fare, campo allowedProfiles');
+  assert.equal(blockedBy(runOf(t, stages, badProfile), '02'), 'FV_PROFILE_EMPTY, nessun profilo autorizzato per la fase 02');
 });
 
 test('F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3', t => {
@@ -261,7 +263,9 @@ test('F01 T18: gate vero di icm.cjs e comando caronte formal plan', real, t => {
   assert.equal(stored(run).code, SAT);
   for (const part of ['.claude/routing', 'tools/formal-tools']) fs.cpSync(path.join(__dirname, '..', part), path.join(run.root, part), { recursive: true, dereference: true });
   const call = (...args) => { const lines = []; const code = main(['plan', ...args], { root: run.root, out: line => lines.push(line), err: line => lines.push(line) }); return [code, lines.join('\n')]; };
-  assert.deepEqual(call('run.json'), [0, 'FV_PLAN_SAT, piano eseguibile\n  0: 01 (orchestratore)\n  1: 02 (orchestratore)']);
+  const [runCode, runText] = call('run.json');
+  assert.equal(runCode, 0);
+  assert.match(runText, /^FV_PLAN_SAT, piano eseguibile\n  0: 01 \([\w:.-]+\)\n  1: 02 \([\w:.-]+\)$/);
   fs.writeFileSync(path.join(run.root, 'plan.dag.json'), JSON.stringify(planOf([task('uno', { deadline: 1, duration: 2 })])));
   const [code, text] = call('plan.dag.json', '--json');
   assert.deepEqual([code, JSON.parse(text).code], [1, 'FV_PLAN_UNSAT']);

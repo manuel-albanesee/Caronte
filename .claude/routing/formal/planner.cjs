@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseStrictJson, canonicalize, digestOf, loadPolicy } = require('./config.cjs');
-const { validatePlan, indexStages, derivePlan, compilePlan, witnessOf, validateWitness } = require('./plan.cjs');
+const { validatePlan, indexStages, derivePlan, constrainProfiles, compilePlan, witnessOf, validateWitness } = require('./plan.cjs');
 const { quotaFor } = require('./budget.cjs');
 const { locateZ3, runZ3 } = require('./z3.cjs');
 const { writeAtomic, stateDir } = require('../state.cjs');
@@ -55,9 +55,9 @@ function solvePlan(plan, host, { timeoutMs, z3 = locateZ3(), spawn }) {
 }
 
 // ---- piano di un run ICM ----
-function readPlan(run, filePath) {
+function readPlan(run, filePath, profiles = {}) {
   const name = run.data.formalPlan;
-  if (name === undefined) return { ok: true, declared: false, value: derivePlan(run.data) };
+  if (name === undefined) return { ok: true, declared: false, value: derivePlan(run.data, profiles) };
   try {
     const parsed = parseStrictJson(fs.readFileSync(filePath(run.root, name, true), 'utf8'));
     return parsed.ok ? { ok: true, declared: true, value: parsed.value } : { ok: false, field: parsed.path };
@@ -134,20 +134,46 @@ function checkReplan(run, plan, maxReplans) {
 
 // Piano valido: chiede a Z3 se è eseguibile con i limiti dell'host.
 const solveWith = (plan, config, { z3, spawn }) => solvePlan(plan, hostOf(plan, config), { timeoutMs: config.solverTimeoutMs, z3, spawn });
-function judge(run, id, config, { filePath, passed, ...solver }) {
-  const source = readPlan(run, filePath);
+function catalogOf(run) {
+  const routing = require('../policy.cjs');
+  const policy = routing.load(run.root);
+  const agents = routing.listAgents(run.root, policy);
+  const profiles = Object.fromEntries(run.data.stages.map(stage => [stage.id, routing.stageProfiles(run.root, policy, stage)]));
+  return { profiles, version: digestOf({ policy, agents, profiles }) };
+}
+function prepare(run, config, filePath) {
+  let catalog;
+  try { catalog = catalogOf(run); } catch (error) {
+    if (error.code === 'FV_PROFILE_CLASS_REQUIRED') return { code: error.code, stageId: error.stageId };
+    return { code: 'FV_PROFILE_CATALOG' };
+  }
+  const source = readPlan(run, filePath, catalog.profiles);
   if (!source.ok) return { code: 'FV_PLAN_INVALID', field: source.field };
+  if (!source.declared) {
+    const empty = source.value.tasks.find(task => !task.allowedProfiles.length);
+    if (empty) return { code: 'FV_PROFILE_EMPTY', stageId: empty.stage, taskId: empty.taskId };
+  }
   const checked = validatePlan(source.value, { maxTasks: config.maxTasks });
   if (!checked.ok) return checked;
-  const { plan } = checked;
-  const stages = indexStages(plan, run.data);
+  const stages = indexStages(checked.plan, run.data);
   if (!stages.ok) return stages;
-  const problem = dispatchProblem(run, id, plan, passed) ?? (source.declared ? checkReplan(run, plan, config.maxReplans) : null);
-  return problem ?? solveWith(plan, config, solver);
+  const constrained = constrainProfiles(checked.plan, run.data, catalog.profiles);
+  if (!constrained.ok) return constrained;
+  return { plan: constrained.plan, declaredPlan: checked.plan, declared: source.declared, catalogVersion: catalog.version };
+}
+function judge(run, id, config, { filePath, passed, ...solver }) {
+  const prepared = prepare(run, config, filePath);
+  if (prepared.code) return prepared;
+  const { plan, declaredPlan, declared, catalogVersion } = prepared;
+  const problem = dispatchProblem(run, id, plan, passed) ?? (declared ? checkReplan(run, declaredPlan, config.maxReplans) : null);
+  return problem ?? { ...solveWith(plan, config, solver), catalogVersion };
 }
 
 const MESSAGES = {
   FV_PLAN_SAT: () => 'piano eseguibile',
+  FV_PROFILE_EMPTY: ({ stageId }) => 'nessun profilo autorizzato per la fase ' + stageId,
+  FV_PROFILE_CATALOG: () => 'catalogo routing non disponibile',
+  FV_PROFILE_CLASS_REQUIRED: ({ stageId }) => 'classe di routing assente per la fase ' + stageId + ': impossibile autorizzare il profilo',
   FV_PLAN_INVALID: ({ field, taskId }) => 'piano non valido' + (taskId ? ' nel task ' + taskId : '') + (field ? ', campo ' + field : ''),
   FV_PLAN_UNSAT: ({ core }) => 'piano impossibile: ' + core.map(item => item.tasks.join(' e ') + ' (' + item.why + ')').join('; '),
   FV_PLAN_FROZEN: ({ field }) => 'la nuova versione del piano cambia ' + field + ', che resta fisso',
@@ -191,13 +217,14 @@ function inspect(root, name, { policy = loadPolicy({ root }), ...solver } = {}) 
   let parsed;
   try { parsed = parseStrictJson(fs.readFileSync(path.resolve(root, name), 'utf8'), { maxDepth: 8 }); } catch { return { code: 'FV_PLAN_INVALID', field: 'file' }; }
   if (!parsed.ok) return { code: 'FV_PLAN_INVALID', field: parsed.path };
-  const checked = validatePlan(planIn(root, parsed.value), { maxTasks: policy.effective.maxTasks });
+  if (Array.isArray(parsed.value?.stages)) {
+    const { filePath } = require('../icm.cjs');
+    const prepared = prepare({ root, data: parsed.value }, policy.effective, filePath);
+    if (prepared.code) return prepared;
+    return { planId: prepared.plan.planId, ...solveWith(prepared.plan, policy.effective, solver), catalogVersion: prepared.catalogVersion };
+  }
+  const checked = validatePlan(parsed.value, { maxTasks: policy.effective.maxTasks });
   return checked.ok ? { planId: checked.plan.planId, ...solveWith(checked.plan, policy.effective, solver) } : checked;
-}
-function planIn(root, value) {
-  if (!Array.isArray(value?.stages)) return value;
-  const { filePath } = require('../icm.cjs');
-  return readPlan({ root, data: value }, filePath).value;
 }
 function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
