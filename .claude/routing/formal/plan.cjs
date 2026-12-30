@@ -71,6 +71,38 @@ function validatePlan(value, { maxTasks }) {
   return wrongGraph(value.tasks) ?? { ok: true, plan: value };
 }
 
+// Applica il contratto ICM dopo la validazione del DAG e prima del solver.
+function indexStages(plan, manifest) {
+  const stages = new Map(manifest.stages.map(stage => [stage.id, stage]));
+  const byStage = new Map();
+  for (const task of plan.tasks) {
+    if (task.stage === undefined) return invalid('auxiliaryTask', task.taskId);
+    if (!stages.has(task.stage)) return invalid('unknownStage', task.taskId);
+    if (byStage.has(task.stage)) return invalid('duplicateStage', task.taskId);
+    byStage.set(task.stage, task);
+  }
+  for (const stage of manifest.stages) if (!byStage.has(stage.id)) return invalid('missingStage', stage.id);
+  const byTask = new Map(plan.tasks.map(task => [task.taskId, task]));
+  const ancestors = task => {
+    const found = new Set(), pending = [...task.dependsOn];
+    while (pending.length) {
+      const id = pending.pop();
+      if (found.has(id)) continue;
+      found.add(id);
+      pending.push(...byTask.get(id).dependsOn);
+    }
+    return found;
+  };
+  for (const stage of manifest.stages) {
+    const task = byStage.get(stage.id), reachable = ancestors(task);
+    for (const dependency of stage.dependsOn) {
+      const prerequisite = byStage.get(dependency);
+      if (!prerequisite || !reachable.has(prerequisite.taskId)) return invalid('manifestDependency', task.taskId);
+    }
+  }
+  return { ok: true, byStage };
+}
+
 // Senza un piano dichiarato ogni fase del manifest è un task che scrive nel worktree principale.
 function derivePlan(manifest) {
   return {
@@ -189,4 +221,4 @@ function validateWitness(plan, witness, host = {}) {
   const cost = costProblem(plan, host, slots);
   return cost ? { ok: false, problems: [cost] } : { ok: true, problems: [] };
 }
-module.exports = { validatePlan, derivePlan, compilePlan, witnessOf, validateWitness };
+module.exports = { validatePlan, indexStages, derivePlan, compilePlan, witnessOf, validateWitness };

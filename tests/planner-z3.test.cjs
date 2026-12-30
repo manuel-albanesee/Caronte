@@ -170,11 +170,13 @@ test('F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati 
   const stages = [stageOf('01'), stageOf('02', [], { profile: 'a' }), stageOf('03')];
   const plan = planOf([task('prep', { stage: '01' }), task('libero'), task('fare', { stage: '02', dependsOn: ['prep', 'libero'], allowedProfiles: ['a', 'b'] })]);
   const run = runOf(t, stages, plan);
-  assert.equal(blockedBy(run, '03'), 'FV_PLAN_INVALID, piano non valido nel task 03, campo stage');
-  assert.equal(blockedBy(run, '02', { passed: id => id !== '01' }), 'FV_DISPATCH_STALE, il task prep non ha una ricevuta ICM valida');
-  assert.equal(blockedBy(run, '02'), 'FV_DISPATCH_STALE, il task libero non ha una ricevuta ICM valida');
-  assert.equal(blockedBy(run, '01'), null);
-  assert.equal(blockedBy(runOf(t, stages, planOf([task('fare', { stage: '02', allowedProfiles: ['b'] })])), '02'), 'FV_PLAN_INVALID, piano non valido nel task fare, campo allowedProfiles');
+  assert.equal(blockedBy(run, '03'), 'FV_PLAN_INVALID, piano non valido nel task libero, campo auxiliaryTask');
+  const valid = planOf([task('prep', { stage: '01' }), task('fare', { stage: '02', dependsOn: ['prep'], allowedProfiles: ['a', 'b'] }), task('end', { stage: '03' })]);
+  const goodRun = runOf(t, stages, valid);
+  assert.equal(blockedBy(goodRun, '02', { passed: id => id !== '01' }), 'FV_DISPATCH_STALE, il task prep non ha una ricevuta ICM valida');
+  assert.equal(blockedBy(goodRun, '01'), null);
+  const badProfile = planOf([task('prep', { stage: '01' }), task('fare', { stage: '02', allowedProfiles: ['b'] }), task('end', { stage: '03' })]);
+  assert.equal(blockedBy(runOf(t, stages, badProfile), '02'), 'FV_PLAN_INVALID, piano non valido nel task fare, campo allowedProfiles');
 });
 
 test('F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3', t => {

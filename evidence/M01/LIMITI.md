@@ -1,0 +1,3 @@
+# M01: lavoro parziale
+
+La verifica dei mapping stage–task è eseguita prima del solve nel planner. Il costruttore ScheduleV1 è sperimentale, indipendente dal percorso di autorizzazione e non pubblica una soluzione. Restano da realizzare: risoluzione e intersezione dei profili con il catalogo e la policy host, verifica accesso read/write, pubblicazione concorrente con revisione sotto lock, validazione del vincitore e congelamento dei task avviati. Le dipendenze M00S e F00 rimangono aperte. I tre test saltati richiedono Z3 e non costituiscono prova. Nessuna garanzia di dispatch stabile è affermata da questo commit.

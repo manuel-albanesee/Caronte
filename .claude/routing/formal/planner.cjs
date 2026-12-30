@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseStrictJson, canonicalize, digestOf, loadPolicy } = require('./config.cjs');
-const { validatePlan, derivePlan, compilePlan, witnessOf, validateWitness } = require('./plan.cjs');
+const { validatePlan, indexStages, derivePlan, compilePlan, witnessOf, validateWitness } = require('./plan.cjs');
 const { quotaFor } = require('./budget.cjs');
 const { locateZ3, runZ3 } = require('./z3.cjs');
 const { writeAtomic, stateDir } = require('../state.cjs');
@@ -125,6 +125,8 @@ function judge(run, id, config, { filePath, passed, ...solver }) {
   const checked = validatePlan(source.value, { maxTasks: config.maxTasks });
   if (!checked.ok) return checked;
   const { plan } = checked;
+  const stages = indexStages(plan, run.data);
+  if (!stages.ok) return stages;
   const problem = dispatchProblem(run, id, plan, passed) ?? (source.declared ? checkReplan(run, plan, config.maxReplans) : null);
   return problem ?? solveWith(plan, config, solver);
 }
