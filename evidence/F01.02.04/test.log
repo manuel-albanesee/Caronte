@@ -1,0 +1,209 @@
+TAP version 13
+# Subtest: F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000
+ok 1 - F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata
+ok 2 - F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: report registra a quota zero, avvisa e non nega mai
+ok 3 - F07 T17: report registra a quota zero, avvisa e non nega mai
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto
+ok 4 - F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto
+ok 5 - F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato
+ok 6 - F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: annullamento solo con prova di mancato uso
+ok 7 - F07 T17: annullamento solo con prova di mancato uso
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: consumo oltre quota registrato per intero e ammissioni sospese
+ok 8 - F07 T17: consumo oltre quota registrato per intero e ammissioni sospese
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati
+ok 9 - F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: transcript incompleto addebita almeno la quota
+ok 10 - F07 T17: transcript incompleto addebita almeno la quota
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive
+ok 11 - F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: il registro contiene solo hash e numeri
+ok 12 - F07 T17: il registro contiene solo hash e numeri
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: la compattazione conserva totali, invarianti e messaggi contati
+ok 13 - F07 T17: la compattazione conserva totali, invarianti e messaggi contati
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: due worktree dello stesso repository condividono il registro
+ok 14 - F07 T17: due worktree dello stesso repository condividono il registro
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: limite abbassato vale subito, limite alzato no
+ok 15 - F07 T17: limite abbassato vale subito, limite alzato no
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
+ok 16 - F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: registri vecchi rimossi, quello corrente no
+ok 17 - F07 T17: registri vecchi rimossi, quello corrente no
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: quote e messaggi di diniego
+ok 18 - F07 T17: quote e messaggi di diniego
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no
+ok 19 - F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: consumo senza prenotazione addebitato per intero, una volta sola
+ok 20 - F07 T17: consumo senza prenotazione addebitato per intero, una volta sola
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano
+ok 21 - F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: fine di un worker senza messaggi trattiene la quota
+ok 22 - F07 T17: fine di un worker senza messaggi trattiene la quota
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni
+ok 23 - F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale
+ok 24 - F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo
+ok 25 - F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione
+ok 26 - F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione
+  ---
+  type: 'test'
+  ...
+# Subtest: la soglia distingue > da >= e la regola esistente risolve
+ok 27 - la soglia distingue > da >= e la regola esistente risolve
+  ---
+  type: 'test'
+  ...
+# Subtest: una bozza del modello non approva né congela
+ok 28 - una bozza del modello non approva né congela
+  ---
+  type: 'test'
+  ...
+# Subtest: host congela e avvia il generatore con snapshot in sola lettura
+ok 29 - host congela e avvia il generatore con snapshot in sola lettura
+  ---
+  type: 'test'
+  ...
+# Subtest: specifica tipata: nomi irrisolti, tipi errati e operatori ignoti sono rifiutati
+ok 30 - specifica tipata: nomi irrisolti, tipi errati e operatori ignoti sono rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: note e ordine chiavi non cambiano identità; duplicati JSON rifiutati
+ok 31 - note e ordine chiavi non cambiano identità; duplicati JSON rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: dichiarazioni incomplete e frame su input sono rifiutati
+ok 32 - dichiarazioni incomplete e frame su input sono rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: limiti, codice e operatori sono controllati prima della valutazione
+ok 33 - limiti, codice e operatori sono controllati prima della valutazione
+  ---
+  type: 'test'
+  ...
+# Subtest: variazioni semantiche cambiano identità
+ok 34 - variazioni semantiche cambiano identità
+  ---
+  type: 'test'
+  ...
+# Subtest: la revisione di budget è quella dichiarata dal piano
+ok 35 - la revisione di budget è quella dichiarata dal piano
+  ---
+  type: 'test'
+  ...
+# Subtest: 908 coppie sequenziali esaustive con limiti dichiarati
+ok 36 - 908 coppie sequenziali esaustive con limiti dichiarati
+  ---
+  type: 'test'
+  ...
+# Subtest: riproduce il log del pacchetto, incluso overrun e sospensione
+ok 37 - riproduce il log del pacchetto, incluso overrun e sospensione
+  ---
+  type: 'test'
+  ...
+# Subtest: stesso id e digest diverso è conflitto anche con quota uguale
+ok 38 - stesso id e digest diverso è conflitto anche con quota uguale
+  ---
+  type: 'test'
+  ...
+# Subtest: limite abbassato sotto gli impegni sospende le ammissioni
+ok 39 - limite abbassato sotto gli impegni sospende le ammissioni
+  ---
+  type: 'test'
+  ...
+# Subtest: il corpus pubblico rileva la mutazione della soglia
+ok 40 - il corpus pubblico rileva la mutazione della soglia
+  ---
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
