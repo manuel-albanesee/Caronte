@@ -2,10 +2,12 @@
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const crypto = require('node:crypto');
 const { validateIntent } = require('./recipes.cjs');
+const { makeIntent, requireIntent } = require('./domain.cjs');
 const { canonicalize, digestOf } = require('../formal/config.cjs');
 const { validatePlan } = require('../formal/plan.cjs');
 const icm = require('../icm.cjs');
 function compile(root, raw) {
+  requireIntent(raw);
   const recipe = validateIntent(raw);
   for (const f of [...raw.files, ...(raw.outputs || []), raw.verify]) icm.filePath(root, f, raw.files.includes(f) || f === raw.verify);
   if (!raw.verify.endsWith('.test.cjs') && !raw.verify.endsWith('.test.js')) throw Error('La verifica deve essere un test Node dichiarato');
@@ -28,7 +30,7 @@ function compile(root, raw) {
   return { id, base, intent: input, capabilities: recipe.capabilities, snapshots, manifest, plan };
 }
 function materialize(root, result) {
-  const fresh = compile(root, result.intent);
+  const fresh = compile(root, makeIntent(result.intent));
   if (canonicalize(fresh) !== canonicalize(result)) throw Error('Anteprima non valida o input modificato');
   fs.mkdirSync(icm.filePath(root, '.icm'), { recursive: true });
   const dir = icm.filePath(root, result.base); fs.mkdirSync(dir); // riserva esclusiva

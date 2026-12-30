@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { makeIntent } = require('../.claude/routing/factory/domain.cjs');
 const { RECIPES, validateIntent } = require('../.claude/routing/factory/recipes.cjs');
 test('catalogo analisi solo lettura e modifica con test e output obbligatori', () => {
   assert.deepEqual(RECIPES.analysis.capabilities, ['read']);
@@ -20,11 +21,12 @@ test('compilazione deterministica, anteprima senza scritture e materializzazione
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '.icm')); fs.writeFileSync(path.join(root, 'a.js'), 'x'); fs.writeFileSync(path.join(root, 'a.test.cjs'), '');
   const intent = { recipe: 'change', version: 1, files: ['a.js'], expected: 'correzione', verify: 'a.test.cjs', outputs: ['a.js'] };
-  const a = compile(root, intent), b = compile(root, intent);
+  assert.throws(() => compile(root, intent), /non costruita/);
+  const a = compile(root, makeIntent(intent)), b = compile(root, makeIntent(intent));
   assert.deepEqual(a, b); assert.equal(a.manifest.stages[0].verify.args[0], '-e'); assert.deepEqual(fs.readdirSync(path.join(root, '.icm')), []);
   const name = materialize(root, a); assert.equal(loadRun(root, name).data.stages.length, 4);
   assert.throws(() => materialize(root, b), /EEXIST/);
-  assert.throws(() => compile(root, { ...intent, verify: '../outside.test.cjs' }));
+  assert.throws(() => compile(root, makeIntent({ ...intent, verify: '../outside.test.cjs' })));
 });
 
 test('la modifica della sorgente non altera lo snapshot dell’analisi', t => {
@@ -33,14 +35,14 @@ test('la modifica della sorgente non altera lo snapshot dell’analisi', t => {
   const { loadRun, check, valid } = require('../.claude/routing/icm.cjs');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-chain-')); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '.icm')); fs.writeFileSync(path.join(root, 'a.js'), 'before'); fs.writeFileSync(path.join(root, 'a.test.cjs'), '');
-  const result = compile(root, { recipe: 'change', version: 1, files: ['a.js'], expected: 'modifica', verify: 'a.test.cjs', outputs: ['a.js'] });
+  const result = compile(root, makeIntent({ recipe: 'change', version: 1, files: ['a.js'], expected: 'modifica', verify: 'a.test.cjs', outputs: ['a.js'] }));
   const run = loadRun(root, materialize(root, result));
   fs.writeFileSync(path.join(root, result.base, 'analysis/output.md'), 'rapporto');
   check(run, 'analysis'); fs.writeFileSync(path.join(root, 'a.js'), 'after');
   assert.equal(valid(run, 'analysis').ok, true); check(run, 'implementation');
   assert.equal(valid(run, 'implementation').ok, true);
   assert.equal(fs.readFileSync(path.join(root, result.base, 'inputs/0.snapshot'), 'utf8'), 'before');
-  const stale = compile(root, { recipe: 'analysis', version: 1, files: ['a.js'], expected: 'rapporto', verify: 'a.test.cjs' });
+  const stale = compile(root, makeIntent({ recipe: 'analysis', version: 1, files: ['a.js'], expected: 'rapporto', verify: 'a.test.cjs' }));
   fs.writeFileSync(path.join(root, 'a.js'), 'changed again');
   assert.throws(() => materialize(root, stale), /input modificato/);
 });

@@ -1,0 +1,22 @@
+{
+  "scope": "M06 partial: local validation only",
+  "revision": "04f8f0b",
+  "outputs": {
+    ".claude/routing/factory/domain.cjs": "5a3b19f9ba053cfc9be0d22804e59e6a549e080370144a9bca4d01d8c57f6c96",
+    ".claude/routing/factory/intent-schema.cjs": "e5d7321ac9197647699bc439bbb4a308a3246526af3e8cdc76940b6493e0453f",
+    "tests/fixtures/factory/evaluation/malformed.json": "175653d18168981270a7453bc2310ffcea5c418c7a6b63d4217032bf51bcdbe8",
+    "tools/factory/evaluate-malformed.cjs": "af4e6d5b0423f9b26f455a938fe2282e447831727c6cdf1c20106ccc2b879b6f"
+  },
+  "proof": "node tools/factory/evaluate-malformed.cjs; node --test tests/factory-domain.test.cjs tests/factory-recipes.test.cjs tests/m01-schedule.test.cjs",
+  "logs": [
+    "evidence/M06-malformed/results.json",
+    "evidence/M06-malformed/tests.log"
+  ],
+  "outcome": "14 tests passed; both validators reject 5 of 5 malformed cases",
+  "limits": [
+    "host admission module unavailable: constructor fails closed",
+    "no provider constrained generation or actual token, retry or model benchmark",
+    "corpus cases are paired but not equivalent model outputs",
+    "M05 and F01 attestations remain pending"
+  ]
+}
