@@ -1,98 +1,47 @@
-✔ profilo esplicito, catalogo e vincolo di classe sono intersecati prima del solve
-✔ una lista vuota non inventa un profilo e identifica la fase
-✔ un task read non può diventare write nella richiesta di consegna
-✔ una fase senza classe è negata anche quando impone un profilo
-✔ il profilo imposto oltre il tetto della classe non è autorizzato
-✔ la soluzione ricontrolla il testimone e si separa dai dati mutabili
-✔ identità canonica sensibile a revisione, profilo, costo e durata
-✔ intersezione dei profili non inventa scelte e segnala la fase
-✔ pubblicazione verifica il vincitore e conserva la revisione sotto lock
-✔ processi concorrenti convergono sul primo testimone pubblicato
-✔ la ripianificazione congela accesso, worktree, fase e risorsa
-✔ una richiesta di scrittura non modifica il permesso read del task
-✔ rifiuta piano dichiarato e vincoli host invalidi
-✔ copie indipendenti e digest separati
-✔ una soluzione di un altro run non viene riutilizzata
-✔ la corrispondenza rifiuta stage duplicati, sconosciuti, mancanti e ausiliari
-✔ le precedenze manifest devono esistere direttamente o transitivamente
-✔ F01 T18: un piano completo è accettato così com'è
-✔ F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome
-✔ F01 T18: ogni campo del task sbagliato è rifiutato con campo e task
-✔ F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati
-✔ F01 T18: senza piano dichiarato ogni fase del manifest è un task
-✔ F01 T18: il testo per Z3 è esatto e non contiene nomi del piano
-✔ F01 T18: senza limiti di costo, conflitti o scadenze quei vincoli non compaiono
-✔ F01 T18: dai valori di Z3 al testimone per task
-✔ F01 T18: il validatore spiega ogni testimone sbagliato
-✔ F07 T18: validatore ed enumerazione concordano (due scrittori)
-✔ F07 T18: validatore ed enumerazione concordano (scadenza impossibile)
-✔ F07 T18: validatore ed enumerazione concordano (catena con scadenza)
-✔ F07 T18: validatore ed enumerazione concordano (risorsa comune)
-✔ F07 T18: validatore ed enumerazione concordano (costo)
-✔ F01 T18: anche due task non vicini che scrivono nello stesso worktree sono esclusi
-✔ F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output
-✔ F07 T18: su Windows passa solo SystemRoot
-✔ F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta
-✔ F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano
-✔ F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato
-✔ F01 T18: scadenza impossibile, poi valida, con Z3 vero
-✔ F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli
-✔ F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo
-✔ F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla
-✔ F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via
-✔ F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3
-✔ M01.01: errori di corrispondenza distinti prima del solver
-✔ F07 T18: con le prenotazioni attive il limite di token entra nel piano
-✔ F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso
-✔ F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta
-✔ F01 T18: ogni esito ha una spiegazione
-✔ F01 T18: gate vero di icm.cjs e comando caronte formal plan
-✔ F01 T18: inspect su file assente, JSON errato o piano non valido
-✔ F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi
-✔ F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto
-✔ F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1
-✔ policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
-✔ agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
-✔ nessun agent specialista respinto per nome: vale il tetto di modello della classe
-✔ agent di utente e plugin risolti dai file installati
-✔ ROUTING obbligatorio e classe nota
-✔ salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
-✔ una ricevuta ICM fallita della fase giustifica l'escalation
-✔ implementazione-haiku: al massimo 2 file e test mirato obbligatorio
-✔ ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
-✔ il manifest ICM valida profile e class delle fasi
-✔ soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
-✔ classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
-✔ T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
-✔ T2 motivo: 19 caratteri negato, 20 ammesso
-✔ T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
-✔ T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
-✔ T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
-✔ T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
-✔ T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
-✔ T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
-✔ T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
-✔ T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
-✔ T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
-✔ T18 limiti haiku prima del gate: nessun light.json
-✔ T19 settings.json del kit: solo CARONTE_LIGHT=off
-✔ funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
-✔ checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
-✔ stageContext e writeContext del hook
-✔ load: messaggi, motivo e modalità di ogni controllo
-✔ requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
-✔ checkModel: il testo include l'effort massimo solo se la classe lo ha
-✔ checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
-✔ routingHint: prompt non valido, slash, dimensione e classe
-✔ inputMetadata: recinzioni, chiusure, duplicati e chiavi
-✔ validate: coesistenza con ECC completo
-✔ validate: INPUT_FILES, isolamento web e registrazione architetto
-✔ inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
-ℹ tests 90
+✔ profilo esplicito, catalogo e vincolo di classe sono intersecati prima del solve (20.478687ms)
+✔ una lista vuota non inventa un profilo e identifica la fase (6.124613ms)
+✔ un task read non può diventare write nella richiesta di consegna (1.650233ms)
+✔ una fase senza classe è negata anche quando impone un profilo (3.85237ms)
+✔ il profilo imposto oltre il tetto della classe non è autorizzato (3.748362ms)
+✔ la soluzione ricontrolla il testimone e si separa dai dati mutabili (3.929286ms)
+✔ identità canonica sensibile a revisione, profilo, costo e durata (2.438884ms)
+✔ intersezione dei profili non inventa scelte e segnala la fase (2.259434ms)
+✔ pubblicazione verifica il vincitore e conserva la revisione sotto lock (10.655038ms)
+✔ processi concorrenti convergono sul primo testimone pubblicato (132.202076ms)
+✔ la ripianificazione congela accesso, worktree, fase e risorsa (0.960141ms)
+✔ una richiesta di scrittura non modifica il permesso read del task (1.255667ms)
+✔ rifiuta piano dichiarato e vincoli host invalidi (0.742171ms)
+✔ copie indipendenti e digest separati (0.884806ms)
+✔ una soluzione di un altro run non viene riutilizzata (1.607038ms)
+✔ F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output (2.179132ms)
+✔ F07 T18: su Windows passa solo SystemRoot (0.771336ms)
+✔ F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta (1.629482ms)
+✔ F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano (3.894904ms)
+✔ F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato (1.481959ms)
+✔ F01 T18: scadenza impossibile, poi valida, con Z3 vero (132.336734ms)
+✔ F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli (3119.072183ms)
+✔ F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo (22.582396ms)
+✔ F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla (17.077751ms)
+✔ F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via (28.871447ms)
+✔ F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3 (22.220859ms)
+✔ M01.01: errori di corrispondenza distinti prima del solver (28.315868ms)
+✔ F07 T18: con le prenotazioni attive il limite di token entra nel piano (4.456774ms)
+✔ F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso (16.827591ms)
+✔ F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta (1.242417ms)
+✔ F01 T18: ogni esito ha una spiegazione (0.247034ms)
+✔ F01 T18: gate vero di icm.cjs e comando caronte formal plan (162.263928ms)
+✔ F01 T18: inspect su file assente, JSON errato o piano non valido (3.055977ms)
+✔ F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi (21.391818ms)
+✔ F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto (4.090058ms)
+✔ F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1 (805.586615ms)
+✔ M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi (3.505056ms)
+✔ M01.04: migra il contatore storico solo dopo un solve valido (7.540312ms)
+✔ M01.04: due gate concorrenti pubblicano un unico testimone (124.532926ms)
+ℹ tests 39
 ℹ suites 0
-ℹ pass 90
+ℹ pass 39
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms <elapsed>
+ℹ duration_ms 4692.805472

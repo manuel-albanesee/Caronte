@@ -68,7 +68,13 @@ function publishSchedule(dir, input, expectedRevision, { maxReplans = 0, timeout
       if (previous.revision !== expectedRevision) throw Object.assign(Error('Revisione della soluzione cambiata.'), { code: 'FV_SCHEDULE_REVISION' });
       if (current.started.length) throw Object.assign(Error('Un task è già avviato.'), { code: 'FV_SCHEDULE_STARTED' });
     } else if (expectedRevision !== -1) throw Object.assign(Error('Revisione della soluzione cambiata.'), { code: 'FV_SCHEDULE_REVISION' });
-    const next = replan(current?.record, input.effectivePlan, maxReplans);
+    const legacyFile = path.join(dir, 'plan-replans.json');
+    let legacy;
+    if (!current) {
+      try { legacy = JSON.parse(fs.readFileSync(legacyFile, 'utf8')); }
+      catch (error) { if (error.code !== 'ENOENT') throw error; }
+    }
+    const next = replan(current?.record ?? legacy, input.declaredPlan, maxReplans);
     if (next.problem) throw Object.assign(Error('Piano congelato o limite ripianificazioni.'), next.problem);
     writeAtomic(file, canonicalize({ input, record: next.record, solution: candidate, started: [] }) + '\n', stillMine);
     return candidate;
@@ -96,3 +102,26 @@ function markStarted(dir, digest, taskId, { timeoutMs } = {}) {
   }, { timeoutMs });
 }
 module.exports.markStarted = markStarted;
+
+// Il lock della soluzione precede sempre quello dello stato della delega.
+// Il congelamento precede il grant: in caso di errore rimane prudenzialmente registrato.
+function withStarted(dir, digest, taskId, check, action) {
+  const fs = require('node:fs'), path = require('node:path');
+  const { withLock, writeAtomic } = require('../state.cjs');
+  const file = path.join(dir, 'schedule-active.json');
+  return withLock(path.join(dir, 'schedule.lock'), stillMine => {
+    const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!current.input || !current.record || !current.solution || !Array.isArray(current.started) ||
+        canonicalize(makeSchedule(current.input)) !== canonicalize(current.solution) || current.solution.digest !== digest ||
+        !current.input.effectivePlan.tasks.some(task => task.taskId === taskId)) {
+      throw Object.assign(Error('Soluzione o task non valido.'), { code: 'FV_SCHEDULE_INVALID' });
+    }
+    check(current);
+    if (!current.started.includes(taskId)) {
+      current.started.push(taskId); current.started.sort();
+      writeAtomic(file, canonicalize(current) + '\n', stillMine);
+    }
+    return action();
+  });
+}
+module.exports.withStarted = withStarted;

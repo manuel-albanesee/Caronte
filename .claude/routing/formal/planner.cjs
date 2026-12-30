@@ -125,12 +125,6 @@ function saveState(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   writeAtomic(file, text, () => {});
 }
-function checkReplan(run, plan, maxReplans) {
-  const file = stateFile(run, 'plan-replans.json');
-  const { problem, record } = replan(readState(file), plan, maxReplans);
-  if (!problem) saveState(file, record);
-  return problem;
-}
 
 // Piano valido: chiede a Z3 se è eseguibile con i limiti dell'host.
 const solveWith = (plan, config, { z3, spawn }) => solvePlan(plan, hostOf(plan, config), { timeoutMs: config.solverTimeoutMs, z3, spawn });
@@ -165,8 +159,24 @@ function judge(run, id, config, { filePath, passed, ...solver }) {
   const prepared = prepare(run, config, filePath);
   if (prepared.code) return prepared;
   const { plan, declaredPlan, declared, catalogVersion } = prepared;
-  const problem = dispatchProblem(run, id, plan, passed) ?? (declared ? checkReplan(run, declaredPlan, config.maxReplans) : null);
-  return problem ?? { ...solveWith(plan, config, solver), catalogVersion };
+  const problem = dispatchProblem(run, id, plan, passed);
+  if (problem) return problem;
+  const active = readState(stateFile(run, 'schedule-active.json'));
+  const expectedRevision = active?.solution?.schedule?.revision ?? -1;
+  const answer = solveWith(plan, config, solver);
+  if (answer.code !== SAT) return { ...answer, catalogVersion };
+  const { publishSchedule } = require('./schedule.cjs');
+  try {
+    const solution = publishSchedule(run.stateDir, {
+      runId: run.data.runId, revision: expectedRevision + 1, declaredPlan, effectivePlan: plan,
+      manifest: run.data, policy: { ...config, routingCatalogVersion: catalogVersion }, hostConstraints: hostOf(plan, config), witness: answer.witness,
+      solverId: answer.solver, checkerVersion: '1', maxTasks: config.maxTasks,
+    }, expectedRevision, { maxReplans: config.maxReplans });
+    return { ...answer, witness: solution.schedule.witness, schedule: solution, catalogVersion };
+  } catch (error) {
+    if (error.code === 'FV_PLAN_FROZEN' || error.code === 'FV_PLAN_REPLAN_LIMIT') return error.code === 'FV_PLAN_FROZEN' ? { code: error.code, field: error.field } : { code: error.code, limit: error.limit };
+    throw error;
+  }
 }
 
 const MESSAGES = {
@@ -202,9 +212,9 @@ function recordRefusal(run, { mode, config, policyDigest, reasonCode }, { final,
 function gateCheck(run, id, deps) {
   const policy = deps.policy ?? loadPolicy({ root: run.root }), { mode, ...config } = policy.effective;
   if (mode === 'off') return null;
-  const verdict = judge(run, id, config, deps);
+  const verdict = judge(run, id, { ...config, mode }, deps);
   saveState(stateFile(run, 'plan-result.json'), { schemaVersion: 1, ...verdict });
-  if (verdict.code === SAT) return { code: SAT };
+  if (verdict.code === SAT) return { code: SAT, schedule: verdict.schedule };
   const decision = compose('allow', 'deny', mode);
   recordRefusal(run, { mode, config, policyDigest: policy.digest, reasonCode: verdict.code }, decision);
   if (decision.final === 'deny') throw Object.assign(Error(`ICM BLOCCATO ${id}: ${explain(verdict)}`), { code: verdict.code });
@@ -231,3 +241,20 @@ function render(verdict) {
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
 module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess };
+
+// Rilegge le premesse correnti senza solver; il chiamante mantiene schedule.lock.
+function checkSchedulePremises(run, id, current) {
+  const icm = require('../icm.cjs');
+  const fresh = icm.loadRun(run.root, path.relative(run.root, run.manifest));
+  const policy = loadPolicy({ root: run.root });
+  const config = policy.effective;
+  const prepared = prepare(fresh, config, icm.filePath);
+  if (prepared.code) throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' });
+  const problem = dispatchProblem(fresh, id, prepared.plan, d => icm.valid(fresh, d).ok);
+  const input = { ...current.input, runId: fresh.data.runId, declaredPlan: prepared.declaredPlan,
+    effectivePlan: prepared.plan, manifest: fresh.data, policy: { ...config, routingCatalogVersion: prepared.catalogVersion }, hostConstraints: hostOf(prepared.plan, config), maxTasks: config.maxTasks };
+  let verified;
+  try { verified = require('./schedule.cjs').makeSchedule(input); } catch { throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' }); }
+  if (problem || canonicalize(verified) !== canonicalize(current.solution)) throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' });
+}
+module.exports.checkSchedulePremises = checkSchedulePremises;
