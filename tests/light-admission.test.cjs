@@ -1,6 +1,7 @@
 'use strict';
 // Ammissione: la delega e il debito di qualità cambiano nella stessa transazione (T25), anche dopo un arresto (T32).
 const test = require('node:test');
+test.beforeEach(t => require('./helpers/protected-host.cjs').protectedHost(t));
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

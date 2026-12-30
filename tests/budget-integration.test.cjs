@@ -3,6 +3,7 @@ const test = require('node:test'); const assert = require('node:assert/strict');
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { ROOT, delivery, repo, put, mkPlan } = require('./helpers/light-lab.cjs');
+test.beforeEach(t => require('./helpers/protected-host.cjs').protectedHost(t));
 const mod = name => require(path.join(ROOT, '.claude', 'routing', name));
 const state = mod('state.cjs'), B = mod('formal/budget.cjs'), { settleUsage } = mod('budget-usage.cjs');
 const FILES = ['src/a.js', 'docs/x.md'];
@@ -12,7 +13,12 @@ const file = r => path.join(B.ledgerDir(r.root), B.runKey('s1') + '.json');
 const ledger = r => { const l = JSON.parse(fs.readFileSync(file(r), 'utf8')); assert.deepEqual(B.audit(l), []); return l; };
 const record = (r, n = 1) => ledger(r).records[B.idOf(B.runKey('s1'), 'u' + n)];
 const temp = () => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'budget-int-')));
-function withPolicy(over, action) { const saved = process.env.CARONTE_FORMAL_POLICY, f = path.join(temp(), 'policy.json'); fs.writeFileSync(f, JSON.stringify({ schemaVersion: 1, ...over })); process.env.CARONTE_FORMAL_POLICY = f; try { return action(); } finally { if (saved === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = saved; } }
+function withPolicy(over, action) {
+  const f = path.join(os.userInfo().homedir, '.caronte/formal/policy.json');
+  const saved = fs.readFileSync(f, 'utf8');
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(saved), ...over }));
+  try { return action(); } finally { fs.writeFileSync(f, saved); }
+}
 const RESERVE = { budgetMode: 'reserve', budgetLimitTokens: 10000, budgetSlots: 1 }; // quota di una delega: 10000
 const line = (id, tokens) => JSON.stringify({ type: 'assistant', sessionId: 's1', uuid: 'x' + id, message: { id: 'msg_' + id, role: 'assistant', content: [], usage: { input_tokens: tokens, output_tokens: 0, cache_creation_input_tokens: 0 } } });
 const transcript = (...lines) => { const f = path.join(temp(), 't.jsonl'); fs.writeFileSync(f, lines.join('\n') + '\n'); return f; };
