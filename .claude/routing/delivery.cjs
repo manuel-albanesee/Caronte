@@ -329,7 +329,7 @@ function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_
   if (spec.profile !== input.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
 }
 // admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
-function authorize(root, id, event, admission = () => ({})) {
+function authorize(root, id, event, admission = () => ({}), scheduleRef = null) {
   require('./formal/effects.cjs').ensureEffect(root, 'host.apply');
   const repo = locate(root), spec = load(repo, id);
   requireOrchestrator(spec, event);
@@ -337,12 +337,26 @@ function authorize(root, id, event, admission = () => ({})) {
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   const request = requestOf(id, event);
   // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
-  return budget.guarded(repo.root, { ...request, kind: 'delega' }, () => state.authorize(repo.state, request, grant => {
+  let scheduleCheck = () => {};
+  const authorizeState = () => state.authorize(repo.state, request, grant => {
+    scheduleCheck();
     const { effects } = admission();
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
     return effects;
-  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'))).warning;
+  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'));
+  const guarded = () => {
+    if (!scheduleRef) return authorizeState();
+    const { run, stage, solution } = scheduleRef;
+    const active = JSON.parse(fs.readFileSync(path.join(run.stateDir, 'schedule-active.json'), 'utf8'));
+    const taskId = active.input.effectivePlan.tasks.find(item => item.stage === stage.id)?.taskId;
+    if (!taskId) throw Object.assign(Error('Task della soluzione assente.'), { code: 'FV_SCHEDULE_INVALID' });
+    return require('./formal/schedule.cjs').withStarted(run.stateDir, solution.digest, taskId, current => {
+      scheduleCheck = () => require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
+      scheduleCheck();
+    }, authorizeState);
+  };
+  return budget.guarded(repo.root, { ...request, kind: 'delega' }, guarded).warning;
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
 // Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).

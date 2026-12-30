@@ -71,13 +71,45 @@ function validatePlan(value, { maxTasks }) {
   return wrongGraph(value.tasks) ?? { ok: true, plan: value };
 }
 
+// Applica il contratto ICM dopo la validazione del DAG e prima del solver.
+function indexStages(plan, manifest) {
+  const stages = new Map(manifest.stages.map(stage => [stage.id, stage]));
+  const byStage = new Map();
+  for (const task of plan.tasks) {
+    if (task.stage === undefined) return invalid('auxiliaryTask', task.taskId);
+    if (!stages.has(task.stage)) return invalid('unknownStage', task.taskId);
+    if (byStage.has(task.stage)) return invalid('duplicateStage', task.taskId);
+    byStage.set(task.stage, task);
+  }
+  for (const stage of manifest.stages) if (!byStage.has(stage.id)) return invalid('missingStage', stage.id);
+  const byTask = new Map(plan.tasks.map(task => [task.taskId, task]));
+  const ancestors = task => {
+    const found = new Set(), pending = [...task.dependsOn];
+    while (pending.length) {
+      const id = pending.pop();
+      if (found.has(id)) continue;
+      found.add(id);
+      pending.push(...byTask.get(id).dependsOn);
+    }
+    return found;
+  };
+  for (const stage of manifest.stages) {
+    const task = byStage.get(stage.id), reachable = ancestors(task);
+    for (const dependency of stage.dependsOn) {
+      const prerequisite = byStage.get(dependency);
+      if (!prerequisite || !reachable.has(prerequisite.taskId)) return invalid('manifestDependency', task.taskId);
+    }
+  }
+  return { ok: true, byStage };
+}
+
 // Senza un piano dichiarato ogni fase del manifest è un task che scrive nel worktree principale.
-function derivePlan(manifest) {
+function derivePlan(manifest, profilesByStage = {}) {
   return {
     schemaVersion: PLAN_VERSION, planId: manifest.runId,
     tasks: manifest.stages.map(stage => ({
       taskId: stage.id, dependsOn: stage.dependsOn, duration: 1, worktreeId: 'main', access: 'write',
-      allowedProfiles: [stage.profile ?? 'orchestratore'], stage: stage.id,
+      allowedProfiles: stage.profile ? [stage.profile] : [...(profilesByStage[stage.id] ?? [])], stage: stage.id,
     })),
   };
 }
@@ -189,4 +221,19 @@ function validateWitness(plan, witness, host = {}) {
   const cost = costProblem(plan, host, slots);
   return cost ? { ok: false, problems: [cost] } : { ok: true, problems: [] };
 }
-module.exports = { validatePlan, derivePlan, compilePlan, witnessOf, validateWitness };
+module.exports = { validatePlan, indexStages, derivePlan, compilePlan, witnessOf, validateWitness };
+
+// Interseca soltanto le scelte dichiarate con manifest e catalogo autorizzato.
+function constrainProfiles(plan, manifest, authorizedProfiles) {
+  const stages = new Map(manifest.stages.map(stage => [stage.id, stage]));
+  const tasks = [];
+  for (const task of plan.tasks) {
+    const stage = stages.get(task.stage);
+    const authorized = new Set(Array.isArray(authorizedProfiles) ? authorizedProfiles : (authorizedProfiles[task.stage] ?? []));
+    const choices = task.allowedProfiles.filter(name => authorized.has(name) && (!stage?.profile || stage.profile === name));
+    if (!choices.length) return { ok: false, code: 'FV_PROFILE_EMPTY', stageId: task.stage, taskId: task.taskId };
+    tasks.push({ ...task, dependsOn: [...task.dependsOn], allowedProfiles: choices });
+  }
+  return { ok: true, plan: { ...plan, tasks } };
+}
+module.exports.constrainProfiles = constrainProfiles;
