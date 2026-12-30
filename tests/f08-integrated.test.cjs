@@ -1,0 +1,25 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { digestOf } = require('../.claude/routing/formal/config.cjs');
+const { generateReservation } = require('../formal/synthesis/reservation.cjs');
+const { repair } = require('../.claude/routing/factory/repair.cjs');
+const { FIELDS, createEvidence, checkFresh } = require('../.claude/routing/formal/synthesis/evidence.cjs');
+const { releaseDecision } = require('../.claude/routing/formal/synthesis/release.cjs');
+test('generazione, controesempio, replay e freschezza non concedono rilascio', t => {
+  const spec = { kind: 'reservation-v1', target: { op: 'le', left: ['consumed', 'quota', 'reserved'], right: ['limit'] } };
+  const generated = generateReservation({ specification: spec, approvedDigest: digestOf(spec) });
+  assert.equal(generated.status, 'found');
+  assert.deepEqual(generated.candidate, spec.target);
+  const repaired = repair({ candidates: [{ op: 'lt' }, { op: 'le' }], reservation: true, maxCandidates: 3, maxSolverCalls: 5 });
+  assert.equal(repaired.status, 'found-in-domain'); assert.equal(repaired.examples.length, 1);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'f08-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify(repaired.evidence));
+  const references = Object.fromEntries(FIELDS.map(k => [k, digestOf({ field: k })]));
+  const evidence = createEvidence({ property: 'reservation', state: 'bounded-check', verifier: 'z3', references, artifactRoot: dir, artifact: 'result.json' });
+  assert.equal(checkFresh(evidence, references, dir), true);
+  fs.writeFileSync(path.join(dir, 'result.json'), '{}');
+  assert.equal(checkFresh(evidence, references, dir), false);
+  assert.deepEqual(releaseDecision(), { allowed: false, code: 'FV_RELEASE_UNATTESTED' });
+});

@@ -64,7 +64,7 @@ function readPlan(run, filePath) {
   } catch { return { ok: false, field: 'formalPlan' }; }
 }
 // Una richiesta di consegna non può ampliare l'accesso del task dichiarato.
-function assertWriteAccess(run, stageId, filePath) {
+function assertTaskAccess(run, stageId, profile, write, filePath) {
   if (!run?.data?.formalPlan) return;
   const source = readPlan(run, filePath);
   if (!source.ok) throw Object.assign(Error('Piano formale non leggibile.'), { code: 'FV_PLAN_INVALID' });
@@ -72,8 +72,12 @@ function assertWriteAccess(run, stageId, filePath) {
   if (!checked.ok) throw Object.assign(Error('Piano formale non valido.'), { code: 'FV_PLAN_INVALID' });
   const indexed = indexStages(checked.plan, run.data);
   if (!indexed.ok) throw Object.assign(Error('Fasi del piano non valide.'), { code: 'FV_PLAN_INVALID' });
-  if (indexed.byStage.get(stageId)?.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
+  const task = indexed.byStage.get(stageId);
+  if (!task) throw Object.assign(Error('Fase assente dal piano.'), { code: 'FV_PLAN_INVALID' });
+  if (profile !== null && !task.allowedProfiles.includes(profile)) throw Object.assign(Error('Profilo non ammesso dal piano.'), { code: 'FV_PROFILE_DENIED' });
+  if (write && task.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
 }
+const assertWriteAccess = (run, stageId, filePath) => assertTaskAccess(run, stageId, null, true, filePath);
 function hostOf(plan, config) {
   const cost = quotaFor(config, 'delega'), profiles = new Set(plan.tasks.flatMap(task => task.allowedProfiles));
   return {
@@ -134,7 +138,7 @@ function checkReplan(run, plan, maxReplans) {
 
 // Piano valido: chiede a Z3 se è eseguibile con i limiti dell'host.
 const solveWith = (plan, config, { z3, spawn }) => solvePlan(plan, hostOf(plan, config), { timeoutMs: config.solverTimeoutMs, z3, spawn });
-function judge(run, id, config, { filePath, passed, ...solver }) {
+function judge(run, id, config, { filePath, passed, diagnostic = false, ...solver }) {
   const source = readPlan(run, filePath);
   if (!source.ok) return { code: 'FV_PLAN_INVALID', field: source.field };
   const checked = validatePlan(source.value, { maxTasks: config.maxTasks });
@@ -142,8 +146,17 @@ function judge(run, id, config, { filePath, passed, ...solver }) {
   const { plan } = checked;
   const stages = indexStages(plan, run.data);
   if (!stages.ok) return stages;
-  const problem = dispatchProblem(run, id, plan, passed) ?? (source.declared ? checkReplan(run, plan, config.maxReplans) : null);
+  const problem = dispatchProblem(run, id, plan, passed) ?? (source.declared && !diagnostic ? checkReplan(run, plan, config.maxReplans) : null);
   return problem ?? solveWith(plan, config, solver);
+}
+
+// Consultazione senza pubblicazione, grant, quota o ripianificazione.
+function consultPlan(run, id, deps, { requireAuthority = false } = {}) {
+  if (requireAuthority) return { stage: id, outcome: 'blocked', code: 'FV_SCHEDULE_AUTHORITY_UNAVAILABLE', solutionRef: null };
+  const policy = deps.policy ?? loadPolicy({ root: run.root });
+  if (policy.effective.mode === 'off') return { stage: id, outcome: 'off', code: null, solutionRef: null };
+  const verdict = judge(run, id, policy.effective, { ...deps, diagnostic: true });
+  return { stage: id, outcome: verdict.code === SAT ? 'feasible' : 'blocked', code: verdict.code, solutionRef: null };
 }
 
 const MESSAGES = {
@@ -203,4 +216,4 @@ function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
-module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess };
+module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, assertTaskAccess, consultPlan };

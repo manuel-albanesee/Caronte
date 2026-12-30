@@ -10,5 +10,6 @@ function protectedHost(t) {
   fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify(installPolicy()));
   t.mock.method(os, 'userInfo', () => ({ homedir: home }));
   t.mock.method(effects, 'ensureEffect', () => {});
+  t.mock.method(effects, 'checkEffect', () => {}); // Fixture esplicita: isola il ricontrollo sotto lock.
 }
 module.exports = { protectedHost };

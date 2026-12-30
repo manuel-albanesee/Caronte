@@ -47,7 +47,7 @@ const refused = (root, options) => rollbackModule.rollback(root, options).refuse
 test('F09 T19: strumenti formali nel progetto consumatore, modelli di sviluppo no; seconda installazione senza modifiche', () => {
   const root = folder('due-volte');
   setup(root);
-  for (const rel of ['tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md', '.claude/routing/formal/planner.cjs']) {
+  for (const rel of ['tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md', '.claude/routing/formal/planner.cjs', '.claude/routing/formal/schedule.cjs', '.claude/routing/formal/dispatch.cjs', '.claude/routing/formal/admission.cjs']) {
     assert.equal(read(root, rel), read(KIT, rel), rel);
   }
   assert.equal(fs.existsSync(path.join(root, 'formal')), false);

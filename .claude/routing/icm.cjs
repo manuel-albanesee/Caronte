@@ -177,6 +177,10 @@ function status(run) {
 // Dipendenze, piano formale e file della fase. plan è null con i controlli formali spenti.
 function gated(run, id) {
   const s = stage(run, id);
+  if (run.data.requireSchedule === true) {
+    const decision = consult(run, id, { requireAuthority: true });
+    if (decision.outcome !== 'ready') throw Object.assign(Error('ICM BLOCCATO ' + id + ': ' + decision.code), { code: decision.code });
+  }
   for (const d of s.dependsOn) {
     const result = valid(run, d);
     if (!result.ok) throw Error(`ICM BLOCCATO ${id}: ${d}, ${result.reason}`);
@@ -186,6 +190,11 @@ function gated(run, id) {
   return { stage: s, plan };
 }
 function gate(run, id) { return gated(run, id).stage; }
+function consult(run, id, options = {}) {
+  const s = stage(run, id);
+  for (const dependency of s.dependsOn) if (!valid(run, dependency).ok) return { stage: id, outcome: 'blocked', code: 'FV_DISPATCH_STALE', solutionRef: null };
+  return require('./formal/planner.cjs').consultPlan(run, id, { filePath, passed: d => valid(run, d).ok }, options);
+}
 function save(run, id, record) {
   fs.mkdirSync(run.stateDir, { recursive: true });
   const f = stateFile(run, id), tmp = f + '.' + process.pid + '.tmp';
@@ -249,4 +258,4 @@ function main() {
   try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
-module.exports = { filePath, loadRun, valid, gate, check, status };
+module.exports = { filePath, loadRun, valid, gate, consult, check, status };

@@ -26,7 +26,7 @@ function compose(historical, formal, mode) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const GRANT_FIELDS = {
-  schemaVersion: value => value === 2,
+  schemaVersion: value => value === 2 || value === 3,
   id: value => typeof value === 'string' && UUID.test(value),
   session: text,
   generation: value => typeof value === 'string' && /^(0|[1-9]\d{0,18})$/.test(value),
@@ -54,8 +54,9 @@ function validateGrant(value) {
   if (!plain(value)) return { ok: false, field: '' };
   const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
   if (wrong) return { ok: false, field: wrong[0] };
-  const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
+  const unknown = Object.keys(value).find(name => name !== 'agent' && !(name === 'admission' && value.schemaVersion === 3 && require('./admission.cjs').validateAdmission(value[name]).ok) && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
+  if (value.schemaVersion === 3 && (!require('./admission.cjs').validateAdmission(value.admission).ok || value.admission.session !== value.session || value.admission.reviewId !== value.id || value.admission.requestId !== value.requestId)) return { ok: false, field: 'admission' };
   if (value.revoked && value.phase !== 'DRAINING') return { ok: false, field: 'revoked' };
   if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };

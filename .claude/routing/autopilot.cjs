@@ -508,6 +508,10 @@ function checkNext(ctx) {
   ctx.next = status.next;
   if (!status.next) return end(ctx, 'done', null, 'Autopilota: catena completata.');
   ctx.stage = status.stages.find((s) => s.id === status.next);
+  if (ctx.run.data.requireSchedule === true) {
+    const decision = icm.consult(ctx.run, ctx.next, { requireAuthority: true });
+    if (decision.outcome !== 'ready') return pause(ctx, 'soluzione non disponibile', 'Autopilota in pausa: ' + decision.code + '.');
+  }
   return undefined;
 }
 

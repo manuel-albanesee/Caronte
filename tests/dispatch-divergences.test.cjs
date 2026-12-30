@@ -14,6 +14,7 @@ const fake = { file: '/finto/z3', version: '0', sha256: 'f'.repeat(64) };
 const config = Object.fromEntries(Object.entries(FIELDS).map(([name, field]) => [name, field.fallback]));
 function fixture() {
   const r = repo();
+  put(r.root, '.claude/routing/policy.json', fs.readFileSync(path.join(ROOT, '.claude/routing/policy.json'), 'utf8'));
   put(r.root, 'contract.md', 'contratto\n'); put(r.root, 'input.md', 'input\n');
   const stage = { id: 'a', contract: 'contract.md', inputs: ['input.md'], outputs: ['src/a.js'], dependsOn: [], class: 'sviluppo', verify: { command: 'node', args: ['--test', 'tests/a.test.cjs'] } };
   put(r.root, '.icm/baseline/run.json', JSON.stringify({ version: 1, runId: 'baseline', formalPlan: 'plan.json', stages: [stage] }));

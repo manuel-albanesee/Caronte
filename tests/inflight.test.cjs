@@ -222,6 +222,7 @@ test('validateGrant: inFlight valido accettato, forme errate rifiutate su inFlig
 const PROFILE = 'implementazione-haiku';
 const stateDir = root => path.join(root, '.git', 'claude-routing-work');
 function setup(t, env = {}) {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const saved = {};
   for (const [k, v] of Object.entries(env)) { saved[k] = process.env[k]; process.env[k] = v; }
   t.after(() => { for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } });

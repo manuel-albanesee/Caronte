@@ -343,6 +343,7 @@ const policyFile = (t, mode) => {
   return file;
 };
 function setup(t, mode = 'enforce') {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const root = gitRepo(t);
   const p = delivery.plan(root, { profile: PROFILE, files: ['a.txt', 'b.txt'], tests: [], noTestsReason: 'fixture' });
   delivery.authorize(root, p.id, { session_id: 'sess', tool_input: { subagent_type: PROFILE } });
