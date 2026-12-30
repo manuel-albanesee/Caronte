@@ -150,7 +150,10 @@ function parseGrant(raw) {
   if (parsed.value.schemaVersion === undefined) {
     const grant = legacyGrant(parsed.value);
     if (grant) return grant;
-  } else if (validateGrant(parsed.value).ok && canonicalize(parsed.value) === raw) return parsed.value;
+  } else if (validateGrant(parsed.value).ok && canonicalize(parsed.value) === raw) {
+    if (parsed.value.schemaVersion === 3) require('./formal/admission.cjs').readAuthority(parsed.value.admission);
+    return parsed.value;
+  }
   throw uncertain('active.json ha un formato non riconosciuto.');
 }
 function readGrant(dir) {
@@ -326,6 +329,7 @@ function sameRequest(grant, request) {
   if (grant.requestId !== request.requestId) {
     throw new StateError('FV_CONFLICT', 'Esiste già una delega aperta per REVIEW_ID ' + grant.id + ' non ancora presa da un worker: un secondo permesso non è ammesso. Chiudila con review ' + grant.id + ' (o discard se è isolata) e prepara un nuovo piano.');
   }
+  if ((grant.schemaVersion === 3 || request.admission) && canonicalize(grant.admission ?? null) !== canonicalize(request.admission ?? null)) throw new StateError('FV_CONFLICT', 'La decisione di ammissione è cambiata.');
   if (grant.requestDigest !== request.requestDigest) {
     throw new StateError('FV_CONFLICT', 'Conflitto: la stessa richiesta (' + request.requestId + ') è arrivata con un contenuto diverso; prepara una nuova delega.');
   }
@@ -345,7 +349,11 @@ function authorize(dir, request, validate, verify = () => {}) {
       return null;
     }
     const generation = nextGeneration(registry);
-    const next = { schemaVersion: 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest };
+    if (request.admission) {
+      require('./formal/admission.cjs').readAuthority(request.admission);
+      if (request.admission.session !== request.session || request.admission.reviewId !== request.id || request.admission.requestId !== request.requestId) throw new StateError('FV_ADMISSION_MISMATCH', 'Ammissione non corrispondente alla richiesta.');
+    }
+    const next = { schemaVersion: request.admission ? 3 : 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest, ...(request.admission ? { admission: request.admission } : {}) };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
   });
   if (failure) throw failure;
@@ -356,7 +364,7 @@ function upgraded(grant, registry) {
   return { schemaVersion: 2, id: grant.id, session: grant.session, generation: nextGeneration(registry), revision: 0, requestId: LEGACY, requestDigest: sha256(grant.id + ':' + grant.session) };
 }
 function requireSameGrant(grant, seen) {
-  if (grant?.id === seen.id && grant.generation === seen.generation && grant.session === seen.session) return;
+  if (grant?.id === seen.id && grant.generation === seen.generation && grant.session === seen.session && canonicalize(grant.admission ?? null) === canonicalize(seen.admission ?? null)) return;
   throw new StateError('FV_STALE', 'La delega è cambiata durante il controllo (generazione ' + seen.generation + '): il permesso non è concesso.');
 }
 function bindChange(grant, registry, agent) {
