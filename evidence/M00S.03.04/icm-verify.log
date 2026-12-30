@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: doctor espone lo stato host e i verificatori necessari per la scrittura
+ok 1 - doctor espone lo stato host e i verificatori necessari per la scrittura
+  ---
+  duration_ms: 37.009653
+  type: 'test'
+  ...
+# Subtest: setup esplicito in user namespace verifica gli archivi e non sovrascrive
+ok 2 - setup esplicito in user namespace verifica gli archivi e non sovrascrive
+  ---
+  duration_ms: 2609.575607
+  type: 'test'
+  ...
+# Subtest: UNSAT, UNKNOWN e timeout non avviano retry automatici
+ok 3 - UNSAT, UNKNOWN e timeout non avviano retry automatici
+  ---
+  duration_ms: 18.013632
+  type: 'test'
+  ...
+# Subtest: guardia host reale: ripristino Z3 con worker distinto in container
+ok 4 - guardia host reale: ripristino Z3 con worker distinto in container # SKIP Docker non installato
+  ---
+  duration_ms: 10.839807
+  type: 'test'
+  ...
+# Subtest: ripristino con Z3 reale richiede una nuova generazione
+ok 5 - ripristino con Z3 reale richiede una nuova generazione
+  ---
+  duration_ms: 2315.178463
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 3013.559978
+Verifica incompleta o fallita: nessun test obbligatorio può essere saltato.
+exit=1
