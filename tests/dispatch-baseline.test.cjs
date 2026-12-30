@@ -5,10 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, repo, put, delivery } = require('./helpers/light-lab.cjs');
+const { protectedHost } = require('./helpers/protected-host.cjs');
 const { stageContext } = require('../.claude/hooks/validate-agent-brief.cjs');
 const policyRules = require('../.claude/routing/policy.cjs');
 
-test('due profili distinti passano stage, routing e authorize in fixture indipendenti', () => {
+test('due profili distinti passano stage, routing e authorize in fixture indipendenti', t => {
+  protectedHost(t);
   for (const profile of ['implementazione-sonnet', 'implementazione-haiku']) {
     const r = repo();
     const spec = { profile, files: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] };
@@ -32,6 +34,7 @@ test('due profili distinti passano stage, routing e authorize in fixture indipen
 });
 
 test('validate percorre fase, routing e autorizzazione senza sessione esterna', t => {
+  protectedHost(t);
   const { validate } = require('../.claude/hooks/validate-agent-brief.cjs');
   const state = require('../.claude/routing/state.cjs');
   const { makeIndex } = require('./helpers/fsr-index.cjs');

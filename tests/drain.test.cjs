@@ -50,6 +50,20 @@ const opened = () => { const dir = fresh(); state.authorize(dir, req(), none); r
 const boundDir = () => { const dir = opened(); state.begin(dir, v2(), 'ag'); return dir; };
 const withOp = (dir, id = 'u1') => state.begin(dir, active(dir), 'ag', { id, tool: 'Write', kind: 'edit' });
 const spawned = [];
+test('DRAINING rifiuta retry e bind anche con grant visto prima della chiusura', () => {
+  const dir = opened();
+  const seen = state.readGrant(dir);
+  state.drain(dir, A, { timeoutMs: 100, stop: none });
+  let validated = false;
+  assert.throws(() => state.authorize(dir, req(), () => { validated = true; }), { code: 'FV_STALE' });
+  assert.equal(validated, false);
+  assert.throws(() => state.begin(dir, seen, 'ag'), { code: 'FV_STALE' });
+
+  const bound = boundDir();
+  const old = state.readGrant(bound);
+  state.drain(bound, A, { timeoutMs: 100, stop: none });
+  assert.throws(() => state.begin(bound, old, 'ag'), { code: 'FV_STALE' });
+});
 // child.kill() e non il pid: un figlio già finito ha liberato il suo numero, che Windows riassegna subito a un altro processo.
 test.after(() => { for (const c of spawned) c.kill('SIGKILL'); });
 const sleeper = () => { const c = spawn(NODE, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' }); spawned.push(c); return c; };

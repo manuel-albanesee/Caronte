@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "runId": "caronte-m00s-001",
+  "objective": "Bloccare gli effetti protetti senza verifica formale",
+  "stages": [
+    {
+      "id": "01_policy",
+      "objective": "Definire policy host e precedenze sicure",
+      "contract": ".icm/caronte-m00s/01_policy/CONTEXT.md",
+      "inputs": [
+        ".icm/caronte-m00s/01_policy/input/previous-receipt.json"
+      ],
+      "outputs": [
+        ".icm/caronte-m00s/01_policy/output/snapshot/config.cjs",
+        ".icm/caronte-m00s/01_policy/output/snapshot/doctor.cjs",
+        ".icm/caronte-m00s/01_policy/output/snapshot/formal-config-v2.test.cjs",
+        ".icm/caronte-m00s/01_policy/output/snapshot/formal-config.test.cjs",
+        ".icm/caronte-m00s/01_policy/output/snapshot/formal-doctor.test.cjs"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".icm/caronte-m00s/01_policy/verify.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "02_effetti",
+      "objective": "Mediare gli effetti e separare il canale amministrativo",
+      "contract": ".icm/caronte-m00s/02_effetti/CONTEXT.md",
+      "inputs": [
+        ".icm/caronte-m00s/02_effetti/input/previous-receipt.json"
+      ],
+      "outputs": [
+        ".icm/caronte-m00s/02_effetti/output/snapshot/effects.cjs",
+        ".icm/caronte-m00s/02_effetti/output/snapshot/delivery.cjs",
+        ".icm/caronte-m00s/02_effetti/output/snapshot/validate-agent-brief.cjs",
+        ".icm/caronte-m00s/02_effetti/output/snapshot/formal-effects.test.cjs",
+        ".icm/caronte-m00s/02_effetti/output/snapshot/formal-hook-boundary.test.cjs"
+      ],
+      "dependsOn": [
+        "01_policy"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          ".icm/caronte-m00s/02_effetti/verify.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "03_disponibilita",
+      "objective": "Bootstrap fidato e disponibilit\u00e0 del verificatore",
+      "contract": ".icm/caronte-m00s/03_disponibilita/CONTEXT.md",
+      "inputs": [
+        ".icm/caronte-m00s/03_disponibilita/input/previous-receipt.json"
+      ],
+      "outputs": [
+        ".icm/caronte-m00s/03_disponibilita/output/report.md"
+      ],
+      "dependsOn": [
+        "02_effetti"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/formal-bootstrap.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}

@@ -82,11 +82,11 @@ test('begin con lo stesso id due volte non cambia nulla', () => {
   assert.deepEqual(snapshot(dir), before);
 });
 
-test('begin senza op su delega già legata non prende il lock', () => {
+test('begin senza op su delega già legata richiede il lock', () => {
   const dir = boundDir();
   busy(dir);
   const seen = seenBound(dir);
-  assert.equal(state.begin(dir, seen, 'ag'), seen);
+  assert.throws(() => state.begin(dir, seen, 'ag'), { code: 'FV_BUSY' });
 });
 
 test('begin con op: altro worker, delega assente, worker ritirato', () => {

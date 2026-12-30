@@ -7,6 +7,7 @@ const { ROOT, repo, put, delivery } = require('./helpers/light-lab.cjs');
 const { loadRun, filePath } = require('../.claude/routing/icm.cjs');
 const { gateCheck } = require('../.claude/routing/formal/planner.cjs');
 const { FIELDS } = require('../.claude/routing/formal/config.cjs');
+const { protectedHost } = require('./helpers/protected-host.cjs');
 const rules = require('../.claude/routing/policy.cjs');
 const A = 'implementazione-sonnet', B = 'implementazione-haiku';
 const fake = { file: '/finto/z3', version: '0', sha256: 'f'.repeat(64) };
@@ -23,7 +24,8 @@ function solver(profileIndex) { return () => ({ status: 0, signal: null, stdout:
 function gate(r, profileIndex) { return gateCheck(r.run, 'a', { filePath, passed: () => true, policy: { effective: { ...config, mode: 'enforce' } }, z3: fake, spawn: solver(profileIndex) }); }
 function stored(r) { return JSON.parse(fs.readFileSync(path.join(r.run.stateDir, 'plan-result.json'), 'utf8')); }
 
-test('la scelta SAT A non impedisce la richiesta B ammessa dalla policy', () => {
+test('la scelta SAT A non impedisce la richiesta B ammessa dalla policy', t => {
+  protectedHost(t);
   const r = fixture();
   const spec = { profile: B, files: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] };
   const plan = delivery.loadPlan(r.root, delivery.plan(r.root, spec).id);

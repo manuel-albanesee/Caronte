@@ -267,6 +267,9 @@ function recordReuse(root, reviewId, riuso) {
 }
 function validate(event, root, env = process.env) {
   if (!['Agent', 'Task'].includes(event.tool_name)) return;
+  // Osserva il degrado anche se un controllo del brief nega prima di authorize.
+  let availabilityError;
+  try { require('../routing/formal/effects.cjs').ensureEffect(root, 'host.apply'); } catch (error) { availabilityError = error; }
   const { subagent_type: profile, prompt } = event.tool_input || {};
   // Routing obbligatorio: la policy deve esistere e ogni delega porta un brief completo.
   const policy = policyRules.load(root, env);
@@ -274,10 +277,13 @@ function validate(event, root, env = process.env) {
   checkWebIsolation(profile, root);
   if (coexist && skipsBrief(policy, root, event)) return;
   const sections = parseBrief(prompt), meta = inputMetadata(sections.INPUT);
+  const constraints = inputMetadata(sections.VINCOLI, ['CAPABILITY', 'REVIEW_ID', 'ROUTING', 'ESCALATION']);
+  if (constraints.CAPABILITY === 'write' || constraints.REVIEW_ID !== undefined || writingProfiles.has(profile)) {
+    if (availabilityError) throw availabilityError;
+  }
   const fsrAgents = checkFsr(meta, sections, root);
   checkInputFiles(meta, root);
   const { stage, run } = stageContext(meta, profile, root);
-  const constraints = inputMetadata(sections.VINCOLI, ['CAPABILITY', 'REVIEW_ID', 'ROUTING', 'ESCALATION']);
   checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
   const { write, plan } = writeContext(constraints, meta, profile, root);
   const riuso = checkReuse(meta, write, root);

@@ -57,6 +57,7 @@ test('F02 doctor: osservazione senza policy, render completo riga per riga', t =
     'Z3: mancante, nessun piano può essere dimostrato',
     'Controlli collegati agli hook: nessuno',
     'Policy host assente: uso i valori predefiniti in osservazione',
+    'Scrittura protetta: negata (' + report.writeGate.code + '); verificatori: Z3',
   ]);
 });
 
@@ -72,7 +73,7 @@ test('F02 doctor: enforce con tutto presente è ok', t => {
   assert.equal(lines[2], 'Planner TLA+/Z3: obbligatorio, disponibile');
   assert.equal(lines[3], 'Strumenti formali: installati');
   assert.equal(lines[4], 'Z3: verificato');
-  assert.equal(lines.length, 6);
+  assert.equal(lines.length, 7);
 });
 
 test('F02 doctor: enforce senza planner o senza strumenti', t => {
@@ -86,7 +87,7 @@ test('F02 doctor: enforce senza planner o senza strumenti', t => {
   assert.deepEqual(noTools.missing, ['strumenti formali']);
   const nothing = diagnose({ root, env: {}, home, z3: Z3_OK, exists: none });
   assert.deepEqual(nothing.missing, ['planner', 'strumenti formali']);
-  assert.match(render(nothing), /\nRequisito attivo assente: planner \(modalità enforce\)\nRequisito attivo assente: strumenti formali \(modalità enforce\)$/);
+  assert.match(render(nothing), /\nRequisito attivo assente: planner \(modalità enforce\)\nRequisito attivo assente: strumenti formali \(modalità enforce\)/);
 });
 
 test('F02 doctor: enforce con policy host assente', t => {
@@ -119,7 +120,7 @@ test('F02 doctor: Z3 mancante o alterato blocca in enforce', t => {
     assert.equal(report.ok, missing.length === 0);
     const lines = render(report).split('\n');
     assert.equal(lines[4], line);
-    if (missing.length) assert.equal(lines[lines.length - 1], 'Requisito attivo assente: Z3 (modalità enforce)');
+    if (missing.length) assert.equal(lines[lines.length - 2], 'Requisito attivo assente: Z3 (modalità enforce)');
   }
   const observe = diagnose({ root, env: {}, home: temporary(t, 'formal-home-'), exists: () => true, z3: { code: 'FV_Z3_ALTERED' } });
   assert.deepEqual(observe.missing, []);
@@ -169,7 +170,7 @@ test('F02 doctor: diagnosi reali da file locale e host', t => {
   localPolicy(root, { schemaVersion: 1, planer: 'required', maxTasks: 50 });
   const report = diagnose({ root, env: {}, home, exists: none });
   assert.equal(report.effective.maxTasks, 10);
-  assert.deepEqual(render(report).split('\n').slice(6), [
+  assert.deepEqual(render(report).split('\n').slice(6, -1), [
     'Configurazione locale: campo sconosciuto «planer» (FV_CONFIG_UNKNOWN_KEY), ignorato in osservazione',
     'Valore locale meno restrittivo dell\'host per maxTasks: uso 10',
   ]);
@@ -204,13 +205,13 @@ test('F02 doctor: CARONTE_FORMAL_TOOLS è rispettato', t => {
   assert.equal(diagnose({ root, env: {}, home, exists: only(custom) }).capabilities.strumenti, false);
 });
 
-test('F02 doctor: CARONTE_FORMAL_POLICY indica la policy host', t => {
+test('F02 doctor: CARONTE_FORMAL_POLICY non seleziona la policy host', t => {
   const { root, home } = workspace(t);
   const file = path.join(temporary(t, 'formal-host-'), 'policy.json');
   writeJson(file, { schemaVersion: 1, maxTasks: 7 });
   const report = diagnose({ root, env: { CARONTE_FORMAL_POLICY: file }, home, exists: none });
-  assert.equal(report.source.host, 'valida');
-  assert.equal(report.effective.maxTasks, 7);
+  assert.equal(report.source.host, 'assente');
+  assert.equal(report.effective.maxTasks, 32);
 });
 
 test('F02 CLI: osservazione, uscita 0 e testo del render', t => {
@@ -236,7 +237,7 @@ test('F02 CLI: enforce con tutto presente esce 0, senza strumenti esce 1', t => 
   assert.equal(present.out.length, 1);
   const absent = run(['doctor'], { root, env: { CARONTE_FORMAL_TOOLS: path.join(tools, 'manca') }, home });
   assert.equal(absent.code, 1);
-  assert.match(absent.out[0], /Requisito attivo assente: strumenti formali \(modalità enforce\)\nRequisito attivo assente: Z3 \(modalità enforce\)$/);
+  assert.match(absent.out[0], /Requisito attivo assente: strumenti formali \(modalità enforce\)\nRequisito attivo assente: Z3 \(modalità enforce\)/);
 });
 
 test('F02 CLI: enforce senza planner, strumenti e policy host esce 1', t => {

@@ -28,6 +28,18 @@ const FIELDS = {
   auditRetentionDays: integer(1, 90, 14),
 };
 const SCHEMA_VERSION = 1;
+// V2 è un contratto host esplicito: nessun valore di sicurezza mancante
+// viene completato a partire da dati controllabili dal progetto.
+const PROTECTED_VERSION = 2;
+const PROTECTED_FIELDS = Object.freeze({
+  requireFormalForWrites: true,
+  onPolicyMissing: 'read-only',
+  onVerifierUnavailable: 'read-only',
+  onPolicyInvalid: 'read-only',
+  onVerificationFailure: 'deny',
+  allowAgentOverride: false,
+});
+const installPolicy = () => ({ schemaVersion: PROTECTED_VERSION, mode: 'enforce', ...PROTECTED_FIELDS });
 
 const failure = (code, where = '') => ({ ok: false, code, path: where });
 const TOKEN = /"(?:[^"\\]|\\.)*"|[{}[\],:]|[^\s{}[\],:"]+/g;
@@ -73,10 +85,19 @@ const CHECKS = {
 // Tiene i soli campi validi; ogni scarto ha una diagnosi con codice stabile.
 function validateConfig(value) {
   if (!plainObject(value)) return { config: {}, diagnostics: [{ code: 'FV_CONFIG_TYPE', field: '' }] };
-  if (value.schemaVersion !== SCHEMA_VERSION) return { config: {}, diagnostics: [{ code: 'FV_CONFIG_VERSION', field: 'schemaVersion' }] };
+  if (![SCHEMA_VERSION, PROTECTED_VERSION].includes(value.schemaVersion)) return { config: {}, diagnostics: [{ code: 'FV_CONFIG_VERSION', field: 'schemaVersion' }] };
   const config = {}, diagnostics = [];
+  if (value.schemaVersion === PROTECTED_VERSION) {
+    for (const [name, required] of Object.entries(PROTECTED_FIELDS)) {
+      if (!Object.hasOwn(value, name)) diagnostics.push({ code: 'FV_CONFIG_REQUIRED', field: name });
+      else if (value[name] !== required) diagnostics.push({ code: 'FV_CONFIG_RANGE', field: name });
+      else config[name] = value[name];
+    }
+    if (!Object.hasOwn(value, 'mode')) diagnostics.push({ code: 'FV_CONFIG_REQUIRED', field: 'mode' });
+  }
   for (const [name, item] of Object.entries(value)) {
     if (name === 'schemaVersion') continue;
+    if (value.schemaVersion === PROTECTED_VERSION && Object.hasOwn(PROTECTED_FIELDS, name)) continue;
     const field = Object.hasOwn(FIELDS, name) ? FIELDS[name] : null;
     const code = field ? CHECKS[field.type](field, item) : 'FV_CONFIG_UNKNOWN_KEY';
     if (code) diagnostics.push({ code, field: name });
@@ -94,7 +115,14 @@ function readSource(source, name) {
 }
 function resolvePolicy(hostSource, localSource, controlsVersion = CONTROLS_VERSION) {
   const host = readSource(hostSource, 'host'), local = readSource(localSource, 'locale');
+  const hostStatus = host.state === 'assente' ? 'missing' : host.state !== 'valida' ? 'invalid' :
+    hostSource.value.schemaVersion === PROTECTED_VERSION ? 'v2' : 'v1';
   const diagnostics = [...host.diagnostics, ...local.diagnostics];
+  if (localSource?.ok && plainObject(localSource.value)) {
+    for (const name of Object.keys(PROTECTED_FIELDS)) {
+      if (Object.hasOwn(localSource.value, name)) diagnostics.push({ code: 'FV_CONFIG_HOST_ONLY', field: name, source: 'locale' });
+    }
+  }
   if (host.state === 'assente') diagnostics.push({ code: 'FV_POLICY_MISSING', field: '', source: 'host' });
   const effective = { schemaVersion: SCHEMA_VERSION };
   for (const [name, field] of Object.entries(FIELDS)) {
@@ -103,7 +131,10 @@ function resolvePolicy(hostSource, localSource, controlsVersion = CONTROLS_VERSI
     if (looser) diagnostics.push({ code: 'FV_CONFIG_LOOSER', field: name, source: 'locale', used: base });
     effective[name] = looser ? base : wanted;
   }
-  return { effective, digest: policyDigest(effective, controlsVersion), diagnostics, source: { host: host.state, local: local.state } };
+  if (hostStatus === 'v2') Object.assign(effective, { schemaVersion: PROTECTED_VERSION, ...PROTECTED_FIELDS });
+  const canWrite = hostStatus === 'v2' && effective.mode === 'enforce' &&
+    diagnostics.every(item => item.code === 'FV_CONFIG_LOOSER');
+  return { effective, digest: policyDigest(effective, controlsVersion), diagnostics, source: { host: host.state, local: local.state }, hostStatus, canWrite };
 }
 
 // Forma canonica: chiavi ordinate per unità di codice, array nell'ordine dato.
@@ -122,8 +153,8 @@ function readJsonFile(file) {
   try { text = fs.readFileSync(file, 'utf8'); } catch (error) { return error.code === 'ENOENT' ? null : failure('FV_CONFIG_PARSE'); }
   return parseStrictJson(text);
 }
-function hostFile({ hostPath, env, home }) {
-  return hostPath || env.CARONTE_FORMAL_POLICY || path.join(home, ...HOST_REL.split('/'));
+function hostFile({ hostPath, home }) {
+  return hostPath || path.join(home, ...HOST_REL.split('/'));
 }
 const realOr = file => { try { return fs.realpathSync.native(file); } catch { return path.resolve(file); } };
 function insideRoot(root, file) {
@@ -131,10 +162,10 @@ function insideRoot(root, file) {
   return rel.split(path.sep)[0] !== '..' && !path.isAbsolute(rel);
 }
 // La policy host deve avere un percorso assoluto fuori dal repository: un worker non deve poterla scrivere.
-function loadPolicy({ hostPath, root, env = process.env, home = os.homedir() }) {
-  const file = hostFile({ hostPath, env, home });
+function loadPolicy({ hostPath, root, env = process.env, home = os.userInfo().homedir }) {
+  const file = hostFile({ hostPath, home });
   const trusted = path.isAbsolute(file) && !insideRoot(root, file);
   const host = trusted ? readJsonFile(file) : failure('FV_IDENTITY', 'policy host');
   return { ...resolvePolicy(host, readJsonFile(path.join(root, ...LOCAL_REL.split('/')))), hostFile: file };
 }
-module.exports = { FIELDS, SCHEMA_VERSION, CONTROLS_VERSION, MAX_BYTES, parseStrictJson, validateConfig, resolvePolicy, canonicalize, digestOf, policyDigest, loadPolicy };
+module.exports = { FIELDS, SCHEMA_VERSION, PROTECTED_VERSION, PROTECTED_FIELDS, installPolicy, CONTROLS_VERSION, MAX_BYTES, parseStrictJson, validateConfig, resolvePolicy, canonicalize, digestOf, policyDigest, loadPolicy };

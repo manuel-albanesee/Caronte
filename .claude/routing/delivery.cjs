@@ -330,6 +330,7 @@ function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_
 }
 // admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
 function authorize(root, id, event, admission = () => ({})) {
+  require('./formal/effects.cjs').ensureEffect(root, 'host.apply');
   const repo = locate(root), spec = load(repo, id);
   requireOrchestrator(spec, event);
   requireUnreviewed(repo, id);
@@ -341,7 +342,7 @@ function authorize(root, id, event, admission = () => ({})) {
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
     return effects;
-  })).warning;
+  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'))).warning;
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
 // Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).
@@ -603,7 +604,7 @@ const TRACKING_ONLY = new Set(['FV_BUSY', 'FV_LIMIT']);
 function beginOperation({ repo, grant, shell }, event) {
   const { mode } = loadPolicy({ root: repo.root }).effective;
   const op = mode !== 'off' && event.tool_use_id ? { id: event.tool_use_id, tool: event.tool_name, kind: shell ? 'shell' : 'edit' } : null;
-  try { state.begin(repo.state, grant, event.agent_id, op); } catch (error) {
+  try { state.begin(repo.state, grant, event.agent_id, op, () => require('./formal/effects.cjs').checkEffect(repo.root, event.tool_name)); } catch (error) {
     if (mode === 'enforce' || grant.agent !== event.agent_id || !TRACKING_ONLY.has(error.code)) throw error;
   }
 }
@@ -631,6 +632,11 @@ function stopOperations(root, event) {
   return state.reconcile(locate(root).state, who);
 }
 function enforceWorker(root, event) {
+  if (event.agent_id) {
+    const effects = require('./formal/effects.cjs');
+    try { effects.ensureEffect(root, event.tool_name); }
+    catch (error) { if (effects.classifyEffect(event.tool_name).protected) throw error; }
+  }
   if (!event.agent_id || routeSpecialProfile(root, event)) return;
   const strict = isolationStrict(root);
   const kind = toolClass(event, strict);

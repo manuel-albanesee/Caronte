@@ -332,8 +332,11 @@ function sameRequest(grant, request) {
 }
 // Apre la delega. validate(grant) ripete sotto lock i controlli sul piano; può lanciare. Ritorna gli effetti sul debito
 // ({type, name, value}) da scrivere insieme alla delega: un diniego o una richiesta già ammessa non ne scrive.
-function authorize(dir, request, validate) {
-  return transition(dir, (grant, registry) => {
+function authorize(dir, request, validate, verify = () => {}) {
+  let failure;
+  const result = transition(dir, (grant, registry) => {
+    try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
+    if (grant) requireNotClosing(grant);
     const effects = validate(grant) ?? [];
     if (grant) {
       const mine = grant.id === request.id && grant.session === request.session && !grant.agent;
@@ -345,6 +348,8 @@ function authorize(dir, request, validate) {
     const next = { schemaVersion: 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
   });
+  if (failure) throw failure;
+  return result;
 }
 function upgraded(grant, registry) {
   if (grant.generation !== LEGACY) return grant;
@@ -374,15 +379,19 @@ function withOperation(change, op) {
   return { ...change, next: { ...change.next, inFlight: { ...inFlight, [op.id]: { tool: op.tool, kind: op.kind, at: new Date().toISOString() } } } };
 }
 // Lega la delega vista durante i controlli (seen) al worker, solo se sotto lock è ancora la stessa, e registra
-// l'operazione prima del permesso. Senza op, un worker già legato non prende il lock.
-function begin(dir, seen, agent, op = null) {
-  if (!op && seen.agent === agent) return seen;
-  return transition(dir, (grant, registry) => {
+// l'operazione prima del permesso. Anche un worker già legato verifica la fase sotto lock.
+function begin(dir, seen, agent, op = null, verify = () => {}) {
+  let failure;
+  const result = transition(dir, (grant, registry) => {
+    try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
     requireSameGrant(grant, seen);
     requireNotClosing(grant);
+    if (!op && grant.agent === agent) return null;
     const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
     return op ? withOperation(change, op) : change;
   });
+  if (failure) throw failure;
+  return result;
 }
 const bind = (dir, seen, agent) => begin(dir, seen, agent);
 const operationsOf = grant => grant.inFlight ?? {};
@@ -423,6 +432,12 @@ function updateProcesses(dir, id, change) {
 const trackProcess = (dir, id, runId, pid) => updateProcesses(dir, id, procs => ({ ...procs, [runId]: processIdentity(pid) }));
 const untrackProcess = (dir, id, runId) => updateProcesses(dir, id, ({ [runId]: ended, ...procs }) => procs);
 const pendingOf = grant => (grant ? [...Object.keys(operationsOf(grant)), ...Object.keys(grant.procs ?? {})] : []);
+function revokeChange(grant, registry) {
+  if (!grant || grant.revoked) return null;
+  if (grant.generation === LEGACY) throw uncertain('Delega precedente: revoca non verificabile.');
+  return { kind: 'drain', requestId: grant.requestId, next: { ...grant, phase: 'DRAINING', revoked: true, revision: grant.revision + 1 }, registry };
+}
+function revoke(dir) { return transition(dir, revokeChange); }
 function closing(dir, id) {
   return transition(dir, grant => {
     if (grant?.id !== id || grant.phase === 'DRAINING') return null;
@@ -458,6 +473,7 @@ function drain(dir, id, { timeoutMs, stop, settleMs = SETTLE_WAIT_MS }) {
 function release(dir, id, persist = () => {}) {
   let closed = null;
   transition(dir, (grant, registry) => {
+    if (grant?.id === id && grant.revoked && pendingOf(grant).length) throw new StateError('FV_BUSY', 'La delega revocata ha operazioni ancora in corso.');
     persist();
     if (grant?.id !== id) return null;
     closed = grant;
@@ -467,7 +483,7 @@ function release(dir, id, persist = () => {}) {
 }
 // Chi conferma la ripresa dichiara conclusi operazioni e processi rimasti in sospeso.
 function settled({ inFlight, procs, ...grant }) {
-  return { ...grant, phase: grant.agent ? 'BOUND' : 'OPEN' };
+  return { ...grant, phase: grant.revoked ? 'DRAINING' : grant.agent ? 'BOUND' : 'OPEN' };
 }
 // Ripresa voluta da una persona: tiene la delega se è leggibile, altrimenti la mette da parte.
 function resume(dir, generation) {
@@ -503,4 +519,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, drain, release, resume, status, main };
+module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, revoke, drain, release, resume, status, main };
