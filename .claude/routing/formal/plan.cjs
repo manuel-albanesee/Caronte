@@ -222,3 +222,18 @@ function validateWitness(plan, witness, host = {}) {
   return cost ? { ok: false, problems: [cost] } : { ok: true, problems: [] };
 }
 module.exports = { validatePlan, indexStages, derivePlan, compilePlan, witnessOf, validateWitness };
+
+// Interseca soltanto le scelte dichiarate con manifest e catalogo autorizzato.
+function constrainProfiles(plan, manifest, authorizedProfiles) {
+  const authorized = new Set(authorizedProfiles);
+  const stages = new Map(manifest.stages.map(stage => [stage.id, stage]));
+  const tasks = [];
+  for (const task of plan.tasks) {
+    const stage = stages.get(task.stage);
+    const choices = task.allowedProfiles.filter(name => authorized.has(name) && (!stage?.profile || stage.profile === name));
+    if (!choices.length) return { ok: false, code: 'FV_PROFILE_EMPTY', stageId: task.stage, taskId: task.taskId };
+    tasks.push({ ...task, dependsOn: [...task.dependsOn], allowedProfiles: choices });
+  }
+  return { ok: true, plan: { ...plan, tasks } };
+}
+module.exports.constrainProfiles = constrainProfiles;
