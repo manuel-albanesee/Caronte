@@ -189,6 +189,24 @@ test('F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccat
   assert.equal(blockedBy(run, '01', { spawn }), 'FV_PLAN_INVALID, piano non valido, campo formalPlan');
 });
 
+test('M01.01: errori di corrispondenza distinti prima del solver', t => {
+  const stages = [stageOf('01'), stageOf('02', ['01'])];
+  const a = task('a', { stage: '01' }), b = task('b', { stage: '02', dependsOn: ['a'] });
+  const cases = [
+    [[a, b, task('dup', { stage: '01' })], 'dup', 'duplicateStage'],
+    [[a, task('b', { stage: '02' })], 'b', 'manifestDependency'],
+    [[a, b, task('aux')], 'aux', 'auxiliaryTask'],
+    [[a, b, task('unknown', { stage: '99' })], 'unknown', 'unknownStage'],
+    [[a], '02', 'missingStage'],
+  ];
+  for (const [tasks, id, field] of cases) {
+    const run = runOf(t, stages, planOf(tasks));
+    const spawn = () => assert.fail('il solver non deve essere invocato');
+    assert.equal(blockedBy(run, '01', { spawn }), `FV_PLAN_INVALID, piano non valido nel task ${id}, campo ${field}`);
+    assert.equal(fs.existsSync(path.join(run.stateDir, 'plan-replans.json')), false);
+  }
+});
+
 test('F07 T18: con le prenotazioni attive il limite di token entra nel piano', t => {
   const run = runOf(t, [stageOf('01'), stageOf('02')]), texts = [];
   const spawn = (file, args, options) => { texts.push(options.input); return inARow(file, args, options); };
