@@ -1,0 +1,30 @@
+{
+  "id": "M00.03.04",
+  "revision": "d75f0f5374c9220a0d428f91d8334aeb57971a57",
+  "inputs": [
+    "evidence/M00.03.03/receipt.json",
+    "Caronte/.icm/caronte-m00/03_divergenze/measure.cjs"
+  ],
+  "output": "evidence/M00.03.04/measure.json",
+  "sha256": "35b5d6eff70d6bdcb416b8cfb3033106a75d0a68ab355fdc0bee4ea4e9347b95",
+  "proof": "HOME=<dedicated-home> node .icm/caronte-m00/03_divergenze/measure.cjs",
+  "log": "evidence/M00.03.04/measure.json",
+  "outcome": "passed",
+  "observed": {
+    "gate": {
+      "n": 20,
+      "solve": 20,
+      "stateWriteCalls": 1,
+      "p50Ms": 105.17806,
+      "p95Ms": 261.478121
+    },
+    "check": {
+      "n": 20,
+      "solve": 40,
+      "stateWriteCalls": 120,
+      "p50Ms": 184.433482,
+      "p95Ms": 317.004363
+    },
+    "notes": "stateWriteCalls counts writeFileSync and renameSync calls in state directory, including temporary files; sequential warm-state sample"
+  }
+}

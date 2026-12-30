@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "runId": "caronte-m00-001",
+  "objective": "Baseline e specifica osservabile",
+  "stages": [
+    {
+      "id": "01_baseline",
+      "objective": "Riprodurre e classificare la suite di baseline",
+      "contract": ".icm/caronte-m00/01_baseline/CONTEXT.md",
+      "inputs": [
+        "tests/plan.test.cjs",
+        "tests/planner-z3.test.cjs",
+        "formal-cli.cjs"
+      ],
+      "outputs": [
+        ".icm/caronte-m00/01_baseline/output/rapport.md"
+      ],
+      "dependsOn": [],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/plan.test.cjs",
+          "tests/planner-z3.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "02_percorsi",
+      "objective": "Tracciare percorsi di delega e primo effetto persistente",
+      "contract": ".icm/caronte-m00/02_percorsi/CONTEXT.md",
+      "inputs": [
+        ".icm/caronte-m00/02_percorsi/input/previous-receipt.json",
+        ".claude/hooks/validate-agent-brief.cjs",
+        ".claude/routing/policy.cjs",
+        ".claude/routing/delivery.cjs",
+        ".claude/routing/state.cjs",
+        ".claude/routing/autopilot.cjs"
+      ],
+      "outputs": [
+        ".icm/caronte-m00/02_percorsi/output/report.md"
+      ],
+      "dependsOn": [
+        "01_baseline"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/dispatch-baseline.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "03_divergenze",
+      "objective": "Riprodurre e misurare divergenze di dispatch",
+      "contract": ".icm/caronte-m00/03_divergenze/CONTEXT.md",
+      "inputs": [
+        ".icm/caronte-m00/03_divergenze/input/previous-receipt.json",
+        ".claude/routing/formal/planner.cjs",
+        ".claude/routing/icm.cjs",
+        ".claude/routing/policy.cjs"
+      ],
+      "outputs": [
+        ".icm/caronte-m00/03_divergenze/output/report.md",
+        "tests/dispatch-divergences.test.cjs"
+      ],
+      "dependsOn": [
+        "02_percorsi"
+      ],
+      "profile": "implementazione-sonnet",
+      "class": "sviluppo",
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/dispatch-divergences.test.cjs"
+        ],
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}
