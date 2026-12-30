@@ -2,9 +2,30 @@
 // Costruttore sperimentale: non pubblica né autorizza deleghe.
 const { canonicalize, digestOf } = require('./config.cjs');
 const { validatePlan, validateWitness } = require('./plan.cjs');
-const copy = value => JSON.parse(canonicalize(value));
+function snapshot(value) {
+  // Accetta solo dati JSON, senza perdita di valori o prototipi speciali.
+  const visit = (v, seen = new Set()) => {
+    if (v === null || typeof v === 'string' || typeof v === 'boolean') return;
+    if (typeof v === 'number' && Number.isFinite(v)) return;
+    if (!v || typeof v !== 'object' || seen.has(v) || (!Array.isArray(v) && Object.getPrototypeOf(v) !== Object.prototype)) throw new TypeError('Expected JSON data');
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (let i = 0; i < v.length; i++) { if (!Object.hasOwn(v, i)) throw new TypeError('Sparse array'); visit(v[i], seen); }
+      if (Object.keys(v).length !== v.length) throw new TypeError('Extra array fields');
+    } else for (const key of Object.keys(v)) visit(v[key], seen);
+    seen.delete(v);
+  };
+  visit(value);
+  return JSON.parse(canonicalize(value));
+}
+const copy = snapshot;
 function makeSchedule({ runId, revision, declaredPlan, effectivePlan, manifest, policy, hostConstraints, witness, solverId, checkerVersion, maxTasks }) {
   if (typeof runId !== 'string' || !runId || !Number.isSafeInteger(revision) || revision < 0 || !solverId || !checkerVersion) throw Error('Identità della soluzione non valida.');
+  ({ runId, revision, declaredPlan, effectivePlan, manifest, policy, hostConstraints, witness, solverId, checkerVersion, maxTasks } = snapshot({ runId, revision, declaredPlan, effectivePlan, manifest, policy, hostConstraints, witness, solverId, checkerVersion, maxTasks }));
+  for (const value of [manifest, policy, hostConstraints]) if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Input della soluzione non valido.');
+  if (!Number.isSafeInteger(maxTasks) || maxTasks < 1 || !validatePlan(declaredPlan, { maxTasks }).ok) throw Error('Piano dichiarato non valido.');
+  if (hostConstraints.costs !== undefined && (!hostConstraints.costs || typeof hostConstraints.costs !== 'object' || Array.isArray(hostConstraints.costs) || Object.values(hostConstraints.costs).some(v => !Number.isSafeInteger(v) || v < 0))) throw Error('Costi non validi.');
+  if (hostConstraints.budget !== undefined && (!Number.isSafeInteger(hostConstraints.budget) || hostConstraints.budget < 0)) throw Error('Budget non valido.');
   const checked = validatePlan(effectivePlan, { maxTasks });
   if (!checked.ok) throw Error('Piano effettivo non valido.');
   const ids = effectivePlan.tasks.map(task => task.taskId).sort();

@@ -82,3 +82,15 @@ test('una richiesta di scrittura non modifica il permesso read del task', () => 
     assert.doesNotThrow(() => assertWriteAccess(run, 'build', filePath));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+test('rifiuta piano dichiarato e vincoli host invalidi', () => {
+  for (const mutate of [x => x.declaredPlan.tasks[0].duration = 0, x => x.hostConstraints.costs.x = -1, x => x.hostConstraints.budget = -1, x => x.maxTasks = undefined, x => x.witness.a.extra = true]) {
+    const value = input(); mutate(value); assert.throws(() => makeSchedule(value));
+  }
+});
+test('copie indipendenti e digest separati', () => {
+  const value = input(), result = makeSchedule(value), original = result.digest;
+  value.witness.a.profile = 'y'; assert.equal(result.schedule.witness.a.profile, 'x');
+  for (const mutate of [x => x.declaredPlan.planId = 'q', x => x.manifest.stages = ['b'], x => x.policy.mode = 'off']) {
+    const changed = input(); mutate(changed); assert.notEqual(makeSchedule(changed).digest, original);
+  }
+});
