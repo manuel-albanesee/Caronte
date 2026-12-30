@@ -334,3 +334,15 @@ test('F01 T18: comando icm: stato, via libera con esito del planner, check e rif
   assert.equal(icm(['gate', 'run.json', '02']).ready, true);
   for (const args of [[], ['status'], ['altro', 'run.json']]) assert.match(icm(args)[1], /^Uso: node/);
 });
+
+test('M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi', t => {
+  const run = runOf(t, [stageOf('01')], planOf([task('x', { stage: '01', allowedProfiles: ['a', 'b'] })]));
+  let calls = 0;
+  const spawn = () => ({ status: 1, signal: null, stdout: `sat\n((s0 0) (p0 ${calls++}))\n` });
+  assert.equal(gateWith(run, '01', 'enforce', { spawn }).code, SAT);
+  const first = stored(run).witness.x.profile;
+  assert.equal(gateWith(run, '01', 'enforce', { spawn }).code, SAT);
+  const second = stored(run).witness.x.profile;
+  assert.notEqual(first, second);
+  assert.equal(stored(run, 'plan-replans.json').replans, 0);
+});
