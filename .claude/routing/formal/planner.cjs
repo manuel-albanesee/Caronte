@@ -63,6 +63,17 @@ function readPlan(run, filePath) {
     return parsed.ok ? { ok: true, declared: true, value: parsed.value } : { ok: false, field: parsed.path };
   } catch { return { ok: false, field: 'formalPlan' }; }
 }
+// Una richiesta di consegna non può ampliare l'accesso del task dichiarato.
+function assertWriteAccess(run, stageId, filePath) {
+  if (!run?.data?.formalPlan) return;
+  const source = readPlan(run, filePath);
+  if (!source.ok) throw Object.assign(Error('Piano formale non leggibile.'), { code: 'FV_PLAN_INVALID' });
+  const checked = validatePlan(source.value, { maxTasks: 256 });
+  if (!checked.ok) throw Object.assign(Error('Piano formale non valido.'), { code: 'FV_PLAN_INVALID' });
+  const indexed = indexStages(checked.plan, run.data);
+  if (!indexed.ok) throw Object.assign(Error('Fasi del piano non valide.'), { code: 'FV_PLAN_INVALID' });
+  if (indexed.byStage.get(stageId)?.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
+}
 function hostOf(plan, config) {
   const cost = quotaFor(config, 'delega'), profiles = new Set(plan.tasks.flatMap(task => task.allowedProfiles));
   return {
@@ -85,6 +96,10 @@ function dispatchProblem(run, id, plan, passed) {
 const FROZEN = {
   task: plan => plan.tasks.map(task => task.taskId).sort(),
   dependsOn: plan => plan.tasks.map(task => [task.taskId, [...task.dependsOn].sort()]).sort(),
+  access: plan => plan.tasks.map(task => [task.taskId, task.access]).sort(),
+  worktreeId: plan => plan.tasks.map(task => [task.taskId, task.worktreeId]).sort(),
+  stage: plan => plan.tasks.map(task => [task.taskId, task.stage ?? null]).sort(),
+  reservation: plan => plan.tasks.map(task => [task.taskId, task.reservation ?? null]).sort(),
   allowedProfiles: plan => plan.tasks.map(task => [task.taskId, [...task.allowedProfiles].sort()]).sort(),
   deadline: plan => plan.tasks.map(task => [task.taskId, task.deadline ?? null]).sort(),
   maxCost: plan => plan.maxCost ?? null,
@@ -188,4 +203,4 @@ function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
-module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render };
+module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess };

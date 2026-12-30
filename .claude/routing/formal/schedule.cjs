@@ -17,3 +17,60 @@ function makeSchedule({ runId, revision, declaredPlan, effectivePlan, manifest, 
   return { schedule, digest: digestOf(schedule) };
 }
 module.exports = { makeSchedule };
+
+// La pubblicazione è separata dal solve. Il chiamante fornisce gli stessi input
+// fidati usati per il candidato e la revisione osservata prima del solve.
+function publishSchedule(dir, input, expectedRevision, { maxReplans = 0, timeoutMs } = {}) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { withLock, writeAtomic } = require('../state.cjs');
+  const { replan } = require('./planner.cjs');
+  const candidate = makeSchedule(input);
+  const file = path.join(dir, 'schedule-active.json');
+  return withLock(path.join(dir, 'schedule.lock'), stillMine => {
+    let current;
+    try { current = JSON.parse(fs.readFileSync(file, 'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (current) {
+      if (!current.input || !current.record || !current.solution || !Array.isArray(current.started)) throw Error('Soluzione attiva non valida.');
+      const verified = makeSchedule(current.input);
+      if (canonicalize(verified) !== canonicalize(current.solution)) throw Error('Soluzione attiva non valida.');
+      const previous = current.solution.schedule;
+      if (previous.declaredPlanDigest === candidate.schedule.declaredPlanDigest &&
+          previous.effectivePlanDigest === candidate.schedule.effectivePlanDigest &&
+          previous.manifestDigest === candidate.schedule.manifestDigest &&
+          previous.policyDigest === candidate.schedule.policyDigest &&
+          previous.hostConstraintsDigest === candidate.schedule.hostConstraintsDigest &&
+          (previous.revision === expectedRevision || previous.revision === expectedRevision + 1)) return current.solution;
+      if (previous.revision !== expectedRevision) throw Object.assign(Error('Revisione della soluzione cambiata.'), { code: 'FV_SCHEDULE_REVISION' });
+      if (current.started.length) throw Object.assign(Error('Un task è già avviato.'), { code: 'FV_SCHEDULE_STARTED' });
+    } else if (expectedRevision !== -1) throw Object.assign(Error('Revisione della soluzione cambiata.'), { code: 'FV_SCHEDULE_REVISION' });
+    if (input.revision !== expectedRevision + 1) throw Object.assign(Error('Revisione candidata non valida.'), { code: 'FV_SCHEDULE_REVISION' });
+    const next = replan(current?.record, input.effectivePlan, maxReplans);
+    if (next.problem) throw Object.assign(Error('Piano congelato o limite ripianificazioni.'), next.problem);
+    writeAtomic(file, canonicalize({ input, record: next.record, solution: candidate, started: [] }) + '\n', stillMine);
+    return candidate;
+  }, { timeoutMs });
+}
+module.exports.publishSchedule = publishSchedule;
+
+// Il segno di avvio e la pubblicazione condividono lo stesso lock.
+function markStarted(dir, digest, taskId, { timeoutMs } = {}) {
+  const fs = require('node:fs'), path = require('node:path');
+  const { withLock, writeAtomic } = require('../state.cjs');
+  const file = path.join(dir, 'schedule-active.json');
+  return withLock(path.join(dir, 'schedule.lock'), stillMine => {
+    const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!current.input || !current.record || !current.solution || !Array.isArray(current.started) ||
+        canonicalize(makeSchedule(current.input)) !== canonicalize(current.solution) || current.solution.digest !== digest ||
+        !current.input.effectivePlan.tasks.some(task => task.taskId === taskId)) {
+      throw Object.assign(Error('Soluzione o task non valido.'), { code: 'FV_SCHEDULE_INVALID' });
+    }
+    if (!current.started.includes(taskId)) {
+      current.started.push(taskId); current.started.sort();
+      writeAtomic(file, canonicalize(current) + '\n', stillMine);
+    }
+    return current.solution;
+  }, { timeoutMs });
+}
+module.exports.markStarted = markStarted;
