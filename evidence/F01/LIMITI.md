@@ -1,0 +1,3 @@
+# F01: lavoro parziale
+
+Il parser è una base sperimentale, non una specifica approvata né un generatore o un meccanismo di autorizzazione. Risolve nomi e tipi, limita il JSON e canonicalizza la parte semantica; lo schema descrive solo la struttura e il parser effettua controlli ulteriori. Mancano semantica delle operazioni e dello stato, provenienza e approvazione umana delle clausole, controllo della soglia ambigua e obblighi solver di esistenza, raggiungibilità, totalità e unicità. Non è raggiunto il criterio di uscita F01. Le dipendenze M00S, F00 e M01 rimangono aperte. Le prove M01 aggiunte su questo branch usano Z3 vero con HOME dedicata e non dichiarano completamento della macrofase.
