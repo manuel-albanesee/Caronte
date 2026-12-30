@@ -134,7 +134,7 @@ function checkReplan(run, plan, maxReplans) {
 
 // Piano valido: chiede a Z3 se è eseguibile con i limiti dell'host.
 const solveWith = (plan, config, { z3, spawn }) => solvePlan(plan, hostOf(plan, config), { timeoutMs: config.solverTimeoutMs, z3, spawn });
-function judge(run, id, config, { filePath, passed, ...solver }) {
+function judge(run, id, config, { filePath, passed, diagnostic = false, ...solver }) {
   const source = readPlan(run, filePath);
   if (!source.ok) return { code: 'FV_PLAN_INVALID', field: source.field };
   const checked = validatePlan(source.value, { maxTasks: config.maxTasks });
@@ -142,8 +142,17 @@ function judge(run, id, config, { filePath, passed, ...solver }) {
   const { plan } = checked;
   const stages = indexStages(plan, run.data);
   if (!stages.ok) return stages;
-  const problem = dispatchProblem(run, id, plan, passed) ?? (source.declared ? checkReplan(run, plan, config.maxReplans) : null);
+  const problem = dispatchProblem(run, id, plan, passed) ?? (source.declared && !diagnostic ? checkReplan(run, plan, config.maxReplans) : null);
   return problem ?? solveWith(plan, config, solver);
+}
+
+// Consultazione senza pubblicazione, grant, quota o ripianificazione.
+function consultPlan(run, id, deps, { requireAuthority = false } = {}) {
+  if (requireAuthority) return { stage: id, outcome: 'blocked', code: 'FV_SCHEDULE_AUTHORITY_UNAVAILABLE', solutionRef: null };
+  const policy = deps.policy ?? loadPolicy({ root: run.root });
+  if (policy.effective.mode === 'off') return { stage: id, outcome: 'off', code: null, solutionRef: null };
+  const verdict = judge(run, id, policy.effective, { ...deps, diagnostic: true });
+  return { stage: id, outcome: verdict.code === SAT ? 'feasible' : 'blocked', code: verdict.code, solutionRef: null };
 }
 
 const MESSAGES = {
@@ -203,4 +212,4 @@ function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
-module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess };
+module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, consultPlan };
