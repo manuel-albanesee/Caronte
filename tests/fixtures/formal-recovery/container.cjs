@@ -5,6 +5,14 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const base = '/etc/caronte/formal', runtime = base + '/runtime', root = '/work/project', dir = '/work/state';
+function normalizeTree(file) {
+  const st = fs.lstatSync(file);
+  assert.equal(st.uid, 0, 'proprietario inatteso: ' + file);
+  assert.equal(st.isSymbolicLink(), false, 'link simbolico non ammesso: ' + file);
+  assert.ok(st.isDirectory() || st.isFile(), 'tipo non ammesso: ' + file);
+  fs.chmodSync(file, st.isDirectory() || (st.mode & 0o111) ? 0o755 : 0o644);
+  if (st.isDirectory()) for (const entry of fs.readdirSync(file)) normalizeTree(path.join(file, entry));
+}
 const request = { id: '11111111-1111-4111-8111-111111111111', session: 's', requestId: 'r', requestDigest: 'a'.repeat(64) };
 if (process.argv[2] === 'host') {
   fs.mkdirSync(runtime + '/.claude', { recursive: true });
@@ -13,6 +21,8 @@ if (process.argv[2] === 'host') {
   fs.cpSync('/source/tools/formal-tools', runtime + '/tools/formal-tools', { recursive: true });
   for (const name of fs.readdirSync('/source').filter(n => n.endsWith('.cjs'))) fs.copyFileSync('/source/' + name, runtime + '/' + name);
   fs.cpSync('/tools', base + '/tools', { recursive: true });
+  normalizeTree(runtime);
+  normalizeTree(base + '/tools');
   // Verify content before changing permissions, and make only its ancestors traversable.
   const z3 = require(runtime + '/.claude/routing/formal/z3.cjs');
   const checked = z3.locateZ3({ root: base + '/tools' });
@@ -59,6 +69,30 @@ if (process.argv[2] === 'host') {
     const result = z3.runZ3(solver.file, '(check-sat)\n', 5000);
     assert.equal(result.status, 0, `Z3 error=${result.error} status=${result.status} signal=${result.signal} stdout=${result.stdout} stderr=${result.stderr}`);
     assert.match(result.stdout || '', /^sat/);
+    const paths = [base + '/policy.json', base + '/tools/manifest.json'];
+    const visit = dir => {
+      paths.push(dir);
+      for (const name of fs.readdirSync(dir)) {
+        const file = path.join(dir, name), st = fs.lstatSync(file);
+        assert.equal(st.isSymbolicLink(), false, 'link simbolico non ammesso: ' + file);
+        if (st.isDirectory()) visit(file); else paths.push(file);
+      }
+    };
+    visit(runtime);
+    const untrusted = paths.filter(file => !effects.trustedHostPath(file));
+    for (const file of untrusted) {
+      const st = fs.lstatSync(file);
+      console.error(`non attendibile ${file}: uid=${st.uid} mode=${(st.mode & 0o777).toString(8)}`);
+    }
+    assert.deepEqual(untrusted, [], 'percorsi runtime o policy non attendibili');
+    const config = require(runtime + '/.claude/routing/formal/config.cjs');
+    const policy = config.loadPolicy({ root, hostPath: base + '/policy.json' });
+    assert.equal(policy.hostStatus, 'v2', JSON.stringify(policy.diagnostics));
+    assert.equal(policy.canWrite, true, JSON.stringify(policy.diagnostics));
+    const isolation = require(runtime + '/.claude/routing/isolation-guard.cjs').loadIsolation(root);
+    assert.equal(isolation.active, true);
+    assert.equal(isolation.error, undefined, String(isolation.error));
+    assert.equal(typeof isolation.module.confinedSpawnSync, 'function');
     verify(); state.authorize(dir, request, () => [], verify);
     const first = state.readGrant(dir); fs.writeFileSync(grantFile, JSON.stringify(first));
     state.begin(dir, first, 'worker', { id: 'running', tool: 'Write', kind: 'edit' }, verify);
