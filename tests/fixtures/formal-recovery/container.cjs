@@ -6,15 +6,24 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const base = '/etc/caronte/formal', runtime = base + '/runtime', root = '/work/project', dir = '/work/state';
 function normalizeTree(file) {
+  const allowed = [runtime, base + '/tools'].some(dir => file === dir || file.startsWith(dir + '/'));
+  assert.ok(allowed, 'percorso fuori dalle copie isolate: ' + file);
   const st = fs.lstatSync(file);
-  assert.equal(st.uid, 0, 'proprietario inatteso: ' + file);
   assert.equal(st.isSymbolicLink(), false, 'link simbolico non ammesso: ' + file);
   assert.ok(st.isDirectory() || st.isFile(), 'tipo non ammesso: ' + file);
-  fs.chmodSync(file, st.isDirectory() || (st.mode & 0o111) ? 0o755 : 0o644);
-  if (st.isDirectory()) for (const entry of fs.readdirSync(file)) normalizeTree(path.join(file, entry));
+  const mode = st.isDirectory() || (st.mode & 0o111) ? 0o755 : 0o644;
+  fs.chownSync(file, 0, 0);
+  fs.chmodSync(file, mode);
+  const after = fs.lstatSync(file);
+  assert.equal(after.isSymbolicLink(), false, 'link simbolico inatteso: ' + file);
+  assert.equal(after.uid, 0, 'UID inatteso: ' + file);
+  assert.equal(after.gid, 0, 'GID inatteso: ' + file);
+  assert.equal(after.mode & 0o777, mode, 'permessi inattesi: ' + file);
+  if (after.isDirectory()) for (const entry of fs.readdirSync(file)) normalizeTree(path.join(file, entry));
 }
 const request = { id: '11111111-1111-4111-8111-111111111111', session: 's', requestId: 'r', requestDigest: 'a'.repeat(64) };
 if (process.argv[2] === 'host') {
+  assert.equal(process.geteuid(), 0, 'istanza amministrativa del container richiesta');
   fs.mkdirSync(runtime + '/.claude', { recursive: true });
   for (const name of ['routing', 'hooks']) fs.cpSync('/source/.claude/' + name, runtime + '/.claude/' + name, { recursive: true });
   fs.mkdirSync(runtime + '/tools', { recursive: true });
@@ -23,6 +32,11 @@ if (process.argv[2] === 'host') {
   fs.cpSync('/tools', base + '/tools', { recursive: true });
   normalizeTree(runtime);
   normalizeTree(base + '/tools');
+  for (const hook of ['validate-agent-brief.cjs', 'enforce-worker.cjs']) {
+    const file = runtime + '/.claude/hooks/' + hook;
+    assert.ok(fs.lstatSync(file).isFile(), 'hook richiesto mancante: ' + hook);
+    fs.accessSync(file, fs.constants.R_OK);
+  }
   // Verify content before changing permissions, and make only its ancestors traversable.
   const z3 = require(runtime + '/.claude/routing/formal/z3.cjs');
   const checked = z3.locateZ3({ root: base + '/tools' });
