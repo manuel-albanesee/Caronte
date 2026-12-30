@@ -1,0 +1,25 @@
+{
+  "id": "M00S.03.04",
+  "revision": "0ab6187113e6d70eb4db93fba388f41f4f68829d",
+  "inputs": [
+    "evidence/M00S.03.01/receipt.json",
+    "evidence/M00S.03.02/receipt.json",
+    "evidence/M00S.03.03/receipt.json",
+    "formal-tools-dedicated: Z3 4.13.3 con manifest e impronta verificati"
+  ],
+  "output": "tests/formal-real-solver-recovery.test.cjs",
+  "sha256": "f497b78c40d530a8d3fd6e64a7b67a1815cfb8c1d551cc2de1ea260478bfd70b",
+  "proof": "HOME=<dedicated-home> bwrap --unshare-user --die-with-parent --cap-drop ALL --ro-bind / / --tmpfs /tmp --proc /proc --dev /dev --setenv HOME <dedicated-home> -- node --test tests/formal-real-solver-recovery.test.cjs tests/formal-effects.test.cjs tests/formal-revocation.test.cjs",
+  "log": "evidence/M00S.03.04/test.log",
+  "outcome": "targeted tests passed; ICM phase blocked",
+  "observed": "Prova Docker mirata superata nel job GitHub verificato direttamente tramite connettore; suite complessiva job fallita. In locale bootstrap e solve Z3 superati senza skip; check ICM fallito perché Docker non installato. ICM non accetta il log esterno come autorità.",
+  "limitations": "evidence/M00S.03.04/LIMITI.md",
+  "additionalLogs": [
+    "evidence/M00S.03.04/bwrap-net.log",
+    "evidence/M00S.03.04/icm-verify.log"
+  ],
+  "githubVerification": "evidence/M00S.03.04/github-verification.json",
+  "githubLog": "evidence/M00S.03.04/github-linux.log",
+  "localTests": "evidence/M00S.03.04/local-test.log",
+  "icmCheck": "evidence/M00S.03.04/icm-check.log"
+}

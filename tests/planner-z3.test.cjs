@@ -126,9 +126,11 @@ test('F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli', rea
 });
 
 // ---- gate ICM ----
-const stageOf = (id, dependsOn = [], over = {}) => ({ id, dependsOn, contract: 'c.md', inputs: [], outputs: ['o.txt'], verify: { command: 'node', args: ['-v'] }, ...over });
+const stageOf = (id, dependsOn = [], over = {}) => ({ id, dependsOn, class: 'decisione', contract: 'c.md', inputs: [], outputs: ['o.txt'], verify: { command: 'node', args: ['-v'] }, ...over });
 function runOf(t, stages, plan) {
   const root = tempDir(t);
+  fs.mkdirSync(path.join(root, '.claude', 'routing'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.claude', 'routing', 'policy.json'), JSON.stringify({ version: 1, classes: { decisione: { maxModel: 'opus' } }, builtinModels: { a: 'sonnet', b: 'sonnet', 'implementazione-sonnet': 'sonnet' } }));
   fs.writeFileSync(path.join(root, 'c.md'), 'contratto\n');
   if (plan !== undefined) fs.writeFileSync(path.join(root, 'plan.dag.json'), typeof plan === 'string' ? plan : JSON.stringify(plan));
   fs.writeFileSync(path.join(root, 'run.json'), JSON.stringify({ version: 1, runId: 'r', stages, ...(plan === undefined ? {} : { formalPlan: 'plan.dag.json' }) }));
@@ -144,11 +146,11 @@ const stored = (run, name = 'plan-result.json') => JSON.parse(fs.readFileSync(pa
 
 test('F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo', t => {
   const run = runOf(t, [stageOf('01'), stageOf('02', ['01'], { profile: 'implementazione-sonnet' })]);
-  assert.deepEqual(gateWith(run, '02', 'enforce'), { code: SAT });
+  assert.equal(gateWith(run, '02', 'enforce').code, SAT);
   const result = stored(run), file = path.join(run.stateDir, 'plan-result.json');
   assert.deepEqual([result.schemaVersion, result.code, result.witness['02']], [1, SAT, { start: 1, profile: 'implementazione-sonnet' }]);
   const { mtimeMs } = fs.statSync(file);
-  assert.deepEqual(gateWith(run, '01', 'enforce'), { code: SAT });
+  assert.equal(gateWith(run, '01', 'enforce').code, SAT);
   assert.equal(fs.statSync(file).mtimeMs, mtimeMs);
   assert.equal(fs.existsSync(path.join(run.stateDir, 'plan-replans.json')), false);
 });
@@ -176,7 +178,7 @@ test('F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati 
   assert.equal(blockedBy(goodRun, '02', { passed: id => id !== '01' }), 'FV_DISPATCH_STALE, il task prep non ha una ricevuta ICM valida');
   assert.equal(blockedBy(goodRun, '01'), null);
   const badProfile = planOf([task('prep', { stage: '01' }), task('fare', { stage: '02', allowedProfiles: ['b'] }), task('end', { stage: '03' })]);
-  assert.equal(blockedBy(runOf(t, stages, badProfile), '02'), 'FV_PLAN_INVALID, piano non valido nel task fare, campo allowedProfiles');
+  assert.equal(blockedBy(runOf(t, stages, badProfile), '02'), 'FV_PROFILE_EMPTY, nessun profilo autorizzato per la fase 02');
 });
 
 test('F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3', t => {
@@ -187,6 +189,24 @@ test('F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccat
   const run = runOf(t, one, ONE);
   fs.rmSync(path.join(run.root, 'plan.dag.json'));
   assert.equal(blockedBy(run, '01', { spawn }), 'FV_PLAN_INVALID, piano non valido, campo formalPlan');
+});
+
+test('M01.01: errori di corrispondenza distinti prima del solver', t => {
+  const stages = [stageOf('01'), stageOf('02', ['01'])];
+  const a = task('a', { stage: '01' }), b = task('b', { stage: '02', dependsOn: ['a'] });
+  const cases = [
+    [[a, b, task('dup', { stage: '01' })], 'dup', 'duplicateStage'],
+    [[a, task('b', { stage: '02' })], 'b', 'manifestDependency'],
+    [[a, b, task('aux')], 'aux', 'auxiliaryTask'],
+    [[a, b, task('unknown', { stage: '99' })], 'unknown', 'unknownStage'],
+    [[a], '02', 'missingStage'],
+  ];
+  for (const [tasks, id, field] of cases) {
+    const run = runOf(t, stages, planOf(tasks));
+    const spawn = () => assert.fail('il solver non deve essere invocato');
+    assert.equal(blockedBy(run, '01', { spawn }), `FV_PLAN_INVALID, piano non valido nel task ${id}, campo ${field}`);
+    assert.equal(fs.existsSync(path.join(run.stateDir, 'plan-replans.json')), false);
+  }
 });
 
 test('F07 T18: con le prenotazioni attive il limite di token entra nel piano', t => {
@@ -205,16 +225,16 @@ test('F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso', t =
   const run = runOf(t, [stageOf('01')], planned()), write = plan => fs.writeFileSync(path.join(run.root, 'plan.dag.json'), JSON.stringify(plan));
   const tries = { config: { maxReplans: 1 } };
   assert.equal(blockedBy(run, '01', tries), null);
-  assert.equal(stored(run, 'plan-replans.json').replans, 0);
+  assert.equal(stored(run, 'schedule-active.json').record.replans, 0);
   write(planned({ duration: 2 }));
   assert.equal(blockedBy(run, '01', tries), null);
   assert.equal(blockedBy(run, '01', tries), null);
-  assert.equal(stored(run, 'plan-replans.json').replans, 1);
+  assert.equal(stored(run, 'schedule-active.json').record.replans, 1);
   write(planned({ duration: 3 }));
   assert.equal(blockedBy(run, '01', tries), 'FV_PLAN_REPLAN_LIMIT, piano cambiato più di 1 volte');
   write(planned({ deadline: 9 }));
   assert.equal(blockedBy(run, '01', tries), 'FV_PLAN_FROZEN, la nuova versione del piano cambia deadline, che resta fisso');
-  fs.writeFileSync(path.join(run.stateDir, 'plan-replans.json'), '{');
+  fs.writeFileSync(path.join(run.stateDir, 'schedule-active.json'), '{');
   assert.throws(() => gateWith(run, '01', 'enforce'), SyntaxError);
 });
 
@@ -243,7 +263,9 @@ test('F01 T18: gate vero di icm.cjs e comando caronte formal plan', real, t => {
   assert.equal(stored(run).code, SAT);
   for (const part of ['.claude/routing', 'tools/formal-tools']) fs.cpSync(path.join(__dirname, '..', part), path.join(run.root, part), { recursive: true, dereference: true });
   const call = (...args) => { const lines = []; const code = main(['plan', ...args], { root: run.root, out: line => lines.push(line), err: line => lines.push(line) }); return [code, lines.join('\n')]; };
-  assert.deepEqual(call('run.json'), [0, 'FV_PLAN_SAT, piano eseguibile\n  0: 01 (orchestratore)\n  1: 02 (orchestratore)']);
+  const [runCode, runText] = call('run.json');
+  assert.equal(runCode, 0);
+  assert.match(runText, /^FV_PLAN_SAT, piano eseguibile\n  0: 01 \([\w:.-]+\)\n  1: 02 \([\w:.-]+\)$/);
   fs.writeFileSync(path.join(run.root, 'plan.dag.json'), JSON.stringify(planOf([task('uno', { deadline: 1, duration: 2 })])));
   const [code, text] = call('plan.dag.json', '--json');
   assert.deepEqual([code, JSON.parse(text).code], [1, 'FV_PLAN_UNSAT']);
@@ -311,4 +333,62 @@ test('F01 T18: comando icm: stato, via libera con esito del planner, check e rif
   assert.equal(icm(['check', 'run.json', '01']).status, 'pass');
   assert.equal(icm(['gate', 'run.json', '02']).ready, true);
   for (const args of [[], ['status'], ['altro', 'run.json']]) assert.match(icm(args)[1], /^Uso: node/);
+});
+
+test('M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi', t => {
+  const run = runOf(t, [stageOf('01')], planOf([task('x', { stage: '01', allowedProfiles: ['a', 'b'] })]));
+  let calls = 0;
+  const spawn = () => ({ status: 1, signal: null, stdout: `sat\n((s0 0) (p0 ${calls++}))\n` });
+  assert.equal(gateWith(run, '01', 'enforce', { spawn }).code, SAT);
+  const first = stored(run).witness.x.profile;
+  assert.equal(gateWith(run, '01', 'enforce', { spawn }).code, SAT);
+  const second = stored(run).witness.x.profile;
+  assert.equal(first, second);
+  assert.equal(stored(run, 'schedule-active.json').record.replans, 0);
+});
+
+test('M01.04: migra il contatore storico solo dopo un solve valido', t => {
+  const plan = planOf([task('x', { stage: '01' })]);
+  const run = runOf(t, [stageOf('01')], plan);
+  fs.mkdirSync(run.stateDir, { recursive: true });
+  const historical = replan(null, plan, 2).record;
+  historical.replans = 1;
+  fs.writeFileSync(path.join(run.stateDir, 'plan-replans.json'), JSON.stringify(historical));
+  assert.throws(() => gateWith(run, '01', 'enforce', { z3: { code: 'FV_Z3_MISSING' } }), { code: 'FV_Z3_MISSING' });
+  assert.equal(fs.existsSync(path.join(run.stateDir, 'schedule-active.json')), false);
+  assert.equal(gateWith(run, '01', 'enforce').code, SAT);
+  assert.equal(stored(run, 'schedule-active.json').record.replans, 1);
+});
+
+test('M01.04: due gate concorrenti pubblicano un unico testimone', async t => {
+  const { spawn } = require('node:child_process');
+  const run = runOf(t, [stageOf('01')], planOf([task('x', { stage: '01', allowedProfiles: ['a', 'b'] })]));
+  const script = `
+    const fs = require('node:fs'), path = require('node:path');
+    const { loadRun, filePath } = require(process.argv[1]);
+    const { gateCheck } = require(process.argv[2]);
+    const { FIELDS } = require(process.argv[3]);
+    const root = process.argv[4], index = Number(process.argv[5]);
+    const run = loadRun(root, 'run.json');
+    const config = Object.fromEntries(Object.entries(FIELDS).map(([k,v]) => [k,v.fallback]));
+    const solver = () => {
+      fs.writeFileSync(path.join(root, 'ready' + index), '');
+      const until = Date.now() + 10000;
+      while (!fs.existsSync(path.join(root, 'ready' + (1-index)))) {
+        if (Date.now() > until) throw Error('barrier timeout');
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+      }
+      return { status: 0, stdout: 'sat\\n((s0 0) (p0 ' + index + '))\\n' };
+    };
+    gateCheck(run, '01', { filePath, passed: () => true, policy: { effective: { ...config, mode: 'enforce' } }, z3: { file: '/fake', version: 'test', sha256: 'a'.repeat(64) }, spawn: solver });
+    process.stdout.write(JSON.stringify(JSON.parse(fs.readFileSync(path.join(run.stateDir, 'schedule-active.json'))).solution));
+  `;
+  const invoke = index => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['-e', script, require.resolve('../.claude/routing/icm.cjs'), require.resolve('../.claude/routing/formal/planner.cjs'), require.resolve('../.claude/routing/formal/config.cjs'), run.root, String(index)]);
+    let out = '', err = ''; child.stdout.on('data', chunk => out += chunk); child.stderr.on('data', chunk => err += chunk);
+    child.on('error', reject); child.on('close', code => code === 0 ? resolve(JSON.parse(out)) : reject(Error(err)));
+  });
+  const [a, b] = await Promise.all([invoke(0), invoke(1)]);
+  assert.deepEqual(a, b);
+  assert.equal(stored(run, 'schedule-active.json').record.replans, 0);
 });

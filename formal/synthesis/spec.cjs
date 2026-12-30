@@ -29,7 +29,7 @@ function typeOf(expr, env, depth = 0) {
 function declarations(items, env) {
   if (!Array.isArray(items) || items.length > 128) return fail('Dichiarazioni non valide.');
   for (const item of items) {
-    if (!fields(item, ['name', 'type']) || !IDENT.test(item.name) || !['nat', 'bool'].includes(item.type) || Object.hasOwn(env, item.name)) return fail('Dichiarazione non valida.');
+    if (!fields(item, ['name', 'type']) || typeof item.name !== 'string' || !IDENT.test(item.name) || !['nat', 'bool'].includes(item.type) || Object.hasOwn(env, item.name)) return fail('Dichiarazione non valida.');
     env[item.name] = item.type;
   }
 }
@@ -43,7 +43,8 @@ function parseSpec(raw) {
   declarations(spec.inputs, env); declarations(spec.initialState, env);
   if (!Array.isArray(spec.operations) || !Array.isArray(spec.postconditions) || !Array.isArray(spec.frame) || spec.operations.length > 128 || spec.postconditions.length > 128 || spec.frame.length > 128) return fail('Sezioni non valide.');
   for (const name of spec.operations) if (typeof name !== 'string' || !IDENT.test(name)) return fail('Operazione non valida.');
-  for (const name of spec.frame) if (typeof name !== 'string' || !Object.hasOwn(env, name)) return fail('Frame non valido.');
+  const stateNames = new Set(spec.initialState.map(item => item.name));
+  for (const name of spec.frame) if (typeof name !== 'string' || !stateNames.has(name)) return fail('Frame non valido.');
   for (const clause of spec.postconditions) if (typeOf(clause, env) !== 'bool') return fail('Postcondizione non booleana.');
   if (typeOf(spec.termination, env) !== 'nat') return fail('Misura non naturale.');
   const { notes, ...semantic } = spec;

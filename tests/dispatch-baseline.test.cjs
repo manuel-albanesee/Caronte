@@ -13,6 +13,9 @@ test('due profili distinti passano stage, routing e authorize in fixture indipen
   protectedHost(t);
   for (const profile of ['implementazione-sonnet', 'implementazione-haiku']) {
     const r = repo();
+    fs.cpSync(path.join(ROOT, '.claude/agents'), path.join(r.root, '.claude/agents'), { recursive: true });
+    fs.mkdirSync(path.join(r.root, '.claude/routing'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, '.claude/routing/policy.json'), path.join(r.root, '.claude/routing/policy.json'));
     const spec = { profile, files: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] };
     const plan = delivery.loadPlan(r.root, delivery.plan(r.root, spec).id);
     put(r.root, 'contract.md', 'contratto\n');
@@ -53,9 +56,23 @@ test('validate percorre fase, routing e autorizzazione senza sessione esterna', 
   put(r.root, 'contract.md', 'contratto\n'); put(r.root, 'input.md', 'input\n');
   put(r.root, '.icm/baseline/run.json', JSON.stringify({ version: 1, runId: 'baseline', stages: [{ id: 'a', contract: 'contract.md', inputs: ['input.md'], outputs: ['src/a.js'], dependsOn: [], class: 'sviluppo', verify: { command: 'node', args: ['--test', 'tests/a.test.cjs'] } }] }));
   const order = [], route = policyRules.checkRouting, authorize = state.authorize;
-  t.mock.method(policyRules, 'checkRouting', (...args) => { assert.equal(args[3].stage.id, 'a'); assert.ok(args[3].run); order.push('stageContext', 'checkRouting'); return route(...args); });
-  t.mock.method(state, 'authorize', (...args) => { order.push('authorize'); return authorize(...args); });
+  let changeOnce = true;
+  const manifestPath = path.join(r.root, '.icm/baseline/run.json'), originalManifest = fs.readFileSync(manifestPath, 'utf8');
+  t.mock.method(policyRules, 'checkRouting', (...args) => { assert.equal(args[3].stage.id, 'a'); assert.ok(args[3].run); order.push('stageContext', 'checkRouting'); const result = route(...args); if (changeOnce) { changeOnce = false; const changed = JSON.parse(originalManifest); changed.objective = 'premessa cambiata'; fs.writeFileSync(manifestPath, JSON.stringify(changed)); } return result; });
+  let failOnce = true;
+  t.mock.method(state, 'authorize', (...args) => { order.push('authorize'); if (failOnce) { failOnce = false; throw Error('errore dopo congelamento'); } return authorize(...args); });
   const prompt = `OBIETTIVO: Correggi src/a.js\nINPUT: file del progetto\nICM_RUN: .icm/baseline/run.json\nICM_STAGE: a\nECC_QUERY: zzqq wwvv\nECC_TOOLS: []\nRIUSO: nessuno: nessuna funzione esistente pertinente\nFATTI: difetto riproducibile\nVINCOLI: modifica ammessa\nCAPABILITY: write\nREVIEW_ID: ${plan.id}\nROUTING: sviluppo\nUSCITA: modifica richiesta\nVERIFICA: esegui il test indicato`;
-  validate({ tool_name: 'Agent', session_id: 's1', tool_use_id: 'u1', tool_input: { subagent_type: 'implementazione-sonnet', model: 'sonnet', prompt } }, r.root, { UB_TOOLS_DIR: r.tools });
-  assert.deepEqual(order, ['stageContext', 'checkRouting', 'authorize']);
+  const event = { tool_name: 'Agent', session_id: 's1', tool_use_id: 'u1', tool_input: { subagent_type: 'implementazione-sonnet', model: 'sonnet', prompt } };
+  assert.throws(() => validate(event, r.root, { UB_TOOLS_DIR: r.tools }), { code: 'FV_SCHEDULE_STALE' });
+  fs.writeFileSync(manifestPath, originalManifest);
+  assert.throws(() => validate(event, r.root, { UB_TOOLS_DIR: r.tools }), /errore dopo congelamento/);
+  const activeFile = path.join(r.root, '.icm/baseline/.state-baseline/schedule-active.json');
+  const frozen = JSON.parse(fs.readFileSync(activeFile, 'utf8'));
+  assert.deepEqual(frozen.started, ['a']);
+  assert.equal(fs.existsSync(path.join(r.root, '.git/claude-routing-work/active.json')), false);
+  const changed = structuredClone(frozen.input); changed.revision++; changed.effectivePlan.tasks[0].duration++; changed.declaredPlan.tasks[0].duration++;
+  assert.throws(() => require('../.claude/routing/formal/schedule.cjs').publishSchedule(path.dirname(activeFile), changed, frozen.solution.schedule.revision), { code: 'FV_SCHEDULE_STARTED' });
+  validate(event, r.root, { UB_TOOLS_DIR: r.tools });
+  assert.deepEqual(order, ['stageContext', 'checkRouting', 'stageContext', 'checkRouting', 'authorize', 'stageContext', 'checkRouting', 'authorize']);
+  assert.ok(fs.existsSync(path.join(r.root, '.git/claude-routing-work/active.json')));
 });

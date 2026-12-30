@@ -483,7 +483,9 @@ function release(dir, id, persist = () => {}) {
 }
 // Chi conferma la ripresa dichiara conclusi operazioni e processi rimasti in sospeso.
 function settled({ inFlight, procs, ...grant }) {
-  return { ...grant, phase: grant.revoked ? 'DRAINING' : grant.agent ? 'BOUND' : 'OPEN' };
+  let phase = grant.agent ? 'BOUND' : 'OPEN';
+  if (grant.revoked) phase = 'DRAINING';
+  return { ...grant, phase };
 }
 // Ripresa voluta da una persona: tiene la delega se è leggibile, altrimenti la mette da parte.
 function resume(dir, generation) {
