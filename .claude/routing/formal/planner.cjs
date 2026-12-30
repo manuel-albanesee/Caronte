@@ -64,7 +64,7 @@ function readPlan(run, filePath) {
   } catch { return { ok: false, field: 'formalPlan' }; }
 }
 // Una richiesta di consegna non può ampliare l'accesso del task dichiarato.
-function assertWriteAccess(run, stageId, filePath) {
+function assertTaskAccess(run, stageId, profile, write, filePath) {
   if (!run?.data?.formalPlan) return;
   const source = readPlan(run, filePath);
   if (!source.ok) throw Object.assign(Error('Piano formale non leggibile.'), { code: 'FV_PLAN_INVALID' });
@@ -72,8 +72,12 @@ function assertWriteAccess(run, stageId, filePath) {
   if (!checked.ok) throw Object.assign(Error('Piano formale non valido.'), { code: 'FV_PLAN_INVALID' });
   const indexed = indexStages(checked.plan, run.data);
   if (!indexed.ok) throw Object.assign(Error('Fasi del piano non valide.'), { code: 'FV_PLAN_INVALID' });
-  if (indexed.byStage.get(stageId)?.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
+  const task = indexed.byStage.get(stageId);
+  if (!task) throw Object.assign(Error('Fase assente dal piano.'), { code: 'FV_PLAN_INVALID' });
+  if (profile !== null && !task.allowedProfiles.includes(profile)) throw Object.assign(Error('Profilo non ammesso dal piano.'), { code: 'FV_PROFILE_DENIED' });
+  if (write && task.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
 }
+const assertWriteAccess = (run, stageId, filePath) => assertTaskAccess(run, stageId, null, true, filePath);
 function hostOf(plan, config) {
   const cost = quotaFor(config, 'delega'), profiles = new Set(plan.tasks.flatMap(task => task.allowedProfiles));
   return {
@@ -212,4 +216,4 @@ function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
-module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, consultPlan };
+module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, assertTaskAccess, consultPlan };

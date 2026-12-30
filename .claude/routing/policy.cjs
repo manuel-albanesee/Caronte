@@ -310,6 +310,10 @@ function checkWriteLimits(policy, eff, plan) {
   }
   if (limits.requireTests && !plan.tests?.length) throw policyError(`Un worker ${level} richiede un test mirato nel piano: senza test usa un agent Sonnet.`);
 }
+function assertPolicyStable(policy, root, env) {
+  const { digestOf } = require('./formal/config.cjs');
+  if (digestOf(load(root, env)) !== digestOf(policy)) throw Object.assign(Error('Policy di routing cambiata durante l’ammissione.'), { code: 'FV_POLICY_CHANGED' });
+}
 function checkRouting(policy, root, event, ctx, env = process.env) {
   const { constraints, meta, stage, run, plan, fsrAgents } = ctx;
   const input = event.tool_input || {};
@@ -326,12 +330,13 @@ function checkRouting(policy, root, event, ctx, env = process.env) {
   checkSpecialist(policy, root, cls, name, fsrAgents, env);
   const eff = checkModel(policy, root, { input, name, cls, constraints, run, stage }, env);
   checkWriteLimits(policy, eff, plan);
-  if (!write) return undefined;
-  const checkAccess = () => { if (run && stage) require('./formal/planner.cjs').assertWriteAccess(run, stage.id, require('./icm.cjs').filePath); };
+  const checkAccess = () => { if (run && stage) require('./formal/planner.cjs').assertTaskAccess(run, stage.id, name, write, require('./icm.cjs').filePath); };
   checkAccess();
+  if (!write) return undefined;
+  const checkPolicy = () => assertPolicyStable(policy, root, env);
   writeGate(policy, root, ctx, meta.ICM_RUN, env);
   // Anche l'accesso viene ricontrollato prima dell'ammissione sotto lock.
-  return () => { checkAccess(); return writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false }); };
+  return () => { checkPolicy(); checkAccess(); return writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false }); };
 }
 // ---- Run ICM aperti sotto .icm (profondità massima 3) ----
 function findManifests(root) {
@@ -653,7 +658,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkModel, checkWriteLimits, mergeLight, requestedModelOver, requestedEffortOver, activeRuns, findManifests,
+  load, assertPolicyStable, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkModel, checkWriteLimits, mergeLight, requestedModelOver, requestedEffortOver, activeRuns, findManifests,
   coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, claimOnce, nativeFlowName, recentNativeFlow, policyError,
   isGeneric, specialistsFor, workTree, treeFile, markBaseline, stopCheck,
 };
