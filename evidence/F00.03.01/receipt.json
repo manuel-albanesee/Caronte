@@ -1,0 +1,16 @@
+{
+  "id": "F00.03.01",
+  "revision": "9d4cb350a5236d528b6a59d967da8292947022e0",
+  "revision_note": "base prima del commit; output identificato da sha256",
+  "inputs": [
+    "evidence/F00.02.04/receipt.json",
+    "formal/synthesis/scope.json",
+    "tests/fixtures/synthesis/reserve-public.json"
+  ],
+  "output": "evidence/F00.03.01/risultato.md",
+  "sha256": "104ab54e6e8b90d617106106ad3b38a3886ff44da2a30912bce0fd9ba6f7ad3e",
+  "proof": "HOME=\"$PWD/../dedicated-home\" node ../f00-acceptance-private/check.cjs \"$PWD\"; HOME=\"$PWD/../dedicated-home\" node --test --test-reporter=spec tests/synthesis-budget.test.cjs tests/budget.test.cjs tests/criteria-outcome.test.cjs tests/criteria-proof.test.cjs tests/criteria-red.test.cjs tests/formal-criteria.test.cjs tests/f00-inventory.test.cjs",
+  "log": "evidence/F00.03.01/test.log",
+  "log_sha256": "846a05630f51acdffc4a397754d886eec9250cd80fca9c66980e7a7475e1278c",
+  "outcome": "passed: 226 test, 0 falliti, 0 saltati; mutazione respinta"
+}

@@ -249,4 +249,4 @@ function main() {
   try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
-module.exports = { filePath, loadRun, valid, gate, check, status };
+module.exports = { filePath, loadRun, valid, gate, gated, check, status };
