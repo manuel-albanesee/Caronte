@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "sourceCommit": "e01d0a10395dfb29c2322ebba0d7e40af1c40606",
+  "sourceFile": ".claude/routing/formal/budget.cjs",
+  "sourceSha256": "85c745cc4b770e078a1344afd53ae3416fa0f3bee0e3c3a0bd097cdf14fe5271",
+  "candidate": "reserve: decisione di una nuova richiesta in enforce",
+  "assumptions": ["snapshot valido secondo audit e schema", "consumed, reserved, quota, limit e le loro somme sono interi JavaScript sicuri non negativi", "id nuovo non presente nel registro", "enforce=true", "quota non negativa, inclusa zero"],
+  "expected": "suspended se sospeso; altrimenti denied se consumed + reserved + quota > limit, accepted negli altri casi",
+  "outsideInitialProof": ["retry e conflitti", "IO e lock", "addebiti del provider", "campioni e deduplicazione", "concorrenza", "crash"],
+  "regressions": ["tests/synthesis-budget.test.cjs", "tests/budget.test.cjs"],
+  "publicCorpus": "tests/fixtures/synthesis/reserve-public.json",
+  "privateAcceptance": "pendente: corpus separato non fornito",
+  "dependency": "M00S.03.04 non completata: prove integrate pendenti"
+}
