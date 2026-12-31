@@ -26,22 +26,32 @@ module.exports = { validateAdmission, parseAdmission, matchesAdmission };
 // Solo il registro host fisso e verificato può costituire autorità; il JSON
 // prodotto dal progetto o dal modello non è sufficiente.
 const HOST_REGISTRY = '/etc/caronte/formal/admissions';
+const eventDigest = event => digestOf(JSON.parse(JSON.stringify(event)));
+const sameKeys = (value, names) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join(',') === names.split(',').sort().join(',');
 function readAuthority(expected, context) {
   const fs = require('node:fs'), path = require('node:path');
   const { trustedHostPath } = require('./effects.cjs');
   const checked = validateAdmission(expected);
   if (!checked.ok || !context || typeof context !== 'object') throw Object.assign(Error('Contesto host assente o non valido.'), { code: 'FV_ADMISSION_UNTRUSTED' });
-  let observed;
-  try { observed = require('../delivery.cjs').buildHostAdmission(context.root, context.reviewId, context.event, context.manifest, context.stageId); }
-  catch { throw Object.assign(Error('Contesto host non verificabile.'), { code: 'FV_ADMISSION_MISMATCH' }); }
-  if (!matchesAdmission(checked.admission, observed)) throw Object.assign(Error('Ammissione diversa dal contesto host corrente.'), { code: 'FV_ADMISSION_MISMATCH' });
-  if (!trustedHostPath(HOST_REGISTRY)) throw Object.assign(Error('Registro delle ammissioni non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  if (![HOST_REGISTRY, __filename, require.resolve('../delivery.cjs'), require.resolve('./effects.cjs'), require.resolve('./config.cjs')].every(trustedHostPath)) throw Object.assign(Error('Registro o runtime delle ammissioni non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
   const file = path.join(HOST_REGISTRY, checked.digest + '.json');
   if (!trustedHostPath(file)) throw Object.assign(Error('Ammissione non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
   let parsed;
-  try { parsed = parseAdmission(fs.readFileSync(file, 'utf8')); } catch { throw Object.assign(Error('Ammissione non disponibile.'), { code: 'FV_ADMISSION_UNTRUSTED' }); }
-  if (!parsed.ok || parsed.digest !== checked.digest) throw Object.assign(Error('Ammissione non corrispondente.'), { code: 'FV_ADMISSION_MISMATCH' });
-  return parsed;
+  try { parsed = parseStrictJson(fs.readFileSync(file, 'utf8'), { maxBytes: 16384, maxDepth: 4 }); }
+  catch { throw Object.assign(Error('Ammissione non disponibile.'), { code: 'FV_ADMISSION_UNTRUSTED' }); }
+  const record = parsed.value, host = record?.host;
+  if (!parsed.ok || !sameKeys(record, 'schemaVersion,admission,host') || record.schemaVersion !== 1 ||
+      !sameKeys(host, 'root,reviewId,manifest,stageId,eventDigest') || !matchesAdmission(record.admission, checked.admission))
+    throw Object.assign(Error('Registro di ammissione non valido.'), { code: 'FV_ADMISSION_MISMATCH' });
+  try {
+    if (fs.realpathSync(context.root) !== host.root || context.reviewId !== host.reviewId || context.manifest !== host.manifest ||
+        context.stageId !== host.stageId || eventDigest(context.event) !== host.eventDigest) throw Error('mismatch');
+  } catch { throw Object.assign(Error('Contesto diverso da quello attestato dall’host.'), { code: 'FV_ADMISSION_MISMATCH' }); }
+  let observed;
+  try { observed = require('../delivery.cjs').buildHostAdmission(host.root, host.reviewId, context.event, host.manifest, host.stageId); }
+  catch { throw Object.assign(Error('Contesto host non verificabile.'), { code: 'FV_ADMISSION_MISMATCH' }); }
+  if (!matchesAdmission(checked.admission, observed)) throw Object.assign(Error('Ammissione diversa dal contesto host corrente.'), { code: 'FV_ADMISSION_MISMATCH' });
+  return { ...checked, host };
 }
 module.exports.readAuthority = readAuthority;
 // Host-only entry: the builder runs without administrative privileges, so a
@@ -81,15 +91,18 @@ function registerAuthority(root, reviewId, event, manifest, stageId, workerUid, 
   if (child.status !== 0 || child.signal) throw denied();
   const checked = parseAdmission(child.stdout);
   if (!checked.ok) throw denied();
+  let record;
+  try { record = canonicalize({ schemaVersion: 1, admission: checked.admission, host: { root: fs.realpathSync(root), reviewId, manifest, stageId, eventDigest: eventDigest(event) } }); }
+  catch { throw denied(); }
   const file = path.join(HOST_REGISTRY, checked.digest + '.json');
   const temp = path.join(HOST_REGISTRY, '.' + require('node:crypto').randomUUID() + '.tmp');
   let fd;
   try {
     fd = fs.openSync(temp, 'wx', 0o644);
     fs.fchmodSync(fd, 0o644);
-    fs.writeFileSync(fd, canonicalize(checked.admission)); fs.fsyncSync(fd); fs.closeSync(fd); fd = undefined;
+    fs.writeFileSync(fd, record); fs.fsyncSync(fd); fs.closeSync(fd); fd = undefined;
     try { fs.linkSync(temp, file); } catch (error) { if (error.code !== 'EEXIST') throw error; }
-    if (!trusted(file) || fs.readFileSync(file, 'utf8') !== canonicalize(checked.admission)) throw denied();
+    if (!trusted(file) || fs.readFileSync(file, 'utf8') !== record) throw denied();
     const dir = fs.openSync(HOST_REGISTRY, 'r'); try { fs.fsyncSync(dir); } finally { fs.closeSync(dir); }
     return checked;
   } catch { throw denied(); }

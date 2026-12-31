@@ -352,7 +352,8 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
     }
     const generation = nextGeneration(registry);
     if (request.admission) {
-      require('./formal/admission.cjs').readAuthority(request.admission, request.admissionContext);
+      const authority = require('./formal/admission.cjs').readAuthority(request.admission, request.admissionContext);
+      if (!authority.host || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir)) throw new StateError('FV_ADMISSION_MISMATCH', 'Registro grant e progetto diversi.');
       const event = request.admissionContext?.event;
       const prompt = event?.tool_input?.prompt ?? '';
       const observedDigest = require('./formal/config.cjs').digestOf({ id: request.id, session: event?.session_id, profile: event?.tool_input?.subagent_type, prompt: String(prompt) });

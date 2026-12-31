@@ -6,7 +6,10 @@ const certificate = { schemaVersion: 1, runId: 'run', stageId: 's', session: 'se
 test('certificato canonico esige campi esatti e identifica ogni input', () => {
   assert.equal(validateAdmission(certificate).ok, true);
   for (const key of Object.keys(certificate)) {
-    const altered = { ...certificate, [key]: key === 'schemaVersion' ? 2 : key.endsWith('Digest') ? 'b'.repeat(64) : 'other' };
+    let value = 'other';
+    if (key === 'schemaVersion') value = 2;
+    else if (key.endsWith('Digest')) value = 'b'.repeat(64);
+    const altered = { ...certificate, [key]: value };
     assert.equal(matchesAdmission(altered, certificate), false, key);
   }
   assert.equal(validateAdmission({ ...certificate, extra: true }).ok, false);
@@ -55,9 +58,12 @@ test('una copia invariata non apre un grant su un altro run o per richiesta dive
   const state = require('../.claude/routing/state.cjs');
   const admissions = require('../.claude/routing/formal/admission.cjs');
   const { digestOf } = require('../.claude/routing/formal/config.cjs');
-  t.mock.method(admissions, 'readAuthority', () => ({}));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'admission-copy-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'admission-copy-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const init = require('node:child_process').spawnSync('git', ['init', '-q'], { cwd: root });
+  assert.equal(init.status, 0);
+  const dir = state.stateDir(root);
+  t.mock.method(admissions, 'readAuthority', () => ({ host: { root } }));
   const id = '00000000-0000-0000-0000-000000000001';
   const event = { session_id: 'session', tool_use_id: 'req', tool_input: { subagent_type: 'x', prompt: 'host' } };
   const request = { id, session: 'session', requestId: 'req', requestDigest: digestOf({ id, session: 'session', profile: 'x', prompt: 'host' }), admission: { ...certificate, reviewId: id }, admissionContext: { event } };

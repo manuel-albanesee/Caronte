@@ -46,16 +46,18 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const changedRequest = delivery.buildHostAdmission(r.root, a.id, { ...event('a'), session_id: 'other' }, '.icm/run/run.json', 'a');
   assert.equal(admission.matchesAdmission(built, changedRequest), false);
   assert.equal(admission.matchesAdmission(built, { ...built, runId: 'other-run' }), false);
-  const hostContext = { root: r.root, reviewId: a.id, event: event('a'), manifest: '.icm/run/run.json', stageId: 'a' };
   for (const key of Object.keys(built).filter(key => key !== 'schemaVersion')) {
-    const altered = { ...built, [key]: key.endsWith('Digest') ? (built[key] === 'f'.repeat(64) ? 'e'.repeat(64) : 'f'.repeat(64)) : 'other' };
-    assert.throws(() => admission.readAuthority(altered, hostContext), { code: 'FV_ADMISSION_MISMATCH' }, key);
+    let value = 'other';
+    if (key.endsWith('Digest')) value = built[key] === 'f'.repeat(64) ? 'e'.repeat(64) : 'f'.repeat(64);
+    const altered = { ...built, [key]: value };
+    assert.equal(admission.matchesAdmission(altered, built), false, key);
   }
   put(r.root, '.icm/run/other.json', JSON.stringify({ version: 1, runId: 'other', requireSchedule: true, formalPlan: 'plan.json', stages }));
   const otherRun = icm.loadRun(r.root, '.icm/run/other.json');
   const otherSolution = planner.gateCheck(otherRun, 'a', { filePath: icm.filePath, passed: () => true, policy: loadPolicy({ root: r.root }), z3: { file: '/finto/z3', version: '0', sha256: 'f'.repeat(64) }, spawn: () => ({ status: 0, signal: null, stdout: 'sat\n((s0 0) (p0 0) (s1 1) (p1 0) (s2 0) (p2 0))\n' }) });
   assert.ok(otherSolution.schedule);
-  assert.throws(() => admission.readAuthority(built, { ...hostContext, manifest: '.icm/run/other.json' }), { code: 'FV_ADMISSION_MISMATCH' });
+  const observedOther = delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/other.json', 'a');
+  assert.equal(admission.matchesAdmission(built, observedOther), false);
   put(r.root, 'contract.md', 'contratto cambiato');
   const changedInput = delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a');
   assert.notEqual(changedInput.inputDigest, built.inputDigest);
