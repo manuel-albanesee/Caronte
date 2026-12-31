@@ -18,7 +18,7 @@ const assignmentKeys = 'workerUid,orchestratorUid,grantId,generation,agent,admis
 function validAssignment(value) {
   return keys(value, assignmentKeys) && uid(value.workerUid) && uid(value.orchestratorUid) &&
     value.workerUid !== value.orchestratorUid && id(value.grantId) && id(value.agent) &&
-    typeof value.generation === 'string' && /^[1-9][0-9]*$/.test(value.generation) && hash(value.admissionDigest) &&
+    typeof value.generation === 'string' && /^[1-9]\d*$/.test(value.generation) && hash(value.admissionDigest) &&
     Array.isArray(value.files) && value.files.length > 0 && value.files.length <= 256 &&
     value.files.every(file) && new Set(value.files).size === value.files.length;
 }

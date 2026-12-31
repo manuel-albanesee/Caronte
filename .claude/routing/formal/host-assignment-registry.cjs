@@ -27,7 +27,7 @@ function reserve(dir, assignment) {
   const expected = ['admissionDigest', 'agent', 'generation', 'grantId', 'orchestratorUid', 'workerUid'];
   if (!assignment || typeof assignment !== 'object' || Array.isArray(assignment) || Object.keys(assignment).sort().join(',') !== expected.join(',') ||
       !Number.isSafeInteger(assignment.workerUid) || assignment.workerUid <= 0 || assignment.orchestratorUid !== process.geteuid() || assignment.workerUid === assignment.orchestratorUid ||
-      !id(assignment.agent) || !id(assignment.grantId) || !/^[1-9][0-9]*$/.test(assignment.generation) || typeof assignment.generation !== 'string' || !hash(assignment.admissionDigest)) throw new Error('invalid assignment');
+      !id(assignment.agent) || !id(assignment.grantId) || !/^[1-9]\d*$/.test(assignment.generation) || typeof assignment.generation !== 'string' || !hash(assignment.admissionDigest)) throw new Error('invalid assignment');
   const grantKey = crypto.createHash('sha256').update(JSON.stringify([assignment.grantId, assignment.generation])).digest('hex');
   // Both markers are permanent even if a subsequent write fails. A crash can
   // consume a UID but cannot silently make it available to another delegation.
