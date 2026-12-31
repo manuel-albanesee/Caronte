@@ -18,7 +18,7 @@ test('pubblicazione host con stato privato e builder separato', { timeout: 12000
   fs.writeFileSync(group, 'root:x:0:\nfixture:x:2000:worker,orchestrator\n', { mode: 0o644 });
   fs.writeFileSync(config, '[safe]\n\tdirectory = /work/project\n', { mode: 0o644 });
   const result = spawnSync('docker', ['run', '--rm', '--network', 'none', '--read-only',
-    '--tmpfs', '/etc/caronte:rw,mode=755', '--tmpfs', '/work:rw,mode=755', '--tmpfs', '/tmp:rw,mode=1777',
+    '--tmpfs', '/etc/caronte:rw,exec,nosuid,nodev,mode=755', '--tmpfs', '/work:rw,mode=755', '--tmpfs', '/tmp:rw,mode=1777',
     '--mount', `type=bind,src=${root},dst=/source,readonly`, '--mount', `type=bind,src=${tools},dst=/tools,readonly`,
     '--mount', `type=bind,src=${config},dst=/etc/gitconfig,readonly`,
     '--mount', `type=bind,src=${passwd},dst=/etc/passwd,readonly`, '--mount', `type=bind,src=${group},dst=/etc/group,readonly`,

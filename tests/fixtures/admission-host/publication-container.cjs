@@ -76,6 +76,9 @@ if (process.argv[2] === 'host') {
   const project = icm.loadRun(root, '.icm/run/run.json');
   const z3 = require(runtime + '/.claude/routing/formal/z3.cjs').locateZ3({ root: base + '/tools' });
   assert.ok(z3.file, JSON.stringify(z3));
+  const probe = spawnSync(z3.file, ['--version'], { encoding: 'utf8', env: {}, timeout: 10000 });
+  assert.equal(probe.status, 0, `Z3 probe: status=${probe.status}, signal=${probe.signal}, error=${probe.error?.message || ''}, stdout=${probe.stdout}, stderr=${probe.stderr}`);
+  assert.match(probe.stdout, /Z3 version/);
   const solution = planner.gateCheck(project, 'a', { filePath: icm.filePath, passed: () => true, policy, z3 });
   assert.ok(solution.schedule, JSON.stringify(solution));
   const plan = require(runtime + '/.claude/routing/delivery.cjs').plan(root, { profile, files: ['src/a.js', 'tests/a.test.cjs'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
