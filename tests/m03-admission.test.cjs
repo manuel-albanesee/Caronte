@@ -78,5 +78,5 @@ test('il controllo host fallisce chiuso senza registro protetto', t => {
   t.mock.method(delivery, 'buildHostAdmission', () => certificate);
   // Il controllo di registrazione reale è coperto dalla prova a UID separati.
   // La funzione chiusa non espone un'opzione per aggirare la rilettura.
-  assert.throws(() => admissions.requireGrantReady({ root: '/nonexistent' }), { code: 'FV_ADMISSION_UNTRUSTED' });
+  assert.throws(() => admissions.requireGrantReady({ root: '/nonexistent' }), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
 });

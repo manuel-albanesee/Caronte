@@ -47,10 +47,8 @@ function readAuthority(expected, context) {
     if (fs.realpathSync(context.root) !== host.root || context.reviewId !== host.reviewId || context.manifest !== host.manifest ||
         context.stageId !== host.stageId || eventDigest(context.event) !== host.eventDigest) throw Error('mismatch');
   } catch { throw Object.assign(Error('Contesto diverso da quello attestato dall’host.'), { code: 'FV_ADMISSION_MISMATCH' }); }
-  let observed;
-  try { observed = require('../delivery.cjs').buildHostAdmission(host.root, host.reviewId, context.event, host.manifest, host.stageId); }
-  catch { throw Object.assign(Error('Contesto host non verificabile.'), { code: 'FV_ADMISSION_MISMATCH' }); }
-  if (!matchesAdmission(checked.admission, observed)) throw Object.assign(Error('Ammissione diversa dal contesto host corrente.'), { code: 'FV_ADMISSION_MISMATCH' });
+  // La verifica degli input è eseguita dal broker come UID worker. La loro
+  // rivalidazione prima dell'uso rimane vincolata al ciclo M03.03.
   return { ...checked, host };
 }
 module.exports.readAuthority = readAuthority;
@@ -110,11 +108,41 @@ function registerAuthority(root, reviewId, event, manifest, stageId, workerUid, 
 }
 module.exports.registerAuthority = registerAuthority;
 
-// The current grant format cannot preserve and revalidate this context. Never
-// issue a grant after a successful preflight until that lifecycle is wired.
+// Broker endpoint and client are fixed and root-controlled; no environment or
+// caller-supplied path can enable the administrative channel.
+function requestBroker(context) {
+  const fs = require('node:fs'), path = require('node:path');
+  const { spawnSync } = require('node:child_process');
+  const { trustedHostPath } = require('./effects.cjs');
+  const unavailable = () => Object.assign(Error('Broker host non disponibile.'), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
+  const base = '/etc/caronte/formal', socket = path.join(base, 'admission.sock');
+  const client = path.join(base, 'runtime/.claude/routing/formal/admission-broker-client.py');
+  try {
+    const python = fs.realpathSync('/usr/bin/python3');
+    const st = fs.lstatSync(socket);
+    if (![base, path.join(base, 'admission-broker.json'), client, python, __filename].every(trustedHostPath) ||
+        !st.isSocket() || st.uid !== 0 || st.isSymbolicLink()) throw unavailable();
+    const result = spawnSync(python, [client], { input: JSON.stringify(context), encoding: 'utf8', timeout: 45000,
+      maxBuffer: 8192, env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent' } });
+    if (result.status !== 0 || result.signal) throw unavailable();
+    const parsed = parseStrictJson(result.stdout, { maxBytes: 4096, maxDepth: 2 });
+    if (!parsed.ok || !sameKeys(parsed.value, 'digest') || !hash(parsed.value.digest)) throw unavailable();
+    return parsed.value.digest;
+  } catch { throw unavailable(); }
+}
 function requireGrantReady(context) {
-  const candidate = require('../delivery.cjs').buildHostAdmission(context.root, context.reviewId, context.event, context.manifest, context.stageId);
-  readAuthority(candidate, context);
+  const fs = require('node:fs'), path = require('node:path');
+  const { trustedHostPath } = require('./effects.cjs');
+  const digest = requestBroker(context);
+  const file = path.join(HOST_REGISTRY, digest + '.json');
+  if (!trustedHostPath(file)) throw Object.assign(Error('Ammissione non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  let parsed;
+  try { parsed = parseStrictJson(fs.readFileSync(file, 'utf8'), { maxBytes: 16384, maxDepth: 4 }); }
+  catch { throw Object.assign(Error('Ammissione non disponibile.'), { code: 'FV_ADMISSION_UNTRUSTED' }); }
+  const authority = readAuthority(parsed.value?.admission, context);
+  if (authority.digest !== digest) throw Object.assign(Error('Riferimento non corrispondente.'), { code: 'FV_ADMISSION_MISMATCH' });
+  // No grant may be published until its context survives the grant lifecycle.
   throw Object.assign(Error('Grant certificato non ancora disponibile.'), { code: 'FV_ADMISSION_GRANT_UNAVAILABLE' });
 }
+module.exports.requestBroker = requestBroker;
 module.exports.requireGrantReady = requireGrantReady;
