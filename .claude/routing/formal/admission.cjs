@@ -111,10 +111,11 @@ module.exports.registerAuthority = registerAuthority;
 // Broker endpoint and client are fixed and root-controlled; no environment or
 // caller-supplied path can enable the administrative channel.
 function requestBroker(context) {
+  const unavailable = () => Object.assign(Error('Broker host non disponibile.'), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
+  if (process.platform === 'win32') throw unavailable();
   const fs = require('node:fs'), path = require('node:path');
   const { spawnSync } = require('node:child_process');
   const { trustedHostPath } = require('./effects.cjs');
-  const unavailable = () => Object.assign(Error('Broker host non disponibile.'), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
   const base = '/etc/caronte/formal', socket = path.join(base, 'admission.sock');
   const client = path.join(base, 'runtime/.claude/routing/formal/admission-broker-client.py');
   try {
