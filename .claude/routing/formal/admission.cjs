@@ -68,10 +68,10 @@ function readAuthority(expected, context) {
 module.exports.readAuthority = readAuthority;
 // Non usa l'evento del worker. I valori vengono letti soltanto dal registro
 // amministrativo; i record storici senza identità non permettono la ripresa.
-function revalidateProtectedReference(expected) {
+function revalidateProtectedReference(expected, { initial = false } = {}) {
   const checked = readProtectedRecord(expected), host = checked.host;
   if (checked.schemaVersion !== 2) throw Object.assign(Error('Identità host non disponibile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
-  const rebuilt = require('../delivery.cjs').buildAdmissionFromIdentity(host.root, host.reviewId, host.identity, host.manifest, host.stageId);
+  const rebuilt = require('../delivery.cjs').buildAdmissionFromIdentity(host.root, host.reviewId, host.identity, host.manifest, host.stageId, initial);
   if (!matchesAdmission(expected, rebuilt)) throw Object.assign(Error('Premesse host cambiate.'), { code: 'FV_ADMISSION_STALE' });
   return checked;
 }

@@ -15,6 +15,7 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   fs.mkdirSync(path.join(r.root, '.claude/routing'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, '.claude/routing/policy.json'), path.join(r.root, '.claude/routing/policy.json'));
   put(r.root, 'contract.md', 'contratto');
+  put(r.root, 'immutable.txt', 'input della consegna');
   const stages = ['a', 'b', 'c'].map(id => ({ id, contract: 'contract.md', inputs: [], outputs: ['src/' + id + '.js'], dependsOn: id === 'b' ? ['a'] : [], class: 'sviluppo', verify: { command: 'node', args: ['-e', 'process.exit(0)'] } }));
   put(r.root, '.icm/run/run.json', JSON.stringify({ version: 1, runId: 'run', requireSchedule: true, formalPlan: 'plan.json', stages }));
   put(r.root, 'plan.json', JSON.stringify({ schemaVersion: 1, planId: 'p', tasks: stages.map((s, i) => ({ taskId: s.id, stage: s.id, dependsOn: s.dependsOn, duration: 1, worktreeId: i === 2 ? 'other' : 'main', access: 'write', allowedProfiles: [profile] })) }));
@@ -34,9 +35,17 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   for (let i = 0; i < 10; i++) assert.equal(icm.consult(run, 'b', { requireAuthority: true }).outcome, 'waiting');
   assert.equal(fs.readFileSync(activeFile, 'utf8'), snapshot);
   assert.equal(icm.gate(run, 'a').id, 'a');
-  const plan = id => delivery.plan(r.root, { profile, files: ['src/' + id + '.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
+  const plan = id => delivery.plan(r.root, { profile, files: ['src/' + id + '.js'], inputs: ['immutable.txt'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   const event = id => ({ session_id: 's', tool_use_id: id, tool_input: { subagent_type: profile, prompt: 'fixture' } });
   const a = plan('a'), b = plan('b'), c = plan('c');
+  const ambiguousPlan = delivery.plan(r.root, { profile, files: ['src/a.js'], inputs: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
+  assert.throws(() => delivery.buildHostAdmission(r.root, ambiguousPlan.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
+  const planFile = path.join(state.stateDir(r.root), a.id, 'plan.json');
+  const savedPlan = fs.readFileSync(planFile, 'utf8'), oldPlan = JSON.parse(savedPlan);
+  delete oldPlan.admissionInputVersion; delete oldPlan.admissionInputs;
+  fs.writeFileSync(planFile, JSON.stringify(oldPlan));
+  assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
+  fs.writeFileSync(planFile, savedPlan);
   const built = delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a');
   // Snapshot locale: il broker resta obbligatorio per l'ammissione reale.
   const admissionSnapshot = delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64));
@@ -62,10 +71,15 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const identity = { session: 's', requestId: 'a', profile,
     requestDigest: require('../.claude/routing/formal/config.cjs').digestOf({ id: a.id, session: 's', profile, prompt: 'fixture' }) };
   assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+  put(r.root, 'immutable.txt', 'input mutato');
+  assert.notEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a').inputDigest, built.inputDigest);
+  put(r.root, 'immutable.txt', 'input della consegna');
   const output = path.join(r.root, 'src/a.js');
   const oldOutput = fs.existsSync(output) ? fs.readFileSync(output) : null;
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, 'modifica legittima');
+  assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+  fs.writeFileSync(output, 'seconda modifica legittima');
   assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
   assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), /Baseline superata/);
   if (oldOutput === null) fs.rmSync(output); else fs.writeFileSync(output, oldOutput);

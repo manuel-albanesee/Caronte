@@ -348,7 +348,12 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
       const mine = grant.id === request.id && grant.session === request.session && !grant.agent;
       if (!mine) throw Error('Chiudi la delega scrivibile precedente con review ' + grant.id + '.');
       sameRequest(grant, request);
-      if (grant.schemaVersion === 3) require('./formal/admission.cjs').readAuthority(grant.admission);
+      if (grant.schemaVersion === 3) {
+        const authority = require('./formal/admission.cjs').revalidateProtectedReference(grant.admission);
+        if (!authority.host?.root || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir) ||
+            authority.host.identity?.requestDigest !== grant.requestDigest)
+          throw new StateError('FV_ADMISSION_MISMATCH', 'Riferimento host diverso dal grant.');
+      }
       return null;
     }
     const generation = nextGeneration(registry);
@@ -362,6 +367,9 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
           request.admission.session !== request.session || request.admission.reviewId !== request.id || request.admission.requestId !== request.requestId ||
           event?.session_id !== request.session || (event?.tool_use_id || observedDigest) !== request.requestId || observedDigest !== request.requestDigest)
         throw new StateError('FV_ADMISSION_MISMATCH', 'Ammissione non corrispondente alla richiesta o al run corrente.');
+      const current = require('./formal/admission.cjs').revalidateProtectedReference(request.admission, { initial: true });
+      if (current.host?.identity?.requestDigest !== request.requestDigest || current.host?.root !== authority.host.root)
+        throw new StateError('FV_ADMISSION_MISMATCH', 'Identità host diversa dalla richiesta.');
     }
     const next = { schemaVersion: request.admission ? 3 : 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest, ...(request.admission ? { admission: request.admission } : {}) };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
@@ -406,9 +414,12 @@ function begin(dir, seen, agent, op = null, verify = () => {}) {
     try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
     requireSameGrant(grant, seen);
     requireNotClosing(grant);
-    // M03.03 deve fornire e rivalidare il contesto host prima dell'uso.
-    // Senza contesto readAuthority nega: leggere o chiudere il grant non lo autorizza.
-    if (grant.schemaVersion === 3) require('./formal/admission.cjs').readAuthority(grant.admission);
+    if (grant.schemaVersion === 3) {
+      const authority = require('./formal/admission.cjs').revalidateProtectedReference(grant.admission);
+      if (!authority.host?.root || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir) ||
+          authority.host.identity?.requestDigest !== grant.requestDigest)
+        throw new StateError('FV_ADMISSION_MISMATCH', 'Riferimento host diverso dal grant.');
+    }
     if (!op && grant.agent === agent) return null;
     const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
     return op ? withOperation(change, op) : change;
