@@ -56,10 +56,10 @@ test('F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati', () => {
 
 test('F01 T18: senza piano dichiarato ogni fase del manifest è un task', () => {
   const manifest = { runId: 'run-001', stages: [{ id: '01_a', dependsOn: [], profile: 'implementazione-sonnet' }, { id: '02_b', dependsOn: ['01_a'] }] };
-  const plan = derivePlan(manifest);
+  const plan = derivePlan(manifest, { '02_b': ['a', 'b'] });
   assert.deepEqual(plan, { schemaVersion: 1, planId: 'run-001', tasks: [
     { taskId: '01_a', dependsOn: [], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: ['implementazione-sonnet'], stage: '01_a' },
-    { taskId: '02_b', dependsOn: ['01_a'], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: ['orchestratore'], stage: '02_b' },
+    { taskId: '02_b', dependsOn: ['01_a'], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: ['a', 'b'], stage: '02_b' },
   ] });
   assert.equal(check(plan).ok, true);
 });

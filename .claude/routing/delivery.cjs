@@ -205,6 +205,7 @@ function validPlanProfile(spec) {
 function checkPlanShape(spec) {
   if (!validPlanProfile(spec)) throw Error('Profilo di scrittura mancante.');
   if (!Array.isArray(spec.files) || !spec.files.length || !Array.isArray(spec.tests)) throw Error('Indica i file scrivibili e il piano dei test.');
+  if (spec.capabilities !== undefined && !require('./icm.cjs').validCapabilities(spec.capabilities)) throw Error('capabilities deve essere una lista di nomi univoci.');
 }
 function checkNoTestsReason(spec) {
   if (!spec.tests.length && (typeof spec.noTestsReason !== 'string' || !spec.noTestsReason.trim())) {
@@ -328,21 +329,117 @@ function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_
   if (input.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
   if (spec.profile !== input.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
 }
+// Solo la risorsa locale "main" è mappata dall'host: alias arbitrari non identificano worktree reali.
+function checkScheduleRequest(root, spec, event, stage, current, requestedInputs = [], requestedCapabilities = []) {
+  const task = current.input.effectivePlan.tasks.find(item => item.stage === stage.id);
+  const choice = task && current.solution.schedule.witness[task.taskId];
+  const fail = (code, message) => { throw Object.assign(Error(message), { code }); };
+  if (!task || !choice) fail('FV_SCHEDULE_INVALID', 'Task della soluzione assente.');
+  if (choice.profile !== event.tool_input.subagent_type || choice.profile !== spec.profile)
+    fail('FV_DISPATCH_PROFILE', 'Profilo del worker diverso dalla soluzione.');
+  const actual = fs.realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim());
+  if (actual !== fs.realpathSync(root) || task.worktreeId !== 'main')
+    fail('FV_DISPATCH_WORKTREE', 'Worktree non mappato alla risorsa del piano.');
+  if (task.access !== 'write') fail('FV_PLAN_READ_ONLY', 'La fase formale è in sola lettura.');
+  const validCapabilities = require('./icm.cjs').validCapabilities;
+  const stageCaps = stage.capabilities ?? [], deliveryCaps = spec.capabilities ?? [];
+  if (!validCapabilities(stageCaps) || !validCapabilities(deliveryCaps) || !validCapabilities(requestedCapabilities))
+    fail('FV_DISPATCH_CAPABILITY', 'Contratto delle capacità non valido.');
+  const stageSet = new Set(stageCaps), deliverySet = new Set(deliveryCaps);
+  if (deliveryCaps.some(name => !stageSet.has(name)) || requestedCapabilities.some(name => !stageSet.has(name) || !deliverySet.has(name)))
+    fail('FV_DISPATCH_CAPABILITY', 'Capacità non attestata dal contratto ICM e dalla consegna.');
+  const allowed = new Set(stage.outputs.map(file => require('./icm.cjs').filePath(root, file)));
+  if (spec.files.some(file => !allowed.has(require('./icm.cjs').filePath(root, file))))
+    fail('FV_DISPATCH_SCOPE', 'File di consegna fuori dagli output della fase ICM.');
+  const icmInputs = new Set([stage.contract, ...stage.inputs, ...stage.outputs].map(file => require('./icm.cjs').filePath(root, file)));
+  const deliveryInputs = new Set((spec.inputs || []).map(file => require('./icm.cjs').filePath(root, file)));
+  if (requestedInputs.some(file => !icmInputs.has(require('./icm.cjs').filePath(root, file)) || !deliveryInputs.has(require('./icm.cjs').filePath(root, file))))
+    fail('FV_DISPATCH_SCOPE', 'Input richiesto fuori dal contratto ICM o dalla consegna.');
+}
+// Costruisce un valore diagnostico dai dati osservati nel processo host. Non
+// registra né autorizza: il canale chiamante deve autenticare l'evento.
+function buildHostAdmission(root, reviewId, event, manifest, stageId) {
+  const icm = require('./icm.cjs');
+  const repo = locate(root), spec = load(repo, reviewId);
+  requireOrchestrator(spec, event);
+  requireUnreviewed(repo, reviewId);
+  const run = icm.loadRun(repo.root, manifest);
+  const stage = run.data.stages.find(item => item.id === stageId);
+  if (!stage) throw Error('Fase sconosciuta.');
+  const current = read(path.join(run.stateDir, 'schedule-active.json'));
+  const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stageId, current);
+  checkScheduleRequest(repo.root, spec, event, stage, current);
+  if (spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata.');
+  const task = current.input.effectivePlan.tasks.find(item => item.stage === stageId);
+  if (!task || current.input.effectivePlan.tasks.filter(item => item.stage === stageId).length !== 1) throw Error('Task della soluzione non univoco.');
+  const binding = { runId: current.solution.schedule.runId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+  const stages = new Map(current.input.effectivePlan.tasks.map(item => [item.taskId, item.stage]));
+  const readiness = require('./formal/dispatch.cjs').readiness(current.input, task.taskId, {
+    passed: predecessor => stages.has(predecessor) && icm.valid(fresh, stages.get(predecessor)).ok,
+    released: predecessor => require('./formal/dispatch-state.cjs').isReleased(repo.state, binding, predecessor),
+  });
+  if (readiness.code !== 'FV_DISPATCH_READY') throw Object.assign(Error('Dispatch non pronto.'), { code: readiness.code });
+  const request = requestOf(reviewId, event);
+  const files = [...new Set([stage.contract, ...stage.inputs])].sort();
+  const inputs = files.map(name => [name, fs.readFileSync(icm.filePath(repo.root, name, true)).toString('base64')]);
+  const receipts = stage.dependsOn.map(id => {
+    if (!icm.valid(fresh, id).ok) throw Error('Ricevuta non valida.');
+    return [id, read(path.join(fresh.stateDir, id + '.json'))];
+  });
+  const certificate = { schemaVersion: 1, runId: fresh.data.runId, stageId, session: request.session,
+    requestId: request.requestId, reviewId, solutionDigest: current.solution.digest,
+    baselineDigest: digestOf(spec.baseline), policyDigest: loadPolicy({ root: repo.root }).digest,
+    inputDigest: digestOf({ requestDigest: request.requestDigest, inputs, plan: spec }), receiptsDigest: digestOf(receipts) };
+  const checked = require('./formal/admission.cjs').validateAdmission(certificate);
+  if (!checked.ok) throw Object.assign(Error('Dati host non validi: ' + checked.field), { code: 'FV_ADMISSION_INVALID' });
+  return checked.admission;
+}
 // admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
-function authorize(root, id, event, admission = () => ({})) {
+function authorize(root, id, event, admission = () => ({}), scheduleRef = null) {
   require('./formal/effects.cjs').ensureEffect(root, 'host.apply');
   const repo = locate(root), spec = load(repo, id);
   requireOrchestrator(spec, event);
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   const request = requestOf(id, event);
+  // Verifica prima di riservare quota; la stessa verifica viene ripetuta sotto lock.
+  if (scheduleRef) {
+    const current = JSON.parse(fs.readFileSync(path.join(scheduleRef.run.stateDir, 'schedule-active.json'), 'utf8'));
+    require('./formal/planner.cjs').checkSchedulePremises(scheduleRef.run, scheduleRef.stage.id, current);
+    checkScheduleRequest(root, spec, event, scheduleRef.stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+  }
   // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
-  return budget.guarded(repo.root, { ...request, kind: 'delega' }, () => state.authorize(repo.state, request, grant => {
+  let scheduleCheck = () => {}, scheduleBinding = null;
+  const authorizeState = () => state.authorize(repo.state, request, grant => {
+    scheduleCheck();
+    if (scheduleBinding) require('./formal/dispatch-state.cjs').requireFreshAttempt(repo.state, scheduleBinding, grant);
     const { effects } = admission();
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
     return effects;
-  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'))).warning;
+  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'), scheduleBinding);
+  const guarded = () => {
+    if (!scheduleRef) return authorizeState();
+    const { run, stage, solution } = scheduleRef;
+    const active = JSON.parse(fs.readFileSync(path.join(run.stateDir, 'schedule-active.json'), 'utf8'));
+    const taskId = active.input.effectivePlan.tasks.find(item => item.stage === stage.id)?.taskId;
+    if (!taskId) throw Object.assign(Error('Task della soluzione assente.'), { code: 'FV_SCHEDULE_INVALID' });
+    return require('./formal/schedule.cjs').withStarted(run.stateDir, solution.digest, taskId, current => {
+      scheduleBinding = { runId: current.solution.schedule.runId, taskId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+      scheduleCheck = () => {
+        const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
+        checkScheduleRequest(root, spec, event, stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+        const stages = new Map(current.input.effectivePlan.tasks.map(item => [item.taskId, item.stage]));
+        const result = require('./formal/dispatch.cjs').readiness(current.input, taskId, {
+          passed: predecessor => stages.has(predecessor) && require('./icm.cjs').valid(fresh, stages.get(predecessor)).ok,
+          released: predecessor => require('./formal/dispatch-state.cjs').isReleased(repo.state, scheduleBinding, predecessor),
+        });
+        if (result.code !== 'FV_DISPATCH_READY') throw Object.assign(Error('Dispatch in attesa dei predecessori.'), result);
+      };
+      scheduleCheck();
+    }, authorizeState);
+  };
+  return budget.guarded(repo.root, { ...request, kind: 'delega' }, guarded).warning;
 }
 // Modalità isolata (opt-in, CARONTE_ISOLATION=1): ogni worker è default-deny, anche un agent ECC nativo o non del kit.
 // Se l'isolamento è richiesto ma il modulo non è valido, loadIsolation restituisce l'errore e si nega (mai fallback).
@@ -1003,6 +1100,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, buildHostAdmission, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };

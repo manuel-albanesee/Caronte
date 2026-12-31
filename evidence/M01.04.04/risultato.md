@@ -1,0 +1,5 @@
+# M01.04.04 — congelamento prudenziale nel runtime
+
+Il gate passa la soluzione vincente attraverso il contesto della fase al percorso di autorizzazione. Dopo la quota, il runtime acquisisce il lock della soluzione e poi quello della delega: ricontrolla manifest, piano, policy, vincoli e dipendenze, e registra il task avviato prima del grant. Una pubblicazione che cambierebbe la soluzione viene negata finché esiste un task registrato. Il congelamento resta presente se il grant fallisce; una ripetizione della stessa richiesta può completarsi senza sbloccare anticipatamente la soluzione.
+
+La suite registra 110 test superati senza skip. Il test attraverso l'hook con Z3 reale cambia il manifest tra gate e autorizzazione e verifica il diniego; inietta poi un errore dopo il congelamento, verifica l'assenza del grant e il blocco della pubblicazione, e ripete la richiesta con successo. La gara fra solver simulati è documentata in M01.04.01. Le verifiche di profilo e il ciclo completo di revoca e riconciliazione restano nelle fasi successive; il lock coordina i processi Caronte e non isola modifiche esterne al filesystem.

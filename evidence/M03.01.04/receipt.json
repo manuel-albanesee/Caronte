@@ -1,0 +1,30 @@
+{
+  "id": "M03.01.04",
+  "revision": "a339c405e8399ae23cc870c3650d38cdcce1bb2e",
+  "revision_note": "Revisione base; output nel commit contenente la ricevuta.",
+  "inputs": [
+    "evidence/M02.04.04/receipt.json",
+    ".claude/routing/formal/admission.cjs",
+    "tests/m03-admission.test.cjs",
+    "tests/formal-contracts.test.cjs",
+    ".claude/routing/formal/admission-host.cjs",
+    "tests/m03-admission-docker.test.cjs",
+    "tests/fixtures/admission-host/container.cjs"
+  ],
+  "input_sha256": {
+    "evidence/M02.04.04/receipt.json": "7eae674d131b49ed58dc9de0eeac64bf7bc477cbec20d0ad19d18fa0a2b49f9a",
+    ".claude/routing/formal/admission.cjs": "b6c799ba4756f2c4210aa3051a07da345b76d8054c99d6d23ab17238ece49c59",
+    "tests/m03-admission.test.cjs": "92d6704f1a0cbfd1ba94480b8be0a741a0fcc47bebe0274e701ad85875a420de",
+    "tests/formal-contracts.test.cjs": "d2026201e701bcdbc003b4bf7fbaba9fb1bb07f2b6ba4c702a051c0dea51a198",
+    ".claude/routing/formal/admission-host.cjs": "de3fde94f6069c373a250918ffca3a9954137c7861dcb0616b0afe8a5176c207",
+    "tests/m03-admission-docker.test.cjs": "2e587993d6f6fbab14b579e2e1ea12227213b2b294357892a7f2807f7562a33b",
+    "tests/fixtures/admission-host/container.cjs": "9548e9499bebc823d46430e101d8dc7aa308329417db079e3fe4da38961df616"
+  },
+  "output": "evidence/M03.01.04/risultato.md",
+  "sha256": "502bbd2bf4e589510e1e54fe76835e8a6ff17c280cd5a3fec2c9f4ffa98f5d54",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/m03-admission-docker.test.cjs tests/m03-admission.test.cjs tests/m02-runtime.test.cjs tests/formal-effects.test.cjs tests/formal-contracts.test.cjs",
+  "log": "evidence/M03.01.04/test.log",
+  "log_sha256": "191c4a3809d4e90fd3c2aca3b6fcbca4248d1d31833fa206dd4f99ce6fdbd83a",
+  "outcome": "partial: test container e integrazione non verificati",
+  "log_note": "Riepilogo sanificato; le prove non dimostrano i requisiti indicati come bloccati."
+}

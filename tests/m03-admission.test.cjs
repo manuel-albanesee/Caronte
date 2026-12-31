@@ -29,3 +29,23 @@ test('la registrazione e il grant certificato negano su host non affidabile', ()
     assert.equal(state.readGrant(dir), null);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('parser nega campi mancanti, identificatori invalidi e limiti', () => {
+  for (const key of Object.keys(certificate)) {
+    const missing = { ...certificate }; delete missing[key];
+    assert.equal(parseAdmission(JSON.stringify(missing)).ok, false, key);
+  }
+  for (const key of ['runId', 'stageId', 'session', 'requestId', 'reviewId']) {
+    for (const value of ['', 'a'.repeat(129), 'a/b', 'a b', 'é']) {
+      assert.equal(parseAdmission(JSON.stringify({ ...certificate, [key]: value })).ok, false, `${key}: ${value}`);
+    }
+    assert.equal(parseAdmission(JSON.stringify({ ...certificate, [key]: 'a'.repeat(128) })).ok, true, key);
+  }
+  for (const key of ['solutionDigest', 'baselineDigest', 'policyDigest', 'inputDigest', 'receiptsDigest']) {
+    for (const value of ['A'.repeat(64), 'a'.repeat(63), 'g'.repeat(64)]) {
+      assert.equal(parseAdmission(JSON.stringify({ ...certificate, [key]: value })).ok, false, key);
+    }
+  }
+  assert.equal(parseAdmission(' '.repeat(8193)).code, 'FV_CONFIG_LIMIT');
+  assert.equal(parseAdmission('{"schemaVersion":1,"schema\\u0056ersion":1}').code, 'FV_CONFIG_DUPLICATE');
+});

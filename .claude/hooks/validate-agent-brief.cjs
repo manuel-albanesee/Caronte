@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { toolEvent } = require('../routing/telemetry.cjs');
-const { gate, loadRun, filePath, valid } = require('../routing/icm.cjs');
+const { gated, loadRun, filePath, valid } = require('../routing/icm.cjs');
 const { authorize, writingProfiles, readingProfiles, eccFull, isKitProfile, isManagedWorker, loadPlan, ARCHITECT_PROFILE, registerArchitectRun } = require('../routing/delivery.cjs');
 const policyRules = require('../routing/policy.cjs');
 const attempts = require('../routing/attempts.cjs');
@@ -141,7 +141,7 @@ function readStage(run, id) {
   }
   return found;
 }
-function stageContext(meta, profile, root, openStage = gate) {
+function stageContext(meta, profile, root, openStage = gated) {
   if (profile === ARCHITECT_PROFILE) {
     checkArchitectRun(meta);
     return { stage: null, run: null };
@@ -150,12 +150,14 @@ function stageContext(meta, profile, root, openStage = gate) {
     // La catena si esegue per intero: basta il manifest (ICM_STAGE facoltativo, ammesso solo se pronto).
     if (!meta.ICM_RUN) throw Error('catena-icm richiede ICM_RUN: percorso/run.json.');
     const run = loadRun(root, meta.ICM_RUN);
-    return { stage: meta.ICM_STAGE ? openStage(run, meta.ICM_STAGE) : null, run };
+    const opened = meta.ICM_STAGE ? openStage(run, meta.ICM_STAGE) : null;
+    return opened?.stage ? { ...opened, run } : { stage: opened, run };
   }
   if (meta.ICM_RUN === undefined && meta.ICM_STAGE === undefined) return { stage: null, run: null };
   if (!meta.ICM_RUN || !meta.ICM_STAGE) throw Error('Specifica sia ICM_RUN sia ICM_STAGE.');
   const run = loadRun(root, meta.ICM_RUN);
-  return { stage: openStage(run, meta.ICM_STAGE), run };
+  const opened = openStage(run, meta.ICM_STAGE);
+  return opened?.stage ? { ...opened, run } : { stage: opened, run };
 }
 // Una delega leggera può non avere ancora REVIEW_ID: il gate risponde con il messaggio sul piano di consegna.
 function loadPlanOrNull(root, reviewId) {
@@ -283,14 +285,14 @@ function validate(event, root, env = process.env) {
   }
   const fsrAgents = checkFsr(meta, sections, root);
   checkInputFiles(meta, root);
-  const { stage, run } = stageContext(meta, profile, root);
+  const { stage, run, plan: schedulePlan } = stageContext(meta, profile, root);
   checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
   const { write, plan } = writeContext(constraints, meta, profile, root);
   const riuso = checkReuse(meta, write, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
   const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
-  const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission) : undefined;
+  const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission, schedulePlan?.schedule ? { run, stage, solution: schedulePlan.schedule, requestedInputs: meta.INPUT_FILES ? JSON.parse(meta.INPUT_FILES) : [], requestedCapabilities: JSON.parse(meta.ECC_TOOLS) } : null) : undefined;
   recordReuse(root, constraints.REVIEW_ID, riuso);
   registerArchitect(profile, meta, root);
   return warning;
