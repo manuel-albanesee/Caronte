@@ -49,3 +49,19 @@ test('parser nega campi mancanti, identificatori invalidi e limiti', () => {
   assert.equal(parseAdmission(' '.repeat(8193)).code, 'FV_CONFIG_LIMIT');
   assert.equal(parseAdmission('{"schemaVersion":1,"schema\\u0056ersion":1}').code, 'FV_CONFIG_DUPLICATE');
 });
+
+test('una copia invariata non apre un grant su un altro run o per richiesta diversa', t => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const state = require('../.claude/routing/state.cjs');
+  const admissions = require('../.claude/routing/formal/admission.cjs');
+  const { digestOf } = require('../.claude/routing/formal/config.cjs');
+  t.mock.method(admissions, 'readAuthority', () => ({}));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'admission-copy-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const id = '00000000-0000-0000-0000-000000000001';
+  const event = { session_id: 'session', tool_use_id: 'req', tool_input: { subagent_type: 'x', prompt: 'host' } };
+  const request = { id, session: 'session', requestId: 'req', requestDigest: digestOf({ id, session: 'session', profile: 'x', prompt: 'host' }), admission: { ...certificate, reviewId: id }, admissionContext: { event } };
+  assert.throws(() => state.authorize(dir, request, () => [], () => {}, { runId: 'another-run', taskId: 'a', revision: 0, solutionDigest: h }), { code: 'FV_ADMISSION_MISMATCH' });
+  assert.throws(() => state.authorize(dir, { ...request, requestDigest: 'b'.repeat(64) }, () => [], () => {}, { runId: 'run', taskId: 'a', revision: 0, solutionDigest: h }), { code: 'FV_ADMISSION_MISMATCH' });
+  assert.equal(state.readGrant(dir), null);
+});

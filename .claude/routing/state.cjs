@@ -352,8 +352,14 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
     }
     const generation = nextGeneration(registry);
     if (request.admission) {
-      require('./formal/admission.cjs').readAuthority(request.admission);
-      if (request.admission.session !== request.session || request.admission.reviewId !== request.id || request.admission.requestId !== request.requestId) throw new StateError('FV_ADMISSION_MISMATCH', 'Ammissione non corrispondente alla richiesta.');
+      require('./formal/admission.cjs').readAuthority(request.admission, request.admissionContext);
+      const event = request.admissionContext?.event;
+      const prompt = event?.tool_input?.prompt ?? '';
+      const observedDigest = require('./formal/config.cjs').digestOf({ id: request.id, session: event?.session_id, profile: event?.tool_input?.subagent_type, prompt: String(prompt) });
+      if (!binding || binding.runId !== request.admission.runId || binding.solutionDigest !== request.admission.solutionDigest ||
+          request.admission.session !== request.session || request.admission.reviewId !== request.id || request.admission.requestId !== request.requestId ||
+          event?.session_id !== request.session || (event?.tool_use_id || observedDigest) !== request.requestId || observedDigest !== request.requestDigest)
+        throw new StateError('FV_ADMISSION_MISMATCH', 'Ammissione non corrispondente alla richiesta o al run corrente.');
     }
     const next = { schemaVersion: request.admission ? 3 : 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest, ...(request.admission ? { admission: request.admission } : {}) };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };

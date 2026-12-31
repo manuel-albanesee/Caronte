@@ -7,6 +7,17 @@ const put = (p, value) => { fs.mkdirSync(path.dirname(p), { recursive: true }); 
 if (process.argv[2] === 'host') {
   fs.mkdirSync(runtime + '/.claude', { recursive: true });
   fs.cpSync('/source/.claude/routing', runtime + '/.claude/routing', { recursive: true });
+  // Normalizzare soltanto la copia isolata, mai la sorgente montata.
+  const normalize = file => {
+    assert.ok(file === runtime || file.startsWith(runtime + '/'));
+    const st = fs.lstatSync(file);
+    assert.equal(st.isSymbolicLink(), false);
+    assert.ok(st.isDirectory() || st.isFile());
+    fs.chownSync(file, 0, 0);
+    fs.chmodSync(file, st.isDirectory() || (st.mode & 0o111) ? 0o755 : 0o644);
+    if (st.isDirectory()) for (const name of fs.readdirSync(file)) normalize(path.join(file, name));
+  };
+  normalize(runtime);
   fs.mkdirSync(base + '/admissions', { recursive: true, mode: 0o755 });
   fs.chmodSync('/work', 0o777);
   run(process.execPath, [__filename, 'setup'], { uid: 1000, gid: 1000 });
@@ -40,9 +51,11 @@ if (process.argv[2] === 'host') {
 } else {
   const admission = require(runtime + '/.claude/routing/formal/admission.cjs');
   const certificate = JSON.parse(fs.readFileSync('/work/certificate.json', 'utf8'));
-  const record = admission.readAuthority(certificate);
+  const args = JSON.parse(fs.readFileSync('/work/request.json', 'utf8'));
+  const context = { root, reviewId: args.reviewId, event: args.event, manifest: '.icm/run/run.json', stageId: 'a' };
+  const record = admission.readAuthority(certificate, context);
   const file = base + '/admissions/' + record.digest + '.json';
   assert.throws(() => fs.writeFileSync(file, '{}'), { code: 'EACCES' });
-  assert.throws(() => admission.readAuthority({ ...certificate, runId: 'other-run' }), { code: 'FV_ADMISSION_UNTRUSTED' });
+  assert.throws(() => admission.readAuthority({ ...certificate, runId: 'other-run' }, context), { code: 'FV_ADMISSION_MISMATCH' });
   assert.throws(() => admission.registerAuthority(certificate), { code: 'FV_ADMISSION_UNTRUSTED' });
 }

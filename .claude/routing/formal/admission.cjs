@@ -26,11 +26,16 @@ module.exports = { validateAdmission, parseAdmission, matchesAdmission };
 // Solo il registro host fisso e verificato può costituire autorità; il JSON
 // prodotto dal progetto o dal modello non è sufficiente.
 const HOST_REGISTRY = '/etc/caronte/formal/admissions';
-function readAuthority(expected) {
+function readAuthority(expected, context) {
   const fs = require('node:fs'), path = require('node:path');
   const { trustedHostPath } = require('./effects.cjs');
   const checked = validateAdmission(expected);
-  if (!checked.ok || !trustedHostPath(HOST_REGISTRY)) throw Object.assign(Error('Registro delle ammissioni non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  if (!checked.ok || !context || typeof context !== 'object') throw Object.assign(Error('Contesto host assente o non valido.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  let observed;
+  try { observed = require('../delivery.cjs').buildHostAdmission(context.root, context.reviewId, context.event, context.manifest, context.stageId); }
+  catch { throw Object.assign(Error('Contesto host non verificabile.'), { code: 'FV_ADMISSION_MISMATCH' }); }
+  if (!matchesAdmission(checked.admission, observed)) throw Object.assign(Error('Ammissione diversa dal contesto host corrente.'), { code: 'FV_ADMISSION_MISMATCH' });
+  if (!trustedHostPath(HOST_REGISTRY)) throw Object.assign(Error('Registro delle ammissioni non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
   const file = path.join(HOST_REGISTRY, checked.digest + '.json');
   if (!trustedHostPath(file)) throw Object.assign(Error('Ammissione non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
   let parsed;
