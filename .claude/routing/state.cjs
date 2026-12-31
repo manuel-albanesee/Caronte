@@ -353,6 +353,9 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
         if (!authority.host?.root || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir) ||
             authority.host.identity?.requestDigest !== grant.requestDigest)
           throw new StateError('FV_ADMISSION_MISMATCH', 'Riferimento host diverso dal grant.');
+        if (!require('./formal/contracts.cjs').validScheduleBinding(binding) || !grant.scheduleBinding ||
+            canonicalize(grant.scheduleBinding) !== canonicalize(binding))
+          throw new StateError('FV_CONFLICT', 'Binding della soluzione assente o diverso: serve una nuova verifica.');
       }
       return null;
     }
@@ -363,7 +366,7 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
       const event = request.admissionContext?.event;
       const prompt = event?.tool_input?.prompt ?? '';
       const observedDigest = require('./formal/config.cjs').digestOf({ id: request.id, session: event?.session_id, profile: event?.tool_input?.subagent_type, prompt: String(prompt) });
-      if (!binding || binding.runId !== request.admission.runId || binding.solutionDigest !== request.admission.solutionDigest ||
+      if (!require('./formal/contracts.cjs').validScheduleBinding(binding) || binding.runId !== request.admission.runId || binding.solutionDigest !== request.admission.solutionDigest ||
           request.admission.session !== request.session || request.admission.reviewId !== request.id || request.admission.requestId !== request.requestId ||
           event?.session_id !== request.session || (event?.tool_use_id || observedDigest) !== request.requestId || observedDigest !== request.requestDigest)
         throw new StateError('FV_ADMISSION_MISMATCH', 'Ammissione non corrispondente alla richiesta o al run corrente.');
@@ -371,7 +374,7 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
       if (current.host?.identity?.requestDigest !== request.requestDigest || current.host?.root !== authority.host.root)
         throw new StateError('FV_ADMISSION_MISMATCH', 'Identità host diversa dalla richiesta.');
     }
-    const next = { schemaVersion: request.admission ? 3 : 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest, ...(request.admission ? { admission: request.admission } : {}) };
+    const next = { schemaVersion: request.admission ? 3 : 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest, ...(request.admission ? { admission: request.admission, scheduleBinding: binding } : {}) };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
   }, { afterCommit: (before, change, grant, stillMine) => {
     if (!failure && binding) require('./formal/dispatch-state.cjs').bind(dir, grant, binding, stillMine, Boolean(change));
