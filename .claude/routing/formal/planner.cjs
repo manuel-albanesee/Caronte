@@ -182,7 +182,27 @@ function judge(run, id, config, { filePath, passed, diagnostic = false, ...solve
 
 // Consultazione senza pubblicazione, grant, quota o ripianificazione.
 function consultPlan(run, id, deps, { requireAuthority = false } = {}) {
-  if (requireAuthority) return { stage: id, outcome: 'blocked', code: 'FV_SCHEDULE_AUTHORITY_UNAVAILABLE', solutionRef: null };
+  if (requireAuthority) {
+    const unavailable = code => ({ stage: id, outcome: 'blocked', code, solutionRef: null });
+    const file = path.join(run.stateDir, 'schedule-active.json');
+    if (!fs.existsSync(file)) return unavailable('FV_SCHEDULE_AUTHORITY_UNAVAILABLE');
+    try {
+      return require('../state.cjs').withLock(path.join(run.stateDir, 'schedule.lock'), () => {
+        const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+        const fresh = checkSchedulePremises(run, id, current);
+        const tasks = current.input.effectivePlan.tasks;
+        const task = tasks.find(item => item.stage === id);
+        if (!task || tasks.filter(item => item.stage === id).length !== 1) return unavailable('FV_SCHEDULE_INVALID');
+        const binding = { runId: current.solution.schedule.runId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+        const icm = require('../icm.cjs');
+        const result = require('./dispatch.cjs').readiness(current.input, task.taskId, {
+          passed: predecessor => { const dep = tasks.find(item => item.taskId === predecessor); return !!dep && icm.valid(fresh, dep.stage).ok; },
+          released: predecessor => require('./dispatch-state.cjs').isReleased(require('../state.cjs').stateDir(run.root), binding, predecessor),
+        });
+        return { stage: id, outcome: result.code === 'FV_DISPATCH_READY' ? 'ready' : 'waiting', solutionRef: current.solution, ...result, semanticStages: (result.semantic || []).map(dep => tasks.find(item => item.taskId === dep)?.stage).filter(Boolean) };
+      });
+    } catch (error) { return unavailable(error.code === 'FV_BUSY' ? 'FV_BUSY' : 'FV_SCHEDULE_STALE'); }
+  }
   const policy = deps.policy ?? loadPolicy({ root: run.root });
   if (policy.effective.mode === 'off') return { stage: id, outcome: 'off', code: null, solutionRef: null };
   const verdict = judge(run, id, policy.effective, { ...deps, diagnostic: true });

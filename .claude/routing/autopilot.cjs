@@ -423,11 +423,11 @@ function answering(action) {
   }
 }
 
-function continuationReason(run, stageId, root, manifest) {
+function continuationReason(run, stageId, root, manifest, selectedProfile) {
   const s = run.data.stages.find((x) => x.id === stageId);
   const dir = stageDirs(s).dir;
   const lines = [
-    `Autopilota: prosegui la catena ICM con la fase [ICM:${manifest}/${stageId}], profilo ${s.profile || 'da scegliere con FSR'}, classe ${s.class || 'da stabilire'}.`,
+    `Autopilota: prosegui la catena ICM con la fase [ICM:${manifest}/${stageId}], profilo ${selectedProfile || s.profile || 'da scegliere con FSR'}, classe ${s.class || 'da stabilire'}.`,
     `1. Esegui node .claude/routing/icm.cjs gate ${manifest} ${stageId}.`,
     '2. Prepara il brief con le sei sezioni OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA, con ROUTING, ICM_RUN e ICM_STAGE e, per una delega di scrittura, RIUSO.',
     '3. Delega in foreground (run_in_background false) allo specialista adatto.',
@@ -507,11 +507,30 @@ function checkNext(ctx) {
   const status = icm.status(ctx.run);
   ctx.next = status.next;
   if (!status.next) return end(ctx, 'done', null, 'Autopilota: catena completata.');
-  ctx.stage = status.stages.find((s) => s.id === status.next);
   if (ctx.run.data.requireSchedule === true) {
-    const decision = icm.consult(ctx.run, ctx.next, { requireAuthority: true });
-    if (decision.outcome !== 'ready') return pause(ctx, 'soluzione non disponibile', 'Autopilota in pausa: ' + decision.code + '.');
+    let waiting = false, blocked = null, failedDependency = null;
+    for (const candidate of status.stages.filter(s => !s.ok)) {
+      const decision = icm.consult(ctx.run, candidate.id, { requireAuthority: true });
+      if (decision.outcome === 'ready') {
+        ctx.next = candidate.id; ctx.stage = candidate; ctx.profile = decision.slot.profile;
+        return undefined;
+      }
+      if (decision.outcome === 'waiting') {
+        waiting = true;
+        failedDependency ||= (decision.semanticStages || []).find(id => status.stages.find(stage => stage.id === id)?.evidence?.status === 'fail');
+      }
+      else blocked = decision.code;
+    }
+    if (blocked === 'FV_SCHEDULE_AUTHORITY_UNAVAILABLE') {
+      const diagnostic = icm.consult(ctx.run, ctx.next);
+      if (diagnostic.code === 'FV_PLAN_UNSAT') return pause(ctx, 'piano insolubile', 'Autopilota in pausa: FV_PLAN_UNSAT.');
+      if (diagnostic.code !== 'FV_PLAN_SAT' && diagnostic.code !== null) blocked = diagnostic.code;
+    }
+    if (blocked) return pause(ctx, 'soluzione non disponibile', 'Autopilota in pausa: ' + blocked + '.');
+    if (failedDependency) return pause(ctx, 'dipendenza fallita', `Autopilota in pausa: dipendenza ${failedDependency} fallita.`);
+    if (waiting) { ctx.st.status = 'waiting'; ctx.st.reason = 'attesa precedenze o risorse'; save(ctx); return { out: null }; }
   }
+  ctx.stage = status.stages.find((s) => s.id === ctx.next);
   return undefined;
 }
 
@@ -590,7 +609,7 @@ function emit(ctx, request) {
   st.lastAt = ev ? ev.at : null;
   st.lastBlock = { at: iso(ctx.now), assistantCount: ctx.assistantCount, request };
   save(ctx);
-  return { decision: 'block', reason: continuationReason(ctx.run, ctx.next, ctx.root, st.manifest) };
+  return { decision: 'block', reason: continuationReason(ctx.run, ctx.next, ctx.root, st.manifest, ctx.profile) };
 }
 
 function withBanner(out, banner) {
