@@ -255,13 +255,20 @@ function plan(root, spec) {
   const inputs = planInputs(spec, files);
   // Mantiene separati gli input espliciti dai file aggiunti implicitamente a
   // planInputs perché scrivibili; i piani storici non attestano tale distinzione.
-  const admissionInputs = [...new Set([...spec.tests.map(t => t.file), ...(spec.inputs || [])])];
+  const identity = name => {
+    const file = relativeFile(repo.root, name);
+    return fs.existsSync(file) ? fs.realpathSync(file) : file;
+  };
+  const outputs = new Set(files.map(identity));
+  // Un test elencato come output può essere corretto nel ciclo red-green.
+  // Gli input dichiarati esplicitamente restano vincolanti anche se coincidono.
+  const admissionInputs = [...new Set([...(spec.inputs || []), ...spec.tests.map(t => t.file).filter(name => !outputs.has(identity(name)))])];
   const id = randomUUID();
   const baseline = tree(repo.root, files);
   for (const input of inputs) relativeFile(repo.root, input);
   const isolation = candidateFor(repo, spec, files, id);
   fs.mkdirSync(path.join(repo.state, id), { recursive: true, mode: 0o700 });
-  save(path.join(repo.state, id, 'plan.json'), { ...withoutRef(spec), id, files, inputs, admissionInputs, admissionInputVersion: 1, baseline, ...(isolation ? { isolation } : {}), ...(requirementRef ? { requirementRef } : {}) });
+  save(path.join(repo.state, id, 'plan.json'), { ...withoutRef(spec), id, files, inputs, admissionInputs, admissionInputVersion: 2, baseline, ...(isolation ? { isolation } : {}), ...(requirementRef ? { requirementRef } : {}) });
   return { id, files, tests: spec.tests, command: runner + ' check ' + id, ...(isolation ? { candidateDir: isolation.candidateDir } : {}) };
 }
 // Vincolo aperto: null, undefined o testo non vuoto.
@@ -366,7 +373,7 @@ function prepareAdmissionSnapshot(root, reviewId, manifest, stageId, requestDige
   const run = icm.loadRun(repo.root, manifest);
   const stage = run.data.stages.find(item => item.id === stageId);
   if (!stage) throw Error('Fase sconosciuta.');
-  if (spec.admissionInputVersion !== 1 || !Array.isArray(spec.admissionInputs) ||
+  if (![1, 2].includes(spec.admissionInputVersion) || !Array.isArray(spec.admissionInputs) ||
       !spec.admissionInputs.every(name => typeof name === 'string') || new Set(spec.admissionInputs).size !== spec.admissionInputs.length)
     throw Object.assign(Error('Piano privo di distinzione attestata tra input e output.'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
   // planInputs include automaticamente i file scrivibili; il contratto
@@ -417,7 +424,7 @@ function buildAdmissionFromIdentity(root, reviewId, identity, manifest, stageId,
   const run = icm.loadRun(repo.root, manifest);
   const stage = run.data.stages.find(item => item.id === stageId);
   if (!stage) throw Error('Fase sconosciuta.');
-  if (spec.admissionInputVersion !== 1 || !Array.isArray(spec.admissionInputs) ||
+  if (![1, 2].includes(spec.admissionInputVersion) || !Array.isArray(spec.admissionInputs) ||
       !spec.admissionInputs.every(name => typeof name === 'string') || new Set(spec.admissionInputs).size !== spec.admissionInputs.length)
     throw Object.assign(Error('Piano privo di distinzione attestata tra input e output.'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
   const resolved = name => {

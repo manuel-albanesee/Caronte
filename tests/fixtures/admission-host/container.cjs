@@ -55,7 +55,7 @@ if (process.argv[2] === 'host') {
   fs.copyFileSync('/source/.claude/routing/policy.json', root + '/.claude/routing/policy.json');
   put(root + '/contract.md', 'contract');
   const profile = 'implementazione-sonnet';
-  const stages = [{ id: 'a', contract: 'contract.md', inputs: [], outputs: ['src/a.js'], dependsOn: [], class: 'sviluppo', verify: { command: 'node', args: ['-e', 'process.exit(0)'] } }];
+  const stages = [{ id: 'a', contract: 'contract.md', inputs: [], outputs: ['src/a.js', 'tests/a.test.cjs'], dependsOn: [], class: 'sviluppo', verify: { command: 'node', args: ['-e', 'process.exit(0)'] } }];
   put(root + '/.icm/run/run.json', JSON.stringify({ version: 1, runId: 'run', requireSchedule: true, formalPlan: 'plan.json', stages }));
   put(root + '/plan.json', JSON.stringify({ schemaVersion: 1, planId: 'p', tasks: [{ taskId: 'a', stage: 'a', dependsOn: [], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: [profile] }] }));
   const icm = require(runtime + '/.claude/routing/icm.cjs'), planner = require(runtime + '/.claude/routing/formal/planner.cjs');
@@ -64,7 +64,7 @@ if (process.argv[2] === 'host') {
   const solution = planner.gateCheck(project, 'a', { filePath: icm.filePath, passed: () => true, policy, z3: { file: '/fake/z3', version: '0', sha256: 'f'.repeat(64) }, spawn: () => ({ status: 0, signal: null, stdout: 'sat\n((s0 0) (p0 0))\n' }) });
   assert.ok(solution.schedule, JSON.stringify(solution));
   const delivery = require(runtime + '/.claude/routing/delivery.cjs');
-  const plan = delivery.plan(root, { profile, files: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
+  const plan = delivery.plan(root, { profile, files: ['src/a.js', 'tests/a.test.cjs'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   const event = { session_id: 's', tool_use_id: 'r', tool_input: { subagent_type: profile, prompt: 'fixture' } };
   put('/work/request.json', JSON.stringify({ reviewId: plan.id, event }));
 } else {
@@ -101,6 +101,12 @@ if (process.argv[2] === 'host') {
   fs.writeFileSync(contractFile, 'changed');
   assert.throws(() => admission.revalidateProtectedReference(certificate));
   fs.writeFileSync(contractFile, original);
+  const outputFile = root + '/tests/a.test.cjs', oldOutput = fs.readFileSync(outputFile);
+  for (const content of ['first edit', 'second edit']) {
+    fs.writeFileSync(outputFile, content);
+    assert.equal(admission.revalidateProtectedReference(certificate).digest, record.digest);
+  }
+  fs.writeFileSync(outputFile, oldOutput);
   assert.throws(() => admission.requireGrantReady(context), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
   assert.throws(() => admission.readAuthority(certificate, { ...context, event: { ...args.event, injected: true } }), { code: 'FV_ADMISSION_MISMATCH' });
   const file = base + '/admissions/' + record.digest + '.json';

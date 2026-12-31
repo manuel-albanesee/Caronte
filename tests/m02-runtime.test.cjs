@@ -16,7 +16,7 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   fs.copyFileSync(path.join(ROOT, '.claude/routing/policy.json'), path.join(r.root, '.claude/routing/policy.json'));
   put(r.root, 'contract.md', 'contratto');
   put(r.root, 'immutable.txt', 'input della consegna');
-  const stages = ['a', 'b', 'c'].map(id => ({ id, contract: 'contract.md', inputs: [], outputs: ['src/' + id + '.js'], dependsOn: id === 'b' ? ['a'] : [], class: 'sviluppo', verify: { command: 'node', args: ['-e', 'process.exit(0)'] } }));
+  const stages = ['a', 'b', 'c'].map(id => ({ id, contract: 'contract.md', inputs: [], outputs: ['src/' + id + '.js', ...(id === 'a' ? ['tests/a.test.cjs'] : [])], dependsOn: id === 'b' ? ['a'] : [], class: 'sviluppo', verify: { command: 'node', args: ['-e', 'process.exit(0)'] } }));
   put(r.root, '.icm/run/run.json', JSON.stringify({ version: 1, runId: 'run', requireSchedule: true, formalPlan: 'plan.json', stages }));
   put(r.root, 'plan.json', JSON.stringify({ schemaVersion: 1, planId: 'p', tasks: stages.map((s, i) => ({ taskId: s.id, stage: s.id, dependsOn: s.dependsOn, duration: 1, worktreeId: i === 2 ? 'other' : 'main', access: 'write', allowedProfiles: [profile] })) }));
   const run = icm.loadRun(r.root, '.icm/run/run.json');
@@ -35,9 +35,17 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   for (let i = 0; i < 10; i++) assert.equal(icm.consult(run, 'b', { requireAuthority: true }).outcome, 'waiting');
   assert.equal(fs.readFileSync(activeFile, 'utf8'), snapshot);
   assert.equal(icm.gate(run, 'a').id, 'a');
-  const plan = id => delivery.plan(r.root, { profile, files: ['src/' + id + '.js'], inputs: ['immutable.txt'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
+  const plan = id => delivery.plan(r.root, { profile, files: ['src/' + id + '.js', ...(id === 'a' ? ['tests/a.test.cjs'] : [])], inputs: ['immutable.txt'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   const event = id => ({ session_id: 's', tool_use_id: id, tool_input: { subagent_type: profile, prompt: 'fixture' } });
   const a = plan('a'), b = plan('b'), c = plan('c');
+  const writableTest = delivery.plan(r.root, { profile, files: ['src/a.js', 'tests/a.test.cjs'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test modificabile' }] });
+  const writableSpec = JSON.parse(fs.readFileSync(path.join(state.stateDir(r.root), writableTest.id, 'plan.json')));
+  assert.equal(writableSpec.admissionInputVersion, 2);
+  assert.equal(writableSpec.admissionInputs.includes('tests/a.test.cjs'), false);
+  const explicitWritableTest = delivery.plan(r.root, { profile, files: ['src/a.js', 'tests/a.test.cjs'], inputs: ['tests/a.test.cjs'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'input esplicito' }] });
+  const explicitSpec = JSON.parse(fs.readFileSync(path.join(state.stateDir(r.root), explicitWritableTest.id, 'plan.json')));
+  assert.equal(explicitSpec.admissionInputs.includes('tests/a.test.cjs'), true);
+  assert.throws(() => delivery.buildHostAdmission(r.root, explicitWritableTest.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
   const ambiguousPlan = delivery.plan(r.root, { profile, files: ['src/a.js'], inputs: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   assert.throws(() => delivery.buildHostAdmission(r.root, ambiguousPlan.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
   const planFile = path.join(state.stateDir(r.root), a.id, 'plan.json');
@@ -71,6 +79,12 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const identity = { session: 's', requestId: 'a', profile,
     requestDigest: require('../.claude/routing/formal/config.cjs').digestOf({ id: a.id, session: 's', profile, prompt: 'fixture' }) };
   assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+  const testOutput = path.join(r.root, 'tests/a.test.cjs'), oldTestOutput = fs.readFileSync(testOutput);
+  for (const edit of ['red', 'green']) {
+    fs.writeFileSync(testOutput, edit);
+    assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+  }
+  fs.writeFileSync(testOutput, oldTestOutput);
   put(r.root, 'immutable.txt', 'input mutato');
   assert.notEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a').inputDigest, built.inputDigest);
   put(r.root, 'immutable.txt', 'input della consegna');
