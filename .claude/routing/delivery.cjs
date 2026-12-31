@@ -491,6 +491,31 @@ function publishCertifiedGrant(dir, request, admissionContext, certificate, vali
     throw Object.assign(Error('Ammissione certificata incompleta.'), { code: 'FV_ADMISSION_INVALID' });
   return state.authorize(dir, { ...request, admission: parsed.admission, admissionContext }, validate, verify, binding);
 }
+// Esperimento isolato: la produzione non chiama questo punto di ingresso.
+// La richiesta contabile è derivata dal riferimento host, mai da decisionDigest esterno.
+function publishBudgetedCertifiedGrant(dir, request, context, certificate, validate, verify, binding) {
+  const admissions = require('./formal/admission.cjs');
+  const checked = admissions.validateAdmission(certificate);
+  if (!checked.ok) throw Object.assign(Error('Certificato non valido.'), { code: 'FV_ADMISSION_INVALID' });
+  const authority = admissions.readAuthority(checked.admission, context), host = authority.host;
+  const identity = host?.identity;
+  if (!host?.root || path.resolve(state.stateDir(host.root)) !== path.resolve(dir) || !identity ||
+      identity.session !== request.session || identity.requestId !== request.requestId || identity.requestDigest !== request.requestDigest ||
+      checked.admission.session !== request.session || checked.admission.requestId !== request.requestId || checked.admission.reviewId !== request.id)
+    throw Object.assign(Error('Identità contabile non attestata.'), { code: 'FV_ADMISSION_MISMATCH' });
+  const config = budget.configOf(host.root);
+  if (config.mode !== 'enforce' || config.budgetMode !== 'reserve')
+    throw Object.assign(Error('Budget enforce/reserve richiesto.'), { code: 'BUDGET_UNCERTAIN' });
+  const booking = { session: identity.session, requestId: identity.requestId, requestDigest: identity.requestDigest,
+    decisionDigest: checked.digest, kind: 'delega' };
+  const beforeCommit = grant => {
+    try { return validate(grant); } catch (error) {
+      if (!grant && error && typeof error === 'object') error.budgetNotStarted = true;
+      throw error;
+    }
+  };
+  return budget.guarded(host.root, booking, () => publishCertifiedGrant(dir, request, context, checked.admission, beforeCommit, verify, binding), config).value;
+}
 // admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
 function authorize(root, id, event, admission = () => ({}), scheduleRef = null) {
   require('./formal/effects.cjs').ensureEffect(root, 'host.apply');
@@ -1202,6 +1227,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, buildHostAdmission, buildAdmissionFromIdentity, publishCertifiedGrant, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, buildHostAdmission, buildAdmissionFromIdentity, publishCertifiedGrant, publishBudgetedCertifiedGrant, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };

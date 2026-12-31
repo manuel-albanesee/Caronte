@@ -50,3 +50,53 @@ test('decision change conflicts; proven refusal compensates and closed identity 
   assert.equal(B.read(root, 'separate').reserved, 0);
   assert.throws(() => B.admit(root, other, config), { code: 'BUDGET_CONFLICT' });
 });
+
+test('isolated certified publication binds host identity and actual certificate, and compensates only proven precommit failure', t => {
+  const root = setup(); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const state = require('../.claude/routing/state.cjs');
+  const delivery = require('../.claude/routing/delivery.cjs');
+  const admissions = require('../.claude/routing/formal/admission.cjs');
+  const { digestOf } = require('../.claude/routing/formal/config.cjs');
+  const dir = state.stateDir(root), hash = 'a'.repeat(64), reviewId = '00000000-0000-0000-0000-000000000001';
+  const event = { session_id: 'session', tool_use_id: 'req', tool_input: { subagent_type: 'x', prompt: 'host' } };
+  const request = { id: reviewId, session: 'session', requestId: 'req', requestDigest: digestOf({ id: reviewId, session: 'session', profile: 'x', prompt: 'host' }), decisionDigest: 'forged' };
+  const cert = { schemaVersion: 1, runId: 'run', stageId: 's', session: 'session', requestId: 'req', reviewId,
+    solutionDigest: hash, baselineDigest: hash, policyDigest: hash, inputDigest: hash, receiptsDigest: hash };
+  const context = { root, event }, binding = { runId: 'run', taskId: 's', revision: 1, solutionDigest: hash };
+  const identity = { session: request.session, requestId: request.requestId, requestDigest: request.requestDigest };
+  t.mock.method(admissions, 'readAuthority', () => ({ host: { root, identity } }));
+  t.mock.method(admissions, 'revalidateProtectedReference', () => ({ host: { root, identity } }));
+  t.mock.method(B, 'configOf', () => config);
+  const publish = (r = request, c = cert, validate = () => [], verify = () => {}) =>
+    delivery.publishBudgetedCertifiedGrant(dir, r, context, c, validate, verify, binding);
+  const budgetLock = path.join(B.ledgerDir(root), B.runKey('session') + '.json.lock');
+  const stateLock = path.join(dir, 'active.lock');
+  const original = fs.linkSync; const nested = [];
+  fs.linkSync = (a, b) => {
+    if (b === budgetLock && fs.existsSync(stateLock)) nested.push('budget');
+    if (b === stateLock && fs.existsSync(budgetLock)) nested.push('state');
+    return original.call(fs, a, b);
+  };
+  try {
+    assert.throws(() => publish(request, cert, () => { throw Error('rejected before commit'); }), /rejected before commit/);
+    assert.equal(B.read(root, 'session').reserved, 0);
+    assert.throws(() => publish(), { code: 'BUDGET_CONFLICT' });
+    const second = { ...request, requestId: 'req2' }, cert2 = { ...cert, requestId: 'req2' };
+    identity.requestId = 'req2'; event.tool_use_id = 'req2';
+    assert.throws(() => publish(second, cert2, () => [], () => { throw Error('uncertain'); }), /uncertain/);
+    assert.equal(B.read(root, 'session').records.incerte, 1);
+    assert.throws(() => publish(second, cert2), { code: 'BUDGET_CONFLICT' });
+    // New isolated session has one available quota for a successful publication.
+    state.release(dir, reviewId);
+    identity.session = 'success'; identity.requestId = 'req3'; event.session_id = 'success'; event.tool_use_id = 'req3';
+    identity.requestDigest = digestOf({ id: reviewId, session: 'success', profile: 'x', prompt: 'host' });
+    const third = { ...request, session: 'success', requestId: 'req3', requestDigest: identity.requestDigest };
+    const cert3 = { ...cert, session: 'success', requestId: 'req3' };
+    const grant = publish(third, cert3);
+    assert.equal(grant.schemaVersion, 3);
+    assert.equal(B.read(root, 'success').reserved, 100);
+    assert.equal(publish({ ...third, decisionDigest: 'another-forgery' }, cert3).generation, grant.generation);
+    assert.throws(() => publish(third, { ...cert3, inputDigest: 'b'.repeat(64) }), { code: 'BUDGET_CONFLICT' });
+    assert.deepEqual(nested, []);
+  } finally { fs.linkSync = original; }
+});
