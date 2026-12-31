@@ -50,3 +50,50 @@ test('la policy modificata tra valutazione e ammissione viene respinta', () => {
     assert.throws(() => routing.assertPolicyStable(observed, dir, {}), { code: 'FV_POLICY_CHANGED' });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('budget reale su ledger temporaneo: reserve nega, report segnala, indipendentemente dal solver', t => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const budget = require('../.claude/routing/formal/budget.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm04-budget-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const init = require('node:child_process').spawnSync('git', ['init', '-q', dir]);
+  assert.equal(init.status, 0);
+  for (const mode of ['off', 'observe', 'enforce']) for (const budgetMode of ['report', 'reserve']) {
+    const config = { mode, budgetMode, budgetLimitTokens: 10000, budgetSlots: 1, lockWaitMs: 1000 };
+    const request = n => ({ session: `${mode}-${budgetMode}`, requestId: String(n), requestDigest: `request-${n}`, kind: 'delega' });
+    let denial = null, warning = false;
+    for (let n = 0; n < 20; n++) {
+      try { warning ||= Boolean(budget.admit(dir, request(n), config).warning); }
+      catch (error) { denial = error.code; break; }
+    }
+    if (budgetMode === 'reserve') assert.equal(denial, 'BUDGET_DENIED');
+    else { assert.equal(denial, null); assert.equal(warning, true); }
+  }
+});
+
+test('guardia M00S indipendente su policy protette v2: off e observe vietano effetti', () => {
+  const { installPolicy } = require('../.claude/routing/formal/config.cjs');
+  for (const mode of ['off', 'observe', 'enforce']) for (const budgetMode of ['report', 'reserve']) {
+    const policy = resolvePolicy(src({ ...installPolicy(), mode, budgetMode }), null);
+    assert.equal(policy.canWrite, mode === 'enforce');
+    for (const effect of ['Write', 'Bash', 'host.apply']) {
+      if (mode === 'enforce') assert.doesNotThrow(() => assertEffect(policy, { file: '/mock/z3' }, effect));
+      else assert.throws(() => assertEffect(policy, { file: '/mock/z3' }, effect), { code: 'FV_WRITE_POLICY' });
+    }
+  }
+});
+
+test('rilettura da disco: policy host assente, corrotta, cambiata o rimossa', t => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { loadPolicy, installPolicy } = require('../.claude/routing/formal/config.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm04-files-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const root = path.join(dir, 'project'), hostPath = path.join(dir, 'host.json'); fs.mkdirSync(root);
+  const read = () => loadPolicy({ root, hostPath });
+  assert.equal(read().hostStatus, 'missing'); assert.equal(read().canWrite, false);
+  fs.writeFileSync(hostPath, '{'); assert.equal(read().hostStatus, 'invalid'); assert.equal(read().canWrite, false);
+  fs.writeFileSync(hostPath, JSON.stringify(installPolicy())); const before = read(); assert.equal(before.canWrite, true);
+  fs.writeFileSync(hostPath, JSON.stringify({ ...installPolicy(), mode: 'observe' }));
+  const changed = read(); assert.notEqual(changed.digest, before.digest); assert.equal(changed.canWrite, false);
+  fs.rmSync(hostPath); assert.equal(read().canWrite, false);
+});

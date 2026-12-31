@@ -1,0 +1,33 @@
+{
+  "id": "M03.02.04",
+  "revision": "c07d6e0c1df0897375d04cfec33cff82d9849172",
+  "revision_note": "Revisione base; output nel commit contenente la ricevuta.",
+  "inputs": [
+    ".claude/routing/state.cjs",
+    ".claude/routing/formal/contracts.cjs",
+    "tests/m03-grant-migration.test.cjs",
+    "tests/grant-state.test.cjs",
+    "evidence/M03.01.04/receipt.json",
+    "evidence/M03.02.03/receipt.json"
+  ],
+  "input_sha256": {
+    ".claude/routing/state.cjs": "ecbae968eff8a09b7b3118ca1fa82413db9acffdeac80b419b2f5f50683026d8",
+    ".claude/routing/formal/contracts.cjs": "82b53d17e11c32dbfed3aa4788da1600610240701473ff8415f7158331c2c194",
+    "tests/m03-grant-migration.test.cjs": "3a3c7eb04c5580f150ab1367bca039b35978af3e49b3b05083179637359c69fa",
+    "tests/grant-state.test.cjs": "03d811403bc5e7cbddd5853e524ac810856a610975a32c8c9d6f3f2b4169906e",
+    "evidence/M03.01.04/receipt.json": "425dae8a6dc9fd50c5aa7156e1e47a70f5e66c632db0e416f442d25877eacd87",
+    "evidence/M03.02.03/receipt.json": "0932a2562f0fa56037f694625adc2a53fdc29888222c36e4006c7508c2686829"
+  },
+  "output": "evidence/M03.02.04/risultato.md",
+  "sha256": "c54a18eb100029b24ecd40fa1c09412cea1e1eaaa641e5f0ec4bee563691416c",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/m03-grant-migration.test.cjs tests/grant-state.test.cjs tests/m03-admission.test.cjs tests/formal-contracts.test.cjs",
+  "log": "evidence/M03.02.01/test.log",
+  "log_sha256": "41d34bd798a0c0937cf4fb1f197e60b58fd1ee1e304a6e33761f168d6c94e01c",
+  "outcome": "pass",
+  "diagnostic_proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/attempts-hook.test.cjs",
+  "diagnostic_log": "evidence/M03.02.01/attempts.log",
+  "diagnostic_log_sha256": "c08d93ec869cc28257103c0465d761d6ef20d87def491617e44ac5507c8de2d1",
+  "diagnostic_outcome": "10 pass, 3 fail: broker host non disponibile",
+  "limits": "M03.01 parziale; grant schedule bloccati fino a M03.03; lifecycle v3 usa autorità simulata.",
+  "log_note": "Log condivisi, percorsi del workspace sostituiti con percorsi relativi; risultati invariati."
+}

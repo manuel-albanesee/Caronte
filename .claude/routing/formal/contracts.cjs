@@ -40,6 +40,9 @@ const plain = value => value !== null && typeof value === 'object' && !Array.isA
 const operation = value => plain(value) && Object.keys(value).sort().join() === 'at,kind,tool' && date(value.at) && text(value.tool) && ['edit', 'shell'].includes(value.kind);
 const processRecord = value => plain(value) && Object.keys(value).sort().join() === 'at,host,pid,startId' && date(value.at) && text(value.host) &&
   Number.isSafeInteger(value.pid) && value.pid > 0 && (value.startId === null || text(value.startId));
+const validScheduleBinding = value => plain(value) && Object.keys(value).sort().join() === 'revision,runId,solutionDigest,taskId' &&
+  text(value.runId) && text(value.taskId) && Number.isSafeInteger(value.revision) && value.revision >= 0 &&
+  typeof value.solutionDigest === 'string' && /^[a-f0-9]{64}$/.test(value.solutionDigest);
 const mapOf = valid => value => plain(value) && Object.values(value).every(valid);
 // Campi facoltativi: operazioni ammesse e non ancora concluse (per tool_use_id) e processi di test avviati (per esecuzione).
 const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord), revoked: value => value === true };
@@ -49,16 +52,18 @@ function agentFits(value) {
   if (present && !text(value.agent)) return false;
   return value.phase === 'DRAINING' || present === (value.phase === 'BOUND');
 }
-// Delega v2: campi esatti.
+// v2 non contiene ammissione; v3 lega il certificato completo a richiesta e generazione.
+// In entrambi i formati sono ammessi solo i campi dichiarati.
 function validateGrant(value) {
   if (!plain(value)) return { ok: false, field: '' };
   const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
   if (wrong) return { ok: false, field: wrong[0] };
-  const unknown = Object.keys(value).find(name => name !== 'agent' && !(name === 'admission' && value.schemaVersion === 3 && require('./admission.cjs').validateAdmission(value[name]).ok) && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
+  const unknown = Object.keys(value).find(name => name !== 'agent' && !(name === 'scheduleBinding' && value.schemaVersion === 3 && validScheduleBinding(value[name])) && !(name === 'admission' && value.schemaVersion === 3 && require('./admission.cjs').validateAdmission(value[name]).ok) && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
   if (value.schemaVersion === 3 && (!require('./admission.cjs').validateAdmission(value.admission).ok || value.admission.session !== value.session || value.admission.reviewId !== value.id || value.admission.requestId !== value.requestId)) return { ok: false, field: 'admission' };
+  if (value.scheduleBinding && (value.scheduleBinding.runId !== value.admission.runId || value.scheduleBinding.solutionDigest !== value.admission.solutionDigest)) return { ok: false, field: 'scheduleBinding' };
   if (value.revoked && value.phase !== 'DRAINING') return { ok: false, field: 'revoked' };
   if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };
 }
-module.exports = { decide, compose, validateGrant };
+module.exports = { decide, compose, validateGrant, validScheduleBinding };

@@ -1,0 +1,21 @@
+{
+  "id": "M04.03.04",
+  "status": "partial",
+  "base_sha": "1d6ad9b",
+  "scope": "Doctor modalità/origine/writeGate; audit I/O indisponibile e diniego enforce con solver mancante",
+  "command": "HOME=/tmp/m0403-home PATH=<z3-4.13.3>/bin:$PATH node --test tests/m0403-unavailable.test.cjs tests/formal-doctor.test.cjs tests/planner-z3.test.cjs tests/formal-bootstrap.test.cjs tests/m01-schedule.test.cjs",
+  "observed": "73 pass, 0 fail, 1 skip (bootstrap asset/user namespace non disponibile)",
+  "inputs_sha256": {
+    ".claude/routing/formal/effects.cjs": "9312ecece46953c3b317d0f9c12512206e2333864cfcc189490c0f6a03e0a6ce",
+    ".claude/routing/formal/schedule.cjs": "fed44bb0278534b1fb446baa36cb0e680c7de2876c315b093e63bc5cf8c03f11",
+    ".claude/routing/formal/planner.cjs": "1b88badefd4e0059f28f684d5da685d533f7589644f96f797f7b9c4b529de170",
+    ".claude/routing/formal/doctor.cjs": "dcc887fed54f2a1e9072c08585e0272d84b52f794fbbb7eda1905f7cd199354f",
+    ".claude/routing/formal/audit.cjs": "581c5dfbf439dd6275785fc19b79a01d776de7d491122bac1db9998df2e0ec3b",
+    "tests/m0403-unavailable.test.cjs": "d72b5ca4b997069fd3dc32f1b26387eb53a81632f3674652865ca38d79932008",
+    "tests/planner-z3.test.cjs": "550b5a11ea2d3fa10e033bfefe057651e93a2a49eee15c4882a5d5b1da49e97d",
+    "evidence/M04.03.partial/test.log": "95984af8f06ccf24f5eceefefa6a0ed2999f81b8976010e4c41ca66893b8a1a9",
+    "evidence/M04.03.partial/audit.md": "e79d74d6535905c345803317f4d8d99d6b729ff2434c5bef89ef417f4dc80897"
+  },
+  "solver": "Z3 4.13.3 SHA256 4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711; guasti e risposte SAT alterate simulate",
+  "limitations": "Audit osservativo best effort non è prerequisito del grant: SAT reale con audit assente o irraggiungibile, guardia broker nega indipendentemente. Nessun audit host autorevole attestato; M03 e M04.01/.02 incompleti; guard produzione chiusa."
+}
