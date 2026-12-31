@@ -33,6 +33,7 @@ if (process.argv[2] === 'host') {
     fs.mkdirSync('/work/' + dir, { mode: 0o700 }); fs.chownSync('/work/' + dir, uid, 2000);
   }
   fs.chmodSync('/work/other', 0o755);
+  fs.mkdirSync('/work/host', { mode: 0o750 }); fs.chownSync('/work/host', 1001, 2000); fs.chmodSync('/work/host', 0o750);
   fs.mkdirSync('/work/shared', { mode: 0o770 }); fs.chownSync('/work/shared', 1001, 2000); fs.chmodSync('/work/shared', 0o770);
   as(1001, 'setup');
   readOnlyForGroup(root);
@@ -78,9 +79,9 @@ if (process.argv[2] === 'host') {
   assert.ok(solution.schedule, JSON.stringify(solution));
   const plan = require(runtime + '/.claude/routing/delivery.cjs').plan(root, { profile, files: ['src/a.js', 'tests/a.test.cjs'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   const event = { session_id: 's', tool_use_id: 'r', tool_input: { subagent_type: profile, prompt: 'fixture' } };
-  put('/work/shared/request.json', JSON.stringify({ reviewId: plan.id, event }));
+  put('/work/host/request.json', JSON.stringify({ reviewId: plan.id, event }));
 } else {
-  const args = JSON.parse(fs.readFileSync('/work/shared/request.json', 'utf8'));
+  const args = JSON.parse(fs.readFileSync('/work/host/request.json', 'utf8'));
   const context = { root, reviewId: args.reviewId, event: args.event, manifest: '.icm/run/run.json', stageId: 'a' };
   const admission = require(runtime + '/.claude/routing/formal/admission.cjs');
   const state = require(runtime + '/.claude/routing/state.cjs');
@@ -88,6 +89,8 @@ if (process.argv[2] === 'host') {
   if (process.argv[2] === 'worker-denied' || process.argv[2] === 'worker-after') {
     assert.equal(process.geteuid(), 1000); assert.equal(process.getegid(), 2000);
     assert.ok(fs.readFileSync(planFile, 'utf8').length > 0);
+    assert.throws(() => fs.writeFileSync('/work/host/request.json', '{}'), error => ['EACCES', 'EPERM'].includes(error.code));
+    assert.throws(() => fs.renameSync('/work/host/request.json', '/work/host/request.moved'), error => ['EACCES', 'EPERM'].includes(error.code));
     const other = spawnSync('git', ['-C', '/work/other', 'rev-parse', '--show-toplevel'], { encoding: 'utf8' });
     assert.notEqual(other.status, 0); assert.match(other.stderr, /dubious ownership/i);
     for (const action of [() => fs.writeFileSync(planFile, '{}'), () => fs.renameSync(planFile, planFile + '.moved'), () => fs.writeFileSync(path.join(dir, 'worker-write'), 'x')])
@@ -95,7 +98,7 @@ if (process.argv[2] === 'host') {
     if (process.argv[2] === 'worker-denied') assert.throws(() => admission.requestBroker(context), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
     else {
       assert.throws(() => fs.renameSync(path.join(dir, 'active.json'), path.join(dir, 'active.moved')), error => ['EACCES', 'EPERM'].includes(error.code));
-      const cert = JSON.parse(fs.readFileSync('/work/shared/certificate.json', 'utf8'));
+      const cert = JSON.parse(fs.readFileSync('/work/host/certificate.json', 'utf8'));
       for (const value of ['first', 'second']) { fs.writeFileSync(root + '/tests/a.test.cjs', value); admission.revalidateProtectedReference(cert); }
     }
   } else if (process.argv[2] === 'publish') {
@@ -122,6 +125,6 @@ if (process.argv[2] === 'host') {
       assert.equal(state.readGrant(dir).agent, undefined);
       fs.writeFileSync(file, original);
     }
-    put('/work/shared/certificate.json', JSON.stringify(record.admission));
+    put('/work/host/certificate.json', JSON.stringify(record.admission));
   }
 }
