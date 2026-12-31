@@ -265,6 +265,7 @@ function checkSchedulePremises(run, id, current) {
     effectivePlan: prepared.plan, manifest: fresh.data, policy: { ...config, routingCatalogVersion: prepared.catalogVersion }, hostConstraints: hostOf(prepared.plan, config), maxTasks: config.maxTasks };
   let verified;
   try { verified = require('./schedule.cjs').makeSchedule(input); } catch { throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' }); }
-  if (problem || canonicalize(verified) !== canonicalize(current.solution)) throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' });
+  if ((problem && problem.code !== 'FV_DISPATCH_STALE') || canonicalize(verified) !== canonicalize(current.solution)) throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' });
+  return fresh;
 }
 module.exports.checkSchedulePremises = checkSchedulePremises;

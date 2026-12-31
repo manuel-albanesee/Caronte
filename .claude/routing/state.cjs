@@ -317,7 +317,9 @@ function transition(dir, decide, options) {
     const grant = readGrant(dir);
     const change = decide(grant, registry);
     if (change) commit(dir, stillMine, grant, change);
-    return change ? change.next : grant;
+    const result = change ? change.next : grant;
+    if (options?.afterCommit) options.afterCommit(grant, change, result, stillMine);
+    return result;
   }, options);
 }
 
@@ -332,7 +334,7 @@ function sameRequest(grant, request) {
 }
 // Apre la delega. validate(grant) ripete sotto lock i controlli sul piano; può lanciare. Ritorna gli effetti sul debito
 // ({type, name, value}) da scrivere insieme alla delega: un diniego o una richiesta già ammessa non ne scrive.
-function authorize(dir, request, validate, verify = () => {}) {
+function authorize(dir, request, validate, verify = () => {}, binding = null) {
   let failure;
   const result = transition(dir, (grant, registry) => {
     try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
@@ -347,7 +349,9 @@ function authorize(dir, request, validate, verify = () => {}) {
     const generation = nextGeneration(registry);
     const next = { schemaVersion: 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
-  });
+  }, { afterCommit: (before, change, grant, stillMine) => {
+    if (!failure && binding) require('./formal/dispatch-state.cjs').bind(dir, grant, binding, stillMine, Boolean(change));
+  } });
   if (failure) throw failure;
   return result;
 }
@@ -478,7 +482,9 @@ function release(dir, id, persist = () => {}) {
     if (grant?.id !== id) return null;
     closed = grant;
     return { kind: 'release', requestId: grant.requestId ?? LEGACY, next: null, registry: retire(registry, grant.agent, grant.generation) };
-  });
+  }, { afterCommit: (before, change, result, stillMine) => {
+    if (change?.kind === 'release') require('./formal/dispatch-state.cjs').confirmRelease(dir, before, stillMine);
+  } });
   return closed;
 }
 // Chi conferma la ripresa dichiara conclusi operazioni e processi rimasti in sospeso.

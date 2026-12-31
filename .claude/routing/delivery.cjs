@@ -337,14 +337,15 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   const request = requestOf(id, event);
   // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
-  let scheduleCheck = () => {};
+  let scheduleCheck = () => {}, scheduleBinding = null;
   const authorizeState = () => state.authorize(repo.state, request, grant => {
     scheduleCheck();
+    if (scheduleBinding) require('./formal/dispatch-state.cjs').requireFreshAttempt(repo.state, scheduleBinding, grant);
     const { effects } = admission();
     requireUnreviewed(repo, id);
     if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
     return effects;
-  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'));
+  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'), scheduleBinding);
   const guarded = () => {
     if (!scheduleRef) return authorizeState();
     const { run, stage, solution } = scheduleRef;
@@ -352,7 +353,16 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
     const taskId = active.input.effectivePlan.tasks.find(item => item.stage === stage.id)?.taskId;
     if (!taskId) throw Object.assign(Error('Task della soluzione assente.'), { code: 'FV_SCHEDULE_INVALID' });
     return require('./formal/schedule.cjs').withStarted(run.stateDir, solution.digest, taskId, current => {
-      scheduleCheck = () => require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
+      scheduleBinding = { runId: current.solution.schedule.runId, taskId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+      scheduleCheck = () => {
+        const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
+        const stages = new Map(current.input.effectivePlan.tasks.map(item => [item.taskId, item.stage]));
+        const result = require('./formal/dispatch.cjs').readiness(current.input, taskId, {
+          passed: predecessor => stages.has(predecessor) && require('./icm.cjs').valid(fresh, stages.get(predecessor)).ok,
+          released: predecessor => require('./formal/dispatch-state.cjs').isReleased(repo.state, scheduleBinding, predecessor),
+        });
+        if (result.code !== 'FV_DISPATCH_READY') throw Object.assign(Error('Dispatch in attesa dei predecessori.'), result);
+      };
       scheduleCheck();
     }, authorizeState);
   };
