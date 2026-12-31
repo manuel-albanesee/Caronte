@@ -29,7 +29,7 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   auth(a, 'a');
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1100);
   assert.throws(() => auth(b, 'b'), { code: 'FV_DISPATCH_WAIT' });
-  assert.throws(() => auth(c, 'c'), /Chiudi la delega scrivibile precedente/);
+  assert.throws(() => auth(c, 'c'), { code: 'FV_DISPATCH_WORKTREE' });
   const graph = require('../.claude/routing/formal/dispatch.cjs').dispatchGraph(JSON.parse(fs.readFileSync(path.join(run.stateDir, 'schedule-active.json'))).input);
   assert.deepEqual(graph.resource.c, []);
   state.release(state.stateDir(r.root), a.id);
@@ -39,5 +39,5 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   assert.equal(icm.check(run, 'a').status, 'pass');
   assert.equal(icm.valid(run, 'a').ok, true);
   auth(b, 'b'); state.release(state.stateDir(r.root), b.id);
-  auth(c, 'c');
+  assert.throws(() => auth(c, 'c'), { code: 'FV_DISPATCH_WORKTREE' });
 });

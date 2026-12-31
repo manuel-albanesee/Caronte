@@ -22,6 +22,8 @@ function filePath(root, name, required = false) {
   if (required && (!fs.existsSync(p) || !fs.statSync(p).isFile())) throw Error('File necessario assente: ' + name);
   return p;
 }
+// Lista esplicita di nomi FSR; l'assenza nei manifest storici equivale a nessuna capacità attestata.
+const validCapabilities = caps => Array.isArray(caps) && new Set(caps).size === caps.length && caps.every(name => typeof name === 'string' && /^[\w:.-]{1,128}$/.test(name));
 const validRules = rules => Array.isArray(rules) && rules.length > 0 && new Set(rules).size === rules.length &&
   rules.every(key => typeof key === 'string' && RULE_KEY.test(key));
 const text = (value, pattern) => typeof value === 'string' && pattern.test(value);
@@ -40,6 +42,7 @@ const DETAIL_CHECKS = [
   [s => validTimeout(s.verify.timeoutMs), () => 'timeoutMs deve essere tra 1 e 600000.'],
   [s => s.profile === undefined || text(s.profile, /^[\w:.-]+$/), s => 'profile di fase non valido: ' + s.id],
   [s => s.class === undefined || text(s.class, /^[\w-]+$/), s => 'class di fase non valida: ' + s.id],
+  [s => s.capabilities === undefined || validCapabilities(s.capabilities), s => 'capabilities non valide: ' + s.id],
   [s => s.rules === undefined || validRules(s.rules), s => 'rules di fase non valide: ' + s.id],
 ];
 function requireAll(checks, s, seen) {
@@ -258,4 +261,4 @@ function main() {
   try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
-module.exports = { filePath, loadRun, valid, gate, gated, consult, check, status };
+module.exports = { validCapabilities, filePath, loadRun, valid, gate, gated, consult, check, status };
