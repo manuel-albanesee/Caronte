@@ -38,6 +38,22 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const event = id => ({ session_id: 's', tool_use_id: id, tool_input: { subagent_type: profile, prompt: 'fixture' } });
   const a = plan('a'), b = plan('b'), c = plan('c');
   const built = delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a');
+  // Snapshot locale: il broker resta obbligatorio per l'ammissione reale.
+  const admissionSnapshot = delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64));
+  assert.doesNotThrow(() => delivery.checkAdmissionSnapshot(admissionSnapshot));
+  put(r.root, 'contract.md', 'mutazione dopo preparazione');
+  assert.throws(() => delivery.checkAdmissionSnapshot(admissionSnapshot), { code: 'FV_ADMISSION_STALE' });
+  const changedSnapshot = delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64));
+  assert.notDeepEqual(changedSnapshot.inputs, admissionSnapshot.inputs);
+  put(r.root, 'contract.md', 'contratto');
+  assert.doesNotThrow(() => delivery.checkAdmissionSnapshot(admissionSnapshot));
+  const manifestFile = path.join(r.root, '.icm/run/run.json');
+  const originalManifest = fs.readFileSync(manifestFile, 'utf8');
+  const ambiguous = JSON.parse(originalManifest);
+  ambiguous.stages[0].inputs.push('src/a.js');
+  fs.writeFileSync(manifestFile, JSON.stringify(ambiguous));
+  assert.throws(() => delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64)), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
+  fs.writeFileSync(manifestFile, originalManifest);
   const admission = require('../.claude/routing/formal/admission.cjs');
   assert.equal(admission.validateAdmission(built).ok, true);
   assert.equal(built.runId, 'run');
@@ -65,6 +81,19 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const auth = (p, id) => delivery.authorize(r.root, p.id, event(id), () => ({}), { run, stage: stages.find(s => s.id === id), solution });
   assert.throws(() => auth(a, 'a'), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
   assert.equal(state.readGrant(state.stateDir(r.root)), null);
+  // Barriera simulata: il broker è mockato, ma il controllo e lo stato sono reali.
+  const barrier = t.mock.method(admission, 'requireGrantReady', () => put(r.root, 'contract.md', 'mutato alla barriera'));
+  assert.throws(() => auth(a, 'a'), { code: 'FV_ADMISSION_STALE' });
+  assert.equal(state.readGrant(state.stateDir(r.root)), null);
+  barrier.mock.restore();
+  put(r.root, 'contract.md', 'contratto');
+  const policyFile = path.join(r.root, '.claude/routing/policy.json');
+  const originalPolicy = fs.readFileSync(policyFile, 'utf8');
+  const policyBarrier = t.mock.method(admission, 'requireGrantReady', () => fs.writeFileSync(policyFile, '{invalid'));
+  assert.throws(() => auth(a, 'a'));
+  assert.equal(state.readGrant(state.stateDir(r.root)), null);
+  policyBarrier.mock.restore();
+  fs.writeFileSync(policyFile, originalPolicy);
   // Il resto isola le precedenze M02 dalla guardia M03.
   t.mock.method(admission, 'requireGrantReady', () => {});
   assert.throws(() => auth(b, 'b'), { code: 'FV_DISPATCH_WAIT' });

@@ -356,6 +356,45 @@ function checkScheduleRequest(root, spec, event, stage, current, requestedInputs
   if (requestedInputs.some(file => !icmInputs.has(require('./icm.cjs').filePath(root, file)) || !deliveryInputs.has(require('./icm.cjs').filePath(root, file))))
     fail('FV_DISPATCH_SCOPE', 'Input richiesto fuori dal contratto ICM o dalla consegna.');
 }
+// Uno snapshot locale è soltanto un confronto di premesse: non costituisce
+// autorità host e non può sostituire la verifica del broker.
+function prepareAdmissionSnapshot(root, reviewId, manifest, stageId, requestDigest) {
+  const icm = require('./icm.cjs'), repo = locate(root), spec = load(repo, reviewId);
+  const run = icm.loadRun(repo.root, manifest);
+  const stage = run.data.stages.find(item => item.id === stageId);
+  if (!stage) throw Error('Fase sconosciuta.');
+  // planInputs include automaticamente tutti i file scrivibili. Solo il
+  // manifest conserva la distinzione tra input espliciti e output.
+  const declared = [stage.contract, ...stage.inputs];
+  const outputPaths = new Set([...stage.outputs, ...spec.files].map(name => {
+    const file = icm.filePath(repo.root, name);
+    return fs.existsSync(file) ? fs.realpathSync(file) : file;
+  }));
+  const inputs = [...new Set([...declared, ...(spec.inputs || []).filter(name => !spec.files.includes(name))])].sort();
+  const contents = inputs.map(name => {
+    const file = icm.filePath(repo.root, name), real = fs.existsSync(file) ? fs.realpathSync(file) : file;
+    if (outputPaths.has(file) || outputPaths.has(real))
+      throw Object.assign(Error('Input e output sovrapposti senza snapshot distinto.'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
+    icm.filePath(repo.root, name, true);
+    return [name, fs.readFileSync(file).toString('base64')];
+  });
+  const current = read(path.join(run.stateDir, 'schedule-active.json'));
+  const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stageId, current);
+  const receipts = stage.dependsOn.map(id => {
+    if (!icm.valid(fresh, id).ok) throw Object.assign(Error('Ricevuta non valida.'), { code: 'FV_DISPATCH_WAIT' });
+    return [id, read(path.join(fresh.stateDir, id + '.json'))];
+  });
+  // La copia serializzata non condivide oggetti mutabili con il chiamante.
+  return JSON.parse(JSON.stringify({ root: repo.root, reviewId, manifest: path.relative(repo.root, run.manifest), stageId,
+    runId: run.data.runId, requestDigest, plan: spec, manifestData: run.data,
+    solution: current.solution, policyDigest: loadPolicy({ root: repo.root }).digest,
+    inputs: contents, receipts, baseline: tree(repo.root, spec.files) }));
+}
+function checkAdmissionSnapshot(snapshot) {
+  const current = prepareAdmissionSnapshot(snapshot.root, snapshot.reviewId, snapshot.manifest, snapshot.stageId, snapshot.requestDigest);
+  if (digestOf(snapshot) !== digestOf(current))
+    throw Object.assign(Error('Premesse di ammissione cambiate.'), { code: 'FV_ADMISSION_STALE' });
+}
 // Costruisce un valore diagnostico dai dati osservati nel processo host. Non
 // registra né autorizza: il canale chiamante deve autenticare l'evento.
 function buildHostAdmission(root, reviewId, event, manifest, stageId) {
@@ -402,17 +441,20 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   const request = requestOf(id, event);
+  let preparedSnapshot = null;
   // Verifica prima di riservare quota; la stessa verifica viene ripetuta sotto lock.
   if (scheduleRef) {
     const current = JSON.parse(fs.readFileSync(path.join(scheduleRef.run.stateDir, 'schedule-active.json'), 'utf8'));
     require('./formal/planner.cjs').checkSchedulePremises(scheduleRef.run, scheduleRef.stage.id, current);
     checkScheduleRequest(root, spec, event, scheduleRef.stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+    preparedSnapshot = prepareAdmissionSnapshot(repo.root, id, path.relative(repo.root, scheduleRef.run.manifest), scheduleRef.stage.id, request.requestDigest);
     require('./formal/admission.cjs').requireGrantReady({ root: repo.root, reviewId: id, event,
       manifest: path.relative(repo.root, scheduleRef.run.manifest), stageId: scheduleRef.stage.id });
   }
   // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
   let scheduleCheck = () => {}, scheduleBinding = null;
   const authorizeState = () => state.authorize(repo.state, request, grant => {
+    if (preparedSnapshot) checkAdmissionSnapshot(preparedSnapshot);
     scheduleCheck();
     if (scheduleBinding) require('./formal/dispatch-state.cjs').requireFreshAttempt(repo.state, scheduleBinding, grant);
     const { effects } = admission();
@@ -1102,6 +1144,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, buildHostAdmission, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, buildHostAdmission, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };
