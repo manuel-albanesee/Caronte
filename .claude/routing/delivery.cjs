@@ -517,7 +517,7 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
     if (scheduleBinding) require('./formal/dispatch-state.cjs').requireFreshAttempt(repo.state, scheduleBinding, grant);
     const { effects } = admission();
     requireUnreviewed(repo, id);
-    if (!grant && spec.baseline !== planTree(repo.root, spec, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
+    if (!grant && spec.baseline !== planTree(repo.root, spec, spec.files)) throw Object.assign(Error('Baseline superata. Ricrea il piano prima di delegare.'), { budgetNotStarted: true });
     return effects;
   }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'), scheduleBinding);
   const guarded = () => {

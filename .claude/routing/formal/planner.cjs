@@ -74,6 +74,8 @@ function assertWriteAccess(run, stageId, filePath) {
   if (!indexed.ok) throw Object.assign(Error('Fasi del piano non valide.'), { code: 'FV_PLAN_INVALID' });
   if (indexed.byStage.get(stageId)?.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
 }
+// Forecast dell’intero piano: non è il residuo del ledger di una sessione.
+// La disponibilità alla singola richiesta è verificata dal registro sotto il suo lock.
 function hostOf(plan, config) {
   const cost = quotaFor(config, 'delega'), profiles = new Set(plan.tasks.flatMap(task => task.allowedProfiles));
   return {
