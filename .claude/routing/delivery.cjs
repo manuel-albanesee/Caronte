@@ -462,6 +462,16 @@ function buildAdmissionFromIdentity(root, reviewId, identity, manifest, stageId,
   if (!checked.ok) throw Object.assign(Error('Dati host non validi: ' + checked.field), { code: 'FV_ADMISSION_INVALID' });
   return checked.admission;
 }
+// Transizione separata dal broker: state.authorize verifica nuovamente sotto
+// lock il record host, la richiesta, le premesse e il binding. Il chiamante
+// deve aver già preparato i controlli del piano e il binding di schedule.
+// Il percorso di produzione rimane bloccato in requireGrantReady.
+function publishCertifiedGrant(dir, request, admissionContext, certificate, validate, verify, binding) {
+  const parsed = require('./formal/admission.cjs').validateAdmission(certificate);
+  if (!parsed.ok || !admissionContext || !binding || typeof validate !== 'function' || typeof verify !== 'function')
+    throw Object.assign(Error('Ammissione certificata incompleta.'), { code: 'FV_ADMISSION_INVALID' });
+  return state.authorize(dir, { ...request, admission: parsed.admission, admissionContext }, validate, verify, binding);
+}
 // admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
 function authorize(root, id, event, admission = () => ({}), scheduleRef = null) {
   require('./formal/effects.cjs').ensureEffect(root, 'host.apply');
@@ -1173,6 +1183,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, buildHostAdmission, buildAdmissionFromIdentity, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, buildHostAdmission, buildAdmissionFromIdentity, publishCertifiedGrant, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };

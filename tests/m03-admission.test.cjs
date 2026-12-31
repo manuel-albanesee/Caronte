@@ -72,6 +72,37 @@ test('una copia invariata non apre un grant su un altro run o per richiesta dive
   assert.equal(state.readGrant(dir), null);
 });
 
+test('pubblicazione v3 e binding con autorità host simulata', t => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const state = require('../.claude/routing/state.cjs'), delivery = require('../.claude/routing/delivery.cjs');
+  const admissions = require('../.claude/routing/formal/admission.cjs');
+  const { digestOf } = require('../.claude/routing/formal/config.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'admission-publish-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.equal(require('node:child_process').spawnSync('git', ['init', '-q'], { cwd: root }).status, 0);
+  const dir = state.stateDir(root), id = '00000000-0000-0000-0000-000000000001';
+  const event = { session_id: 'session', tool_use_id: 'req', tool_input: { subagent_type: 'x', prompt: 'host' } };
+  const request = { id, session: event.session_id, requestId: event.tool_use_id, requestDigest: digestOf({ id, session: 'session', profile: 'x', prompt: 'host' }) };
+  const cert = { ...certificate, reviewId: id }, context = { root, event }, binding = { runId: 'run', taskId: 's', revision: 1, solutionDigest: h };
+  const publish = () => delivery.publishCertifiedGrant(dir, request, context, cert, () => [], () => {}, binding);
+  assert.throws(publish, { code: 'FV_ADMISSION_UNTRUSTED' });
+  assert.equal(state.readGrant(dir), null);
+  t.mock.method(admissions, 'readAuthority', () => ({ host: { root } }));
+  t.mock.method(admissions, 'revalidateProtectedReference', () => ({ host: { root, identity: { requestDigest: request.requestDigest } } }));
+  assert.throws(() => delivery.publishCertifiedGrant(dir, request, context, cert, () => { throw Error('premessa mutata'); }, () => {}, binding), /premessa mutata/);
+  assert.equal(state.readGrant(dir), null);
+  const grant = publish();
+  assert.equal(grant.schemaVersion, 3);
+  assert.deepEqual(grant.admission, cert);
+  assert.deepEqual(state.readGrant(dir).admission, cert);
+  const dispatch = require('../.claude/routing/formal/dispatch-state.cjs').read(dir, grant.generation);
+  assert.equal(dispatch.runId, cert.runId);
+  assert.equal(dispatch.solutionDigest, cert.solutionDigest);
+  assert.throws(() => delivery.publishCertifiedGrant(dir, { ...request, requestDigest: 'b'.repeat(64) }, context, cert, () => [], () => {}, binding), { code: 'FV_CONFLICT' });
+  assert.deepEqual(state.readGrant(dir).admission, cert);
+  state.release(dir, id);
+});
+
 test('il controllo host fallisce chiuso senza registro protetto', t => {
   const delivery = require('../.claude/routing/delivery.cjs');
   const admissions = require('../.claude/routing/formal/admission.cjs');
