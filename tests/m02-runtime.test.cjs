@@ -59,6 +59,16 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   assert.equal(built.runId, 'run');
   assert.equal(built.reviewId, a.id);
   assert.equal(built.solutionDigest, solution.digest);
+  const identity = { session: 's', requestId: 'a', profile,
+    requestDigest: require('../.claude/routing/formal/config.cjs').digestOf({ id: a.id, session: 's', profile, prompt: 'fixture' }) };
+  assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+  const output = path.join(r.root, 'src/a.js');
+  const oldOutput = fs.existsSync(output) ? fs.readFileSync(output) : null;
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, 'modifica legittima');
+  assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+  assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), /Baseline superata/);
+  if (oldOutput === null) fs.rmSync(output); else fs.writeFileSync(output, oldOutput);
   const changedRequest = delivery.buildHostAdmission(r.root, a.id, { ...event('a'), session_id: 'other' }, '.icm/run/run.json', 'a');
   assert.equal(admission.matchesAdmission(built, changedRequest), false);
   assert.equal(admission.matchesAdmission(built, { ...built, runId: 'other-run' }), false);

@@ -330,12 +330,12 @@ function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_
   if (spec.profile !== input.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
 }
 // Solo la risorsa locale "main" è mappata dall'host: alias arbitrari non identificano worktree reali.
-function checkScheduleRequest(root, spec, event, stage, current, requestedInputs = [], requestedCapabilities = []) {
+function checkScheduleRequest(root, spec, profile, stage, current, requestedInputs = [], requestedCapabilities = []) {
   const task = current.input.effectivePlan.tasks.find(item => item.stage === stage.id);
   const choice = task && current.solution.schedule.witness[task.taskId];
   const fail = (code, message) => { throw Object.assign(Error(message), { code }); };
   if (!task || !choice) fail('FV_SCHEDULE_INVALID', 'Task della soluzione assente.');
-  if (choice.profile !== event.tool_input.subagent_type || choice.profile !== spec.profile)
+  if (choice.profile !== profile || choice.profile !== spec.profile)
     fail('FV_DISPATCH_PROFILE', 'Profilo del worker diverso dalla soluzione.');
   const actual = fs.realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim());
   if (actual !== fs.realpathSync(root) || task.worktreeId !== 'main')
@@ -398,17 +398,30 @@ function checkAdmissionSnapshot(snapshot) {
 // Costruisce un valore diagnostico dai dati osservati nel processo host. Non
 // registra né autorizza: il canale chiamante deve autenticare l'evento.
 function buildHostAdmission(root, reviewId, event, manifest, stageId) {
-  const icm = require('./icm.cjs');
   const repo = locate(root), spec = load(repo, reviewId);
   requireOrchestrator(spec, event);
+  const request = requestOf(reviewId, event);
+  return buildAdmissionFromIdentity(repo.root, reviewId, { ...request, profile: event.tool_input.subagent_type }, manifest, stageId, true);
+}
+// Il chiamante deve ottenere identity dal record protetto; questo calcolo non è autorità.
+function buildAdmissionFromIdentity(root, reviewId, identity, manifest, stageId, checkBaseline = false) {
+  const icm = require('./icm.cjs');
+  const repo = locate(root), spec = load(repo, reviewId);
   requireUnreviewed(repo, reviewId);
   const run = icm.loadRun(repo.root, manifest);
   const stage = run.data.stages.find(item => item.id === stageId);
   if (!stage) throw Error('Fase sconosciuta.');
+  const resolved = name => {
+    const file = icm.filePath(repo.root, name);
+    return fs.existsSync(file) ? fs.realpathSync(file) : file;
+  };
+  const outputs = new Set([...stage.outputs, ...spec.files].map(resolved));
+  if ([stage.contract, ...stage.inputs].some(name => outputs.has(resolved(name))))
+    throw Object.assign(Error('Input e output sovrapposti senza snapshot distinto.'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
   const current = read(path.join(run.stateDir, 'schedule-active.json'));
   const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stageId, current);
-  checkScheduleRequest(repo.root, spec, event, stage, current);
-  if (spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata.');
+  checkScheduleRequest(repo.root, spec, identity.profile, stage, current);
+  if (checkBaseline && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata.');
   const task = current.input.effectivePlan.tasks.find(item => item.stage === stageId);
   if (!task || current.input.effectivePlan.tasks.filter(item => item.stage === stageId).length !== 1) throw Error('Task della soluzione non univoco.');
   const binding = { runId: current.solution.schedule.runId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
@@ -418,7 +431,7 @@ function buildHostAdmission(root, reviewId, event, manifest, stageId) {
     released: predecessor => require('./formal/dispatch-state.cjs').isReleased(repo.state, binding, predecessor),
   });
   if (readiness.code !== 'FV_DISPATCH_READY') throw Object.assign(Error('Dispatch non pronto.'), { code: readiness.code });
-  const request = requestOf(reviewId, event);
+  const request = identity;
   const files = [...new Set([stage.contract, ...stage.inputs])].sort();
   const inputs = files.map(name => [name, fs.readFileSync(icm.filePath(repo.root, name, true)).toString('base64')]);
   const receipts = stage.dependsOn.map(id => {
@@ -446,7 +459,7 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
   if (scheduleRef) {
     const current = JSON.parse(fs.readFileSync(path.join(scheduleRef.run.stateDir, 'schedule-active.json'), 'utf8'));
     require('./formal/planner.cjs').checkSchedulePremises(scheduleRef.run, scheduleRef.stage.id, current);
-    checkScheduleRequest(root, spec, event, scheduleRef.stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+    checkScheduleRequest(root, spec, event.tool_input.subagent_type, scheduleRef.stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
     preparedSnapshot = prepareAdmissionSnapshot(repo.root, id, path.relative(repo.root, scheduleRef.run.manifest), scheduleRef.stage.id, request.requestDigest);
     require('./formal/admission.cjs').requireGrantReady({ root: repo.root, reviewId: id, event,
       manifest: path.relative(repo.root, scheduleRef.run.manifest), stageId: scheduleRef.stage.id });
@@ -472,7 +485,7 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
       scheduleBinding = { runId: current.solution.schedule.runId, taskId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
       scheduleCheck = () => {
         const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
-        checkScheduleRequest(root, spec, event, stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+        checkScheduleRequest(root, spec, event.tool_input.subagent_type, stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
         const stages = new Map(current.input.effectivePlan.tasks.map(item => [item.taskId, item.stage]));
         const result = require('./formal/dispatch.cjs').readiness(current.input, taskId, {
           passed: predecessor => stages.has(predecessor) && require('./icm.cjs').valid(fresh, stages.get(predecessor)).ok,
@@ -1144,6 +1157,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, buildHostAdmission, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, buildHostAdmission, buildAdmissionFromIdentity, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };

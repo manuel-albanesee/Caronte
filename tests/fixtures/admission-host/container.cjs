@@ -93,6 +93,14 @@ if (process.argv[2] === 'host') {
   }
   const certificate = JSON.parse(fs.readFileSync('/work/certificate.json', 'utf8'));
   const record = admission.readAuthority(certificate, context);
+  assert.equal(record.schemaVersion, 2);
+  assert.equal(record.host.identity.profile, args.event.tool_input.subagent_type);
+  assert.equal(record.host.identity.requestId, args.event.tool_use_id);
+  assert.equal(admission.revalidateProtectedReference(certificate).digest, record.digest);
+  const contractFile = root + '/contract.md', original = fs.readFileSync(contractFile);
+  fs.writeFileSync(contractFile, 'changed');
+  assert.throws(() => admission.revalidateProtectedReference(certificate));
+  fs.writeFileSync(contractFile, original);
   assert.throws(() => admission.requireGrantReady(context), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
   assert.throws(() => admission.readAuthority(certificate, { ...context, event: { ...args.event, injected: true } }), { code: 'FV_ADMISSION_MISMATCH' });
   const file = base + '/admissions/' + record.digest + '.json';

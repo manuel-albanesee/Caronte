@@ -28,11 +28,11 @@ module.exports = { validateAdmission, parseAdmission, matchesAdmission };
 const HOST_REGISTRY = '/etc/caronte/formal/admissions';
 const eventDigest = event => digestOf(JSON.parse(JSON.stringify(event)));
 const sameKeys = (value, names) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join(',') === names.split(',').sort().join(',');
-function readAuthority(expected, context) {
+function readProtectedRecord(expected) {
   const fs = require('node:fs'), path = require('node:path');
   const { trustedHostPath } = require('./effects.cjs');
   const checked = validateAdmission(expected);
-  if (!checked.ok || !context || typeof context !== 'object') throw Object.assign(Error('Contesto host assente o non valido.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  if (!checked.ok) throw Object.assign(Error('Contesto host assente o non valido.'), { code: 'FV_ADMISSION_UNTRUSTED' });
   if (![HOST_REGISTRY, __filename, require.resolve('../delivery.cjs'), require.resolve('./effects.cjs'), require.resolve('./config.cjs')].every(trustedHostPath)) throw Object.assign(Error('Registro o runtime delle ammissioni non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
   const file = path.join(HOST_REGISTRY, checked.digest + '.json');
   if (!trustedHostPath(file)) throw Object.assign(Error('Ammissione non affidabile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
@@ -40,18 +40,42 @@ function readAuthority(expected, context) {
   try { parsed = parseStrictJson(fs.readFileSync(file, 'utf8'), { maxBytes: 16384, maxDepth: 4 }); }
   catch { throw Object.assign(Error('Ammissione non disponibile.'), { code: 'FV_ADMISSION_UNTRUSTED' }); }
   const record = parsed.value, host = record?.host;
-  if (!parsed.ok || !sameKeys(record, 'schemaVersion,admission,host') || record.schemaVersion !== 1 ||
-      !sameKeys(host, 'root,reviewId,manifest,stageId,eventDigest') || !matchesAdmission(record.admission, checked.admission))
+  const legacy = record?.schemaVersion === 1 && sameKeys(host, 'root,reviewId,manifest,stageId,eventDigest');
+  const current = record?.schemaVersion === 2 && sameKeys(host, 'root,reviewId,manifest,stageId,eventDigest,identity') &&
+    sameKeys(host.identity, 'session,requestId,requestDigest,profile') && id(host.identity.session) && id(host.identity.requestId) &&
+    id(host.identity.profile) && hash(host.identity.requestDigest) && host.identity.session === checked.admission.session &&
+    host.identity.requestId === checked.admission.requestId;
+  if (!parsed.ok || !sameKeys(record, 'schemaVersion,admission,host') || !(legacy || current) ||
+      !matchesAdmission(record.admission, checked.admission))
     throw Object.assign(Error('Registro di ammissione non valido.'), { code: 'FV_ADMISSION_MISMATCH' });
+  if (typeof host.root !== 'string' || !path.isAbsolute(host.root) || host.reviewId !== checked.admission.reviewId ||
+      host.stageId !== checked.admission.stageId || typeof host.manifest !== 'string' || !hash(host.eventDigest))
+    throw Object.assign(Error('Riferimenti host non validi.'), { code: 'FV_ADMISSION_MISMATCH' });
+  return { ...checked, host, schemaVersion: record.schemaVersion };
+}
+function readAuthority(expected, context) {
+  const fs = require('node:fs');
+  if (!context || typeof context !== 'object') throw Object.assign(Error('Contesto host assente o non valido.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  const checked = readProtectedRecord(expected), host = checked.host;
   try {
     if (fs.realpathSync(context.root) !== host.root || context.reviewId !== host.reviewId || context.manifest !== host.manifest ||
         context.stageId !== host.stageId || eventDigest(context.event) !== host.eventDigest) throw Error('mismatch');
   } catch { throw Object.assign(Error('Contesto diverso da quello attestato dall’host.'), { code: 'FV_ADMISSION_MISMATCH' }); }
   // La verifica degli input è eseguita dal broker come UID worker. La loro
   // rivalidazione prima dell'uso rimane vincolata al ciclo M03.03.
-  return { ...checked, host };
+  return checked;
 }
 module.exports.readAuthority = readAuthority;
+// Non usa l'evento del worker. I valori vengono letti soltanto dal registro
+// amministrativo; i record storici senza identità non permettono la ripresa.
+function revalidateProtectedReference(expected) {
+  const checked = readProtectedRecord(expected), host = checked.host;
+  if (checked.schemaVersion !== 2) throw Object.assign(Error('Identità host non disponibile.'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  const rebuilt = require('../delivery.cjs').buildAdmissionFromIdentity(host.root, host.reviewId, host.identity, host.manifest, host.stageId);
+  if (!matchesAdmission(expected, rebuilt)) throw Object.assign(Error('Premesse host cambiate.'), { code: 'FV_ADMISSION_STALE' });
+  return checked;
+}
+module.exports.revalidateProtectedReference = revalidateProtectedReference;
 // Host-only entry: the builder runs without administrative privileges, so a
 // repository-controlled Git filter or config cannot execute as root.
 function registerAuthority(root, reviewId, event, manifest, stageId, workerUid, workerGid) {
@@ -90,7 +114,14 @@ function registerAuthority(root, reviewId, event, manifest, stageId, workerUid, 
   const checked = parseAdmission(child.stdout);
   if (!checked.ok) throw denied();
   let record;
-  try { record = canonicalize({ schemaVersion: 1, admission: checked.admission, host: { root: fs.realpathSync(root), reviewId, manifest, stageId, eventDigest: eventDigest(event) } }); }
+  try {
+    const profile = event.tool_input.subagent_type, prompt = event.tool_input.prompt ?? '';
+    const identity = { session: event.session_id, requestId: event.tool_use_id,
+      requestDigest: digestOf({ id: reviewId, session: event.session_id, profile, prompt: String(prompt) }), profile };
+    if (!id(identity.session) || !id(identity.requestId) || !id(profile) || identity.session !== checked.admission.session ||
+        identity.requestId !== checked.admission.requestId) throw denied();
+    record = canonicalize({ schemaVersion: 2, admission: checked.admission, host: { root: fs.realpathSync(root), reviewId, manifest, stageId, eventDigest: eventDigest(event), identity } });
+  }
   catch { throw denied(); }
   const file = path.join(HOST_REGISTRY, checked.digest + '.json');
   const temp = path.join(HOST_REGISTRY, '.' + require('node:crypto').randomUUID() + '.tmp');
