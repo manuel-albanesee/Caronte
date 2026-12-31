@@ -31,8 +31,7 @@ if (process.argv[2] === 'host') {
     assert.ok(fs.existsSync(base + '/admission.sock'), 'broker socket non disponibile');
     runAs(1000, 'unauthorized');
     runAs(1001, 'orchestrator');
-    assert.equal(fs.readFileSync('/work/filter.uid', 'utf8').trim(), '1000');
-    assert.equal(fs.statSync('/work/filter.uid').uid, 1000);
+    assert.equal(fs.existsSync('/work/filter.uid'), false);
     runAs(1001, 'altered');
     const files = fs.readdirSync(base + '/admissions').filter(name => name.endsWith('.json'));
     assert.equal(files.length, 1);

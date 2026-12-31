@@ -26,6 +26,7 @@ if (process.argv[2] === 'host') {
   for (const name of ['routing', 'hooks']) fs.cpSync('/source/.claude/' + name, runtime + '/.claude/' + name, { recursive: true });
   for (const name of fs.readdirSync('/source').filter(name => name.endsWith('.cjs'))) fs.copyFileSync('/source/' + name, runtime + '/' + name);
   fs.cpSync('/tools', base + '/tools', { recursive: true });
+  fs.cpSync('/source/tools/formal-tools', runtime + '/tools/formal-tools', { recursive: true });
   rootTree(runtime); rootTree(base + '/tools');
   fs.writeFileSync(base + '/policy.json', JSON.stringify(require(runtime + '/.claude/routing/formal/config.cjs').installPolicy()), { mode: 0o644 });
   fs.mkdirSync(base + '/admissions', { mode: 0o755 }); fs.mkdirSync(base + '/admission-replay', { mode: 0o700 });
@@ -52,7 +53,7 @@ if (process.argv[2] === 'host') {
     assert.ok(fs.existsSync(base + '/admission.sock'));
     as(1000, 'worker-denied', env);
     as(1001, 'publish', env);
-    assert.equal(fs.readFileSync('/work/shared/filter.uid', 'utf8').trim(), '1000');
+    assert.equal(fs.existsSync('/work/shared/filter.uid'), false);
     as(1000, 'worker-after', env);
     console.log('protected-publication: ok');
   } finally { broker.kill('SIGTERM'); }
@@ -107,7 +108,7 @@ if (process.argv[2] === 'host') {
     const request = { id: args.reviewId, session: args.event.session_id, requestId: args.event.tool_use_id,
       requestDigest: config.digestOf({ id: args.reviewId, session: args.event.session_id, profile: args.event.tool_input.subagent_type, prompt: args.event.tool_input.prompt }) };
     const snapshot = delivery.prepareAdmissionSnapshot(root, args.reviewId, context.manifest, context.stageId, request.requestDigest);
-    fs.rmSync('/work/shared/filter.uid', { force: true });
+    assert.equal(fs.existsSync('/work/shared/filter.uid'), false);
     const digest = admission.requestBroker(context);
     const record = JSON.parse(fs.readFileSync(base + '/admissions/' + digest + '.json', 'utf8'));
     const authority = admission.readAuthority(record.admission, context); assert.equal(authority.digest, digest);

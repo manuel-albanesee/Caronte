@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const { ROOT, repo, put, delivery } = require('./helpers/light-lab.cjs');
+const { ROOT, repo, put, delivery, g } = require('./helpers/light-lab.cjs');
 const { protectedHost } = require('./helpers/protected-host.cjs');
 const icm = require('../.claude/routing/icm.cjs');
 const state = require('../.claude/routing/state.cjs');
@@ -35,6 +35,9 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   for (let i = 0; i < 10; i++) assert.equal(icm.consult(run, 'b', { requireAuthority: true }).outcome, 'waiting');
   assert.equal(fs.readFileSync(activeFile, 'utf8'), snapshot);
   assert.equal(icm.gate(run, 'a').id, 'a');
+  const sentinel = path.join(r.root, 'filter-sentinel');
+  put(r.root, '.gitattributes', 'src/a.js filter=probe\n');
+  g(r.root, ['config', 'filter.probe.clean', `printf executed > '${sentinel}'; printf constant`]);
   const plan = id => delivery.plan(r.root, { profile, files: ['src/' + id + '.js', ...(id === 'a' ? ['tests/a.test.cjs'] : [])], inputs: ['immutable.txt'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   const event = id => ({ session_id: 's', tool_use_id: id, tool_input: { subagent_type: profile, prompt: 'fixture' } });
   const a = plan('a'), b = plan('b'), c = plan('c');
@@ -49,7 +52,12 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const ambiguousPlan = delivery.plan(r.root, { profile, files: ['src/a.js'], inputs: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
   assert.throws(() => delivery.buildHostAdmission(r.root, ambiguousPlan.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
   const planFile = path.join(state.stateDir(r.root), a.id, 'plan.json');
+  assert.equal(fs.existsSync(sentinel), false);
   const savedPlan = fs.readFileSync(planFile, 'utf8'), oldPlan = JSON.parse(savedPlan);
+  const legacy = { ...oldPlan }; delete legacy.baselineVersion;
+  fs.writeFileSync(planFile, JSON.stringify(legacy));
+  assert.throws(() => delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64)), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
+  assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
   delete oldPlan.admissionInputVersion; delete oldPlan.admissionInputs;
   fs.writeFileSync(planFile, JSON.stringify(oldPlan));
   assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
@@ -83,6 +91,7 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   for (const edit of ['red', 'green']) {
     fs.writeFileSync(testOutput, edit);
     assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
+    assert.throws(() => delivery.checkAdmissionSnapshot(admissionSnapshot), { code: 'FV_ADMISSION_STALE' });
   }
   fs.writeFileSync(testOutput, oldTestOutput);
   put(r.root, 'immutable.txt', 'input mutato');
@@ -96,6 +105,7 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   fs.writeFileSync(output, 'seconda modifica legittima');
   assert.deepEqual(delivery.buildAdmissionFromIdentity(r.root, a.id, identity, '.icm/run/run.json', 'a'), built);
   assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), /Baseline superata/);
+  assert.equal(fs.existsSync(sentinel), false);
   if (oldOutput === null) fs.rmSync(output); else fs.writeFileSync(output, oldOutput);
   const changedRequest = delivery.buildHostAdmission(r.root, a.id, { ...event('a'), session_id: 'other' }, '.icm/run/run.json', 'a');
   assert.equal(admission.matchesAdmission(built, changedRequest), false);
