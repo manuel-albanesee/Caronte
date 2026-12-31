@@ -151,7 +151,6 @@ function parseGrant(raw) {
     const grant = legacyGrant(parsed.value);
     if (grant) return grant;
   } else if (validateGrant(parsed.value).ok && canonicalize(parsed.value) === raw) {
-    if (parsed.value.schemaVersion === 3) require('./formal/admission.cjs').readAuthority(parsed.value.admission);
     return parsed.value;
   }
   throw uncertain('active.json ha un formato non riconosciuto.');
@@ -332,6 +331,7 @@ function sameRequest(grant, request) {
     throw new StateError('FV_CONFLICT', 'Esiste già una delega aperta per REVIEW_ID ' + grant.id + ' non ancora presa da un worker: un secondo permesso non è ammesso. Chiudila con review ' + grant.id + ' (o discard se è isolata) e prepara un nuovo piano.');
   }
   if ((grant.schemaVersion === 3 || request.admission) && canonicalize(grant.admission ?? null) !== canonicalize(request.admission ?? null)) throw new StateError('FV_CONFLICT', 'La decisione di ammissione è cambiata.');
+  if ((request.generation !== undefined && request.generation !== grant.generation) || (request.revision !== undefined && request.revision !== grant.revision)) throw new StateError('FV_CONFLICT', 'Generazione o revisione della delega cambiata.');
   if (grant.requestDigest !== request.requestDigest) {
     throw new StateError('FV_CONFLICT', 'Conflitto: la stessa richiesta (' + request.requestId + ') è arrivata con un contenuto diverso; prepara una nuova delega.');
   }
@@ -348,6 +348,7 @@ function authorize(dir, request, validate, verify = () => {}, binding = null) {
       const mine = grant.id === request.id && grant.session === request.session && !grant.agent;
       if (!mine) throw Error('Chiudi la delega scrivibile precedente con review ' + grant.id + '.');
       sameRequest(grant, request);
+      if (grant.schemaVersion === 3) require('./formal/admission.cjs').readAuthority(grant.admission);
       return null;
     }
     const generation = nextGeneration(registry);
@@ -375,7 +376,7 @@ function upgraded(grant, registry) {
   return { schemaVersion: 2, id: grant.id, session: grant.session, generation: nextGeneration(registry), revision: 0, requestId: LEGACY, requestDigest: sha256(grant.id + ':' + grant.session) };
 }
 function requireSameGrant(grant, seen) {
-  if (grant?.id === seen.id && grant.generation === seen.generation && grant.session === seen.session && canonicalize(grant.admission ?? null) === canonicalize(seen.admission ?? null)) return;
+  if (grant?.id === seen.id && grant.generation === seen.generation && grant.revision === seen.revision && grant.session === seen.session && grant.schemaVersion === seen.schemaVersion && canonicalize(grant.admission ?? null) === canonicalize(seen.admission ?? null)) return;
   throw new StateError('FV_STALE', 'La delega è cambiata durante il controllo (generazione ' + seen.generation + '): il permesso non è concesso.');
 }
 function bindChange(grant, registry, agent) {
@@ -405,6 +406,9 @@ function begin(dir, seen, agent, op = null, verify = () => {}) {
     try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
     requireSameGrant(grant, seen);
     requireNotClosing(grant);
+    // M03.03 deve fornire e rivalidare il contesto host prima dell'uso.
+    // Senza contesto readAuthority nega: leggere o chiudere il grant non lo autorizza.
+    if (grant.schemaVersion === 3) require('./formal/admission.cjs').readAuthority(grant.admission);
     if (!op && grant.agent === agent) return null;
     const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
     return op ? withOperation(change, op) : change;

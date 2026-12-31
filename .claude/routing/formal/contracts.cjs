@@ -49,7 +49,8 @@ function agentFits(value) {
   if (present && !text(value.agent)) return false;
   return value.phase === 'DRAINING' || present === (value.phase === 'BOUND');
 }
-// Delega v2: campi esatti.
+// v2 non contiene ammissione; v3 lega il certificato completo a richiesta e generazione.
+// In entrambi i formati sono ammessi solo i campi dichiarati.
 function validateGrant(value) {
   if (!plain(value)) return { ok: false, field: '' };
   const wrong = Object.entries(GRANT_FIELDS).find(([name, valid]) => !Object.hasOwn(value, name) || !valid(value[name]));
