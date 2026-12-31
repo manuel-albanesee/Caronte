@@ -71,3 +71,12 @@ test('una copia invariata non apre un grant su un altro run o per richiesta dive
   assert.throws(() => state.authorize(dir, { ...request, requestDigest: 'b'.repeat(64) }, () => [], () => {}, { runId: 'run', taskId: 'a', revision: 0, solutionDigest: h }), { code: 'FV_ADMISSION_MISMATCH' });
   assert.equal(state.readGrant(dir), null);
 });
+
+test('il controllo host fallisce chiuso senza registro protetto', t => {
+  const delivery = require('../.claude/routing/delivery.cjs');
+  const admissions = require('../.claude/routing/formal/admission.cjs');
+  t.mock.method(delivery, 'buildHostAdmission', () => certificate);
+  // Il controllo di registrazione reale è coperto dalla prova a UID separati.
+  // La funzione chiusa non espone un'opzione per aggirare la rilettura.
+  assert.throws(() => admissions.requireGrantReady({ root: '/nonexistent' }), { code: 'FV_ADMISSION_UNTRUSTED' });
+});

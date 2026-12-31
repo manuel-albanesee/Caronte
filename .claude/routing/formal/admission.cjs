@@ -109,3 +109,12 @@ function registerAuthority(root, reviewId, event, manifest, stageId, workerUid, 
   finally { if (fd !== undefined) fs.closeSync(fd); try { fs.unlinkSync(temp); } catch {} }
 }
 module.exports.registerAuthority = registerAuthority;
+
+// The current grant format cannot preserve and revalidate this context. Never
+// issue a grant after a successful preflight until that lifecycle is wired.
+function requireGrantReady(context) {
+  const candidate = require('../delivery.cjs').buildHostAdmission(context.root, context.reviewId, context.event, context.manifest, context.stageId);
+  readAuthority(candidate, context);
+  throw Object.assign(Error('Grant certificato non ancora disponibile.'), { code: 'FV_ADMISSION_GRANT_UNAVAILABLE' });
+}
+module.exports.requireGrantReady = requireGrantReady;

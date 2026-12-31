@@ -54,6 +54,7 @@ if (process.argv[2] === 'host') {
   const args = JSON.parse(fs.readFileSync('/work/request.json', 'utf8'));
   const context = { root, reviewId: args.reviewId, event: args.event, manifest: '.icm/run/run.json', stageId: 'a' };
   const record = admission.readAuthority(certificate, context);
+  assert.throws(() => admission.requireGrantReady(context), { code: 'FV_ADMISSION_GRANT_UNAVAILABLE' });
   assert.throws(() => admission.readAuthority(certificate, { ...context, event: { ...args.event, injected: true } }), { code: 'FV_ADMISSION_MISMATCH' });
   const file = base + '/admissions/' + record.digest + '.json';
   assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /fixture/);

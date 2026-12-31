@@ -63,6 +63,10 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   assert.notEqual(changedInput.inputDigest, built.inputDigest);
   put(r.root, 'contract.md', 'contratto');
   const auth = (p, id) => delivery.authorize(r.root, p.id, event(id), () => ({}), { run, stage: stages.find(s => s.id === id), solution });
+  assert.throws(() => auth(a, 'a'), { code: 'FV_ADMISSION_UNTRUSTED' });
+  assert.equal(state.readGrant(state.stateDir(r.root)), null);
+  // Il resto isola le precedenze M02 dalla guardia M03.
+  t.mock.method(admission, 'requireGrantReady', () => {});
   assert.throws(() => auth(b, 'b'), { code: 'FV_DISPATCH_WAIT' });
   auth(a, 'a');
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1100);

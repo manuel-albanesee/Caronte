@@ -407,6 +407,8 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
     const current = JSON.parse(fs.readFileSync(path.join(scheduleRef.run.stateDir, 'schedule-active.json'), 'utf8'));
     require('./formal/planner.cjs').checkSchedulePremises(scheduleRef.run, scheduleRef.stage.id, current);
     checkScheduleRequest(root, spec, event, scheduleRef.stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+    require('./formal/admission.cjs').requireGrantReady({ root: repo.root, reviewId: id, event,
+      manifest: path.relative(repo.root, scheduleRef.run.manifest), stageId: scheduleRef.stage.id });
   }
   // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
   let scheduleCheck = () => {}, scheduleBinding = null;
