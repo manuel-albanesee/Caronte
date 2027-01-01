@@ -33,4 +33,4 @@ function enumerate({ variables, operators, samples, target, maxCandidates = 1000
   }
   return { status: 'exhausted', count, maxCandidates };
 }
-module.exports = { enumerate, validateCandidate };
+module.exports = { enumerate, validateCandidate, ...require('./budget-enumerate.cjs') };

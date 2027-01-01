@@ -1,0 +1,285 @@
+TAP version 13
+# Subtest: F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000
+ok 1 - F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000
+  ---
+  duration_ms: 4.077399
+  type: 'test'
+  ...
+# Subtest: F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata
+ok 2 - F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata
+  ---
+  duration_ms: 0.775021
+  type: 'test'
+  ...
+# Subtest: F07 T17: report registra a quota zero, avvisa e non nega mai
+ok 3 - F07 T17: report registra a quota zero, avvisa e non nega mai
+  ---
+  duration_ms: 28.693585
+  type: 'test'
+  ...
+# Subtest: F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto
+ok 4 - F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto
+  ---
+  duration_ms: 28.59123
+  type: 'test'
+  ...
+# Subtest: F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto
+ok 5 - F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto
+  ---
+  duration_ms: 0.719417
+  type: 'test'
+  ...
+# Subtest: F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato
+ok 6 - F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato
+  ---
+  duration_ms: 0.561338
+  type: 'test'
+  ...
+# Subtest: F07 T17: annullamento solo con prova di mancato uso
+ok 7 - F07 T17: annullamento solo con prova di mancato uso
+  ---
+  duration_ms: 0.520747
+  type: 'test'
+  ...
+# Subtest: F07 T17: consumo oltre quota registrato per intero e ammissioni sospese
+ok 8 - F07 T17: consumo oltre quota registrato per intero e ammissioni sospese
+  ---
+  duration_ms: 18.120524
+  type: 'test'
+  ...
+# Subtest: F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati
+ok 9 - F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati
+  ---
+  duration_ms: 4.680711
+  type: 'test'
+  ...
+# Subtest: F07 T17: transcript incompleto addebita almeno la quota
+ok 10 - F07 T17: transcript incompleto addebita almeno la quota
+  ---
+  duration_ms: 0.592475
+  type: 'test'
+  ...
+# Subtest: F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive
+ok 11 - F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive
+  ---
+  duration_ms: 54.169406
+  type: 'test'
+  ...
+# Subtest: F07 T17: il registro contiene solo hash e numeri
+ok 12 - F07 T17: il registro contiene solo hash e numeri
+  ---
+  duration_ms: 20.882817
+  type: 'test'
+  ...
+# Subtest: F07 T17: la compattazione conserva totali, invarianti e messaggi contati
+ok 13 - F07 T17: la compattazione conserva totali, invarianti e messaggi contati
+  ---
+  duration_ms: 20.085022
+  type: 'test'
+  ...
+# Subtest: F07 T17: due worktree dello stesso repository condividono il registro
+ok 14 - F07 T17: due worktree dello stesso repository condividono il registro
+  ---
+  duration_ms: 41.890411
+  type: 'test'
+  ...
+# Subtest: F07 T17: limite abbassato vale subito, limite alzato no
+ok 15 - F07 T17: limite abbassato vale subito, limite alzato no
+  ---
+  duration_ms: 35.934404
+  type: 'test'
+  ...
+# Subtest: F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
+ok 16 - F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
+  ---
+  duration_ms: 2540.436832
+  type: 'test'
+  ...
+# Subtest: F07 T17: registri vecchi rimossi, quello corrente no
+ok 17 - F07 T17: registri vecchi rimossi, quello corrente no
+  ---
+  duration_ms: 24.242096
+  type: 'test'
+  ...
+# Subtest: F07 T17: quote e messaggi di diniego
+ok 18 - F07 T17: quote e messaggi di diniego
+  ---
+  duration_ms: 18.526021
+  type: 'test'
+  ...
+# Subtest: F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no
+ok 19 - F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no
+  ---
+  duration_ms: 0.566535
+  type: 'test'
+  ...
+# Subtest: F07 T17: consumo senza prenotazione addebitato per intero, una volta sola
+ok 20 - F07 T17: consumo senza prenotazione addebitato per intero, una volta sola
+  ---
+  duration_ms: 0.426434
+  type: 'test'
+  ...
+# Subtest: F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano
+ok 21 - F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano
+  ---
+  duration_ms: 0.58281
+  type: 'test'
+  ...
+# Subtest: F07 T17: fine di un worker senza messaggi trattiene la quota
+ok 22 - F07 T17: fine di un worker senza messaggi trattiene la quota
+  ---
+  duration_ms: 0.215836
+  type: 'test'
+  ...
+# Subtest: F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni
+ok 23 - F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni
+  ---
+  duration_ms: 0.333935
+  type: 'test'
+  ...
+# Subtest: F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale
+ok 24 - F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale
+  ---
+  duration_ms: 0.158379
+  type: 'test'
+  ...
+# Subtest: F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo
+ok 25 - F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo
+  ---
+  duration_ms: 15.422768
+  type: 'test'
+  ...
+# Subtest: F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione
+ok 26 - F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione
+  ---
+  duration_ms: 18.580539
+  type: 'test'
+  ...
+# Subtest: la soglia distingue > da >= e la regola esistente risolve
+ok 27 - la soglia distingue > da >= e la regola esistente risolve
+  ---
+  duration_ms: 2.364712
+  type: 'test'
+  ...
+# Subtest: una bozza del modello non approva né congela
+ok 28 - una bozza del modello non approva né congela
+  ---
+  duration_ms: 0.51626
+  type: 'test'
+  ...
+# Subtest: host congela e avvia il generatore con snapshot in sola lettura
+ok 29 - host congela e avvia il generatore con snapshot in sola lettura
+  ---
+  duration_ms: 125.773725
+  type: 'test'
+  ...
+# Subtest: dominio, guardie, ammissione, rifiuto, totalità e unicità con Z3 reale
+ok 30 - dominio, guardie, ammissione, rifiuto, totalità e unicità con Z3 reale
+  ---
+  duration_ms: 349.551894
+  type: 'test'
+  ...
+# Subtest: diagnostiche distinte per vuoto, rifiuto totale e relazione sottodeterminata
+ok 31 - diagnostiche distinte per vuoto, rifiuto totale e relazione sottodeterminata
+  ---
+  duration_ms: 640.625503
+  type: 'test'
+  ...
+# Subtest: output mancante e guardia irraggiungibile impediscono avanzamento
+ok 32 - output mancante e guardia irraggiungibile impediscono avanzamento
+  ---
+  duration_ms: 498.158426
+  type: 'test'
+  ...
+# Subtest: snapshot incompleto e riferimenti a output nel dominio rifiutati prima del solver
+ok 33 - snapshot incompleto e riferimenti a output nel dominio rifiutati prima del solver
+  ---
+  duration_ms: 8.302673
+  type: 'test'
+  ...
+# Subtest: B01: modello tracciato, tutti gli obblighi e testimoni con Z3 reale
+ok 34 - B01: modello tracciato, tutti gli obblighi e testimoni con Z3 reale
+  ---
+  duration_ms: 1981.042445
+  type: 'test'
+  ...
+# Subtest: B01: ogni fonte alterata viene rifiutata
+ok 35 - B01: ogni fonte alterata viene rifiutata
+  ---
+  duration_ms: 2.21803
+  type: 'test'
+  ...
+# Subtest: specifica tipata: nomi irrisolti, tipi errati e operatori ignoti sono rifiutati
+ok 36 - specifica tipata: nomi irrisolti, tipi errati e operatori ignoti sono rifiutati
+  ---
+  duration_ms: 4.259404
+  type: 'test'
+  ...
+# Subtest: note e ordine chiavi non cambiano identità; duplicati JSON rifiutati
+ok 37 - note e ordine chiavi non cambiano identità; duplicati JSON rifiutati
+  ---
+  duration_ms: 1.078309
+  type: 'test'
+  ...
+# Subtest: dichiarazioni incomplete e frame su input sono rifiutati
+ok 38 - dichiarazioni incomplete e frame su input sono rifiutati
+  ---
+  duration_ms: 0.552414
+  type: 'test'
+  ...
+# Subtest: limiti, codice e operatori sono controllati prima della valutazione
+ok 39 - limiti, codice e operatori sono controllati prima della valutazione
+  ---
+  duration_ms: 1.718275
+  type: 'test'
+  ...
+# Subtest: variazioni semantiche cambiano identità
+ok 40 - variazioni semantiche cambiano identità
+  ---
+  duration_ms: 0.361616
+  type: 'test'
+  ...
+# Subtest: la revisione di budget è quella dichiarata dal piano
+ok 41 - la revisione di budget è quella dichiarata dal piano
+  ---
+  duration_ms: 2.088384
+  type: 'test'
+  ...
+# Subtest: 908 coppie sequenziali esaustive con limiti dichiarati
+ok 42 - 908 coppie sequenziali esaustive con limiti dichiarati
+  ---
+  duration_ms: 24.288105
+  type: 'test'
+  ...
+# Subtest: riproduce il log del pacchetto, incluso overrun e sospensione
+ok 43 - riproduce il log del pacchetto, incluso overrun e sospensione
+  ---
+  duration_ms: 140.952214
+  type: 'test'
+  ...
+# Subtest: stesso id e digest diverso è conflitto anche con quota uguale
+ok 44 - stesso id e digest diverso è conflitto anche con quota uguale
+  ---
+  duration_ms: 0.338812
+  type: 'test'
+  ...
+# Subtest: limite abbassato sotto gli impegni sospende le ammissioni
+ok 45 - limite abbassato sotto gli impegni sospende le ammissioni
+  ---
+  duration_ms: 12.627526
+  type: 'test'
+  ...
+# Subtest: il corpus pubblico rileva la mutazione della soglia
+ok 46 - il corpus pubblico rileva la mutazione della soglia
+  ---
+  duration_ms: 1.157799
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

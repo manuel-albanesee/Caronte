@@ -1,0 +1,25 @@
+{
+  "task": "F03.01.03",
+  "status": "verified_scoped",
+  "check": "ID FSR simulati, filtrati per catalogo, dominio e policy; nessuna chiamata FSR reale.",
+  "test": {
+    "command": "CARONTE_FORMAL_TOOLS=<verified-local-tools> node --test --test-reporter=tap tests/f0301-catalog.test.cjs tests/f03-enumerate.test.cjs",
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    ".claude/routing/factory/catalog.cjs": "262081114f2bf99fdc1c035737ad39e2cb43e6a8dda016d74b8481f8c84a79d0",
+    "tests/f0301-catalog.test.cjs": "18db6b390bd0dd37f3cc1093715243065471007e87275fad6b1e7aca7e44d80c",
+    "tests/f03-enumerate.test.cjs": "ac68ca50d5a2700058bf0e6c9bd3bd3dac2559b507bbbfd3f8b6848b71af8085",
+    "formal/synthesis/enumerate.cjs": "3aa9fdbcd6f76c727d494d32fd7b94bff31292ce260ffac516555431f840932a",
+    "fsr-mcp.cjs": "d9180ad954b16ab9cce7ace71bf3aaaac5d9b93b85134b40240bbb9b765c4f4b",
+    "evidence/F03.01/test.log": "52d86bfe44b283f1f8bf2f4247cf71b3e4d226e13350dbf5e1f138b1c1f2368e",
+    "evidence/F03.01/LIMITI.md": "571d62102a613eadff26717f24a6622e9de48b4a351a48703d8a794d61c08fab"
+  },
+  "z3": {
+    "version": "Z3 version 4.13.3 - 64 bit",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+  },
+  "limitations": "Vedi evidence/F03.01/LIMITI.md; M03/M04 parziali; nessuna attivazione produzione."
+}

@@ -1,0 +1,26 @@
+{
+  "task": "F03.02.03",
+  "status": "verified_scoped",
+  "check": "Scarto dei casi noti senza fusione per equivalenza sui campioni.",
+  "test": {
+    "command": "HOME=<dedicated-home> PATH=<dedicated-node-path> CARONTE_FORMAL_TOOLS=<verified-local-tools> node --test --test-reporter=tap tests/f0302-budget.test.cjs tests/f03-enumerate.test.cjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    "formal/synthesis/enumerate.cjs": "f581cb71ac215cf27025b6f132fe521334b13869bb2aada7d666aa4f8b157f6c",
+    "formal/synthesis/budget-enumerate.cjs": "e683660550d79c1b84738e598e8136dd3739286e0d214b379b5e6a6433c67d6c",
+    "formal/synthesis/corpus/guard-equivalent.smt2": "dcc7709adc2e9b8fab3450c98819babc77c85ee4b5ddd1ec77fe6aa713e980ea",
+    "formal/synthesis/corpus/strict-boundary.smt2": "6597fd21881ba3248e97e46873f64bc231cd15da52c14aa8d8bf754b8a2abba0",
+    "tests/f0302-budget.test.cjs": "c3b6edb57622e13aae1cdd00f95e5cc1f7088b85e6175f339b2ae4d543e24d78",
+    "tests/f03-enumerate.test.cjs": "ac68ca50d5a2700058bf0e6c9bd3bd3dac2559b507bbbfd3f8b6848b71af8085",
+    "evidence/F03.02/test.log": "d2d69819499d939d064bbde5799a5b2ca8e6bea53ea4c5ccb5601dfd5deafc14",
+    "evidence/F03.02/LIMITI.md": "56b0adee3ce737cf3ddc9f0ff7ea62dd16921b8d0257388847b3cbef137b51d5"
+  },
+  "z3": {
+    "version": "Z3 version 4.13.3 - 64 bit",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+  },
+  "limitations": "Vedi evidence/F03.02/LIMITI.md; nessuna attivazione produzione."
+}

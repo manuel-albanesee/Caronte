@@ -104,12 +104,12 @@ function indexStages(plan, manifest) {
 }
 
 // Senza un piano dichiarato ogni fase del manifest è un task che scrive nel worktree principale.
-function derivePlan(manifest) {
+function derivePlan(manifest, profilesByStage = {}) {
   return {
     schemaVersion: PLAN_VERSION, planId: manifest.runId,
     tasks: manifest.stages.map(stage => ({
       taskId: stage.id, dependsOn: stage.dependsOn, duration: 1, worktreeId: 'main', access: 'write',
-      allowedProfiles: [stage.profile ?? 'orchestratore'], stage: stage.id,
+      allowedProfiles: stage.profile ? [stage.profile] : [...(profilesByStage[stage.id] ?? [])], stage: stage.id,
     })),
   };
 }
@@ -225,11 +225,11 @@ module.exports = { validatePlan, indexStages, derivePlan, compilePlan, witnessOf
 
 // Interseca soltanto le scelte dichiarate con manifest e catalogo autorizzato.
 function constrainProfiles(plan, manifest, authorizedProfiles) {
-  const authorized = new Set(authorizedProfiles);
   const stages = new Map(manifest.stages.map(stage => [stage.id, stage]));
   const tasks = [];
   for (const task of plan.tasks) {
     const stage = stages.get(task.stage);
+    const authorized = new Set(Array.isArray(authorizedProfiles) ? authorizedProfiles : (authorizedProfiles[task.stage] ?? []));
     const choices = task.allowedProfiles.filter(name => authorized.has(name) && (!stage?.profile || stage.profile === name));
     if (!choices.length) return { ok: false, code: 'FV_PROFILE_EMPTY', stageId: task.stage, taskId: task.taskId };
     tasks.push({ ...task, dependsOn: [...task.dependsOn], allowedProfiles: choices });

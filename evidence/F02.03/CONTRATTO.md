@@ -1,0 +1,9 @@
+# F02.03 — esempio locale e limiti
+
+L'esempio usa `createProperty`, `compileRefinement` e `solveRefinement` F02.01/02. Il contratto proposizionale dichiara normalizzazione, decisione, uguaglianza al limite, verifica indipendente e integrazione come obblighi booleani; ciascuno ha quattro ruoli statici. La congiunzione del contratto fa sì che togliere l'uguaglianza lasci un controesempio, anche se il DAG residuo è valido e SAT. Non si dimostra qui la semantica aritmetica del budget né che tali fasi eseguano codice: i significati e le dipendenze sono dichiarati dalla fixture. La prova indipendente è una separazione statica di task, non un'attestazione di indipendenza o di esecuzione.
+
+Il planner Z3 reale restituisce `FV_PLAN_SAT` con costo unitario per tutti i task e `FV_PLAN_UNSAT` con una unità in meno. La decomposizione priva dell'uguaglianza restituisce invece `FV_COVERAGE`. La soddisfacibilità è relativa alle formule dichiarate, non una certificazione funzionale del sistema budget.
+
+`checkRefinementSolution` confronta il digest del piano, il digest della policy contenente revisione e compilazione e l'integrità del digest dello schedule. Il controllo locale rifiuta una soluzione della revisione precedente; non autentica la soluzione, non ricostruisce né rivalida il testimone rispetto a premesse fidate e non implementa invalidazione persistente, concorrenza o enforcement operativo. Il chiamante deve fornire compilazione corrente e soluzione già verificata. Soluzione ripetuta stabile nell'ambiente del test, non unicità del testimone fra versioni di Z3.
+
+Nessuna pubblicazione di schedule di produzione, grant o esecuzione. La suite storica pubblica una schedule soltanto in una directory temporanea di test. M03 e M04 sono parziali; nessuna attestazione end-to-end o autorizzazione di produzione.

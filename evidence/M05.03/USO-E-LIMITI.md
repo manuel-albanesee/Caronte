@@ -1,0 +1,7 @@
+# M05.03: anteprima, materializzazione e ICM
+
+`node caronte.cjs factory preview intenzione.json` restituisce JSON con piano, capacità dichiarate, revisione Git HEAD, stato e diff dei file interessati rispetto a HEAD e percorsi degli output previsti. Il diff riguarda modifiche già presenti: la ricetta non genera contenuti previsionali. I file non tracciati sono segnalati dallo stato, non inclusi nel diff. La preview richiede Z3 e un repository Git; non scrive nel progetto nella prova inclusa.
+
+`node caronte.cjs factory materialize intenzione.json` ricompila, valida e crea una directory esclusiva. Stampa il percorso del manifest, utilizzabile con i normali comandi ICM, ad esempio `node .claude/routing/icm.cjs gate <manifest> <fase>` e `check` con gli stessi argomenti. La materializzazione non esegue fasi né concede autorità. Il nome deterministico impedisce la sovrascrittura della stessa compilazione; input cambiati producono una nuova identità. Il comando CLI ricompila l'intenzione attuale, non conferma una preview salvata né vincola HEAD. L'API `materialize` confronta la compilazione fornita con quella corrente e controlla gli snapshot durante la copia.
+
+Le prove coprono due processi concorrenti e una catena manuale equivalente con gate/check/valid ICM effettivi. La fixture usa policy e ambiente locali, non attesta l'ammissione host, identità del reviewer, isolamento, sicurezza contro processi esterni ostili o il lifecycle produttivo. M03 e M04 rimangono parziali; nessuna attivazione di produzione. Non sono stati aggiunti shell o writer a PTC.
