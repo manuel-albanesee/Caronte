@@ -1,0 +1,19 @@
+{
+  "id": "M01.02.02",
+  "revision": "c2d5453e5991993a604a70fd29ea167e2b34a941",
+  "revision_note": "Revisione di partenza; output, log e ricevuta ICM identificati da SHA-256.",
+  "inputs": [
+    "evidence/M01.02.01/receipt.json",
+    "evidence/F00.03.02/receipt.json",
+    "tests/m01-profiles.test.cjs"
+  ],
+  "output": "evidence/M01.02.02/risultato.md",
+  "sha256": "98a6ea2c4e168779d226545652bda3ec9dadac8b15f9e1971e1c452037e869a7",
+  "proof": "set -o pipefail; HOME=\"$PWD/../dedicated-home\" node --test --test-reporter=spec tests/m01-profiles.test.cjs tests/m01-stage-index.test.cjs tests/plan.test.cjs tests/planner-z3.test.cjs tests/policy.test.cjs | sed -E 's/ \\([0-9.]+ms\\)//; s/^ℹ duration_ms .*/ℹ duration_ms [redacted]/'",
+  "log": "evidence/M01.02.02/test.log",
+  "log_sha256": "5edd3f477ebf1f21da026d7e1d8659be5e0a000c3ee58688a41a74acfbbdc2ec",
+  "icm_receipt": ".icm/m01-profili/.state-m01_profili/02_m01_02.json",
+  "icm_receipt_sha256": "3769a88749e1f7c3ca21e19b5ecea2b19e289ce9066164d05c35c0e6e13275a4",
+  "icm_command": "HOME=\"$PWD/../dedicated-home\" node .claude/routing/icm.cjs check .icm/m01-profili/run.json 02_m01_02",
+  "outcome": "passed: 80 test, 0 falliti, 0 saltati; fase ICM pass"
+}

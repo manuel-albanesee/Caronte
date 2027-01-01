@@ -1,0 +1,21 @@
+{
+  "id": "F00.01.03",
+  "revision": "3e75385c92f4087710bbfc8c6dff5f47db46571d",
+  "inputs": [
+    "evidence/M00S.03.04/receipt.json",
+    "evidence/M00S.03.04/LIMITI.md",
+    "evidence/M00.02.05/receipt.json",
+    "formal/criteria/properties.json",
+    ".claude/routing/criteria-proof.cjs",
+    "tests/criteria-outcome.test.cjs",
+    "tests/criteria-proof.test.cjs",
+    "tests/criteria-red.test.cjs",
+    "evidence/F00.01.02/receipt.json"
+  ],
+  "output": "formal/synthesis/inventario.md",
+  "sha256": "cd1171cba584617cb296a66c04f5c009fef1b790d5a1ce6b630a8a926d4e9694",
+  "proof": "HOME=\"$PWD/../dedicated-home\" node --test tests/synthesis-budget.test.cjs tests/budget.test.cjs tests/criteria-outcome.test.cjs tests/criteria-proof.test.cjs tests/criteria-red.test.cjs tests/formal-criteria.test.cjs && HOME=\"$PWD/../dedicated-home\" node --test tests/f00-inventory.test.cjs",
+  "log": "evidence/F00.01.04/test.log",
+  "outcome": "passed: 226 test, nessuno saltato; criterio documentale superato",
+  "limitations": "Nessuna prova di raffinamento Lean–JS; responsabili proposti non assegnati. Check ICM M00S.03.04 locale pendente; prova Docker mirata CI passata, job complessivo fallito."
+}

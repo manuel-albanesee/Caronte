@@ -12,7 +12,6 @@ const state = require('../state.cjs');
 const SCHEMA = 1;
 const KEEP_CLOSED = 256;
 const MAX_BYTES = 8 * 1024 * 1024;
-const DAY = 86400000;
 const OPEN = ['held', 'unknown'];
 const EVIDENCE = ['misurato', 'stimato'];
 const KIND_SHARE = { delega: 1, continuazione: 2 };
@@ -55,9 +54,9 @@ function refusalOf(ledger, quota) {
   return ledger.consumed + ledger.reserved + quota > ledger.limit ? 'denied' : null;
 }
 // Con enforce una quota eccedente è negata; altrimenti si registra a quota zero, così il consumo resta osservabile.
-function reserve(ledger, { id, digest, kind, quota, at }, { enforce }) {
+function reserve(ledger, { id, digest, kind, quota, at }, { enforce, rejectClosed = false }) {
   const known = ledger.records[id];
-  if (known) return unchanged(ledger, known.digest === digest ? 'idempotent' : 'conflict');
+  if (known) return unchanged(ledger, known.digest === digest && (!rejectClosed || known.phase === 'held') ? 'idempotent' : 'conflict');
   if (!isCount(quota)) return unchanged(ledger, 'denied');
   const reason = refusalOf(ledger, quota);
   if (reason && enforce) return unchanged(ledger, reason);
@@ -196,25 +195,19 @@ function parseLedger(text, run) {
 function load(file, run) {
   return fs.existsSync(file) ? parseLedger(fs.readFileSync(file, 'utf8'), run) : null;
 }
-function removeOld(dir, retentionDays, now) {
-  for (const name of fs.readdirSync(dir)) {
-    const file = path.join(dir, name);
-    if (name.endsWith('.json') && fs.statSync(file).mtimeMs < now - retentionDays * DAY) fs.rmSync(file, { force: true });
-  }
-}
+// Nessuna cancellazione temporale o compattazione automatica: conservare identità e impegni fino a una procedura sicura.
 // Applica una transizione allo snapshot sotto lock. Ritorna { outcome, summary }; senza cambiamenti non scrive.
 function update(root, session, config, change) {
   const run = runKey(session), dir = ledgerDir(root), file = path.join(dir, run + '.json');
   return state.withLock(file + '.lock', stillMine => {
     const stored = load(file, run);
-    if (!stored) removeOld(dir, config.auditRetentionDays, Date.now());
     const base = stored ?? emptyLedger(run, config.budgetLimitTokens);
     // Un limite più basso vale subito; con impegni già oltre il nuovo limite le ammissioni si sospendono.
     const limit = Math.min(base.limit, config.budgetLimitTokens);
     const current = { ...base, limit, suspended: base.suspended ?? excessOf({ ...base, limit }) };
     const { ledger, outcome } = change(current, run);
     if (ledger !== current || limit !== base.limit) {
-      state.writeAtomic(file, canonicalize({ ...compact(ledger), revision: base.revision + 1 }), stillMine);
+      state.writeAtomic(file, canonicalize({ ...ledger, revision: base.revision + 1 }), stillMine);
     }
     return { outcome, summary: summarize(ledger) };
   }, { timeoutMs: config.lockWaitMs });
@@ -233,11 +226,11 @@ const DENIAL = {
 };
 // Prenota la quota di una delega o di una continuazione. In modalità reserve lancia se non è ammessa; in report ritorna
 // un avviso e non nega mai.
-function admit(root, { session, requestId, requestDigest, kind }, config) {
+function admit(root, { session, requestId, requestDigest, decisionDigest, kind }, config) {
   const enforce = config.budgetMode === 'reserve', quota = quotaFor(config, kind);
-  const request = run => ({ id: idOf(run, requestId), digest: hash('contenuto', requestDigest, kind), kind, quota, at: Date.now() });
+  const request = run => ({ id: idOf(run, requestId), digest: decisionDigest === undefined ? hash('contenuto', requestDigest, kind) : hash('contenuto-v2', requestDigest, decisionDigest, kind), kind, quota, at: Date.now() });
   let result;
-  try { result = update(root, session, config, (ledger, run) => reserve(ledger, request(run), { enforce })); } catch (error) {
+  try { result = update(root, session, config, (ledger, run) => reserve(ledger, request(run), { enforce, rejectClosed: true })); } catch (error) {
     if (enforce) throw error;
     return { outcome: 'uncertain', warning: 'Budget (report): registro non aggiornato. ' + error.message };
   }
@@ -247,8 +240,8 @@ function admit(root, { session, requestId, requestDigest, kind }, config) {
 }
 
 const configOf = root => loadPolicy({ root }).effective;
-// Un errore con un motivo noto prova che l'azione non è partita; ogni altro esito resta incerto e trattiene la quota.
-const refused = error => !error.code || (String(error.code).startsWith('FV_') && error.code !== 'FV_UNCERTAIN');
+// Solo una prova esplicita che precede il commit consente di annullare; ogni altro esito resta incerto.
+const refused = error => error?.budgetNotStarted === true;
 // Il registro non deve cambiare l'esito di un'azione già decisa: un suo errore qui lascia la quota trattenuta.
 function quietly(action) {
   try { return action(); } catch { return null; }

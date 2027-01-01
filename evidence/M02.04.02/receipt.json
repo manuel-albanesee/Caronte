@@ -1,0 +1,27 @@
+{
+  "id": "M02.04.02",
+  "revision": "6cf0b4996bda8d6fabc7436da9024251316b91e6",
+  "revision_note": "Revisione base; output nel commit contenente la ricevuta.",
+  "inputs": [
+    "evidence/M02.04.01/receipt.json",
+    ".claude/routing/autopilot.cjs",
+    ".claude/routing/formal/planner.cjs",
+    ".claude/routing/icm.cjs",
+    "tests/autopilot.test.cjs",
+    "tests/m02-runtime.test.cjs"
+  ],
+  "input_sha256": {
+    ".claude/routing/autopilot.cjs": "746f126a87877e030ee44d1b638831f5f56ba9134aa5fdf55d16bb75ea919c66",
+    ".claude/routing/formal/planner.cjs": "bf585f54ee2c39b7d327aaa1a4e296ea20784497fa9d51c80a6828f42ae01a85",
+    ".claude/routing/icm.cjs": "9153b45b86c2fe8d81b06385a8759d3c4a82d9616599fc0d726c546baf707d59",
+    "tests/autopilot.test.cjs": "04def227e096bf89c0a69f80967205f751e4b08f37bd0df336e1535a3b338472",
+    "tests/m02-runtime.test.cjs": "0da3fbb196ced71a5ee8e02384b2a5b121204e95cf3595f1a4a47a112436cc5d"
+  },
+  "output": "evidence/M02.04.02/risultato.md",
+  "sha256": "3f433fac6805dbcaf3d2a2bd151dab67c28c2b36e816c7522b46f434306c2962",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/autopilot.test.cjs tests/autopilot-hook.test.cjs tests/m02-runtime.test.cjs tests/m02-dispatch.test.cjs tests/m02-binding.test.cjs tests/m02-consult.test.cjs tests/dispatch-baseline.test.cjs tests/attempts-hook.test.cjs",
+  "log": "evidence/M02.04.02/test.log",
+  "log_sha256": "441431b82432e93a1001ace41c65ca9cdcbefdee11d00fbbb409a15fc653d4d3",
+  "outcome": "pass con limiti nel risultato",
+  "log_note": "Riepilogo TAP sanificato."
+}

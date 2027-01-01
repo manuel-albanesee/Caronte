@@ -1,0 +1,24 @@
+{
+  "id": "M03.01.01",
+  "revision": "a339c405e8399ae23cc870c3650d38cdcce1bb2e",
+  "revision_note": "Revisione base; output nel commit contenente la ricevuta.",
+  "inputs": [
+    "evidence/M02.04.04/receipt.json",
+    ".claude/routing/formal/admission.cjs",
+    "tests/m03-admission.test.cjs",
+    "tests/formal-contracts.test.cjs"
+  ],
+  "input_sha256": {
+    "evidence/M02.04.04/receipt.json": "7eae674d131b49ed58dc9de0eeac64bf7bc477cbec20d0ad19d18fa0a2b49f9a",
+    ".claude/routing/formal/admission.cjs": "118e38fe02605efec9c026754b09d2bd72c0aa7f6440a45adbeeeb787e19aa85",
+    "tests/m03-admission.test.cjs": "92d6704f1a0cbfd1ba94480b8be0a741a0fcc47bebe0274e701ad85875a420de",
+    "tests/formal-contracts.test.cjs": "d2026201e701bcdbc003b4bf7fbaba9fb1bb07f2b6ba4c702a051c0dea51a198"
+  },
+  "output": "evidence/M03.01.01/risultato.md",
+  "sha256": "58c280b45485897e80d9cc74063e86ce34eacf497c24cf7033271c60fe3be036",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/m03-admission.test.cjs tests/formal-effects.test.cjs tests/formal-contracts.test.cjs",
+  "log": "evidence/M03.01.01/test.log",
+  "log_sha256": "58657c31f0537eb4297319392bf02b6d152f8ef390c7a6f196a4905763eb9bcf",
+  "outcome": "pass",
+  "log_note": "Riepilogo sanificato; le prove non dimostrano i requisiti indicati come bloccati."
+}

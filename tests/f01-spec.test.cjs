@@ -16,3 +16,19 @@ test('note e ordine chiavi non cambiano identità; duplicati JSON rifiutati', ()
   assert.equal(parse(reordered).digest, a.digest);
   assert.throws(() => parseSpec('{"schemaVersion":1,"schemaVersion":1}'), /JSON non valido/);
 });
+test('dichiarazioni incomplete e frame su input sono rifiutati', () => {
+  const missing = spec(); missing.inputs = [{ type: 'nat' }]; assert.throws(() => parse(missing), /Dichiarazione/);
+  const frame = spec(); frame.frame = ['quota']; assert.throws(() => parse(frame), /Frame/);
+  const duplicate = spec(); duplicate.initialState.push({ name: 'quota', type: 'bool' }); assert.throws(() => parse(duplicate), /Dichiarazione/);
+});
+test('limiti, codice e operatori sono controllati prima della valutazione', () => {
+  const deep = spec(); let expr = { op: 'bool', value: true };
+  for (let i = 0; i < 35; i++) expr = { op: 'and', left: expr, right: { op: 'bool', value: true } };
+  deep.postconditions = [expr]; assert.throws(() => parse(deep));
+  const code = spec(); code.postconditions = [{ op: 'eval', value: 'process.exit()' }]; assert.throws(() => parse(code));
+  const overflow = spec(); overflow.termination = { op: 'nat', value: Number.MAX_SAFE_INTEGER + 1 }; assert.throws(() => parse(overflow));
+  assert.throws(() => parseSpec('x => x'));
+});
+test('variazioni semantiche cambiano identità', () => {
+  const x = spec(); const a = parse(x); x.termination.value = 1; assert.notEqual(parse(x).digest, a.digest);
+});

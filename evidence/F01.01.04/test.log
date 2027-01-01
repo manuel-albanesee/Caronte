@@ -1,0 +1,914 @@
+TAP version 13
+# Subtest: F02 T05: authorize rifiuta un subagent
+ok 1 - F02 T05: authorize rifiuta un subagent
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un evento senza sessione
+ok 2 - F02 T05: authorize rifiuta un evento senza sessione
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un worktree separato
+ok 3 - F02 T05: authorize rifiuta un worktree separato
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un profilo diverso
+ok 4 - F02 T05: authorize rifiuta un profilo diverso
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un evento senza input del tool
+ok 5 - F02 T05: authorize rifiuta un evento senza input del tool
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta una baseline superata
+ok 6 - F02 T05: authorize rifiuta una baseline superata
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: authorize rifiuta un piano già revisionato
+ok 7 - F02 T05: authorize rifiuta un piano già revisionato
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: discard rifiuta un piano non isolato e non chiude la delega
+ok 8 - F02 T05: discard rifiuta un piano non isolato e non chiude la delega
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: una copia isolata cambiata prima della delega viene rifiutata
+ok 9 - F02 T05: una copia isolata cambiata prima della delega viene rifiutata
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: con un worker già legato la copia può essere cambiata e una nuova delega ha il motivo giusto
+ok 10 - F02 T05: con un worker già legato la copia può essere cambiata e una nuova delega ha il motivo giusto
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: discard toglie la copia isolata e chiude la delega
+ok 11 - F02 T05: discard toglie la copia isolata e chiude la delega
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: review isolata riporta le modifiche e chiude la delega
+ok 12 - F02 T05: review isolata riporta le modifiche e chiude la delega
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: review isolata respinta (file fuori dal piano) salva il rifiuto e chiude la delega
+ok 13 - F02 T05: review isolata respinta (file fuori dal piano) salva il rifiuto e chiude la delega
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: enforceWorker non limita il coordinatore e nega la delega non ancora aperta
+ok 14 - F02 T05: enforceWorker non limita il coordinatore e nega la delega non ancora aperta
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T05: enforceWorker isolato: scrive solo nella copia, legge ma non i segreti
+ok 15 - F02 T05: enforceWorker isolato: scrive solo nella copia, legge ma non i segreti
+  ---
+  type: 'test'
+  ...
+# Subtest: due profili distinti passano stage, routing e authorize in fixture indipendenti
+ok 16 - due profili distinti passano stage, routing e authorize in fixture indipendenti
+  ---
+  type: 'test'
+  ...
+# Subtest: validate percorre fase, routing e autorizzazione senza sessione esterna
+ok 17 - validate percorre fase, routing e autorizzazione senza sessione esterna
+  ---
+  type: 'test'
+  ...
+# Subtest: specifica tipata: nomi irrisolti, tipi errati e operatori ignoti sono rifiutati
+ok 18 - specifica tipata: nomi irrisolti, tipi errati e operatori ignoti sono rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: note e ordine chiavi non cambiano identità; duplicati JSON rifiutati
+ok 19 - note e ordine chiavi non cambiano identità; duplicati JSON rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: dichiarazioni incomplete e frame su input sono rifiutati
+ok 20 - dichiarazioni incomplete e frame su input sono rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: limiti, codice e operatori sono controllati prima della valutazione
+ok 21 - limiti, codice e operatori sono controllati prima della valutazione
+  ---
+  type: 'test'
+  ...
+# Subtest: variazioni semantiche cambiano identità
+ok 22 - variazioni semantiche cambiano identità
+  ---
+  type: 'test'
+  ...
+# Subtest: la policy di installazione v2 richiede verifica e fallback in sola lettura
+ok 23 - la policy di installazione v2 richiede verifica e fallback in sola lettura
+  ---
+  type: 'test'
+  ...
+# Subtest: distingue host assente, invalido, v1 e v2 senza promuovere v1
+ok 24 - distingue host assente, invalido, v1 e v2 senza promuovere v1
+  ---
+  type: 'test'
+  ...
+# Subtest: canWrite richiede host v2 valido e enforce senza errori bloccanti
+ok 25 - canWrite richiede host v2 valido e enforce senza errori bloccanti
+  ---
+  type: 'test'
+  ...
+# Subtest: progetto ed ambiente non possono scegliere o modificare i vincoli host
+ok 26 - progetto ed ambiente non possono scegliere o modificare i vincoli host
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: JSON corrotto in observe e in enforce
+ok 27 - F02 T02: JSON corrotto in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: versione futura in observe e in enforce
+ok 28 - F02 T02: versione futura in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: chiave ripetuta al primo livello in observe e in enforce
+ok 29 - F02 T02: chiave ripetuta al primo livello in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: chiave ripetuta annidata in observe e in enforce
+ok 30 - F02 T02: chiave ripetuta annidata in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: chiave ripetuta con escape in observe e in enforce
+ok 31 - F02 T02: chiave ripetuta con escape in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: opzione sconosciuta in observe e in enforce
+ok 32 - F02 T02: opzione sconosciuta in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: opzione __proto__ in observe e in enforce
+ok 33 - F02 T02: opzione __proto__ in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: opzione toString in observe e in enforce
+ok 34 - F02 T02: opzione toString in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: planner off in observe e in enforce
+ok 35 - F02 T02: planner off in observe e in enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: F02 T02: una policy host non valida lascia i valori predefiniti
+ok 36 - F02 T02: una policy host non valida lascia i valori predefiniti
+  ---
+  type: 'test'
+  ...
+# Subtest: parseStrictJson: graffe, due punti e virgolette escaped nelle stringhe non confondono il parser
+ok 37 - parseStrictJson: graffe, due punti e virgolette escaped nelle stringhe non confondono il parser
+  ---
+  type: 'test'
+  ...
+# Subtest: parseStrictJson: chiavi ripetute in oggetti dentro array e dopo un oggetto chiuso
+ok 38 - parseStrictJson: chiavi ripetute in oggetti dentro array e dopo un oggetto chiuso
+  ---
+  type: 'test'
+  ...
+# Subtest: parseStrictJson: limite di 65536 byte
+ok 39 - parseStrictJson: limite di 65536 byte
+  ---
+  type: 'test'
+  ...
+# Subtest: parseStrictJson: profondità 4 ammessa, 5 rifiutata, con oggetti e array
+ok 40 - parseStrictJson: profondità 4 ammessa, 5 rifiutata, con oggetti e array
+  ---
+  type: 'test'
+  ...
+# Subtest: parseStrictJson: ingressi non validi non lanciano
+ok 41 - parseStrictJson: ingressi non validi non lanciano
+  ---
+  type: 'test'
+  ...
+# Subtest: validateConfig: bordi di ogni intero (min-1, min, max, max+1)
+ok 42 - validateConfig: bordi di ogni intero (min-1, min, max, max+1)
+  ---
+  type: 'test'
+  ...
+# Subtest: validateConfig: tipi errati e forma dell'oggetto
+ok 43 - validateConfig: tipi errati e forma dell'oggetto
+  ---
+  type: 'test'
+  ...
+# Subtest: validateConfig: valori validi di enum e boolean, scarti multipli in ordine
+ok 44 - validateConfig: valori validi di enum e boolean, scarti multipli in ordine
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: host e locale assenti usano i predefiniti con FV_POLICY_MISSING
+ok 45 - resolvePolicy: host e locale assenti usano i predefiniti con FV_POLICY_MISSING
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: host valido senza locale, nessuna diagnosi
+ok 46 - resolvePolicy: host valido senza locale, nessuna diagnosi
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: mode host observe locale enforce
+ok 47 - resolvePolicy: mode host observe locale enforce
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: mode host enforce locale observe
+ok 48 - resolvePolicy: mode host enforce locale observe
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: mode host observe locale off
+ok 49 - resolvePolicy: mode host observe locale off
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: mode host off locale observe
+ok 50 - resolvePolicy: mode host off locale observe
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: mode host observe locale observe
+ok 51 - resolvePolicy: mode host observe locale observe
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: mode host enforce locale off
+ok 52 - resolvePolicy: mode host enforce locale off
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: requireIsolation host false locale true
+ok 53 - resolvePolicy: requireIsolation host false locale true
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: requireIsolation host true locale false
+ok 54 - resolvePolicy: requireIsolation host true locale false
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: requireIsolation host true locale true
+ok 55 - resolvePolicy: requireIsolation host true locale true
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: requireIsolation host false locale false
+ok 56 - resolvePolicy: requireIsolation host false locale false
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetMode host report locale reserve
+ok 57 - resolvePolicy: budgetMode host report locale reserve
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetMode host reserve locale report
+ok 58 - resolvePolicy: budgetMode host reserve locale report
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetMode host reserve locale reserve
+ok 59 - resolvePolicy: budgetMode host reserve locale reserve
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: maxTasks host 10 locale 5
+ok 60 - resolvePolicy: maxTasks host 10 locale 5
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: maxTasks host 10 locale 11
+ok 61 - resolvePolicy: maxTasks host 10 locale 11
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: maxTasks host 10 locale 10
+ok 62 - resolvePolicy: maxTasks host 10 locale 10
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetLimitTokens host 100000 locale 50000
+ok 63 - resolvePolicy: budgetLimitTokens host 100000 locale 50000
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetLimitTokens host 100000 locale 200000
+ok 64 - resolvePolicy: budgetLimitTokens host 100000 locale 200000
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetLimitTokens host 100000 locale 100000
+ok 65 - resolvePolicy: budgetLimitTokens host 100000 locale 100000
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetSlots host 16 locale 8
+ok 66 - resolvePolicy: budgetSlots host 16 locale 8
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetSlots host 16 locale 32
+ok 67 - resolvePolicy: budgetSlots host 16 locale 32
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: budgetSlots host 16 locale 16
+ok 68 - resolvePolicy: budgetSlots host 16 locale 16
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: auditRetentionDays host 30 locale 29
+ok 69 - resolvePolicy: auditRetentionDays host 30 locale 29
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: auditRetentionDays host 30 locale 31
+ok 70 - resolvePolicy: auditRetentionDays host 30 locale 31
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: lockWaitMs host 0 locale 1
+ok 71 - resolvePolicy: lockWaitMs host 0 locale 1
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: maxReplans host 5 locale 0
+ok 72 - resolvePolicy: maxReplans host 5 locale 0
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: il locale più largo dei predefiniti torna al predefinito quando l'host non dice nulla
+ok 73 - resolvePolicy: il locale più largo dei predefiniti torna al predefinito quando l'host non dice nulla
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: il locale vale con host assente e le diagnosi hanno l'ordine host, locale, mancante, più largo
+ok 74 - resolvePolicy: il locale vale con host assente e le diagnosi hanno l'ordine host, locale, mancante, più largo
+  ---
+  type: 'test'
+  ...
+# Subtest: resolvePolicy: un campo locale fuori limite è scartato e usa l'host
+ok 75 - resolvePolicy: un campo locale fuori limite è scartato e usa l'host
+  ---
+  type: 'test'
+  ...
+# Subtest: canonicalize: vettori fissi
+ok 76 - canonicalize: vettori fissi
+  ---
+  type: 'test'
+  ...
+# Subtest: canonicalize: indipendente dall'ordine delle chiavi, undefined lancia
+ok 77 - canonicalize: indipendente dall'ordine delle chiavi, undefined lancia
+  ---
+  type: 'test'
+  ...
+# Subtest: policyDigest e digestOf: vettori sha256 fissi
+ok 78 - policyDigest e digestOf: vettori sha256 fissi
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: file host fuori dal root tramite hostPath
+ok 79 - loadPolicy: file host fuori dal root tramite hostPath
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: hostPath fiduciario o home, mai percorso da env
+ok 80 - loadPolicy: hostPath fiduciario o home, mai percorso da env
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: file host assente dà FV_POLICY_MISSING e riporta il percorso
+ok 81 - loadPolicy: file host assente dà FV_POLICY_MISSING e riporta il percorso
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: percorso relativo rifiutato con FV_IDENTITY
+ok 82 - loadPolicy: percorso relativo rifiutato con FV_IDENTITY
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: percorso dentro il root rifiutato, anche file assente e cartella "..foo"
+ok 83 - loadPolicy: percorso dentro il root rifiutato, anche file assente e cartella "..foo"
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: il link verso il root non aggira il divieto
+ok 84 - loadPolicy: il link verso il root non aggira il divieto
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: una directory al posto del file dà FV_CONFIG_PARSE
+ok 85 - loadPolicy: una directory al posto del file dà FV_CONFIG_PARSE
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: file host corrotto o con chiave doppia
+ok 86 - loadPolicy: file host corrotto o con chiave doppia
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: locale letta da .claude/formal.local.json, più restrittiva applicata
+ok 87 - loadPolicy: locale letta da .claude/formal.local.json, più restrittiva applicata
+  ---
+  type: 'test'
+  ...
+# Subtest: loadPolicy: locale illeggibile o corrotta
+ok 88 - loadPolicy: locale illeggibile o corrotta
+  ---
+  type: 'test'
+  ...
+# Subtest: profilo esplicito, catalogo e vincolo di classe sono intersecati prima del solve
+ok 89 - profilo esplicito, catalogo e vincolo di classe sono intersecati prima del solve
+  ---
+  type: 'test'
+  ...
+# Subtest: una lista vuota non inventa un profilo e identifica la fase
+ok 90 - una lista vuota non inventa un profilo e identifica la fase
+  ---
+  type: 'test'
+  ...
+# Subtest: un task read non può diventare write nella richiesta di consegna
+ok 91 - un task read non può diventare write nella richiesta di consegna
+  ---
+  type: 'test'
+  ...
+# Subtest: una fase senza classe è negata anche quando impone un profilo
+ok 92 - una fase senza classe è negata anche quando impone un profilo
+  ---
+  type: 'test'
+  ...
+# Subtest: il profilo imposto oltre il tetto della classe non è autorizzato
+ok 93 - il profilo imposto oltre il tetto della classe non è autorizzato
+  ---
+  type: 'test'
+  ...
+# Subtest: la soluzione ricontrolla il testimone e si separa dai dati mutabili
+ok 94 - la soluzione ricontrolla il testimone e si separa dai dati mutabili
+  ---
+  type: 'test'
+  ...
+# Subtest: identità canonica sensibile a revisione, profilo, costo e durata
+ok 95 - identità canonica sensibile a revisione, profilo, costo e durata
+  ---
+  type: 'test'
+  ...
+# Subtest: intersezione dei profili non inventa scelte e segnala la fase
+ok 96 - intersezione dei profili non inventa scelte e segnala la fase
+  ---
+  type: 'test'
+  ...
+# Subtest: pubblicazione verifica il vincitore e conserva la revisione sotto lock
+ok 97 - pubblicazione verifica il vincitore e conserva la revisione sotto lock
+  ---
+  type: 'test'
+  ...
+# Subtest: processi concorrenti convergono sul primo testimone pubblicato
+ok 98 - processi concorrenti convergono sul primo testimone pubblicato
+  ---
+  type: 'test'
+  ...
+# Subtest: la ripianificazione congela accesso, worktree, fase e risorsa
+ok 99 - la ripianificazione congela accesso, worktree, fase e risorsa
+  ---
+  type: 'test'
+  ...
+# Subtest: una richiesta di scrittura non modifica il permesso read del task
+ok 100 - una richiesta di scrittura non modifica il permesso read del task
+  ---
+  type: 'test'
+  ...
+# Subtest: rifiuta piano dichiarato e vincoli host invalidi
+ok 101 - rifiuta piano dichiarato e vincoli host invalidi
+  ---
+  type: 'test'
+  ...
+# Subtest: copie indipendenti e digest separati
+ok 102 - copie indipendenti e digest separati
+  ---
+  type: 'test'
+  ...
+# Subtest: una soluzione di un altro run non viene riutilizzata
+ok 103 - una soluzione di un altro run non viene riutilizzata
+  ---
+  type: 'test'
+  ...
+# Subtest: la corrispondenza rifiuta stage duplicati, sconosciuti, mancanti e ausiliari
+ok 104 - la corrispondenza rifiuta stage duplicati, sconosciuti, mancanti e ausiliari
+  ---
+  type: 'test'
+  ...
+# Subtest: le precedenze manifest devono esistere direttamente o transitivamente
+ok 105 - le precedenze manifest devono esistere direttamente o transitivamente
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: un piano completo è accettato così com'è
+ok 106 - F01 T18: un piano completo è accettato così com'è
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome
+ok 107 - F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: ogni campo del task sbagliato è rifiutato con campo e task
+ok 108 - F01 T18: ogni campo del task sbagliato è rifiutato con campo e task
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati
+ok 109 - F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: senza piano dichiarato ogni fase del manifest è un task
+ok 110 - F01 T18: senza piano dichiarato ogni fase del manifest è un task
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: il testo per Z3 è esatto e non contiene nomi del piano
+ok 111 - F01 T18: il testo per Z3 è esatto e non contiene nomi del piano
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: senza limiti di costo, conflitti o scadenze quei vincoli non compaiono
+ok 112 - F01 T18: senza limiti di costo, conflitti o scadenze quei vincoli non compaiono
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: dai valori di Z3 al testimone per task
+ok 113 - F01 T18: dai valori di Z3 al testimone per task
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: il validatore spiega ogni testimone sbagliato
+ok 114 - F01 T18: il validatore spiega ogni testimone sbagliato
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: validatore ed enumerazione concordano (due scrittori)
+ok 115 - F07 T18: validatore ed enumerazione concordano (due scrittori)
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: validatore ed enumerazione concordano (scadenza impossibile)
+ok 116 - F07 T18: validatore ed enumerazione concordano (scadenza impossibile)
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: validatore ed enumerazione concordano (catena con scadenza)
+ok 117 - F07 T18: validatore ed enumerazione concordano (catena con scadenza)
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: validatore ed enumerazione concordano (risorsa comune)
+ok 118 - F07 T18: validatore ed enumerazione concordano (risorsa comune)
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: validatore ed enumerazione concordano (costo)
+ok 119 - F07 T18: validatore ed enumerazione concordano (costo)
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: anche due task non vicini che scrivono nello stesso worktree sono esclusi
+ok 120 - F01 T18: anche due task non vicini che scrivono nello stesso worktree sono esclusi
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output
+ok 121 - F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: su Windows passa solo SystemRoot
+ok 122 - F07 T18: su Windows passa solo SystemRoot
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta
+ok 123 - F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano
+ok 124 - F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato
+ok 125 - F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: scadenza impossibile, poi valida, con Z3 vero
+ok 126 - F01 T18: scadenza impossibile, poi valida, con Z3 vero
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli
+ok 127 - F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo
+ok 128 - F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla
+ok 129 - F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via
+ok 130 - F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3
+ok 131 - F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3
+  ---
+  type: 'test'
+  ...
+# Subtest: M01.01: errori di corrispondenza distinti prima del solver
+ok 132 - M01.01: errori di corrispondenza distinti prima del solver
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: con le prenotazioni attive il limite di token entra nel piano
+ok 133 - F07 T18: con le prenotazioni attive il limite di token entra nel piano
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso
+ok 134 - F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta
+ok 135 - F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: ogni esito ha una spiegazione
+ok 136 - F01 T18: ogni esito ha una spiegazione
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: gate vero di icm.cjs e comando caronte formal plan
+ok 137 - F01 T18: gate vero di icm.cjs e comando caronte formal plan
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: inspect su file assente, JSON errato o piano non valido
+ok 138 - F01 T18: inspect su file assente, JSON errato o piano non valido
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi
+ok 139 - F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi
+  ---
+  type: 'test'
+  ...
+# Subtest: F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto
+ok 140 - F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto
+  ---
+  type: 'test'
+  ...
+# Subtest: F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1
+ok 141 - F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1
+  ---
+  type: 'test'
+  ...
+# Subtest: M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi
+ok 142 - M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi
+  ---
+  type: 'test'
+  ...
+# Subtest: M01.04: migra il contatore storico solo dopo un solve valido
+ok 143 - M01.04: migra il contatore storico solo dopo un solve valido
+  ---
+  type: 'test'
+  ...
+# Subtest: M01.04: due gate concorrenti pubblicano un unico testimone
+ok 144 - M01.04: due gate concorrenti pubblicano un unico testimone
+  ---
+  type: 'test'
+  ...
+# Subtest: policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
+ok 145 - policy.json obbligatorio; CARONTE_DELEGATION=off ignorato, valori ammessi balanced e strict
+  ---
+  type: 'test'
+  ...
+# Subtest: agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
+ok 146 - agent generici negati se esiste uno specialista; specialistsFor esclude generici, non installati e oltre il tetto
+  ---
+  type: 'test'
+  ...
+# Subtest: nessun agent specialista respinto per nome: vale il tetto di modello della classe
+ok 147 - nessun agent specialista respinto per nome: vale il tetto di modello della classe
+  ---
+  type: 'test'
+  ...
+# Subtest: agent di utente e plugin risolti dai file installati
+ok 148 - agent di utente e plugin risolti dai file installati
+  ---
+  type: 'test'
+  ...
+# Subtest: ROUTING obbligatorio e classe nota
+ok 149 - ROUTING obbligatorio e classe nota
+  ---
+  type: 'test'
+  ...
+# Subtest: salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
+ok 150 - salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata
+  ---
+  type: 'test'
+  ...
+# Subtest: una ricevuta ICM fallita della fase giustifica l'escalation
+ok 151 - una ricevuta ICM fallita della fase giustifica l'escalation
+  ---
+  type: 'test'
+  ...
+# Subtest: implementazione-haiku: al massimo 2 file e test mirato obbligatorio
+ok 152 - implementazione-haiku: al massimo 2 file e test mirato obbligatorio
+  ---
+  type: 'test'
+  ...
+# Subtest: ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
+ok 153 - ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega
+  ---
+  type: 'test'
+  ...
+# Subtest: il manifest ICM valida profile e class delle fasi
+ok 154 - il manifest ICM valida profile e class delle fasi
+  ---
+  type: 'test'
+  ...
+# Subtest: soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
+ok 155 - soglie del coordinatore: modifiche e letture oltre il limite negate, esenzioni e reset per turno e delega
+  ---
+  type: 'test'
+  ...
+# Subtest: classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
+ok 156 - classificazione deterministica e suggerimento di routing con obblighi e avviso FSR senza indice
+  ---
+  type: 'test'
+  ...
+# Subtest: T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
+ok 157 - T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata
+  ---
+  type: 'test'
+  ...
+# Subtest: T2 motivo: 19 caratteri negato, 20 ammesso
+ok 158 - T2 motivo: 19 caratteri negato, 20 ammesso
+  ---
+  type: 'test'
+  ...
+# Subtest: T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
+ok 159 - T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore
+  ---
+  type: 'test'
+  ...
+# Subtest: T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
+ok 160 - T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1
+  ---
+  type: 'test'
+  ...
+# Subtest: T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
+ok 161 - T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio
+  ---
+  type: 'test'
+  ...
+# Subtest: T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
+ok 162 - T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false
+  ---
+  type: 'test'
+  ...
+# Subtest: T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
+ok 163 - T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate
+  ---
+  type: 'test'
+  ...
+# Subtest: T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
+ok 164 - T16 con off: RIMEDIO via ICM ammesso, close non dipende dall'interruttore
+  ---
+  type: 'test'
+  ...
+# Subtest: T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
+ok 165 - T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente
+  ---
+  type: 'test'
+  ...
+# Subtest: T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
+ok 166 - T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti
+  ---
+  type: 'test'
+  ...
+# Subtest: T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
+ok 167 - T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette
+  ---
+  type: 'test'
+  ...
+# Subtest: T18 limiti haiku prima del gate: nessun light.json
+ok 168 - T18 limiti haiku prima del gate: nessun light.json
+  ---
+  type: 'test'
+  ...
+# Subtest: T19 settings.json del kit: solo CARONTE_LIGHT=off
+ok 169 - T19 settings.json del kit: solo CARONTE_LIGHT=off
+  ---
+  type: 'test'
+  ...
+# Subtest: funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
+ok 170 - funzioni estratte: needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkWriteLimits, mergeLight
+  ---
+  type: 'test'
+  ...
+# Subtest: checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
+ok 171 - checkModel: tetto, richiesta superiore, ESCALATION di 19 e 20 caratteri
+  ---
+  type: 'test'
+  ...
+# Subtest: stageContext e writeContext del hook
+ok 172 - stageContext e writeContext del hook
+  ---
+  type: 'test'
+  ...
+# Subtest: load: messaggi, motivo e modalità di ogni controllo
+ok 173 - load: messaggi, motivo e modalità di ogni controllo
+  ---
+  type: 'test'
+  ...
+# Subtest: requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
+ok 174 - requestedModelOver e requestedEffortOver: maggiore, uguale, ignoto, assente
+  ---
+  type: 'test'
+  ...
+# Subtest: checkModel: il testo include l'effort massimo solo se la classe lo ha
+ok 175 - checkModel: il testo include l'effort massimo solo se la classe lo ha
+  ---
+  type: 'test'
+  ...
+# Subtest: checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
+ok 176 - checkWriteLimits: modello ignoto, soglie assenti, test mancanti, file in eccesso
+  ---
+  type: 'test'
+  ...
+# Subtest: routingHint: prompt non valido, slash, dimensione e classe
+ok 177 - routingHint: prompt non valido, slash, dimensione e classe
+  ---
+  type: 'test'
+  ...
+# Subtest: inputMetadata: recinzioni, chiusure, duplicati e chiavi
+ok 178 - inputMetadata: recinzioni, chiusure, duplicati e chiavi
+  ---
+  type: 'test'
+  ...
+# Subtest: validate: coesistenza con ECC completo
+ok 179 - validate: coesistenza con ECC completo
+  ---
+  type: 'test'
+  ...
+# Subtest: validate: INPUT_FILES, isolamento web e registrazione architetto
+ok 180 - validate: INPUT_FILES, isolamento web e registrazione architetto
+  ---
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
+ok 181 - inputMetadata: chiusura rientrata e apertura con linguaggio, poi il metadato vero
+  ---
+  type: 'test'
+  ...
+1..181
+# tests 181
+# suites 0
+# pass 181
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

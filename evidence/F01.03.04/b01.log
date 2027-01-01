@@ -1,0 +1,39 @@
+{
+  "domain": {
+    "status": "sat",
+    "witness": "((|consumed| 0)\n (|reserved| 0)\n (|quota| 0)\n (|limit| 0)\n (|suspended| false))"
+  },
+  "guards": [
+    {
+      "name": "suspended",
+      "status": "sat",
+      "witness": "((|consumed| 0)\n (|reserved| 0)\n (|quota| 0)\n (|limit| 0)\n (|suspended| true))"
+    },
+    {
+      "name": "denied",
+      "status": "sat",
+      "witness": "((|consumed| 0)\n (|reserved| 0)\n (|quota| 1)\n (|limit| 0)\n (|suspended| false))"
+    },
+    {
+      "name": "accepted",
+      "status": "sat",
+      "witness": "((|consumed| 0)\n (|reserved| 0)\n (|quota| 0)\n (|limit| 0)\n (|suspended| false))"
+    }
+  ],
+  "admission": {
+    "status": "sat",
+    "witness": "((|consumed| 0)\n (|reserved| 0)\n (|quota| 0)\n (|limit| 0)\n (|suspended| false))"
+  },
+  "rejection": {
+    "status": "sat",
+    "witness": "((|consumed| 0)\n (|reserved| 0)\n (|quota| 1)\n (|limit| 0)\n (|suspended| false))"
+  },
+  "totality": {
+    "status": "unsat"
+  },
+  "uniqueness": {
+    "status": "unsat"
+  },
+  "diagnostics": [],
+  "pass": true
+}

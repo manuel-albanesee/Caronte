@@ -1,0 +1,26 @@
+{
+  "task": "F04.02.01",
+  "status": "verified_scoped",
+  "check": "Decodifica rigida e tipizzata nel dominio",
+  "test": {
+    "command": "node --test --test-reporter=tap tests/f0402-replay.test.cjs tests/f0401-oracle.test.cjs tests/f04-repair.test.cjs tests/f04-reservation.test.cjs (Z3 registrato in directory dedicata)",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    "formal/synthesis/replay.cjs": "21bc01ec5b9399c17d0b21d8d76d88509a93a048892ceb5de52dce7c6f89a507",
+    "formal/synthesis/check.cjs": "1d3f3b4339d614ba96417f9e411954debdb6126d3762fb4cf09315cb6cd36df5",
+    "tests/f0402-replay.test.cjs": "7edf710f8c12a5a45667a6de8e060168ec870a9cfe43f26b56914e4fe881b260",
+    "tests/fixtures/synthesis/strict.cjs": "07723ffc8ad34ce250e5f186cc6f3a1aeb5cfe84e664105c2e5582c2c83e4949",
+    "tests/fixtures/synthesis/inclusive.cjs": "08b3917f478c26456d9776ae083dc4e9b06783cdda3595b8eb84246b2aa76734",
+    "evidence/F04.02.04/results.json": "38b696056eca4a2bcc97fa175c69fac80cd6c9919cf792c911fd6be1576077bb",
+    "evidence/F04.02.04/test.log": "9b68c1c4e168f3b083b488c0615a901f9b20eacecb276287b3af10961e67e5bf",
+    "evidence/F04.02.04/LIMITI.md": "ead07ff4e6b0af3425ed7fb112b40d83f50a2cbc65a6621ca2ef3cb5b0a2cda3"
+  },
+  "z3": {
+    "version": "4.13.3",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+  },
+  "limits": "evidence/F04.02.04/LIMITI.md"
+}

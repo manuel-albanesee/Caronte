@@ -1,0 +1,1 @@
+Dominio e ipotesi dichiarati in formal/synthesis/scope.json: interi sicuri non negativi, somme sicure, quota zero ammessa, snapshot valido e coerente. Non si dimostra la validazione automatica dello snapshot.
