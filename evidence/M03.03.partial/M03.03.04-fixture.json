@@ -1,0 +1,31 @@
+{
+  "task": "M03.03.04",
+  "status": "partial",
+  "baseRevision": "a569c0c",
+  "outputs": {
+    "tests/m03-admission-publication-docker.test.cjs": "c1821464af89e6ca90e85e1143e95af1b537cd8c75822cc2e23e53b69206e494",
+    "tests/fixtures/admission-host/publication-container.cjs": "8bdb759e19541ee95082d6e8f7b42a46b0d6e2f17e87ccd2e342168ce535e38c",
+    "evidence/M03.03.partial/fixture-static.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/M03.03.partial/fixture-local.log": "511196e362a40aee550bbe477bddffc6c483a5af81bafae5d19310824c431723"
+  },
+  "tests": [
+    {
+      "command": "node --check tests/fixtures/admission-host/publication-container.cjs && node --check tests/m03-admission-publication-docker.test.cjs",
+      "result": "pass",
+      "log": "evidence/M03.03.partial/fixture-static.log"
+    },
+    {
+      "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m03-admission-publication-docker.test.cjs tests/m03-admission-docker.test.cjs tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 2,
+      "log": "evidence/M03.03.partial/fixture-local.log"
+    }
+  ],
+  "limitations": [
+    "Docker non installato: nuova fixture e fixture precedente non eseguite localmente; il risultato CI è pendente.",
+    "Il percorso di produzione è ancora bloccato; la fixture richiama la transizione separata con broker e Z3 reali.",
+    "La fixture non dimostra mediazione host autenticata per begin/complete né ripristino o replay idempotente.",
+    "Le tre regressioni attempts-hook restano aperte per broker non disponibile, come nel log red-green-attempts.log."
+  ]
+}

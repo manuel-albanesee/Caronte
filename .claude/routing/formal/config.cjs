@@ -115,8 +115,11 @@ function readSource(source, name) {
 }
 function resolvePolicy(hostSource, localSource, controlsVersion = CONTROLS_VERSION) {
   const host = readSource(hostSource, 'host'), local = readSource(localSource, 'locale');
-  const hostStatus = host.state === 'assente' ? 'missing' : host.state !== 'valida' ? 'invalid' :
-    hostSource.value.schemaVersion === PROTECTED_VERSION ? 'v2' : 'v1';
+  let hostStatus = 'missing';
+  if (host.state !== 'assente') {
+    hostStatus = 'invalid';
+    if (host.state === 'valida') hostStatus = hostSource.value.schemaVersion === PROTECTED_VERSION ? 'v2' : 'v1';
+  }
   const diagnostics = [...host.diagnostics, ...local.diagnostics];
   if (localSource?.ok && plainObject(localSource.value)) {
     for (const name of Object.keys(PROTECTED_FIELDS)) {
@@ -162,7 +165,7 @@ function insideRoot(root, file) {
   return rel.split(path.sep)[0] !== '..' && !path.isAbsolute(rel);
 }
 // La policy host deve avere un percorso assoluto fuori dal repository: un worker non deve poterla scrivere.
-function loadPolicy({ hostPath, root, env = process.env, home = os.userInfo().homedir }) {
+function loadPolicy({ hostPath, root, home = os.userInfo().homedir }) {
   const file = hostFile({ hostPath, home });
   const trusted = path.isAbsolute(file) && !insideRoot(root, file);
   const host = trusted ? readJsonFile(file) : failure('FV_IDENTITY', 'policy host');

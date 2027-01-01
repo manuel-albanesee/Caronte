@@ -15,6 +15,8 @@ const ROUTING = path.join(SRC, '.claude', 'routing');
 const delivery = require(path.join(ROUTING, 'delivery.cjs'));
 const state = require(path.join(ROUTING, 'state.cjs'));
 const { canonicalize } = require(path.join(ROUTING, 'formal', 'config.cjs'));
+const { protectedHost } = require('./helpers/protected-host.cjs');
+const protectedPreload = path.join(__dirname, 'helpers', 'protected-host-preload.cjs');
 
 const PROFILE = 'implementazione-haiku';
 const SESSION = 'sess';
@@ -72,8 +74,8 @@ async function until(condition, label, ms = WAIT_MS) {
 }
 
 function launch(barrier, name, root, op, payload, crash = 'none') {
-  const child = spawn(process.execPath, ['-e', CHILD, SRC, root, barrier, name, op, JSON.stringify(payload), crash],
-    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  const child = spawn(process.execPath, ['-r', protectedPreload, '-e', CHILD, SRC, root, barrier, name, op, JSON.stringify(payload), crash],
+    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env: { ...process.env, CARONTE_TEST_PROTECTED_HOME: os.userInfo().homedir } });
   const info = { name, out: '', err: '', exited: false };
   child.stdout.on('data', chunk => { info.out += chunk; });
   child.stderr.on('data', chunk => { info.err += chunk; });
@@ -129,6 +131,7 @@ const isActiveRead = file => {
 // ------------------------------------------------------------------ T03
 for (const [label, invert] of [['ordine normale', false], ['ordine invertito', true]]) {
   test('F01 T03: due processi, stesso profilo, un solo permesso (' + label + ')', async t => {
+    protectedHost(t);
     const root = gitRepo(t), barrier = barrierDir(t);
     authorizeP(root, plan(root));
     const results = await runBarrier(t, barrier, [
@@ -146,6 +149,7 @@ for (const [label, invert] of [['ordine normale', false], ['ordine invertito', t
 }
 
 test('F01 T03: arresto tra intent e scrittura, poi un solo permesso', async t => {
+  protectedHost(t);
   const root = gitRepo(t), barrier = barrierDir(t);
   authorizeP(root, plan(root));
   const before = grantOf(root);
@@ -162,6 +166,7 @@ test('F01 T03: arresto tra intent e scrittura, poi un solo permesso', async t =>
 
 // ------------------------------------------------------------------ T04
 test('F01 T04: due piani nello stesso worktree, una sola delega', async t => {
+  protectedHost(t);
   const root = gitRepo(t), barrier = barrierDir(t);
   const p = plan(root), q = plan(root);
   const results = await runBarrier(t, barrier, [
@@ -177,6 +182,7 @@ test('F01 T04: due piani nello stesso worktree, una sola delega', async t => {
 });
 
 test('F01 T04: worktree distinti hanno deleghe indipendenti', async t => {
+  protectedHost(t);
   const root = gitRepo(t), barrier = barrierDir(t);
   const parent = tempDir(t), second = path.join(parent, 'wt2');
   const added = spawnSync('git', ['worktree', 'add', '-q', '-b', 'wt2', second], { cwd: root, encoding: 'utf8', env: cleanEnv(), windowsHide: true });
@@ -214,11 +220,12 @@ function lateEvent(t, close) {
   assert.equal(permits(root, 'NEW'), true, 'il worker legittimo e negato');
   assert.equal(grantOf(root).agent, 'NEW');
 }
-test('F02 T05: evento tardivo dopo la review', t => lateEvent(t, (root, dir, p) => delivery.review(root, p.id)));
+test('F02 T05: evento tardivo dopo la review', t => { protectedHost(t); return lateEvent(t, (root, dir, p) => delivery.review(root, p.id)); });
 // Un piano isolato richiede la modalita di isolamento: qui si chiude con state.release, lo stesso passo che discard esegue.
-test('F02 T05: evento tardivo dopo discard', t => lateEvent(t, (root, dir, p) => state.release(dir, p.id)));
+test('F02 T05: evento tardivo dopo discard', t => { protectedHost(t); return lateEvent(t, (root, dir, p) => state.release(dir, p.id)); });
 
 test('F02 T05: review e nuova delega tra controllo e legame', t => {
+  protectedHost(t);
   const root = gitRepo(t);
   const p = plan(root);
   authorizeP(root, p, 'tu-p');
@@ -239,6 +246,7 @@ test('F02 T05: review e nuova delega tra controllo e legame', t => {
 // ------------------------------------------------------------------ T06
 const AUTH_CRASH = [['prima', 'before'], ['dopo', 'after']];
 test('F02 T06: arresto prima e dopo la scrittura', async t => {
+  protectedHost(t);
   for (const [label, crash] of AUTH_CRASH) {
     const root = gitRepo(t), barrier = barrierDir(t);
     const p = plan(root);
@@ -259,6 +267,7 @@ test('F02 T06: arresto prima e dopo la scrittura', async t => {
 });
 
 test('F02 T06: stessa richiesta ripetuta è idempotente', t => {
+  protectedHost(t);
   const root = gitRepo(t), p = plan(root);
   authorizeP(root, p, 'tu-1');
   const first = grantOf(root);
@@ -271,6 +280,7 @@ test('F02 T06: stessa richiesta ripetuta è idempotente', t => {
 });
 
 test('F02 T06: stesso id con contenuto diverso è un conflitto', t => {
+  protectedHost(t);
   const root = gitRepo(t), p = plan(root);
   authorizeP(root, p, 'tu-1', 'prompt uno');
   const first = grantOf(root);
@@ -282,6 +292,7 @@ test('F02 T06: stesso id con contenuto diverso è un conflitto', t => {
 });
 
 test('F02 T06: seconda delega con lo stesso REVIEW_ID negata', t => {
+  protectedHost(t);
   const root = gitRepo(t), p = plan(root);
   authorizeP(root, p, 'tu-1');
   const first = grantOf(root);
@@ -293,6 +304,7 @@ test('F02 T06: seconda delega con lo stesso REVIEW_ID negata', t => {
 });
 
 test('F02 T06: revisione manomessa', t => {
+  protectedHost(t);
   // a mano e non canonico: illeggibile, tutto negato, stato sospeso
   const root = gitRepo(t), p = plan(root), dir = stateDirOf(root);
   authorizeP(root, p, 'tu-1');

@@ -18,7 +18,7 @@ test('la soluzione valida non equivale a una decisione ammessa', () => {
  const input = { runId: 'r', revision: 1, declaredPlan: plan, effectivePlan: plan, manifest: { stages: ['a'] }, policy: { mode: 'enforce' }, hostConstraints: { costs: { x: 1 }, budget: 2 }, witness: { a: { start: 0, profile: 'x' } }, solverId: 'fixture', checkerVersion: '1', maxTasks: 10 };
  const solution = makeVerifiedPlan(input); input.witness.a.start = 7; assert.equal(solution.schedule.witness.a.start, 0);
  assert.equal(requireVerifiedPlan(solution), solution); assert.throws(() => requireVerifiedPlan(JSON.parse(JSON.stringify(solution))));
- assert.throws(() => makeVerifiedPlan(input), /Testimone non valido/); assert.throws(() => makeAdmittedDecision(solution), /non disponibile/);
+ assert.throws(() => makeVerifiedPlan(input), /Testimone non valido/); assert.throws(() => makeAdmittedDecision(solution), { code: 'FV_ADMISSION_UNTRUSTED' });
 });
 
 test('corpus separato: errori malformati respinti da entrambi i validatori', () => {
