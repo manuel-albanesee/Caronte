@@ -858,8 +858,9 @@ function stopOperations(root, event) {
 function enforceWorker(root, event) {
   if (event.agent_id) {
     const effects = require('./formal/effects.cjs');
-    try { effects.ensureEffect(root, event.tool_name); }
-    catch (error) { if (effects.classifyEffect(event.tool_name).protected) throw error; }
+    // Le letture non devono interrogare la guardia che revoca i grant in caso
+    // di degrado: la revoca è essa stessa una modifica dello stato.
+    if (effects.classifyEffect(event.tool_name).protected) effects.ensureEffect(root, event.tool_name);
   }
   if (!event.agent_id || routeSpecialProfile(root, event)) return;
   const strict = isolationStrict(root);
