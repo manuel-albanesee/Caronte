@@ -1,0 +1,30 @@
+{
+  "id": "M02.03.04",
+  "revision": "c0b02d33bb97539736dd04aa3fb29153ae72d26c",
+  "revision_note": "Commit base; modifiche e prove nel commit che contiene questa ricevuta.",
+  "inputs": [
+    "evidence/M02.02.04/receipt.json",
+    "evidence/F01.02.04/receipt.json",
+    ".claude/hooks/validate-agent-brief.cjs",
+    ".claude/routing/delivery.cjs",
+    ".claude/routing/icm.cjs",
+    "tests/dispatch-baseline.test.cjs",
+    "tests/m02-runtime.test.cjs",
+    "tests/attempts-hook.test.cjs"
+  ],
+  "input_sha256": {
+    ".claude/hooks/validate-agent-brief.cjs": "24492052e53ba076bc461e86d9818cd75e9fe607de7c529ada91a4ee609f98a5",
+    ".claude/routing/delivery.cjs": "186196069a04652f4de95fceef05260bcd74feded440f04a40d5641b441b0c9e",
+    ".claude/routing/icm.cjs": "c7b4a93f2c887d5d98e919539308d384a049c23479927468e73af8eb4dcbf7b9",
+    "tests/dispatch-baseline.test.cjs": "57d20b6550f35703347012e20903651fd5b65e89790eb93a04d7f6176b8324dc",
+    "tests/m02-runtime.test.cjs": "9b3430612056b3a9e6d3978c14324fd6390b15432bea2347be71c9f37de87510",
+    "tests/attempts-hook.test.cjs": "904f69d1f07f2f2e166b6f64fe06e0365d9cc056d52c069b143840ae4f5ce924"
+  },
+  "output": "evidence/M02.03.04/risultato.md",
+  "sha256": "a5a2138c2d1929dd761dfdffb794981b88228b4fbe1a182ad7f67e2ce215200b",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/dispatch-baseline.test.cjs tests/m02-runtime.test.cjs tests/m02-binding.test.cjs tests/m02-dispatch.test.cjs tests/m02-consult.test.cjs tests/formal-revocation.test.cjs tests/m01-profiles.test.cjs tests/m01-schedule.test.cjs tests/planner-z3.test.cjs tests/plan.test.cjs tests/attempts-hook.test.cjs",
+  "log": "evidence/M02.03.04/test.log",
+  "log_sha256": "4e6e38df96ff31ac9f0e92770b69dc1e6cff1f57e7d7a2df41b66f7d77b7acf7",
+  "outcome": "pass: suite 83 test; limiti nel risultato",
+  "log_note": "TAP ridotto a nomi e contatori; tempi e percorsi rimossi."
+}

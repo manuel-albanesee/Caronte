@@ -150,7 +150,9 @@ function parseGrant(raw) {
   if (parsed.value.schemaVersion === undefined) {
     const grant = legacyGrant(parsed.value);
     if (grant) return grant;
-  } else if (validateGrant(parsed.value).ok && canonicalize(parsed.value) === raw) return parsed.value;
+  } else if (validateGrant(parsed.value).ok && canonicalize(parsed.value) === raw) {
+    return parsed.value;
+  }
   throw uncertain('active.json ha un formato non riconosciuto.');
 }
 function readGrant(dir) {
@@ -317,7 +319,9 @@ function transition(dir, decide, options) {
     const grant = readGrant(dir);
     const change = decide(grant, registry);
     if (change) commit(dir, stillMine, grant, change);
-    return change ? change.next : grant;
+    const result = change ? change.next : grant;
+    if (options?.afterCommit) options.afterCommit(grant, change, result, stillMine);
+    return result;
   }, options);
 }
 
@@ -326,13 +330,15 @@ function sameRequest(grant, request) {
   if (grant.requestId !== request.requestId) {
     throw new StateError('FV_CONFLICT', 'Esiste già una delega aperta per REVIEW_ID ' + grant.id + ' non ancora presa da un worker: un secondo permesso non è ammesso. Chiudila con review ' + grant.id + ' (o discard se è isolata) e prepara un nuovo piano.');
   }
+  if ((grant.schemaVersion === 3 || request.admission) && canonicalize(grant.admission ?? null) !== canonicalize(request.admission ?? null)) throw new StateError('FV_CONFLICT', 'La decisione di ammissione è cambiata.');
+  if ((request.generation !== undefined && request.generation !== grant.generation) || (request.revision !== undefined && request.revision !== grant.revision)) throw new StateError('FV_CONFLICT', 'Generazione o revisione della delega cambiata.');
   if (grant.requestDigest !== request.requestDigest) {
     throw new StateError('FV_CONFLICT', 'Conflitto: la stessa richiesta (' + request.requestId + ') è arrivata con un contenuto diverso; prepara una nuova delega.');
   }
 }
 // Apre la delega. validate(grant) ripete sotto lock i controlli sul piano; può lanciare. Ritorna gli effetti sul debito
 // ({type, name, value}) da scrivere insieme alla delega: un diniego o una richiesta già ammessa non ne scrive.
-function authorize(dir, request, validate, verify = () => {}) {
+function authorize(dir, request, validate, verify = () => {}, binding = null) {
   let failure;
   const result = transition(dir, (grant, registry) => {
     try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
@@ -342,12 +348,37 @@ function authorize(dir, request, validate, verify = () => {}) {
       const mine = grant.id === request.id && grant.session === request.session && !grant.agent;
       if (!mine) throw Error('Chiudi la delega scrivibile precedente con review ' + grant.id + '.');
       sameRequest(grant, request);
+      if (grant.schemaVersion === 3) {
+        const authority = require('./formal/admission.cjs').revalidateProtectedReference(grant.admission);
+        if (!authority.host?.root || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir) ||
+            authority.host.identity?.requestDigest !== grant.requestDigest)
+          throw new StateError('FV_ADMISSION_MISMATCH', 'Riferimento host diverso dal grant.');
+        if (!require('./formal/contracts.cjs').validScheduleBinding(binding) || !grant.scheduleBinding ||
+            canonicalize(grant.scheduleBinding) !== canonicalize(binding))
+          throw new StateError('FV_CONFLICT', 'Binding della soluzione assente o diverso: serve una nuova verifica.');
+      }
       return null;
     }
     const generation = nextGeneration(registry);
-    const next = { schemaVersion: 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest };
+    if (request.admission) {
+      const authority = require('./formal/admission.cjs').readAuthority(request.admission, request.admissionContext);
+      if (!authority.host || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir)) throw new StateError('FV_ADMISSION_MISMATCH', 'Registro grant e progetto diversi.');
+      const event = request.admissionContext?.event;
+      const prompt = event?.tool_input?.prompt ?? '';
+      const observedDigest = require('./formal/config.cjs').digestOf({ id: request.id, session: event?.session_id, profile: event?.tool_input?.subagent_type, prompt: String(prompt) });
+      if (!require('./formal/contracts.cjs').validScheduleBinding(binding) || binding.runId !== request.admission.runId || binding.solutionDigest !== request.admission.solutionDigest ||
+          request.admission.session !== request.session || request.admission.reviewId !== request.id || request.admission.requestId !== request.requestId ||
+          event?.session_id !== request.session || (event?.tool_use_id || observedDigest) !== request.requestId || observedDigest !== request.requestDigest)
+        throw new StateError('FV_ADMISSION_MISMATCH', 'Ammissione non corrispondente alla richiesta o al run corrente.');
+      const current = require('./formal/admission.cjs').revalidateProtectedReference(request.admission, { initial: true });
+      if (current.host?.identity?.requestDigest !== request.requestDigest || current.host?.root !== authority.host.root)
+        throw new StateError('FV_ADMISSION_MISMATCH', 'Identità host diversa dalla richiesta.');
+    }
+    const next = { schemaVersion: request.admission ? 3 : 2, id: request.id, session: request.session, generation, revision: 1, phase: 'OPEN', requestId: request.requestId, requestDigest: request.requestDigest, ...(request.admission ? { admission: request.admission, scheduleBinding: binding } : {}) };
     return { kind: 'authorize', requestId: request.requestId, next, effects, registry: { ...registry, lastGeneration: generation } };
-  });
+  }, { afterCommit: (before, change, grant, stillMine) => {
+    if (!failure && binding) require('./formal/dispatch-state.cjs').bind(dir, grant, binding, stillMine, Boolean(change));
+  } });
   if (failure) throw failure;
   return result;
 }
@@ -356,7 +387,7 @@ function upgraded(grant, registry) {
   return { schemaVersion: 2, id: grant.id, session: grant.session, generation: nextGeneration(registry), revision: 0, requestId: LEGACY, requestDigest: sha256(grant.id + ':' + grant.session) };
 }
 function requireSameGrant(grant, seen) {
-  if (grant?.id === seen.id && grant.generation === seen.generation && grant.session === seen.session) return;
+  if (grant?.id === seen.id && grant.generation === seen.generation && grant.revision === seen.revision && grant.session === seen.session && grant.schemaVersion === seen.schemaVersion && canonicalize(grant.admission ?? null) === canonicalize(seen.admission ?? null)) return;
   throw new StateError('FV_STALE', 'La delega è cambiata durante il controllo (generazione ' + seen.generation + '): il permesso non è concesso.');
 }
 function bindChange(grant, registry, agent) {
@@ -386,6 +417,12 @@ function begin(dir, seen, agent, op = null, verify = () => {}) {
     try { verify(); } catch (error) { failure = error; return revokeChange(grant, registry); }
     requireSameGrant(grant, seen);
     requireNotClosing(grant);
+    if (grant.schemaVersion === 3) {
+      const authority = require('./formal/admission.cjs').revalidateProtectedReference(grant.admission);
+      if (!authority.host?.root || path.resolve(stateDir(authority.host.root)) !== path.resolve(dir) ||
+          authority.host.identity?.requestDigest !== grant.requestDigest)
+        throw new StateError('FV_ADMISSION_MISMATCH', 'Riferimento host diverso dal grant.');
+    }
     if (!op && grant.agent === agent) return null;
     const change = grant.agent === agent ? { kind: 'operation', next: grant } : bindChange(grant, registry, agent);
     return op ? withOperation(change, op) : change;
@@ -478,12 +515,16 @@ function release(dir, id, persist = () => {}) {
     if (grant?.id !== id) return null;
     closed = grant;
     return { kind: 'release', requestId: grant.requestId ?? LEGACY, next: null, registry: retire(registry, grant.agent, grant.generation) };
-  });
+  }, { afterCommit: (before, change, result, stillMine) => {
+    if (change?.kind === 'release') require('./formal/dispatch-state.cjs').confirmRelease(dir, before, stillMine);
+  } });
   return closed;
 }
 // Chi conferma la ripresa dichiara conclusi operazioni e processi rimasti in sospeso.
 function settled({ inFlight, procs, ...grant }) {
-  return { ...grant, phase: grant.revoked ? 'DRAINING' : grant.agent ? 'BOUND' : 'OPEN' };
+  let phase = grant.agent ? 'BOUND' : 'OPEN';
+  if (grant.revoked) phase = 'DRAINING';
+  return { ...grant, phase };
 }
 // Ripresa voluta da una persona: tiene la delega se è leggibile, altrimenti la mette da parte.
 function resume(dir, generation) {

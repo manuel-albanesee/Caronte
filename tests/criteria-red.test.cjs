@@ -280,6 +280,7 @@ test('proveRed: il risultato in cache per chiave viene riusato anche se cambia u
 // Giro vero con node tramite delivery.check
 const PROFILE = 'implementazione-haiku';
 function realPlan(t, { files, tests, criteria, initial = {} }) {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const root = gitRepo(t, { 'a.txt': 'a', ...initial });
   telemetry.initialize(root);
   const plan = delivery.plan(root, { profile: PROFILE, files, tests: tests.map(item => ({ runner: 'node', because: 'prova', ...item })), criteria });

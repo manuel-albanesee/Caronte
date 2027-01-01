@@ -921,3 +921,35 @@ test('punto 7, formato della notifica: forme note chiudono, forma ignota lascia 
   assert.equal(stateOf(unknown).status, 'waiting');
   assert.notEqual(stateOf(unknown).status, 'done');
 });
+
+test('soluzione attiva: profilo stabile e nessuna continuazione durante attesa risorsa', t => {
+  const root = repo(t, data => {
+    data.requireSchedule = true;
+    data.formalPlan = 'plan.json';
+    data.stages = ['01_doc', '02_doc'].map(id => ({ ...stageDef(id, [], false), class: 'sviluppo' }));
+  });
+  fs.cpSync(path.join(kit, '.claude/agents'), path.join(root, '.claude/agents'), { recursive: true });
+  const profile = 'implementazione-sonnet';
+  write(root, 'plan.json', JSON.stringify({ schemaVersion: 1, planId: 'p', tasks: ['01_doc', '02_doc'].map(id => ({ taskId: id, stage: id, dependsOn: [], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: [profile] })) }));
+  git(root, 'add', '-A');
+  git(root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'plan');
+  const run = icm.loadRun(root, M);
+  const planner = require('../.claude/routing/formal/planner.cjs');
+  const policy = require('../.claude/routing/formal/config.cjs').loadPolicy({ root });
+  const solved = planner.gateCheck(run, '01_doc', { filePath: icm.filePath, passed: () => true, policy, z3: { file: '/finto/z3', version: '0', sha256: 'f'.repeat(64) }, spawn: () => ({ status: 0, signal: null, stdout: 'sat\n((s0 0) (p0 0) (s1 1) (p1 0))\n' }) });
+  assert.ok(solved.schedule);
+  seed(root);
+  const first = stopWith(t, root, [asst()], T0);
+  assert.match(first.reason, /fase \[ICM:.+\/01_doc\], profilo implementazione-sonnet/);
+  assert.equal(icm.consult(run, '02_doc', { requireAuthority: true }).code, 'FV_DISPATCH_WAIT');
+  assert.equal(icm.check(run, '01_doc').status, 'pass');
+  const active = path.join(run.stateDir, 'schedule-active.json');
+  const before = fs.readFileSync(active, 'utf8');
+  const continuations = stateOf(root).continuations;
+  for (let i = 0; i < 2; i++) {
+    assert.equal(stopWith(t, root, [asst(), asst()], T0 + i + 1), null);
+    assert.equal(stateOf(root).continuations, continuations);
+    assert.equal(stateOf(root).status, 'waiting');
+  }
+  assert.equal(fs.readFileSync(active, 'utf8'), before);
+});

@@ -1,0 +1,25 @@
+{
+  "task": "M03.03.04",
+  "status": "partial",
+  "baseRevision": "b09d21e",
+  "outputs": {
+    ".claude/routing/formal/worker-mediation-contract.cjs": "9354ff525e7b9ee4d404f132ede12926f7c0574f8ed704607b8d804bc3b21d1b",
+    "tests/m03-worker-mediation-contract.test.cjs": "a178d61bef391b60a95aed375df6cb0d1f6527c9864f6f56df3fa0a9be76e19c",
+    "evidence/M03.03.partial/mediation-contract.md": "a3c2c6c15a045da2d312d5a6e4686db60c6bb828f6f42976df68773ef1ae30c8",
+    "evidence/M03.03.partial/mediation-next-architecture.md": "49ba3964ef1e8a35f85f76e50d07f33c7578edb290a94a951294efab9d72c6d1",
+    "evidence/M03.03.partial/mediation-contract-tests.log": "b0b134012730143dc0bc1bcc2806b1688ceea9f246a35a6576d940e27f786756"
+  },
+  "test": {
+    "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m03-worker-mediation-contract.test.cjs tests/m03-grant-migration.test.cjs tests/m03-admission.test.cjs tests/m03-admission-publication-docker.test.cjs",
+    "passed": 15,
+    "failed": 0,
+    "skipped": 1,
+    "log": "evidence/M03.03.partial/mediation-contract-tests.log"
+  },
+  "limitations": [
+    "Contratto puro e test con UID e assegnazioni simulati; nessuna decisione di autorizzazione, endpoint o integrazione runtime.",
+    "Il broker attuale ha un UID worker condiviso e non può autenticare agent individuale né origine hook; serve launcher fidato e canale autenticato distinti.",
+    "Nessuna prova filesystem o contro symlink/rename; nessun esito idempotente o recupero.",
+    "Docker assente localmente; prova CI pubblicazione pendente."
+  ]
+}

@@ -1,0 +1,91 @@
+ok 1 - inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+ok 2 - inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+ok 3 - inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+ok 4 - validate ignora tool diversi da Agent e Task e accetta Task
+ok 5 - delega di sola lettura ammessa senza guardia, anche con catena fallita
+ok 6 - delega di scrittura con una sola correzione fallita passa e apre active.json
+ok 7 - due correzioni fallite: delega negata con Blocco e senza active.json
+ok 8 - PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+ok 9 - PREMESSA non valida, incerta o con prova inadatta resta negata
+ok 10 - coesistenza ECC completo: la delega nativa salta il brief Caronte
+ok 11 - lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+ok 12 - hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido
+ok 13 - hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa
+ok 14 - due profili distinti passano stage, routing e authorize in fixture indipendenti
+ok 15 - validate percorre fase, routing e autorizzazione senza sessione esterna
+ok 16 - hook confronta la scelta Z3 con worker, consegna e perimetro ICM
+ok 17 - la perdita osservata revoca atomicamente, conserva le operazioni e richiede un nuovo grant
+ok 18 - la guardia reale revoca prima di un diniego anticipato del brief
+ok 19 - profilo esplicito, catalogo e vincolo di classe sono intersecati prima del solve
+ok 20 - una lista vuota non inventa un profilo e identifica la fase
+ok 21 - un task read non può diventare write nella richiesta di consegna
+ok 22 - una fase senza classe è negata anche quando impone un profilo
+ok 23 - il profilo imposto oltre il tetto della classe non è autorizzato
+ok 24 - la soluzione ricontrolla il testimone e si separa dai dati mutabili
+ok 25 - identità canonica sensibile a revisione, profilo, costo e durata
+ok 26 - intersezione dei profili non inventa scelte e segnala la fase
+ok 27 - pubblicazione verifica il vincitore e conserva la revisione sotto lock
+ok 28 - processi concorrenti convergono sul primo testimone pubblicato
+ok 29 - la ripianificazione congela accesso, worktree, fase e risorsa
+ok 30 - una richiesta di scrittura non modifica il permesso read del task
+ok 31 - rifiuta piano dichiarato e vincoli host invalidi
+ok 32 - copie indipendenti e digest separati
+ok 33 - una soluzione di un altro run non viene riutilizzata
+ok 34 - binding e rilascio confermato sopravvivono al riavvio
+ok 35 - errore o mismatch del binding non autorizza e assenza grant non prova rilascio
+ok 36 - guasto nella scrittura del binding non concede il permesso e non produce prova di rilascio
+ok 37 - una ripetizione non ricrea un binding mancante
+ok 38 - dieci consultazioni miste preservano budget e grant preesistenti
+ok 39 - conflitti orientati e rilascio reale, nessun arco indipendente
+ok 40 - testimone invalido non genera precedenze
+ok 41 - consultazione senza autorità blocca senza creare stato
+ok 42 - gate ICM nega prima di concedere la fase quando è richiesta autorità
+ok 43 - fine dello slot e conflitto della stessa risorsa senza arco per task indipendente
+ok 44 - B attende il rilascio effettivo di A e C non riceve precedenze
+ok 45 - F01 T18: un piano completo è accettato così com'è
+ok 46 - F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome
+ok 47 - F01 T18: ogni campo del task sbagliato è rifiutato con campo e task
+ok 48 - F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati
+ok 49 - F01 T18: senza piano dichiarato ogni fase del manifest è un task
+ok 50 - F01 T18: il testo per Z3 è esatto e non contiene nomi del piano
+ok 51 - F01 T18: senza limiti di costo, conflitti o scadenze quei vincoli non compaiono
+ok 52 - F01 T18: dai valori di Z3 al testimone per task
+ok 53 - F01 T18: il validatore spiega ogni testimone sbagliato
+ok 54 - F07 T18: validatore ed enumerazione concordano (due scrittori)
+ok 55 - F07 T18: validatore ed enumerazione concordano (scadenza impossibile)
+ok 56 - F07 T18: validatore ed enumerazione concordano (catena con scadenza)
+ok 57 - F07 T18: validatore ed enumerazione concordano (risorsa comune)
+ok 58 - F07 T18: validatore ed enumerazione concordano (costo)
+ok 59 - F01 T18: anche due task non vicini che scrivono nello stesso worktree sono esclusi
+ok 60 - F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output
+ok 61 - F07 T18: su Windows passa solo SystemRoot
+ok 62 - F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta
+ok 63 - F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano
+ok 64 - F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato
+ok 65 - F01 T18: scadenza impossibile, poi valida, con Z3 vero
+ok 66 - F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli
+ok 67 - F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo
+ok 68 - F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla
+ok 69 - F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via
+ok 70 - F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3
+ok 71 - M01.01: errori di corrispondenza distinti prima del solver
+ok 72 - F07 T18: con le prenotazioni attive il limite di token entra nel piano
+ok 73 - F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso
+ok 74 - F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta
+ok 75 - F01 T18: ogni esito ha una spiegazione
+ok 76 - F01 T18: gate vero di icm.cjs e comando caronte formal plan
+ok 77 - F01 T18: inspect su file assente, JSON errato o piano non valido
+ok 78 - F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi
+ok 79 - F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto
+ok 80 - F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1
+ok 81 - M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi
+ok 82 - M01.04: migra il contatore storico solo dopo un solve valido
+ok 83 - M01.04: due gate concorrenti pubblicano un unico testimone
+1..83
+# tests 83
+# suites 0
+# pass 83
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
