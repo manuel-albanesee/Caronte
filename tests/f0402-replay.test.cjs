@@ -3,11 +3,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {decode,execute,loadArtifact,createReplayStore} = require('../formal/synthesis/replay.cjs');
+const {decode,execute,createReplayStore} = require('../formal/synthesis/replay.cjs');
 const {checkBudget} = require('../formal/synthesis/check.cjs');
 const dir = path.join(__dirname,'fixtures/synthesis');
-const artifact = name => loadArtifact(fs.readFileSync(path.join(dir,name+'.cjs')));
-const strict = artifact('strict'), fixed = artifact('inclusive');
+const crypto = require('node:crypto');
+const fixture = (name, run, sha256) => {
+ const bytes = fs.readFileSync(path.join(dir, name + '.cjs'));
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), sha256);
+ return {run, sha256};
+};
+const strict = fixture('strict', require('./fixtures/synthesis/strict.cjs'), '07723ffc8ad34ce250e5f186cc6f3a1aeb5cfe84e664105c2e5582c2c83e4949');
+const fixed = fixture('inclusive', require('./fixtures/synthesis/inclusive.cjs'), '08b3917f478c26456d9776ae083dc4e9b06783cdda3595b8eb84246b2aa76734');
 const encode = e => `sat\n((v_consumed ${e.consumed}) (v_limit ${e.limit}) (v_quota ${e.quota}) (v_reserved ${e.reserved}) (v_suspended ${e.suspended}))`;
 test('real Z3 model becomes red strict and green inclusive artifact regression', () => {
  const c = {op:'lt',left:['consumed','quota','reserved'],right:['limit']};

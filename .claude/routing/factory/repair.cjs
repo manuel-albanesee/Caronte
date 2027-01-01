@@ -11,7 +11,11 @@ function repair({ candidates, maxCandidates, maxSolverCalls, timeoutMs = 3000, d
     const fingerprint = digestOf(candidate);
     if (seen.has(fingerprint)) return { status: 'repeated', calls, examples };
     seen.add(fingerprint);
-    if (examples.some(input => reservation ? (() => { const r = replay(input, candidate); return r.actual !== r.expected; })() : (candidate.op === 'lt' ? input.a < input.b : input.a <= input.b) !== (input.a <= input.b))) continue;
+    if (examples.some(input => {
+      if (reservation) { const r = replay(input, candidate); return r.actual !== r.expected; }
+      const actual = candidate.op === 'lt' ? input.a < input.b : input.a <= input.b;
+      return actual !== (input.a <= input.b);
+    })) continue;
     if (calls + 2 > maxSolverCalls) return { status: 'solver-limit', calls, examples };
     const result = (reservation ? checkReservation : check)(candidate, { ...options, timeoutMs }); calls += result.status === 'counterexample' || result.status === 'spurious' ? 2 : 1;
     if (result.status === 'counterexample') { if (!examples.some(x => digestOf(x) === digestOf(result.input))) examples.push(result.input); continue; }
@@ -29,13 +33,12 @@ function cegis({ candidates, limits, mode = 'deterministic' }, { z3, spawn = req
   const { valid } = require('../../../formal/synthesis/budget-enumerate.cjs');
   const { createReplayStore } = require('../../../formal/synthesis/replay.cjs');
   const { performance } = require('node:perf_hooks');
-  const names = ['consumed','limit','quota','reserved'];
   if (!Array.isArray(candidates) || !['deterministic','simulated'].includes(mode) || !limits || !['candidates','solverCalls','tokens','timeMs'].every(k => Number.isSafeInteger(limits[k]) && limits[k] >= 0)) throw Error('Budget non valido');
   const start = performance.now(), used = {candidates:0, solverCalls:0, tokens:0}, seen = new Set(), store = createReplayStore();
   let best = null, blocked = null;
   const finish = (status, extra = {}) => ({status, used:{...used}, examples:store.regressions(), bestDiagnostic:best, productionAllowed:false, ...extra});
   const elapsed = () => performance.now() - start;
-  const evaluate = (c, e) => { const sum = xs => xs.reduce((a,n)=>a + e[n],0); const a=sum(c.left), b=sum(c.right); return !e.suspended && (c.op === 'le' ? a<=b : c.op === 'lt' ? a<b : a===b); };
+  const evaluate = (c, e) => { const sum = xs => xs.reduce((a,n)=>a + e[n],0); const a=sum(c.left), b=sum(c.right); if (e.suspended) return false; if (c.op === 'le') return a <= b; if (c.op === 'lt') return a < b; return a === b; };
   for (const raw of candidates) {
     if (elapsed() >= limits.timeMs) return finish('time-limit');
     if (used.candidates >= limits.candidates) return finish('candidate-limit');

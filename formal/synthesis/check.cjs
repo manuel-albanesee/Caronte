@@ -38,7 +38,10 @@ function referenceExpr(e) {
   return `(${symbols[e.op]} ${referenceExpr(e.left)} ${referenceExpr(e.right)})`;
 }
 function candidateExpr(c) {
-  const term = xs => xs.length === 1 ? `v_${xs[0]}` : `(+ ${xs.map(x => `v_${x}`).join(' ')})`;
+  const term = xs => {
+    const vars = xs.map(x => 'v_' + x);
+    return xs.length === 1 ? vars[0] : `(+ ${vars.join(' ')})`;
+  };
   return `(and (not v_suspended) (${{eq:'=',le:'<=',lt:'<'}[c.op]} ${term(c.left)} ${term(c.right)}))`;
 }
 function checkBudget(candidate, { timeoutMs = 3000, z3 = locateZ3(), spawn } = {}) {
@@ -48,14 +51,17 @@ function checkBudget(candidate, { timeoutMs = 3000, z3 = locateZ3(), spawn } = {
   // All candidate summands are distinct and nonnegative. Their sum is bounded by
   // the sum of all four variables, ensuring every intermediate JS addition is exact.
   const declarations = names.map(n => `(declare-const v_${n} Int)\n(assert (and (<= 0 v_${n}) (<= v_${n} ${max})))`).join('\n');
-  const formula = `(set-logic QF_LIA)\n${declarations}\n(declare-const v_suspended Bool)\n(assert ${referenceExpr(spec.domain)})\n(assert (<= (+ ${names.map(n => `v_${n}`).join(' ')}) ${max}))\n(assert (xor ${referenceExpr(spec.admission)} ${candidateExpr(candidate)}))\n(check-sat)\n`;
+  const variables = names.map(n => 'v_' + n).join(' ');
+  const formula = `(set-logic QF_LIA)\n${declarations}\n(declare-const v_suspended Bool)\n(assert ${referenceExpr(spec.domain)})\n(assert (<= (+ ${variables}) ${max}))\n(assert (xor ${referenceExpr(spec.admission)} ${candidateExpr(candidate)}))\n(check-sat)\n`;
   const evidence = { formula, candidateDigest: digestOf(candidate), limits: { timeoutMs, memoryMb: 256, maxOutputBytes: 1048576, integerMax: max, sumOfAllMax: max }, verifier: { version: z3.version || null, sha256: z3.sha256 || null }, log: [] };
   if (z3.code || !z3.file) return { status: 'unavailable', code: z3.code || 'FV_Z3_MISSING', ...evidence };
   function invoke(text, phase) {
     const r = runZ3(z3.file, text, timeoutMs, spawn);
     // Never persist arbitrary stderr, paths, or process output.
     const timedOut = r.error?.code === 'ETIMEDOUT' || r.stdout?.trim() === 'timeout';
-    const outcome = timedOut ? 'timeout' : r.error || r.signal || r.status !== 0 ? 'process-error' : 'ok';
+    let outcome = 'ok';
+    if (timedOut) outcome = 'timeout';
+    else if (r.error || r.signal || r.status !== 0) outcome = 'process-error';
     evidence.log.push({ phase, outcome, exitStatus: Number.isInteger(r.status) ? r.status : null, signal: r.signal || null });
     return { r, outcome };
   }
@@ -64,7 +70,7 @@ function checkBudget(candidate, { timeoutMs = 3000, z3 = locateZ3(), spawn } = {
   const answer = first.r.stdout?.trim();
   if (answer === 'unsat' || answer === 'unknown') return { status: answer, ...evidence };
   if (answer !== 'sat') return { status: 'malformed', ...evidence };
-  const second = invoke(formula + `(get-value (${names.map(n => `v_${n}`).join(' ')} v_suspended))\n`, 'model');
+  const second = invoke(formula + `(get-value (${variables} v_suspended))\n`, 'model');
   if (second.outcome !== 'ok') return { status: second.outcome, ...evidence };
   const re = /^sat\s*\(\(v_consumed (\d+)\)\s*\(v_limit (\d+)\)\s*\(v_quota (\d+)\)\s*\(v_reserved (\d+)\)\s*\(v_suspended (true|false)\)\)\s*$/;
   const match = re.exec(second.r.stdout || '');
@@ -74,7 +80,10 @@ function checkBudget(candidate, { timeoutMs = 3000, z3 = locateZ3(), spawn } = {
   const sum = xs => xs.reduce((s,n) => s + input[n], 0);
   const expected = !input.suspended && input.consumed + input.reserved + input.quota <= input.limit;
   const a = sum(candidate.left), b = sum(candidate.right);
-  const actual = !input.suspended && (candidate.op === 'le' ? a <= b : candidate.op === 'lt' ? a < b : a === b);
+  let comparison = a === b;
+  if (candidate.op === 'le') comparison = a <= b;
+  else if (candidate.op === 'lt') comparison = a < b;
+  const actual = !input.suspended && comparison;
   if (actual === expected) return { status: 'malformed', ...evidence };
   return { status: 'sat', input, expected, actual, model: second.r.stdout, ...evidence };
 }
