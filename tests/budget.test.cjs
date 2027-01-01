@@ -425,7 +425,7 @@ test('F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
   }
 });
 
-test('F07 T17: registri vecchi rimossi, quello corrente no', () => {
+test('F07 T17: i registri vecchi restano disponibili per conservare gli impegni', () => {
   const root = repo();
   ask(root, 'a', 'r1');
   const dir = B.ledgerDir(root);
@@ -441,9 +441,9 @@ test('F07 T17: registri vecchi rimossi, quello corrente no', () => {
   // Il registro corrente esiste: nessuna pulizia, nemmeno se è vecchio.
   assert.equal(ask(root, 'a', 'r1').outcome, 'idempotent');
   assert.deepEqual(fs.readdirSync(dir).sort(), [current, 'recente.json', 'vecchio.json', 'vecchio.txt'].sort());
-  // Un nuovo registro avvia la pulizia: restano i file recenti e quelli non .json.
+  // Un nuovo registro non elimina impegni o identità dei registri precedenti.
   ask(root, 'b', 'r1');
-  assert.deepEqual(fs.readdirSync(dir).sort(), [B.runKey('b') + '.json', 'recente.json', 'vecchio.txt'].sort());
+  assert.deepEqual(fs.readdirSync(dir).sort(), [B.runKey('b') + '.json', current, 'recente.json', 'vecchio.json', 'vecchio.txt'].sort());
   // Con ritenzione di 60 giorni il vecchio registro sopravvive.
   const root2 = repo();
   ask(root2, 'a', 'r1');

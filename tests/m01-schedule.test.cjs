@@ -31,6 +31,8 @@ test('pubblicazione verifica il vincitore e conserva la revisione sotto lock', (
   try {
     const first = input(); first.revision = 0;
     const winner = publishSchedule(dir, first, -1);
+    const stale = input(); stale.revision = 42;
+    assert.throws(() => publishSchedule(dir, stale, 0), { code: 'FV_SCHEDULE_REVISION' });
     const second = input(); second.revision = 1; second.witness.a.profile = 'y';
     assert.deepEqual(publishSchedule(dir, second, 0), winner);
     require('../.claude/routing/formal/schedule.cjs').markStarted(dir, winner.digest, 'a');
@@ -45,16 +47,25 @@ test('processi concorrenti convergono sul primo testimone pubblicato', async () 
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
   const { spawn } = require('node:child_process');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schedule-race-'));
-  const script = `const {publishSchedule}=require(process.argv[1]); const i=JSON.parse(process.argv[3]); console.log(JSON.stringify(publishSchedule(process.argv[2],i,-1,{timeoutMs:5000})))`;
+  const script = `const {publishSchedule}=require(process.argv[1]); const i=JSON.parse(process.argv[3]); process.stdout.write('ready\\n'); process.stdin.once('data',()=>console.log(JSON.stringify(publishSchedule(process.argv[2],i,-1,{timeoutMs:5000}))))`;
   const modulePath = require.resolve('../.claude/routing/formal/schedule.cjs');
-  const run = value => new Promise((resolve, reject) => {
+  const run = value => {
     const child = spawn(process.execPath, ['-e', script, modulePath, dir, JSON.stringify(value)]);
-    let out = '', err = ''; child.stdout.on('data', x => out += x); child.stderr.on('data', x => err += x);
-    child.on('error', reject); child.on('close', code => code ? reject(Error(err)) : resolve(JSON.parse(out)));
-  });
+    let out = '', err = '', readyResolve;
+    const ready = new Promise(resolve => { readyResolve = resolve; });
+    const result = new Promise((resolve, reject) => {
+      child.stdout.on('data', x => { out += x; if (out.includes('ready\n')) readyResolve(); });
+      child.stderr.on('data', x => err += x);
+      child.on('error', reject); child.on('close', code => code ? reject(Error(err)) : resolve(JSON.parse(out.slice(out.indexOf('\n') + 1))));
+    });
+    return { child, ready, result };
+  };
   try {
     const a = input(), b = input(); a.revision = b.revision = 0; b.witness.a.profile = 'y';
-    const [left, right] = await Promise.all([run(a), run(b)]);
+    const one = run(a), two = run(b);
+    await Promise.all([one.ready, two.ready]);
+    one.child.stdin.end('go'); two.child.stdin.end('go');
+    const [left, right] = await Promise.all([one.result, two.result]);
     assert.deepEqual(left, right);
     assert.ok(['x', 'y'].includes(left.schedule.witness.a.profile));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -80,5 +91,29 @@ test('una richiesta di scrittura non modifica il permesso read del task', () => 
     assert.throws(() => assertWriteAccess(run, 'build', filePath), { code: 'FV_PLAN_READ_ONLY' });
     p.tasks[0].access = 'write'; fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify(p));
     assert.doesNotThrow(() => assertWriteAccess(run, 'build', filePath));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+test('rifiuta piano dichiarato e vincoli host invalidi', () => {
+  for (const mutate of [x => x.declaredPlan.tasks[0].duration = 0, x => x.hostConstraints.costs.x = -1, x => x.hostConstraints.budget = -1, x => x.maxTasks = undefined, x => x.witness.a.extra = true]) {
+    const value = input(); mutate(value); assert.throws(() => makeSchedule(value));
+  }
+});
+test('copie indipendenti e digest separati', () => {
+  const value = input(), result = makeSchedule(value), original = result.digest;
+  value.witness.a.profile = 'y'; assert.equal(result.schedule.witness.a.profile, 'x');
+  for (const mutate of [x => x.declaredPlan.planId = 'q', x => x.manifest.stages = ['b'], x => x.policy.mode = 'off']) {
+    const changed = input(); mutate(changed); assert.notEqual(makeSchedule(changed).digest, original);
+  }
+});
+
+test('una soluzione di un altro run non viene riutilizzata', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { publishSchedule } = require('../.claude/routing/formal/schedule.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schedule-run-'));
+  try {
+    const first = input(); first.revision = 0;
+    publishSchedule(dir, first, -1);
+    const other = input(); other.revision = 1; other.runId = 'other';
+    assert.throws(() => publishSchedule(dir, other, 0), { code: 'FV_SCHEDULE_RUN' });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

@@ -1,0 +1,21 @@
+{
+  "id": "F00.02.02",
+  "revision": "a8a1b68bec371b19b94cca1349224e5353653259",
+  "revision_note": "base prima del commit locale; output e test identificati dagli hash",
+  "inputs": [
+    "evidence/F00.02.01/receipt.json",
+    "formal/synthesis/budget-probe.cjs",
+    "formal/synthesis/budget-baseline.log",
+    "tests/synthesis-budget.test.cjs"
+  ],
+  "output": "evidence/F00.02.02/reproduction.log",
+  "sha256": "63d772c691c1c47e0c6b0bd711e24760643fe574af428621a28800e0dfbe39ea",
+  "proof": "node ../pack/budget-probe.cjs \"$PWD\" > evidence/F00.02.02/reproduction.log; cmp evidence/F00.02.02/reproduction.log ../pack/budget-log.txt; cmp formal/synthesis/budget-probe.cjs ../pack/budget-probe.cjs; HOME=\"$PWD/../dedicated-home\" node --test tests/synthesis-budget.test.cjs",
+  "log": "evidence/F00.02.04/test.log",
+  "log_sha256": "26b161ee4b48a140e22e6cb37d0f37351a67734dc6d51b8b30e554641e6dea96",
+  "outcome": "passed: 908 coppie confrontate con oracolo autonomo, log originale identico; seed non applicabile",
+  "test_sha256": "66186b66db8dba5da4d050bc22957b6cd3cdb034452b5eb639e5022449cec78c",
+  "verification_log": "evidence/F00.02.02/verification.log",
+  "original_probe_sha256": "d45f9050905296db2815e308af9478da599e11d44e148f45f26fe92040b8f508",
+  "original_log_sha256": "63d772c691c1c47e0c6b0bd711e24760643fe574af428621a28800e0dfbe39ea"
+}

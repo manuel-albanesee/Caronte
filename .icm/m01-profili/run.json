@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "runId": "m01_profili",
+  "stages": [
+    {
+      "id": "01_m01_02",
+      "contract": ".icm/m01-profili/CONTEXT.md",
+      "inputs": [
+        "evidence/M01.01.04/receipt.json",
+        "evidence/F00.03.02/receipt.json"
+      ],
+      "outputs": [
+        ".claude/routing/formal/plan.cjs"
+      ],
+      "dependsOn": [],
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/m01-profiles.test.cjs",
+          "tests/m01-stage-index.test.cjs",
+          "tests/plan.test.cjs",
+          "tests/planner-z3.test.cjs",
+          "tests/policy.test.cjs"
+        ]
+      },
+      "class": "sviluppo",
+      "profile": "implementazione-sonnet"
+    },
+    {
+      "id": "02_m01_02",
+      "contract": ".icm/m01-profili/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/formal/plan.cjs"
+      ],
+      "outputs": [
+        ".claude/routing/policy.cjs",
+        ".claude/routing/formal/planner.cjs"
+      ],
+      "dependsOn": [
+        "01_m01_02"
+      ],
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/m01-profiles.test.cjs",
+          "tests/m01-stage-index.test.cjs",
+          "tests/plan.test.cjs",
+          "tests/planner-z3.test.cjs",
+          "tests/policy.test.cjs"
+        ]
+      },
+      "class": "sviluppo",
+      "profile": "implementazione-sonnet"
+    },
+    {
+      "id": "03_m01_02",
+      "contract": ".icm/m01-profili/CONTEXT.md",
+      "inputs": [
+        ".claude/routing/policy.cjs",
+        ".claude/routing/formal/planner.cjs"
+      ],
+      "outputs": [
+        "tests/m01-profiles.test.cjs"
+      ],
+      "dependsOn": [
+        "02_m01_02"
+      ],
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/m01-profiles.test.cjs",
+          "tests/m01-stage-index.test.cjs",
+          "tests/plan.test.cjs",
+          "tests/planner-z3.test.cjs",
+          "tests/policy.test.cjs"
+        ]
+      },
+      "class": "sviluppo",
+      "profile": "implementazione-sonnet"
+    },
+    {
+      "id": "04_m01_02",
+      "contract": ".icm/m01-profili/CONTEXT.md",
+      "inputs": [
+        "tests/m01-profiles.test.cjs"
+      ],
+      "outputs": [
+        "tests/policy.test.cjs"
+      ],
+      "dependsOn": [
+        "03_m01_02"
+      ],
+      "verify": {
+        "command": "node",
+        "args": [
+          "--test",
+          "tests/m01-profiles.test.cjs",
+          "tests/m01-stage-index.test.cjs",
+          "tests/plan.test.cjs",
+          "tests/planner-z3.test.cjs",
+          "tests/policy.test.cjs"
+        ]
+      },
+      "class": "sviluppo",
+      "profile": "implementazione-sonnet"
+    }
+  ]
+}

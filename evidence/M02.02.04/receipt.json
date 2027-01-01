@@ -1,0 +1,39 @@
+{
+  "id": "M02.02.04",
+  "revision": "1d74d3d0408e2594280055f62ae7ae95fb5c2fbe",
+  "tested_tree": "f0aa89fee98dd7d8b2edf910ced3aa28dec6829a",
+  "revision_note": "Commit base più fixture modificata rappresentata dal tree Git indicato; ricevute aggiornate successivamente nello stesso commit di lavoro.",
+  "inputs": [
+    ".claude/routing/formal/dispatch.cjs",
+    ".claude/routing/formal/dispatch-state.cjs",
+    ".claude/routing/formal/planner.cjs",
+    ".claude/routing/state.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/m02-runtime.test.cjs",
+    "tests/m02-binding.test.cjs",
+    "tests/m02-dispatch.test.cjs",
+    "tests/grant-concurrency.test.cjs",
+    "tests/helpers/protected-host.cjs",
+    "tests/helpers/protected-host-preload.cjs"
+  ],
+  "input_sha256": {
+    ".claude/routing/formal/dispatch.cjs": "8dced9b01c7a631201b22d08df262ceb173b87b363262a408c6424a17d4d864e",
+    ".claude/routing/formal/dispatch-state.cjs": "5b7f2371e3a150ddc1d66aa3ac7b3716a6a1378cd44215ae8a6eb2166ec175fd",
+    ".claude/routing/formal/planner.cjs": "235abb0706aa4e1d6d0ce9c12aa8966e4ee863752cc45c8d91dc6a9a933b6a45",
+    ".claude/routing/state.cjs": "7afa318308a7c6567277c68d57971bbbde145bd1d60232b157fd044416f96326",
+    ".claude/routing/delivery.cjs": "8888296cb76f08a9e45607108e5802cb0856c3a762c5866e814743246307475f",
+    "tests/m02-runtime.test.cjs": "2d9692f22a579fd0fcd750155b0f70e45361d6f9b249c18aa65ef0270bce318f",
+    "tests/m02-binding.test.cjs": "da507faebb35cd9d4c73b114d363f0f07d1b0a522b5549bdcf52d64acb05160d",
+    "tests/m02-dispatch.test.cjs": "20f9adc895394d2946a861ba959c96ca04661a8d2122819ce47ccd520831ef05",
+    "tests/grant-concurrency.test.cjs": "36193c8b9781a3214ab6e30d9be91bb49818d36798d741b375202f3889b3183b",
+    "tests/helpers/protected-host.cjs": "1d6efb49954b66dc5b076430455701d58f9c81ba2ed3454763b8cae22cad1cf7",
+    "tests/helpers/protected-host-preload.cjs": "489ca53e541c4292f49c40a95c47a21ff37c9378cc9cccb422e79c3d5940527e"
+  },
+  "output": "evidence/M02.02.04/risultato.md",
+  "sha256": "80df2abed0f03b8f9c33332601733b384bd01f6d88b18fb59573025014f2f3c1",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/m02-runtime.test.cjs tests/m02-binding.test.cjs tests/m02-dispatch.test.cjs tests/m02-consult.test.cjs tests/dispatch-baseline.test.cjs tests/formal-revocation.test.cjs tests/m01-profiles.test.cjs tests/m01-schedule.test.cjs tests/planner-z3.test.cjs tests/plan.test.cjs && HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/grant-concurrency.test.cjs",
+  "log": "evidence/M02.02.04/test.log",
+  "log_sha256": "92c867a53ce0b891d1191b0e196e8026621166c62ef8998635d92a2c41a5b14c",
+  "outcome": "pass: 69 test più 14 test di concorrenza con fixture simulata; limiti nel risultato",
+  "log_note": "PID del runner sostituito con <pid>."
+}

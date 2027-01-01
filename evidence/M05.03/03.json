@@ -1,0 +1,20 @@
+{
+  "task": "M05.03.03",
+  "status": "verified_scoped",
+  "check": "Manifest consegnato a loadRun, gate/check/valid ICM senza percorso alternativo.",
+  "test": {
+    "command": "CARONTE_FORMAL_TOOLS=/workspace/scratch/c50807a71934/formal-tools-dedicated HOME=/workspace/scratch/c50807a71934/formal-home PATH=/workspace/scratch/c50807a71934/formal-tools-dedicated/z3-4.13.3/bin:$PATH node --test tests/factory-recipes.test.cjs tests/m0502-compile.test.cjs tests/m0503-integration.test.cjs",
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    "factory-cli.cjs": "44f0c4e1986a98ae9e92757a2720c61449b59aaec0b5ff1243425955fd935757",
+    ".claude/routing/factory/compile.cjs": "28369d6df8887283439bc34a05481da25b0168c6cf1a903b0ae6739ebc71d792",
+    ".claude/routing/icm.cjs": "8f4f171497a034689f682517718f01bb93f926df475c823c7e68141fd4776163",
+    "tests/m0503-integration.test.cjs": "c8163f2ebe1fc2af918a2fc32fd9d4dbd08205a274a533f6063a87ae8fe0b845",
+    "evidence/M05.03/test.log": "d862afc63cecca495e4145ede7a6be3f977a2e5ef9133bb19a5c816c5bb21207",
+    "evidence/M05.03/USO-E-LIMITI.md": "0f2b494dae0c47498849da6be983fa35cfdab012c6cbc9e7e76c0e0f7d4618bb"
+  },
+  "limitations": "Vedi USO-E-LIMITI.md: fixture locali, M03/M04 parziali, nessuna attivazione produzione; nessuna attestazione di autorità host o isolamento."
+}
