@@ -77,3 +77,43 @@ test('F02: due revisioni reali, avvio con digest superato negato', () => {
 });
 
 test('F02: replay integrato con broker host e revisione superata', { skip: 'broker host integrato non disponibile; nessuna attestazione di ammissione runtime' }, () => {});
+
+test('Lifecycle: policy reale, revoca e stato persistente dopo riavvio del processo', t => {
+  const { spawnSync } = require('node:child_process');
+  const { loadPolicy, installPolicy } = require('../.claude/routing/formal/config.cjs');
+  const { locateZ3 } = require('../.claude/routing/formal/z3.cjs');
+  const { assertEffect } = require('../.claude/routing/formal/effects.cjs');
+  const { check } = require('./helpers/lifecycle-trace.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'm0704-policy-'));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const project=path.join(root,'project'), dir=path.join(root,'state'), host=path.join(root,'policy.json');
+  fs.mkdirSync(project); fs.writeFileSync(host,JSON.stringify(installPolicy()));
+  const z3=locateZ3(); assert.ok(z3.file,JSON.stringify(z3));
+  const policy=()=>loadPolicy({root:project,hostPath:host});
+  const verify=()=>assertEffect(policy(),z3,'Write');
+  const req={id:'11111111-1111-4111-8111-111111111111',session:'s',requestId:'r',requestDigest:'a'.repeat(64)};
+  const trace=[], aliases=new Map();
+  const observation = grant => {
+    if (!aliases.has(grant.generation)) aliases.set(grant.generation,'g'+(aliases.size+1));
+    return {phase:grant.phase,generation:aliases.get(grant.generation),owner:grant.agent ? 'a1' : null,pending:state.pendingOf(grant).length>0};
+  };
+  const append = (action,extra={}) => {
+    trace.push({action,...extra,observed:observation(state.readGrant(dir))});
+    assert.equal(check(trace).ok,true,JSON.stringify(trace));
+  };
+  const first=state.authorize(dir,req,()=>[],verify); append('Start',{generation:'g1'});
+  state.begin(dir,first,'worker',{id:'op',tool:'Write',kind:'edit'},verify); append('Admit',{generation:'g1',owner:'a1'});
+  fs.writeFileSync(host,'{invalid'); assert.equal(policy().canWrite,false); append('PolicyChange');
+  const bound=state.readGrant(dir);
+  assert.throws(()=>state.begin(dir,bound,'worker',{id:'second',tool:'Write',kind:'edit'},verify),{code:'FV_WRITE_POLICY'});
+  append('Revoke'); assert.deepEqual(state.pendingOf(state.readGrant(dir)),['op']);
+  const script="const s=require(process.argv[1]); console.log(JSON.stringify(s.readGrant(process.argv[2])));";
+  const child=spawnSync(process.execPath,['-e',script,require.resolve('../.claude/routing/state.cjs'),dir],{encoding:'utf8'});
+  assert.equal(child.status,0,child.stderr); const restarted=JSON.parse(child.stdout);
+  assert.deepEqual(observation(restarted),observation(state.readGrant(dir))); append('Restart');
+  assert.throws(()=>state.bind(dir,restarted,'worker'),{code:'FV_STALE'});
+  assert.equal(state.complete(dir,{agent:'worker',toolUseId:'op'}),true); append('Complete',{owner:'a1'});
+  const altered=structuredClone(trace); altered[3].observed.phase='BOUND';
+  assert.deepEqual(check(altered),{ok:false,index:3});
+  assert.deepEqual(check([...trace,{action:'Admit',generation:'g1',owner:'a1'}]),{ok:false,index:trace.length});
+});
