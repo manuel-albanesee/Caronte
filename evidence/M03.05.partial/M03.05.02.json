@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scope": "M03.05 partial",
+  "status": "partial",
+  "productionEnabled": false,
+  "command": "node --test tests/admission-recovery.test.cjs tests/admission-budget-safety.test.cjs",
+  "result": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0
+  },
+  "authority": "simulated",
+  "crashes": "real child processes exit after reservation and after grant commit before dispatch binding",
+  "retriesPerScenario": 3,
+  "observed": "at most one committed delegation and one open reservation; no cancellation",
+  "limitations": [
+    "No automatic reconstruction of missing dispatch binding: retries fail closed and quota remains held.",
+    "No reconciliation of completed requests or authoritative consumption implemented.",
+    "Stale binding revision is rejected, but live schedule revalidation is not established by this fixture.",
+    "M03.03 and M03.04 remain partial; no production activation."
+  ],
+  "hashes": {
+    "tests/admission-recovery.test.cjs": "eff97658f637768d4bd8004494d992638ae14b3f1fbc6a6f3ec945f973b8e48d",
+    "tests/fixtures/admission-recovery-child.cjs": "ef0f2f02a52e5f3f1cfe2882bf9290602f940e65f384a02ce2edcba5717873e7",
+    ".claude/routing/state.cjs": "61ca670c919453032f5e9c4f466211f79982e9da24a07e128061c20b375cb93b",
+    ".claude/routing/formal/contracts.cjs": "a7e04268e8917ca977e1f7593bec4a4f459b5ca38747c0c1b5f69e60d9759bd4",
+    "evidence/M03.05.partial/tests.log": "a31b9818fd2cba8e6e6008b8ef6daab8fd26cb3fa26ac378fad89f1a9de5a7ee",
+    "evidence/M03.05.partial/binding-tests.log": "222bab74817a2d3adc7f7b04be39583ec6c13101db73fd3f888fb7be06e20512"
+  },
+  "task": "M03.05.02",
+  "observation": "Arresto dopo commit verificato; ripresa negata con binding assente.",
+  "bindingSupplement": {
+    "command": "node --test tests/admission-recovery.test.cjs tests/admission-budget-safety.test.cjs tests/grant-state.test.cjs tests/m03-grant-migration.test.cjs tests/formal-contracts.test.cjs tests/m03-admission.test.cjs",
+    "pass": 123,
+    "fail": 0,
+    "skip": 0,
+    "broaderRun": {
+      "pass": 154,
+      "fail": 25,
+      "skip": 0,
+      "knownContext": "24 FV_WRITE_HOST_UNTRUSTED in drain/inflight; 1 migration assertion was fixed and passes in subsequent targeted run"
+    },
+    "limitation": "Missing dispatch binding remains fail-closed; current schedule not independently verified. Existing v3 without binding is readable but cannot be replayed."
+  }
+}

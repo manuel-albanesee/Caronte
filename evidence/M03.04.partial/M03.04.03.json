@@ -1,0 +1,37 @@
+{
+  "id": "M03.04.03",
+  "revision": "d8b2352",
+  "revision_note": "Base di ingresso; output nel commit contenente la ricevuta.",
+  "inputs": [
+    ".claude/routing/formal/budget.cjs",
+    ".claude/routing/formal/planner.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/budget.test.cjs",
+    "tests/budget-integration.test.cjs"
+  ],
+  "input_sha256": {
+    ".claude/routing/formal/budget.cjs": "85c745cc4b770e078a1344afd53ae3416fa0f3bee0e3c3a0bd097cdf14fe5271",
+    ".claude/routing/formal/planner.cjs": "bf585f54ee2c39b7d327aaa1a4e296ea20784497fa9d51c80a6828f42ae01a85",
+    ".claude/routing/delivery.cjs": "2a47f226bc7364bd10f8331812123f0eb33bf463bde7c96d655c1348811d2d13",
+    "tests/budget.test.cjs": "4d161420cd41a3d2634d3704dd7ffccda7658af1a2d8bff6e825fe2f98a0508a",
+    "tests/budget-integration.test.cjs": "805bae8634c9459e67e1052d5d6bf8e7fcea96879f87399fd02a54ffebffadcf"
+  },
+  "output": "evidence/M03.04.partial/M03.04.03.md",
+  "sha256": "d4a60c7b132ed36e0ac0d5f7ce2104979372f755c15b329cfcb0397fb6e97c03",
+  "output_sha256": {
+    ".claude/routing/formal/budget.cjs": "3b9d61a2d1a64c40c078fa25c5f7726ef845e90090c50af18a7aa50f5588fcc6",
+    ".claude/routing/formal/planner.cjs": "ba62a1ae2f534dd36126d79ba2a6b9baf731df7facaf0b0447b71f8afdf3d08f",
+    ".claude/routing/delivery.cjs": "5d9a1a1a8699da0cf80869ba405af9ca9a1583c52140f87a9ea1d947432043a7",
+    "tests/budget.test.cjs": "8a5588725bdfaef79d23dd5d33a814210c5555908eb07804b2d6dd6befbbb2d1",
+    "tests/budget-integration.test.cjs": "62855fff1f5a46ee8fa026de8b4694a5c31a724ebfbe60d0821b8a7f50e4edd0",
+    "tests/admission-budget-safety.test.cjs": "c9d7463815c7496c670872bdb1d2ab470e309cb9e2c33279b78f0dbc42a743f5"
+  },
+  "proof": "node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/budget-integration.test.cjs tests/admission-budget-safety.test.cjs tests/budget-lean.test.cjs tests/m03-admission.test.cjs",
+  "expected": "67 pass, 0 fail, 0 skip",
+  "observed": "67 pass, 0 fail, 0 skip",
+  "log": "evidence/M03.04.partial/certified-test.log",
+  "log_sha256": "23326a46e2f144cf4ef8ee53d7d451439d998663bd3051849b8f4b2c239e2ac6",
+  "outcome": "partial",
+  "limits": "Precommit con nessun grant compensa; errori incerti trattengono quota. Prova con callback fidate e host simulato; garanzia dipende dal contratto callback senza effetti esterni. Lock ledger e stato non annidati nella prova. M03.03 resta parziale; nessuna attivazione del percorso di produzione.",
+  "log_note": "Riepilogo sanificato degli esiti, senza percorsi temporanei o dati sensibili."
+}

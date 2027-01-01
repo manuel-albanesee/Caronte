@@ -1,0 +1,23 @@
+{
+  "task": "M03.03.04",
+  "status": "partial",
+  "baseRevision": "49ed668",
+  "outputs": {
+    ".claude/routing/formal/host-assignment-registry.cjs": "ce797ef2d4d10f063fed294de3ffbe57d66d8e89d325b941fe0965b1b480ef5c",
+    "tests/m03-host-assignment-registry.test.cjs": "07284972e364d2e2f4d52fd1426f5799bed1ed13185449d067dca67ea1f7abb5",
+    "evidence/M03.03.partial/host-registry-tests.log": "71105f2d13bed5b17fd3712aa99b8492bea93dc56a7d03b456dcef9255fa308e"
+  },
+  "test": {
+    "command": "node --test tests/m03-host-assignment-registry.test.cjs tests/m03-worker-mediation-contract.test.cjs",
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "log": "evidence/M03.03.partial/host-registry-tests.log"
+  },
+  "limitations": [
+    "Registro host non collegato al percorso di produzione; non e un launcher o un endpoint.",
+    "Prenotazioni permanenti anche su errore o crash: nessun riuso UID senza verifica della cessazione processi.",
+    "UID verificati strutturalmente, non assegnati dal kernel o controllati contro NSS; test eseguiti con processi dello stesso principal host.",
+    "Non autentica eventi hook, non autorizza operazioni, non prova isolamento filesystem o integrazione client."
+  ]
+}

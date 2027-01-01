@@ -82,7 +82,7 @@ function ensureEffect(root, name) {
 }
 function inspectEffect(root, name) {
   if (!classifyEffect(name).protected) return { allowed: true, requiredVerifiers: [], code: null };
-  try { ensureEffect(root, name); return { allowed: true, requiredVerifiers: ['Z3'], code: null }; }
+  try { checkEffect(root, name); return { allowed: true, requiredVerifiers: ['Z3'], code: null }; }
   catch (error) { return { allowed: false, requiredVerifiers: ['Z3'], code: error.code || 'FV_WRITE_UNKNOWN' }; }
 }
 module.exports = { classifyEffect, assertEffect, ensureEffect, checkEffect, inspectEffect, trustedHostPath };

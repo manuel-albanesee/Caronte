@@ -1,0 +1,33 @@
+{
+  "task": "M03.03.02",
+  "status": "partial",
+  "baseRevision": "c96bf68",
+  "outputs": {
+    ".claude/routing/delivery.cjs": "83b180d0d83d962a51aad33b023adb0d109b0d030d608cba2f5c4bdd4a1f9a4f",
+    "tests/m02-runtime.test.cjs": "3ae64dc1bac8d378b9608665f51fb5136bd0df89cc6e99352d01e108af51f1ae",
+    "tests/fixtures/admission-host/container.cjs": "8388454c1721e6ad21aa5971bdb34035a946ed5cbe395edbea2696bc9f9717c4",
+    "evidence/M03.03.partial/red-green-tests.log": "10c7c6774535765633c2d5e148cc07875012af1d1cdfd575c1ef70addd873748",
+    "evidence/M03.03.partial/red-green-attempts.log": "34d5aee1391303f6f487559af421f5088e9fd9567e17bb2e373a1b25193e5add"
+  },
+  "tests": [
+    {
+      "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m02-runtime.test.cjs tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs tests/dispatch-baseline.test.cjs tests/m03-admission-docker.test.cjs",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 1,
+      "log": "evidence/M03.03.partial/red-green-tests.log"
+    },
+    {
+      "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test --test-reporter=dot tests/attempts-hook.test.cjs",
+      "passed": 10,
+      "failed": 3,
+      "skipped": 0,
+      "log": "evidence/M03.03.partial/red-green-attempts.log"
+    }
+  ],
+  "limitations": [
+    "Rivalidazione locale di due modifiche successive al test-output; fixture broker reale non eseguita.",
+    "Le tre regressioni attempts-hook sono dovute al broker non disponibile, FV_ADMISSION_BROKER_UNAVAILABLE.",
+    "Docker assente; broker reale e collegamento grant v3 rimangono non dimostrati."
+  ]
+}

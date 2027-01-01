@@ -290,7 +290,7 @@ test('F07 T17: con un id mai prenotato il consumo va alla prenotazione legata al
 });
 
 test('F07 T17: un\'azione rifiutata annulla solo la prenotazione nata con lei', () => {
-  const fail = () => { throw Error('rifiutata'); };
+  const fail = () => { throw Object.assign(Error('rifiutata'), { budgetNotStarted: true }); };
   withPolicy(RESERVE, () => {
     const r = repo(), request = { session: 's1', requestId: 'u1', requestDigest: B.hash('d'), kind: 'delega' };
     assert.equal(B.guarded(r.root, request, () => 7).value, 7);

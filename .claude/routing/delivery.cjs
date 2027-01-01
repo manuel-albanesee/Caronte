@@ -30,9 +30,9 @@ function save(file, data) {
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
   fs.renameSync(tmp, file);
 }
-function git(root, args, env = process.env) {
+function git(root, args, env = process.env, input) {
   const result = spawnSync('git', ['--literal-pathspecs', ...args], {
-    cwd: root, env, encoding: 'utf8', timeout: 20000, maxBuffer: 24 * 1024 * 1024, windowsHide: true,
+    cwd: root, env, input, encoding: 'utf8', timeout: 20000, maxBuffer: 24 * 1024 * 1024, windowsHide: true,
   });
   if (result.status !== 0) throw Error((result.stderr || result.error?.message || 'Git non riuscito').trim());
   return result.stdout;
@@ -69,6 +69,25 @@ function tree(root, files) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
+// Baseline v3: gli oggetti Git contengono i byte effettivi del worktree.
+// Non consultare attributi o filtri definiti dal repository.
+function rawTree(root, files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-routing-raw-index-'));
+  try {
+    const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };
+    git(root, ['read-tree', '--empty'], env);
+    for (const name of files) {
+      const file = relativeFile(root, name);
+      if (!fs.existsSync(file)) continue;
+      const stat = fs.statSync(file);
+      const blob = git(root, ['hash-object', '-w', '--no-filters', '--stdin'], env, fs.readFileSync(file)).trim();
+      const mode = stat.mode & 0o111 ? '100755' : '100644';
+      git(root, ['update-index', '-z', '--index-info'], env, `${mode} ${blob}\t${name}\0`);
+    }
+    return git(root, ['write-tree'], env).trim();
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+const planTree = (root, spec, files) => spec.baselineVersion === 3 ? rawTree(root, files) : tree(root, files);
 // Node esegue i test TypeScript senza opzioni dalla 22.18; dalla 22.6 alla 22.17 serve l'opzione sperimentale.
 function nodeTypeScriptFlags(file, features = process.features, version = process.versions.node) {
   if (!/\.[cm]?ts$/i.test(file) || features.typescript) return [];
@@ -205,6 +224,7 @@ function validPlanProfile(spec) {
 function checkPlanShape(spec) {
   if (!validPlanProfile(spec)) throw Error('Profilo di scrittura mancante.');
   if (!Array.isArray(spec.files) || !spec.files.length || !Array.isArray(spec.tests)) throw Error('Indica i file scrivibili e il piano dei test.');
+  if (spec.capabilities !== undefined && !require('./icm.cjs').validCapabilities(spec.capabilities)) throw Error('capabilities deve essere una lista di nomi univoci.');
 }
 function checkNoTestsReason(spec) {
   if (!spec.tests.length && (typeof spec.noTestsReason !== 'string' || !spec.noTestsReason.trim())) {
@@ -252,12 +272,22 @@ function plan(root, spec) {
   const requirementRef = planRequirement(repo.root, spec);
   const files = [...new Set(spec.files)];
   const inputs = planInputs(spec, files);
+  // Mantiene separati gli input espliciti dai file aggiunti implicitamente a
+  // planInputs perché scrivibili; i piani storici non attestano tale distinzione.
+  const identity = name => {
+    const file = relativeFile(repo.root, name);
+    return fs.existsSync(file) ? fs.realpathSync(file) : file;
+  };
+  const outputs = new Set(files.map(identity));
+  // Un test elencato come output può essere corretto nel ciclo red-green.
+  // Gli input dichiarati esplicitamente restano vincolanti anche se coincidono.
+  const admissionInputs = [...new Set([...(spec.inputs || []), ...spec.tests.map(t => t.file).filter(name => !outputs.has(identity(name)))])];
   const id = randomUUID();
-  const baseline = tree(repo.root, files);
+  const baseline = rawTree(repo.root, files);
   for (const input of inputs) relativeFile(repo.root, input);
   const isolation = candidateFor(repo, spec, files, id);
   fs.mkdirSync(path.join(repo.state, id), { recursive: true, mode: 0o700 });
-  save(path.join(repo.state, id, 'plan.json'), { ...withoutRef(spec), id, files, inputs, baseline, ...(isolation ? { isolation } : {}), ...(requirementRef ? { requirementRef } : {}) });
+  save(path.join(repo.state, id, 'plan.json'), { ...withoutRef(spec), id, files, inputs, admissionInputs, admissionInputVersion: 2, baselineVersion: 3, baseline, ...(isolation ? { isolation } : {}), ...(requirementRef ? { requirementRef } : {}) });
   return { id, files, tests: spec.tests, command: runner + ' check ' + id, ...(isolation ? { candidateDir: isolation.candidateDir } : {}) };
 }
 // Vincolo aperto: null, undefined o testo non vuoto.
@@ -328,6 +358,164 @@ function requireOrchestrator(spec, { agent_id: agent, session_id: session, tool_
   if (input.isolation === 'worktree') throw Error('Prepara ed esegui il piano nello stesso worktree del worker.');
   if (spec.profile !== input.subagent_type) throw Error('Il profilo della delega deve corrispondere al piano.');
 }
+// Solo la risorsa locale "main" è mappata dall'host: alias arbitrari non identificano worktree reali.
+function checkScheduleRequest(root, spec, profile, stage, current, requestedInputs = [], requestedCapabilities = []) {
+  const task = current.input.effectivePlan.tasks.find(item => item.stage === stage.id);
+  const choice = task && current.solution.schedule.witness[task.taskId];
+  const fail = (code, message) => { throw Object.assign(Error(message), { code }); };
+  if (!task || !choice) fail('FV_SCHEDULE_INVALID', 'Task della soluzione assente.');
+  if (choice.profile !== profile || choice.profile !== spec.profile)
+    fail('FV_DISPATCH_PROFILE', 'Profilo del worker diverso dalla soluzione.');
+  const actual = fs.realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim());
+  if (actual !== fs.realpathSync(root) || task.worktreeId !== 'main')
+    fail('FV_DISPATCH_WORKTREE', 'Worktree non mappato alla risorsa del piano.');
+  if (task.access !== 'write') fail('FV_PLAN_READ_ONLY', 'La fase formale è in sola lettura.');
+  const validCapabilities = require('./icm.cjs').validCapabilities;
+  const stageCaps = stage.capabilities ?? [], deliveryCaps = spec.capabilities ?? [];
+  if (!validCapabilities(stageCaps) || !validCapabilities(deliveryCaps) || !validCapabilities(requestedCapabilities))
+    fail('FV_DISPATCH_CAPABILITY', 'Contratto delle capacità non valido.');
+  const stageSet = new Set(stageCaps), deliverySet = new Set(deliveryCaps);
+  if (deliveryCaps.some(name => !stageSet.has(name)) || requestedCapabilities.some(name => !stageSet.has(name) || !deliverySet.has(name)))
+    fail('FV_DISPATCH_CAPABILITY', 'Capacità non attestata dal contratto ICM e dalla consegna.');
+  const allowed = new Set(stage.outputs.map(file => require('./icm.cjs').filePath(root, file)));
+  if (spec.files.some(file => !allowed.has(require('./icm.cjs').filePath(root, file))))
+    fail('FV_DISPATCH_SCOPE', 'File di consegna fuori dagli output della fase ICM.');
+  const icmInputs = new Set([stage.contract, ...stage.inputs, ...stage.outputs].map(file => require('./icm.cjs').filePath(root, file)));
+  const deliveryInputs = new Set((spec.inputs || []).map(file => require('./icm.cjs').filePath(root, file)));
+  if (requestedInputs.some(file => !icmInputs.has(require('./icm.cjs').filePath(root, file)) || !deliveryInputs.has(require('./icm.cjs').filePath(root, file))))
+    fail('FV_DISPATCH_SCOPE', 'Input richiesto fuori dal contratto ICM o dalla consegna.');
+}
+// Uno snapshot locale è soltanto un confronto di premesse: non costituisce
+// autorità host e non può sostituire la verifica del broker.
+function prepareAdmissionSnapshot(root, reviewId, manifest, stageId, requestDigest) {
+  const icm = require('./icm.cjs'), repo = locate(root), spec = load(repo, reviewId);
+  const run = icm.loadRun(repo.root, manifest);
+  const stage = run.data.stages.find(item => item.id === stageId);
+  if (!stage) throw Error('Fase sconosciuta.');
+  if (spec.baselineVersion !== 3 || ![1, 2].includes(spec.admissionInputVersion) || !Array.isArray(spec.admissionInputs) ||
+      !spec.admissionInputs.every(name => typeof name === 'string') || new Set(spec.admissionInputs).size !== spec.admissionInputs.length)
+    throw Object.assign(Error('Piano privo di distinzione attestata tra input e output.'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
+  // planInputs include automaticamente i file scrivibili; il contratto
+  // versionato conserva separatamente quelli richiesti come input.
+  const declared = [stage.contract, ...stage.inputs];
+  const outputPaths = new Set([...stage.outputs, ...spec.files].map(name => {
+    const file = icm.filePath(repo.root, name);
+    return fs.existsSync(file) ? fs.realpathSync(file) : file;
+  }));
+  const inputs = [...new Set([...declared, ...spec.admissionInputs])].sort();
+  const contents = inputs.map(name => {
+    const file = icm.filePath(repo.root, name), real = fs.existsSync(file) ? fs.realpathSync(file) : file;
+    if (outputPaths.has(file) || outputPaths.has(real))
+      throw Object.assign(Error('Input e output sovrapposti senza snapshot distinto.'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
+    icm.filePath(repo.root, name, true);
+    return [name, fs.readFileSync(file).toString('base64')];
+  });
+  const current = read(path.join(run.stateDir, 'schedule-active.json'));
+  const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stageId, current);
+  const receipts = stage.dependsOn.map(id => {
+    if (!icm.valid(fresh, id).ok) throw Object.assign(Error('Ricevuta non valida.'), { code: 'FV_DISPATCH_WAIT' });
+    return [id, read(path.join(fresh.stateDir, id + '.json'))];
+  });
+  // La copia serializzata non condivide oggetti mutabili con il chiamante.
+  return JSON.parse(JSON.stringify({ root: repo.root, reviewId, manifest: path.relative(repo.root, run.manifest), stageId,
+    runId: run.data.runId, requestDigest, plan: spec, manifestData: run.data,
+    solution: current.solution, policyDigest: loadPolicy({ root: repo.root }).digest,
+    inputs: contents, receipts, baseline: planTree(repo.root, spec, spec.files) }));
+}
+function checkAdmissionSnapshot(snapshot) {
+  const current = prepareAdmissionSnapshot(snapshot.root, snapshot.reviewId, snapshot.manifest, snapshot.stageId, snapshot.requestDigest);
+  if (digestOf(snapshot) !== digestOf(current))
+    throw Object.assign(Error('Premesse di ammissione cambiate.'), { code: 'FV_ADMISSION_STALE' });
+}
+// Costruisce un valore diagnostico dai dati osservati nel processo host. Non
+// registra né autorizza: il canale chiamante deve autenticare l'evento.
+function buildHostAdmission(root, reviewId, event, manifest, stageId) {
+  const repo = locate(root), spec = load(repo, reviewId);
+  requireOrchestrator(spec, event);
+  const request = requestOf(reviewId, event);
+  return buildAdmissionFromIdentity(repo.root, reviewId, { ...request, profile: event.tool_input.subagent_type }, manifest, stageId, true);
+}
+// Il chiamante deve ottenere identity dal record protetto; questo calcolo non è autorità.
+function buildAdmissionFromIdentity(root, reviewId, identity, manifest, stageId, checkBaseline = false) {
+  const icm = require('./icm.cjs');
+  const repo = locate(root), spec = load(repo, reviewId);
+  requireUnreviewed(repo, reviewId);
+  const run = icm.loadRun(repo.root, manifest);
+  const stage = run.data.stages.find(item => item.id === stageId);
+  if (!stage) throw Error('Fase sconosciuta.');
+  if (spec.baselineVersion !== 3 || ![1, 2].includes(spec.admissionInputVersion) || !Array.isArray(spec.admissionInputs) ||
+      !spec.admissionInputs.every(name => typeof name === 'string') || new Set(spec.admissionInputs).size !== spec.admissionInputs.length)
+    throw Object.assign(Error('Piano privo di distinzione attestata tra input e output.'), { code: 'FV_ADMISSION_INPUT_CONTRACT' });
+  const resolved = name => {
+    const file = icm.filePath(repo.root, name);
+    return fs.existsSync(file) ? fs.realpathSync(file) : file;
+  };
+  const outputs = new Set([...stage.outputs, ...spec.files].map(resolved));
+  if ([stage.contract, ...stage.inputs, ...spec.admissionInputs].some(name => outputs.has(resolved(name))))
+    throw Object.assign(Error('Input e output sovrapposti senza snapshot distinto.'), { code: 'FV_ADMISSION_AMBIGUOUS_INPUT' });
+  const current = read(path.join(run.stateDir, 'schedule-active.json'));
+  const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stageId, current);
+  checkScheduleRequest(repo.root, spec, identity.profile, stage, current);
+  if (checkBaseline && spec.baseline !== planTree(repo.root, spec, spec.files)) throw Error('Baseline superata.');
+  const task = current.input.effectivePlan.tasks.find(item => item.stage === stageId);
+  if (!task || current.input.effectivePlan.tasks.filter(item => item.stage === stageId).length !== 1) throw Error('Task della soluzione non univoco.');
+  const binding = { runId: current.solution.schedule.runId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+  const stages = new Map(current.input.effectivePlan.tasks.map(item => [item.taskId, item.stage]));
+  const readiness = require('./formal/dispatch.cjs').readiness(current.input, task.taskId, {
+    passed: predecessor => stages.has(predecessor) && icm.valid(fresh, stages.get(predecessor)).ok,
+    released: predecessor => require('./formal/dispatch-state.cjs').isReleased(repo.state, binding, predecessor),
+  });
+  if (readiness.code !== 'FV_DISPATCH_READY') throw Object.assign(Error('Dispatch non pronto.'), { code: readiness.code });
+  const request = identity;
+  const files = [...new Set([stage.contract, ...stage.inputs, ...spec.admissionInputs])].sort();
+  const inputs = files.map(name => [name, fs.readFileSync(icm.filePath(repo.root, name, true)).toString('base64')]);
+  const receipts = stage.dependsOn.map(id => {
+    if (!icm.valid(fresh, id).ok) throw Error('Ricevuta non valida.');
+    return [id, read(path.join(fresh.stateDir, id + '.json'))];
+  });
+  const certificate = { schemaVersion: 1, runId: fresh.data.runId, stageId, session: request.session,
+    requestId: request.requestId, reviewId, solutionDigest: current.solution.digest,
+    baselineDigest: digestOf(spec.baseline), policyDigest: loadPolicy({ root: repo.root }).digest,
+    inputDigest: digestOf({ requestDigest: request.requestDigest, inputs, plan: spec }), receiptsDigest: digestOf(receipts) };
+  const checked = require('./formal/admission.cjs').validateAdmission(certificate);
+  if (!checked.ok) throw Object.assign(Error('Dati host non validi: ' + checked.field), { code: 'FV_ADMISSION_INVALID' });
+  return checked.admission;
+}
+// Transizione separata dal broker: state.authorize verifica nuovamente sotto
+// lock il record host, la richiesta, le premesse e il binding. Il chiamante
+// deve aver già preparato i controlli del piano e il binding di schedule.
+// Il percorso di produzione rimane bloccato in requireGrantReady.
+function publishCertifiedGrant(dir, request, admissionContext, certificate, validate, verify, binding) {
+  const parsed = require('./formal/admission.cjs').validateAdmission(certificate);
+  if (!parsed.ok || !admissionContext || !binding || typeof validate !== 'function' || typeof verify !== 'function')
+    throw Object.assign(Error('Ammissione certificata incompleta.'), { code: 'FV_ADMISSION_INVALID' });
+  return state.authorize(dir, { ...request, admission: parsed.admission, admissionContext }, validate, verify, binding);
+}
+// Esperimento isolato: la produzione non chiama questo punto di ingresso.
+// La richiesta contabile è derivata dal riferimento host, mai da decisionDigest esterno.
+function publishBudgetedCertifiedGrant(dir, request, context, certificate, validate, verify, binding) {
+  const admissions = require('./formal/admission.cjs');
+  const checked = admissions.validateAdmission(certificate);
+  if (!checked.ok) throw Object.assign(Error('Certificato non valido.'), { code: 'FV_ADMISSION_INVALID' });
+  const authority = admissions.readAuthority(checked.admission, context), host = authority.host;
+  const identity = host?.identity;
+  if (!host?.root || path.resolve(state.stateDir(host.root)) !== path.resolve(dir) || !identity ||
+      identity.session !== request.session || identity.requestId !== request.requestId || identity.requestDigest !== request.requestDigest ||
+      checked.admission.session !== request.session || checked.admission.requestId !== request.requestId || checked.admission.reviewId !== request.id)
+    throw Object.assign(Error('Identità contabile non attestata.'), { code: 'FV_ADMISSION_MISMATCH' });
+  const config = budget.configOf(host.root);
+  if (config.mode !== 'enforce' || config.budgetMode !== 'reserve')
+    throw Object.assign(Error('Budget enforce/reserve richiesto.'), { code: 'BUDGET_UNCERTAIN' });
+  const booking = { session: identity.session, requestId: identity.requestId, requestDigest: identity.requestDigest,
+    decisionDigest: checked.digest, kind: 'delega' };
+  const beforeCommit = grant => {
+    try { return validate(grant); } catch (error) {
+      if (!grant && error && typeof error === 'object') error.budgetNotStarted = true;
+      throw error;
+    }
+  };
+  return budget.guarded(host.root, booking, () => publishCertifiedGrant(dir, request, context, checked.admission, beforeCommit, verify, binding), config).value;
+}
 // admission() ripete sotto lock la valutazione del percorso leggero e ritorna { effects }: il debito cambia solo se la delega nasce.
 function authorize(root, id, event, admission = () => ({}), scheduleRef = null) {
   require('./formal/effects.cjs').ensureEffect(root, 'host.apply');
@@ -336,15 +524,27 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
   requireUnreviewed(repo, id);
   if (spec.isolation) verifyCandidate(root, spec, !active(repo)?.agent);
   const request = requestOf(id, event);
+  let preparedSnapshot = null;
+  // Verifica prima di riservare quota; la stessa verifica viene ripetuta sotto lock.
+  if (scheduleRef) {
+    const current = JSON.parse(fs.readFileSync(path.join(scheduleRef.run.stateDir, 'schedule-active.json'), 'utf8'));
+    require('./formal/planner.cjs').checkSchedulePremises(scheduleRef.run, scheduleRef.stage.id, current);
+    checkScheduleRequest(root, spec, event.tool_input.subagent_type, scheduleRef.stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+    preparedSnapshot = prepareAdmissionSnapshot(repo.root, id, path.relative(repo.root, scheduleRef.run.manifest), scheduleRef.stage.id, request.requestDigest);
+    require('./formal/admission.cjs').requireGrantReady({ root: repo.root, reviewId: id, event,
+      manifest: path.relative(repo.root, scheduleRef.run.manifest), stageId: scheduleRef.stage.id });
+  }
   // Prima la prenotazione, poi la delega: i due lock non sono mai annidati.
-  let scheduleCheck = () => {};
+  let scheduleCheck = () => {}, scheduleBinding = null;
   const authorizeState = () => state.authorize(repo.state, request, grant => {
+    if (preparedSnapshot) checkAdmissionSnapshot(preparedSnapshot);
     scheduleCheck();
+    if (scheduleBinding) require('./formal/dispatch-state.cjs').requireFreshAttempt(repo.state, scheduleBinding, grant);
     const { effects } = admission();
     requireUnreviewed(repo, id);
-    if (!grant && spec.baseline !== tree(repo.root, spec.files)) throw Error('Baseline superata. Ricrea il piano prima di delegare.');
+    if (!grant && spec.baseline !== planTree(repo.root, spec, spec.files)) throw Object.assign(Error('Baseline superata. Ricrea il piano prima di delegare.'), { budgetNotStarted: true });
     return effects;
-  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'));
+  }, () => require('./formal/effects.cjs').checkEffect(root, 'host.apply'), scheduleBinding);
   const guarded = () => {
     if (!scheduleRef) return authorizeState();
     const { run, stage, solution } = scheduleRef;
@@ -352,7 +552,17 @@ function authorize(root, id, event, admission = () => ({}), scheduleRef = null) 
     const taskId = active.input.effectivePlan.tasks.find(item => item.stage === stage.id)?.taskId;
     if (!taskId) throw Object.assign(Error('Task della soluzione assente.'), { code: 'FV_SCHEDULE_INVALID' });
     return require('./formal/schedule.cjs').withStarted(run.stateDir, solution.digest, taskId, current => {
-      scheduleCheck = () => require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
+      scheduleBinding = { runId: current.solution.schedule.runId, taskId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+      scheduleCheck = () => {
+        const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stage.id, current);
+        checkScheduleRequest(root, spec, event.tool_input.subagent_type, stage, current, scheduleRef.requestedInputs, scheduleRef.requestedCapabilities);
+        const stages = new Map(current.input.effectivePlan.tasks.map(item => [item.taskId, item.stage]));
+        const result = require('./formal/dispatch.cjs').readiness(current.input, taskId, {
+          passed: predecessor => stages.has(predecessor) && require('./icm.cjs').valid(fresh, stages.get(predecessor)).ok,
+          released: predecessor => require('./formal/dispatch-state.cjs').isReleased(repo.state, scheduleBinding, predecessor),
+        });
+        if (result.code !== 'FV_DISPATCH_READY') throw Object.assign(Error('Dispatch in attesa dei predecessori.'), result);
+      };
       scheduleCheck();
     }, authorizeState);
   };
@@ -499,7 +709,7 @@ function architectRuns(root, now = Date.now()) {
 }
 function registerArchitectRun(root, runPath, now = Date.now()) {
   const parts = String(runPath).split('/');
-  if (parts[0] !== '.icm' || parts.length < 3 || parts.at(-1) !== 'run.json' || parts.some(p => ['', '.', '..'].includes(p))) {
+  if (parts[0] !== '.icm' || parts.length !== 3 || parts.at(-1) !== 'run.json' || parts.some(p => ['', '.', '..'].includes(p))) {
     throw Error('Percorso del run non valido: ' + runPath);
   }
   const file = architectRunsFile(root);
@@ -509,7 +719,7 @@ function registerArchitectRun(root, runPath, now = Date.now()) {
 function enforceArchitectWrite(root, event) {
   if (isolationStrict(root)) throw Error('Isolamento strict attivo: il profilo ' + ARCHITECT_PROFILE + ' non scrive; la catena ICM la scrive il coordinatore.');
   const parts = architectParts(root, event.tool_input?.file_path);
-  if (!parts) throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo run.json, CONTEXT.md e input sotto .icm/<run>/, mai in output o .state-*.');
+  if (!parts || (parts.at(-1) === 'run.json' && parts.length !== 3)) throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo run.json, CONTEXT.md e input sotto .icm/<run>/, mai in output o .state-*.');
   if (!(parts[0] + '/' + parts[1] in architectRuns(root))) {
     throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo nel run del brief: ' + parts[0] + '/' + parts[1] + ' non è registrato o è scaduto.');
   }
@@ -894,10 +1104,10 @@ function check(root, id) {
   const dir = path.join(repo.state, id);
   const receipt = path.join(dir, 'test.json');
   fs.rmSync(receipt, { force: true });
-  const before = tree(repo.root, spec.inputs);
+  const before = planTree(repo.root, spec, spec.inputs);
   const runDir = fs.mkdtempSync(path.join(dir, 'check-'));
   const results = spec.tests.map((test, index) => runTest(repo, id, test, { root: repo.root, base: path.join(runDir, String(index + 1)) }));
-  const unchanged = before === tree(repo.root, spec.inputs);
+  const unchanged = before === planTree(repo.root, spec, spec.inputs);
   const ok = unchanged && results.every(passed);
   save(receipt, { tree: before, ok, ...(results.some(r => r.simulated) ? { simulated: true } : {}), results });
   deliveryEvent(repo.root, { type: 'test', session: grant.session, actor: grant.agent, profile: spec.profile,
@@ -921,11 +1131,11 @@ function directChecks(repo, spec, receipt) {
   if (!fs.existsSync(receipt)) return { checks: 'not-run', freshness: 'unverified', testEvidence: [] };
   const report = read(receipt);
   const testEvidence = testEvidenceFrom(report);
-  if (report.tree !== tree(repo.root, spec.inputs)) return { checks: 'stale', freshness: 'obsolete', testEvidence };
+  if (report.tree !== planTree(repo.root, spec, spec.inputs)) return { checks: 'stale', freshness: 'obsolete', testEvidence };
   return { checks: report.ok ? 'pass' : 'fail', freshness: 'current', testEvidence };
 }
 function reviewDirect(repo, spec, dir) {
-  const current = tree(repo.root, spec.files);
+  const current = planTree(repo.root, spec, spec.files);
   const patch = path.join(dir, 'review.diff');
   fs.writeFileSync(patch, git(repo.root, ['diff', '--no-ext-diff', '--no-textconv', '--binary', spec.baseline, current]), { mode: 0o600 });
   const outcome = directChecks(repo, spec, path.join(dir, 'test.json'));
@@ -1017,6 +1227,6 @@ if (require.main === module) {
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {
-  plan, authorize, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
+  plan, authorize, buildHostAdmission, buildAdmissionFromIdentity, publishCertifiedGrant, publishBudgetedCertifiedGrant, prepareAdmissionSnapshot, checkAdmissionSnapshot, enforceWorker, completeOperation, stopOperations, enforceStrictTool, CHAIN_PROFILE, ARCHITECT_PROFILE, ARCHITECT_TTL_MS, registerArchitectRun, check, handoff, review, remove, applyIsolated, discard, readingProfiles, writingProfiles,
   eccFull, isKitProfile, isManagedWorker, loadPlan, loadReview, nodeTypeScriptFlags, testCommand,
 };
