@@ -1,17 +1,15 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const crypto = require('node:crypto');
 const {cegis,invalidateEvidence} = require('../.claude/routing/factory/repair.cjs');
-const file = process.env.F0403_Z3;
-const z3 = file && {file,version:'4.13.3',sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')};
+const { locateZ3 } = require('../.claude/routing/formal/z3.cjs');
+const z3 = process.env.CARONTE_REAL_Z3_TOOLS ? locateZ3({root:process.env.CARONTE_REAL_Z3_TOOLS}) : locateZ3();
 const strict = {op:'lt',left:['consumed','quota','reserved'],right:['limit']};
 const good = {...strict,op:'le'};
 const limits = {candidates:10,solverCalls:10,tokens:10000,timeMs:10000};
 const run = (candidates, l = limits, opts = {}) => cegis({candidates,limits:l,mode:'simulated'}, {z3,...opts});
 test('real Z3 counterexample is concretized, re-fed and correct candidate proved', () => {
- assert.ok(z3, 'F0403_Z3 required'); const r=run([strict,good]);
+ assert.ok(z3.file, `Real Z3 unavailable: ${JSON.stringify(z3)}`); const r=run([strict,good]);
  assert.equal(r.status,'proved-in-b01-domain'); assert.equal(r.examples.length,1); assert.equal(r.used.solverCalls,3); assert.equal(r.productionAllowed,false);
 });
 test('repeated response stops with diagnostic only; regression filters other candidates', () => {
@@ -27,6 +25,9 @@ test('independent limits prevent additional calls and do not reserve two solver 
  const one=run([good],{...limits,solverCalls:1}); assert.equal(one.status,'proved-in-b01-domain'); assert.equal(one.used.solverCalls,1);
  const sat=run([strict],{...limits,solverCalls:1}); assert.equal(sat.status,'solver-limit'); assert.equal(sat.used.solverCalls,1);
  const zero=cegis({candidates:[good],limits:{...limits,tokens:0},mode:'deterministic'},{z3}); assert.equal(zero.status,'proved-in-b01-domain'); assert.equal(zero.productionAllowed,false);
+});
+test('missing solver is unavailable, never a proof', () => {
+ assert.equal(run([good], limits, {z3:{code:'FV_Z3_MISSING'}}).status,'unavailable');
 });
 test('invalid response and malformed or spurious model fail closed', () => {
  assert.equal(run([{...good,extra:'evil'}]).status,'invalid-response');

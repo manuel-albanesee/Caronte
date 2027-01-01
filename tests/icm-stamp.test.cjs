@@ -7,7 +7,14 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+// Iniezione solo nel modulo ICM caricato da questo test: il parser e la fusione
+// restano reali, ma il percorso host è una fixture temporanea.
+const config = require('../.claude/routing/formal/config.cjs');
+const realLoadPolicy = config.loadPolicy;
+let fixtureHostPath;
+config.loadPolicy = options => realLoadPolicy(fixtureHostPath ? { ...options, hostPath: fixtureHostPath } : options);
 const { loadRun, check, valid, status } = require('../.claude/routing/icm.cjs');
+config.loadPolicy = realLoadPolicy;
 const hook = require('../.claude/hooks/icm-task.cjs');
 
 const kit = path.resolve(__dirname, '..');
@@ -43,13 +50,13 @@ function checkAll(root, ids = ['s1', 's2', 's3']) {
 const ok = (root, id) => valid(load(root), id);
 const state = root => ['s1', 's2', 's3'].map(id => ok(root, id).ok);
 
-// Ambiente di policy formale controllato: nessuna policy host reale.
+// Il percorso esplicito è supportato da loadPolicy; non simula protezioni host OS.
 function withFormal(t, content) {
   const dir = tmp(t, 'icm host-'), file = path.join(dir, 'policy.json');
   if (content !== undefined) fs.writeFileSync(file, content);
-  const old = process.env.CARONTE_FORMAL_POLICY;
-  process.env.CARONTE_FORMAL_POLICY = file;
-  t.after(() => { if (old === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = old; });
+  const old = fixtureHostPath;
+  fixtureHostPath = file;
+  t.after(() => { fixtureHostPath = old; });
   return file;
 }
 const enforce = t => withFormal(t, '{"schemaVersion":1,"mode":"enforce"}');
@@ -336,20 +343,18 @@ test('F05 T13: hook senza callback warn non fallisce con ricevuta v1', t => {
   assert.equal(hook.evaluate(event, root), null);
 });
 test('F05 T13: hook come processo scrive l\'avviso su stderr ed esce 0', t => {
-  const file = withFormal(t);
   const root = fixture(t, [mk('s1')]);
   writeV1(root, 's1');
   const event = { hook_event_name: 'TaskCompleted', task_id: '1', task_subject: '[ICM:' + MANIFEST + '/s1]', task_description: '' };
-  const r = spawnSync(process.execPath, [hookFile], { cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root, CARONTE_FORMAL_POLICY: file }, input: JSON.stringify(event), encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [hookFile], { cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root }, input: JSON.stringify(event), encoding: 'utf8' });
   assert.equal(r.status, 0);
   assert.equal(r.stderr, 'ICM: la fase s1 ha una ricevuta v1 (solo osservazione); ripeti il check.\n');
 });
 test('F05 T13: hook come processo blocca con codice 2 la fase con input cambiato e il discendente', t => {
-  const file = withFormal(t);
   const root = fixture(t);
   checkAll(root);
   write(root, 'in-s1.txt', 'cambiato');
-  const run = id => spawnSync(process.execPath, [hookFile], { cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root, CARONTE_FORMAL_POLICY: file },
+  const run = id => spawnSync(process.execPath, [hookFile], { cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root },
     input: JSON.stringify({ hook_event_name: 'TaskCompleted', task_id: '1', task_subject: '[ICM:' + MANIFEST + '/' + id + ']' }), encoding: 'utf8' });
   assert.equal(run('s1').status, 2);
   assert.equal(run('s2').status, 2);

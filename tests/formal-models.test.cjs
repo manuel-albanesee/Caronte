@@ -33,14 +33,18 @@ test('exit in 0, 12, 13', () => {
 
 test('tipo coerente con id ed exit', () => {
   for (const c of cases) {
-    const atteso = /^(AB_)?PROBE_/.test(c.id) ? 'raggiungibilita' : c.exit === 0 ? 'regge' : 'mutante';
+    let atteso = c.exit === 0 ? 'regge' : 'mutante';
+    if (/^(AB_)?PROBE_/.test(c.id)) atteso = 'raggiungibilita';
     assert.equal(c.tipo, atteso, c.id);
   }
 });
 
 test('ogni caso usa il modulo previsto', () => {
   for (const c of cases) {
-    assert.equal(c.module, c.id.startsWith('AB_') ? 'ApplyBoundary.tla' : c.id.startsWith('SCHEDULE') ? 'ScheduleLifecycle.tla' : 'Lifecycle.tla', c.id);
+    let expected = 'Lifecycle.tla';
+    if (c.id.startsWith('AB_')) expected = 'ApplyBoundary.tla';
+    if (c.id.startsWith('SCHEDULE')) expected = 'ScheduleLifecycle.tla';
+    assert.equal(c.module, expected, c.id);
   }
 });
 

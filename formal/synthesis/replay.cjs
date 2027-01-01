@@ -1,7 +1,5 @@
 'use strict';
-// Experimental B01 replay. Artifact is trusted executable code, not a sandbox.
-const crypto = require('node:crypto');
-const vm = require('node:vm');
+// Experimental B01 replay. Callers supply trusted executable functions.
 const { buildModel } = require('./b01.cjs');
 const { digestOf } = require('../../.claude/routing/formal/config.cjs');
 const names = ['consumed','limit','quota','reserved'];
@@ -55,14 +53,6 @@ function minimize(input, artifact, spec) {
   }
   return best;
 }
-// Only caller-trusted source: vm supplies isolation of globals, not a security boundary.
-function loadArtifact(bytes) {
-  if (!Buffer.isBuffer(bytes) || bytes.length > 65536) throw Error('Invalid artifact');
-  const module = {exports:{}};
-  new vm.Script(bytes.toString('utf8'), {filename:'candidate.cjs'}).runInNewContext({module}, {timeout:1000});
-  if (typeof module.exports !== 'function') throw Error('Invalid artifact');
-  return Object.freeze({run:module.exports, sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
-}
 function createReplayStore() {
   const regressions = new Map(), review = [];
   return {
@@ -84,4 +74,4 @@ function createReplayStore() {
     review: () => structuredClone(review),
   };
 }
-module.exports = {decode,validate,interpret,execute,minimize,loadArtifact,createReplayStore};
+module.exports = {decode,validate,interpret,execute,minimize,createReplayStore};

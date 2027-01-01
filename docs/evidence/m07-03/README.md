@@ -41,3 +41,7 @@ c8086890e5b468880cdcc84ec1fe0455c19af40fc1d363eb05e00ef912284a18  tests/admissio
 a7e04268e8917ca977e1f7593bec4a4f459b5ca38747c0c1b5f69e60d9759bd4  .claude/routing/formal/contracts.cjs
 
 ```
+
+## Aggiornamento CI
+
+La CI della PR 89, run [53145551750](https://github.com/manuel-albanesee/Caronte/actions/runs/53145551750/job/164572805756), job Lean `164572805756`, sul commit `a3b6f298fc52527b6c6abc9d86289b60da915483` riporta successo: «Prova Lean valida: teoremi compilati, solo assiomi del nucleo, vettori aggiornati.» Questo risultato è riferito a quel commit e integra, senza cancellarla, la registrazione del tentativo locale fallito. Il risultato riguarda il solo modello puro e non prova il filesystem o il runtime.
