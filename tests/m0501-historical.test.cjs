@@ -9,7 +9,7 @@ const cp = require('node:child_process');
 test('due catene storiche ICM valide nel loro snapshot Git', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'icm-historical-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const revision = 'ce78ab2a876c8006e362aa6a3aa4b5f68cddaf5b';
+  const revision = 'b3dc0cb00be72e89f26b187ea3169e45cd612d30'; // Git tree shared by the historical local and remote commits.
   const archive = cp.execFileSync('git', ['archive', revision], { maxBuffer: 128 * 1024 * 1024 });
   cp.execFileSync('tar', ['-x', '-C', root], { input: archive });
   const icm = require(path.join(root, '.claude/routing/icm.cjs'));
