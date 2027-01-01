@@ -293,7 +293,12 @@ function validate(event, root, env = process.env) {
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
   const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, schedulePlan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
-  const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission, schedulePlan?.schedule ? { run, stage, solution: schedulePlan.schedule, requestedInputs: meta.INPUT_FILES ? JSON.parse(meta.INPUT_FILES) : [], requestedCapabilities: JSON.parse(meta.ECC_TOOLS) } : null) : undefined;
+  let warning;
+  if (write) {
+    let binding = null;
+    if (schedulePlan?.schedule) binding = { run, stage, solution: schedulePlan.schedule, requestedInputs: meta.INPUT_FILES ? JSON.parse(meta.INPUT_FILES) : [], requestedCapabilities: JSON.parse(meta.ECC_TOOLS) };
+    warning = authorize(root, constraints.REVIEW_ID, event, admission, binding);
+  }
   recordReuse(root, constraints.REVIEW_ID, riuso);
   registerArchitect(profile, meta, root);
   return warning;

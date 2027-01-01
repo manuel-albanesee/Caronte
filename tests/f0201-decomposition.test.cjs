@@ -26,7 +26,7 @@ test('identity binds canonical formula and observables and freezes nested data',
 });
 test('four rule categories prove coverage with real solver; removing a necessary child fails', () => {
   for (const kind of ['guard', 'transition', 'persistence', 'verification']) {
-    const f = fixture(); assert.deepEqual(verifyDecomposition(f), { ok: true });
+    const f = fixture(kind); assert.deepEqual(verifyDecomposition(f), { ok: true });
     const rule = f.rules[0]; rule.children.pop(); rule.requiredIds.pop();
     assert.equal(verifyDecomposition(f).code, 'FV_COVERAGE');
   }

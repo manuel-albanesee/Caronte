@@ -1,7 +1,7 @@
 'use strict';
 // Propositional fragment: no raw SMT from callers.
 const { locateZ3, runZ3 } = require('../formal/z3.cjs');
-const ID = /^[A-Za-z][A-Za-z0-9_]{0,40}$/;
+const ID = /^[A-Za-z]\w{0,40}$/;
 function smt(e, vars, depth = 0) {
   if (depth > 32 || !e || typeof e !== 'object' || Array.isArray(e)) throw Error('Formula non valida');
   if (e.op === 'var' && Object.keys(e).sort().join(',') === 'name,op' && typeof e.name === 'string' && ID.test(e.name)) { vars.add(e.name); return 'v_' + e.name; }
@@ -27,7 +27,8 @@ function verifyRefinement({ parent, children, requiredIds, assumptions }, { z3 =
   if (z3.code || !z3.file) return { ok: false, code: z3.code || 'FV_Z3_MISSING' };
   const declarations = [...vars].sort().map(v => `(declare-const v_${v} Bool)`).join('\n');
   const ask = assertions => {
-    const result = runZ3(z3.file, `${declarations}\n${assertions.map(x => `(assert ${x})`).join('\n')}\n(check-sat)\n`, timeoutMs);
+    const asserted = assertions.map(x => `(assert ${x})`).join('\n');
+    const result = runZ3(z3.file, `${declarations}\n${asserted}\n(check-sat)\n`, timeoutMs);
     if (result.error || result.signal || result.status !== 0 || !['sat', 'unsat'].includes(result.stdout.trim())) return 'unknown';
     return result.stdout.trim();
   };
