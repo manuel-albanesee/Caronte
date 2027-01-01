@@ -1,0 +1,28 @@
+{
+  "task": "M03.03.03",
+  "status": "pending",
+  "baseRevision": "c8e9b33",
+  "inputs": [
+    "evidence/M03.03.partial/M03.03.01.json",
+    "evidence/M03.03.partial/M03.03.02.json"
+  ],
+  "outputs": {
+    ".claude/routing/delivery.cjs": "2e4d8c64667e15542e96aa057af5464f90935ee4ecdb9be80e855f7b09923c52",
+    ".claude/routing/formal/admission.cjs": "17509e8dacbd03d3bcfafcff8fa66befa1310766a8135b0776dd8c14d18bd704",
+    "tests/m02-runtime.test.cjs": "ef8a9f189bc0c619a0fcdff9cb3aac04ff67434345b9d7a46c6b6dae38fadc3d",
+    "tests/fixtures/admission-host/container.cjs": "819f3d877dbd48b4c8da9caa1ba6f8c5ed7e131d2901fe7669a5b8f71a65ce37",
+    "evidence/M03.03.partial/identity-tests.log": "20ef57b06d6ef7d18d1f554797ebd8c70fdcac7a82a931fd2fb4a3d7a48d6654"
+  },
+  "test": {
+    "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m02-runtime.test.cjs tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs tests/dispatch-baseline.test.cjs tests/m03-admission-docker.test.cjs",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 1,
+    "log": "evidence/M03.03.partial/identity-tests.log"
+  },
+  "limitations": [
+    "Non completato: nessuna pubblicazione della decisione con il grant e blocco reale ancora attivo.",
+    "Docker non installato: prova UID separati non eseguita.",
+    "Test positivi del ciclo grant e barriere usano autorità simulata; broker reale resta fail-closed."
+  ]
+}

@@ -22,6 +22,8 @@ function filePath(root, name, required = false) {
   if (required && (!fs.existsSync(p) || !fs.statSync(p).isFile())) throw Error('File necessario assente: ' + name);
   return p;
 }
+// Lista esplicita di nomi FSR; l'assenza nei manifest storici equivale a nessuna capacità attestata.
+const validCapabilities = caps => Array.isArray(caps) && new Set(caps).size === caps.length && caps.every(name => typeof name === 'string' && /^[\w:.-]{1,128}$/.test(name));
 const validRules = rules => Array.isArray(rules) && rules.length > 0 && new Set(rules).size === rules.length &&
   rules.every(key => typeof key === 'string' && RULE_KEY.test(key));
 const text = (value, pattern) => typeof value === 'string' && pattern.test(value);
@@ -40,6 +42,7 @@ const DETAIL_CHECKS = [
   [s => validTimeout(s.verify.timeoutMs), () => 'timeoutMs deve essere tra 1 e 600000.'],
   [s => s.profile === undefined || text(s.profile, /^[\w:.-]+$/), s => 'profile di fase non valido: ' + s.id],
   [s => s.class === undefined || text(s.class, /^[\w-]+$/), s => 'class di fase non valida: ' + s.id],
+  [s => s.capabilities === undefined || validCapabilities(s.capabilities), s => 'capabilities non valide: ' + s.id],
   [s => s.rules === undefined || validRules(s.rules), s => 'rules di fase non valide: ' + s.id],
 ];
 function requireAll(checks, s, seen) {
@@ -47,9 +50,8 @@ function requireAll(checks, s, seen) {
   if (failed) throw Error(failed[1](s));
 }
 const validManifest = data => data.version === 1 && text(data.runId, /^[a-zA-Z0-9_-]+$/) && Array.isArray(data.stages) && data.stages.length > 0;
-function loadRun(root, name) {
+function validateManifest(root, data) {
   root = fs.realpathSync(root);
-  const manifest = filePath(root, name, true), data = readJSON(manifest);
   if (!validManifest(data)) throw Error('Manifest ICM non valido.');
   const seen = new Set();
   for (const s of data.stages) {
@@ -59,6 +61,11 @@ function loadRun(root, name) {
     seen.add(s.id);
   }
   if (data.formalPlan !== undefined) filePath(root, data.formalPlan);
+  return data;
+}
+function loadRun(root, name) {
+  root = fs.realpathSync(root);
+  const manifest = filePath(root, name, true), data = validateManifest(root, readJSON(manifest));
   const dirName = path.relative(root, path.join(path.dirname(manifest), '.state-' + data.runId));
   return { root, manifest, data, stateDir: filePath(root, dirName) };
 }
@@ -177,22 +184,23 @@ function status(run) {
 // Dipendenze, piano formale e file della fase. plan è null con i controlli formali spenti.
 function gated(run, id) {
   const s = stage(run, id);
+  let decision;
   if (run.data.requireSchedule === true) {
-    const decision = consult(run, id, { requireAuthority: true });
+    decision = consult(run, id, { requireAuthority: true });
     if (decision.outcome !== 'ready') throw Object.assign(Error('ICM BLOCCATO ' + id + ': ' + decision.code), { code: decision.code });
   }
   for (const d of s.dependsOn) {
     const result = valid(run, d);
     if (!result.ok) throw Error(`ICM BLOCCATO ${id}: ${d}, ${result.reason}`);
   }
-  const plan = require('./formal/planner.cjs').gateCheck(run, id, { filePath, passed: d => valid(run, d).ok });
+  const plan = decision ? { code: decision.code, schedule: decision.solutionRef } : require('./formal/planner.cjs').gateCheck(run, id, { filePath, passed: d => valid(run, d).ok });
   digestFiles(run, [s.contract, ...s.inputs]);
   return { stage: s, plan };
 }
 function gate(run, id) { return gated(run, id).stage; }
 function consult(run, id, options = {}) {
   const s = stage(run, id);
-  for (const dependency of s.dependsOn) if (!valid(run, dependency).ok) return { stage: id, outcome: 'blocked', code: 'FV_DISPATCH_STALE', solutionRef: null };
+  if (!options.requireAuthority) for (const dependency of s.dependsOn) if (!valid(run, dependency).ok) return { stage: id, outcome: 'blocked', code: 'FV_DISPATCH_STALE', solutionRef: null };
   return require('./formal/planner.cjs').consultPlan(run, id, { filePath, passed: d => valid(run, d).ok }, options);
 }
 function save(run, id, record) {
@@ -258,4 +266,4 @@ function main() {
   try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
-module.exports = { filePath, loadRun, valid, gate, consult, check, status };
+module.exports = { validCapabilities, filePath, validateManifest, loadRun, valid, gate, gated, consult, check, status };

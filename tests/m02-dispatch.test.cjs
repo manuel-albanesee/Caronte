@@ -37,3 +37,15 @@ test('gate ICM nega prima di concedere la fase quando è richiesta autorità', (
     assert.deepEqual(fs.readdirSync(dir), []);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+test('fine dello slot e conflitto della stessa risorsa senza arco per task indipendente', () => {
+  const changed = structuredClone(input);
+  changed.declaredPlan.tasks[0].duration = 2;
+  changed.declaredPlan.tasks[0].reservation = 'db';
+  changed.declaredPlan.tasks[1].worktreeId = 'different';
+  changed.declaredPlan.tasks[1].reservation = 'db';
+  changed.effectivePlan = structuredClone(changed.declaredPlan);
+  changed.witness.b.start = 2;
+  const graph = dispatchGraph(changed);
+  assert.equal(graph.slots.a.end, 2);
+  assert.deepEqual(graph.resource, { a: [], b: ['a'], c: [] });
+});

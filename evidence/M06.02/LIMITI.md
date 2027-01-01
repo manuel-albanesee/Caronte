@@ -1,0 +1,7 @@
+# M06.02 — limiti e prove
+
+M00.02.01 ha individuato un hook Agent/Task: il client esterno e la sua invocazione del provider non sono nel repository. La ricerca locale non ha trovato opzioni schema nell'adapter; il comando `claude` non era disponibile nel PATH. Non si può inferire da questo che Claude Code non supporti tali opzioni in assoluto. Capacità del percorso osservato non verificata, quindi strategia locale fail closed; rotte ignote trattate allo stesso modo.
+
+Lo schema deriva nomi e versioni dal catalogo `RECIPES`; validazione locale e schema condividono il catalogo ma la validazione resta autorità locale. La sessione propone al massimo una correzione senza fare chiamate, poi restituisce diagnosi senza esporre l'output grezzo. È una API isolata, non integrata né attivata in produzione; non altera la guardia M03.
+
+La fixture che rappresenta un output erroneo di un ipotetico provider vincolato è simulata: nessuna generazione vincolata né campione reale del provider è stata verificata. Lo stesso testo invalido è respinto dal validatore locale usato nella simulazione e dal percorso locale. Non prova che una vera generazione vincolata abbia impedito l'output invalido; M06.02.03 e il confronto tra due strategie operative restano aperti, così come l'integrazione nel client reale. Nessuna chiamata API o credenziale usata. Precedente esecuzione senza configurazione Z3: 8 pass, 5 fail FV_Z3_MISSING; ripetuta con strumenti locali verificati: 13 pass, 0 fail, 0 skip.

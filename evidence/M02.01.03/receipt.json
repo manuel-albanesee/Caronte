@@ -1,0 +1,15 @@
+{
+  "id": "M02.01.03",
+  "revision": "4a773fd71b4813ef7f4db5d092f046863f0f1d3a",
+  "inputs": [
+    ".claude/routing/icm.cjs",
+    ".claude/routing/formal/planner.cjs",
+    "tests/m02-consult.test.cjs"
+  ],
+  "output": "evidence/M02.01.03/risultato.md",
+  "sha256": "e5bc6ecda2129063729d399065e3c20a957a279e1d529d30557cf9464c3e9fbd",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/m02-consult.test.cjs tests/m01-profiles.test.cjs tests/m01-schedule.test.cjs tests/planner-z3.test.cjs tests/formal-icm-verify.test.cjs tests/plan.test.cjs",
+  "log": "evidence/M02.01.03/test.log",
+  "log_sha256": "2e84bee7523fc361092bb20e5c42cb95f80aace02343547c0d60273f01299e66",
+  "outcome": "pass: dieci consultazioni miste, registri prepopolati invariati; limiti nel risultato"
+}

@@ -1,0 +1,9 @@
+# F05.01 — ambito e limiti
+
+F05.01.01–04 verificati nel rispettivo ambito sulla base dei test registrati e della CI Lean indicata sotto; prerequisito M07.04.04 non acquisito e integrazione non certificata. Nessuna attivazione e nessuna prova end-to-end.
+
+La sintassi Lean separa espressioni naturali e booleane; il significato usa naturali matematici. Sono stati scritti enunciati e dimostrazioni per accordo, limiti per induzione e limite numerico con al più 64 foglie. Il tentativo locale di `node formal/lean/check.cjs` non era riuscito perché `lake` non era installato: questo rimane un dato storico. Successivamente il job Lean CI sul commit `463f656f80f8f16515bb45774920cdbb786903b7` ha riportato successo: «Prova Lean valida: teoremi compilati, solo assiomi del nucleo, vettori aggiornati.» Il file `Check.lean` include sia i teoremi PureCore sia quelli Admission. La [run 53147115359, job 164577760877](https://github.com/manuel-albanesee/Caronte/actions/runs/53147115359/job/164577760877) riferisce il risultato a quel commit; questo oggetto Git non è disponibile localmente per un confronto indipendente dei file con la CI.
+
+Node valida struttura, tipi e dimensioni, copia e congela l'AST e i valori primitivi prima della valutazione. Le proprietà accessorie sono rifiutate senza invocare getter; Proxy JavaScript e le primitive del runtime sono nella base fidata, non sandboxate. Il test confronta il calcolo su confini, stati fuori dominio e mutanti con un riferimento aritmetico. Non prova la corrispondenza universale Lean–Node né la traduzione JS, la proiezione del ledger o gli effetti; tali legami richiedono F05.02–F05.03 e i prerequisiti M07.
+
+Il test `f05-core` include anche funzionalità sperimentali F05.02/F05.03 preesistenti: il loro esito non costituisce certificazione o accettazione di tali fasi.

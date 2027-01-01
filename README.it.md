@@ -104,7 +104,7 @@ Durante la prima sessione Caronte costruisce in background l’indice di ricerca
 
 Esegui `git pull --ff-only` nel **clone di Caronte**. Al successivo `caronte start` il progetto installerà la nuova revisione. Per applicarla subito e aggiornare anche le dipendenze gestite, chiudi le sessioni attive ed esegui `caronte update` nel **progetto di lavoro**.
 
-Per tornare a com’erano i file prima dell’ultima installazione esegui `caronte rollback` nel progetto; con `--dry-run` vedi prima cosa cambierebbe. Codici e limiti sono in [Controlli formali](docs/Caronte_Formale.md).
+Il comando `caronte rollback` è temporaneamente sospeso per evitare ripristini concorrenti con il runtime. Dettagli e limiti sono in [Controlli formali](docs/Caronte_Formale.md).
 
 ## Documentazione
 

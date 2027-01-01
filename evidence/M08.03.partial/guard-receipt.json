@@ -1,0 +1,11 @@
+{
+  "task": "M08.03",
+  "status": "partial",
+  "change": "All valid backup rollback and dry-run requests fail closed before writes; no caller option bypass. Git legacy and non-Git projects are also refused because there is no trustworthy coordinated suspension proof.",
+  "tests": [
+    {"command": "node --test tests/m0803-rollback-gap.test.cjs", "passed": 4, "failed": 0},
+    {"command": "node --test --test-name-pattern=rollback tests/install-distribution.test.cjs", "passed": 2, "failed": 0},
+    {"command": "node --test tests/m0803-rollback-gap.test.cjs tests/install-distribution.test.cjs", "passed": 10, "failed": 12, "note": "Run before the fourth focused test was added. Distribution failures occurred in unrelated authorization and dependent scenario tests; full suite is not green."}
+  ],
+  "limits": ["No coordinated maintenance barrier, consistent snapshot, old-runtime compatibility validation, or prior-version startup test implemented; safe downgrade remains pending.", "Suspension affects all projects and dry runs, including legacy Git and non-Git projects. No manual downgrade is certified safe.", "Local Linux tests only; Windows not tested. No external review or deployment.", "Prior diagnostic remains historical and describes the vulnerability before this guard."]
+}
