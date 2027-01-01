@@ -48,7 +48,26 @@ test('process exits after grant commit and before binding; retries fail closed a
   for (let i = 0; i < 3; i++) {
     const p = run(root, 'retry'); assert.equal(p.status, 0); assert.equal(JSON.parse(p.stdout).result, 'denied');
     assert.equal(evidence(root, true).generation, '1');
+    assert.equal(JSON.parse(run(root, 'retry', 2).stdout).result, 'denied');
+    evidence(root, true);
   }
+});
+
+test('reconciliation after a crashed reservation keeps quota uncertain on disk', t => {
+  const root = setup(t);
+  assert.equal(run(root, 'after-reservation').status, 71);
+  evidence(root, false);
+  const config = { mode: 'enforce', budgetMode: 'reserve', budgetLimitTokens: 100, budgetSlots: 1, lockWaitMs: 10000 };
+  B.observe(root, 'session', ledger => B.reconcile(ledger, { openIds: [], before: Date.now() + 1000 }), config);
+  assert.equal(B.read(root, 'session').records.incerte, 1);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(JSON.parse(run(root, 'retry').stdout).result, 'denied');
+    const ledger = B.read(root, 'session');
+    assert.equal(ledger.reserved, 100);
+    assert.equal(ledger.records.incerte, 1);
+    assert.equal(ledger.records.annullate, 0);
+  }
+  evidence(root, false);
 });
 
 test('certified grant persists a strict schedule binding and rejects tampering', t => {
