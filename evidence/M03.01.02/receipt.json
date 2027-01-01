@@ -1,0 +1,28 @@
+{
+  "id": "M03.01.02",
+  "revision": "a339c405e8399ae23cc870c3650d38cdcce1bb2e",
+  "revision_note": "Revisione base; output nel commit contenente la ricevuta.",
+  "inputs": [
+    "evidence/M02.04.04/receipt.json",
+    ".claude/routing/formal/admission.cjs",
+    "tests/m03-admission.test.cjs",
+    "tests/formal-contracts.test.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/m02-runtime.test.cjs"
+  ],
+  "input_sha256": {
+    "evidence/M02.04.04/receipt.json": "7eae674d131b49ed58dc9de0eeac64bf7bc477cbec20d0ad19d18fa0a2b49f9a",
+    ".claude/routing/formal/admission.cjs": "118e38fe02605efec9c026754b09d2bd72c0aa7f6440a45adbeeeb787e19aa85",
+    "tests/m03-admission.test.cjs": "92d6704f1a0cbfd1ba94480b8be0a741a0fcc47bebe0274e701ad85875a420de",
+    "tests/formal-contracts.test.cjs": "d2026201e701bcdbc003b4bf7fbaba9fb1bb07f2b6ba4c702a051c0dea51a198",
+    ".claude/routing/delivery.cjs": "512e49be85ba5dcc7b7f12e412ba93083d801a96caf7e6dbfe5b39fcc8d424ab",
+    "tests/m02-runtime.test.cjs": "c15886767287b7081a5639b4fe1e9c0eecff108fed1123ada7ef5f8773074076"
+  },
+  "output": "evidence/M03.01.02/risultato.md",
+  "sha256": "70a4a5106c06031fd44670be83a0df13d97f1d0d9761c64fecdb386c9a7d7950",
+  "proof": "HOME=$PWD/../dedicated-home node --test --test-reporter=tap tests/m02-runtime.test.cjs tests/m03-admission.test.cjs tests/formal-effects.test.cjs tests/formal-contracts.test.cjs",
+  "log": "evidence/M03.01.02/test.log",
+  "log_sha256": "a3d1fe6846d3da30b0dffaf412afd254eae01902ae425c9138948d3f8dddddaa",
+  "outcome": "partial: builder locale, attestazione host e integrazione pendenti",
+  "log_note": "Riepilogo sanificato; le prove non dimostrano i requisiti indicati come bloccati."
+}

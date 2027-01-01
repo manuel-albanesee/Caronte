@@ -25,6 +25,11 @@ test('908 coppie sequenziali esaustive con limiti dichiarati', () => {
     assert.equal(first.outcome, 'accepted');
     const second = reserve(first.ledger, 'b', r);
     assert.equal(second.outcome, q + r <= limit ? 'accepted' : 'denied');
+    // Oracolo aritmetico autonomo: nessuna transizione del registro calcola l'atteso.
+    const accepted = q + r <= limit;
+    assert.deepEqual({ limit: second.ledger.limit, consumed: second.ledger.consumed, reserved: second.ledger.reserved, suspended: second.ledger.suspended, records: Object.keys(second.ledger.records).length },
+      { limit, consumed: 0, reserved: q + (accepted ? r : 0), suspended: null, records: accepted ? 2 : 1 });
+    if (!accepted) assert.strictEqual(second.ledger, first.ledger);
     assert.deepEqual(b.audit(second.ledger), []);
     count++;
   }
@@ -36,6 +41,11 @@ test('riproduce il log del pacchetto, incluso overrun e sospensione', () => {
   const cases = [ ['prima', a], ['retry', reserve(a.ledger, 'a', 7)], ['conflitto', reserve(a.ledger, 'a', 6)], ['limite', reserve(a.ledger, 'b', 4)], ['report', reserve(a.ledger, 'b', 4, false)], ['sforamento', settled], ['sospeso', reserve(settled.ledger, 'b', 1)], ['ignoto', b.markUnknown(a.ledger, { id: req('a', 7).id })], ['annullo senza prova', b.cancel(a.ledger, { id: req('a', 7).id, proven: false })] ];
   const lines = cases.map(([label, x]) => `${label} ${x.outcome} ${x.ledger.consumed} ${x.ledger.reserved} ${!!x.ledger.suspended}`);
   assert.equal(lines.join('\n') + '\nCoppie sequenziali verificate 908\n', fs.readFileSync(path.join(__dirname, '../formal/synthesis/budget-baseline.log'), 'utf8'));
+  const probe = spawnSync(process.execPath, [path.join(__dirname, '../formal/synthesis/budget-probe.cjs'), path.join(__dirname, '..')], { encoding: 'utf8' });
+  assert.equal(probe.status, 0, probe.stderr);
+  assert.equal(probe.stdout, fs.readFileSync(path.join(__dirname, '../formal/synthesis/budget-baseline.log'), 'utf8'));
+  assert.deepEqual({ outcome: settled.outcome, consumed: settled.ledger.consumed, reserved: settled.ledger.reserved, suspended: settled.ledger.suspended },
+    { outcome: 'overrun', consumed: 12, reserved: 0, suspended: { id: req('a', 7).id, used: 12, quota: 7 } });
 });
 test('stesso id e digest diverso è conflitto anche con quota uguale', () => {
   const first = reserve(b.emptyLedger(run, 10), 'a', 7);

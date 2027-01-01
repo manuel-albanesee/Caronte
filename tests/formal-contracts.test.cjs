@@ -106,7 +106,7 @@ test('validateGrant: casi validi OPEN e BOUND', () => {
 
 // Un caso non valido per ogni campo: [campo, valori].
 const INVALID = {
-  schemaVersion: [1, 3, '2', null, 2.5],
+  schemaVersion: [1, 4, '2', null, 2.5],
   id: ['', 'x', ID.toUpperCase(), ID + '0', ' ' + ID, ID.replace(/-/g, ''), 5, null],
   session: ['', '  ', '\t', 5, null, ['s']],
   generation: ['', '01', '-1', 1, 0, null, '1.5', 'a', ' 1', '1 ', '1'.repeat(20), '10000000000000000000'],

@@ -1,0 +1,59 @@
+.....X.X....X
+
+Failed tests:
+
+✖ delega di scrittura con una sola correzione fallita passa e apre active.json (228.331321ms)
+  Error: Input e output sovrapposti senza snapshot distinto.
+      at <repo>/.claude/routing/delivery.cjs:383:27
+      at Array.map (<anonymous>)
+      at prepareAdmissionSnapshot (<repo>/.claude/routing/delivery.cjs:380:27)
+      at authorize (<repo>/.claude/routing/delivery.cjs:472:24)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:295:27)
+      at TestContext.<anonymous> (<repo>/tests/attempts-hook.test.cjs:148:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_AMBIGUOUS_INPUT'
+  }
+✖ PREMESSA valida con prova di soli test sblocca la delega e crea active.json (133.166105ms)
+  Error: Input e output sovrapposti senza snapshot distinto.
+      at <repo>/.claude/routing/delivery.cjs:383:27
+      at Array.map (<anonymous>)
+      at prepareAdmissionSnapshot (<repo>/.claude/routing/delivery.cjs:380:27)
+      at authorize (<repo>/.claude/routing/delivery.cjs:472:24)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:295:27)
+      at TestContext.<anonymous> (<repo>/tests/attempts-hook.test.cjs:171:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_AMBIGUOUS_INPUT'
+  }
+✖ hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa (140.333911ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookSpecificOutput: {
+  +     hookEventName: 'PreToolUse',
+  +     permissionDecision: 'deny',
+  +     permissionDecisionReason: 'Input e output sovrapposti senza snapshot distinto. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (<repo>/tests/attempts-hook.test.cjs:238:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Input e output sovrapposti senza snapshot distinto. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.' } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

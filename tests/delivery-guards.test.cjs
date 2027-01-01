@@ -14,6 +14,8 @@ const eventOf = (over = {}) => ({ session_id: 'sess', tool_use_id: 'tu-1', tool_
 const stateDir = root => path.join(root, '.git', 'claude-routing-work');
 const activeFile = root => path.join(stateDir(root), 'active.json');
 
+test.beforeEach(t => require('./helpers/protected-host.cjs').protectedHost(t));
+
 for (const [label, event, message] of [
   ['un subagent', eventOf({ agent_id: 'w1' }), /Solo la sessione orchestratore/],
   ['un evento senza sessione', eventOf({ session_id: undefined }), /Solo la sessione orchestratore/],

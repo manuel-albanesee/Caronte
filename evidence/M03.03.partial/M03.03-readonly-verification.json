@@ -1,0 +1,25 @@
+{
+  "task": "M03.03",
+  "status": "partial",
+  "baseRevision": "907cd85",
+  "cause": "CI Linux job 164350061959: il builder diagnostico fallisce per scrittura negata in .git/objects durante la baseline raw v3.",
+  "change": "Solo verifica builder e snapshot: oggetti Git temporanei privati; generazione baseline ordinaria invariata. Nessun permesso aggiunto al worker.",
+  "outputs": {
+    ".claude/routing/delivery.cjs": "238c9996a63ee947a8552012df097d29382dbf46cc1f01226dff844bf81cd8cd",
+    "tests/m02-runtime.test.cjs": "6956856016c4558ffe5e395633fed9f63c816d643f7abc5aa4d3d617bdcff97c",
+    "evidence/M03.03.partial/readonly-verification-tests.log": "8017c4212cfcc18ea90d994783416a873afb180e1d58aa1476d66e101eb41389"
+  },
+  "test": {
+    "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs tests/m02-runtime.test.cjs tests/m03-admission-docker.test.cjs tests/m03-admission-publication-docker.test.cjs tests/dispatch-baseline.test.cjs",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 2,
+    "log": "evidence/M03.03.partial/readonly-verification-tests.log",
+    "permissionProbe": "UID 1000 non privilegiato: directory oggetti chmod 0555, hash-object -w su oggetto nuovo fallisce; builder e snapshot funzionano, mutazione nuova rifiutata, filtro non invocato e indice invariato. La prova non simula un differente proprietario o il container."
+  },
+  "limitations": [
+    "Docker non disponibile localmente: CI Linux e prova pubblicazione multi-UID successive alla modifica ancora da eseguire.",
+    "M03.03 resta parziale; nessuna attestazione di produzione o certificazione end-to-end.",
+    "La prima esecuzione senza HOME dedicata ha prodotto tre FV_Z3_MISSING; ripetuta con installazione Z3 registrata, come sopra."
+  ]
+}

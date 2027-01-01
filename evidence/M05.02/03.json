@@ -1,0 +1,20 @@
+{
+  "task": "M05.02.03",
+  "status": "verified_scoped",
+  "check": "Manifest ICM e DAG formale derivano dalla stessa IR; il confronto con nuova compilazione vincola ogni campo e respinge alterazioni coordinate rispetto all’intenzione.",
+  "test": {
+    "command": "CARONTE_FORMAL_TOOLS=/workspace/scratch/c50807a71934/formal-tools-dedicated node --test tests/factory-recipes.test.cjs tests/m0502-compile.test.cjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    ".claude/routing/factory/recipes.cjs": "65376b016f73759a527686f81bfebe9ca3d8aa1263273963b8b6c5650d44a92e",
+    ".claude/routing/factory/compile.cjs": "28369d6df8887283439bc34a05481da25b0168c6cf1a903b0ae6739ebc71d792",
+    ".claude/routing/icm.cjs": "8f4f171497a034689f682517718f01bb93f926df475c823c7e68141fd4776163",
+    "tests/m0502-compile.test.cjs": "3f803cfebf2055682a1ec1325ee5eb8684c2ec747dc94756eeb7e6abb1d691bd",
+    "tests/factory-recipes.test.cjs": "fbb2d56786cf20c19c1b9f6f5dc896f6b6b0880fdb10e9fdcceeb19f722754e4",
+    "evidence/M05.02/test.log": "015195f93bc38084ed194f03de05a4bede067201fe5b36a24ea90c988682f650"
+  },
+  "limitations": "Catalogo statico incorporato, non host protetto distribuito; nessuna attestazione di autorizzazione, esecuzione o isolamento. Z3 richiesto e fail-closed; validazione SAT del modello dichiarato senza vincoli di budget host. Compile non scrive file; loadRun è testato separatamente su file temporaneo. Nessuna attivazione produzione."
+}

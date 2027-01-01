@@ -1,0 +1,18 @@
+{
+  "id": "F01.01.03",
+  "revision": "442ac0763ff9aedc1c12ce54296444c68179ab8a",
+  "inputs": [
+    "evidence/F01.01.02/receipt.json",
+    "evidence/M01.04.04/receipt.json",
+    "evidence/M00S.01.01/receipt.json",
+    "formal/synthesis/spec.cjs",
+    "formal/synthesis/spec-v1.schema.json",
+    "tests/f01-spec.test.cjs"
+  ],
+  "output": "evidence/F01.01.03/risultato.md",
+  "sha256": "9c786cd13f3453519d2ecc78f372da54639e3e9577233e8905202c241616ec5f",
+  "proof": "HOME=\"$PWD/../dedicated-home\" node --test --test-reporter=tap tests/f01-spec.test.cjs tests/formal-config.test.cjs tests/formal-config-v2.test.cjs tests/m01-schedule.test.cjs tests/m01-profiles.test.cjs tests/m01-stage-index.test.cjs tests/plan.test.cjs tests/planner-z3.test.cjs tests/policy.test.cjs tests/delivery-guards.test.cjs tests/dispatch-baseline.test.cjs",
+  "log": "evidence/F01.01.03/test.log",
+  "log_sha256": "5ae86c6597387801653f7eccd9f70eded1a6e1b02700ba73e09408e8eafccefb",
+  "outcome": "pass: 181 test, 0 fail, 0 skip; log senza durate"
+}

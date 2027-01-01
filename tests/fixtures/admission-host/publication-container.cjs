@@ -1,0 +1,148 @@
+'use strict';
+// Fixture effimera: usa il broker e il verificatore reali, non abilita delivery.authorize.
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const { spawn, spawnSync } = require('node:child_process');
+const base = '/etc/caronte/formal', runtime = base + '/runtime', root = '/work/project';
+const run = (cmd, args, opts = {}) => { const r = spawnSync(cmd, args, { encoding: 'utf8', ...opts }); assert.equal(r.status, 0, `${cmd}: ${r.stdout} ${r.stderr}`); return r.stdout; };
+const put = (p, value) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, value); };
+const as = (uid, phase, env = {}) => run('/usr/bin/setpriv', ['--reuid', String(uid), '--regid', '2000', '--clear-groups', process.execPath, __filename, phase], { env: { ...process.env, HOME: uid === 1000 ? '/work/home-worker' : '/work/home-orchestrator', ...env } });
+function rootTree(file) {
+  const st = fs.lstatSync(file);
+  assert.equal(st.isSymbolicLink(), false);
+  assert.ok(st.isDirectory() || st.isFile());
+  fs.chownSync(file, 0, 0); fs.chmodSync(file, st.isDirectory() || (st.mode & 0o111) ? 0o755 : 0o644);
+  if (st.isDirectory()) for (const name of fs.readdirSync(file)) rootTree(path.join(file, name));
+}
+function readOnlyForGroup(file) {
+  const st = fs.lstatSync(file);
+  assert.equal(st.isSymbolicLink(), false);
+  assert.ok(st.isDirectory() || st.isFile());
+  fs.chownSync(file, 1001, 2000);
+  fs.chmodSync(file, st.isDirectory() || (st.mode & 0o111) ? 0o750 : 0o640);
+  if (st.isDirectory()) for (const name of fs.readdirSync(file)) readOnlyForGroup(path.join(file, name));
+}
+if (process.argv[2] === 'host') {
+  fs.mkdirSync(runtime + '/.claude', { recursive: true });
+  for (const name of ['routing', 'hooks']) fs.cpSync('/source/.claude/' + name, runtime + '/.claude/' + name, { recursive: true });
+  for (const name of fs.readdirSync('/source').filter(name => name.endsWith('.cjs'))) fs.copyFileSync('/source/' + name, runtime + '/' + name);
+  fs.cpSync('/tools', base + '/tools', { recursive: true });
+  fs.cpSync('/source/tools/formal-tools', runtime + '/tools/formal-tools', { recursive: true });
+  rootTree(runtime); rootTree(base + '/tools');
+  fs.writeFileSync(base + '/policy.json', JSON.stringify(require(runtime + '/.claude/routing/formal/config.cjs').installPolicy()), { mode: 0o644 });
+  fs.mkdirSync(base + '/admissions', { mode: 0o755 }); fs.mkdirSync(base + '/admission-replay', { mode: 0o700 });
+  for (const [dir, uid] of [['project', 1001], ['other', 1001], ['home-worker', 1000], ['home-orchestrator', 1001]]) {
+    fs.mkdirSync('/work/' + dir, { mode: 0o700 }); fs.chownSync('/work/' + dir, uid, 2000);
+  }
+  fs.chmodSync('/work/other', 0o755);
+  fs.mkdirSync('/work/host', { mode: 0o750 }); fs.chownSync('/work/host', 1001, 2000); fs.chmodSync('/work/host', 0o750);
+  fs.mkdirSync('/work/shared', { mode: 0o770 }); fs.chownSync('/work/shared', 1001, 2000); fs.chmodSync('/work/shared', 0o770);
+  as(1001, 'setup');
+  readOnlyForGroup(root);
+  const privateState = root + '/.git/claude-routing-work';
+  assert.equal(fs.statSync(privateState).uid, 1001);
+  assert.equal(fs.statSync(privateState).gid, 2000);
+  assert.equal(fs.statSync(privateState).mode & 0o022, 0);
+  for (const file of ['src/a.js', 'tests/a.test.cjs']) { fs.chownSync(root + '/' + file, 1000, 2000); fs.chmodSync(root + '/' + file, 0o640); }
+  fs.rmSync('/work/shared/filter.uid', { force: true });
+  fs.writeFileSync(base + '/admission-broker.json', JSON.stringify({ orchestratorUid: 1001, workerUid: 1000, workerGid: 2000, nodePath: fs.realpathSync(process.execPath) }), { mode: 0o644 });
+  const digest = require(runtime + '/.claude/routing/isolation-guard.cjs').moduleDigest(runtime);
+  const env = { CARONTE_ISOLATION: '1', CARONTE_ISOLATION_MODULE: runtime + '/isolated-delivery.cjs', CARONTE_ISOLATION_MODULE_SHA256: digest };
+  const broker = spawn('/usr/bin/python3', ['-I', runtime + '/.claude/routing/formal/admission-broker.py'], { stdio: 'inherit' });
+  try {
+    for (let n = 0; n < 100 && !fs.existsSync(base + '/admission.sock'); n++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    assert.ok(fs.existsSync(base + '/admission.sock'));
+    as(1000, 'worker-denied', env);
+    as(1001, 'publish', env);
+    assert.equal(fs.existsSync('/work/shared/filter.uid'), false);
+    as(1000, 'worker-after', env);
+    console.log('protected-publication: ok');
+  } finally { broker.kill('SIGTERM'); }
+} else if (process.argv[2] === 'setup') {
+  fs.mkdirSync(root, { recursive: true });
+  run('git', ['init', '-q', '/work/other']);
+  const git = (...args) => run('git', args, { cwd: root, env: { ...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid' } });
+  git('init', '-q'); git('config', 'filter.probe.clean', 'id -u > /work/shared/filter.uid; cat');
+  put(root + '/.gitattributes', 'src/a.js filter=probe\n');
+  put(root + '/src/a.js', 'base'); put(root + '/tests/a.test.cjs', 'base'); put(root + '/contract.md', 'contract');
+  fs.cpSync('/source/.claude/agents', root + '/.claude/agents', { recursive: true });
+  fs.mkdirSync(root + '/.claude/routing', { recursive: true }); fs.copyFileSync('/source/.claude/routing/policy.json', root + '/.claude/routing/policy.json');
+  const profile = 'implementazione-sonnet';
+  const stages = [{ id: 'a', contract: 'contract.md', inputs: [], outputs: ['src/a.js', 'tests/a.test.cjs'], dependsOn: [], class: 'sviluppo', verify: { command: 'node', args: ['-e', 'process.exit(0)'] } }];
+  put(root + '/.icm/run/run.json', JSON.stringify({ version: 1, runId: 'run', requireSchedule: true, formalPlan: 'plan.json', stages }));
+  put(root + '/plan.json', JSON.stringify({ schemaVersion: 1, planId: 'p', tasks: [{ taskId: 'a', stage: 'a', dependsOn: [], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: [profile] }] }));
+  git('add', '.'); git('commit', '-qm', 'base');
+  const icm = require(runtime + '/.claude/routing/icm.cjs'), planner = require(runtime + '/.claude/routing/formal/planner.cjs');
+  const policy = require(runtime + '/.claude/routing/formal/config.cjs').loadPolicy({ root });
+  const project = icm.loadRun(root, '.icm/run/run.json');
+  const z3 = require(runtime + '/.claude/routing/formal/z3.cjs').locateZ3({ root: base + '/tools' });
+  assert.ok(z3.file, JSON.stringify(z3));
+  const probe = spawnSync(z3.file, ['--version'], { encoding: 'utf8', env: {}, timeout: 10000 });
+  assert.equal(probe.status, 0, `Z3 probe: status=${probe.status}, signal=${probe.signal}, error=${probe.error?.message || ''}, stdout=${probe.stdout}, stderr=${probe.stderr}`);
+  assert.match(probe.stdout, /Z3 version/);
+  const solution = planner.gateCheck(project, 'a', { filePath: icm.filePath, passed: () => true, policy, z3 });
+  assert.ok(solution.schedule, JSON.stringify(solution));
+  const plan = require(runtime + '/.claude/routing/delivery.cjs').plan(root, { profile, files: ['src/a.js', 'tests/a.test.cjs'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] });
+  const event = { session_id: 's', tool_use_id: 'r', tool_input: { subagent_type: profile, prompt: 'fixture' } };
+  put('/work/host/request.json', JSON.stringify({ reviewId: plan.id, event }));
+} else {
+  const args = JSON.parse(fs.readFileSync('/work/host/request.json', 'utf8'));
+  const context = { root, reviewId: args.reviewId, event: args.event, manifest: '.icm/run/run.json', stageId: 'a' };
+  const admission = require(runtime + '/.claude/routing/formal/admission.cjs');
+  const state = require(runtime + '/.claude/routing/state.cjs');
+  const dir = state.stateDir(root), planFile = path.join(dir, args.reviewId, 'plan.json');
+  if (process.argv[2] === 'worker-denied' || process.argv[2] === 'worker-after') {
+    assert.equal(process.geteuid(), 1000); assert.equal(process.getegid(), 2000);
+    assert.ok(fs.readFileSync(planFile, 'utf8').length > 0);
+    assert.throws(() => fs.writeFileSync('/work/host/request.json', '{}'), error => ['EACCES', 'EPERM'].includes(error.code));
+    assert.throws(() => fs.renameSync('/work/host/request.json', '/work/host/request.moved'), error => ['EACCES', 'EPERM'].includes(error.code));
+    const other = spawnSync('git', ['-C', '/work/other', 'rev-parse', '--show-toplevel'], { encoding: 'utf8' });
+    assert.notEqual(other.status, 0); assert.match(other.stderr, /dubious ownership/i);
+    for (const action of [() => fs.writeFileSync(planFile, '{}'), () => fs.renameSync(planFile, planFile + '.moved'), () => fs.writeFileSync(path.join(dir, 'worker-write'), 'x')])
+      assert.throws(action, error => ['EACCES', 'EPERM'].includes(error.code));
+    if (process.argv[2] === 'worker-denied') {
+      assert.throws(() => admission.requestBroker(context), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
+      // Diagnostic only: this computes no authority and exercises the same
+      // builder with the same UID and sanitized environment as the registrar.
+      const built = spawnSync(process.execPath, ['-e', String.raw`
+        const fs = require('node:fs');
+        const request = JSON.parse(fs.readFileSync(0, 'utf8'));
+        try {
+          require(${JSON.stringify(runtime + '/.claude/routing/delivery.cjs')}).buildHostAdmission(request.root, request.reviewId, request.event, request.manifest, request.stageId);
+        } catch (error) {
+          process.stderr.write((error.code || 'ERROR') + ': ' + error.message + '\n');
+          process.exitCode = 1;
+        }
+      `], { input: JSON.stringify(context), encoding: 'utf8', env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent' }, timeout: 30000 });
+      assert.equal(built.status, 0, `Unprivileged builder diagnostic: ${built.stderr || built.error?.message || built.signal}`);
+    } else {
+      assert.throws(() => fs.renameSync(path.join(dir, 'active.json'), path.join(dir, 'active.moved')), error => ['EACCES', 'EPERM'].includes(error.code));
+      const cert = JSON.parse(fs.readFileSync('/work/host/certificate.json', 'utf8'));
+      for (const value of ['first', 'second']) { fs.writeFileSync(root + '/tests/a.test.cjs', value); admission.revalidateProtectedReference(cert); }
+    }
+  } else if (process.argv[2] === 'publish') {
+    assert.equal(process.geteuid(), 1001);
+    const delivery = require(runtime + '/.claude/routing/delivery.cjs'), config = require(runtime + '/.claude/routing/formal/config.cjs');
+    const request = { id: args.reviewId, session: args.event.session_id, requestId: args.event.tool_use_id,
+      requestDigest: config.digestOf({ id: args.reviewId, session: args.event.session_id, profile: args.event.tool_input.subagent_type, prompt: args.event.tool_input.prompt }) };
+    const snapshot = delivery.prepareAdmissionSnapshot(root, args.reviewId, context.manifest, context.stageId, request.requestDigest);
+    assert.equal(fs.existsSync('/work/shared/filter.uid'), false);
+    const digest = admission.requestBroker(context);
+    const record = JSON.parse(fs.readFileSync(base + '/admissions/' + digest + '.json', 'utf8'));
+    const authority = admission.readAuthority(record.admission, context); assert.equal(authority.digest, digest);
+    const current = JSON.parse(fs.readFileSync(root + '/.icm/run/.state-run/schedule-active.json', 'utf8'));
+    const binding = { runId: record.admission.runId, taskId: 'a', revision: current.solution.schedule.revision, solutionDigest: record.admission.solutionDigest };
+    const effects = require(runtime + '/.claude/routing/formal/effects.cjs');
+    const grant = delivery.publishCertifiedGrant(dir, request, context, record.admission, () => { delivery.checkAdmissionSnapshot(snapshot); return []; }, () => effects.checkEffect(root, 'host.apply'), binding);
+    assert.equal(grant.schemaVersion, 3); assert.deepEqual(grant.admission, record.admission);
+    assert.equal(require(runtime + '/.claude/routing/formal/dispatch-state.cjs').read(dir, grant.generation).solutionDigest, record.admission.solutionDigest);
+    for (const file of [root + '/contract.md', root + '/.claude/routing/policy.json']) {
+      const original = fs.readFileSync(file);
+      fs.writeFileSync(file, 'changed');
+      assert.throws(() => admission.revalidateProtectedReference(record.admission));
+      assert.throws(() => state.begin(dir, grant, 'worker', { id: 'tool', tool: 'Edit', kind: 'edit' }));
+      assert.equal(state.readGrant(dir).agent, undefined);
+      fs.writeFileSync(file, original);
+    }
+    put('/work/host/certificate.json', JSON.stringify(record.admission));
+  }
+}
