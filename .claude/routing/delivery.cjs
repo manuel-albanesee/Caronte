@@ -71,10 +71,16 @@ function tree(root, files) {
 }
 // Baseline v3: gli oggetti Git contengono i byte effettivi del worktree.
 // Non consultare attributi o filtri definiti dal repository.
-function rawTree(root, files) {
+function rawTree(root, files, temporaryObjects = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-routing-raw-index-'));
   try {
     const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };
+    // Le verifiche non devono scrivere nel database oggetti del repository.
+    // La creazione della baseline conserva invece gli oggetti per il diff successivo.
+    if (temporaryObjects) {
+      env.GIT_OBJECT_DIRECTORY = path.join(dir, 'objects');
+      fs.mkdirSync(env.GIT_OBJECT_DIRECTORY);
+    }
     git(root, ['read-tree', '--empty'], env);
     for (const name of files) {
       const file = relativeFile(root, name);
@@ -420,7 +426,7 @@ function prepareAdmissionSnapshot(root, reviewId, manifest, stageId, requestDige
   return JSON.parse(JSON.stringify({ root: repo.root, reviewId, manifest: path.relative(repo.root, run.manifest), stageId,
     runId: run.data.runId, requestDigest, plan: spec, manifestData: run.data,
     solution: current.solution, policyDigest: loadPolicy({ root: repo.root }).digest,
-    inputs: contents, receipts, baseline: planTree(repo.root, spec, spec.files) }));
+    inputs: contents, receipts, baseline: rawTree(repo.root, spec.files, true) }));
 }
 function checkAdmissionSnapshot(snapshot) {
   const current = prepareAdmissionSnapshot(snapshot.root, snapshot.reviewId, snapshot.manifest, snapshot.stageId, snapshot.requestDigest);
@@ -456,7 +462,7 @@ function buildAdmissionFromIdentity(root, reviewId, identity, manifest, stageId,
   const current = read(path.join(run.stateDir, 'schedule-active.json'));
   const fresh = require('./formal/planner.cjs').checkSchedulePremises(run, stageId, current);
   checkScheduleRequest(repo.root, spec, identity.profile, stage, current);
-  if (checkBaseline && spec.baseline !== planTree(repo.root, spec, spec.files)) throw Error('Baseline superata.');
+  if (checkBaseline && spec.baseline !== rawTree(repo.root, spec.files, true)) throw Error('Baseline superata.');
   const task = current.input.effectivePlan.tasks.find(item => item.stage === stageId);
   if (!task || current.input.effectivePlan.tasks.filter(item => item.stage === stageId).length !== 1) throw Error('Task della soluzione non univoco.');
   const binding = { runId: current.solution.schedule.runId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
