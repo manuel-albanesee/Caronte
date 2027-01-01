@@ -61,3 +61,47 @@ test('CLI anteprima e materializzazione: processi reali', t => {
   const done = run('materialize'); assert.equal(done.status, 0, done.stderr); assert.ok(fs.existsSync(path.join(root, done.stdout.trim())));
   assert.notEqual(run('materialize').status, 0);
 });
+
+test('analisi senza writer e modifica incompleta rifiutata prima degli accessi ai file', () => {
+  const { compile } = require('../.claude/routing/factory/compile.cjs');
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-'));
+  try {
+    fs.writeFileSync(path.join(root, 'a.js'), 'x');
+    fs.writeFileSync(path.join(root, 'a.test.cjs'), '');
+    const base = { version: 1, files: ['a.js'], expected: 'report', verify: 'a.test.cjs' };
+    const plan = compile(root, makeIntent({ ...base, recipe: 'analysis' }));
+    assert.deepEqual(plan.plan.tasks.map(t => t.access), ['read']);
+    assert.deepEqual(plan.capabilities, ['read']);
+    assert.throws(() => compile('/does-not-exist', makeIntent({ ...base, recipe: 'change', verify: '' })), /Campo obbligatorio/);
+    assert.throws(() => compile('/does-not-exist', makeIntent({ ...base, recipe: 'change', outputs: [] })), /Campo obbligatorio/);
+    assert.throws(() => compile(root, makeIntent({ ...base, recipe: 'analysis', outputs: ['a.js'] })), /non consentito/);
+    const change = compile(root, makeIntent({ ...base, recipe: 'change', outputs: ['a.js'] }));
+    assert.deepEqual(change.plan.tasks.map(t => t.stage), ['analysis', 'implementation', 'test', 'review']);
+    assert.deepEqual(change.plan.tasks.map(t => t.access), ['read', 'write', 'write', 'read']);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('la revisione dichiara ruolo e profilo distinti e dipende dai test', () => {
+  const { RECIPES, validateReviewPolicy } = require('../.claude/routing/factory/recipes.cjs');
+  const recipe = RECIPES.change, policy = recipe.reviewPolicy;
+  assert.equal(validateReviewPolicy(recipe), true);
+  for (const change of [
+    { reviewerRole: policy.writerRole },
+    { reviewerProfile: policy.writerProfile },
+    { dependsOn: 'analysis' },
+    { dependsOn: undefined },
+  ]) assert.throws(() => validateReviewPolicy({ ...recipe, reviewPolicy: { ...policy, ...change } }));
+  assert.throws(() => validateReviewPolicy({ ...recipe, stages: ['analysis', 'implementation', 'review', 'test'] }));
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-review-'));
+  try {
+    fs.writeFileSync(path.join(root, 'a.js'), 'x'); fs.writeFileSync(path.join(root, 'a.test.cjs'), '');
+    const result = require('../.claude/routing/factory/compile.cjs').compile(root, makeIntent({ recipe: 'change', version: 1, files: ['a.js'], expected: 'x', verify: 'a.test.cjs', outputs: ['a.js'] }));
+    const writer = result.manifest.stages.find(s => s.id === 'implementation');
+    const review = result.manifest.stages.find(s => s.id === 'review');
+    assert.equal(writer.profile, policy.writerProfile);
+    assert.equal(review.profile, policy.reviewerProfile);
+    assert.deepEqual(review.dependsOn, [policy.dependsOn]);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

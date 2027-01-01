@@ -1,0 +1,272 @@
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (45.932545ms)
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (34.838589ms)
+✖ T3 RIUSO vuoto: R1 (31.655697ms)
+✔ T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput (41.846581ms)
+✔ T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null (15.721739ms)
+✔ T6 due righe RIUSO: duplicato (31.357006ms)
+✖ T21 registrazione di T18 in reuse.json accanto al piano (30.929832ms)
+✖ T21 registrazione di nessuno con motivo (32.337907ms)
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (36.933349ms)
+✔ negati: T3 R1 valore vuoto (0.500665ms)
+✔ negati: T7 R3 nessuno senza motivo (0.65659ms)
+✔ negati: T8 R3 motivo breve (0.434276ms)
+✔ negati: R3 motivo di 2 parole (0.327394ms)
+✔ negati: R3 due punti senza motivo (0.277929ms)
+✔ negati: T10 R4 simbolo vuoto (0.369788ms)
+✔ negati: T11 R4 percorso vuoto (0.294794ms)
+✔ negati: R4 componente vuoto (0.235004ms)
+✔ negati: R4 simbolo con cifra iniziale (0.237318ms)
+✔ negati: R4 doppio cancelletto (0.323538ms)
+✔ negati: R4 spazio nel percorso (0.268545ms)
+✔ negati: T12 R5 quattro componenti (0.300583ms)
+✔ negati: T14 R6 percorso che esce (0.387565ms)
+✔ negati: T15 R6 percorso assoluto (0.236186ms)
+✔ negati: R6 unità Windows (0.191128ms)
+✔ negati: R6 radice Windows (0.242726ms)
+✔ negati: R6 unità con barra (0.236968ms)
+✔ negati: R6 esce e rientra (0.275946ms)
+✔ negati: R6 esce dopo una cartella (0.260774ms)
+✔ negati: T16 R7 file inesistente (0.340794ms)
+✔ negati: R7 cartella (0.286091ms)
+✔ negati: T17 R8 simbolo prefisso di una parola (0.344299ms)
+✔ negati: R8 simbolo suffisso di una parola (0.353964ms)
+✔ negati: R8 simbolo con punto non è jolly (0.352011ms)
+✔ negati: R8 simbolo dopo il dollaro (0.917915ms)
+✔ negati: R8 secondo componente (0.340614ms)
+✔ ammessi: T9 NESSUNO maiuscolo (0.686395ms)
+✔ ammessi: nessuno con motivo di 3 parole (0.186902ms)
+✔ ammessi: nessuno senza due punti (0.231569ms)
+✔ ammessi: T13 tre componenti (0.292221ms)
+✔ ammessi: T18 percorso e simbolo (0.248064ms)
+✔ ammessi: T19 solo percorso (0.191669ms)
+✔ ammessi: T20 file python (0.254654ms)
+✔ ammessi: simbolo con dollaro (0.215365ms)
+✔ ammessi: simbolo con punto (0.244048ms)
+✔ ammessi: percorso che esce e rientra nella radice (0.228945ms)
+✔ inputMetadata riconosce RIUSO, duplicato e blocchi di codice (0.166651ms)
+✔ reuseHint segue la presenza dello strumento (0.166982ms)
+✔ parseReuseRef separa percorso e simbolo (0.070206ms)
+✔ parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso (0.133101ms)
+✔ insideRoot: confini del percorso (0.190117ms)
+✔ checkReuseRef usa la lettura iniettata (0.240703ms)
+✔ checkReuse: sola lettura non legge nulla (0.05983ms)
+✔ recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia (2.677499ms)
+✔ recordReuse in Git crea la cartella e scrive reuse.json (13.133855ms)
+✔ recordReuse in Git: riuso nullo non crea nulla (12.502461ms)
+✔ recordReuse in Git: reviewId non valido o assente non scrive nulla (12.570825ms)
+✔ parseReuseRef senza simbolo dà symbol null esatto (0.078598ms)
+✔ F09 T01: nessun diniego della base diventa permesso (443.880009ms)
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.129423ms)
+✔ F09 T01: ogni voce di REVOCATI è osservata davvero (0.230538ms)
+✔ F09 T01: la fixture non è vuota e corrisponde alle righe (0.386674ms)
+✔ F09 T01: il comparatore segnala un diniego diventato permesso sintetico (0.190267ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 55
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 520.736062
+
+✖ failing tests:
+
+test at tests/brief-reuse.test.cjs:96:1
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (45.932545ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:98:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:98:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:98:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.start (node:internal/test_runner/test:1292:17),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:100:1
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (34.838589ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:103:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:103:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:103:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:105:1
+✖ T3 RIUSO vuoto: R1 (31.655697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:107:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:107:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:107:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:123:1
+✖ T21 registrazione di T18 in reuse.json accanto al piano (30.929832ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:126:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:131:1
+✖ T21 registrazione di nessuno con motivo (32.337907ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:134:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:137:1
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (36.933349ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:141:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:141:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:141:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/formal-f09-t01-brief-matrix.test.cjs:41:1
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.129423ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'E:ricerca-haiku:ptc_run',
+  +   'E:ricerca-haiku:ptc_validate',
+  +   'E:Explore:ptc_run',
+  +   'E:Explore:ptc_validate',
+  +   'E:decisione-opus:ptc_run',
+  +   'E:decisione-opus:ptc_validate'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/tests/formal-f09-t01-brief-matrix.test.cjs:44:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'E:ricerca-haiku:ptc_run', 'E:ricerca-haiku:ptc_validate', 'E:Explore:ptc_run', 'E:Explore:ptc_validate', 'E:decisione-opus:ptc_run', 'E:decisione-opus:ptc_validate' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

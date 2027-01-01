@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "task": "M04.01.01",
+  "status": "partial",
+  "baseMergeCommit": "6f92462",
+  "observation": "Matrice off/observe/enforce per report/reserve; ledger temporaneo reale mostra rifiuto reserve e avviso report. Test diretto admit, non prova dell’intero percorso chiamante.",
+  "command": "HOME dedicata; PATH dedicato Z3 4.13.3; node --test tests/m04-matrix.test.cjs tests/formal-hook-boundary.test.cjs tests/apply-binding.test.cjs tests/formal-contracts.test.cjs tests/planner-z3.test.cjs",
+  "result": {
+    "pass": 101,
+    "fail": 0,
+    "skip": 0
+  },
+  "evidenceScope": {
+    "real": "ledger Git temporaneo, processo hook in bwrap, Z3 verificato per hash nei test solver",
+    "simulated": "assertEffect riceve verifier fittizio; alcuni test solver usano spawn simulato; prove apply usano fixture e callback",
+    "limits": "M03 incompleta e CI rossa; nessuna attivazione schedule o certificazione end-to-end. Guardie host reali non dimostrate in tutti i sei casi."
+  },
+  "z3Sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711",
+  "hashes": {
+    "tests/m04-matrix.test.cjs": "8cb23b4ebc0859c6e15ef2c5dcea5f8f21c47b6a7083554326c539c0e4291179",
+    "tests/formal-hook-boundary.test.cjs": "a1fa31dcf3ab0c108cf8511de47ee39399292349402e59a61f1857bbe5f4ddca",
+    "tests/apply-binding.test.cjs": "1ab4102c0ed0c34fd655139a458f1a04586bc8c91f53c211eb0f126e75ab9a76",
+    "tests/planner-z3.test.cjs": "e2072af3ba06b49430fb0d02ca365beb71d3b5698e251bc29d7150fd8b4d3a01",
+    ".claude/routing/formal/config.cjs": "8e2149cd31d80b0db1c39aedd6887bbb994893f52f0bc0ca089643c642a61e4e",
+    ".claude/routing/formal/contracts.cjs": "a7e04268e8917ca977e1f7593bec4a4f459b5ca38747c0c1b5f69e60d9759bd4",
+    ".claude/routing/formal/effects.cjs": "04f09d8c70a71438a5a7e8e862ae58e221a295e2992e3f463be67d0b83444d87",
+    ".claude/routing/formal/budget.cjs": "3b9d61a2d1a64c40c078fa25c5f7726ef845e90090c50af18a7aa50f5588fcc6",
+    ".claude/routing/policy.cjs": "8781c5ef462e07142c6c102623c3873fcc6c3484979baec1e05d0a7098f320db",
+    "evidence/M04.01.partial/tests.log": "e12fec8ef5f82aa8506dcd34bf051b3287c200ea14732c57af41298b5840b564"
+  }
+}
