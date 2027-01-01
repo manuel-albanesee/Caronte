@@ -1,0 +1,24 @@
+{
+  "task": "M08.03",
+  "status": "partial",
+  "baseRevision": "c245078",
+  "merge": "f6a432d",
+  "evidence": "Test diagnostico su due repository Git temporanei: una prenotazione incerta reale non impedisce il rollback attuale; il file precedente viene ripristinato, il ledger resta byte-identico e il runtime corrente nega una seconda quota. Uno schema grant sconosciuto è rifiutato prima di modificare i file.",
+  "outputs": {
+    "tests/m0803-rollback-gap.test.cjs": "a44625d8ab835cb05388df63fe8ab25f1512c8ee3d1b3f1a61040136b7fe6c4a",
+    "evidence/M08.03.partial/diagnostic-tests.log": "1d72dc41fdbe4fe635555d9384a7c2ee0a3704712630010533df79151db2028a"
+  },
+  "test": {
+    "command": "node --test tests/m0803-rollback-gap.test.cjs",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "interpretation": "I test passano perché documentano un difetto esistente; non sono evidenza di rollback sicuro."
+  },
+  "limits": [
+    "M08.01 e M08.02 pendenti; nessuna certificazione M08.03.",
+    "Non esiste sospensione delle ammissioni coordinata col lock del rollback: il controllo isolato del ledger non eliminerebbe la corsa. Mancano snapshot coerente, verifica compatibilità del kit precedente e test di avvio della versione precedente con policy host invariata.",
+    "Il file kit.txt rappresenta una versione precedente, non è un runtime precedente; la policy test è simulata e il diniego usa il runtime corrente. Linux locale, Windows rinviato.",
+    "Nessun file utente o configurazione macchina modificati."
+  ]
+}

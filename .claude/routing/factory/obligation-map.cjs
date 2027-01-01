@@ -54,3 +54,88 @@ function compileVerified(input, solver = {}) {
   return { ...compiled, refinementDigest: digestOf(rules), digest: digestOf({ plan: compiled.plan, mapping: compiled.mapping, revision: input.revision, rules }) };
 }
 module.exports = { compileObligations, compileVerified };
+
+// F02.01 descriptors and explicit data dependencies are inputs; task roles and
+// proof dependencies are mapped outside the DAG. No execution is attested.
+function compileRefinement(input, solver = {}) {
+  const { verifyDecomposition } = require('./refine.cjs');
+  const fail = (message, code = 'FV_COVERAGE') => { throw Object.assign(Error(message), { code }); };
+  if (!Array.isArray(input.properties) || !input.properties.length || !Array.isArray(input.rules) || !Array.isArray(input.obligations) || !Number.isSafeInteger(input.maxTasks) || input.maxTasks < 1) fail('Contratto incompleto');
+  for (const key of ['taskId', 'stageId', 'obligationId']) {
+    if (new Set(input.obligations.map(o => o?.[key])).size !== input.obligations.length) fail('Identità duplicata: ' + key);
+  }
+  const properties = new Set(input.properties.map(p => p.id));
+  const byProperty = new Map();
+  for (const o of input.obligations) {
+    if (!o || !properties.has(o.propertyId) || !ROLES.has(o.role) || o.dependsOn !== undefined || (o.role !== 'generation' && o.dataDependencies !== undefined)) fail('Obbligo non associato a una proprietà');
+    const roles = byProperty.get(o.propertyId) || new Map();
+    if (roles.has(o.role)) fail('Ruolo duplicato');
+    roles.set(o.role, o); byProperty.set(o.propertyId, roles);
+  }
+  for (const id of properties) {
+    const roles = byProperty.get(id);
+    if (!roles || [...ROLES].some(role => !roles.has(role))) fail('Proprietà senza tutti i ruoli richiesti');
+  }
+  const assignments = [...properties].flatMap(id => [
+    { propertyId: id, role: 'producer', taskId: byProperty.get(id).get('generation').taskId },
+    { propertyId: id, role: 'verifier', taskId: byProperty.get(id).get('proof').taskId },
+  ]);
+  const checked = verifyDecomposition({ properties: input.properties, rules: input.rules, assignments }, solver);
+  if (!checked.ok) fail('Decomposizione non valida', checked.code);
+  const edges = new Map(input.obligations.map(o => [o.taskId, new Set()]));
+  for (const [id, roles] of byProperty) {
+    const gen = roles.get('generation'), proof = roles.get('proof'), adv = roles.get('adversarial'), accept = roles.get('acceptance');
+    if (!Array.isArray(gen.dataDependencies) || new Set(gen.dataDependencies).size !== gen.dataDependencies.length) fail('Dipendenze dati non valide');
+    for (const dep of gen.dataDependencies) {
+      if (!byProperty.has(dep)) fail('Dipendenza dati mancante');
+      edges.get(gen.taskId).add(byProperty.get(dep).get('generation').taskId);
+    }
+    edges.get(proof.taskId).add(gen.taskId);
+    edges.get(adv.taskId).add(proof.taskId);
+    edges.get(accept.taskId).add(proof.taskId);
+    edges.get(accept.taskId).add(adv.taskId);
+    const rule = input.rules.find(r => r.parentId === id);
+    if (rule) for (const child of rule.children) edges.get(proof.taskId).add(byProperty.get(child.propertyId).get('proof').taskId);
+  }
+  const obligations = input.obligations.map(o => ({ ...o, dependsOn: [...edges.get(o.taskId)].sort() }));
+  const compiled = compileObligations({ ...input, obligations });
+  const rules = input.rules.map(r => ({ ...r, children: [...r.children].sort((a, b) => a.propertyId.localeCompare(b.propertyId, 'en')), requiredIds: [...r.requiredIds].sort() })).sort((a, b) => a.parentId.localeCompare(b.parentId, 'en'));
+  const contractDigest = digestOf({ properties: [...input.properties].sort((a, b) => a.id.localeCompare(b.id, 'en')), rules });
+  return { ...compiled, contractDigest, digest: digestOf({ compilation: compiled.digest, contractDigest }) };
+}
+
+// Local, read-only planning: no publication, grant, execution or attestation.
+function solveRefinement(compiled, { manifest, authorizedProfiles, host = {}, timeoutMs = 10000, z3, scheduleRevision = 0 }) {
+  const { constrainProfiles, indexStages } = require('../formal/plan.cjs');
+  const { solvePlan } = require('../formal/planner.cjs');
+  const { makeSchedule } = require('../formal/schedule.cjs');
+  const indexed = indexStages(compiled.plan, manifest);
+  if (!indexed.ok) return indexed;
+  const constrained = constrainProfiles(compiled.plan, manifest, authorizedProfiles);
+  if (!constrained.ok) return constrained;
+  const result = solvePlan(constrained.plan, host, { timeoutMs, ...(z3 ? { z3 } : {}) });
+  if (result.code !== 'FV_PLAN_SAT') return result;
+  const solution = makeSchedule({ runId: compiled.plan.planId, revision: scheduleRevision, declaredPlan: compiled.plan,
+    effectivePlan: constrained.plan, manifest, policy: { contractRevision: compiled.contractRevision, compilationDigest: compiled.digest },
+    hostConstraints: host, witness: result.witness, solverId: result.solver, checkerVersion: '1', maxTasks: compiled.plan.tasks.length });
+  return { ...result, solution };
+}
+module.exports.compileRefinement = compileRefinement;
+module.exports.solveRefinement = solveRefinement;
+
+// Local reference freshness check only. Trusted callers must supply the current
+// compilation and a previously verified solution; this does not authenticate it.
+function checkRefinementSolution(compiled, solution) {
+  try {
+    if (!compiled || !solution || !solution.schedule ||
+        solution.digest !== digestOf(solution.schedule) ||
+        solution.schedule.declaredPlanDigest !== digestOf(compiled.plan) ||
+        solution.schedule.policyDigest !== digestOf({ contractRevision: compiled.contractRevision, compilationDigest: compiled.digest })) {
+      return { ok: false, code: 'FV_SOLUTION_STALE' };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, code: 'FV_SOLUTION_STALE' };
+  }
+}
+module.exports.checkRefinementSolution = checkRefinementSolution;

@@ -27,7 +27,7 @@ test('DAG compilato viene risolto e pubblicato stabilmente con Z3 reale', t => {
   const host = { costs: { reviewer: 1 }, budget: 2 };
   const solved = solvePlan(compiled.plan, host, { timeoutMs: 3000 });
   assert.equal(solved.code, 'FV_PLAN_SAT');
-  const input = { runId: 'pilot', revision: 0, declaredPlan: compiled.plan, effectivePlan: compiled.plan, manifest: compiled.mapping, policy: { mode: 'enforce' }, hostConstraints: host, witness: solved.witness, solverId: solved.solver.sha256, checkerVersion: '1', maxTasks: 10 };
+  const input = { runId: 'pilot', revision: 0, declaredPlan: compiled.plan, effectivePlan: compiled.plan, manifest: { mapping: compiled.mapping }, policy: { mode: 'enforce' }, hostConstraints: host, witness: solved.witness, solverId: solved.solver.sha256, checkerVersion: '1', maxTasks: 10 };
   const first = publishSchedule(dir, input, -1);
   assert.equal(publishSchedule(dir, input, -1).digest, first.digest);
   assert.equal(solvePlan(compiled.plan, { ...host, budget: 1 }, { timeoutMs: 3000 }).code, 'FV_PLAN_UNSAT');

@@ -61,6 +61,9 @@ Ogni modello è controllato anche al contrario: versioni volutamente sbagliate d
 | T30 | F04 | 2 | formal-baseline-tools, ptc-authorize |
 | T31 | F06 | 13 | apply-binding |
 | T32 | F02, F08, F10, F11 | 12 | light-admission, autopilot-v2 |
+| M07_04 | F02 | 4 | dispatch-traces, m02-dispatch |
+
+Il replay integrato con broker host del caso M07_04 è attualmente saltato: il gate non lo considera completato.
 
 ## Problemi trovati e corretti
 - R1: due worker dello stesso profilo potevano ricevere entrambi il permesso di scrivere.

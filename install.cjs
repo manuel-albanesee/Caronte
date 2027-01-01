@@ -22,7 +22,12 @@ const staticAnalysisPrefix = 'tools/static-analysis/';
 const ptcLocalGenerated = /^tools\/ptc-local\/(?:.*\/)?(?:fixtures|reports)\/|\.(?:jsonl|log)$|\.report\./;
 // Asset singoli fuori da .claude e da tools/ptc-local: solo i percorsi esatti, mai prefissi; includono i moduli richiesti con require relativo.
 const extraAssets = new Set(['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md',
-  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md']);
+  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md',
+  'formal/synthesis/check.cjs', 'formal/synthesis/reservation-check.cjs', 'formal/synthesis/budget-enumerate.cjs',
+  'formal/synthesis/reservation.cjs', 'formal/synthesis/translation.cjs', 'formal/synthesis/core.cjs',
+  'formal/synthesis/replay.cjs', 'formal/synthesis/b01.cjs', 'formal/synthesis/obligations.cjs',
+  'formal/synthesis/spec.cjs', 'formal/synthesis/b01-source.json', 'formal/synthesis/scope.json',
+  'evidence/F01.02.04/snapshot.json']);
 function kitAsset(rel) {
   if (extraAssets.has(rel)) return true;
   if (rel.startsWith(ptcLocalPrefix)) return !ptcLocalGenerated.test(rel);

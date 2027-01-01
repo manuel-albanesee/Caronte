@@ -22,3 +22,23 @@ function bootstrapDifference(pairs, seed = 1, iterations = 1000) {
 }
 function promotionDecision() { return { allowed:false, code:'FV_PROMOTION_NOT_APPROVED' }; }
 module.exports={summarize,pair,bootstrapDifference,promotionDecision};
+
+// Schema separato: null indica una misura non disponibile, mai zero implicito.
+const RESOURCE_FIELDS = Object.freeze(['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'cpuMs', 'providerCost', 'totalCost']);
+function summarizeResources(rows) {
+ if (!Array.isArray(rows) || rows.some(r => !r || !outcomes.has(r.outcome) || !['cold', 'warm'].includes(r.temperature) || RESOURCE_FIELDS.some(k => r[k] !== null && (!Number.isFinite(r[k]) || r[k] < 0)) || (r.ms !== null && (!Number.isFinite(r.ms) || r.ms < 0)))) throw Error('Misure incomplete o non valide');
+ const counts = Object.fromEntries([...outcomes].map(k => [k, rows.filter(r => r.outcome === k).length]));
+ const totals = Object.fromEntries(RESOURCE_FIELDS.map(k => [k, rows.length && rows.every(r => r[k] !== null) ? rows.reduce((a, r) => a + r[k], 0) : null]));
+ const latency = Object.fromEntries(['cold', 'warm'].map(temperature => {
+  const eligible = rows.filter(r => r.temperature === temperature), values = eligible.filter(r => r.ms !== null).map(r => r.ms);
+  return [temperature, { runs: eligible.length, n: values.length, p50: quantile(values, .5), p95: quantile(values, .95) }];
+ }));
+ return { runs: rows.length, counts, totals, costPerAccepted: counts.accepted && totals.totalCost !== null ? totals.totalCost / counts.accepted : null, latency };
+}
+function bootstrapByFamily(pairs, seed = 1, iterations = 1000) {
+ if (!Array.isArray(pairs) || !pairs.length || pairs.some(p => !p || typeof p.family !== 'string' || !p.family || typeof p.caseId !== 'string' || !p.caseId) || new Set(pairs.map(p => JSON.stringify([p.family, p.caseId]))).size !== pairs.length) throw Error('Casi per famiglia non validi');
+ const families = [...new Set(pairs.map(p => p.family))].sort();
+ return Object.fromEntries(families.map(family => [family, bootstrapDifference(pairs.filter(p => p.family === family), seed, iterations)]));
+}
+module.exports.summarizeResources = summarizeResources;
+module.exports.bootstrapByFamily = bootstrapByFamily;

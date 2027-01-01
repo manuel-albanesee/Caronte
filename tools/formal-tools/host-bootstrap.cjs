@@ -33,6 +33,15 @@ function bootstrap({ target = '/etc/caronte/formal', tla, z3 }) {
     const runtime = path.join(target, 'runtime'); fs.mkdirSync(runtime, { mode: 0o755 });
     fs.mkdirSync(path.join(runtime, '.claude'), { mode: 0o755 });
     for (const dir of ['routing', 'hooks']) copyTree(path.join(source, '.claude', dir), path.join(runtime, '.claude', dir));
+    // Le dipendenze del factory sono copie esplicite, senza importare risultati o report.
+    for (const rel of ['formal/synthesis/check.cjs', 'formal/synthesis/reservation-check.cjs', 'formal/synthesis/budget-enumerate.cjs',
+      'formal/synthesis/reservation.cjs', 'formal/synthesis/translation.cjs', 'formal/synthesis/core.cjs',
+      'formal/synthesis/replay.cjs', 'formal/synthesis/b01.cjs', 'formal/synthesis/obligations.cjs',
+      'formal/synthesis/spec.cjs', 'formal/synthesis/b01-source.json', 'formal/synthesis/scope.json',
+      'evidence/F01.02.04/snapshot.json']) {
+      const dest = path.join(runtime, rel); fs.mkdirSync(path.dirname(dest), { recursive: true, mode: 0o755 });
+      copyTree(path.join(source, rel), dest);
+    }
     fs.mkdirSync(path.join(runtime, 'tools'), { mode: 0o755 });
     copyTree(path.join(source, 'tools', 'formal-tools'), path.join(runtime, 'tools', 'formal-tools'));
     for (const name of fs.readdirSync(source).filter(name => name.endsWith('.cjs'))) copyTree(path.join(source, name), path.join(runtime, name));

@@ -1,6 +1,6 @@
 'use strict';
 const { locateZ3, runZ3 } = require('../../.claude/routing/formal/z3.cjs');
-const ID = /^[A-Za-z][A-Za-z0-9_]{0,40}$/;
+const ID = /^[A-Za-z]\w{0,40}$/;
 const OPS = { le: '<=', lt: '<', ge: '>=', gt: '>', eq: '=' };
 function validateCandidate(candidate, variables, operators) {
   if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate) || Object.keys(candidate).sort().join(',') !== 'left,op,right' || !Object.hasOwn(OPS, candidate.op) || !operators.includes(candidate.op) || !variables.includes(candidate.left) || !variables.includes(candidate.right)) throw Error('Candidato non valido');
@@ -33,4 +33,4 @@ function enumerate({ variables, operators, samples, target, maxCandidates = 1000
   }
   return { status: 'exhausted', count, maxCandidates };
 }
-module.exports = { enumerate, validateCandidate };
+module.exports = { enumerate, validateCandidate, ...require('./budget-enumerate.cjs') };

@@ -3,10 +3,18 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const state = require('../.claude/routing/state.cjs');
+// Pseudonimi locali alla traccia: nessuna identità reale viene registrata.
+function normalizer() {
+  const ids = new Map();
+  return ({ phase, generation, revision }) => {
+    if (!ids.has(generation)) ids.set(generation, `g${ids.size + 1}`);
+    return { phase, generation: ids.get(generation), revision };
+  };
+}
 function checkTrace(events) {
   let phase = 'IDLE', generation = null, revision = 0;
   for (const [index, e] of events.entries()) {
-    const expected = phase === 'IDLE' ? 'OPEN' : phase === 'OPEN' ? 'BOUND' : phase === 'BOUND' ? 'DRAINING' : null;
+    const expected = { IDLE: 'OPEN', OPEN: 'BOUND', BOUND: 'DRAINING' }[phase] ?? null;
     if (e.phase !== expected || (generation !== null && e.generation !== generation) || e.revision !== revision + 1)
       return { ok: false, index };
     phase = e.phase; generation = e.generation; revision = e.revision;
@@ -17,7 +25,7 @@ test('traccia runtime sotto lock rispetta ogni prefisso e rileva una mutazione',
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm07-trace-'));
   try {
     const request = { id: '11111111-1111-4111-8111-111111111111', session: 's', requestId: 'r', requestDigest: 'a'.repeat(64) };
-    const trace = [], capture = () => { const { phase, generation, revision } = state.readGrant(dir); trace.push({ phase, generation: generation === '1' ? 'g1' : 'other', revision }); assert.deepEqual(checkTrace(trace), { ok: true }); };
+    const trace = [], normalize = normalizer(), capture = () => { trace.push(normalize(state.readGrant(dir))); assert.deepEqual(checkTrace(trace), { ok: true }); };
     const grant = state.authorize(dir, request, () => []); capture();
     const bound = state.bind(dir, grant, 'worker'); capture();
     state.revoke(dir); capture();
@@ -28,3 +36,44 @@ test('traccia runtime sotto lock rispetta ogni prefisso e rileva una mutazione',
     assert.deepEqual(checkTrace(afterRevoke), { ok: false, index: 3 });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('pseudonimi stabili e distinti nel singolo test', () => {
+  const normalize = normalizer();
+  const event = generation => normalize({ phase: 'OPEN', generation, revision: 1 }).generation;
+  assert.deepEqual([event('private-a'), event('private-b'), event('private-a')], ['g1', 'g2', 'g1']);
+});
+
+test('ScheduleLifecycle: prefissi e controesempio SafeRevision del mutante', () => {
+  const { check } = require('./helpers/schedule-trace.cjs');
+  const domain = { requests: ['q1'], revisions: [1, 2], profiles: ['p1', 'p2'] };
+  const events = [{ action: 'Publish', revision: 1, profile: 'p1' }, { action: 'Publish', revision: 2, profile: 'p2' },
+    { action: 'Admit', request: 'q1', revision: 2, profile: 'p2' }, { action: 'Begin', request: 'q1' },
+    { action: 'Revoke' }, { action: 'Stop' }, { action: 'Release' }];
+  for (let n = 0; n <= events.length; n++) assert.equal(check(events.slice(0, n), domain).ok, true);
+  const mutated = structuredClone(events); mutated[2].revision = 1;
+  assert.deepEqual(check(mutated, domain), { ok: false, index: 2 });
+  const after = structuredClone(events); after.splice(5, 0, { action: 'Begin', request: 'q1' });
+  assert.deepEqual(check(after, domain), { ok: false, index: 5 });
+});
+
+test('F02: due revisioni reali, avvio con digest superato negato', () => {
+  const { publishSchedule, markStarted } = require('../.claude/routing/formal/schedule.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schedule-prefix-'));
+  const plan = { schemaVersion: 1, planId: 'p', tasks: [{ taskId: 'a', dependsOn: [], duration: 1, worktreeId: 'main', access: 'write', allowedProfiles: ['x'] }] };
+  const input = revision => ({ runId: 'r', revision, declaredPlan: structuredClone(plan), effectivePlan: structuredClone(plan), manifest: { revision }, policy: {}, hostConstraints: { costs: { x: 1 } }, witness: { a: { start: 0, profile: 'x' } }, solverId: 'fixture', checkerVersion: '1', maxTasks: 10 });
+  try {
+    const first = publishSchedule(dir, input(0), -1, { maxReplans: 2 });
+    const second = publishSchedule(dir, input(1), 0, { maxReplans: 2 });
+    assert.notEqual(first.digest, second.digest);
+    assert.throws(() => markStarted(dir, first.digest, 'a'), { code: 'FV_SCHEDULE_INVALID' });
+    const active = JSON.parse(fs.readFileSync(path.join(dir, 'schedule-active.json'), 'utf8'));
+    assert.deepEqual(active.started, []);
+    assert.equal(active.solution.digest, second.digest);
+    const { check } = require('./helpers/schedule-trace.cjs');
+    const events = [first, second].map(solution => ({ action: 'Publish', revision: solution.schedule.revision + 1, profile: 'p1' }));
+    assert.equal(check(events, { requests: ['q1'], revisions: [1, 2], profiles: ['p1'] }).ok, true);
+    assert.deepEqual(check([...events, { action: 'Admit', request: 'q1', revision: 1, profile: 'p1' }], { requests: ['q1'], revisions: [1, 2], profiles: ['p1'] }), { ok: false, index: 2 });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('F02: replay integrato con broker host e revisione superata', { skip: 'broker host integrato non disponibile; nessuna attestazione di ammissione runtime' }, () => {});

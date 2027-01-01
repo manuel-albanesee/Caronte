@@ -68,15 +68,15 @@ const THEOREMS = [...read('Check.lean').matchAll(/^#print axioms (\S+)$/gm)].map
 const AXIOMS = THEOREMS.map((name, i) => `'${name}' ${i ? 'depends on axioms: [propext, Quot.sound]' : 'does not depend on any axioms'}`).join('\n') + '\n';
 const reply = (stdout, extra = {}) => ({ status: 0, stdout, stderr: '', ...extra });
 function fakeLean(over = {}) {
-  const answers = { build: reply('Build completed successfully.\n'), env: reply(AXIOMS), exe: reply(read('vectors.json')), ...over }, calls = [];
-  return { calls, run: (dir, args) => { calls.push([dir, ...args]); return answers[args[0]]; } };
+  const answers = { build: reply('Build completed successfully.\n'), env: reply(AXIOMS), exe: reply(read('vectors.json')), admission: reply(read('admission-vectors.json')), ...over }, calls = [];
+  return { calls, run: (dir, args) => { calls.push([dir, ...args]); return answers[args[0] === 'exe' && args[1] === 'admissionVectors' ? 'admission' : args[0]]; } };
 }
 
 test('controllo della prova: tutto in ordine', () => {
   const { calls, run } = fakeLean(), out = [];
   assert.equal(lean.main({ run, out: text => out.push(text) }), 0);
   assert.match(out.join('\n'), /^Prova Lean valida/);
-  assert.deepEqual(calls, [[LEAN, 'build'], [LEAN, 'env', 'lean', 'Check.lean'], [LEAN, 'exe', 'vettori']]);
+  assert.deepEqual(calls, [[LEAN, 'build'], [LEAN, 'env', 'lean', 'Check.lean'], [LEAN, 'exe', 'admissionVectors'], [LEAN, 'exe', 'vettori']]);
   assert.deepEqual(lean.check({ run: fakeLean({ exe: reply(read('vectors.json').replace(/\n/g, '\r\n')), env: reply(AXIOMS.replace(/\n/g, '\r\n')) }).run }), []);
 });
 
@@ -88,6 +88,7 @@ test('controllo della prova: ogni guasto ha il suo messaggio e uscita 1', () => 
   assert.equal(failed.calls.length, 1, 'senza compilazione non si controlla altro');
   assert.deepEqual(problems({ build: { error: Error('spawn lake ENOENT') } }), ['compilazione: spawn lake ENOENT']);
   assert.deepEqual(problems({ build: reply("warning: declaration uses 'sorry'") }), ['la prova contiene passaggi saltati']);
+  assert.deepEqual(problems({ admission: reply('[]\n') }), ['admission-vectors.json non coincide con il modello']);
   assert.deepEqual(problems({ exe: reply('[]\n') }), ['vectors.json non coincide con il modello: rigeneralo con lake exe vettori > vectors.json']);
   assert.deepEqual(problems({ env: reply(AXIOMS.replace('Quot.sound', 'sorryAx')) }), [THEOREMS[1] + ' usa assiomi non ammessi: sorryAx']);
   assert.deepEqual(problems({ env: reply(AXIOMS.split('\n').slice(1).join('\n')) }), ['teorema non controllato: ' + THEOREMS[0]]);
@@ -98,6 +99,7 @@ test('controllo della prova: un elenco vuoto di teoremi non vale come prova', t 
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'Check.lean'), '');
   fs.writeFileSync(path.join(dir, 'vectors.json'), read('vectors.json'));
+  fs.writeFileSync(path.join(dir, 'admission-vectors.json'), read('admission-vectors.json'));
   assert.deepEqual(lean.check({ dir, run: fakeLean().run }), ['Check.lean non elenca nessun teorema']);
 });
 

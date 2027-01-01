@@ -1,0 +1,22 @@
+{
+  "task": "M03.03",
+  "status": "partial",
+  "baseRevision": "e576ee0",
+  "ci": {
+    "repository": "manuel-albanesee/Caronte",
+    "pullRequest": 84,
+    "reportedHead": "98fed672",
+    "jobId": 164573475941,
+    "jobApiUrl": "https://api.github.com/repos/manuel-albanesee/Caronte/actions/jobs/164573475941",
+    "test": "ok 2210 - pubblicazione host con stato privato e builder separato",
+    "platform": "Ubuntu 22.04 (reported)",
+    "jobConclusion": "failure",
+    "qualification": "Il log del job conferma i test 2209 e 2210 passati; lo step node --test complessivo fallisce. Il job è riferito al commit CI indicato, non alla HEAD locale e576ee0."
+  },
+  "productionBlocker": "delivery.authorize con scheduleRef chiama requireGrantReady, che dopo la verifica broker/record host lancia sempre FV_ADMISSION_GRANT_UNAVAILABLE. La fixture chiama direttamente publishCertifiedGrant, non authorize. Collegarla sarebbe insufficiente: occorre canale autenticato per eventi begin/complete e assegnazione principal per delega non impersonabile, protezione del ciclo di vita e integrazione della prenotazione legata alla decisione senza doppio addebito. Nessuna prova del runner reale o mediazione host autenticata; modificare la guardia ora indebolirebbe il confine di fiducia.",
+  "limitations": [
+    "Nessuna certificazione M03.03 o attivazione produzione; fixture multi-UID non equivale al percorso di produzione.",
+    "Broker Windows/ACL non dimostrati.",
+    "Verificare CI per ogni successiva integrazione reale."
+  ]
+}

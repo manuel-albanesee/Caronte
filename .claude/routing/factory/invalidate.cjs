@@ -20,3 +20,31 @@ function invalidate(nodes, changed) {
  return { fullRecompute: false, stale: [...stale].sort() };
 }
 module.exports = { canonicalSpecification, reverseIndex, invalidate };
+
+// Il file è un acceleratore diagnostico: la fonte del grafo resta esterna.
+const fs = require('node:fs');
+const { parseStrictJson } = require('../formal/config.cjs');
+const KINDS = new Set(['input', 'specification', 'property', 'task', 'proof']);
+function normalGraph(nodes) {
+ if (!Array.isArray(nodes) || !nodes.length || nodes.some(n => !n || !KINDS.has(n.kind) || Object.keys(n).sort().join() !== 'dependsOn,id,kind' || new Set(n.dependsOn || []).size !== (n.dependsOn || []).length)) throw Error('Grafo incompleto');
+ reverseIndex(nodes);
+ return nodes.map(n => ({ id: n.id, kind: n.kind, dependsOn: [...n.dependsOn].sort() })).sort((a, b) => a.id.localeCompare(b.id));
+}
+function indexDocument(nodes) {
+ const graph = normalGraph(nodes), inverse = reverseIndex(graph);
+ return { version: 1, nodes: graph, inverse: Object.fromEntries([...inverse].map(([key, value]) => [key, value.sort()])) };
+}
+function invalidatePersisted(file, expectedNodes, changed) {
+ try {
+  const expected = indexDocument(expectedNodes);
+  const info = fs.lstatSync(file);
+  if (!info.isFile() || info.isSymbolicLink() || info.size > 1048576) throw Error('Indice non valido');
+  const parsed = parseStrictJson(fs.readFileSync(file, 'utf8'), { maxBytes: 1048576, maxDepth: 20 });
+  if (!parsed.ok || canonicalize(parsed.value) !== canonicalize(expected)) throw Error('Indice incoerente');
+  return invalidate(expected.nodes, changed);
+ } catch {
+  return { fullRecompute: true, stale: Array.isArray(expectedNodes) ? expectedNodes.map(n => n?.id).filter(x => typeof x === 'string').sort() : [] };
+ }
+}
+module.exports.indexDocument = indexDocument;
+module.exports.invalidatePersisted = invalidatePersisted;
