@@ -1,0 +1,26 @@
+{
+  "task": "F03.02.01",
+  "status": "verified_scoped",
+  "check": "Grammatica finita, quantità autorizzate, profondità e dimensione limitate.",
+  "test": {
+    "command": "HOME=<dedicated-home> PATH=<dedicated-node-path> CARONTE_FORMAL_TOOLS=<verified-local-tools> node --test --test-reporter=tap tests/f0302-budget.test.cjs tests/f03-enumerate.test.cjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    "formal/synthesis/enumerate.cjs": "78b312234c9ea1d3d9d0fc9a2b2a66c7a02d9d263bb57c111f06ef02ebeae892",
+    "formal/synthesis/budget-enumerate.cjs": "e683660550d79c1b84738e598e8136dd3739286e0d214b379b5e6a6433c67d6c",
+    "evidence/F03.02/corpus/guard-equivalent.smt2": "dcc7709adc2e9b8fab3450c98819babc77c85ee4b5ddd1ec77fe6aa713e980ea",
+    "evidence/F03.02/corpus/strict-boundary.smt2": "6597fd21881ba3248e97e46873f64bc231cd15da52c14aa8d8bf754b8a2abba0",
+    "tests/f0302-budget.test.cjs": "b3cd0bfd37813c1c245841c514cc0d18a86d76f870e77539ddf46b8ed5d5c580",
+    "tests/f03-enumerate.test.cjs": "ac68ca50d5a2700058bf0e6c9bd3bd3dac2559b507bbbfd3f8b6848b71af8085",
+    "evidence/F03.02/test.log": "d2d69819499d939d064bbde5799a5b2ca8e6bea53ea4c5ccb5601dfd5deafc14",
+    "evidence/F03.02/LIMITI.md": "56b0adee3ce737cf3ddc9f0ff7ea62dd16921b8d0257388847b3cbef137b51d5"
+  },
+  "z3": {
+    "version": "Z3 version 4.13.3 - 64 bit",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+  },
+  "limitations": "Vedi evidence/F03.02/LIMITI.md; nessuna attivazione produzione."
+}

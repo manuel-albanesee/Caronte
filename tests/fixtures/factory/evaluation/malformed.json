@@ -1,0 +1,7 @@
+[
+ {"id":"unknown-field","intent":{"recipe":"analysis","version":1,"files":["a"],"expected":"r","verify":"a.test.cjs","extra":1},"planMutation":"unknown"},
+ {"id":"unknown-recipe","intent":{"recipe":"unknown","version":1,"files":["a"],"expected":"r","verify":"a.test.cjs"},"planMutation":"missingTaskId"},
+ {"id":"bad-profile","intent":{"recipe":"analysis","version":1,"files":["a"],"expected":"r","verify":"a.test.cjs","profile":"?"},"planMutation":"badProfile"},
+ {"id":"ambiguous-resource","intent":{"recipe":"analysis","version":1,"files":["a"],"expected":"r","verify":"a.test.cjs","resource":["x","y"]},"planMutation":"badResource"},
+ {"id":"cycle","intent":{"recipe":"analysis","version":1,"files":["a"],"expected":"r","verify":"a.test.cjs","dependsOn":["self"]},"planMutation":"cycle"}
+]

@@ -1,0 +1,115 @@
+{
+  "solver": {
+    "status": "sat",
+    "input": {
+      "consumed": 0,
+      "limit": 0,
+      "quota": 0,
+      "reserved": 0,
+      "suspended": false
+    },
+    "expected": true,
+    "actual": false,
+    "model": "sat\n((v_consumed 0)\n (v_limit 0)\n (v_quota 0)\n (v_reserved 0)\n (v_suspended false))\n",
+    "formula": "(set-logic QF_LIA)\n(declare-const v_consumed Int)\n(assert (and (<= 0 v_consumed) (<= v_consumed 9007199254740991)))\n(declare-const v_limit Int)\n(assert (and (<= 0 v_limit) (<= v_limit 9007199254740991)))\n(declare-const v_quota Int)\n(assert (and (<= 0 v_quota) (<= v_quota 9007199254740991)))\n(declare-const v_reserved Int)\n(assert (and (<= 0 v_reserved) (<= v_reserved 9007199254740991)))\n(declare-const v_suspended Bool)\n(assert (and (<= (+ v_consumed v_reserved) 9007199254740991) (<= (+ (+ v_consumed v_reserved) v_quota) 9007199254740991)))\n(assert (<= (+ v_consumed v_limit v_quota v_reserved) 9007199254740991))\n(assert (xor (and (=> v_suspended false) (<= (+ (+ v_consumed v_reserved) v_quota) v_limit)) (and (not v_suspended) (< (+ v_consumed v_quota v_reserved) v_limit))))\n(check-sat)\n",
+    "candidateDigest": "af9e0b270ce4c563ae3fe13ca57f0c206fcdff7311984fa43471450ced1fa30a",
+    "limits": {
+      "timeoutMs": 3000,
+      "memoryMb": 256,
+      "maxOutputBytes": 1048576,
+      "integerMax": 9007199254740991,
+      "sumOfAllMax": 9007199254740991
+    },
+    "verifier": {
+      "version": "4.13.3",
+      "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+    },
+    "log": [
+      {
+        "phase": "check",
+        "outcome": "ok",
+        "exitStatus": 0,
+        "signal": null
+      },
+      {
+        "phase": "model",
+        "outcome": "ok",
+        "exitStatus": 0,
+        "signal": null
+      }
+    ]
+  },
+  "fixedSolver": {
+    "status": "unsat",
+    "formula": "(set-logic QF_LIA)\n(declare-const v_consumed Int)\n(assert (and (<= 0 v_consumed) (<= v_consumed 9007199254740991)))\n(declare-const v_limit Int)\n(assert (and (<= 0 v_limit) (<= v_limit 9007199254740991)))\n(declare-const v_quota Int)\n(assert (and (<= 0 v_quota) (<= v_quota 9007199254740991)))\n(declare-const v_reserved Int)\n(assert (and (<= 0 v_reserved) (<= v_reserved 9007199254740991)))\n(declare-const v_suspended Bool)\n(assert (and (<= (+ v_consumed v_reserved) 9007199254740991) (<= (+ (+ v_consumed v_reserved) v_quota) 9007199254740991)))\n(assert (<= (+ v_consumed v_limit v_quota v_reserved) 9007199254740991))\n(assert (xor (and (=> v_suspended false) (<= (+ (+ v_consumed v_reserved) v_quota) v_limit)) (and (not v_suspended) (<= (+ v_consumed v_quota v_reserved) v_limit))))\n(check-sat)\n",
+    "candidateDigest": "714c4925b2a1e127f703a2f9911c4d06a89cf56ec1be579dde351cda99f0cac2",
+    "limits": {
+      "timeoutMs": 3000,
+      "memoryMb": 256,
+      "maxOutputBytes": 1048576,
+      "integerMax": 9007199254740991,
+      "sumOfAllMax": 9007199254740991
+    },
+    "verifier": {
+      "version": "4.13.3",
+      "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+    },
+    "log": [
+      {
+        "phase": "check",
+        "outcome": "ok",
+        "exitStatus": 0,
+        "signal": null
+      }
+    ]
+  },
+  "red": {
+    "status": "counterexample",
+    "input": {
+      "consumed": 0,
+      "limit": 0,
+      "quota": 0,
+      "reserved": 0,
+      "suspended": false
+    },
+    "expected": true,
+    "actual": false,
+    "key": "0ba52dae24a98d70b63e98ff51a86d4386a571ece0b59a684124a3b0128069ca",
+    "duplicate": false,
+    "artifactDigest": "07723ffc8ad34ce250e5f186cc6f3a1aeb5cfe84e664105c2e5582c2c83e4949"
+  },
+  "green": {
+    "expected": true,
+    "actual": true
+  },
+  "spurious": {
+    "status": "spurious"
+  },
+  "regressions": [
+    {
+      "specificationDigest": "151e6080e9747c7d1e682bc851a3d98bc7a5cf1f36e3a646e61c3f44b34a886d",
+      "input": {
+        "consumed": 0,
+        "limit": 0,
+        "quota": 0,
+        "reserved": 0,
+        "suspended": false
+      },
+      "expected": true
+    }
+  ],
+  "review": [
+    {
+      "reason": "no-concrete-disagreement",
+      "input": {
+        "consumed": 0,
+        "limit": 0,
+        "quota": 0,
+        "reserved": 0,
+        "suspended": false
+      },
+      "specificationDigest": "151e6080e9747c7d1e682bc851a3d98bc7a5cf1f36e3a646e61c3f44b34a886d",
+      "artifactDigest": "08b3917f478c26456d9776ae083dc4e9b06783cdda3595b8eb84246b2aa76734"
+    }
+  ]
+}

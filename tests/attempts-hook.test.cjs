@@ -45,6 +45,7 @@ function temporary(t) {
 }
 function write(root, name, text) { const p = path.join(root, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); }
 function repo(t) {
+  const protectedHome = require('./helpers/protected-host.cjs').protectedHost(t);
   const root = temporary(t);
   const git = (...args) => {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
@@ -61,11 +62,14 @@ function repo(t) {
   write(root, 'src.js', 'module.exports = 0;\n');
   write(root, TEST_FILE, "require('node:test')('t', () => {});\n");
   write(root, '.icm/task/run.json', JSON.stringify({ version: 1, runId: 'test-w', stages: [
-    { id: 'a', contract: 'contract-a.md', inputs: ['input.txt'], outputs: ['src.js', TEST_FILE], dependsOn: [], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } },
+    { id: 'a', class: 'regressione', profile: 'ecc-tdd-guide', contract: 'contract-a.md', inputs: ['input.txt'], outputs: ['src.js', TEST_FILE], dependsOn: [], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } },
   ] }));
+  const second = JSON.parse(fs.readFileSync(path.join(root, '.icm/task/run.json')));
+  second.runId = 'test-w-second';
+  write(root, '.icm/second/run.json', JSON.stringify(second));
   git('add', '.');
   git('commit', '-qm', 'base');
-  return { root, state: path.join(git('rev-parse', '--absolute-git-dir').trim(), 'claude-routing-work') };
+  return { root, protectedHome, state: path.join(git('rev-parse', '--absolute-git-dir').trim(), 'claude-routing-work') };
 }
 // Piano già revisionato su disco, con mtime di review.json fissato (secondi).
 function history(r, { files, tests = [{ runner: 'node', file: TEST_FILE }], review, at }) {
@@ -81,9 +85,9 @@ const failed = (r, at) => history(r, { files: ['src.js', TEST_FILE], at, review:
 const proof = (r, at, o = {}) => history(r, { files: [TEST_FILE], at, review: {
   changed: [TEST_FILE], checks: 'pass', diff: 'present', testEvidence: [{ runner: 'node', file: TEST_FILE, outcome: 'pass', exitCode: 0 }], ...o } });
 
-function delegate(r, meta = '', profile = 'ecc-tdd-guide') {
+function delegate(r, meta = '', profile = 'ecc-tdd-guide', run = '.icm/task/run.json') {
   const planned = delivery.plan(r.root, { profile, files: ['src.js', TEST_FILE], tests: [{ runner: 'node', file: TEST_FILE, because: 'regressione' }] });
-  const prompt = ['OBIETTIVO: correggi src.js', 'INPUT: nessuno', 'ICM_RUN: .icm/task/run.json', 'ICM_STAGE: a', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'RIUSO: nessuno: nessuna funzione nuova', meta,
+  const prompt = ['OBIETTIVO: correggi src.js', 'INPUT: nessuno', 'ICM_RUN: ' + run, 'ICM_STAGE: a', 'ECC_QUERY: zzqq wwvv', 'ECC_TOOLS: []', 'RIUSO: nessuno: nessuna funzione nuova', meta,
     'FATTI: due correzioni precedenti hanno fallito', 'VINCOLI: modifica src.js', 'ROUTING: regressione', 'CAPABILITY: write', 'REVIEW_ID: ' + planned.id,
     'USCITA: esito', 'VERIFICA: test mirato'].filter(Boolean).join('\n');
   return { id: planned.id, event: { tool_name: 'Agent', session_id: 's1', tool_input: { subagent_type: profile, prompt } } };
@@ -121,15 +125,14 @@ test('inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate', ()
 });
 
 // ---------------------------------------------------------------- validate
-test('validate ignora tool diversi da Agent e Task e accetta Task', () => {
-  const r = repo(temporary_t());
+test('validate ignora tool diversi da Agent e Task e accetta Task', (t) => {
+  const r = repo(t);
   assert.equal(validate({ tool_name: 'Bash', tool_input: { command: 'ls' } }, r.root), undefined);
   assert.equal(validate({ tool_name: 'Read', tool_input: {} }, r.root), undefined);
   assert.throws(() => validate({ tool_name: 'Task', tool_input: { subagent_type: 'ricerca-haiku', prompt: 'TODO' } }, r.root));
   const ro = { tool_name: 'Task', tool_input: { subagent_type: 'ricerca-haiku', prompt: 'OBIETTIVO: trova il chiamante\nINPUT: nessuno\nECC_QUERY: zzqq wwvv\nECC_TOOLS: []\nFATTI: errore riproducibile\nVINCOLI: sola lettura\nROUTING: ricerca\nUSCITA: percorso e riga\nVERIFICA: identifica il chiamante' } };
   assert.equal(validate(ro, r.root), undefined);
 });
-function temporary_t() { const cleanups = []; const t = { after: (f) => cleanups.push(f) }; test.after(() => cleanups.forEach((f) => f())); return t; }
 
 test('delega di sola lettura ammessa senza guardia, anche con catena fallita', (t) => {
   const r = repo(t);
@@ -226,11 +229,11 @@ test('hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSO
   assert.match(negato.permissionDecisionReason, /Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA\. Conserva i letterali/);
 });
 test('hookOutput: l\'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa', (t) => {
-  const r = repo(t), policy = path.join(temporary(t), 'policy.json'), saved = process.env.CARONTE_FORMAL_POLICY;
-  t.after(() => { if (saved === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = saved; });
-  fs.writeFileSync(policy, JSON.stringify({ schemaVersion: 1, budgetMode: 'report', budgetLimitTokens: 10000, budgetSlots: 1 }));
-  process.env.CARONTE_FORMAL_POLICY = policy;
-  const run = (n) => { const d = delegate(r); return { id: d.id, out: hookOutput(JSON.stringify({ ...d.event, tool_use_id: 'u' + n, cwd: r.root }), {}) }; };
+  const r = repo(t);
+  const hostFile = path.join(r.protectedHome, '.caronte/formal/policy.json');
+  const hostPolicy = JSON.parse(fs.readFileSync(hostFile));
+  fs.writeFileSync(hostFile, JSON.stringify({ ...hostPolicy, budgetMode: 'report', budgetLimitTokens: 10000, budgetSlots: 1 }));
+  const run = (n) => { const d = delegate(r, '', 'ecc-tdd-guide', n === 1 ? '.icm/task/run.json' : '.icm/second/run.json'); return { id: d.id, out: hookOutput(JSON.stringify({ ...d.event, tool_use_id: 'u' + n, cwd: r.root }), {}) }; };
   const first = run(1);
   assert.equal(first.out, null);
   state.release(r.state, first.id);

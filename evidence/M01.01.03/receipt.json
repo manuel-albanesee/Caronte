@@ -1,0 +1,17 @@
+{
+  "id": "M01.01.03",
+  "revision": "264e9ab79052aff92a5a730f50f2ba42c0680191",
+  "revision_note": "Revisione di partenza; output e log identificati dai digest.",
+  "inputs": [
+    "evidence/M01.01.02/receipt.json",
+    ".claude/routing/formal/plan.cjs",
+    "tests/m01-stage-index.test.cjs",
+    "tests/planner-z3.test.cjs"
+  ],
+  "output": "evidence/M01.01.03/risultato.md",
+  "sha256": "7b84070c07c47f06935c09070af2b65787443a92979b4c30d932858fb6d4bd02",
+  "proof": "set -o pipefail; HOME=\"$PWD/../dedicated-home\" node --test --test-reporter=spec tests/m01-stage-index.test.cjs tests/plan.test.cjs tests/planner-z3.test.cjs | sed -E 's/ \\([0-9.]+ms\\)//; s/^ℹ duration_ms .*/ℹ duration_ms [redacted]/'",
+  "log": "evidence/M01.01.03/test.log",
+  "log_sha256": "86c4fcb4a0ce88d90dd2cf71604fb276e768e20c4e05fea134a9035f2b0b585c",
+  "outcome": "passed: 38 test, 0 falliti, 0 saltati; Z3 reale disponibile"
+}

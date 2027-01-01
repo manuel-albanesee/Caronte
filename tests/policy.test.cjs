@@ -52,8 +52,8 @@ function project(t, { policy = true } = {}) {
 function icm(root, stageA = {}) {
   for (const [n, v] of Object.entries({ 'input.txt': 'a', 'contract-a.md': 'A', 'contract-b.md': 'B', 'out-a.txt': 'A', 'out-b.txt': 'B' })) write(root, n, v);
   write(root, '.icm/task/run.json', JSON.stringify({ version: 1, runId: 'policy-001', stages: [
-    { id: 'a', contract: 'contract-a.md', inputs: ['input.txt'], outputs: ['out-a.txt'], dependsOn: [], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] }, ...stageA },
-    { id: 'b', contract: 'contract-b.md', inputs: ['out-a.txt'], outputs: ['out-b.txt'], dependsOn: ['a'], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } },
+    { id: 'a', class: 'sviluppo', contract: 'contract-a.md', inputs: ['input.txt'], outputs: ['out-a.txt'], dependsOn: [], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] }, ...stageA },
+    { id: 'b', class: 'sviluppo', contract: 'contract-b.md', inputs: ['out-a.txt'], outputs: ['out-b.txt'], dependsOn: ['a'], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } },
   ] }));
 }
 const denied = (fn, pattern) => assert.throws(fn, error => pattern.test(error.message) || assert.fail(error.message));
@@ -153,6 +153,8 @@ test('ROUTING obbligatorio e classe nota', t => {
 });
 
 test('salire di modello o effort rispetto ad agent o classe richiede ESCALATION motivata', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const root = project(t);
   const p = brief({ constraints: ['ROUTING: ricerca'] });
   denied(() => validate(agent('ricerca-haiku', p, { model: 'opus' }), root), /ESCALATION/);
@@ -169,6 +171,8 @@ test('salire di modello o effort rispetto ad agent o classe richiede ESCALATION 
 });
 
 test('una ricevuta ICM fallita della fase giustifica l\'escalation', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const root = project(t);
   icm(root, { profile: 'implementazione-sonnet', class: 'meccanica' });
   const id = plan(root, { profile: 'implementazione-sonnet', files: ['out-a.txt'], tests: [], noTestsReason: 'testo' }).id;
@@ -180,6 +184,8 @@ test('una ricevuta ICM fallita della fase giustifica l\'escalation', t => {
 
 
 test('implementazione-haiku: al massimo 2 file e test mirato obbligatorio', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const root = project(t);
   icm(root, { outputs: ['a.txt', 'b.txt', 'c.txt'] });
   for (const f of ['a.txt', 'b.txt', 'c.txt']) write(root, f, f);
@@ -193,6 +199,8 @@ test('implementazione-haiku: al massimo 2 file e test mirato obbligatorio', t =>
 });
 
 test('ICM obbligatorio: la scrittura dichiara la fase, ICM_SKIP è negato; profilo, classe e output della fase vincolano la delega', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const root = project(t);
   icm(root, { profile: 'implementazione-sonnet', class: 'sviluppo' });
   write(root, 'other.txt', 'x');
@@ -325,6 +333,7 @@ function makeDebt(f) {
 }
 
 test('T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; senza marcatore resta negata', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   const p = lplan(f);
   lgo(f, lbrief({ id: p.id }));
@@ -333,17 +342,21 @@ test('T1 percorso leggero: delega ammessa dietro symlink, light.json salvato; se
   fails(() => lgo(f, lbrief({ id: q.id, marker: false })), /Ogni delega di scrittura richiede/, 'icm_gate');
 });
 test('T2 motivo: 19 caratteri negato, 20 ammesso', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   fails(() => lgo(f, lbrief({ id: lplan(f).id, reason: 'x'.repeat(19) })), /almeno 20 caratteri/, 'icm_gate');
   lgo(f, lbrief({ id: lplan(f).id, reason: 'x'.repeat(20) }));
 });
 test('T3 marcatore insieme a ICM_RUN: non entrambi; T8 ICM_SKIP con marcatore', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const f = light(t);
   icm(f.base);
   fails(() => lgo(f, lbrief({ id: lplan(f).id, input: stageInput })), /non entrambi/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: lplan(f).id, input: ['ICM_SKIP: motivo qualsiasi lungo'] })), /ICM_SKIP/, 'icm_gate');
 });
 test('T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; strict 2/1', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'src/b.cjs', 'docs/1.md', 'docs/2.md'] }).id }));
   fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'docs/1.md', 'docs/2.md', 'docs/3.md', 'docs/4.md'] }).id })), /dichiara 5 file \(1 di codice\), soglia 4\/2 in balanced/, 'icm_gate');
@@ -354,18 +367,22 @@ test('T4 soglie: balanced 4 file/2 codice ammesso, 5 file o 3 codice negati; str
   fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/a.cjs', 'src/b.cjs'] }).id }), {}, s), /dichiara 2 file \(2 di codice\), soglia 2\/1 in strict/);
 });
 test('T5 percorso sensibile; T6 senza test mirati; T15 OBIETTIVO ampio', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['.claude/skills/x/SKILL.md'] }).id })), /\.claude\/skills\/x\/SKILL\.md è un percorso sensibile \(\.claude\/\)/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: lplan(f, { noTests: true }).id })), /non ha test mirati/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: lplan(f).id, objective: 'Prepara la migrazione dei dati' })), /OBIETTIVO risulta ampio/, 'icm_gate');
 });
 test('T7 percorso leggero disattivato: CARONTE_LIGHT=off e lightPath.enabled=false', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   fails(() => lgo(f, lbrief({ id: lplan(f).id }), {}, { CARONTE_LIGHT: 'off' }), /Percorso leggero disattivato/, 'icm_gate');
   const g = light(t, { enabled: false });
   fails(() => lgo(g, lbrief({ id: lplan(g).id }), {}, { CARONTE_LIGHT: 'on' }), /Percorso leggero disattivato/, 'icm_gate');
 });
 test('T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const f = light(t);
   const id = makeDebt(f);
   fails(() => lgo(f, lbrief({ id: lplan(f, { files: ['src/b.cjs'] }).id })), new RegExp('Debito di qualità aperto sul piano ' + id), 'icm_gate');
@@ -374,6 +391,8 @@ test('T9 debito aperto: nuova delega leggera e ICM senza RIMEDIO negate', t => {
   fails(() => lgo(f, brief({ input: stageInput, constraints: ['CAPABILITY: write', 'REVIEW_ID: ' + q.id] })), new RegExp('Debito di qualità aperto sul piano ' + id), 'icm_gate');
 });
 test('T16 con off: RIMEDIO via ICM ammesso, close non dipende dall\'interruttore', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const f = light(t);
   const id = makeDebt(f);
   icm(f.base, { profile: 'implementazione-sonnet', class: 'sviluppo', outputs: ['src/a.cjs'] });
@@ -383,12 +402,14 @@ test('T16 con off: RIMEDIO via ICM ammesso, close non dipende dall\'interruttore
   assert.throws(() => require('../.claude/routing/light-path.cjs').close(f.root, id), /ricevuta di test è not-run|ricevuta di test è/);
 });
 test('T10 marcatore solo in VINCOLI: messaggio MISSING; T14 REVIEW_ID mancante o inesistente', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   fails(() => lgo(f, lbrief({ id: lplan(f).id, marker: false, constraints: ['LAVORO_LEGGERO: ' + LIGHT] })), /oppure, per un lavoro entro le soglie, LAVORO_LEGGERO/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: 'x', review: false })), /piano di consegna/, 'icm_gate');
   fails(() => lgo(f, lbrief({ id: '00000000-0000-4000-8000-000000000000' })), /piano di consegna/, 'icm_gate');
 });
 test('T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   write(f.base, 'tests/a.csproj', '<Project />');
   fails(() => lgo(f, lbrief({ id: lplan(f, { tests: [{ runner: 'dotnet', file: 'tests/a.csproj', selector: 'A.B.C', because: 'x' }] }).id })), /con runner dotnet/, 'icm_gate');
@@ -403,10 +424,11 @@ test('T11 runner non node, T12 estensioni senza qualità, T13 tool mancanti', t 
   fails(() => lgo(f, lbrief({ id: lplan(f).id }), {}, { UB_TOOLS_DIR: empty }), new RegExp('tool mancanti in ' + empty.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ': crapper, dryer, mutator'), 'icm_gate');
 });
 test('T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza ammette', t => {
+  const protectedHome = require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   const run = extra => {
     const ev = { tool_name: 'Agent', session_id: 'sessione-test', cwd: f.root, tool_input: { subagent_type: 'implementazione-sonnet', prompt: lbrief({ id: lplan(f).id }) } };
-    const env = f.env({ CLAUDE_PROJECT_DIR: f.root, ...extra });
+    const env = f.env({ CLAUDE_PROJECT_DIR: f.root, ...extra, CARONTE_TEST_PROTECTED_HOME: protectedHome, NODE_OPTIONS: '--require=' + path.join(kit, 'tests/helpers/protected-host-preload.cjs') });
     if (!extra.CARONTE_LIGHT) delete env.CARONTE_LIGHT;
     const r = spawnSync(process.execPath, [path.join(kit, '.claude', 'hooks', 'validate-agent-brief.cjs')], { input: JSON.stringify(ev), env, encoding: 'utf8' });
     return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
@@ -417,6 +439,7 @@ test('T17 propagazione env: hook come processo con CARONTE_LIGHT=off nega, senza
   assert.equal(run({}), null);
 });
 test('T18 limiti haiku prima del gate: nessun light.json', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const f = light(t);
   const p = lplan(f, { profile: 'implementazione-haiku', files: ['src/a.cjs', 'src/b.cjs', 'docs/1.md'] });
   fails(() => lgo(f, lbrief({ id: p.id }), {}, {}, 'implementazione-haiku'), /al massimo 2 file/);
@@ -669,6 +692,8 @@ test('validate: coesistenza con ECC completo', t => {
 });
 
 test('validate: INPUT_FILES, isolamento web e registrazione architetto', t => {
+  require('./helpers/protected-host.cjs').protectedHost(t);
+  t.mock.method(require('../.claude/routing/formal/planner.cjs'), 'gateCheck', () => null); // Fixture storica: isola le regole del brief dal planner.
   const root = project(t);
   icm(root);
   const ro = input => agent('ricerca-haiku', brief({ input, constraints: ['ROUTING: ricerca'] }));

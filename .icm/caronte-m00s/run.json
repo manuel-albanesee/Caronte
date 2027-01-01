@@ -57,7 +57,7 @@
     },
     {
       "id": "03_disponibilita",
-      "objective": "Bootstrap fidato e disponibilit\u00e0 del verificatore",
+      "objective": "Bootstrap fidato e disponibilità del verificatore",
       "contract": ".icm/caronte-m00s/03_disponibilita/CONTEXT.md",
       "inputs": [
         ".icm/caronte-m00s/03_disponibilita/input/previous-receipt.json"
@@ -73,10 +73,14 @@
       "verify": {
         "command": "node",
         "args": [
-          "--test",
-          "tests/formal-bootstrap.test.cjs"
+          ".icm/caronte-m00s/03_disponibilita/verify.cjs",
+          "tests/formal-bootstrap.test.cjs",
+          "tests/formal-real-solver-recovery.test.cjs",
+          "tests/formal-host-recovery-docker.test.cjs",
+          "tests/formal-icm-verify.test.cjs",
+          "tests/fixtures/formal-recovery/container.cjs"
         ],
-        "timeoutMs": 120000
+        "timeoutMs": 600000
       }
     }
   ]

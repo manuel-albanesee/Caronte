@@ -32,7 +32,7 @@ const CASES = { 'pass.test.cjs': PASS, 'fail.test.cjs': FAIL };
 const LOCAL = '.claude/settings.local.json';
 // Repository con un piano autorizzato e legato a un worker. isolated: il piano lavora su una copia candidata.
 function planned(t, names, { files = {}, isolated = false, bound = true, runner = 'node' } = {}) {
-  if (!mocked.has(t)) { t.mock.method(effects, 'ensureEffect', () => {}); mocked.add(t); }
+  if (!mocked.has(t)) { t.mock.method(effects, 'ensureEffect', () => {}); t.mock.method(effects, 'checkEffect', () => {}); mocked.add(t); }
   const root = gitRepo(t, { 'a.txt': 'a\n', ...CASES, ...files, [LOCAL]: JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }) });
   telemetry.initialize(root);
   if (isolated) isolationEnv(t);

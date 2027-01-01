@@ -299,6 +299,20 @@ function checkModel(policy, root, { input, name, cls, constraints, run, stage },
   }
   return eff;
 }
+// Controlli di profilo condivisi tra routing e catalogo del planner.
+function checkProfile(policy, root, { input = {}, name, cls, constraints = {}, run, stage, fsrAgents = [] }, env = process.env) {
+  checkSpecialist(policy, root, cls, name, fsrAgents, env);
+  return checkModel(policy, root, { input, name, cls, constraints, run, stage }, env);
+}
+function stageProfiles(root, policy, stage, env = process.env) {
+  const agents = listAgents(root, policy, env);
+  if (!stage.class) throw Object.assign(Error('Classe di routing assente per la fase ' + stage.id + ': non è possibile autorizzare il profilo.'), { code: 'FV_PROFILE_CLASS_REQUIRED', stageId: stage.id });
+  const cls = resolveClass(policy, {}, stage);
+  return agents.filter(agent => {
+    try { checkProfile(policy, root, { name: agent.name, cls, stage }, env); return true; }
+    catch { return false; }
+  }).map(agent => agent.name);
+}
 // Limiti di scrittura per livello di modello (es. haiku: pochi file e test mirato obbligatorio).
 function levelOf(eff) { return TIERS.find(([, v]) => v === tierOf(eff.model))?.[0]; }
 function limitsFor(policy, level) { return level && policy.writeLimits?.[level]; }
@@ -310,28 +324,39 @@ function checkWriteLimits(policy, eff, plan) {
   }
   if (limits.requireTests && !plan.tests?.length) throw policyError(`Un worker ${level} richiede un test mirato nel piano: senza test usa un agent Sonnet.`);
 }
+function assertPolicyStable(policy, root, env) {
+  const { digestOf } = require('./formal/config.cjs');
+  if (digestOf(load(root, env)) !== digestOf(policy)) throw Object.assign(Error('Policy di routing cambiata durante l’ammissione.'), { code: 'FV_POLICY_CHANGED' });
+}
 function checkRouting(policy, root, event, ctx, env = process.env) {
-  const { constraints, meta, stage, run, plan, fsrAgents } = ctx;
+  const { constraints, meta, stage, run, plan, schedulePlan, fsrAgents } = ctx;
   const input = event.tool_input || {};
   const profile = input.subagent_type;
   const write = constraints.CAPABILITY === 'write' || constraints.REVIEW_ID !== undefined;
+  if (write && run) {
+    const missing = run.data.stages.find(item => !item.class);
+    if (missing) throw Object.assign(Error('Classe di routing assente per la fase ' + missing.id + ': impossibile autorizzare il profilo.'), { code: 'FV_PROFILE_CLASS_REQUIRED', stageId: missing.id });
+  }
   // ICM obbligatorio: ogni delega di scrittura appartiene a una fase di un run ICM, oppure al percorso leggero.
   if (meta.ICM_SKIP !== undefined) {
     throw policyError('ICM_SKIP non è più ammesso: la metodologia ICM è obbligatoria. Collega la delega a una fase con ICM_RUN e ICM_STAGE in INPUT.', 'icm_gate');
+  }
+  if (meta.LAVORO_LEGGERO !== undefined && (meta.ICM_RUN !== undefined || meta.ICM_STAGE !== undefined)) {
+    throw policyError('Usa LAVORO_LEGGERO oppure ICM_RUN/ICM_STAGE, non entrambi.', 'icm_gate');
   }
   if (needsEarlyGate(write, meta)) writeGate(policy, root, ctx, meta.LAVORO_LEGGERO === undefined ? undefined : meta.ICM_RUN, env);
   checkStage(stage, profile, plan);
   const cls = resolveClass(policy, constraints, stage);
   const name = profile || 'general-purpose';
-  checkSpecialist(policy, root, cls, name, fsrAgents, env);
-  const eff = checkModel(policy, root, { input, name, cls, constraints, run, stage }, env);
+  const eff = checkProfile(policy, root, { input, name, cls, constraints, run, stage, fsrAgents }, env);
   checkWriteLimits(policy, eff, plan);
-  if (!write) return undefined;
-  const checkAccess = () => { if (run && stage) require('./formal/planner.cjs').assertWriteAccess(run, stage.id, require('./icm.cjs').filePath); };
+  const checkAccess = () => { if (run && stage) require('./formal/planner.cjs').assertTaskAccess(run, stage.id, name, write, require('./icm.cjs').filePath, schedulePlan?.schedule); };
   checkAccess();
+  if (!write) return undefined;
+  const checkPolicy = () => assertPolicyStable(policy, root, env);
   writeGate(policy, root, ctx, meta.ICM_RUN, env);
   // Anche l'accesso viene ricontrollato prima dell'ammissione sotto lock.
-  return () => { checkAccess(); return writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false }); };
+  return () => { checkPolicy(); checkAccess(); return writeGate(policy, root, ctx, meta.ICM_RUN, env, { settle: false }); };
 }
 // ---- Run ICM aperti sotto .icm (profondità massima 3) ----
 function findManifests(root) {
@@ -653,7 +678,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  load, tier, effortRank, profileInfo, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkModel, checkWriteLimits, mergeLight, requestedModelOver, requestedEffortOver, activeRuns, findManifests,
+  load, assertPolicyStable, tier, effortRank, profileInfo, stageProfiles, checkProfile, agentInfo, effectiveModel, listAgents, checkAgentType, checkRouting, needsEarlyGate, checkStage, resolveClass, checkSpecialist, checkModel, checkWriteLimits, mergeLight, requestedModelOver, requestedEffortOver, activeRuns, findManifests,
   coordinatorPre, coordinatorPost, newTurn, classify, routingHint, readState, claimOnce, nativeFlowName, recentNativeFlow, policyError,
   isGeneric, specialistsFor, workTree, treeFile, markBaseline, stopCheck,
 };

@@ -136,6 +136,7 @@ const LOCAL = '.claude/settings.local.json';
 const ENV_KEYS = ['CARONTE_ISOLATION', 'CARONTE_ISOLATION_BACKEND', 'CARONTE_ISOLATION_WORK', 'CARONTE_ISOLATION_MODULE', 'CARONTE_ISOLATION_MODULE_SHA256'];
 
 function realPlan(t, { criteria, initial = {}, files = ['src/v.cjs'], isolated = false }) {
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const root = gitRepo(t, { 'a.txt': 'a', [LOCAL]: JSON.stringify({ env: { CARONTE_ISOLATION_ALLOW_FAKE: '1' } }), ...initial });
   telemetry.initialize(root);
   if (isolated) isolationEnv(t);
