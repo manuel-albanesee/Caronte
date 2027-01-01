@@ -128,6 +128,8 @@ function temporary(t) {
   return dir;
 }
 function enforce(root, env, event) {
+  // Policy-only hook fixture; no tool is executed and the real host guard is tested separately.
+  env = { ...env, NODE_OPTIONS: '--require=' + path.join(kit, 'tests/helpers/route-policy-preload.cjs'), CARONTE_TEST_POLICY_EFFECTS: [RUN, VALIDATE, 'mcp__ptc__altro'].join(',') };
   const result = spawnSync(process.execPath, [enforceHook], {
     cwd: root, env: { ...env, CLAUDE_PROJECT_DIR: root }, input: JSON.stringify({ session_id: 's', cwd: root, ...event }), encoding: 'utf8',
   });
@@ -256,14 +258,23 @@ test('(13) il confine del budget e esatto: con reads 24 la Read che porta a 25 e
 });
 
 test('(14) enforceWorker in-process: testi esatti dei dinieghi PTC e ricaduta sui controlli successivi', t => {
+  const effects = require('../.claude/routing/formal/effects.cjs'), real = effects.ensureEffect;
+  t.mock.method(effects, 'ensureEffect', (root, name) => [RUN, VALIDATE, 'mcp__ptc__altro'].includes(name) ? undefined : real(root, name));
   const root = temporary(t);
   assert.throws(inProcess(root, 'ricerca-haiku', 'mcp__ptc__altro'), { message: 'Strumento ptc non riconosciuto negato al worker (mcp__ptc__altro).' });
   assert.throws(inProcess(root, 'implementazione-sonnet', RUN), { message: 'Strumento PTC riservato agli agent di sola lettura senza Bash: negato a implementazione-sonnet (' + RUN + ').' });
   assert.equal(inProcess(root, 'ricerca-haiku', RUN)(), undefined);
   assert.equal(inProcess(root, 'Explore', VALIDATE)(), undefined);
   // Un tool non ptc non e ammesso da enforcePtcMcp: i controlli successivi lo negano.
-  assert.throws(inProcess(root, 'ricerca-haiku', 'Bash'), { message: 'Nessun piano scrivibile attivo per questo worker.' });
+  assert.throws(inProcess(root, 'ricerca-haiku', 'Bash'), { code: 'FV_WRITE_HOST_UNTRUSTED' });
   withIsolation(t);
   const message = tool => 'Modalità isolata: il runner PTC legge la root reale, non la copia del worker; strumento negato (' + tool + ').';
   for (const tool of [RUN, VALIDATE]) assert.throws(inProcess(root, 'ricerca-haiku', tool), { message: message(tool) });
+});
+
+test('guard reale nega PTC senza host attendibile, senza eseguire il tool', t => {
+  const root = temporary(t), event = worker('ricerca-haiku', RUN, { plan: {} });
+  const result = spawnSync(process.execPath, [enforceHook], { cwd: root, env: { ...baseEnv(), CLAUDE_PROJECT_DIR: root }, input: JSON.stringify({ session_id: 's', cwd: root, ...event }), encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  assert.match(JSON.parse(result.stdout).hookSpecificOutput.permissionDecisionReason, /host e verificatore non separati/);
 });

@@ -36,6 +36,8 @@ function isolatedEnv(extra = {}) {
   };
 }
 function runHook(script, root, env, event) {
+  // Valuta solo la policy dell'hook: non invoca provider o strumenti.
+  env = { ...env, NODE_OPTIONS: '--require=' + path.join(kit, 'tests/helpers/route-policy-preload.cjs'), CARONTE_TEST_POLICY_EFFECTS: 'WebSearch,WebFetch,mcp__fsr__search_capabilities,host.apply' };
   const result = spawnSync(process.execPath, [script], {
     cwd: root, env: { ...env, CLAUDE_PROJECT_DIR: root }, input: JSON.stringify({ session_id: 's', cwd: root, ...event }), encoding: 'utf8',
   });
@@ -149,4 +151,11 @@ test('(i) nessuna cartella residua in os.tmpdir()', t => {
   fs.rmSync(root, { recursive: true, force: true });
   const leaked = fs.readdirSync(os.tmpdir()).filter(n => !before.has(n) && /^caronte-web-(?!config)/.test(n));
   assert.deepEqual(leaked, []);
+});
+
+test('guard reale nega WebSearch senza host attendibile, senza chiamare provider', t => {
+  const root = temporary(t), event = worker(web, 'WebSearch', { query: 'x' });
+  const result = spawnSync(process.execPath, [enforce], { cwd: root, env: { ...isolatedEnv(), CLAUDE_PROJECT_DIR: root }, input: JSON.stringify({ session_id: 's', cwd: root, ...event }), encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  assert.match(JSON.parse(result.stdout).hookSpecificOutput.permissionDecisionReason, /host e verificatore non separati/);
 });

@@ -21,7 +21,10 @@ const SESS = 's1';
 const PROF = 'implementazione-haiku';
 const RUNNER = 'node .claude/routing/delivery.cjs';
 
-function withEnv(fn) {
+function withEnv(t, fn) {
+  // Confronto di decisioni legacy: confine host simulato.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
   const saved = { ...process.env };
   const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'dg-iso-')));
   try {
@@ -53,7 +56,11 @@ function withEnv(fn) {
 const planFile = (ctx, id) => path.join(ctx.root, '.git', 'claude-routing-work', id, 'plan.json');
 const activeJson = ctx => path.join(ctx.root, '.git', 'claude-routing-work', 'active.json');
 function openGrant(ctx, id, agent) {
-  fs.writeFileSync(activeJson(ctx), JSON.stringify({ id, session: SESS, ...(agent ? { agent } : {}) }));
+  const dir = path.dirname(activeJson(ctx));
+  for (const name of ['active.json', 'grant-registry.json', 'journal.jsonl']) fs.rmSync(path.join(dir, name), { force: true });
+  const state = require('../.claude/routing/state.cjs');
+  const grant = state.authorize(dir, { id, session: SESS, requestId: 'fixture', requestDigest: 'a'.repeat(64) }, () => {});
+  if (agent) state.begin(dir, grant, agent);
 }
 // Piano normale in modalita base; con iso true lo riscrive con isolation (copia in tmp/cand) e attiva la modalita strict.
 function makePlan(ctx, { iso, files = ['a.txt'], agent, cand = ['a.txt', 'b.txt'] }) {
@@ -83,7 +90,7 @@ function outcome(ctx, e) {
 }
 const boundAgent = ctx => JSON.parse(fs.readFileSync(activeJson(ctx), 'utf8')).agent;
 
-test('isolato: cancellazione, tutti i rami di checkRemoveCommand', () => withEnv(ctx => {
+test('isolato: cancellazione, tutti i rami di checkRemoveCommand', t => withEnv(t, ctx => {
   const { id } = makePlan(ctx, { iso: true, files: ['a.txt', 'b.txt', 'a b.txt'], cand: ['a.txt', 'b.txt', 'a b.txt'] });
   const rm = name => RUNNER + ' remove ' + id + ' ' + name;
   assert.equal(outcome(ctx, event('Bash', { command: rm('c.txt') }, ctx.root)), 'Cancellazione fuori dal perimetro del piano: c.txt');
@@ -97,7 +104,7 @@ test('isolato: cancellazione, tutti i rami di checkRemoveCommand', () => withEnv
   assert.equal(outcome(ctx, event('Bash', { command: rm('b.txt') })), null);
 }));
 
-test('isolato: cwd assente nel comando remove con processo in altra cartella', () => withEnv(ctx => {
+test('isolato: cwd assente nel comando remove con processo in altra cartella', t => withEnv(t, ctx => {
   const { id } = makePlan(ctx, { iso: true });
   const cwd = process.cwd();
   process.chdir(path.join(ctx.root, 'sub'));
@@ -107,7 +114,7 @@ test('isolato: cwd assente nel comando remove con processo in altra cartella', (
   } finally { process.chdir(cwd); }
 }));
 
-test('isolato: Bash senza tool_input, mai TypeError', () => withEnv(ctx => {
+test('isolato: Bash senza tool_input, mai TypeError', t => withEnv(t, ctx => {
   makePlan(ctx, { iso: true });
   const msg = 'Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.';
   assert.equal(outcome(ctx, event('Bash', undefined, ctx.root)), msg);
@@ -115,7 +122,7 @@ test('isolato: Bash senza tool_input, mai TypeError', () => withEnv(ctx => {
   assert.equal(outcome(ctx, event('PowerShell', undefined, ctx.root)), msg);
 }));
 
-test('isolato: comando di test mirato, rami cwd e background', () => withEnv(ctx => {
+test('isolato: comando di test mirato, rami cwd e background', t => withEnv(t, ctx => {
   const { id } = makePlan(ctx, { iso: true });
   const check = RUNNER + ' check ' + id;
   assert.equal(outcome(ctx, event('Bash', { command: check })), null);
@@ -124,7 +131,7 @@ test('isolato: comando di test mirato, rami cwd e background', () => withEnv(ctx
   assert.equal(outcome(ctx, event('Bash', { command: 'npm test' }, ctx.root)), 'Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.');
 }));
 
-test('isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path', () => withEnv(ctx => {
+test('isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path', t => withEnv(t, ctx => {
   const { candidateDir } = makePlan(ctx, { iso: true });
   assert.equal(outcome(ctx, event('Write', undefined, candidateDir)), 'Percorso di modifica mancante.');
   assert.equal(outcome(ctx, event('Write', {}, candidateDir)), 'Percorso di modifica mancante.');
@@ -136,7 +143,7 @@ test('isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e noteboo
   assert.equal(outcome(ctx, event('Write', { notebook_path: path.join(candidateDir, 'a.txt') }, ctx.root)), null);
 }));
 
-test('isolato: checkIsolatedEdit, messaggi con percorso e cwd assente', () => withEnv(ctx => {
+test('isolato: checkIsolatedEdit, messaggi con percorso e cwd assente', t => withEnv(t, ctx => {
   const { candidateDir } = makePlan(ctx, { iso: true, files: ['a.txt', 'b.txt', '.env', '.claude/settings.json', 'new.txt'], cand: ['a.txt', 'b.txt', '.env', '.claude/settings.json'] });
   const outside = path.join(ctx.root, 'a.txt');
   assert.equal(outcome(ctx, event('Edit', { file_path: outside }, ctx.root)), 'Modalità isolata: si scrive solo nella copia candidata (' + candidateDir + '): ' + outside);
@@ -156,7 +163,7 @@ test('isolato: checkIsolatedEdit, messaggi con percorso e cwd assente', () => wi
   assert.equal(boundAgent(ctx), 'w1');
 }));
 
-test('isolato: symlink nella copia verso un altro file del piano', t => withEnv(ctx => {
+test('isolato: symlink nella copia verso un altro file del piano', t => withEnv(t, ctx => {
   const { candidateDir } = makePlan(ctx, { iso: true });
   try { fs.symlinkSync(path.join(candidateDir, 'a.txt'), path.join(candidateDir, 'link.txt')); } catch (e) {
     if (e.code === 'EPERM') return t.skip('symlink non consentito');
@@ -165,7 +172,7 @@ test('isolato: symlink nella copia verso un altro file del piano', t => withEnv(
   assert.equal(outcome(ctx, event('Write', { file_path: path.join(candidateDir, 'link.txt') }, ctx.root)), 'Modalità isolata: symlink non ammesso: a.txt');
 }));
 
-test('isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato', () => withEnv(ctx => {
+test('isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato', t => withEnv(t, ctx => {
   const { id, candidateDir } = makePlan(ctx, { iso: true });
   const target = path.join(candidateDir, 'a.txt');
   assert.equal(outcome(ctx, event('Write', { file_path: target }, ctx.root)), null);
@@ -179,7 +186,7 @@ test('isolato: copia modificata prima del primo permesso, ammessa se il worker e
   assert.equal(outcome(ctx, event('Write', { file_path: target }, ctx.root)), 'Copia candidata mancante: ricrea il piano.');
 }));
 
-test('isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato', () => withEnv(ctx => {
+test('isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato', t => withEnv(t, ctx => {
   const { id, candidateDir } = makePlan(ctx, { iso: true });
   ctx.setStrict(false);
   assert.equal(outcome(ctx, event('Write', { file_path: path.join(candidateDir, 'a.txt') }, ctx.root)), 'Isolamento disattivato a metà consegna: il piano è isolato, ricrealo.');
@@ -189,7 +196,7 @@ test('isolato: isolamento disattivato a meta consegna e modalita isolata con pia
   assert.equal(outcome(ctx, event('Write', { file_path: 'a.txt' }, ctx.root)), 'Modalità isolata attiva ma il piano non è isolato: ricrea il piano.');
 }));
 
-test('diretto: cwd assente = radice del piano, tool_input assente', () => withEnv(ctx => {
+test('diretto: cwd assente = radice del piano, tool_input assente', t => withEnv(t, ctx => {
   makePlan(ctx, { iso: false });
   assert.equal(outcome(ctx, event('Write', { file_path: 'a.txt' })), null);
   assert.equal(boundAgent(ctx), 'w1');
@@ -206,7 +213,10 @@ test('la fixture copre esattamente la matrice, senza righe doppie', () => {
 });
 
 for (const tipo of ['enforce', 'review']) {
-  test(`${tipo}: esito, messaggio e stato invariati`, () => {
+  test(`${tipo}: esito, messaggio e stato invariati`, t => {
+    // La matrice confronta la semantica storica con l’autorità host simulata.
+    const home = require('./helpers/protected-host.cjs').protectedHost(t);
+    fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
     const righe = ROWS.filter(row => row.tipo === tipo);
     assert.ok(righe.length > 0);
     for (const row of righe) assert.deepEqual(evaluate(kit, row), attese.get(row.id), row.id);
