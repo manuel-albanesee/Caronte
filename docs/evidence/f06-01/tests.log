@@ -1,0 +1,547 @@
+✔ stato 1: red-green soddisfatto (2.430087ms)
+✔ stato 2: red-green soddisfatto (0.113142ms)
+✔ stato 3: red-green non soddisfatto: test già verde alla baseline (0.06646ms)
+✔ stato 4: red-green non verificato: rosso non attribuibile (0.068714ms)
+✔ stato 5: red-green non verificato: rosso non attribuibile (0.061262ms)
+✔ stato 6: green-green soddisfatto (0.142095ms)
+✔ stato 7: green-green non soddisfatto: test non verde alla baseline (non è un refactoring) (0.0597ms)
+✔ stato 8: green-green non soddisfatto: test non verde alla baseline (non è un refactoring) (0.070216ms)
+✔ stato 9: green soddisfatto-solo-verde (0.098889ms)
+✔ stato 10: green soddisfatto-solo-verde (0.15233ms)
+✔ stato 11: red-green non verificato (0.063386ms)
+✔ stato 12: green non verificato (0.042124ms)
+✔ stato 13: red-green non verificato (0.031107ms)
+✔ stato 14: red-green non verificato (0.027291ms)
+✔ stato 15: green-green non verificato (0.025298ms)
+✔ stato 16: red-green non verificato (0.094693ms)
+✔ stato 17: green-green non verificato (0.0727ms)
+✔ stato 18: red-green non verificato (0.062014ms)
+✔ stato 19: green-green non verificato (0.05962ms)
+✔ check mancante o freschezza assente: non verificato (0.09889ms)
+✔ con più test vale il primo non soddisfatto (0.164999ms)
+✔ review: blocked, proven-pending-coordinator-review, null (0.354056ms)
+✔ untestable: non provabile con reason e non conta nella review (0.662823ms)
+✔ criteri senza tests e senza untestable (vecchio stile) non compaiono (0.113471ms)
+✔ workerClaim: testo del handoff, null se assente o non stringa, non cambia lo stato (0.110447ms)
+✔ redFreshness legge i test da sourceRoot, non da repo.root (3.639927ms)
+✖ handoff: i criteri legati si possono omettere, quelli obbligatori no (38.048766ms)
+✖ piano senza criteri legati: handoff e review come prima (30.365692ms)
+✖ piano misto: il criterio legato è calcolato, l altro resta del worker (33.006732ms)
+✖ giro vero red-green: proven-pending-coordinator-review (27.007485ms)
+✖ test sostituito da assert.ok(true) e nuovo check: già verde alla baseline, blocked (30.700983ms)
+✖ test cambiato senza nuovo check: non verificato (28.262849ms)
+✖ percorso isolato: red-green soddisfatto e redDigest nel legame (56.293788ms)
+✔ plan rifiuta: profilo mancante (18.071782ms)
+✔ plan rifiuta: profilo non stringa (18.711418ms)
+✔ plan rifiuta: profilo con caratteri non ammessi (18.996191ms)
+✔ plan rifiuta: profilo di sola lettura (19.924343ms)
+✔ plan rifiuta: files non array (18.542304ms)
+✔ plan rifiuta: files vuoto (15.401641ms)
+✔ plan rifiuta: tests non array (19.613909ms)
+✔ plan rifiuta: nessun test e nessun motivo (18.964107ms)
+✔ plan rifiuta: nessun test e motivo vuoto (17.282426ms)
+✔ plan rifiuta: nessun test e motivo non stringa (16.730633ms)
+✔ plan rifiuta: inputs non array (16.294522ms)
+✔ plan rifiuta: criteria non array (18.971543ms)
+✔ plan rifiuta: criteria con elemento null (18.869197ms)
+✔ plan rifiuta: criterio con id non stringa (16.177952ms)
+✔ plan rifiuta: criterio con id vuoto (16.798554ms)
+✔ plan rifiuta: criterio con id di 81 caratteri (17.419826ms)
+✔ plan rifiuta: criterio con descrizione vuota (15.900746ms)
+✔ plan rifiuta: criterio con descrizione non stringa (17.727011ms)
+✔ plan rifiuta: criteri con id doppi (16.685603ms)
+✔ plan rifiuta: piano assente (16.840719ms)
+✔ plan ammette: id di 80 caratteri (23.52421ms)
+✔ plan ammette: nessun test con motivo (21.873342ms)
+✔ plan ammette: inputs array (21.330081ms)
+✔ plan ammette: criteria assente (21.050007ms)
+✖ handoff rifiuta: report null (23.890514ms)
+✖ handoff rifiuta: criteria non array (25.072464ms)
+✖ handoff rifiuta: id sconosciuto (28.205784ms)
+✖ handoff rifiuta: id doppio (28.711969ms)
+✖ handoff rifiuta: elemento null (29.965015ms)
+✖ handoff rifiuta: outcome non ammesso (23.824014ms)
+✖ handoff rifiuta: evidence vuota (23.948453ms)
+✖ handoff rifiuta: evidence non stringa (23.760889ms)
+✖ handoff rifiuta: openConstraint stringa vuota (24.950178ms)
+✖ handoff rifiuta: openConstraint numero (24.022845ms)
+✖ handoff rifiuta: copertura incompleta dei criteri obbligatori (22.289373ms)
+✖ handoff rifiuta: piano senza criteri (23.969905ms)
+✖ handoff ammette: openConstraint null (20.883735ms)
+✖ handoff ammette: openConstraint undefined diventa null (25.461281ms)
+✖ handoff ammette: openConstraint con testo (23.544822ms)
+✖ handoff ammette: evidence con spazi tagliata (22.434952ms)
+✖ check diretto: campi salvati, cartelle numerate da 1, evento con durata e nextCheck per i criteri aperti (28.699771ms)
+✖ review: evento solo con modifiche; nextCheck assente se i criteri sono soddisfatti (25.836018ms)
+✖ check diretto: albero cambiato durante i test = stale (25.990227ms)
+✖ check isolato: ricevuta, attemptId, evento e esito simulato nella review (47.282608ms)
+✖ check diretto con runner finto: la ricevuta dichiara simulated (28.065274ms)
+✔ EvidenceV1: contenuti correnti e artefatto devono restare identici (13.781711ms)
+✔ EvidenceV1: stati distinti e non validi respinti (0.170158ms)
+✔ la suite ha 4 casi TLC e 6 query; sha uguali ai testi; T01 e T02 con mutanti (2.112126ms)
+✔ i test collegati in properties.json esistono davvero (0.665857ms)
+✔ main sulla suite: exit 0 con modello e mutanti attesi, exit 1 se manca un test citato (50.163284ms)
+﹣ C01: TLC regge sul modello, viola i due mutanti e raggiunge Accepted (0.323369ms) # strumenti formal (tools) non disponibili
+﹣ C03: z3 vero sulle 6 query, modello e mutanti (0.151219ms) # strumenti formal (tools) non disponibili
+✔ computeCriteria coincide con la tabella JS del modello per ogni combinazione (1.789537ms)
+﹣ C04: computeCriteria coincide con la tabella del modello Z3 per ogni combinazione (0.05935ms) # strumenti formal (tools) non disponibili
+✔ la freschezza dipende da tutti i riferimenti e dal file reale (2.350647ms)
+✔ invalidazione transitiva conservativa e specifica canonica (0.95802ms)
+ℹ tests 89
+ℹ suites 0
+ℹ pass 58
+ℹ fail 28
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1367.913273
+
+✖ failing tests:
+
+test at tests/criteria-outcome.test.cjs:159:1
+✖ handoff: i criteri legati si possono omettere, quelli obbligatori no (38.048766ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:160:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:168:1
+✖ piano senza criteri legati: handoff e review come prima (30.365692ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:169:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:178:1
+✖ piano misto: il criterio legato è calcolato, l altro resta del worker (33.006732ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:179:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:189:1
+✖ giro vero red-green: proven-pending-coordinator-review (27.007485ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:190:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:198:1
+✖ test sostituito da assert.ok(true) e nuovo check: già verde alla baseline, blocked (30.700983ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:199:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:210:1
+✖ test cambiato senza nuovo check: non verificato (28.262849ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:211:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:219:1
+✖ percorso isolato: red-green soddisfatto e redDigest nel legame (56.293788ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:220:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: report null (23.890514ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: criteria non array (25.072464ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: id sconosciuto (28.205784ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: id doppio (28.711969ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: elemento null (29.965015ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: outcome non ammesso (23.824014ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: evidence vuota (23.948453ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: evidence non stringa (23.760889ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: openConstraint stringa vuota (24.950178ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:302:3
+✖ handoff rifiuta: openConstraint numero (24.022845ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:303:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:307:1
+✖ handoff rifiuta: copertura incompleta dei criteri obbligatori (22.289373ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:308:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:312:1
+✖ handoff rifiuta: piano senza criteri (23.969905ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:313:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:324:3
+✖ handoff ammette: openConstraint null (20.883735ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:325:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:324:3
+✖ handoff ammette: openConstraint undefined diventa null (25.461281ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:325:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:324:3
+✖ handoff ammette: openConstraint con testo (23.544822ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:325:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:324:3
+✖ handoff ammette: evidence con spazi tagliata (22.434952ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:325:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:342:1
+✖ check diretto: campi salvati, cartelle numerate da 1, evento con durata e nextCheck per i criteri aperti (28.699771ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:343:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:364:1
+✖ review: evento solo con modifiche; nextCheck assente se i criteri sono soddisfatti (25.836018ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:365:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:376:1
+✖ check diretto: albero cambiato durante i test = stale (25.990227ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:377:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:388:1
+✖ check isolato: ricevuta, attemptId, evento e esito simulato nella review (47.282608ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:389:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/criteria-outcome.test.cjs:413:1
+✖ check diretto con runner finto: la ricevuta dichiara simulated (28.065274ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/EvidenceFactory/.claude/routing/delivery.cjs:333:35)
+      at realPlan (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:144:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/EvidenceFactory/tests/criteria-outcome.test.cjs:414:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }

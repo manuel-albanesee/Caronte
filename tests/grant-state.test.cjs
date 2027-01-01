@@ -403,8 +403,9 @@ test('bind: già suo richiede lock ma non scrive', () => {
   assert.throws(() => state.bind(dir, mine, 'ag'), { code: 'FV_BUSY' });
   assert.equal(get(dir, 'journal.jsonl'), j);
   fs.rmSync(lockOf(dir));
-  // Snapshot vecchio ma stato già legato allo stesso worker: nessuna scrittura.
-  assert.deepEqual(state.bind(dir, v2(), 'ag'), bound());
+  // La revisione precedente è obsoleta; uno snapshot corrente non scrive.
+  assert.throws(() => state.bind(dir, v2(), 'ag'), { code: 'FV_STALE' });
+  assert.deepEqual(state.bind(dir, mine, 'ag'), bound());
   assert.equal(get(dir, 'journal.jsonl'), j);
   assert.deepEqual(names(dir), ['active.json', 'grant-registry.json', 'journal.jsonl']);
 });
@@ -412,7 +413,7 @@ test('bind: già suo richiede lock ma non scrive', () => {
 test('bind: altro worker, id/sessione/generazione cambiati, delega assente', () => {
   const dir = fresh(); state.authorize(dir, req(), none); state.bind(dir, v2(), 'ag');
   const j = get(dir, 'journal.jsonl');
-  assert.throws(() => state.bind(dir, v2(), 'altro'), { message: 'Il piano è assegnato a un altro worker.' });
+  assert.throws(() => state.bind(dir, bound(), 'altro'), { message: 'Il piano è assegnato a un altro worker.' });
   const stale = g => err('FV_STALE', 'La delega è cambiata durante il controllo (generazione ' + g + '): il permesso non è concesso.');
   assert.throws(() => state.bind(dir, bound({ id: B, agent: 'x' }), 'altro'), stale('1'));
   assert.throws(() => state.bind(dir, bound({ session: 's2', agent: 'x' }), 'altro'), stale('1'));

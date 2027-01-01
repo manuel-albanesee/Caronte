@@ -1,0 +1,18 @@
+{
+  "id": "M04.02.04",
+  "status": "partial",
+  "base_sha": "7400b6e62c9864497ea8d211157da495506134f0",
+  "scope": "Metadati ICM e LAVORO_LEGGERO incompatibili anche in lettura.",
+  "command": "HOME=<dedicated-home> PATH=<z3-4.13.3>/bin:$PATH node --test tests/m0402-paths.test.cjs tests/chain-profile.test.cjs tests/brief-errori.test.cjs tests/dispatch-baseline.test.cjs tests/planner-z3.test.cjs tests/policy.test.cjs",
+  "expected": "92 pass, 0 fail, 0 skip",
+  "observed": "92 pass, 0 fail, 0 skip",
+  "inputs_sha256": {
+    ".claude/hooks/validate-agent-brief.cjs": "67baeba9dc69d1dfae89d453957075a3da9a11800d9ae70eb7f05d8d9ada1c9c",
+    ".claude/routing/delivery.cjs": "095facb16cd0f244c4edd639077d9aa9b31d7ff4543ec04b7dd5230bd8504169",
+    ".claude/routing/formal/planner.cjs": "1b88badefd4e0059f28f684d5da685d533f7589644f96f797f7b9c4b529de170",
+    ".claude/routing/policy.cjs": "5137cc5b07c6438abf82cd4fc505fa89b973f25fee78392d0147f67dd3b913c0",
+    "tests/m0402-paths.test.cjs": "b310cdcb8fd44c34799d6de699008cd5758708a50526fd2cf34c02b53b5ef961"
+  },
+  "limitations": "Se i metadati ICM sono omessi non esiste binding fidato della richiesta che dimostri l’associazione pregressa; tale caso resta aperto.",
+  "additional": "Suite estesa: 101 pass, 6 fail guardia host architetto, 3 skip Z3 per HOME errata; successivamente ripetuta suite core con HOME dedicata e Z3 reale. M03 e M04.01 restano parziali; nessuna certificazione end-to-end."
+}

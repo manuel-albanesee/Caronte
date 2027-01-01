@@ -8,9 +8,9 @@ const dir = path.join(__dirname, '..', 'formal', 'tla');
 const table = JSON.parse(fs.readFileSync(path.join(dir, 'cases.json'), 'utf8'));
 const cases = table.cases;
 
-test('27 id unici', () => {
-  assert.equal(cases.length, 27);
-  assert.equal(new Set(cases.map((c) => c.id)).size, 27);
+test('29 id unici', () => {
+  assert.equal(cases.length, 29);
+  assert.equal(new Set(cases.map((c) => c.id)).size, 29);
 });
 
 test('ogni cfg e ogni modulo dei casi esiste', () => {
@@ -23,7 +23,7 @@ test('ogni cfg e ogni modulo dei casi esiste', () => {
 test('ogni cfg della cartella e citato da un caso', () => {
   const ids = new Set(cases.map((c) => `${c.id}.cfg`));
   const cfgs = fs.readdirSync(dir).filter((f) => f.endsWith('.cfg'));
-  assert.equal(cfgs.length, 27);
+  assert.equal(cfgs.length, 29);
   for (const f of cfgs) assert.ok(ids.has(f), f);
 });
 
@@ -33,14 +33,18 @@ test('exit in 0, 12, 13', () => {
 
 test('tipo coerente con id ed exit', () => {
   for (const c of cases) {
-    const atteso = /^(AB_)?PROBE_/.test(c.id) ? 'raggiungibilita' : c.exit === 0 ? 'regge' : 'mutante';
+    let atteso = c.exit === 0 ? 'regge' : 'mutante';
+    if (/^(AB_)?PROBE_/.test(c.id)) atteso = 'raggiungibilita';
     assert.equal(c.tipo, atteso, c.id);
   }
 });
 
-test('AB_* con ApplyBoundary.tla, gli altri con Lifecycle.tla', () => {
+test('ogni caso usa il modulo previsto', () => {
   for (const c of cases) {
-    assert.equal(c.module, c.id.startsWith('AB_') ? 'ApplyBoundary.tla' : 'Lifecycle.tla', c.id);
+    let expected = 'Lifecycle.tla';
+    if (c.id.startsWith('AB_')) expected = 'ApplyBoundary.tla';
+    if (c.id.startsWith('SCHEDULE')) expected = 'ScheduleLifecycle.tla';
+    assert.equal(c.module, expected, c.id);
   }
 });
 

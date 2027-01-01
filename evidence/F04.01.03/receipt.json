@@ -1,0 +1,24 @@
+{
+  "task": "F04.01.03",
+  "status": "verified_scoped",
+  "check": "SAT e UNSAT reali; unknown, timeout, errore e malformed simulati.",
+  "test": {
+    "command": "HOME=/tmp/caronte-f0401-home CARONTE_FORMAL_TOOLS=<dedicated> PATH=<dedicated-z3-and-node> node --test --test-reporter=tap tests/f0401-oracle.test.cjs tests/f04-repair.test.cjs tests/f04-reservation.test.cjs tests/f0302-budget.test.cjs tests/f0303-propose.test.cjs",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    "formal/synthesis/check.cjs": "22954b6760e492d6d77b73a161d26deb4be01031d2845b67f11f487d9ba3c82c",
+    "formal/synthesis/b01.cjs": "af7ff9e254b1ee2d7d5d17cac2e3ab149e42e65273daedfc2078e316c7c3828d",
+    "tests/f0401-oracle.test.cjs": "7e81b6d24a5d66d0d9aa6d625299516aff22a1609f3d4a3af54583b8e1ccf49e",
+    "evidence/F04.01.04/results.json": "d2c62e1ab4973467c4aeb5b1e12fd911b4f7f17322b49baacac5cf88d98c0140",
+    "evidence/F04.01.04/test.log": "23732612550cdb36e013b3d65d25b97dad715d28459ca1ecb9baf2e19007001c",
+    "evidence/F04.01.04/LIMITI.md": "cc0793b36ca759ae904c6bdd7a7bb81084aafb48651579986c634b0b459ea42f"
+  },
+  "z3": {
+    "version": "4.13.3",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"
+  },
+  "limitations": "Vedi evidence/F04.01.04/LIMITI.md; nessuna attivazione produzione."
+}

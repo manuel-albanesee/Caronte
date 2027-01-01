@@ -15,9 +15,13 @@ const ROOT = path.join(__dirname, '..');
 const SUITE = 'formal/suites/ts-quality.json';
 const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 
-test('senza suite 27 casi e 184 query, con suite 6 casi e 8 query; sha uguali ai testi', () => {
+test('senza suite 29 casi e 184 query, con suite 6 casi e 8 query; sha uguali ai testi', () => {
   const def = loadData(ROOT);
-  assert.equal(def.cases.length, 27);
+  assert.equal(def.cases.length, 29);
+  assert.equal(new Set(def.cases.map(c => c.id)).size, 29);
+  const schedule = def.cases.filter(c => ['SCHEDULE', 'SCHEDULE_MUTANT'].includes(c.id));
+  assert.deepEqual(schedule.map(c => [c.id, c.tipo, c.exit]), [['SCHEDULE', 'regge', 0], ['SCHEDULE_MUTANT', 'mutante', 12]]);
+  assert.equal(def.cases.filter(c => !['SCHEDULE', 'SCHEDULE_MUTANT'].includes(c.id)).length, 27);
   assert.equal(def.queries.length, 184);
   assert.equal(def.tlaDir, 'formal/tla');
   const s = loadData(ROOT, SUITE);

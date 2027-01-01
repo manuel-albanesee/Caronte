@@ -32,6 +32,7 @@ function check({ dir = __dirname, run = lake } = {}) {
   if (build.length) return build;
   return [
     ...(wanted.length ? step('assiomi', ['env', 'lean', 'Check.lean'], output => axiomProblems(wanted, lines(output))) : ['Check.lean non elenca nessun teorema']),
+    ...step('vettori ammissione', ['exe', 'admissionVectors'], output => (lines(output) === lines(read('admission-vectors.json')) ? [] : ['admission-vectors.json non coincide con il modello'])),
     ...step('vettori', ['exe', 'vettori'], output => (lines(output) === lines(read('vectors.json')) ? [] : ['vectors.json non coincide con il modello: rigeneralo con lake exe vettori > vectors.json'])),
   ];
 }

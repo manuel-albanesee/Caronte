@@ -1,0 +1,20 @@
+{
+  "id": "M01.04.04",
+  "revision": "d0cf43c",
+  "inputs": [
+    "evidence/M01.04.03/receipt.json",
+    "evidence/M01.04.01/receipt.json",
+    ".claude/routing/formal/schedule.cjs",
+    ".claude/routing/formal/planner.cjs",
+    ".claude/routing/icm.cjs",
+    ".claude/hooks/validate-agent-brief.cjs",
+    ".claude/routing/delivery.cjs",
+    "tests/dispatch-baseline.test.cjs"
+  ],
+  "output": "evidence/M01.04.04/risultato.md",
+  "sha256": "f85d81d29731eac6bd4f26c3b0e04424974bb01f9957c3e6991fa71354212c7c",
+  "proof": "HOME=\"$PWD/../dedicated-home\" node --test tests/m01-schedule.test.cjs tests/m01-profiles.test.cjs tests/m01-stage-index.test.cjs tests/plan.test.cjs tests/planner-z3.test.cjs tests/policy.test.cjs tests/delivery-guards.test.cjs tests/dispatch-baseline.test.cjs",
+  "outcome": "pass: 110 test, 0 fail, 0 skip; blocco prudenziale dopo errore verificato",
+  "log": "evidence/M01.04.04/test.log",
+  "log_sha256": "d8f2e828a17d158eac94a450a0ed0879735c86a92cb81bbab9628f5fc4529f15"
+}
