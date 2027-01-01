@@ -3,7 +3,7 @@
 const { locateZ3, runZ3 } = require('../../.claude/routing/formal/z3.cjs');
 const NAMES = Object.freeze(['consumed', 'limit', 'quota', 'reserved']);
 const OPS = Object.freeze({ eq: '=', le: '<=', lt: '<' });
-const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const cmp = (a, b) => Number(a > b) - Number(a < b);
 function term(t) {
   return Array.isArray(t) && t.length > 0 && t.length <= NAMES.length && t.every((v, i) => NAMES.includes(v) && (!i || t[i - 1] < v));
 }
@@ -27,7 +27,10 @@ function generateCandidates(operators, maxSize) {
 function verifyCandidate(candidate, target, operators, { z3 = locateZ3(), timeoutMs = 3000 } = {}) {
   if (!valid(candidate, operators) || !valid(target, Object.keys(OPS))) return { status: 'invalid' };
   if (z3.code || !z3.file) return { status: 'inconclusive', reason: z3.code || 'FV_Z3_MISSING' };
-  const sum = xs => xs.length === 1 ? `v_${xs[0]}` : `(+ ${xs.map(n => `v_${n}`).join(' ')})`;
+  const sum = xs => {
+    const variables = xs.map(n => `v_${n}`);
+    return xs.length === 1 ? variables[0] : `(+ ${variables.join(' ')})`;
+  };
   const formula = c => `(${OPS[c.op]} ${sum(c.left)} ${sum(c.right)})`;
   const declarations = NAMES.map(n => `(declare-const v_${n} Int)\n(assert (>= v_${n} 0))`).join('\n');
   const r = runZ3(z3.file, `(set-logic QF_LIA)\n${declarations}\n(assert (xor ${formula(candidate)} ${formula(target)}))\n(check-sat)\n`, timeoutMs);
@@ -44,7 +47,12 @@ function enumerateBudget({ operators, target, samples, maxSize = 9, maxDepth = 2
   if (!candidates.length) return result('exhausted', 'space_exhausted');
   if (z3.code || !z3.file) return result('inconclusive', z3.code || 'FV_Z3_MISSING');
   const value = (xs, v) => xs.reduce((sum, n) => sum + BigInt(v[n]), 0n);
-  const evaluate = (c, v) => { const a = value(c.left, v), b = value(c.right, v); return c.op === 'eq' ? a === b : c.op === 'le' ? a <= b : a < b; };
+  const evaluate = (c, v) => {
+    const a = value(c.left, v), b = value(c.right, v);
+    if (c.op === 'eq') return a === b;
+    if (c.op === 'le') return a <= b;
+    return a < b;
+  };
   for (const candidate of candidates) {
     if (count === maxCandidates) return result('limit', 'candidate_budget');
     count++;

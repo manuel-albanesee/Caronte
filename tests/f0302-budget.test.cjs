@@ -43,7 +43,7 @@ test('real Z3 checks the SMT corpus including the strict boundary counterexample
   const { runZ3 } = require('../.claude/routing/formal/z3.cjs');
   const z3 = locateZ3(); assert.ok(z3.file);
   for (const [file, expected] of [['guard-equivalent.smt2', 'unsat'], ['strict-boundary.smt2', 'sat']]) {
-    const r = runZ3(z3.file, fs.readFileSync(path.join(__dirname, '../formal/synthesis/corpus', file), 'utf8'), 3000);
+    const r = runZ3(z3.file, fs.readFileSync(path.join(__dirname, '../evidence/F03.02/corpus', file), 'utf8'), 3000);
     assert.equal(r.status, 0); assert.equal(r.stdout.trim(), expected);
   }
 });

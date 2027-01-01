@@ -3,11 +3,11 @@
 const fs = require('node:fs');
 const { parseIntent } = require('../../.claude/routing/factory/intent-schema.cjs');
 const { compile } = require('../../.claude/routing/factory/compile.cjs');
-const { validatePlan, constrainProfiles } = require('../../.claude/routing/formal/plan.cjs');
+const { validatePlan } = require('../../.claude/routing/formal/plan.cjs');
 const { solvePlan } = require('../../.claude/routing/formal/planner.cjs');
 const task = () => ({ taskId:'analysis', stage:'analysis', dependsOn:[], duration:1, worktreeId:'main', access:'read', allowedProfiles:['ricerca-haiku'] });
 const plan = () => ({ schemaVersion:1, planId:'offline-direct', tasks:[task()] });
-function fixtureAdapter(c, arm, attempt) {
+function fixtureAdapter(c, arm) {
   // Responses are scripted, not sampled from a model. Both arms share the same metadata.
   const common = { objective:c.objective, model:c.model, budget:c.budget };
   if (arm === 'direct') return { ...common, output:JSON.stringify(plan()) };

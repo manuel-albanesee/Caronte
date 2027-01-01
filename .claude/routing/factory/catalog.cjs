@@ -36,7 +36,7 @@ function selectWithReceipt({ domain, allowedIds, proposedIds }) {
   if (proposedIds != null && (!Array.isArray(proposedIds) || proposedIds.length > 1000 || proposedIds.some(x => typeof x !== 'string' || x.length > 80))) throw Error('Suggerimenti FSR non validi');
   const proposed = proposedIds == null ? null : new Set(proposedIds);
   const strategies = catalog.filter(s => s.domain === domain && allowedIds.includes(s.id) && (!proposed || proposed.has(s.id)))
-    .sort((a,b) => a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(s => structuredClone(s));
+    .sort((a,b) => a.cost - b.cost || Number(a.id > b.id) - Number(a.id < b.id)).map(s => structuredClone(s));
   return { source: proposed === null ? 'local-scan' : 'fsr-suggestions', effectiveIds: strategies.map(s => s.id), strategies };
 }
 function selectStrategies(options) { return selectWithReceipt(options).strategies; }
