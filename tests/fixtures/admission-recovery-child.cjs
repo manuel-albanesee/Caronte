@@ -1,6 +1,5 @@
 'use strict';
 // Isolated harness: host authority and policy are simulated; state and budget use real disk locks.
-const path = require('node:path');
 const delivery = require('../../.claude/routing/delivery.cjs');
 const state = require('../../.claude/routing/state.cjs');
 const B = require('../../.claude/routing/formal/budget.cjs');
