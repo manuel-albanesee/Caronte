@@ -1,0 +1,9 @@
+# F04.03 — limiti dell'esperimento
+
+M03.04 e M03.03 restano parziali: F04.03 non soddisfa i prerequisiti del piano, non autorizza produzione e non dimostra l'integrazione con il ledger. Le ricevute sono scoped, non certificano la milestone.
+
+Il controllore `cegis` è un'API sperimentale separata dal percorso esistente: usa soltanto dati di risposta simulati, nessun provider, routing o retrieval. La ricerca deterministica riceve la stessa lista di dati; non acquisisce diritti. La quota token misura byte JSON dei dati simulati e dei controesempi, un proxy conservativo locale, non una misurazione o riserva di token fatturati; non copre costi di provider reali. Tempo misurato con clock monotono e timeout del processo; non è garanzia hard real-time sul runtime Node o su input di chiamanti ostili. L'input deve provenire da chiamante locale affidabile. I processi solver sono contati singolarmente prima dell'avvio; il risultato incompleto non è prova.
+
+La verifica riguarda esclusivamente il modello B01 e la grammatica finita, con i limiti numerici di `checkBudget`; `unsat` non dimostra corrispondenza col codice eseguito. Il replay concretizza l'AST mediante interprete, non esegue codice generato. Sono assenti provider reali, mutation, applicazione di patch e pubblicazione. L'invalidazione è conservativa sull'intero inventario fornito per entrambi i tipi di modifica; è un piano in memoria, non invalida storage esterno e non può garantire completezza di un inventario incompleto. La soluzione migliore è solo diagnostica, non autorizzata né applicata.
+
+Z3 4.13.3 registrato: SHA-256 `4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711`. I modelli non validi o non riproducibili sono respinti; un modello spurio riconosciuto da `checkBudget` è classificato `malformed`. Nessun output arbitrario del solver o percorso temporaneo compare nel log.
