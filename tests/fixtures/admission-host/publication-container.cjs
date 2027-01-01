@@ -143,6 +143,20 @@ if (process.argv[2] === 'host') {
       assert.equal(state.readGrant(dir).agent, undefined);
       fs.writeFileSync(file, original);
     }
+    // Isolated state primitive: real protected authority, not the production hook transport.
+    const bound = state.bind(dir, grant, 'worker');
+    const expected = { grantId: bound.id, generation: bound.generation, revision: bound.revision,
+      requestId: bound.requestId, decisionDigest: digest, agent: bound.agent };
+    const op = { id: 'host-op', tool: 'Edit', kind: 'edit', path: 'src/a.js' };
+    assert.throws(() => state.hostOperation(dir, expected, 'begin', { ...op, path: 'contract.md' }), { code: 'FV_MEDIATION_SCOPE' });
+    const originalContract = fs.readFileSync(root + '/contract.md');
+    fs.writeFileSync(root + '/contract.md', 'changed');
+    assert.throws(() => state.hostOperation(dir, expected, 'begin', op));
+    assert.equal(state.readGrant(dir).hostOperations, undefined);
+    fs.writeFileSync(root + '/contract.md', originalContract);
+    state.hostOperation(dir, expected, 'begin', op);
+    state.hostOperation(dir, expected, 'complete', { id: op.id });
+    assert.throws(() => state.hostOperation(dir, expected, 'begin', op), { code: 'FV_MEDIATION_REPLAY' });
     put('/work/host/certificate.json', JSON.stringify(record.admission));
   }
 }

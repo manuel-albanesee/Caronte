@@ -449,6 +449,61 @@ function removeOperations(dir, select) {
 function complete(dir, { agent, toolUseId }) {
   return removeOperations(dir, grant => (grant?.agent === agent && Object.hasOwn(operationsOf(grant), toolUseId) ? [toolUseId] : [])) === 1;
 }
+// Primitiva isolata: il chiamante deve autenticare evento e identità fuori da
+// questo modulo. Il controllo della decisione e la mutazione sono atomici.
+// Gli ID conclusi restano nel grant fino alla sua chiusura: niente riuso.
+function hostOperation(dir, expected, action, operation) {
+  const validId = value => typeof value === 'string' && /^[A-Za-z0-9_:.-]{1,128}$/.test(value);
+  const exact = (obj, names) => obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).sort().join() === names.sort().join();
+  if (!exact(expected, ['grantId', 'generation', 'revision', 'requestId', 'decisionDigest', 'agent']) ||
+      !validId(expected.grantId) || !validId(expected.requestId) || !validId(expected.agent) ||
+      typeof expected.generation !== 'string' || !/^[1-9]\d{0,18}$/.test(expected.generation) ||
+      !Number.isSafeInteger(expected.revision) || expected.revision < 0 || !/^[a-f0-9]{64}$/.test(expected.decisionDigest) ||
+      !['begin', 'complete'].includes(action) || !exact(operation, action === 'begin' ? ['id', 'tool', 'kind', 'path'] : ['id']) ||
+      !validId(operation.id) || (action === 'begin' && (!['Edit', 'Write'].includes(operation.tool) || operation.kind !== 'edit' || typeof operation.path !== 'string' || !operation.path || operation.path.length > 1024 || /[\\\x00-\x1f]/.test(operation.path) || operation.path.split('/').some(part => !part || part === '.' || part === '..') || /^\.git(?:\/|$)/i.test(operation.path) || /^\.claude\/(?:routing|hooks)(?:\/|$)/i.test(operation.path))))
+    throw new StateError('FV_MEDIATION_INVALID', 'Operazione host non valida.');
+  return transition(dir, grant => {
+    if (!grant || grant.schemaVersion !== 3 || grant.phase !== 'BOUND' || grant.revoked ||
+        grant.id !== expected.grantId || grant.generation !== expected.generation || grant.revision !== expected.revision ||
+        grant.requestId !== expected.requestId || grant.agent !== expected.agent ||
+        require('./formal/config.cjs').digestOf(grant.admission) !== expected.decisionDigest)
+      throw new StateError('FV_STALE', 'Grant host assente o diverso.');
+    // Il riferimento amministrativo viene ricostruito mentre il lock è detenuto;
+    // nessun verificatore o elenco di ambito può arrivare dal chiamante.
+    const authority = require('./formal/admission.cjs').revalidateProtectedReference(grant.admission);
+    const host = authority.host;
+    if (!host?.root || path.resolve(stateDir(host.root)) !== path.resolve(dir) || host.reviewId !== grant.id ||
+        host.identity?.session !== grant.session || host.identity?.requestId !== grant.requestId ||
+        host.identity?.requestDigest !== grant.requestDigest)
+      throw new StateError('FV_ADMISSION_MISMATCH', 'Riferimento host diverso dal grant.');
+    if (action === 'begin') {
+      const planFile = path.join(dir, grant.id, 'plan.json');
+      const parsed = parseStrictJson(fs.readFileSync(planFile, 'utf8'));
+      if (!parsed.ok || !Array.isArray(parsed.value?.files) || !parsed.value.files.includes(operation.path))
+        throw new StateError('FV_MEDIATION_SCOPE', 'Percorso non attestato nel piano.');
+      // Reject links, including intermediate links, even when they resolve inside the worktree.
+      const root = fs.realpathSync(host.root);
+      let currentPath = root;
+      for (const part of operation.path.split('/')) {
+        currentPath = path.join(currentPath, part);
+        try { if (fs.lstatSync(currentPath).isSymbolicLink()) throw new StateError('FV_MEDIATION_SCOPE', 'Link non ammesso.'); }
+        catch (error) { if (error.code !== 'ENOENT') throw error; }
+      }
+    }
+    const history = grant.hostOperations ?? {}, current = grant.inFlight ?? {};
+    if (action === 'begin') {
+      if (Object.hasOwn(history, operation.id) || Object.hasOwn(current, operation.id)) throw new StateError('FV_MEDIATION_REPLAY', 'Operazione già osservata.');
+      if (Object.keys(history).length >= 512 || Object.keys(current).length >= IN_FLIGHT_LIMIT) throw new StateError('FV_LIMIT', 'Limite operazioni host.');
+      return { kind: 'operation', next: { ...grant, hostOperations: { ...history, [operation.id]: 'active' },
+        inFlight: { ...current, [operation.id]: { tool: operation.tool, kind: operation.kind, at: new Date().toISOString() } } } };
+    }
+    if (history[operation.id] !== 'active' || !Object.hasOwn(current, operation.id))
+      throw new StateError('FV_MEDIATION_REPLAY', 'Operazione assente o già conclusa.');
+    const { [operation.id]: removed, ...remaining } = current;
+    const { inFlight, ...rest } = grant;
+    return { kind: 'operation', next: { ...rest, ...(Object.keys(remaining).length ? { inFlight: remaining } : {}), hostOperations: { ...history, [operation.id]: 'done' } } };
+  });
+}
 // Worker o sessione terminati: nessun loro strumento è ancora in corso. La delega resta aperta per la ripresa e la revisione.
 function reconcile(dir, { agent, session }) {
   const owns = grant => Boolean(grant) && (grant.agent === agent || grant.session === session);
@@ -560,4 +615,4 @@ function main(args, root) {
 if (require.main === module) {
   try { console.log(JSON.stringify(main(process.argv.slice(2), process.env.CLAUDE_PROJECT_DIR || process.cwd()), null, 2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, revoke, drain, release, resume, status, main };
+module.exports = { hostOperation, StateError, LOCK_WAIT_MS, IN_FLIGHT_LIMIT, JOURNAL_LIMIT, RETIRED_LIMIT, withLock, writeAtomic, stateDir, readGrant, readRegistry, transition, authorize, begin, bind, complete, reconcile, trackProcess, untrackProcess, sameProcess, pendingOf, revoke, drain, release, resume, status, main };

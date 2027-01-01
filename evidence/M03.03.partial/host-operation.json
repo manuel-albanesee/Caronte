@@ -1,0 +1,24 @@
+{
+  "task": "M03.03",
+  "status": "partial",
+  "baseRevision": "ec5dfc6",
+  "change": "Primitiva hostOperation isolata: confronto grant v3 legato, richiesta, digest decisione, generazione e revisione sotto lock; begin e complete atomici con cronologia ID nel grant, replay negato anche dopo riavvio e limite 512 fail-closed. API legacy invariate.",
+  "outputs": {
+    ".claude/routing/state.cjs": "b080cb5e367f47f6a9f3bda6a150de6b67eca0ba319a9fa5b269c0125c7ba4b3",
+    ".claude/routing/formal/contracts.cjs": "1f08e55755b88c931699ac9cd0fcd8ad2aed14f70385edd7683ed59de66cc8e0",
+    "tests/m03-host-operation.test.cjs": "edc0deb63e22b525e4f59959fb0fdbd6a7d82e3d0a82ecc5ab22a5ca43dfc63d",
+    "evidence/M03.03.partial/host-operation-tests.log": "163e80a014dac627fb63881f22b75927e763328390d6f587910be15060ca06d0"
+  },
+  "test": {
+    "command": "node --test tests/m03-host-operation.test.cjs tests/m03-grant-migration.test.cjs tests/m03-worker-mediation-contract.test.cjs tests/admission-recovery.test.cjs",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limits": [
+    "Non autentica chiamante o evento, non controlla il perimetro filesystem né rivalida autorità host: requisiti del futuro servizio attendibile. Non è collegata alla produzione.",
+    "Stato fixture v3 costruito nel test; nessuna autorità host o prova multi-UID.",
+    "Storico limitato a 512 ID per grant, senza eviction; raggiunto il limite nega nuovi begin. API legacy non condividono la protezione replay.",
+    "Windows e broker reali non verificati; budget e mediazione restano prerequisiti."
+  ]
+}
