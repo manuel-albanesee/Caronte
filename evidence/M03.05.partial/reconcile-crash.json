@@ -1,0 +1,20 @@
+{
+  "task": "M03.05",
+  "status": "partial",
+  "baseRevision": "f6534f1",
+  "evidence": "Crash in processi reali dopo prenotazione e dopo commit grant; ripetizioni e revisioni obsolete negate. Riconciliazione ledger su disco marca incerta la prenotazione orfana e tre riavvii non liberano quota; journal controllato senza duplicati.",
+  "outputs": {
+    "tests/admission-recovery.test.cjs": "069a8d7518f8ddc9b1117740e6c49c989d7e4a4ddd733fa8969a7d3bd6954bfe",
+    "evidence/M03.05.partial/reconcile-crash-tests.log": "6c4049adf8cd6ff922fff963e14b4beb9bea207f8a3c786a95088d5331ffb345"
+  },
+  "test": {
+    "command": "node --test tests/admission-recovery.test.cjs",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limits": [
+    "Autorità host e policy simulate nella fixture; ledger, journal, lock e riavvii sono reali. Nessuna prova del broker reale o riconciliazione automatica end-to-end.",
+    "M03.03 e M03.04 restano parziali; CI Docker pendente."
+  ]
+}
