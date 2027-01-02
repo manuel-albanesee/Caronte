@@ -26,8 +26,13 @@ test('la tabella dei casi coincide con formal/properties.json, da T01 a T32 senz
     const entry = cases.get(id);
     return [id, [...entry.properties].join(', '), String(entry.tests), [...entry.files].join(', ')];
   });
-  assert.deepEqual(rows('T'), expected);
-  assert.deepEqual(expected.map(([id]) => id), Array.from({ length: 32 }, (_, i) => 'T' + String(i + 1).padStart(2, '0')));
+  const original = expected.filter(([id]) => /^T\d\d$/.test(id));
+  assert.deepEqual(rows('T'), original);
+  assert.deepEqual(original.map(([id]) => id), Array.from({ length: 32 }, (_, i) => 'T' + String(i + 1).padStart(2, '0')));
+  const extra = expected.filter(([id]) => !/^T\d\d$/.test(id));
+  assert.deepEqual(extra, [['M07_04', 'F02', '5', 'dispatch-traces, m02-dispatch']]);
+  const extraRows = report.split('\n').filter(line => /^\| M07_04 \|/.test(line)).map(line => line.slice(2, -2).split(' | '));
+  assert.deepEqual(extraRows, extra);
 });
 
 test('ogni proprietà del registro ha una riga e un esito', () => {

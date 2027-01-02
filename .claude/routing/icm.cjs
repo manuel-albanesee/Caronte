@@ -50,9 +50,8 @@ function requireAll(checks, s, seen) {
   if (failed) throw Error(failed[1](s));
 }
 const validManifest = data => data.version === 1 && text(data.runId, /^[a-zA-Z0-9_-]+$/) && Array.isArray(data.stages) && data.stages.length > 0;
-function loadRun(root, name) {
+function validateManifest(root, data) {
   root = fs.realpathSync(root);
-  const manifest = filePath(root, name, true), data = readJSON(manifest);
   if (!validManifest(data)) throw Error('Manifest ICM non valido.');
   const seen = new Set();
   for (const s of data.stages) {
@@ -62,6 +61,11 @@ function loadRun(root, name) {
     seen.add(s.id);
   }
   if (data.formalPlan !== undefined) filePath(root, data.formalPlan);
+  return data;
+}
+function loadRun(root, name) {
+  root = fs.realpathSync(root);
+  const manifest = filePath(root, name, true), data = validateManifest(root, readJSON(manifest));
   const dirName = path.relative(root, path.join(path.dirname(manifest), '.state-' + data.runId));
   return { root, manifest, data, stateDir: filePath(root, dirName) };
 }
@@ -262,4 +266,4 @@ function main() {
   try { console.log(JSON.stringify(runAction(process.argv.slice(2)))); } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 if (require.main === module) main();
-module.exports = { validCapabilities, filePath, loadRun, valid, gate, gated, consult, check, status };
+module.exports = { validCapabilities, filePath, validateManifest, loadRun, valid, gate, gated, consult, check, status };

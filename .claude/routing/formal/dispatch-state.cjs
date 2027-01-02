@@ -9,12 +9,12 @@ const filename = (dir, generation) => path.join(directory(dir), String(generatio
 const text = value => typeof value === 'string' && value.length > 0;
 function valid(record) {
   return record && Object.keys(record).sort().join(',') === 'generation,id,released,revision,runId,schemaVersion,solutionDigest,taskId' &&
-    record.schemaVersion === 1 && text(record.id) && typeof record.generation === 'string' && /^[1-9][0-9]*$/.test(record.generation) &&
+    record.schemaVersion === 1 && text(record.id) && typeof record.generation === 'string' && /^[1-9]\d*$/.test(record.generation) &&
     text(record.runId) && text(record.taskId) && Number.isSafeInteger(record.revision) && record.revision >= 0 &&
     /^[a-f0-9]{64}$/.test(record.solutionDigest) && typeof record.released === 'boolean';
 }
 function read(dir, generation) {
-  if (typeof generation !== 'string' || !/^[1-9][0-9]*$/.test(generation)) throw Error('Generazione binding non valida.');
+  if (typeof generation !== 'string' || !/^[1-9]\d*$/.test(generation)) throw Error('Generazione binding non valida.');
   let raw;
   try { raw = fs.readFileSync(filename(dir, generation), 'utf8'); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
@@ -39,7 +39,7 @@ function bind(dir, grant, binding, stillMine, mayCreate = true) {
   return record;
 }
 function confirmRelease(dir, grant, stillMine) {
-  if (typeof grant.generation !== 'string' || !/^[1-9][0-9]*$/.test(grant.generation)) return;
+  if (typeof grant.generation !== 'string' || !/^[1-9]\d*$/.test(grant.generation)) return;
   const record = read(dir, grant.generation);
   if (!record) return; // Nessuna prova viene dedotta dall'assenza del binding.
   if (record.id !== grant.id || record.released) throw Error('Binding dispatch non corrispondente.');
@@ -50,7 +50,7 @@ function recordsFor(dir, context, taskId) {
   let names;
   try { names = fs.readdirSync(directory(dir)); }
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }
-  const records = names.filter(name => /^[1-9][0-9]*\.json$/.test(name)).map(name => read(dir, name.slice(0, -5)));
+  const records = names.filter(name => /^[1-9]\d*\.json$/.test(name)).map(name => read(dir, name.slice(0, -5)));
   return records.filter(record => record.runId === context.runId && record.revision === context.revision &&
     record.solutionDigest === context.solutionDigest && record.taskId === taskId);
 }

@@ -41,6 +41,7 @@ const commands = new Map([
   ['update', () => require('./update-cli.cjs').main(flags)],
   ['isolate', () => { process.exitCode = require('./isolate-cli.cjs').main(flags); }],
   ['rollback', () => { process.exitCode = require('./rollback.cjs').main(flags); }],
+  ['factory', () => { process.exitCode = require('./factory-cli.cjs').main(flags); }],
   ['formal', () => { process.exitCode = require('./formal-cli.cjs').main(flags); }],
 ]);
 
