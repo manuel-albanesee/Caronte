@@ -47,7 +47,7 @@ function compileChecked(root, goal) {
 // Simple deterministic constructive control. It consumes structured requirements;
 // it is an oracle-informed baseline, not an independently generated model answer.
 function direct(goal) {
-  const stages=goal.requirements.stages.map((s,i)=>({id:s.id,contract:`.icm/${goal.id}/${s.id}/CONTEXT.md`,inputs:[goal.file],outputs:s.id==='implementation' && goal.output ? [goal.output] : [`.icm/${goal.id}/${s.id}/output.md`],dependsOn:s.dependsOn,profile:s.access==='read'?'ricerca-haiku':'implementazione-sonnet',class:s.access==='read'?'ricerca':'sviluppo',verify:{command:'node',args:['--test',goal.verify]}}));
+  const stages=goal.requirements.stages.map(s=>({id:s.id,contract:`.icm/${goal.id}/${s.id}/CONTEXT.md`,inputs:[goal.file],outputs:s.id==='implementation' && goal.output ? [goal.output] : [`.icm/${goal.id}/${s.id}/output.md`],dependsOn:s.dependsOn,profile:s.access==='read'?'ricerca-haiku':'implementazione-sonnet',class:s.access==='read'?'ricerca':'sviluppo',verify:{command:'node',args:['--test',goal.verify]}}));
   const tasks=goal.requirements.stages.map(s=>({taskId:s.id,stage:s.id,dependsOn:s.dependsOn,duration:1,worktreeId:s.worktreeId,access:s.access,allowedProfiles:[s.access==='read'?'ricerca-haiku':'implementazione-sonnet'],...(s.reservation ? {reservation:s.reservation} : {})}));
   return {manifest:{version:1,runId:goal.id,objective:goal.objective,stages},plan:{schemaVersion:1,planId:goal.id,tasks}};
 }
