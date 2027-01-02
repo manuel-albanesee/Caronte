@@ -15,3 +15,13 @@ Linux Node 24, Z3 dal manifest verificato. `next-scoped-tests.log`: 45 test, 42 
 ## Verifica batch 9493cbe
 
 Suite mirata inventario F06.02, promozione/revoca F07.03, matrice F09, autopilot, guardie e trasporto: 54 test, 51 pass, 2 fail, 1 skip. I due fallimenti sono F10 T29 stop durante continuazione (`unknown` anziché `cancelled`) e Docker F07.03 non disponibile (ENOENT); lo skip è fixture multi-UID M03 assente in locale. Log `next-batch-tests.log`. I casi host mancanti non sono considerati pass, il rilascio resta negato.
+
+## Batch successivo (5097b2c, 2 gennaio 2027)
+
+Comando eseguito dal worktree integrato con Z3 4.13.3 dal manifest dedicato:
+
+```
+CARONTE_FORMAL_TOOLS=../formal-tools-dedicated node --test tests/f0701-paired.test.cjs tests/f0702-offline-quality.test.cjs tests/f0701-typed-contract.test.cjs tests/f0702-typed-measure.test.cjs tests/autopilot-v2.test.cjs tests/formal-effects.test.cjs tests/admission-budget-safety.test.cjs tests/m0603-heldout.test.cjs tests/m0603-benchmark.test.cjs tests/m0602-intent-output.test.cjs tests/m0502-compile.test.cjs tests/m0503-integration.test.cjs tests/f0602-inventory-followup.test.cjs tests/f0602-release-diagnostic.test.cjs tests/f0601-b01-z3.test.cjs
+```
+
+79 pass, 0 fail, 0 skip (`resume-combined-final.log`). Lint differenziale locale dei file JS modificati nei due batch: nessun nuovo rilievo. La CI integrata precedente 83497f53 (run 53234265244, Ubuntu24 job 164854382446) registrava 4439 pass, 30 fail, 13 skip; i nuovi commit non hanno ancora una CI completa conclusa. CI M03 job 164855640767: protocollo multi UID passato, marker budget-crash-replay positivo; fixture aggregata fallita sull'attesa errata di grant invariato durante revoca e corretta nel batch successivo, non ancora confermata in CI. Il nuovo benchmark tipizzato usa un solo requisito fissato (20/20 positivi, 20/20 mutanti respinti), non confronta provider o risultati di produzione. Il DAG v2 accetta un'intenzione esplicita, non autoformalizza testo libero. Nessuna autorizzazione, downgrade o certificazione; Windows/ICM sul PC dell'utente rinviati. La code review finale non è iniziata.

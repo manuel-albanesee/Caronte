@@ -23,3 +23,11 @@ test('requisiti omessi e output, test, dipendenze o input alterati sono rifiutat
  assert.throws(()=>h.compileChecked(root,g),/intent stage mismatch/);
  const unknown=structuredClone(g);unknown.requirements.extra=true;assert.throws(()=>h.compileChecked(root,unknown),/invalid requirements/);
 });
+test('v2 esplicita: il comparatore indipendente verifica fasi e prenotazioni dichiarate',t=>{
+ const root=rootFixture(t),g=corpus.cases[2];
+ const explicit={recipe:'analysis',version:2,files:[g.file],expected:g.objective,verify:g.verify,stages:[{id:'left',dependsOn:[],reservation:'scanner'},{id:'right',dependsOn:[],reservation:'scanner'},{id:'summary',dependsOn:['left','right']}]};
+ const result=compile(root,parseIntent(JSON.stringify(explicit)));
+ assert.equal(h.verify(root,g,result).code,'FV_PLAN_SAT');
+ const altered=structuredClone(result);delete altered.plan.tasks[0].reservation;
+ assert.throws(()=>h.checkRequirements(g.requirements,altered),/intent stage mismatch/);
+});

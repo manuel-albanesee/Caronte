@@ -3,7 +3,8 @@ const { validateIntent } = require('./recipes.cjs');
 const { canonicalize, parseStrictJson } = require('../formal/config.cjs');
 /** @typedef {{recipe:'analysis',version:1,files:string[],expected:string,verify:string}} ReadIntent */
 /** @typedef {{recipe:'change',version:1,files:string[],expected:string,verify:string,outputs:string[]}} ChangeIntent */
-/** @typedef {ReadIntent|ChangeIntent} Intent */
+/** @typedef {{recipe:'analysis',version:2,files:string[],expected:string,verify:string,stages:{id:string,dependsOn:string[],reservation?:string}[]}} ReadDagIntent */
+/** @typedef {ReadIntent|ChangeIntent|ReadDagIntent} Intent */
 const intents = new WeakSet(), plans = new WeakSet(), decisions = new WeakSet();
 function freeze(value) { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; }
 function copy(value) { return JSON.parse(canonicalize(value)); }
