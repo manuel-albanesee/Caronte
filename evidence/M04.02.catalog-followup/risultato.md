@@ -1,0 +1,7 @@
+# M04.02 — catalogo e fixture PTC
+
+Base: d3e548f39f9a90a966a524674a5bbcb66c4e5d2c. Riproduzione locale delle tre suite segnalate, con `CARONTE_FORMAL_TOOLS=/workspace/scratch/c50807a71934/formal-tools-dedicated` e `node --test tests/dispatch-divergences.test.cjs tests/formal-f04-t12-ptc-entrypoints.test.cjs tests/ptc-v3-install.test.cjs`.
+
+Prima: 9 pass, 5 fail, 2 skip. Tre errori `FV_PROFILE_CATALOG` derivano dalla mancanza di policy e agent nel repository temporaneo. Il planner corrente deriva i profili dalla policy e dagli agent installati, non dal profilo sintetico `orchestratore`. Il fixture usa ora il catalogo reale, verifica i profili effettivamente ammessi e usa Z3 reale anziché simulare SAT. Il controllo di appartenenza al piano rimane distinto dall'autorizzazione di esecuzione; un profilo non dichiarato resta negato. Il test di aggiornamento controlla la sostituzione del risultato senza presumere che Z3 scelga due testimoni diversi.
+
+Dopo: 12 pass, 2 fail, 2 skip. I due fail residui sono i test PTC strict e worker: il controllo reale restituisce `FV_WRITE_HOST_UNTRUSTED` perché host e verificatore non sono separati dal worker in questo ambiente, prima di raggiungere le aspettative storiche. I test e il controllo host non sono stati aggirati o modificati. I due skip riguardano commit storici assenti nel clone. La suite del catalogo isolata passa 3/3 con Z3 reale. Nessuna conclusione di autorizzazione host è implicata dal SAT.
