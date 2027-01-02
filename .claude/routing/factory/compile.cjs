@@ -13,7 +13,7 @@ function derive(ir) {
   const stages = ir.stages.map(s => ({ id: s.id, contract: s.contract, inputs: s.inputs, outputs: s.outputs,
     dependsOn: s.dependsOn, profile: s.profile, class: s.class, verify: s.verify }));
   const tasks = ir.stages.map(s => ({ taskId: s.id, stage: s.id, dependsOn: s.dependsOn,
-    duration: 1, worktreeId: s.worktreeId, access: s.access, allowedProfiles: [s.profile] }));
+    duration: 1, worktreeId: s.worktreeId, access: s.access, allowedProfiles: [s.profile], ...(s.reservation === undefined ? {} : { reservation: s.reservation }) }));
   return { manifest: { version: 1, runId: ir.id, objective: ir.intent.expected, formalPlan: ir.base + '/plan.json', stages },
     plan: { schemaVersion: 1, planId: ir.id, tasks } };
 }
@@ -40,13 +40,16 @@ function build(root, raw) {
   const catalogDigest = digestOf(recipe);
   const id = 'factory-' + digestOf({ input, snapshots, catalogDigest }).slice(0, 16), base = '.icm/' + id;
   const snapshotPaths = snapshots.map((_, i) => base + '/inputs/' + i + '.snapshot');
-  const stages = recipe.stages.map((name, i) => {
-    const profile = ['analysis', 'review'].includes(name) ? 'ricerca-haiku' : 'implementazione-sonnet';
-    const outputs = name === 'implementation' ? input.outputs : [base + '/' + name + '/output.md'];
+  const definitions = input.version === 2 ? input.stages : recipe.stages.map((name, i) => ({ id: name, dependsOn: i ? [recipe.stages[i - 1]] : [] }));
+  const stages = definitions.map(definition => {
+    const name = definition.id;
+    const profile = input.version === 2 || ['analysis', 'review'].includes(name) ? 'ricerca-haiku' : 'implementazione-sonnet';
+    const outputs = input.version !== 2 && name === 'implementation' ? input.outputs : [base + '/' + name + '/output.md'];
     return { id: name, contract: base + '/' + name + '/CONTEXT.md', inputs: snapshotPaths, outputs,
-      dependsOn: i ? [recipe.stages[i - 1]] : [], profile, class: name === 'analysis' || name === 'review' ? 'ricerca' : 'sviluppo',
-      worktreeId: 'main', access: ['analysis', 'review'].includes(name) ? 'read' : 'write',
-      verify: ['analysis', 'review'].includes(name) ? { command: 'node', args: ['-e', "const fs=require('node:fs');if(!fs.readFileSync(process.argv[1]).length)process.exit(1)", outputs[0]] } : { command: 'node', args: ['--test', input.verify] } };
+      dependsOn: definition.dependsOn, profile, class: input.version === 2 || name === 'analysis' || name === 'review' ? 'ricerca' : 'sviluppo',
+      worktreeId: 'main', access: input.version === 2 || ['analysis', 'review'].includes(name) ? 'read' : 'write',
+      ...(definition.reservation === undefined ? {} : { reservation: definition.reservation }),
+      verify: input.version === 2 || ['analysis', 'review'].includes(name) ? { command: 'node', args: ['-e', "const fs=require('node:fs');if(!fs.readFileSync(process.argv[1]).length)process.exit(1)", outputs[0]] } : { command: 'node', args: ['--test', input.verify] } };
   });
   const ir = { id, base, catalog: { source: 'bundled-static-fixture', digest: catalogDigest }, intent: input, snapshots, stages };
   const result = { id, base, intent: input, capabilities: recipe.capabilities, snapshots, ir, ...derive(ir) };
