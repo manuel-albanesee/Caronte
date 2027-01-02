@@ -27,6 +27,7 @@ test('pubblicazione host con stato privato e builder separato', { timeout: 12000
   { encoding: 'utf8', timeout: 115000 });
   assert.equal(result.status, 0, `${result.error || ''}\n${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /protected-publication: ok/);
+  assert.match(result.stdout, /budget-crash-replay: ok/);
   assert.match(result.stdout, /lifecycle-host-transition: ok/);
   assert.match(result.stdout, /recovery-faults: ok/);
 });
