@@ -1,0 +1,48 @@
+✔ doctor espone lo stato host e i verificatori necessari per la scrittura (5.159658ms)
+✔ F02 doctor: osservazione senza policy, render completo riga per riga (13.8291ms)
+✔ F02 doctor: enforce con tutto presente è ok (4.484897ms)
+✔ F02 doctor: enforce senza planner o senza strumenti (4.298188ms)
+✔ F02 doctor: enforce con policy host assente (3.218482ms)
+✔ F02 doctor: Z3 mancante o alterato blocca in enforce (7.322534ms)
+✔ F02 doctor: in osservazione i requisiti assenti non pesano (3.026527ms)
+✔ F02 doctor: messaggi esatti per ogni codice in observe ed enforce (0.661174ms)
+✔ F02 doctor: diagnosi reali da file locale e host (3.368942ms)
+✔ F02 doctor: render con adattatori, strumenti e planner disponibili (0.456309ms)
+✔ F02 doctor: CARONTE_FORMAL_TOOLS è rispettato (3.218183ms)
+✔ F02 doctor: CARONTE_FORMAL_POLICY non seleziona la policy host (3.092379ms)
+✔ F02 CLI: osservazione, uscita 0 e testo del render (8.077168ms)
+✔ F02 CLI: enforce con tutto presente esce 0, senza strumenti esce 1 (11.766368ms)
+✔ F02 CLI: enforce senza planner, strumenti e policy host esce 1 (9.883498ms)
+✔ F02 CLI: --json stampa il report (6.402714ms)
+✔ F02 CLI: uso errato esce 2 (1.868631ms)
+✔ F02 CLI: kit formale mancante esce 1 (0.225071ms)
+✔ F02 CLI: caronte.cjs formal doctor --json come processo figlio (155.52915ms)
+✔ F02 audit: buildRecord esatto con sessione (0.962236ms)
+✔ F02 audit: buildRecord senza sessione (0.15523ms)
+✔ F02 audit: emit scrive il file del giorno e accoda (1.067594ms)
+✔ F02 audit: campo estraneo o oggetto dà FV_AUDIT_FIELD (2.625956ms)
+✔ F02 audit: limite di 1024 byte esatti (0.599321ms)
+✔ F02 audit: percorso non scrivibile dà FV_AUDIT_IO senza eccezioni (0.366782ms)
+✔ F02 audit: prune ai bordi (1.926279ms)
+✔ F02 audit: prune con cartella assente o file (0.478218ms)
+✔ F02 audit: readSalt crea 64 esadecimali e li riusa (4.141493ms)
+✔ caronte.cjs main: aiuto su stdout con uscita 0 e stderr vuoto (637.162933ms)
+✔ caronte.cjs main: comando o flag non validi stampano l'uso su stderr con uscita 1 (1003.5152ms)
+✔ caronte.cjs main: una copia npm fuori da un clone Git è rifiutata, altrove no (241.623738ms)
+✔ kitAsset: tabella dei rami di inclusione ed esclusione (10.693345ms)
+✔ effetti noti e ignoti sono classificati per capacità (2.207583ms)
+✔ effetti protetti richiedono policy valida e verificatore; lettura resta disponibile (0.847727ms)
+✔ authorize si arresta prima della prenotazione quando la policy nega (23.035732ms)
+✔ worker in degrado non avvia modifiche o shell (4.303082ms)
+✔ off e observe non prenotano quote né iniziano effetti protetti (8.026801ms)
+✔ la diagnosi degradata ammette solo i tre strumenti di lettura verificati (0.262333ms)
+✔ un percorso host sotto il controllo dello stesso utente non è fidato (0.563949ms)
+✔ la catena non può eseguire setup o recovery amministrativi e il drain resta disponibile (17.985379ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2361.142865

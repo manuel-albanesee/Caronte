@@ -148,7 +148,18 @@ function exceptionReason(x, listed, e) {
 
 function exceptionReasons(ctx, lint, readOpt, e = ESLINT) {
   const listed = exceptionList(ctx.root, readOpt, e);
-  return lint.excepted.flatMap((x) => exceptionReason(isObj(x) ? x : {}, listed, e));
+  return lint.excepted.flatMap((value) => {
+    const x = isObj(value) ? value : {};
+    const reasons = exceptionReason(x, listed, e);
+    const pin = listed.find(y => y.id === x.id && y.rule === x.rule && y.path === x.path);
+    if (pin && pin.sha256 !== undefined) {
+      const buf = readOpt(path.resolve(ctx.root, x.path));
+      if (typeof pin.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(pin.sha256) || buf === null || sha(buf) !== pin.sha256) {
+        reasons.push(`${e.key}: impronta eccezione non valida: ${x.id}`);
+      }
+    }
+    return reasons;
+  });
 }
 
 const uniqueById = (list) => list.filter((o, i) => list.findIndex((x) => x.id === o.id) === i);

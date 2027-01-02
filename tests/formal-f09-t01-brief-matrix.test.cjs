@@ -8,20 +8,37 @@ const { ROWS, evaluate, BASE } = require('./fixtures/formal/f09-t01-generate.cjs
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'formal', 'f09-t01-decisions.json'), 'utf8'));
 const kit = path.resolve(__dirname, '..');
 
-const PR24_BASH = 'PR 24: PTC solo ai lettori senza Bash';
-const PR24_SCOPE = 'PR 24: ptc_scope';
-// Permessi della base revocati di proposito: id -> motivo. Qui, non nella fixture.
+const HOST_DENY = 'Operazione protetta negata: host e verificatore non separati dal worker.';
+const COORDINATOR_DENY = "Il coordinatore non usa mcp__ptc__ptc_run: con Bash la misura non mostra vantaggio. Delega l'aggregazione (icm_summary, file_stats, multi_grep) a ricerca-haiku (ROUTING: ricerca) oppure usa Read, Grep o Glob.";
+// Righe esplicite: la guardia host precede anche i dinieghi storici PR 24.
 const REVOCATI = new Map([
-  ...['implementazione-sonnet', 'implementazione-haiku', 'ecc-tdd-guide', 'ecc-build-error-resolver', 'ecc-java-build-resolver', 'general-purpose']
-    .flatMap(type => ['ptc_run', 'ptc_validate'].map(tool => [`E:${type}:${tool}`, PR24_BASH])),
-  ['B:ptc_run:reads0', PR24_SCOPE],
+  ['E:ricerca-haiku:ptc_run', HOST_DENY],
+  ['E:ricerca-haiku:ptc_validate', HOST_DENY],
+  ['E:Explore:ptc_run', HOST_DENY],
+  ['E:Explore:ptc_validate', HOST_DENY],
+  ['E:decisione-opus:ptc_run', HOST_DENY],
+  ['E:decisione-opus:ptc_validate', HOST_DENY],
+  ['E:implementazione-sonnet:ptc_run', HOST_DENY],
+  ['E:implementazione-sonnet:ptc_validate', HOST_DENY],
+  ['E:implementazione-haiku:ptc_run', HOST_DENY],
+  ['E:implementazione-haiku:ptc_validate', HOST_DENY],
+  ['E:ecc-tdd-guide:ptc_run', HOST_DENY],
+  ['E:ecc-tdd-guide:ptc_validate', HOST_DENY],
+  ['E:ecc-build-error-resolver:ptc_run', HOST_DENY],
+  ['E:ecc-build-error-resolver:ptc_validate', HOST_DENY],
+  ['E:ecc-java-build-resolver:ptc_run', HOST_DENY],
+  ['E:ecc-java-build-resolver:ptc_validate', HOST_DENY],
+  ['E:general-purpose:ptc_run', HOST_DENY],
+  ['E:general-purpose:ptc_validate', HOST_DENY],
+  ['B:ptc_run:reads0', COORDINATOR_DENY],
 ]);
 
 // Righe della base negate che ora risultano permesse, e permessi revocati.
 function compare(baseRows, current) {
   const loosened = [], revoked = [];
   for (const row of baseRows) {
-    const now = current.get(row.id);
+    const now = current.get(row.id)?.decisione;
+    assert.ok(now === 'allow' || now === 'deny', 'decisione corrente mancante o non valida: ' + row.id);
     if (row.decisione === 'deny' && now === 'allow') loosened.push(row.id);
     if (row.decisione === 'allow' && now === 'deny') revoked.push(row.id);
   }
@@ -29,7 +46,7 @@ function compare(baseRows, current) {
 }
 let cached;
 function currentDecisions() {
-  cached ??= new Map(ROWS.map(row => [row.id, evaluate(kit, row).decisione]));
+  cached ??= new Map(ROWS.map(row => [row.id, evaluate(kit, row)]));
   return cached;
 }
 
@@ -47,7 +64,7 @@ test('F09 T01: ogni permesso della base revocato ora è elencato con motivo', ()
 test('F09 T01: ogni voce di REVOCATI è osservata davvero', () => {
   const { revoked } = compare(fixture.righe, currentDecisions());
   assert.deepEqual([...REVOCATI.keys()].filter(id => !revoked.includes(id)), []);
-  for (const [id, motivo] of REVOCATI) assert.ok(motivo.startsWith('PR 24: '), id);
+  for (const [id, motivo] of REVOCATI) assert.equal(currentDecisions().get(id).motivo, motivo, id);
 });
 
 test('F09 T01: la fixture non è vuota e corrisponde alle righe', () => {
@@ -65,7 +82,8 @@ test('F09 T01: la fixture non è vuota e corrisponde alle righe', () => {
 
 test('F09 T01: il comparatore segnala un diniego diventato permesso sintetico', () => {
   const base = [{ id: 'a', decisione: 'deny' }, { id: 'b', decisione: 'allow' }, { id: 'c', decisione: 'deny' }, { id: 'd', decisione: 'allow' }];
-  const now = new Map([['a', 'allow'], ['b', 'deny'], ['c', 'deny'], ['d', 'allow']]);
+  const now = new Map([['a', { decisione:'allow' }], ['b', { decisione:'deny' }], ['c', { decisione:'deny' }], ['d', { decisione:'allow' }]]);
   assert.deepEqual(compare(base, now), { loosened: ['a'], revoked: ['b'] });
-  assert.deepEqual(compare(base, new Map(base.map(r => [r.id, r.decisione]))), { loosened: [], revoked: [] });
+  assert.deepEqual(compare(base, new Map(base.map(r => [r.id, { decisione:r.decisione }]))), { loosened: [], revoked: [] });
+  assert.throws(() => compare(base, new Map()), /decisione corrente mancante/);
 });

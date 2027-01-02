@@ -395,14 +395,12 @@ test('bind: esatto, su disco e nel journal', () => {
   assert.deepEqual(names(dir), ['active.json', 'grant-registry.json', 'journal.jsonl']);
 });
 
-test('bind: già suo senza lock e senza scrittura', () => {
+test('bind: già suo richiede lock ma non scrive', () => {
   const dir = fresh(); state.authorize(dir, req(), none); state.bind(dir, v2(), 'ag');
   const j = get(dir, 'journal.jsonl');
   put(dir, 'active.lock', JSON.stringify(owner()));
-  const t0 = Date.now();
   const mine = bound();
-  assert.equal(state.bind(dir, mine, 'ag'), mine);
-  assert.ok(Date.now() - t0 < 500);
+  assert.throws(() => state.bind(dir, mine, 'ag'), { code: 'FV_BUSY' });
   assert.equal(get(dir, 'journal.jsonl'), j);
   fs.rmSync(lockOf(dir));
   // Snapshot vecchio ma stato già legato allo stesso worker: nessuna scrittura.

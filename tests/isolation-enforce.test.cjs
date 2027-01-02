@@ -79,8 +79,10 @@ test('(2) strumenti di scrittura MCP, WebFetch e WebSearch negati', t => {
   }
 });
 
-test('(3) mcp__fsr__* consentito', t => {
+test('(3) policy FSR in isolamento con guard host simulato', t => {
   const root = temporary(t), env = isolatedEnv();
+  env.NODE_OPTIONS = '--require=' + path.join(kit, 'tests/helpers/route-policy-preload.cjs');
+  env.CARONTE_TEST_POLICY_EFFECTS = ['search_capabilities', 'plan_capabilities', 'prepare_capability_use', 'load_capability', 'read_capability_resource', 'registry_diagnostics'].map(name => 'mcp__fsr__' + name).join(',');
   for (const type of agents) {
     for (const tool of ['search_capabilities', 'plan_capabilities', 'prepare_capability_use', 'load_capability', 'read_capability_resource', 'registry_diagnostics']) {
       assert.equal(run(root, env, worker(type, 'mcp__fsr__' + tool, { query: 'node test' })), null, tool);
@@ -140,17 +142,17 @@ test('(5) fail-closed: isolamento richiesto ma modulo non valido nega anche stru
   denied(run(root, baseEnv(), worker('ecc:tdd-guide', 'Read', { file_path: 'README.md' })));
 });
 
-test('(6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato', t => {
+test('(6) agent ECC nativo: strumenti ignoti e protetti negati senza host attendibile', t => {
   const root = temporary(t);
   denied(run(root, isolatedEnv(), worker('ecc:tdd-guide', 'mcp__x__do', { a: 1 })));
   denied(run(root, isolatedEnv(), worker('ecc:code-reviewer', 'mcp__x__do', { a: 1 })));
-  // Controllo di non regressione: senza CARONTE_ISOLATION il comportamento è invariato.
+  // Anche senza isolamento gli strumenti ignoti restano protetti dal guard host.
   const plain = baseEnv();
-  assert.equal(run(root, plain, worker('ecc:tdd-guide', 'mcp__x__do', { a: 1 })), null);
+  denied(run(root, plain, worker('ecc:tdd-guide', 'mcp__x__do', { a: 1 })));
   // Regola web: WebFetch e negato sempre a ogni agent diverso da ricerca-web-haiku, anche senza isolamento.
   denied(run(root, plain, worker('ecc:tdd-guide', 'WebFetch', { url: 'https://example.com' })));
   assert.equal(run(root, plain, worker('ecc:tdd-guide', 'Read', { file_path: '.env' })), null);
-  assert.equal(run(root, { ...plain, CARONTE_ECC_FULL: '1' }, worker('ecc:tdd-guide', 'Bash', { command: 'npm test' })), null);
+  denied(run(root, { ...plain, CARONTE_ECC_FULL: '1' }, worker('ecc:tdd-guide', 'Bash', { command: 'npm test' })));
   // Il thread principale (senza agent_id) non è un worker: non viene toccato.
   assert.equal(run(root, isolatedEnv(), { tool_name: 'Bash', tool_input: { command: 'npm test' } }), null);
 });

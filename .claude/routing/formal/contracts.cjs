@@ -42,7 +42,7 @@ const processRecord = value => plain(value) && Object.keys(value).sort().join() 
   Number.isSafeInteger(value.pid) && value.pid > 0 && (value.startId === null || text(value.startId));
 const mapOf = valid => value => plain(value) && Object.values(value).every(valid);
 // Campi facoltativi: operazioni ammesse e non ancora concluse (per tool_use_id) e processi di test avviati (per esecuzione).
-const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord) };
+const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord), revoked: value => value === true };
 // agent è presente se la delega è legata, assente se è aperta; in chiusura valgono entrambi i casi.
 function agentFits(value) {
   const present = Object.hasOwn(value, 'agent');
@@ -56,6 +56,7 @@ function validateGrant(value) {
   if (wrong) return { ok: false, field: wrong[0] };
   const unknown = Object.keys(value).find(name => name !== 'agent' && !Object.hasOwn(GRANT_FIELDS, name) && !OPTIONAL_FIELDS[name]?.(value[name]));
   if (unknown !== undefined) return { ok: false, field: unknown };
+  if (value.revoked && value.phase !== 'DRAINING') return { ok: false, field: 'revoked' };
   if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };
 }

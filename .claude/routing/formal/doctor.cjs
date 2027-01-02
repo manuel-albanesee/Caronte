@@ -28,13 +28,17 @@ function missingRequirements(policy, capabilities) {
   if (policy.source.host !== 'valida') missing.push('policy host');
   return missing;
 }
-function diagnose({ root, env = process.env, home = os.homedir(), hostPath, exists = fs.existsSync, z3 = locateZ3({ env, home }) }) {
+function diagnose(options) {
+  const { root, env = process.env, home = os.userInfo().homedir,
+    hostPath = Object.hasOwn(options, 'home') ? undefined : '/etc/caronte/formal/policy.json',
+    exists = fs.existsSync, z3 = locateZ3({ env, home }) } = options;
   const policy = loadPolicy({ root, env, home, hostPath });
   const capabilities = capabilitiesOf({ root, env, home, exists, z3 });
   const missing = missingRequirements(policy, capabilities);
+  const writeGate = require('./effects.cjs').inspectEffect(root, 'host.apply');
   return {
     ok: missing.length === 0, mode: policy.effective.mode, source: policy.source, effective: policy.effective, digest: policy.digest,
-    diagnostics: policy.diagnostics, capabilities, adapters: [], missing,
+    diagnostics: policy.diagnostics, capabilities, adapters: [], missing, hostStatus: policy.hostStatus, writeGate,
   };
 }
 
@@ -46,6 +50,8 @@ const PROBLEMS = {
   FV_CONFIG_TYPE: item => 'tipo sbagliato per «' + item.field + '»',
   FV_CONFIG_RANGE: item => 'valore non ammesso per «' + item.field + '»',
   FV_CONFIG_LIMIT: () => 'file troppo grande o troppo annidato',
+  FV_CONFIG_REQUIRED: item => 'campo obbligatorio «' + item.field + '» mancante',
+  FV_CONFIG_HOST_ONLY: item => 'campo riservato all’host «' + item.field + '»',
   FV_IDENTITY: () => 'il percorso deve essere assoluto e fuori dal repository',
 };
 const SOURCES = { host: 'Policy host', locale: 'Configurazione locale' };
@@ -66,6 +72,7 @@ function render(report) {
     'Controlli collegati agli hook: ' + (report.adapters.join(', ') || 'nessuno'),
     ...report.diagnostics.map(item => describe(item, report.mode)),
     ...report.missing.map(name => 'Requisito attivo assente: ' + name + ' (modalità enforce)'),
+    ...(report.writeGate ? ['Scrittura protetta: ' + (report.writeGate.allowed ? 'ammessa' : 'negata (' + report.writeGate.code + ')') + '; verificatori: ' + report.writeGate.requiredVerifiers.join(', ')] : []),
   ].join('\n');
 }
 module.exports = { diagnose, render };

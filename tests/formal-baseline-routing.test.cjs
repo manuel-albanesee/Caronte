@@ -52,6 +52,8 @@ function permitted(root, event) {
 }
 
 test('R1: due worker dello stesso profilo non ricevono entrambi il permesso', async (t) => {
+  // Isola il comportamento storico dello stato: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   await knownDefect('R1', async () => {
     const root = gitRepo(t);
     const p = plan(root, ['a.txt']);
@@ -72,6 +74,8 @@ test('R1: due worker dello stesso profilo non ricevono entrambi il permesso', as
 });
 
 test('R2a: evento tardivo del vecchio worker non si lega alla nuova delega', async (t) => {
+  // Isola il comportamento storico dello stato: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   await knownDefect('R2a', async () => {
     const root = gitRepo(t);
     const p = plan(root, ['a.txt']);
@@ -93,6 +97,8 @@ test('R2a: evento tardivo del vecchio worker non si lega alla nuova delega', asy
 });
 
 test('R2b: il vecchio hook non risalva la delega chiusa sopra la nuova', async (t) => {
+  // Isola il comportamento storico dello stato: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   await knownDefect('R2b', async () => {
     const root = gitRepo(t);
     const p = plan(root, ['a.txt']);

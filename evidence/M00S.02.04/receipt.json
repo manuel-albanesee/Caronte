@@ -1,0 +1,19 @@
+{
+  "id": "M00S.02.04",
+  "revision": "b8fb09a2f1cb87aec39f6ba3dd5837d8bf5f8432",
+  "inputs": [
+    "evidence/M00S.02.03/receipt.json",
+    "docs/Caronte_Dossier_Accettazione_Isolamento.md"
+  ],
+  "output": "evidence/M00S.02.04/effects-snapshot.cjs",
+  "sha256": "c27a6f4ac03584e6b7515643bcbb0cfd75ebc3f6fdb8d3b4b8c97c2670ac813e",
+  "proof": "node --test tests/formal-effects.test.cjs; id; node caronte.cjs isolate status; ls -ld / /etc /home /home/agent; sh evidence/M00S.02.04/probe-bwrap.sh; node --test tests/formal-hook-boundary.test.cjs",
+  "logs": [
+    "evidence/M00S.02.04/test.log",
+    "evidence/M00S.02.04/environment.log",
+    "evidence/M00S.02.04/bwrap.log",
+    "evidence/M00S.02.04/hook.log"
+  ],
+  "outcome": "passed for local hook boundary; live client attestation pending",
+  "observed": "Linux bwrap: host guard, policy and Z3 read-only, empty capability set, writable work directory and unchanged host hashes; actual Node hook protocol rejects Agent write and worker Write before application effects or quota; host state drains and releases. Actual Claude client not installed or tested; host install and hook wiring remain pending."
+}

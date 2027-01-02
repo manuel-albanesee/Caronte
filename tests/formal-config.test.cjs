@@ -27,7 +27,7 @@ const sized = bytes => {
 // Casi F02 T02: testo della policy host, diagnosi attesa e codice di decisione.
 const T02 = [
   ['JSON corrotto', '{"schemaVersion":1,', [hostDiag('FV_CONFIG_PARSE', '')], 'FV_CONFIG_PARSE'],
-  ['versione futura', '{"schemaVersion":2}', [hostDiag('FV_CONFIG_VERSION', 'schemaVersion')], 'FV_CONFIG_VERSION'],
+  ['versione futura', '{"schemaVersion":3}', [hostDiag('FV_CONFIG_VERSION', 'schemaVersion')], 'FV_CONFIG_VERSION'],
   ['chiave ripetuta al primo livello', '{"schemaVersion":1,"mode":"observe","mode":"enforce"}', [hostDiag('FV_CONFIG_DUPLICATE', 'mode')], 'FV_CONFIG_DUPLICATE'],
   ['chiave ripetuta annidata', '{"schemaVersion":1,"a":{"b":1,"b":2}}', [hostDiag('FV_CONFIG_DUPLICATE', 'a.b')], 'FV_CONFIG_DUPLICATE'],
   ['chiave ripetuta con escape', '{"schemaVersion":1,"mode":"observe","\\u006dode":"enforce"}', [hostDiag('FV_CONFIG_DUPLICATE', 'mode')], 'FV_CONFIG_DUPLICATE'],
@@ -152,7 +152,7 @@ test('validateConfig: tipi errati e forma dell\'oggetto', () => {
   for (const input of [null, undefined, [], 'x', 5, true]) {
     assert.deepEqual(validateConfig(input), { config: {}, diagnostics: [{ code: 'FV_CONFIG_TYPE', field: '' }] });
   }
-  for (const input of [{}, { schemaVersion: '1' }, { schemaVersion: 0 }, { schemaVersion: 1.5 }, { schemaVersion: 2 }]) {
+  for (const input of [{}, { schemaVersion: '1' }, { schemaVersion: 0 }, { schemaVersion: 1.5 }, { schemaVersion: 3 }]) {
     assert.deepEqual(validateConfig(input), { config: {}, diagnostics: [{ code: 'FV_CONFIG_VERSION', field: 'schemaVersion' }] });
   }
   assert.deepEqual(validateConfig({ schemaVersion: 1 }), { config: {}, diagnostics: [] });
@@ -307,7 +307,7 @@ test('loadPolicy: file host fuori dal root tramite hostPath', () => {
   } finally { f.cleanup(); }
 });
 
-test('loadPolicy: precedenza hostPath, poi env, poi home', () => {
+test('loadPolicy: hostPath fiduciario o home, mai percorso da env', () => {
   const f = fixture();
   try {
     const viaPath = path.join(f.outside, 'a.json'), viaEnv = path.join(f.outside, 'b.json');
@@ -319,7 +319,7 @@ test('loadPolicy: precedenza hostPath, poi env, poi home', () => {
     let result = loadPolicy({ hostPath: viaPath, root: f.root, env, home: f.home });
     assert.deepEqual([result.effective.maxTasks, result.hostFile], [1, viaPath]);
     result = loadPolicy({ root: f.root, env, home: f.home });
-    assert.deepEqual([result.effective.maxTasks, result.hostFile], [2, viaEnv]);
+    assert.deepEqual([result.effective.maxTasks, result.hostFile], [3, viaHome]);
     result = loadPolicy({ root: f.root, env: {}, home: f.home });
     assert.deepEqual([result.effective.maxTasks, result.hostFile], [3, viaHome]);
     result = loadPolicy({ hostPath: '', root: f.root, env: { CARONTE_FORMAL_POLICY: '' }, home: f.home });

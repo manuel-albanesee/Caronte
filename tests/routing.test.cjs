@@ -735,6 +735,9 @@ test('recezione senza match e test divenuti obsoleti non validano il diff', t =>
 });
 
 test('piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti', t => {
+  // Solo controlli di policy: nessun comando viene eseguito.
+  const effects = require('../.claude/routing/formal/effects.cjs'), original = effects.ensureEffect;
+  t.mock.method(effects, 'ensureEffect', (root, name) => ['host.apply', 'Bash'].includes(name) ? undefined : original(root, name));
   const { plan, enforceWorker } = require('../.claude/routing/delivery.cjs');
   const { root } = gitRepo(t);
   assert.throws(() => plan(root, { profile: 'ecc-tdd-guide', files: ['x.cs'], tests: [

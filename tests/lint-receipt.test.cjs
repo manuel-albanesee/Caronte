@@ -341,3 +341,19 @@ test('lint e lintPython: progetto misto, ogni voce vede solo i propri file', () 
   assert.deepEqual(lr.coverageReasons(lint, ['src/a.cjs', 'src/a.py']), []);
   assert.deepEqual(lr.coverageReasons(lintPython, ['src/a.cjs', 'src/a.py'], { key: 'lintPython', ext: /\.py$/i }), []);
 });
+
+test('eccezione con impronta richiede i byte originali anche alla verifica della ricevuta', () => {
+  const root = tmp();
+  const file = 'archive/a.js';
+  const bytes = Buffer.from('snapshot\n');
+  const digest = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const ex = { id: 'pin', rule: 'r', path: file, reason: 'motivo sufficientemente lungo', sha256: digest };
+  put(root, file, bytes);
+  put(root, EXC, JSON.stringify({ entries: [ex] }));
+  const check = () => lr.exceptionReasons({ root }, { excepted: [ex] }, readOpt);
+  assert.deepEqual(check(), []);
+  put(root, file, 'snapshot\nchanged\n');
+  assert.match(check()[0], /impronta eccezione non valida/);
+  put(root, EXC, JSON.stringify({ entries: [{ ...ex, sha256: 'bad' }] }));
+  assert.match(check()[0], /impronta eccezione non valida/);
+});

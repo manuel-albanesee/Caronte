@@ -35,7 +35,9 @@ test.after(() => {
   for (const d of [...created, config, fsrDir]) fs.rmSync(d, { recursive: true, force: true });
 });
 
-test('(a) catena-icm: comandi icm ammessi', () => {
+test('(a) catena-icm: comandi icm ammessi', t => {
+  // La verifica della guardia host è in formal-effects.test.cjs.
+  t.mock.method(require('../.claude/routing/formal/effects.cjs'), 'ensureEffect', () => {});
   const root = temporary();
   for (const c of [
     'node .claude/routing/icm.cjs check .icm/x/run.json 01_a',
@@ -45,7 +47,8 @@ test('(a) catena-icm: comandi icm ammessi', () => {
   for (const tool of ['Read', 'Grep', 'Glob']) assert.doesNotThrow(() => enforceWorker(root, ev(root, tool, { file_path: 'src/a.js', pattern: '*.js' })));
 });
 
-test('(a) catena-icm: comandi e strumenti negati', () => {
+test('(a) catena-icm: comandi e strumenti negati', t => {
+  t.mock.method(require('../.claude/routing/formal/effects.cjs'), 'ensureEffect', () => {});
   const root = temporary();
   const ok = 'node .claude/routing/icm.cjs check .icm/x/run.json 01_a';
   for (const c of [

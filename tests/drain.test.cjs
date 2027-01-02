@@ -50,6 +50,20 @@ const opened = () => { const dir = fresh(); state.authorize(dir, req(), none); r
 const boundDir = () => { const dir = opened(); state.begin(dir, v2(), 'ag'); return dir; };
 const withOp = (dir, id = 'u1') => state.begin(dir, active(dir), 'ag', { id, tool: 'Write', kind: 'edit' });
 const spawned = [];
+test('DRAINING rifiuta retry e bind anche con grant visto prima della chiusura', () => {
+  const dir = opened();
+  const seen = state.readGrant(dir);
+  state.drain(dir, A, { timeoutMs: 100, stop: none });
+  let validated = false;
+  assert.throws(() => state.authorize(dir, req(), () => { validated = true; }), { code: 'FV_STALE' });
+  assert.equal(validated, false);
+  assert.throws(() => state.begin(dir, seen, 'ag'), { code: 'FV_STALE' });
+
+  const bound = boundDir();
+  const old = state.readGrant(bound);
+  state.drain(bound, A, { timeoutMs: 100, stop: none });
+  assert.throws(() => state.begin(bound, old, 'ag'), { code: 'FV_STALE' });
+});
 // child.kill() e non il pid: un figlio già finito ha liberato il suo numero, che Windows riassegna subito a un altro processo.
 test.after(() => { for (const c of spawned) c.kill('SIGKILL'); });
 const sleeper = () => { const c = spawn(NODE, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' }); spawned.push(c); return c; };
@@ -329,19 +343,24 @@ const policyFile = (t, mode) => {
   return file;
 };
 function setup(t, mode = 'enforce') {
+  // Fixture legacy: autorità host simulata solo per questo test e il figlio review.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode, drainTimeoutMs: 1000 }));
   const root = gitRepo(t);
   const p = delivery.plan(root, { profile: PROFILE, files: ['a.txt', 'b.txt'], tests: [], noTestsReason: 'fixture' });
   delivery.authorize(root, p.id, { session_id: 'sess', tool_input: { subagent_type: PROFILE } });
-  return { root, id: p.id, dir: stateDir(root), policy: policyFile(t, mode) };
+  return { root, id: p.id, dir: stateDir(root), policy: policyFile(t, mode), home };
 }
 const ev = (root, o = {}) => ({
   cwd: root, session_id: 'sess', agent_id: 'ag', agent_type: PROFILE, hook_event_name: 'PreToolUse',
   tool_name: 'Write', tool_input: { file_path: 'a.txt' }, tool_use_id: 'tu1', ...o,
 });
 // Revisione in un processo figlio: il test resta libero di osservare lo stato e di raccogliere i gruppi che ha avviato.
-function reviewIn(t, { root, id, policy }) {
+function reviewIn(t, { root, id, policy, home }) {
   const env = { ...process.env, CLAUDE_PROJECT_DIR: root };
   delete env.NODE_TEST_CONTEXT;
+  env.CARONTE_TEST_PROTECTED_HOME = home;
+  env.NODE_OPTIONS = '--require=' + JSON.stringify(path.join(ROOT, 'tests/helpers/protected-host-preload.cjs'));
   if (policy) env.CARONTE_FORMAL_POLICY = policy;
   const child = spawn(NODE, [DELIVERY, 'review', id], { env, cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   spawned.push(child);
