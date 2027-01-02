@@ -1,6 +1,6 @@
 {
   "task": "F06.01.02",
-  "status": "prepared_diagnostic_prerequisites_incomplete",
+  "status": "partial_diagnostic_ci_fixture_pass_prerequisites_incomplete",
   "scope": "Stati distinti e ricontrollo booleano limitato",
   "tests": {
     "log": "evidence/F06.01.partial/z3-tests.log",
@@ -8,7 +8,7 @@
     "failed": 0,
     "skipped": 1
   },
-  "protected_host_test": "not run: Docker unavailable; required in Linux CI",
+  "protected_host_test": "CI Docker separate UID fixture passed for bounded cases; local Docker unavailable",
   "files_sha256": {
     "formal/synthesis/evidence.cjs": "2e02365957af276a3f82182aa9a77bb57b60e05af8a357674677ad6d9410ffda",
     "formal/synthesis/boolean-proof.cjs": "c877761254d7def739ec3c0ff4977e37d515eef6c93375b0ac8b99dea6ce595d",
@@ -18,8 +18,29 @@
     "tests/f0601-host-docker.test.cjs": "3a1512a23d051871256210d5fd8fde000c02789400f763070e57bcb5594b0650",
     "tests/fixtures/f0601-host/container.cjs": "ba698b294cfceffc2fc021f0c9606cd3d7d05f31b8b722a430c5b72c9dac4ccd",
     "evidence/F06.01.partial/z3-tests.log": "a3d2a5e14e565441dc853764560aeed9d75fd6af6bcd35d53b6e2035aa5eb15c",
-    "evidence/F06.01.partial/LIMITI.md": "dc062a27444b3e712c92ad278e56cba011009ecb1ae96d09b15138e0d2efb484"
+    "evidence/F06.01.partial/LIMITI.md": "9f8ab7fb45d34aad1a7b2cd7e5d78fb88972c94efb9894d3ed18d1fe8f6790fc",
+    "evidence/F06.01.partial/ci-9d760f1.log": "9dba3ef8c94b63797582203e800609d0c101da904fedb0de0b9bb68c67989e8b",
+    "docs/evidence/f06-01/README.md": "80693780b14e0dc2127b923a2146d534b05721da3873ef765446ae4696eebdd1"
   },
   "production_allowed": false,
-  "limits": "evidence/F06.01.partial/LIMITI.md"
+  "limits": "evidence/F06.01.partial/LIMITI.md",
+  "ci": {
+    "repository": "manuel-albanesee/Caronte",
+    "pull_request": 90,
+    "head": "9d760f12470b9ab5ae3ea49c3a4e7adbdc1b1965",
+    "run_id": 53233155258,
+    "job_id": 164850706300,
+    "job_url": "https://github.com/manuel-albanesee/Caronte/actions/runs/53233155258/job/164850706300",
+    "platform": "Ubuntu 24",
+    "independent_z3_test": "pass",
+    "protected_storage_separate_uid_test": "pass",
+    "suite": {
+      "passed": 4325,
+      "failed": 98,
+      "skipped": 13,
+      "total": 4436
+    },
+    "excerpt": "evidence/F06.01.partial/ci-9d760f1.log",
+    "scope": "positive diagnostic B01 fixed threshold, protected ephemeral fixture; no production authorization"
+  }
 }
