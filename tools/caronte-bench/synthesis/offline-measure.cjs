@@ -7,15 +7,22 @@ const dev=require('./corpus/development.json').cases, cases=require('./corpus/ev
 const target={op:'le',left:['consumed','quota','reserved'],right:['limit']};
 B.validateSplit(dev,cases);
 const z3=locateZ3();if(!z3.file||z3.code)throw Error('Z3 indisponibile o alterato');
+function outcomeFor(outcome){
+ if(outcome==='solver-equivalent')return 'accepted';
+ if(outcome==='counterexample-exists')return 'rejected';
+ if(outcome==='timeout')return 'timeout';
+ if(outcome==='unsupported-contract')return 'unsupported-contract';
+ return 'inconclusive';
+}
 function trial(c,arm,cold){
  const cpu0=cold?{user:0,system:0}:process.cpuUsage(), start=performance.now();let solverCpu=null;
  // A deterministic boundary check precedes the same solver call in the filtered arm.
  if(arm==='filtered' && !([0,10,11].map(q=>q<=10).join()==='true,true,false'))throw Error('Prefiltro errato');
- const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'bench-cpu-')), f=path.join(tmp,'time');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'bench-cpu-'));
  const measure=(cmd,args,opts)=>{const r=spawnSync('/bin/bash',['-c','TIMEFORMAT="BENCH_CPU %U %S"; time "$@"','bench',cmd,...args],opts);const m=/BENCH_CPU ([0-9.]+) ([0-9.]+)/.exec(r.stderr||'');if(m)solverCpu=(Number(m[1])+Number(m[2]))*1000;return r;};
  let row;try{row=B.local(c,B.localProposal(c),{specification:target},z3,measure);}finally{fs.rmSync(tmp,{recursive:true,force:true});}
  const cpu=process.cpuUsage(cpu0);const nodeCpu=(cpu.user+cpu.system)/1000;
- return {caseId:c.id,family:c.family,mode:c.mode,arm,temperature:cold?'cold':'warm',outcome:row.outcome==='solver-equivalent'?'accepted':row.outcome==='counterexample-exists'?'rejected':row.outcome==='timeout'?'timeout':row.outcome==='unsupported-contract'?'unsupported-contract':'inconclusive',proofStatus:row.proofStatus,ms:performance.now()-start,cpuMs:solverCpu===null?null:nodeCpu+solverCpu,solverCpuMs:solverCpu,inputTokens:null,outputTokens:null,cacheReadTokens:null,cacheWriteTokens:null,providerCost:null,totalCost:null};
+ return {caseId:c.id,family:c.family,mode:c.mode,arm,temperature:cold?'cold':'warm',outcome:outcomeFor(row.outcome),proofStatus:row.proofStatus,ms:performance.now()-start,cpuMs:solverCpu===null?null:nodeCpu+solverCpu,solverCpuMs:solverCpu,inputTokens:null,outputTokens:null,cacheReadTokens:null,cacheWriteTokens:null,providerCost:null,totalCost:null};
 }
 function main(){
  if(process.argv[2]==='--cold'){const c=cases.find(x=>x.id===process.argv[3]);if(!c||!['baseline','filtered'].includes(process.argv[4]))throw Error('bad case');process.stdout.write(JSON.stringify(trial(c,process.argv[4],true)));return;}

@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const {performance} = require('node:perf_hooks');
 const {valid} = require('../../../formal/synthesis/budget-enumerate.cjs');
-const {locateZ3,runZ3} = require('../../../.claude/routing/formal/z3.cjs');
+const {locateZ3} = require('../../../.claude/routing/formal/z3.cjs');
 const {digestOf} = require('../../../.claude/routing/formal/config.cjs');
 const budget=Object.freeze({attempts:1,solverCalls:1,solverTimeoutMs:3000,tokenLimit:1000,reviewLimitMs:300000});
 const positiveText = s => typeof s === 'string' && s.trim().length > 0;
@@ -25,7 +25,7 @@ function localProposal(c) {
   const spec = c.mode === 'provided' ? c.specification : {op:'le',left:['consumed','quota','reserved'],right:['limit']};
   return {specification:structuredClone(spec),candidate:structuredClone(spec)};
 }
-function local(c, proposal, oracle, z3, spawn) {
+function local(c, proposal, oracle, _z3, _spawn) {
   const start=performance.now();
   const row={caseId:c.id,arm:'local',family:c.family,mode:c.mode,requirement:c.requirement,budget:{...budget},outcome:'inconclusive',providerTokens:0,providerCost:0,reviewMs:null,attempts:1,solverCalls:0,proofMs:null,proofStatus:'not-run',elapsedMs:null};
   const finish = outcome => { row.outcome=outcome; row.elapsedMs=performance.now()-start; return row; };

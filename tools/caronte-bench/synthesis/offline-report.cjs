@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs');const data=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const q=(xs,p)=>{if(!xs.length)return null;xs.sort((a,b)=>a-b);return xs[Math.ceil(xs.length*p)-1];};
-const cpu={};for(const r of data.rows){const key=[r.caseId,r.arm,r.temperature].join(':');(cpu[key]??=[]).push(r.cpuMs);}
+const cpu={};for(const r of data.rows){const key=[r.caseId,r.arm,r.temperature].join(':');if(cpu[key]==null)cpu[key]=[];cpu[key].push(r.cpuMs);}
 const summary=Object.fromEntries(Object.entries(cpu).map(([k,v])=>[k,{n:v.length,available:v.filter(x=>x!==null).length,p50:q(v.filter(x=>x!==null),.5),p95:q(v.filter(x=>x!==null),.95)}]));
 console.log(JSON.stringify({cpuMs:summary,bootstrap:data.bootstrap,counts:{accepted:data.rows.filter(r=>r.outcome==='accepted').length,rejected:data.rows.filter(r=>r.outcome==='rejected').length,timeout:data.rows.filter(r=>r.outcome==='timeout').length,inconclusive:data.rows.filter(r=>r.outcome==='inconclusive').length,unsupportedContract:data.rows.filter(r=>r.outcome==='unsupported-contract').length,falsePositive:data.rows.filter(r=>r.outcome==='accepted').length, falsePositiveBasis:'all accepted candidates omit active; witness active=false and all quantities zero',falseRejection:'no negative acceptance oracle in timed workload',equivalentMutant:'not exercised in timed workload'}},null,2));
