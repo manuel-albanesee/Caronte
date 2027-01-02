@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { evaluate } = require('../formal/synthesis/core.cjs');
-const { checkArtifact, isCurrent } = require('../formal/synthesis/translation.cjs');
+const { checkArtifact, isCurrent, bindVerified } = require('../formal/synthesis/translation.cjs');
 const v = name => ({ op: 'var', name });
 const ast = { op: 'le', left: { op: 'add', left: { op: 'add', left: v('consumed'), right: v('reserved') }, right: v('quota') }, right: v('limit') };
 test('interprete controlla frontiera, input e getter', () => {
@@ -24,14 +24,14 @@ test('il file letto viene ricontrollato e la mutazione della soglia è rilevata'
   fs.writeFileSync(file, 'process.exit()\n'); assert.equal(checkArtifact(file).status, 'unsupported');
 });
 
-test('artefatto JS caricato e interprete concordano con reserve su stati concreti', t => {
+test('snapshot verificato e interprete concordano con reserve su stati concreti', t => {
   const budget = require('../.claude/routing/formal/budget.cjs');
   const { project } = require('../formal/synthesis/projection.cjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'f05-exec-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'artifact.cjs');
   fs.writeFileSync(file, 'module.exports = (consumed, reserved, quota, limit) => consumed + reserved + quota <= limit;\n');
   assert.equal(checkArtifact(file).status, 'equivalent-in-domain');
-  const artifact = require(file);
+  const artifact = bindVerified(file);
   const req = (id, quota) => ({ id, digest: id, kind: 'delega', quota, at: 1 });
   for (let limit = 1; limit <= 10; limit++) for (let held = 0; held <= limit; held++) for (let quota = 0; quota <= limit + 1; quota++) {
     const ledger = budget.reserve(budget.emptyLedger('r', limit), req('held', held), { enforce: true }).ledger;
@@ -39,7 +39,7 @@ test('artefatto JS caricato e interprete concordano con reserve su stati concret
     const expected = budget.reserve(ledger, req('next', quota), { enforce: true }).outcome === 'accepted';
     const values = { consumed: state.consumed, reserved: state.reserved, quota, limit: state.limit };
     assert.equal(evaluate(ast, values), expected);
-    assert.equal(artifact(values.consumed, values.reserved, quota, values.limit), expected);
+    assert.equal(artifact.evaluate(values), expected);
   }
   assert.throws(() => project({}), /Registro non valido/);
 });
