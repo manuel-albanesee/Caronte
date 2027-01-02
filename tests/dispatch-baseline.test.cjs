@@ -38,6 +38,8 @@ test('due profili distinti passano stage, routing e authorize in fixture indipen
 
 test('validate percorre fase, routing e autorizzazione senza sessione esterna', t => {
   protectedHost(t);
+  // Isola il dispatch dai controlli host di ammissione, coperti dai test M03.
+  t.mock.method(require('../.claude/routing/formal/admission.cjs'), 'requireGrantReady', () => {});
   const { validate } = require('../.claude/hooks/validate-agent-brief.cjs');
   const state = require('../.claude/routing/state.cjs');
   const { makeIndex } = require('./helpers/fsr-index.cjs');
@@ -79,6 +81,8 @@ test('validate percorre fase, routing e autorizzazione senza sessione esterna', 
 
 test('hook confronta la scelta Z3 con worker, consegna e perimetro ICM', t => {
   protectedHost(t);
+  // Isola il dispatch dai controlli host di ammissione, coperti dai test M03.
+  t.mock.method(require('../.claude/routing/formal/admission.cjs'), 'requireGrantReady', () => {});
   const { validate } = require('../.claude/hooks/validate-agent-brief.cjs');
   const { makeIndex } = require('./helpers/fsr-index.cjs');
   const os = require('node:os');

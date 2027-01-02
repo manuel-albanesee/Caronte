@@ -1,0 +1,59 @@
+.....X.X....X
+
+Failed tests:
+
+✖ delega di scrittura con una sola correzione fallita passa e apre active.json (216.488124ms)
+  Error: Broker host non disponibile.
+      at unavailable (<repo>/.claude/routing/formal/admission.cjs:145:43)
+      at requestBroker (<repo>/.claude/routing/formal/admission.cjs:163:19)
+      at Object.requireGrantReady (<repo>/.claude/routing/formal/admission.cjs:168:18)
+      at authorize (<repo>/.claude/routing/delivery.cjs:480:39)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:295:27)
+      at TestContext.<anonymous> (<repo>/tests/attempts-hook.test.cjs:148:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  }
+✖ PREMESSA valida con prova di soli test sblocca la delega e crea active.json (343.336704ms)
+  Error: Broker host non disponibile.
+      at unavailable (<repo>/.claude/routing/formal/admission.cjs:145:43)
+      at requestBroker (<repo>/.claude/routing/formal/admission.cjs:163:19)
+      at Object.requireGrantReady (<repo>/.claude/routing/formal/admission.cjs:168:18)
+      at authorize (<repo>/.claude/routing/delivery.cjs:480:39)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:295:27)
+      at TestContext.<anonymous> (<repo>/tests/attempts-hook.test.cjs:171:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  }
+✖ hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa (189.187513ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookSpecificOutput: {
+  +     hookEventName: 'PreToolUse',
+  +     permissionDecision: 'deny',
+  +     permissionDecisionReason: 'Broker host non disponibile. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (<repo>/tests/attempts-hook.test.cjs:238:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Broker host non disponibile. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.' } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

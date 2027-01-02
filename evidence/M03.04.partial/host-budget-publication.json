@@ -1,0 +1,21 @@
+{
+  "task": "M03.04",
+  "status": "partial",
+  "baseRevision": "1b180a8",
+  "change": "Fixture multi-UID usa publishBudgetedCertifiedGrant con policy host root-owned uguale per entrambi i principal, modalità enforce/reserve e quota unica. Verifica binding digest decisione, retry senza doppia prenotazione, conflitto per decisione diversa e diniego seconda richiesta. Il worker tenta lettura, scrittura e rename del ledger e scrittura nella directory privata.",
+  "outputs": {
+    "tests/fixtures/admission-host/publication-container.cjs": "2f2be034a843c3d5ebe61e757c15ed8cd50e835c4b33b1edebfdb39ed78cfe5c",
+    "evidence/M03.04.partial/host-budget-publication-tests.log": "3264f5fc26dadf4d682b4a0dcf7126528f924ee070481e1822d31fa86e0d0464"
+  },
+  "tests": {
+    "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/admission-budget-safety.test.cjs tests/m03-admission.test.cjs tests/m03-admission-publication-docker.test.cjs",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 1
+  },
+  "limits": [
+    "Fixture Docker aggiornata ma non eseguita: Docker assente; necessaria CI multi-UID per verificare autorità reale, proprietà e retry.",
+    "Test locali contabili usano ledger e processi reali, ma pubblicazione certificata con autorità simulata; guardia reale senza registro nega.",
+    "Nessuna modifica o attivazione del percorso di produzione, nessuna attestazione end-to-end o Windows."
+  ]
+}

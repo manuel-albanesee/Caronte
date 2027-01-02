@@ -1,0 +1,28 @@
+{
+  "task": "M03.03.01",
+  "status": "partial",
+  "baseRevision": "537bc8d",
+  "inputs": [
+    "CHECKPOINT.md",
+    "Caronte-Piano-Esecuzione-Vincolata.md",
+    "evidence/M03.02.04/receipt.json"
+  ],
+  "outputs": {
+    ".claude/routing/delivery.cjs": "aaf776c18e367fcfb9cd882cb4db95648e85f0cea3438fd8c6a417d202bf02f5",
+    "tests/m02-runtime.test.cjs": "4a6e1d2788d4e948a77ae0bf44cfe0992f0ce062cc3f8293a99953befdcf0c58",
+    "evidence/M03.03.partial/tests.log": "84828347015821e6049d39cab156dc1345c6ee910bb081db8a87c6f2f3e42064"
+  },
+  "test": {
+    "command": "node --test tests/m02-runtime.test.cjs tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "log": "evidence/M03.03.partial/tests.log"
+  },
+  "limitations": [
+    "Snapshot locale e rifiuto sovrapposizione input espliciti del manifest e output; riferimenti non attestati come autorità.",
+    "Il broker è simulato nelle prove di barriera; mancano autorità reale, conservazione del contesto, pubblicazione atomica e controllo delle operazioni successive.",
+    "Il piano di consegna incorpora automaticamente gli output negli input e non conserva la distinzione di eventuali input espliciti duplicati.",
+    "Il lock Caronte non impedisce modifiche esterne al filesystem."
+  ]
+}

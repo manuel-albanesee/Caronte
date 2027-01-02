@@ -1,0 +1,25 @@
+{
+  "task": "M03.03",
+  "status": "partial",
+  "baseRevision": "25f81db",
+  "change": "hostOperation ricostruisce il riferimento protetto dentro il lock, confronta root/identità/richiesta, e per begin legge i file esatti dal piano host e rifiuta symlink. Non accetta callback o scope forniti dal chiamante. Il piano e il suo contenuto sono già inclusi nel digest rivalidato; la correttezza dipende dallo stato host privato non modificabile dal worker.",
+  "outputs": {
+    ".claude/routing/state.cjs": "42d12c4b98e9b593ecaf5cb6952de68845a5873b849071630f2ab4c7f39b4e21",
+    "tests/m03-host-operation.test.cjs": "dfd7717ec5de802a9f1d6d00c3dd14c0d76489883a586d4b045ea5f1ff2c2736",
+    "tests/fixtures/admission-host/publication-container.cjs": "f0fdabd0f97b366acfcfd32c96a4d205fe7468293f2059ad0ae466c3f44afd43",
+    "evidence/M03.03.partial/host-revalidation-tests.log": "65825245e723d6d959901692c58a529e28936f09b0764d41cfb647c2f65f0dac"
+  },
+  "test": {
+    "command": "node --test tests/m03-host-operation.test.cjs tests/m03-grant-migration.test.cjs tests/m03-worker-mediation-contract.test.cjs tests/m03-admission-publication-docker.test.cjs",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 1
+  },
+  "limits": [
+    "I test locali positivi simulano la funzione di autorità; il test negativo usa la guardia reale senza registro e ne verifica il diniego.",
+    "Fixture Docker aggiornata per riferimento host reale, scope e mutazione input: non eseguita, Docker assente, CI necessaria.",
+    "SO_PEERCRED del broker esistente autentica orchestratore, ma non dimostra origine degli eventi hook: nessun trasporto di lifecycle implementato o attivato.",
+    "Questo controllo non apre file né rende atomica una successiva operazione filesystem: permane il rischio di sostituzione del percorso dopo il controllo, finché manca mediazione filesystem.",
+    "Produzione resta disabilitata; budget, Windows e protezioni host ancora prerequisiti."
+  ]
+}

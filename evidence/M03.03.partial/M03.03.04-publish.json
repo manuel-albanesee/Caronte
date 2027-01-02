@@ -1,0 +1,23 @@
+{
+  "task": "M03.03.04",
+  "status": "partial",
+  "baseRevision": "51c49f8",
+  "outputs": {
+    ".claude/routing/delivery.cjs": "544cb8a9d4e223c3518ff676cab6828662f749d5f3c9ec23c83a6d6b0dc9d897",
+    "tests/m03-admission.test.cjs": "4d4d35d98b6f79a3dc9fa69c6ed8c0de59d28116f2ef6baa7b1953c924c818e8",
+    "evidence/M03.03.partial/publish-tests.log": "985e4ab3f50e6a84563da5e6ebcd28d3923c191804438a19cef46698b0fe9c63"
+  },
+  "test": {
+    "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs tests/m02-runtime.test.cjs tests/m03-admission-docker.test.cjs tests/dispatch-baseline.test.cjs",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 1,
+    "log": "evidence/M03.03.partial/publish-tests.log"
+  },
+  "limitations": [
+    "publishCertifiedGrant è un percorso separato non collegato alla produzione; il broker nega ancora il grant.",
+    "Test di pubblicazione e binding usa autorità host simulata; Docker non installato, prova UID reali non eseguita.",
+    "Lo stato privato deve essere proprietà dell’orchestratore; il worker non deve poterlo scrivere. begin e complete richiedono mediazione host autenticata non ancora implementata.",
+    "Il binding dispatch è scritto dopo il commit del grant e il recupero da interruzione rimane fuori dalla presente prova."
+  ]
+}

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: concurrent processes share one session ledger and only one reservation succeeds
+ok 1 - concurrent processes share one session ledger and only one reservation succeeds
+  ---
+  duration_ms: 173.629531
+  type: 'test'
+  ...
+# Subtest: uncertain failure survives restart and cannot be reclaimed by retention
+ok 2 - uncertain failure survives restart and cannot be reclaimed by retention
+  ---
+  duration_ms: 77.547787
+  type: 'test'
+  ...
+# Subtest: decision change conflicts; proven refusal compensates and closed identity cannot be replayed
+ok 3 - decision change conflicts; proven refusal compensates and closed identity cannot be replayed
+  ---
+  duration_ms: 23.890083
+  type: 'test'
+  ...
+# Subtest: isolated certified publication binds host identity and actual certificate, and compensates only proven precommit failure
+ok 4 - isolated certified publication binds host identity and actual certificate, and compensates only proven precommit failure
+  ---
+  duration_ms: 69.964377
+  type: 'test'
+  ...
+# Subtest: process exits after reservation; three retries reuse the same grant and quota
+ok 5 - process exits after reservation; three retries reuse the same grant and quota
+  ---
+  duration_ms: 436.431696
+  type: 'test'
+  ...
+# Subtest: process exits after grant commit and before binding; retries fail closed and retain quota
+ok 6 - process exits after grant commit and before binding; retries fail closed and retain quota
+  ---
+  duration_ms: 589.704167
+  type: 'test'
+  ...
+# Subtest: reconciliation after a crashed reservation keeps quota uncertain on disk
+ok 7 - reconciliation after a crashed reservation keeps quota uncertain on disk
+  ---
+  duration_ms: 304.157156
+  type: 'test'
+  ...
+# Subtest: certified grant persists a strict schedule binding and rejects tampering
+ok 8 - certified grant persists a strict schedule binding and rejects tampering
+  ---
+  duration_ms: 160.027691
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1569.814536

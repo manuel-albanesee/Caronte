@@ -1,0 +1,36 @@
+{
+  "id": "M03.01.03.current",
+  "task": "M03.01.03",
+  "status": "partial",
+  "revision": "e43fe501373cfcafe579dd3a5ffeeb9a442db925",
+  "revision_note": "Revisione del codice, della fixture aggiornata e dei log; questa ricevuta è aggiunta nel commit successivo.",
+  "output": "evidence/M03.01.current/risultato.md",
+  "output_sha256": "94cfcbbe03e70205e392e76961d55c776a13ad7f373b0672998cf7e6191c209c",
+  "commands": [
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test tests/m03-admission.test.cjs tests/m03-admission-broker.test.cjs tests/m03-admission-docker.test.cjs tests/m03-lifecycle-transport.test.cjs tests/m02-runtime.test.cjs tests/dispatch-baseline.test.cjs",
+    "node --check tests/fixtures/admission-host/container.cjs",
+    "git diff --check"
+  ],
+  "log": "evidence/M03.01.current/focused.log",
+  "log_sha256": "bb6cb4a675d60374e565de5872503928e366ffad2cbf2c290281f35b9975611d",
+  "local_result": "13 pass, 0 fail, 2 skip: entrambe le prove Docker saltate; il test locale precede la modifica alla fixture che resta ineseguita.",
+  "input_sha256": {
+    ".claude/routing/formal/admission.cjs": "506d7d96e7b0ba392d012143f6ba3c03f239d2f423c421caadaf1d6708d169f2",
+    ".claude/routing/formal/admission-broker.py": "aecac9696899dc3afc47f7de8e034977473c92bdc1d4c248b1af7d1a16534199",
+    ".claude/routing/formal/admission-register.cjs": "8cb66e8e28cdb448491a13ca433195cd7c6cbcf5f29572f408033811a3f28e2b",
+    ".claude/routing/delivery.cjs": "238c9996a63ee947a8552012df097d29382dbf46cc1f01226dff844bf81cd8cd",
+    "tests/m03-admission.test.cjs": "4d4d35d98b6f79a3dc9fa69c6ed8c0de59d28116f2ef6baa7b1953c924c818e8",
+    "tests/m02-runtime.test.cjs": "6956856016c4558ffe5e395633fed9f63c816d643f7abc5aa4d3d617bdcff97c",
+    "tests/fixtures/admission-host/container.cjs": "42cfdd6b8b15adec0bb787f312d916b011557a8f193b99cf6ea9f192f3add9b0",
+    "tests/m03-admission-docker.test.cjs": "2e587993d6f6fbab14b579e2e1ea12227213b2b294357892a7f2807f7562a33b"
+  },
+  "ci": {
+    "164855640767": "registro multi-UID 2210 PASS, trasporto lifecycle 2233 PASS, pubblicazione 2211 FAIL",
+    "164850306802": "registro 2210 PASS, pubblicazione 2211 PASS, trasporto lifecycle 2233 FAIL",
+    "165070097527": "registro multi-UID e lifecycle PASS, pubblicazione FAIL dopo marker budget-crash-replay e recovery-faults"
+  },
+  "ci_binding": "Il confronto locale tra a96e276e70f2364a00180c671f017c725134b453 e cef07e76d0d74e00fb8fe8e8d79fd97a87f8c4f5 per admission, broker, registrante, delivery e test del registro non mostra differenze; non dimostra l’identità del commit remoto CI. La fixture storica ha SHA-256 2a27b394f6bbc8cf2ea25f76c2ffdc1fc45997f48df17b0a3efcd6d52290a81a; quella aggiornata è nell’input_sha256 e non è stata eseguita.",
+  "observed": "Registro Linux protetto e diniego al worker osservati nella fixture multi-UID storica; verifica Windows non eseguita.",
+  "limitations": "Windows, ACL e principal distinti rimangono rinviati; la prova aggiornata Docker non è stata eseguita localmente.",
+  "pending_command": "node --test tests/m03-admission-docker.test.cjs (Linux con Docker; verificare che il test non sia saltato)"
+}
