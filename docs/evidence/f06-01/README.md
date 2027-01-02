@@ -44,3 +44,17 @@ Impronte aggiornate (sostituiscono quelle precedenti per i file modificati):
 9312ecece46953c3b317d0f9c12512206e2333864cfcc189490c0f6a03e0a6ce  .claude/routing/formal/effects.cjs
 
 ```
+
+## Ricontrollo Z3 sperimentale B01
+
+Il verificatore separato accetta soltanto la specifica canonica predefinita e l'obbligo `B01.threshold`: confronta, tramite Z3 reale, la soglia inclusiva con un candidato limitato agli operatori `le` e `lt`. Il controllo positivo dà UNSAT (equivalenza nel dominio modellato), la mutazione stretta dà SAT. Il modello copre esclusivamente interi naturali limitati individualmente e la formula aritmetica; non verifica sospensione, esecuzione JavaScript o equivalenza al programma di produzione. Non accetta formule SMT arbitrarie. Il resolver controlla l'hash del solver nel manifest.
+
+Il percorso host fisso ricontrolla inventario, manifest, binario e artefatto e restituisce soltanto un esito diagnostico con `allowed: false`. Il test locale `evidence/F06.01.partial/z3-tests.log`, con `CARONTE_FORMAL_TOOLS=/workspace/scratch/c50807a71934/formal-tools-dedicated`, registra 9 pass, 0 fallimenti e 1 skip: Docker non è installato. Il test indipendente del solver è passato; la fixture di storage protetto con UID distinti e solver reale è prevista in CI Linux e fallisce se Docker manca, ma non è stata eseguita qui. Restano aperti inventario completo, antirace e binding atomico, provenienza e semantica del candidato, integrazione e prerequisiti host. Nessun gate o rilascio è abilitato; F06.01 resta parziale.
+
+## Esito CI delimitato
+
+Il [job Ubuntu 24 della run 53233155258](https://github.com/manuel-albanesee/Caronte/actions/runs/53233155258/job/164850706300), PR 90, head `9d760f12470b9ab5ae3ea49c3a4e7adbdc1b1965`, riporta PASS sia per il test Z3 indipendente B01 sia per la fixture Docker con identità separate (`evidence/F06.01.partial/ci-9d760f1.log`). I cinque file principali di test, fixture e verificatore sono stati confrontati byte per byte con tale head e coincidono con questo checkout. La suite completa del job riporta 4325 pass, 98 fail e 13 skip su 4436 test: il successo di questi due test non equivale al successo del job.
+
+La fixture crea in container storage, codice e toolchain protetti preparati da UID 0; UID 1000 non può scrivere o rinominare l'artefatto. Il test richiede esiti positivi diagnostici per la formula booleana e per la soglia B01 inclusiva con Z3 reale, rifiuto della soglia mutante, rifiuto per impronte modificate e artefatto sostituito. Gli esiti mantengono `allowed: false`. Questa è evidenza positiva per quei casi e quel confine effimero, non per un host produttivo o per tutti i possibili attacchi. Le prove locali indicate sopra restano storicamente corrette: Docker era assente localmente; il risultato positivo è quello CI.
+
+La verifica copre solo un frammento aritmetico e il candidato vincolato, non equivalenza al programma JavaScript, sospensione o provenienza del codice. Inventario completo, broker, antirace, binding atomico all'effetto e integrazione con i criteri restano aperti. F06.01 e i singoli task restano parziali; nessun gate o rilascio è abilitato.

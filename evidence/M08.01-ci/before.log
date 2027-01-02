@@ -1,0 +1,294 @@
+✔ F09 T19: strumenti formali nel progetto consumatore, modelli di sviluppo no; seconda installazione senza modifiche (79.45882ms)
+✔ F09 T19: aggiornamento da una versione precedente: hook personali, server, file locali e PTC spenta restano (50.591414ms)
+✔ F09 T19: rollback is suspended before any project change (136.35842ms)
+✔ F09 T19: rollback retains input and legacy backup validation (18.136089ms)
+✔ F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java (0.564502ms)
+✖ F09 T21: la telemetria che non può scrivere non cambia nessuna decisione (326.925422ms)
+✖ F09 T21: disco pieno mentre nasce la delega: nessun permesso, e resta così finché una persona non riprende (330.24507ms)
+✖ F09 T21: il testo di prompt, file e risposte non finisce nei registri (257.420946ms)
+✖ F01 T22: A aperta: un secondo piano è negato e un secondo worker non scrive (299.217492ms)
+✖ F03 T22: il worker di A resta nel perimetro del suo piano (145.92613ms)
+✖ F02 T22: dopo la chiusura di A il suo worker e un'altra sessione restano fuori (194.54211ms)
+✖ F05 T22: B sbagliata: la fase non si chiude e C resta ferma; corretta e verificata, C parte (180.659534ms)
+✖ F10 T22: senza prova di qualità o approvazione l'autopilota non continua; con l'impronta giusta sì (15.379816ms)
+✖ F06 T22: C in una copia isolata: si applica solo il candidato revisionato (730.535458ms)
+✔ F04 T22: la PTC installata legge e non modifica il progetto; un worker che scrive non può usarla (216.326349ms)
+✔ F09 T22: l'osservazione non concede: una delega negata resta negata anche con i controlli nuovi in observe (299.013604ms)
+✖ F07 T22: consumi e prenotazioni entro il limite; oltre, la delega non nasce (349.899507ms)
+✖ F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il riavvio (171.742387ms)
+✖ F08 T22: ogni delega del percorso è arrivata a un esito e non resta nulla di aperto (123.804255ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 7
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4070.948347
+
+✖ failing tests:
+
+test at tests/install-distribution.test.cjs:223:1
+✖ F09 T21: la telemetria che non può scrivere non cambia nessuna decisione (326.925422ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:226:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:241:1
+✖ F09 T21: disco pieno mentre nasce la delega: nessun permesso, e resta così finché una persona non riprende (330.24507ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ENOSPC/. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:247:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: /ENOSPC/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:254:1
+✖ F09 T21: il testo di prompt, file e risposte non finisce nei registri (257.420946ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:257:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:279:1
+✖ F01 T22: A aperta: un secondo piano è negato e un secondo worker non scrive (299.217492ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:282:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:290:1
+✖ F03 T22: il worker di A resta nel perimetro del suo piano (145.92613ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /fuori dal perimetro/. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:292:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker.',
+    expected: /fuori dal perimetro/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:297:1
+✖ F02 T22: dopo la chiusura di A il suo worker e un'altra sessione restano fuori (194.54211ms)
+  AssertionError [ERR_ASSERTION]: Nessun test mirato autorizzato per questo piano.
+  
+  
+  1 !== 0
+  
+      at ok (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:178:10)
+      at delivery (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:208:42)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:300:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:314:1
+✖ F05 T22: B sbagliata: la fase non si chiude e C resta ferma; corretta e verificata, C parte (180.659534ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Operazione protetta negata: host e verificatore non separati dal worker. Correggi insieme anche: 1) ICM BLOCCATO b: a, mai verificata Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  - null
+  
+      at deliver (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:211:10)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:316:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Correggi insieme anche: 1) ICM BLOCCATO b: a, mai verificata Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:331:1
+✖ F10 T22: senza prova di qualità o approvazione l'autopilota non continua; con l'impronta giusta sì (15.379816ms)
+  AssertionError [ERR_ASSERTION]: git commit -qm A e B: 
+  
+  1 !== 0
+  
+      at git (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:31:10)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:334:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:355:1
+✖ F06 T22: C in una copia isolata: si applica solo il candidato revisionato (730.535458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Operazione protetta negata: host e verificatore non separati dal worker. Correggi insieme anche: 1) ICM BLOCCATO c: b, dipendenza non valida: a Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:359:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Correggi insieme anche: 1) ICM BLOCCATO c: b, dipendenza non valida: a Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:399:1
+✖ F07 T22: consumi e prenotazioni entro il limite; oltre, la delega non nasce (349.899507ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Ammissioni sospese/. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:404:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: /Ammissioni sospese/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:408:1
+✖ F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il riavvio (171.742387ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:416:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/install-distribution.test.cjs:425:1
+✖ F08 T22: ogni delega del percorso è arrivata a un esito e non resta nulla di aperto (123.804255ms)
+  Error: ENOENT: no such file or directory, open '/tmp/caronte-dist-6H2bEZ/scenario-9v5vZg/progetto/.git/claude-routing-work/journal.jsonl'
+      at Object.readFileSync (node:fs:487:20)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Caronte/tests/install-distribution.test.cjs:430:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/caronte-dist-6H2bEZ/scenario-9v5vZg/progetto/.git/claude-routing-work/journal.jsonl'
+  }

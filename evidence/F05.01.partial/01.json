@@ -1,9 +1,9 @@
 {
   "task": "F05.01.01",
-  "status": "prepared_scoped_prerequisite_incomplete",
-  "scope": "Interprete e significato matematico Lean, compilazione pendente",
+  "status": "verified_scoped_integration_prerequisite_incomplete",
+  "scope": "Interprete e significato matematico Lean, verifica CI nel modello",
   "prerequisite": "M07.04.04 pending",
-  "lean_check": "pending: lake unavailable locally",
+  "lean_check": "CI passed on 463f656f80f8f16515bb45774920cdbb786903b7; historical local attempt unavailable: lake missing",
   "node_tests": {
     "log": "evidence/F05.01.partial/node-tests.log",
     "passed": 6,
@@ -19,7 +19,7 @@
     "tests/f0501-pure-core.test.cjs": "52a4bd6c84adb33555040c567af97ce13d8d9199a553984194a6b380e4d88da1",
     "tests/f05-core.test.cjs": "d5646b4ff98ed07e007f2fb438a275419db46c9fd542df85d34d34bc88d6cd7c",
     "evidence/F05.01.partial/node-tests.log": "33265c1bff5b1a842d4fe1a021e0f0aa41a3ea9833abd3918c9efd4cf310e492",
-    "evidence/F05.01.partial/LIMITI.md": "57f61aa401e001d343c22bb7ec156503bb61dae3fe58a16d0dc87f2f45cf27dd",
+    "evidence/F05.01.partial/LIMITI.md": "e10c1559969167a5cc1f9c14e04052d29a065e308c177b06e777c0b5ac631d2f",
     "formal/lean/check.cjs": "e93ff019f21a57e6ab6844d1299313130204db592ebd2561f47486eab92df7dd",
     "formal/lean/Caronte/Admission.lean": "cece9e54905bd99992e16618f6abde06366533bb075db2ac5d4c71284f9b62b1",
     "formal/lean/Caronte/AdmissionVectors.lean": "14340ffe835e991ae61d1b9832f5b782e7a60da6daa0c578b7011097832fe677",
@@ -37,5 +37,14 @@
     "skipped": 1,
     "skip_reason": "integrated host broker unavailable"
   },
-  "integration": "M07 branch merged; M07.04 incomplete and Lean verification for this merged revision pending"
+  "integration": "M07 branch merged; M07.04 remains incomplete; no end-to-end certification",
+  "ci": {
+    "head": "463f656f80f8f16515bb45774920cdbb786903b7",
+    "run": 53147115359,
+    "job": 164577760877,
+    "url": "https://github.com/manuel-albanesee/Caronte/actions/runs/53147115359/job/164577760877",
+    "result": "passed",
+    "reported_log": "Prova Lean valida: teoremi compilati, solo assiomi del nucleo, vettori aggiornati.",
+    "local_git_object_available": false
+  }
 }

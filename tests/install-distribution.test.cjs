@@ -47,10 +47,11 @@ const refused = (root, options) => rollbackModule.rollback(root, options).refuse
 test('F09 T19: strumenti formali nel progetto consumatore, modelli di sviluppo no; seconda installazione senza modifiche', () => {
   const root = folder('due-volte');
   setup(root);
-  for (const rel of ['tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md', '.claude/routing/formal/planner.cjs']) {
+  for (const rel of ['tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md', '.claude/routing/formal/planner.cjs', '.claude/routing/formal/schedule.cjs', '.claude/routing/formal/dispatch.cjs', '.claude/routing/formal/admission.cjs']) {
     assert.equal(read(root, rel), read(KIT, rel), rel);
   }
-  assert.equal(fs.existsSync(path.join(root, 'formal')), false);
+  assert.equal(fs.existsSync(path.join(root, 'formal/synthesis/check.cjs')), true);
+  assert.equal(fs.existsSync(path.join(root, 'formal/gate.cjs')), false);
   assert.equal(kitAsset('formal/gate.cjs'), false);
   const before = tree(root), saved = backups(root);
   setup(root);
@@ -77,91 +78,27 @@ test('F09 T19: aggiornamento da una versione precedente: hook personali, server,
   assert.ok(read(root, 'CLAUDE.md').startsWith('Regole del progetto.\n'));
 });
 
-test('F09 T19: caronte rollback riporta il progetto a prima e si può ripetere', () => {
+test('F09 T19: rollback is suspended before any project change', () => {
   const root = folder('ripristino');
   write(root, 'CLAUDE.md', 'Regole del progetto.\n');
-  write(root, 'src/a.js', 'a\n');
+  setup(root);
   const before = tree(root);
-  setup(root);
-  const dry = rollbackModule.rollback(root, { dry: true });
-  assert.ok(dry.actions.some(({ path: rel, op }) => rel === 'CLAUDE.md' && op === 'restore'));
-  assert.ok(dry.actions.some(({ path: rel, op }) => rel === '.claude/routing/icm.cjs' && op === 'remove'));
-  assert.equal(dry.applied, undefined);
-  assert.notDeepEqual(tree(root), before);
+  assert.equal(refused(root, { dry: true }), 'ROLLBACK_UNSAFE');
   const run = spawnSync(process.execPath, [path.join(KIT, 'caronte.cjs'), 'rollback'], { cwd: root, encoding: 'utf8', env: process.env });
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /^Ripristinati \d+ file dal backup /);
-  assert.match(run.stdout, / {2}ripristinato CLAUDE\.md\n/);
-  assert.match(run.stdout, / {2}rimosso \.claude\/routing\/icm\.cjs\n/);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /^ROLLBACK_UNSAFE:/);
   assert.deepEqual(tree(root), before);
-  const again = rollbackModule.rollback(root);
-  assert.deepEqual(again.actions, []);
-  assert.match(rollbackModule.describe(again), /^Già ripristinato/);
-  setup(root);
-  assert.equal(read(root, '.claude/routing/icm.cjs'), read(KIT, '.claude/routing/icm.cjs'));
 });
 
-test('F09 T19: il ripristino rifiuta prima di scrivere: nessun backup, nome, formato vecchio, file cambiato, delega aperta', () => {
+test('F09 T19: rollback retains input and legacy backup validation', () => {
   const root = folder('rifiuti');
-  git(root, 'init', '-q');
   assert.equal(refused(root), 'ROLLBACK_NONE');
   setup(root);
-  for (const backup of ['../x', '..', 'a/b', '']) assert.equal(refused(root, { backup }), 'ROLLBACK_PATH', backup);
+  for (const backup of ['../x', '..', 'a/b', '']) assert.equal(refused(root, { backup }), 'ROLLBACK_PATH');
   assert.equal(refused(root, { backup: 'assente' }), 'ROLLBACK_NONE');
-  write(root, BACKUPS + '/2020-vecchio/manifest.json', JSON.stringify([{ path: 'CLAUDE.md', existed: false }]));
-  assert.equal(refused(root, { backup: '2020-vecchio' }), 'ROLLBACK_LEGACY');
-  const icm = read(root, '.claude/routing/icm.cjs');
-  write(root, '.claude/routing/icm.cjs', icm + '// mia modifica\n');
-  const before = tree(root), change = rollbackModule.rollback(root);
-  assert.deepEqual([change.refused.code, change.refused.files], ['ROLLBACK_CHANGED', ['.claude/routing/icm.cjs']]);
-  assert.match(rollbackModule.describe(change), /^ROLLBACK_CHANGED: .*icm\.cjs\.$/);
-  assert.deepEqual(tree(root), before);
-  write(root, '.claude/routing/icm.cjs', icm);
-  const work = path.join(git(root, 'rev-parse', '--absolute-git-dir'), 'claude-routing-work');
-  fs.mkdirSync(work, { recursive: true });
-  fs.writeFileSync(path.join(work, 'active.json'), JSON.stringify({ id: '0d9f1d0e-6b0a-4f5e-9d3c-1c2b3a4d5e6f', session: 's1' }));
-  assert.equal(refused(root), 'ROLLBACK_ACTIVE');
-  fs.rmSync(path.join(work, 'active.json'));
-  assert.equal(rollbackModule.rollback(root).applied, true);
-});
-
-test('F09 T19: rollback dalla riga di comando: uso errato 2, rifiuto 1, prova a vuoto 0', () => {
-  const root = folder('cli'), out = [], err = [];
-  const main = (...args) => rollbackModule.main(args, { root, out: text => out.push(text), err: text => err.push(text) });
-  assert.equal(main('--forza'), 2);
-  assert.equal(main('a', 'b'), 2);
-  assert.match(err[0], /^Uso: caronte rollback/);
-  assert.equal(main(), 1);
-  assert.match(err.at(-1), /^ROLLBACK_NONE: /);
-  setup(root);
-  const before = tree(root);
-  assert.equal(main('2020-assente'), 1);
-  assert.match(err.at(-1), /^ROLLBACK_NONE: /);
-  assert.equal(main('--dry-run'), 0);
-  assert.match(out[0], /^Da ripristinare: \d+ file/);
-  assert.equal(main(backups(root)[0], '--dry-run'), 0);
-  assert.deepEqual(tree(root), before);
-});
-
-test('F09 T19: se nel backup manca un file da ripristinare non viene scritto nulla', () => {
-  const root = folder('incompleto');
-  write(root, 'CLAUDE.md', 'Regole del progetto.\n');
-  setup(root);
-  fs.rmSync(path.join(root, BACKUPS, backups(root)[0], 'CLAUDE.md'));
-  const before = tree(root);
-  assert.throws(() => rollbackModule.rollback(root), /CLAUDE\.md/);
-  assert.deepEqual(tree(root), before);
-});
-
-test('F09 T19: senza nome vale l\'ultimo backup con impronte; un manifest solo vecchio va ripristinato a mano', () => {
-  const root = folder('scelta');
   write(root, BACKUPS + '/2020-vecchio/manifest.json', '[]');
-  write(root, BACKUPS + '/2020-senza-manifest/nota.txt', 'x');
-  assert.equal(refused(root), 'ROLLBACK_LEGACY');
-  write(root, BACKUPS + '/2021-nuovo/manifest.json', JSON.stringify({ version: 2, entries: [] }));
-  write(root, BACKUPS + '/2022-nuovo/manifest.json', JSON.stringify({ version: 2, entries: [] }));
-  write(root, BACKUPS + '/2023-vecchio/manifest.json', '[]');
-  assert.equal(rollbackModule.planRollback(root).backup, '2022-nuovo');
+  assert.equal(refused(root, { backup: '2020-vecchio' }), 'ROLLBACK_LEGACY');
+  assert.equal(refused(root), 'ROLLBACK_UNSAFE');
 });
 
 test('F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java', () => {

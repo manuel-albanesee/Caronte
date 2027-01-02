@@ -32,7 +32,7 @@ function checkArtifact(file, options = {}) {
   const parsed = parse(bytes.toString('utf8'));
   if (!parsed) return { status:'unsupported', sourceDigest, artifact, reason:'outside-grammar' };
   const verdict = checkReservation({op:parsed.op}, options);
-  const relation = {ast:parsed.ast, domain:'integers 0..10; consumed + reserved <= limit',
+  const relation = {ast:parsed.ast, domain:'integers 0..1000000; consumed + reserved <= limit; all sums exact',
     effect:'only module.exports assignment at load; no effects during expression evaluation',
     errors:'none for primitive inputs in domain; outside domain not modeled'};
   if (verdict.status === 'counterexample') {
@@ -48,4 +48,19 @@ function isCurrent(file, report) {
   if (!report || report.status !== 'equivalent-in-domain' || !/^[a-f0-9]{64}$/.test(report.sourceDigest || '')) return false;
   try { return hash(fs.readFileSync(file)) === report.sourceDigest; } catch { return false; }
 }
-module.exports = { checkArtifact, isCurrent, parse };
+// The closure captures the parsed, checked bytes; later disk changes cannot alter it.
+// This is an experimental interpreter API, not an authenticated report or host attestation.
+function bindVerified(file, options = {}) {
+  const report = checkArtifact(file, options);
+  if (report.status !== 'equivalent-in-domain') throw Error('Artefatto non verificato: ' + report.status);
+  const parsed = parse(Buffer.from(report.artifact, 'base64').toString('utf8'));
+  if (!parsed) throw Error('Snapshot non valido');
+  const tree = parsed.ast;
+  return Object.freeze({ sourceDigest: report.sourceDigest, evaluate(input) {
+    const result = evaluate(tree, input); // Validates primitive fields without invoking accessors.
+    const value = name => Object.getOwnPropertyDescriptor(input, name).value;
+    if (value('consumed') + value('reserved') > value('limit')) throw Error('Input fuori dominio');
+    return result;
+  }});
+}
+module.exports = { checkArtifact, isCurrent, parse, bindVerified };

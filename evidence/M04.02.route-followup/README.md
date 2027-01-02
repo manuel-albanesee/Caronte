@@ -1,0 +1,9 @@
+# M04.02 — completamento parziale dei casi routing
+
+Base `403e9c4`, Linux locale. Nessuna modifica alla produzione. Rispetto a `../M04.02.route-legacy/after.log`, lo stesso comando (PTC, web, routing e isolamento) passa da 121 test: 114 pass, 5 fail, 2 skip a 123 test: 119 pass, 2 fail, 2 skip. Le due nuove prove verificano il guard reale senza host, per ECC Bash/Skill e per la delega di un test con marker che rimane assente. I log contengono i risultati e i dettagli.
+
+Tre vecchi casi sono stati raggiunti con un guard host simulato esplicito, solo per le decisioni della policy: i due scenari ECC e la validazione di selettore/REVIEW_ID. La fixture subprocess usa `tests/helpers/route-policy-preload.cjs` per nomi determinati, senza riclassificare effetti né avviare tool o provider; la prova in-process usa mock limitato a `host.apply` e `Bash`, senza esecuzione. Il manifest sintetico ECC ora dichiara la classe di routing richiesta dalla policy. Questi successi non attestano un host reale o l'esecuzione di un test protetto.
+
+Due scenari restano falliti, senza skip e senza modificare le loro asserzioni: `delegato esegue un solo test impattato...` e `recezione senza match...`. Entrambi necessitano di un'autorizzazione effettiva e dell'esecuzione di test protetti, non di una sola decisione di policy. Qui `FV_WRITE_HOST_UNTRUSTED` interrompe rispettivamente `validate`/`authorize` prima dell'avvio: servono runtime host e policy sotto proprietà root e non scrivibili dal worker, isolamento attestato e verificatore Z3 affidabile nella root host, separazione UID e le altre premesse di ammissione; un mock di questa frontiera non proverebbe l'esecuzione autorizzata. La nuova prova verifica il diniego e che il marker del test non compaia. Non si presume che soddisfare il primo vincolo basti a far passare l'intero scenario.
+
+Nessuna prova E2E host, Windows, CI completa, review, promozione o push.

@@ -1,0 +1,581 @@
+✔ (a) profilo: costante e file agent (1.907981ms)
+✔ (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi) (163.985131ms)
+✔ (b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili (16.953551ms)
+✔ (b) scritture negate tramite symlink verso l'esterno (16.858738ms)
+✔ (b) scrittura negata su run non registrato (54.007188ms)
+✔ (b) scrittura negata dopo la scadenza della registrazione (42.832582ms)
+✔ (b) maiuscole: output e .state- negati anche con run registrato (15.917226ms)
+✔ (b) symlink pendente in .icm negato (21.92496ms)
+✔ (c) Bash: solo icm.cjs status|gate in primo piano (1.091508ms)
+✔ (c) web e strumenti non previsti negati (12.130399ms)
+✔ (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse (24.517074ms)
+✔ (e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste (8.342067ms)
+✔ (e) validatore: registra il run del brief per le scritture (43.143201ms)
+✔ (e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json (4.42342ms)
+✔ (e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria (2.685755ms)
+✔ (e) validatore: CAPABILITY: icm rifiutata per gli altri profili (2.466785ms)
+✔ (f) policy: classe catena-architettura con profilo Opus, classe catena invariata (1.156136ms)
+✔ (f) routing: la classe nuova accetta il profilo Opus, la classe catena no (1.191889ms)
+✔ guard reale nega scrittura e shell dell’architetto senza host attendibile (23.28938ms)
+✔ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (173.297829ms)
+✔ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (107.411303ms)
+✔ T3 RIUSO vuoto: R1 (137.948652ms)
+✔ T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput (127.620476ms)
+✔ T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null (27.871189ms)
+✔ T6 due righe RIUSO: duplicato (50.765321ms)
+✔ T21 registrazione di T18 in reuse.json accanto al piano (152.08424ms)
+✔ T21 registrazione di nessuno con motivo (131.734052ms)
+✔ T22 reuse-search.cjs non viene mai avviato dall'hook (229.759958ms)
+✔ negati: T3 R1 valore vuoto (0.508368ms)
+✔ negati: T7 R3 nessuno senza motivo (0.306874ms)
+✔ negati: T8 R3 motivo breve (0.237719ms)
+✔ negati: R3 motivo di 2 parole (0.182556ms)
+✔ negati: R3 due punti senza motivo (0.21174ms)
+✔ negati: T10 R4 simbolo vuoto (0.224739ms)
+✔ negati: T11 R4 percorso vuoto (0.171789ms)
+✔ negati: R4 componente vuoto (0.17261ms)
+✔ negati: R4 simbolo con cifra iniziale (0.174363ms)
+✔ negati: R4 doppio cancelletto (0.18522ms)
+✔ negati: R4 spazio nel percorso (0.202055ms)
+✔ negati: T12 R5 quattro componenti (0.17225ms)
+✔ negati: T14 R6 percorso che esce (1.174734ms)
+✔ negati: T15 R6 percorso assoluto (0.214624ms)
+✔ negati: R6 unità Windows (0.282847ms)
+✔ negati: R6 radice Windows (0.181294ms)
+✔ negati: R6 unità con barra (0.166051ms)
+✔ negati: R6 esce e rientra (0.557292ms)
+✔ negati: R6 esce dopo una cartella (0.535809ms)
+✔ negati: T16 R7 file inesistente (0.338731ms)
+✔ negati: R7 cartella (0.536641ms)
+✔ negati: T17 R8 simbolo prefisso di una parola (0.330869ms)
+✔ negati: R8 simbolo suffisso di una parola (0.352412ms)
+✔ negati: R8 simbolo con punto non è jolly (0.412884ms)
+✔ negati: R8 simbolo dopo il dollaro (0.228926ms)
+✔ negati: R8 secondo componente (0.312933ms)
+✔ ammessi: T9 NESSUNO maiuscolo (1.288285ms)
+✔ ammessi: nessuno con motivo di 3 parole (5.553176ms)
+✔ ammessi: nessuno senza due punti (1.84123ms)
+✔ ammessi: T13 tre componenti (0.452463ms)
+✔ ammessi: T18 percorso e simbolo (0.433565ms)
+✔ ammessi: T19 solo percorso (0.285662ms)
+✔ ammessi: T20 file python (0.331771ms)
+✔ ammessi: simbolo con dollaro (0.33778ms)
+✔ ammessi: simbolo con punto (0.351501ms)
+✔ ammessi: percorso che esce e rientra nella radice (0.357841ms)
+✔ inputMetadata riconosce RIUSO, duplicato e blocchi di codice (0.27807ms)
+✔ reuseHint segue la presenza dello strumento (0.307344ms)
+✔ parseReuseRef separa percorso e simbolo (0.224069ms)
+✔ parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso (0.229947ms)
+✔ insideRoot: confini del percorso (0.148905ms)
+✔ checkReuseRef usa la lettura iniettata (0.287284ms)
+✔ checkReuse: sola lettura non legge nulla (0.083827ms)
+✔ recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia (4.323949ms)
+✔ recordReuse in Git crea la cartella e scrive reuse.json (25.730045ms)
+✔ recordReuse in Git: riuso nullo non crea nulla (17.789355ms)
+✔ recordReuse in Git: reviewId non valido o assente non scrive nulla (18.042533ms)
+✔ parseReuseRef senza simbolo dà symbol null esatto (0.088765ms)
+✔ guard reale rifiuta la delega scrivibile prima della registrazione RIUSO (50.638855ms)
+✔ isolato: cancellazione, tutti i rami di checkRemoveCommand (108.574935ms)
+✔ isolato: cwd assente nel comando remove con processo in altra cartella (41.454035ms)
+✔ isolato: Bash senza tool_input, mai TypeError (50.964633ms)
+✔ isolato: comando di test mirato, rami cwd e background (57.221581ms)
+✔ isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path (67.751889ms)
+✔ isolato: checkIsolatedEdit, messaggi con percorso e cwd assente (105.544067ms)
+✔ isolato: symlink nella copia verso un altro file del piano (38.104022ms)
+✔ isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato (56.724685ms)
+✔ isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato (68.466377ms)
+✔ diretto: cwd assente = radice del piano, tool_input assente (50.254801ms)
+✔ la fixture copre esattamente la matrice, senza righe doppie (1.461356ms)
+✔ enforce: esito, messaggio e stato invariati (2465.393949ms)
+✔ review: esito, messaggio e stato invariati (2014.28335ms)
+✔ traccia runtime sotto lock rispetta ogni prefisso e rileva una mutazione (11.504875ms)
+✔ pseudonimi stabili e distinti nel singolo test (0.239211ms)
+✔ ScheduleLifecycle: prefissi e controesempio SafeRevision del mutante (1.426303ms)
+✔ F02: due revisioni reali, avvio con digest superato negato (14.297401ms)
+﹣ F02: replay integrato con broker host e revisione superata (0.134013ms) # broker host integrato non disponibile; nessuna attestazione di ammissione runtime
+✔ Lifecycle: policy reale, revoca e stato persistente dopo riavvio del processo (222.887239ms)
+✔ DRAINING rifiuta retry e bind anche con grant visto prima della chiusura (17.179814ms)
+✔ trackProcess e untrackProcess: oggetto esatto, begin e release conservano (13.428238ms)
+✔ trackProcess: begin conserva i processi registrati su delega aperta (1.829033ms)
+✔ trackProcess e untrackProcess: delega di altro id o di versione 1 non cambia nulla (3.439023ms)
+✔ sameProcess: stesso processo, startId diverso o nullo, altro host (2.651154ms)
+✔ pendingOf: operazioni e processi, delega assente (3.888762ms)
+✔ drain: delega di altro id non scrive nulla (3.676732ms)
+✔ drain senza operazioni: fase DRAINING e journal con drain committed (4.72812ms)
+✔ drain: operazione conclusa durante l'attesa, nessun arresto (615.102324ms)
+✔ drain: stop una volta per processo solo dopo timeoutMs; cessato toglie il processo (607.491335ms)
+✔ drain: cessazione non provata sospende con reason drain e messaggio esatto (808.240835ms)
+✔ drain: processo fermato ma operazione ancora aperta sospende; settleMs è rispettato (1211.212943ms)
+✔ drain: delega di versione 1 viene rifiutata come incerta (0.534537ms)
+✔ begin in DRAINING è negato con messaggio esatto; complete, untrackProcess e release sono ammessi (283.689313ms)
+✔ resume dopo la sospensione toglie inFlight e procs e riporta BOUND (405.547552ms)
+✔ resume di una delega aperta (senza agent) riporta OPEN (404.051699ms)
+✔ validateGrant: procs validi e ogni campo errato (0.539345ms)
+✔ validateGrant: DRAINING con e senza agent, agent non valido (0.169646ms)
+✔ F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato (416.148821ms)
+✔ F08 T07: conclusione tardiva dopo il drenaggio non riapre (404.006416ms)
+✔ F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio (1341.857341ms)
+✔ F08 T07: cessazione non provata sospende la delega (1245.588032ms)
+✔ F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso (6176.70022ms)
+✔ F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti (156.360118ms)
+✔ F08 T07: senza operazioni pendenti il campo drain è assente, anche in off (297.180595ms)
+✔ F08 T07: in off non segnala nemmeno con operazioni pendenti (151.125228ms)
+✔ F08 T07: nessuna nuova operazione durante la chiusura (364.256021ms)
+✔ F02 T20: la chiusura sopravvive al riavvio e la review la riprende (751.340971ms)
+✔ F02 T20: processo registrato con pid riusato non viene fermato (1960.549147ms)
+✔ F08 T07: il processo con pid 1 è valido, perché in un container può essere quello dei test (0.282577ms)
+✔ projection tracks open quota, spent, suspension and compacted records (58.849554ms)
+✔ disk trace: process dies after reservation; retry, unknown, lower limit and overrun simulate abstract steps (112.370216ms)
+✔ seeded disk traces refine an independent bounded state machine after every step (4007.390333ms)
+✔ disk compaction preserves accounting and removes only oldest closed record (2077.581122ms)
+✔ F06.03: soglia invalida la catena, ramo indipendente separato (15.671736ms)
+✔ F06.03: indice assente, alterato, incoerente o link impone ricalcolo completo (5.901112ms)
+✔ fixture ICM: file reali, specifica canonica e dipendenze dichiarate (166.792246ms)
+✔ properties.json reale e valido (5.403329ms)
+✔ forma: radice e proprietà non valide (0.955714ms)
+✔ caso TLC ignoto, caso orfano, query orfana e z3 senza query (3.235516ms)
+✔ difetto assente, diverso o fuori registro (4.451852ms)
+✔ voci duplicate e voci malformate (2.870765ms)
+✔ toRecord: livello 0, annidato, skip, todo, Windows (0.564813ms)
+✔ reporter: una riga JSON per test di livello 0 (0.439584ms)
+✔ indexResults: chiavi, righe non valide e duplicati (1.108044ms)
+✔ judgeCode: coperto, mancante e difetto corretto (0.45654ms)
+✔ judgeCode: difetto aperto o ignoto non copre (0.369227ms)
+✔ judgeCode: saltati, falliti e assenti (0.251219ms)
+✔ propertyStatus: verificata e motivi (0.348346ms)
+✔ propertyStatus: fatale con modello, mutanti, falliti o assenti (0.222336ms)
+✔ forma: titolo vuoto e voci nulle (0.252592ms)
+✔ indexResults: ogni campo mancante o null è un errore (0.168365ms)
+✔ propertyStatus: strict con un solo elenco morbido o differenze che si annullano (0.286622ms)
+✔ reporter reale: pass, skip, todo, fail e sottotest su un file minuscolo (218.41701ms)
+✔ toRecord: un test fallito porta la prima riga del suo errore, gli altri no (0.493996ms)
+✔ judgeCode: il motivo del test fallito compare tra parentesi (0.267544ms)
+✔ effetti noti e ignoti sono classificati per capacità (2.028724ms)
+✔ effetti protetti richiedono policy valida e verificatore; lettura resta disponibile (0.771154ms)
+✔ authorize si arresta prima della prenotazione quando la policy nega (10.332944ms)
+✔ worker in degrado non avvia modifiche o shell (1.140652ms)
+✔ off e observe non prenotano quote né iniziano effetti protetti (21.171321ms)
+✔ la diagnosi degradata ammette solo i tre strumenti di lettura verificati (0.277409ms)
+✔ un percorso host sotto il controllo dello stesso utente non è fidato (0.395397ms)
+✔ la catena non può eseguire setup o recovery amministrativi e il drain resta disponibile (6.497843ms)
+✔ letture worker non invocano la guardia revocante; gli effetti ignoti restano protetti (0.530561ms)
+✔ letture reali in degrado non creano stato di routing (26.894824ms)
+✔ 29 id unici (1.019579ms)
+✔ ogni cfg e ogni modulo dei casi esiste (0.758986ms)
+✔ ogni cfg della cartella e citato da un caso (0.280814ms)
+✔ exit in 0, 12, 13 (0.17212ms)
+✔ tipo coerente con id ed exit (0.248755ms)
+✔ ogni caso usa il modulo previsto (0.189366ms)
+✔ marcatore non vuoto (0.121423ms)
+✔ ripristino con Z3 reale richiede una nuova generazione (420.017308ms)
+✔ la perdita osservata revoca atomicamente, conserva le operazioni e richiede un nuovo grant (22.146063ms)
+✔ la guardia reale revoca prima di un diniego anticipato del brief (35.458857ms)
+✔ begin con op su delega aperta lega e registra insieme (9.487186ms)
+✔ begin successivo aggiunge un'operazione senza toccare journal, registro, generazione e revisione (4.248095ms)
+✔ begin con lo stesso id due volte non cambia nulla (3.63606ms)
+✔ begin senza op su delega già legata richiede il lock (1043.430007ms)
+✔ begin con op: altro worker, delega assente, worker ritirato (5.623823ms)
+✔ begin: al massimo 64 operazioni, un id già presente passa (47.165615ms)
+✔ complete toglie solo il proprio id e l'ultimo toglie il campo (2.098889ms)
+✔ complete ripetuta, id ignoto, agente diverso, delega assente: false, file identico, nessun lock (3.355016ms)
+✔ reconcile per agente, per sessione e per estraneo; la delega resta BOUND (3.869533ms)
+✔ dopo release una complete tardiva non riapre nulla (1.250238ms)
+✔ validateGrant: inFlight valido accettato, forme errate rifiutate su inFlight (0.340364ms)
+✔ F08 T07: Begin registra prima del permesso e la conclusione toglie una volta (166.517611ms)
+✔ F08 T07: conclusione duplicata o fallimento tardivo non scrivono (97.428657ms)
+✔ F08 T07: PermissionDenied chiude l'operazione (170.243728ms)
+✔ F08 T07: due operazioni parallele concluse fuori ordine (104.612346ms)
+✔ F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia (202.295018ms)
+✔ F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell (0.73518ms)
+✔ F08 T07: costo di una registrazione (1061.74162ms)
+✔ uno strumento negato dai controlli non registra nulla (69.386066ms)
+✔ Read non registra (57.199899ms)
+✔ modalità off non registra (54.11281ms)
+✔ FV_LIMIT su worker legato: consentito in observe, negato in enforce (131.071103ms)
+✔ FV_BUSY su worker legato: consentito in observe, negato in enforce (2108.796941ms)
+✔ un worker non ancora legato con lock occupato è sempre negato (1093.358529ms)
+✔ F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame (66.383394ms)
+✔ F02 T20: il vecchio worker resta negato dopo la chiusura (87.554827ms)
+✔ F03 T08: flusso alternativo a.txt:segreto negato, copia e piano diretto (450.300394ms)
+✖ F03 T08: cartella della copia sostituita da un link esterno negata (264.471647ms)
+✖ F03 T08: file sostituito da un link esterno dopo il permesso, review rifiuta e la sentinella resta immutata (214.482012ms)
+✖ F03 T09: modulo di isolamento sparito dopo l'ammissione, il comando non gira sull'host (249.113971ms)
+✔ F03 T09: rete richiesta e non attestata negata senza ripiego (49.029199ms)
+✔ nessuna cartella residua nella radice temporanea (boundary) (0.133581ms)
+✔ F03 T09: con un backend che restituisce i testi il log del check contiene anche gli errori (357.693812ms)
+✔ grant legacy e host non attendibile negano la scrittura candidata (242.64445ms)
+✔ C1 isolated-delivery.cjs riesporta exportCommit e digestTree (1.601398ms)
+✖ V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso (217.63621ms)
+✖ V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env (349.437344ms)
+✔ V10c modulo manomesso: piano e Edit negati (fail-closed) (340.854114ms)
+✔ V10d isolamento disattivato a metà consegna: Edit negato (305.468497ms)
+✔ V02 reviewer in isolamento: Edit e Write sulla copia negati (344.025156ms)
+✔ V02 implementer: file della copia fuori da spec.files e stato .git negati (397.835776ms)
+✔ perimetro: percorso con .. negato (282.145558ms)
+✔ perimetro: symlink nella copia negato (232.527157ms)
+✔ perimetro: Edit su .env negato e la copia non lo contiene; Grep e Read su .env e .git negati (703.331159ms)
+✔ piano isolato: senza test o senza criteri è un errore e non lascia copie (299.590195ms)
+✔ piano isolato: file protetto o segreto è un errore (213.916288ms)
+✔ piano isolato: file con modifiche non committate è un errore (124.834695ms)
+✖ remove cancella solo i file di spec.files nella copia (369.153788ms)
+✔ nessuna cartella residua nella radice temporanea (0.182215ms)
+✔ V03 congelamento: review elenca M/D/A, frozen.json e candidate.patch coerenti, albero reale invariato (420.573448ms)
+✔ check isolato: ricevuta firmata, test eseguiti nella copia di verifica, cartelle temporanee rimosse (573.37698ms)
+✔ review: pass con ricevuta valida e prove simulate; stale dopo un cambio (708.144728ms)
+✔ review: simulated true con ricevuta del backend simulato (561.664459ms)
+✔ review: simulated false senza ricevuta dei test (294.891266ms)
+✔ review: senza check il risultato è not-run (366.192547ms)
+✔ review: file fuori da spec.files nella copia è rifiutato e rilascia active.json (273.965893ms)
+✔ nessuna cartella residua nella radice temporanea (fase 30) (0.177709ms)
+✔ V03 apply: file reali uguali ai postimage (M/A/D), indice invariato, apply.json APPLIED, copia rimossa (768.687206ms)
+✔ V03 apply senza --allow-simulated: ricevuta simulata rifiutata, repo invariato; con il flag APPLIED (790.760797ms)
+✔ V03 apply ripetuto: NOOP e file reali invariati (851.077451ms)
+✔ V02 report non approvato: digest alterato, criterio mancante, verdict diverso -> BLOCCATO e repo invariato (1048.028965ms)
+✔ V02 apply senza --confirm: BLOCCATO conferma-mancante, repo invariato (761.064619ms)
+✔ V03 apply con HEAD cambiato dopo il piano: BLOCCATO head-cambiato, repo invariato (686.528674ms)
+✔ V10 discard: rimuove la copia, libera active.json, albero reale invariato (225.501173ms)
+✔ V10 discard e apply su piano non isolato: errore e nulla di rimosso (246.417335ms)
+✔ V10 enforce-worker: il worker non può lanciare apply né discard (366.264744ms)
+✔ REV apply: report dentro la radice dei candidati rifiutato, repo invariato (801.535262ms)
+✔ REV apply: receipt.runId alterato -> nessuna applicazione, repo invariato (791.69788ms)
+✔ REV apply: frozen.json con file fuori da spec.files -> blocco, repo invariato (758.198715ms)
+✔ REV check: il digest della copia di verifica cambia se il candidato cambia (percorso integrale di check non provato) (657.074049ms)
+✔ check integrale: candidato alterato durante il check, la review non da pass ne current (557.479882ms)
+✔ nessuna cartella residua nella radice temporanea (fase 31) (0.175295ms)
+✖ D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi) (213.439873ms)
+✔ nessuna cartella residua nella radice temporanea (D4) (0.114824ms)
+✔ grant legacy e host non attendibile negano Edit e lasciano invariati i file (213.847594ms)
+✔ (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent (7004.276849ms)
+✔ (1b) hook: non worker passa con stdout vuoto, worker in errore e stdin illeggibile negati (344.436697ms)
+✔ (2) strumenti di scrittura MCP, WebFetch e WebSearch negati (861.944903ms)
+✔ (3) policy FSR in isolamento con guard host simulato (2501.929061ms)
+✔ (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti (6852.063822ms)
+✔ (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti (1309.592774ms)
+✔ (6) agent ECC nativo: strumenti ignoti e protetti negati senza host attendibile (486.414736ms)
+✔ (7) nessuna cartella residua in os.tmpdir() (211.745269ms)
+✔ (D2) Read di file di credenziali negato, file normale ammesso (4.355607ms)
+✔ (D3) Grep e Glob verso .git negati, pattern legittimi ammessi (6.814024ms)
+✔ (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi (7.167543ms)
+✔ conflitti orientati e rilascio reale, nessun arco indipendente (4.773539ms)
+✔ testimone invalido non genera precedenze (0.863164ms)
+✔ consultazione senza autorità blocca senza creare stato (5.479095ms)
+✔ gate ICM nega prima di concedere la fase quando è richiesta autorità (1.378982ms)
+✔ fine dello slot e conflitto della stessa risorsa senza arco per task indipendente (0.672916ms)
+✔ certificato canonico esige campi esatti e identifica ogni input (2.405132ms)
+✔ una copia locale non è autorità e un host non protetto nega (0.885898ms)
+✔ la registrazione e il grant certificato negano su host non affidabile (7.228265ms)
+✔ parser nega campi mancanti, identificatori invalidi e limiti (3.371272ms)
+✔ una copia invariata non apre un grant su un altro run o per richiesta diversa (18.057539ms)
+✔ pubblicazione v3 e binding con autorità host simulata (23.376561ms)
+✔ il controllo host fallisce chiuso senza registro protetto (2.574538ms)
+✔ regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati (2.243798ms)
+✔ brief corretto e CRLF (0.951467ms)
+✔ rifiuta placeholder TODO (0.395327ms)
+✔ rifiuta placeholder TBD (0.131339ms)
+✔ rifiuta placeholder ... (0.104548ms)
+✔ rifiuta placeholder <da compilare> (0.095334ms)
+✔ rifiuta placeholder N/A (0.057216ms)
+✔ rifiuta campo mancante (0.151549ms)
+✔ rifiuta duplicato reale (0.170818ms)
+✔ rifiuta ordine errato (2.07654ms)
+✔ rifiuta vuoto e nessuno obbligatorio (0.234044ms)
+✔ etichette dentro fence conservate (0.337439ms)
+✔ fence annidati con lunghezza diversa (0.124758ms)
+✔ fence tilde e righe indentate (0.181604ms)
+✔ fence aperto rifiutato (0.097026ms)
+✔ metadata citati non attivi (0.830605ms)
+✔ metadata duplicati rifiutati (0.262316ms)
+✔ file esistente con spazi e unicode (15.203839ms)
+✔ file assente e path esterno rifiutati (8.332824ms)
+✔ INPUT_FILES schema errato rifiutato (5.80732ms)
+✔ stesso controllo ogni modello e depth (19.085642ms)
+✔ Task validato, altri tool fuori scope (9.462725ms)
+✔ worker lettore non riceve capability write (2.335798ms)
+✔ stdin malformato negato con JSON valido (80.918777ms)
+✔ SubagentStart propaga la procedura (76.24941ms)
+✔ ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill (975.863559ms)
+✔ ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin (541.355248ms)
+✔ l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo (74.219039ms)
+✔ install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration (398.630251ms)
+✔ a working Headroom environment is reused even if its version differs from the fresh install (6.042371ms)
+✔ install-project skips the Headroom checkout when the CLI is already on PATH (313.782326ms)
+✔ Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download (147.134169ms)
+✔ caronte start launches Headroom directly and forwards Claude options (1687.895934ms)
+✔ l’aggiornamento ignora i settings locali del clone di Caronte (55.532411ms)
+✔ la copia del kit non segue i symlink annidati verso il file reale (0.892257ms)
+✔ fase successiva bloccata prima del check (1.591213ms)
+✔ ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa (66.348699ms)
+✔ due fasi e ripresa in nuovo processo (210.487855ms)
+✔ invalida input/contratto/output input.txt (123.159831ms)
+✔ invalida input/contratto/output contract-a.md (142.637799ms)
+✔ invalida input/contratto/output out-a.txt (130.604232ms)
+✔ invalida input/contratto/output verify.cjs (130.026575ms)
+✔ cambio comando invalida (62.396612ms)
+✔ test fallito elimina vecchio pass (117.949199ms)
+✔ output mancante non puo passare (57.455081ms)
+✔ input assente blocca gate (2.856085ms)
+✔ input cambiato dal verificatore rifiutato (52.692996ms)
+✔ timeout registrato come fallimento (35.346282ms)
+✔ dipendenze cicliche rifiutate (0.652415ms)
+✔ ricevuta corrotta non accettata (61.91307ms)
+✔ hook ICM blocca dipendenza obsoleta (87.925152ms)
+✔ metadata ICM incompleti rifiutati (2.003506ms)
+✔ installazione conserva proxy e hook, ripetibile (30.234966ms)
+✔ startup distingue configurazione GateGuard, opt-out, hook RTK autonomo e stato indeterminato (1.863074ms)
+✔ dry run senza modifiche (12.585412ms)
+✔ conflitto personalizzato non sovrascritto (3.715673ms)
+✔ comandi utente restano nel coordinatore (0.713638ms)
+✔ worker di sviluppo ha scrittura e test (0.333144ms)
+✔ CAPABILITY citata in codice non cambia il tipo (8.198386ms)
+✔ upgrade kit precedente e deduplica scope hook (78.79043ms)
+✔ an enabled ECC plugin registered for this project is reused without another checkout (154.103952ms)
+✔ ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce (1.80718ms)
+﹣ installer migra i file gestiti della versione precedente (2.54221ms) # Revisione di partenza assente dal clone
+✔ lock impedisce verifiche concorrenti (0.778066ms)
+✔ routing CLAUDE personalizzato non duplicato (5.368139ms)
+✔ installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli (24.454773ms)
+✔ installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati (28.585553ms)
+✔ installer segnala un override del wrapper senza cancellarlo (12.136555ms)
+✔ install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore (20.19602ms)
+✔ un hook RTK autonomo del progetto viene tolto e l’installazione riesce con GateGuard (12.554355ms)
+✖ delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging (56.046979ms)
+✖ recezione senza match e test divenuti obsoleti non validano il diff (30.745652ms)
+✔ piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti (29.408547ms)
+✔ handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti (85.863752ms)
+✔ avvio aggiorna i profili ECC validati senza cambiare le regole locali (34.405675ms)
+✔ GateGuard conserva il diniego originale, propaga gli errori e rispetta l’opt-out (0.624353ms)
+✔ la registrazione ordinata sostituisce il vecchio hook locale e sopravvive a una reinstallazione (45.477582ms)
+﹣ la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) (0.040131ms) # Solo Windows.
+✔ ECC nativo: il guard reale nega Bash e Skill senza host attendibile (144.06135ms)
+✔ esecuzione test protetta: senza host attendibile la delega è negata e il test non parte (33.003837ms)
+ℹ tests 350
+ℹ suites 0
+ℹ pass 338
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 20677.420118
+
+✖ failing tests:
+
+test at tests/isolation-boundary.test.cjs:110:1
+✖ F03 T08: cartella della copia sostituita da un link esterno negata (264.471647ms)
+  AssertionError [ERR_ASSERTION]: Delega precedente: revoca non verificabile. (FV_UNCERTAIN)
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  + }
+  - null
+  
+      at allowed (/workspace/scratch/c50807a71934/Integrated/tests/isolation-boundary.test.cjs:78:29)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-boundary.test.cjs:115:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-boundary.test.cjs:125:1
+✖ F03 T08: file sostituito da un link esterno dopo il permesso, review rifiuta e la sentinella resta immutata (214.482012ms)
+  AssertionError [ERR_ASSERTION]: Delega precedente: revoca non verificabile. (FV_UNCERTAIN)
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  + }
+  - null
+  
+      at allowed (/workspace/scratch/c50807a71934/Integrated/tests/isolation-boundary.test.cjs:78:29)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-boundary.test.cjs:130:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-boundary.test.cjs:146:1
+✖ F03 T09: modulo di isolamento sparito dopo l'ammissione, il comando non gira sull'host (249.113971ms)
+  AssertionError [ERR_ASSERTION]: Delega precedente: revoca non verificabile. (FV_UNCERTAIN)
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  + }
+  - null
+  
+      at allowed (/workspace/scratch/c50807a71934/Integrated/tests/isolation-boundary.test.cjs:78:29)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-boundary.test.cjs:154:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-candidate.test.cjs:107:1
+✖ V10a senza isolamento: piano senza chiave isolation, Edit sul file reale ammesso (217.63621ms)
+  AssertionError [ERR_ASSERTION]: Delega precedente: revoca non verificabile. (FV_UNCERTAIN)
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  + }
+  - null
+  
+      at allowed (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:89:29)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:113:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-candidate.test.cjs:116:1
+✖ V10b isolamento: Edit sul file reale negato, nella copia candidata ammesso; la copia è fuori dal repo e senza .env (349.437344ms)
+  AssertionError [ERR_ASSERTION]: Delega precedente: revoca non verificabile. (FV_UNCERTAIN)
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  + }
+  - null
+  
+      at allowed (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:89:29)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:124:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-candidate.test.cjs:223:1
+✖ remove cancella solo i file di spec.files nella copia (369.153788ms)
+  AssertionError [ERR_ASSERTION]: Delega precedente: revoca non verificabile. (FV_UNCERTAIN)
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  + }
+  - null
+  
+      at allowed (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:89:29)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:236:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-candidate.test.cjs:598:1
+✖ D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non ammessi) (213.439873ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /caratteri non ammessi/. Input:
+  
+  'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/isolation-candidate.test.cjs:603:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: /caratteri non ammessi/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/routing.test.cjs:681:1
+✖ delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging (56.046979ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/Integrated/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/Integrated/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/Integrated/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/routing.test.cjs:703:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/routing.test.cjs:730:1
+✖ recezione senza match e test divenuti obsoleti non validano il diff (30.745652ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/Integrated/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/Integrated/.claude/routing/formal/effects.cjs:74:9)
+      at authorize (/workspace/scratch/c50807a71934/Integrated/.claude/routing/delivery.cjs:527:35)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/routing.test.cjs:736:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }

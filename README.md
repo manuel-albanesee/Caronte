@@ -104,7 +104,7 @@ The first session builds the local search index in the background. This can take
 
 Run `git pull --ff-only` in the **Caronte clone**. The next `caronte start` in an installed project picks up the new revision. To apply it immediately and update managed dependencies, close active sessions and run `caronte update` in the **target project**.
 
-To put the project files back as they were before the last installation, run `caronte rollback` in the project; add `--dry-run` to preview it. Codes and limits are in [Formal checks (Italian)](docs/Caronte_Formale.md).
+The `caronte rollback` command is temporarily suspended to prevent restores concurrent with the runtime. Details and limits are in [Formal checks (Italian)](docs/Caronte_Formale.md).
 
 ## Documentation
 

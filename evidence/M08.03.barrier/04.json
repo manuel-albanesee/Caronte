@@ -1,0 +1,21 @@
+{
+  "id": "M08.03.04",
+  "base": "692cfea04280b2f1f8ae363cdcb83a266e8b4d84",
+  "status": "partial",
+  "result": "Nessun kit precedente avviato; avvio e diniego su versione ripristinata restano pendenti.",
+  "commands": [
+    "node --test --test-reporter=tap tests/m0803-barrier.test.cjs tests/m0803-rollback-gap.test.cjs",
+    "node --test --test-reporter=tap --test-name-pattern=rollback tests/install-distribution.test.cjs"
+  ],
+  "observed": "8 e 2 test passati; 0 falliti, 0 saltati nelle selezioni; test a due processi e SIGKILL inclusi.",
+  "sha256": {
+    "formal/experiments/maintenance/barrier.cjs": "d513ff174dda62e43e65b8729ff1ca4c03c9e4733ca3324bee4b540160e9d6e5",
+    "tests/m0803-barrier.test.cjs": "732e0a82312dde68c2acf3f15a30da2984d2c27f05b39e705b906a0ae0549665",
+    "tests/fixtures/m0803/child.cjs": "528e8fc3518465509ce27408dfd7092c188b79e184b40b7740e3c2cd77511e90",
+    "tests/m0803-rollback-gap.test.cjs": "cdaae1f29b20a3b8ca3af5b19a5736e77643f32cde7c7bcd1a8f6e7a51cb54f3",
+    "rollback.cjs": "eb8167964d33ead36217f920de78c2571f9347869343c48dfeaa3cf8992b4396",
+    "evidence/M08.03.barrier/README.md": "38870a590b29ac48cddde90f94cb57dfbde20e08880edf3cc25ab0c8604ac0c2",
+    "evidence/M08.03.barrier/test.log": "9a9b8210725beaad1f5bac92970b44dd3886bd419605e9753dad7444ad3844d6",
+    "evidence/M08.03.barrier/distribution.log": "5ee197a16456e750b6d347ec0e7f78ee3176ce19cb1ca04801753e1185fd3d1d"
+  }
+}

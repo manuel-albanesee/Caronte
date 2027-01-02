@@ -1,0 +1,248 @@
+✔ (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent (6808.260937ms)
+✔ (1b) hook: non worker passa con stdout vuoto, worker in errore e stdin illeggibile negati (301.163426ms)
+✔ (2) strumenti di scrittura MCP, WebFetch e WebSearch negati (806.579977ms)
+✔ (3) policy FSR in isolamento con guard host simulato (2833.149671ms)
+✔ (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti (7412.48344ms)
+✔ (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti (1632.97258ms)
+✔ (6) agent ECC nativo: strumenti ignoti e protetti negati senza host attendibile (615.439573ms)
+✔ (7) nessuna cartella residua in os.tmpdir() (101.908794ms)
+✔ (D2) Read di file di credenziali negato, file normale ammesso (4.546922ms)
+✔ (D3) Grep e Glob verso .git negati, pattern legittimi ammessi (7.771096ms)
+✔ (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi (7.996747ms)
+✔ (1) ptc_run del coordinatore e sempre negato con ptc_scope, anche con reads 0, in nativeFlow e senza stato (44.114589ms)
+✔ (2) ptc_validate non e mai negato dal budget e non costa (31.124501ms)
+✔ (3) i record di calls.jsonl valgono 1 lettura ciascuno, anche con 30 chiamate interne (CLI via Bash e Read) (81.148811ms)
+✔ (4) worker non isolati ricerca-haiku ed Explore: ptc_run e ptc_validate ammessi (316.759706ms)
+✔ (5) con isolamento strict ptc_run e ptc_validate sono negati ai worker (313.743537ms)
+✔ (6) mcp__ptc__altro e negato con e senza strict (331.357902ms)
+✔ (7) il hook non emette mai additionalContext ne deny sotto soglia (nessun suggerimento) (31.204097ms)
+✔ (8) il matcher del sample intercetta ptc_run, Read, Bash e non ptc_validate; install lo propaga identico (32.910163ms)
+✔ (9) il messaggio di readBudgetError dice che il coordinatore non usa ptc_run (30.63729ms)
+✔ (10) tabella agent x tool: ammessi i lettori senza Bash, negati gli altri con il testo esatto (2397.324324ms)
+✔ (11) in strict ptc_run e ptc_validate sono negati a tutti i tipi (2478.17818ms)
+✔ (12) nessun agent con Bash dichiara mcp__ptc__ nel frontmatter (0.720729ms)
+✔ (13) il confine del budget e esatto: con reads 24 la Read che porta a 25 e ammessa, la successiva e negata (28.537269ms)
+✔ (14) enforceWorker in-process: testi esatti dei dinieghi PTC e ricaduta sui controlli successivi (11.4018ms)
+✔ guard reale nega PTC senza host attendibile, senza eseguire il tool (70.760982ms)
+✔ policy: nessuna soglia numerica di letture nelle fonti della regola (2.650773ms)
+✔ policy: ptc_run e ptc_validate danno lo stesso errore, senza I/O ne log (3.938358ms)
+✔ T21: ptc_validate non legge file del progetto (0.326923ms)
+✔ T03: "${id}" letterale al posto di {"ref":"id"} da E_REF con suggerimento (0.441997ms)
+✔ T03: il suggerimento contiene esattamente l'id riferito, anche per id diversi e alias as (0.793989ms)
+✔ T03: un vero riferimento e valori null, numerici o booleani in args non sollevano la diagnostica (0.665375ms)
+✔ T03: id sconosciuto o stringa dentro un testo piu lungo restano letterali (0.365963ms)
+✔ regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati (2.056706ms)
+✔ brief corretto e CRLF (1.1451ms)
+✔ rifiuta placeholder TODO (0.368897ms)
+✔ rifiuta placeholder TBD (0.148535ms)
+✔ rifiuta placeholder ... (0.141954ms)
+✔ rifiuta placeholder <da compilare> (0.113521ms)
+✔ rifiuta placeholder N/A (0.100602ms)
+✔ rifiuta campo mancante (0.178159ms)
+✔ rifiuta duplicato reale (0.184469ms)
+✔ rifiuta ordine errato (0.274976ms)
+✔ rifiuta vuoto e nessuno obbligatorio (0.206191ms)
+✔ etichette dentro fence conservate (0.336408ms)
+✔ fence annidati con lunghezza diversa (0.15871ms)
+✔ fence tilde e righe indentate (0.185981ms)
+✔ fence aperto rifiutato (0.110647ms)
+✔ metadata citati non attivi (0.912548ms)
+✔ metadata duplicati rifiutati (0.333304ms)
+✔ file esistente con spazi e unicode (15.89148ms)
+✔ file assente e path esterno rifiutati (6.844477ms)
+✔ INPUT_FILES schema errato rifiutato (3.329208ms)
+✔ stesso controllo ogni modello e depth (23.71163ms)
+✔ Task validato, altri tool fuori scope (11.122808ms)
+✔ worker lettore non riceve capability write (3.302668ms)
+✔ stdin malformato negato con JSON valido (126.014504ms)
+✔ SubagentStart propaga la procedura (75.952537ms)
+✖ ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill (703.179712ms)
+✖ ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin (137.613156ms)
+✔ l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo (44.446511ms)
+✔ install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration (391.242824ms)
+✔ a working Headroom environment is reused even if its version differs from the fresh install (5.554428ms)
+✔ install-project skips the Headroom checkout when the CLI is already on PATH (351.081449ms)
+✔ Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download (134.324652ms)
+✔ caronte start launches Headroom directly and forwards Claude options (1621.271625ms)
+✔ l’aggiornamento ignora i settings locali del clone di Caronte (48.273566ms)
+✔ la copia del kit non segue i symlink annidati verso il file reale (0.999319ms)
+✔ fase successiva bloccata prima del check (1.653518ms)
+✔ ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa (83.384482ms)
+✔ due fasi e ripresa in nuovo processo (216.272538ms)
+✔ invalida input/contratto/output input.txt (129.704048ms)
+✔ invalida input/contratto/output contract-a.md (172.5729ms)
+✔ invalida input/contratto/output out-a.txt (133.408156ms)
+✔ invalida input/contratto/output verify.cjs (137.221982ms)
+✔ cambio comando invalida (69.262765ms)
+✔ test fallito elimina vecchio pass (124.467823ms)
+✔ output mancante non puo passare (64.302439ms)
+✔ input assente blocca gate (3.158234ms)
+✔ input cambiato dal verificatore rifiutato (65.472676ms)
+✔ timeout registrato come fallimento (35.311489ms)
+✔ dipendenze cicliche rifiutate (0.739778ms)
+✔ ricevuta corrotta non accettata (75.646226ms)
+✔ hook ICM blocca dipendenza obsoleta (79.164924ms)
+✔ metadata ICM incompleti rifiutati (2.429129ms)
+✔ installazione conserva proxy e hook, ripetibile (19.15623ms)
+✔ startup distingue configurazione GateGuard, opt-out, hook RTK autonomo e stato indeterminato (0.950836ms)
+✔ dry run senza modifiche (6.06451ms)
+✔ conflitto personalizzato non sovrascritto (1.051137ms)
+✔ comandi utente restano nel coordinatore (0.196858ms)
+✔ worker di sviluppo ha scrittura e test (0.13931ms)
+✔ CAPABILITY citata in codice non cambia il tipo (3.868738ms)
+✔ upgrade kit precedente e deduplica scope hook (23.402058ms)
+✔ an enabled ECC plugin registered for this project is reused without another checkout (136.736063ms)
+✔ ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce (1.649251ms)
+﹣ installer migra i file gestiti della versione precedente (2.86717ms) # Revisione di partenza assente dal clone
+✔ lock impedisce verifiche concorrenti (0.816654ms)
+✔ routing CLAUDE personalizzato non duplicato (4.595541ms)
+✔ installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli (21.462865ms)
+✔ installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati (19.419918ms)
+✔ installer segnala un override del wrapper senza cancellarlo (13.038402ms)
+✔ install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore (16.414701ms)
+✔ un hook RTK autonomo del progetto viene tolto e l’installazione riesce con GateGuard (12.001544ms)
+✖ delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging (54.029319ms)
+✖ recezione senza match e test divenuti obsoleti non validano il diff (38.407535ms)
+✖ piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti (23.537973ms)
+✔ handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti (85.493302ms)
+✔ avvio aggiorna i profili ECC validati senza cambiare le regole locali (34.545944ms)
+✔ GateGuard conserva il diniego originale, propaga gli errori e rispetta l’opt-out (0.886909ms)
+✔ la registrazione ordinata sostituisce il vecchio hook locale e sopravvive a una reinstallazione (42.32417ms)
+﹣ la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) (0.044487ms) # Solo Windows.
+✔ (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti (166.10458ms)
+✔ (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato (461.148209ms)
+✔ (c) ogni altro agent e negato per WebFetch/WebSearch, con e senza isolamento (2197.460366ms)
+✔ (d) limiti di input per ricerca-web-haiku in isolamento (1556.269176ms)
+✔ (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento (1611.044886ms)
+✔ (f) il coordinatore (senza agent_id) non e toccato dalla regola web (251.330569ms)
+✔ (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura (229.621519ms)
+✔ (h) il profilo e il solo agent con strumenti web, con tools esatti (0.690372ms)
+✔ (i) nessuna cartella residua in os.tmpdir() (77.940446ms)
+✔ guard reale nega WebSearch senza host attendibile, senza chiamare provider (65.577274ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 114
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 20640.426849
+
+✖ failing tests:
+
+test at tests/routing.test.cjs:138:1
+✖ ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill (703.179712ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - ''
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:159:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing.test.cjs:173:1
+✖ ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin (137.613156ms)
+  AssertionError [ERR_ASSERTION]: Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  + }
+  - ''
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:184:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.' },
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing.test.cjs:670:1
+✖ delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging (54.029319ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/RouteLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:692:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/routing.test.cjs:719:1
+✖ recezione senza match e test divenuti obsoleti non validano il diff (38.407535ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at authorize (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/delivery.cjs:521:35)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:725:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/routing.test.cjs:737:1
+✖ piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti (23.537973ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /REVIEW_ID/. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:745:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/RouteLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/RouteLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at /workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:745:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/RouteLegacy/tests/routing.test.cjs:745:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /REVIEW_ID/,
+    operator: 'throws',
+    diff: 'simple'
+  }

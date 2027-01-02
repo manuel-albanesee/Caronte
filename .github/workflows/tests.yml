@@ -99,6 +99,11 @@ jobs:
           key: formal-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/formal-tools/formal-tools.cjs') }}
       - run: node tools/formal-tools/formal-tools.cjs install
       - run: node --test tests/*.test.cjs
+      - name: Verifica obbligatoria lifecycle multi-UID Linux
+        if: runner.os == 'Linux'
+        run: |
+          docker version
+          CARONTE_REQUIRE_LIFECYCLE_CI=1 node --test tests/m03-lifecycle-transport.test.cjs tests/m03-admission-publication-docker.test.cjs
   formal:
     strategy:
       fail-fast: false

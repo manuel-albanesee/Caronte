@@ -13,7 +13,12 @@ test.after(() => fs.rmSync(process.env.CLAUDE_CONFIG_DIR, { recursive: true, for
 
 const real = path.resolve(__dirname, '..');
 const extra = ['tools/ub-quality/ub-quality.cjs', 'tools/ub-quality/bail-runner.cjs', 'docs/Caronte_Autopilota.md',
-  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md'];
+  'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'docs/Caronte_Formale.md',
+  'formal/synthesis/check.cjs', 'formal/synthesis/reservation-check.cjs', 'formal/synthesis/budget-enumerate.cjs',
+  'formal/synthesis/reservation.cjs', 'formal/synthesis/translation.cjs', 'formal/synthesis/core.cjs',
+  'formal/synthesis/replay.cjs', 'formal/synthesis/b01.cjs', 'formal/synthesis/obligations.cjs',
+  'formal/synthesis/spec.cjs', 'formal/synthesis/b01-source.json', 'formal/synthesis/scope.json',
+  'evidence/F01.02.04/snapshot.json'];
 const delivery = '.claude/routing/delivery.cjs';
 const sha = buffer => crypto.createHash('sha256').update(buffer).digest('hex');
 
@@ -36,6 +41,11 @@ function kitCopy(t) {
     const from = path.join(real, name);
     const wanted = (name.endsWith('.cjs') || name === 'previous-files.json' || name === 'CLAUDE.md') && fs.statSync(from).isFile();
     if (wanted || ['.claude', 'tools', 'docs'].includes(name)) copyContent(from, path.join(dir, name));
+  }
+  for (const rel of extra.filter(name => name.startsWith('formal/') || name.startsWith('evidence/'))) {
+    const target = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    copyContent(path.join(real, rel), target);
   }
   return dir;
 }
@@ -66,10 +76,37 @@ test('A11 snapshotAt include gli asset extra dalla revisione git', t => {
   git('add', '-A');
   git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base');
   const code = `const s=require(${JSON.stringify(path.join(kit, 'auto-update.cjs'))}).snapshotAt(process.argv[1]);` +
-    'process.stdout.write(JSON.stringify([...s.files.keys()]))';
+    'process.stdout.write(JSON.stringify(Object.fromEntries([...s.files].filter(([p])=>' + JSON.stringify(extra) + '.includes(p)).map(([p,b])=>[p,b.toString("base64")]))))';
   const out = execFileSync(process.execPath, ['-e', code, git('rev-parse', 'HEAD')], { cwd: kit }).toString();
   const files = JSON.parse(out);
-  for (const rel of extra) assert.ok(files.includes(rel), rel);
+  for (const rel of extra) {
+    assert.ok(Object.hasOwn(files, rel), rel);
+    assert.deepEqual(Buffer.from(files[rel], 'base64'), read(kit, rel), rel);
+  }
+});
+
+test('A11b installazione e aggiornamento automatico applicano i byte delle due revisioni', t => {
+  const kit = kitCopy(t), root = temporary(t, 'kit extra upgrade-');
+  const git = (...args) => execFileSync('git', args, { cwd: kit, stdio: 'pipe' }).toString().trim();
+  const forbidden = ['formal/synthesis/scope-v2.json', 'formal/experiment/private.json', 'evidence/F01.02.04/private.json'];
+  for (const rel of forbidden) { const file = path.join(kit, rel); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'private fixture'); }
+  git('init', '-q'); git('add', '-A');
+  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base');
+  const updater = require(path.join(kit, 'auto-update.cjs'));
+  const old = updater.snapshotAt(git('rev-parse', 'HEAD'));
+  updater.installFromCheckout(root, false, null, true);
+  for (const rel of extra) assert.deepEqual(read(root, rel), old.files.get(rel), rel);
+  for (const rel of forbidden) { assert.equal(old.files.has(rel), false, rel); assert.equal(fs.existsSync(path.join(root, rel)), false, rel); }
+  const changed = 'formal/synthesis/scope.json';
+  fs.appendFileSync(path.join(kit, changed), '\n');
+  git('add', changed); git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'update');
+  const next = updater.snapshotAt(git('rev-parse', 'HEAD'));
+  assert.notDeepEqual(next.files.get(changed), old.files.get(changed));
+  const result = updater.updateProject(root);
+  assert.equal(result.revision, next.revision);
+  assert.equal(updater.installedRevision(root), next.revision);
+  for (const rel of extra) assert.deepEqual(read(root, rel), next.files.get(rel), rel);
+  for (const rel of forbidden) { assert.equal(next.files.has(rel), false, rel); assert.equal(fs.existsSync(path.join(root, rel)), false, rel); }
 });
 
 test('A12 hash noti: la versione precedente degli asset del banco non genera conflitto', t => {
@@ -99,13 +136,14 @@ test('A12 hash noti: la versione precedente degli asset del banco non genera con
 
 // Chiusura transitiva dei require relativi degli asset extra .cjs/.js: restituisce i file non distribuiti.
 function undistributedRequires(root) {
-  const { extraAssets, kitAsset } = require(path.join(root, 'install.cjs'));
+  const { kitAsset } = require(path.join(root, 'install.cjs'));
   const pattern = /require\(\s*(['"])(\.\.?\/[^'"]*)\1\s*\)/g;
-  const queue = [...extraAssets].filter(rel => /\.(?:cjs|js)$/.test(rel) && fs.existsSync(path.join(root, rel)));
+  const queue = extra.filter(rel => /\.(?:cjs|js)$/.test(rel));
   const seen = new Set(queue);
   const problems = [];
   while (queue.length) {
     const from = queue.shift();
+    if (!fs.existsSync(path.join(root, from))) { problems.push(from + ' mancante'); continue; }
     const source = fs.readFileSync(path.join(root, from), 'utf8');
     for (const match of source.matchAll(pattern)) {
       const rel = path.posix.normalize(path.posix.join(path.posix.dirname(from), match[2]));
@@ -128,7 +166,9 @@ test('A13 require relativi degli asset extra risolti in file distribuiti', t => 
 
 test('D1 modelli formali fuori dalla distribuzione del kit, strumenti dentro', () => {
   const { kitAsset } = require('../install.cjs');
-  for (const rel of ['formal/gate.cjs', 'formal/properties.json', 'tools/formal-tools/altro.cjs']) {
+  for (const rel of ['formal/gate.cjs', 'formal/properties.json', 'formal/synthesis/scope-v2.json',
+    'formal/synthesis/evidence.cjs', 'formal/synthesis/README-obligations.md', 'formal/synthesis/archive/private.json',
+    'evidence/F01.02.04/secret.json', 'evidence/F06.01.partial/01.json', 'tools/formal-tools/altro.cjs']) {
     assert.equal(kitAsset(rel), false, rel);
   }
 });

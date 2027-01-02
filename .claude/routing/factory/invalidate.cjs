@@ -48,3 +48,46 @@ function invalidatePersisted(file, expectedNodes, changed) {
 }
 module.exports.indexDocument = indexDocument;
 module.exports.invalidatePersisted = invalidatePersisted;
+
+// Diagnostic only. Callers must supply the complete property-to-stage mapping;
+// ICM remains authoritative for its own raw-byte stamps and verification rules.
+function projectSnapshot(root, manifest, bindings) {
+ const { loadRun, filePath } = require('../icm.cjs');
+ const { parseSpec } = require('../../../formal/synthesis/spec.cjs');
+ const { createHash } = require('node:crypto');
+ const run = loadRun(root, manifest);
+ if (!Array.isArray(bindings) || !bindings.length) throw Error('Mappatura proprietà mancante');
+ const stageIds = new Set(run.data.stages.map(s => s.id));
+ const props = new Set(), specs = new Set();
+ for (const b of bindings) {
+  if (!b || typeof b.property !== 'string' || !/^[\w.-]+$/.test(b.property) || props.has(b.property) || typeof b.specification !== 'string' || !Array.isArray(b.stages) || !b.stages.length || new Set(b.stages).size !== b.stages.length || b.stages.some(s => !stageIds.has(s))) throw Error('Mappatura proprietà non valida');
+  props.add(b.property); specs.add(b.specification);
+ }
+ if ([...stageIds].some(id => !bindings.some(b => b.stages.includes(id)))) throw Error('Fase senza proprietà');
+ const nodes = [], values = Object.create(null), inputs = new Set();
+ for (const s of run.data.stages) for (const p of [s.contract, ...s.inputs]) inputs.add(p);
+ for (const p of specs) if (!inputs.has(p)) throw Error('Specifica non dichiarata come input ICM');
+ for (const p of [...inputs].sort()) {
+  const id = (specs.has(p) ? 'spec:' : 'input:') + p;
+  const bytes = fs.readFileSync(filePath(run.root, p, true));
+  values[id] = specs.has(p) ? parseSpec(bytes.toString('utf8')).digest : createHash('sha256').update(bytes).digest('hex');
+  nodes.push({ id, kind: specs.has(p) ? 'specification' : 'input', dependsOn: [] });
+ }
+ for (const b of bindings) nodes.push({ id: 'property:' + b.property, kind: 'property', dependsOn: ['spec:' + b.specification] });
+ for (const s of run.data.stages) {
+  const deps = [...new Set([...[s.contract, ...s.inputs].map(p => (specs.has(p) ? 'spec:' : 'input:') + p), ...bindings.filter(b => b.stages.includes(s.id)).map(b => 'property:' + b.property), ...s.dependsOn.map(d => 'proof:' + d)])];
+  nodes.push({ id: 'task:' + s.id, kind: 'task', dependsOn: deps });
+  nodes.push({ id: 'proof:' + s.id, kind: 'proof', dependsOn: ['task:' + s.id] });
+ }
+ return { index: indexDocument(nodes), values, manifestDigest: require('../formal/config.cjs').digestOf(run.data) };
+}
+function diagnoseProject(indexFile, previous, current) {
+ const full = () => ({ fullRecompute: true, stale: (current?.index?.nodes || []).map(n => n.id).sort() });
+ try {
+  if (!previous || !current || previous.manifestDigest !== current.manifestDigest || canonicalize(previous.index) !== canonicalize(current.index) || canonicalize(Object.keys(previous.values).sort()) !== canonicalize(Object.keys(current.values).sort())) return full();
+  const changed = Object.keys(current.values).filter(k => previous.values[k] !== current.values[k]);
+  return invalidatePersisted(indexFile, current.index.nodes, changed);
+ } catch { return full(); }
+}
+module.exports.projectSnapshot = projectSnapshot;
+module.exports.diagnoseProject = diagnoseProject;

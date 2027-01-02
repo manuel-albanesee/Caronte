@@ -30,3 +30,30 @@ test('F06.03: indice assente, alterato, incoerente o link impone ricalcolo compl
  fs.unlinkSync(file); fs.symlinkSync('/etc/passwd', file); assert.equal(invalidatePersisted(file, graph, ['threshold']).fullRecompute, true);
  assert.equal(invalidatePersisted(file, null, ['threshold']).fullRecompute, true);
 });
+
+test('fixture ICM: file reali, specifica canonica e dipendenze dichiarate', t => {
+ const { projectSnapshot, diagnoseProject } = require('../.claude/routing/factory/invalidate.cjs');
+ const { loadRun, check, valid } = require('../.claude/routing/icm.cjs');
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'f0603-project-')); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+ const write = (p, value) => fs.writeFileSync(path.join(root, p), value);
+ const spec = { schemaVersion: 1, inputs: [], initialState: [], operations: ['reserve'], postconditions: [], frame: [], termination: { op: 'nat', value: 0 }, notes: 'prima' };
+ write('spec.json', JSON.stringify(spec)); write('independent.json', JSON.stringify(spec)); write('contract.md', 'contratto'); write('other.txt', 'altro'); write('out-a', 'a'); write('out-b', 'b'); write('out-c', 'c');
+ const stage = (id, inputs, dependsOn) => ({ id, contract: 'contract.md', inputs, outputs: ['out-' + id], dependsOn, verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } });
+ write('run.json', JSON.stringify({ version: 1, runId: 'fixture', stages: [stage('a', ['spec.json'], []), stage('b', [], ['a']), stage('c', ['other.txt', 'independent.json'], [])] }));
+ const binding = [{ property: 'limit', specification: 'spec.json', stages: ['a', 'b'] }, { property: 'independent', specification: 'independent.json', stages: ['c'] }];
+ // Two specifications and their input sets are explicitly separate; b depends on a.
+ const snap = () => projectSnapshot(root, 'run.json', binding), before = snap(), file = path.join(root, 'index.json');
+ write('index.json', JSON.stringify(before.index));
+ check(loadRun(root, 'run.json'), 'a'); assert.equal(valid(loadRun(root, 'run.json'), 'a').ok, true);
+ spec.notes = 'dopo'; write('spec.json', JSON.stringify(spec, null, 2));
+ assert.deepEqual(diagnoseProject(file, before, snap()), { fullRecompute: false, stale: [] });
+ assert.equal(valid(loadRun(root, 'run.json'), 'a').ok, false); // ICM hashes raw bytes.
+ spec.termination.value = 1; write('spec.json', JSON.stringify(spec));
+ const semantic = diagnoseProject(file, before, snap());
+ assert.equal(semantic.fullRecompute, false); assert.ok(semantic.stale.includes('property:limit')); assert.ok(semantic.stale.includes('proof:a')); assert.ok(semantic.stale.includes('proof:b')); assert.ok(!semantic.stale.includes('proof:c'));
+ spec.termination.value = 0; write('spec.json', JSON.stringify(spec)); write('other.txt', 'modificato');
+ assert.deepEqual(diagnoseProject(file, before, snap()).stale, ['input:other.txt', 'proof:c', 'task:c']);
+ fs.unlinkSync(file); assert.equal(diagnoseProject(file, before, snap()).fullRecompute, true);
+ write('index.json', JSON.stringify(before.index)); const bad = JSON.parse(fs.readFileSync(file)); bad.inverse['input:other.txt'] = []; write('index.json', JSON.stringify(bad));
+ assert.equal(diagnoseProject(file, before, snap()).fullRecompute, true);
+});

@@ -5,10 +5,11 @@ const { spawnSync } = require('node:child_process');
 test('pubblicazione host con stato privato e builder separato', { timeout: 120000 }, t => {
   if (process.platform !== 'linux') return t.skip('Richiede Linux');
   const probe = spawnSync('docker', ['--version'], { encoding: 'utf8' });
-  if (probe.error?.code === 'ENOENT') return t.skip('Docker non installato');
+  if (probe.error?.code === 'ENOENT' && !process.env.CARONTE_REQUIRE_LIFECYCLE_CI) return t.skip('Docker non installato');
   assert.equal(probe.status, 0, probe.stderr);
   const configured = process.env.CARONTE_REAL_Z3_TOOLS || process.env.CARONTE_FORMAL_TOOLS || path.join(os.homedir(), '.caronte', 'formal-tools');
-  if (!fs.existsSync(configured)) return t.skip('Strumenti formali non installati');
+  if (!fs.existsSync(configured) && !process.env.CARONTE_REQUIRE_LIFECYCLE_CI) return t.skip('Strumenti formali non installati');
+  assert.ok(fs.existsSync(configured), 'Strumenti formali richiesti per la prova CI');
   const tools = fs.realpathSync(configured), root = path.resolve(__dirname, '..');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'admission-gitconfig-'));
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
@@ -26,4 +27,7 @@ test('pubblicazione host con stato privato e builder separato', { timeout: 12000
   { encoding: 'utf8', timeout: 115000 });
   assert.equal(result.status, 0, `${result.error || ''}\n${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /protected-publication: ok/);
+  assert.match(result.stdout, /budget-crash-replay: ok/);
+  assert.match(result.stdout, /lifecycle-host-transition: ok/);
+  assert.match(result.stdout, /recovery-faults: ok/);
 });

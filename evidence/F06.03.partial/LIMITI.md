@@ -1,0 +1,7 @@
+# F06.03 — invalidazione diagnostica
+
+Il grafo usa manifest ICM validato, input e contratti dichiarati, dipendenze di fase e mappatura esplicita proprietà-specifica-fasi fornita dal chiamante. Il parser effettivo `formal/synthesis/spec.cjs` calcola l'identità semantica, escludendo le note. I nodi proof rappresentano dipendenze diagnostiche, non attestazioni. I file e l'indice sono solo letti; il modulo non scrive prove, non concede autorità e non modifica il gate. L'assenza o incoerenza dell'indice restituisce la richiesta di ricalcolo completo, senza avviarlo.
+
+La completezza della mappatura e dello snapshot precedente non è autenticata; input di verifica, policy, output e ricevute ICM non sono integralmente modellati. La separazione tra funzioni richiede dipendenze effettivamente complete e specifiche distinte, non può essere inferita dalla sola assenza di un arco. Una modifica editoriale non cambia l'identità semantica nella diagnosi ma ICM usa digest dei byte e invalida comunque la propria ricevuta. I risultati diagnostici non devono essere usati per mantenere valide o autorizzare ricevute ICM.
+
+Restano necessari inventario e storage host protetti, provenienza e completezza verificate del grafo e dello snapshot, raccolta di tutte le dipendenze ICM, ricalcolo effettivo e integrazione con gate e prerequisiti F06.01/F06.02. Cambi concorrenti possono verificarsi tra lettura e uso. Non è disponibile un risultato di produzione o un criterio di uscita pienamente soddisfatto.

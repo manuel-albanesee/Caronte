@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: decision, generation and revision are checked under lock; completed IDs survive restart
+ok 1 - decision, generation and revision are checked under lock; completed IDs survive restart
+  ---
+  duration_ms: 103.770276
+  type: 'test'
+  ...
+# Subtest: two processes cannot begin the same operation
+ok 2 - two processes cannot begin the same operation
+  ---
+  duration_ms: 116.833216
+  type: 'test'
+  ...
+# Subtest: real authority guard fails closed without protected host registry
+ok 3 - real authority guard fails closed without protected host registry
+  ---
+  duration_ms: 7.793905
+  type: 'test'
+  ...
+# Subtest: la barriera separata nega nuovi grant e snapshot finché esistono grant o budget incerti
+ok 4 - la barriera separata nega nuovi grant e snapshot finché esistono grant o budget incerti
+  ---
+  duration_ms: 8.599328
+  type: 'test'
+  ...
+# Subtest: stato corrotto, permessi deboli e lock residuo falliscono chiusi
+ok 5 - stato corrotto, permessi deboli e lock residuo falliscono chiusi
+  ---
+  duration_ms: 0.750634
+  type: 'test'
+  ...
+# Subtest: processi reali coordinano ammissione e sospensione e crash conserva il blocco
+ok 6 - processi reali coordinano ammissione e sospensione e crash conserva il blocco
+  ---
+  duration_ms: 133.700865
+  type: 'test'
+  ...
+# Subtest: budget incerto nega snapshot anche quando il grant è chiuso
+ok 7 - budget incerto nega snapshot anche quando il grant è chiuso
+  ---
+  duration_ms: 1.205681
+  type: 'test'
+  ...
+# Subtest: la barriera separata non coordina il lock reale del ledger: corsa riproducibile
+ok 8 - la barriera separata non coordina il lock reale del ledger: corsa riproducibile
+  ---
+  duration_ms: 90.356918
+  type: 'test'
+  ...
+# Subtest: rollback refuses unknown reservation and leaves kit and ledger unchanged
+ok 9 - rollback refuses unknown reservation and leaves kit and ledger unchanged
+  ---
+  duration_ms: 23.286399
+  type: 'test'
+  ...
+# Subtest: unreadable newer grant schema fails closed before touching files
+ok 10 - unreadable newer grant schema fails closed before touching files
+  ---
+  duration_ms: 3.762592
+  type: 'test'
+  ...
+# Subtest: legacy Git and non-Git projects cannot bypass the barrier, including dry runs
+ok 11 - legacy Git and non-Git projects cannot bypass the barrier, including dry runs
+  ---
+  duration_ms: 4.485484
+  type: 'test'
+  ...
+# Subtest: unknown ledger schema cannot permit restore or deletion
+ok 12 - unknown ledger schema cannot permit restore or deletion
+  ---
+  duration_ms: 8.064871
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 310.873434

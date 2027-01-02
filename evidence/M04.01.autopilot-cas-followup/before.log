@@ -1,0 +1,32 @@
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (102.490489ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.638026
+
+✖ failing tests:
+
+test at tests/autopilot-v2.test.cjs:560:1
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (102.490489ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unknown'
+  - 'cancelled'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/AutopilotNext/tests/autopilot-v2.test.cjs:582:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'cancelled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

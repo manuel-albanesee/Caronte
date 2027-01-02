@@ -14,8 +14,7 @@ test('due profili distinti passano stage, routing e authorize in fixture indipen
   for (const profile of ['implementazione-sonnet', 'implementazione-haiku']) {
     const r = repo();
     fs.cpSync(path.join(ROOT, '.claude/agents'), path.join(r.root, '.claude/agents'), { recursive: true });
-    fs.mkdirSync(path.join(r.root, '.claude/routing'), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, '.claude/routing/policy.json'), path.join(r.root, '.claude/routing/policy.json'));
+    put(r.root, '.claude/routing/policy.json', fs.readFileSync(path.join(ROOT, '.claude/routing/policy.json'), 'utf8'));
     const spec = { profile, files: ['src/a.js'], tests: [{ runner: 'node', file: 'tests/a.test.cjs', because: 'test della modifica' }] };
     const plan = delivery.loadPlan(r.root, delivery.plan(r.root, spec).id);
     put(r.root, 'contract.md', 'contratto\n');

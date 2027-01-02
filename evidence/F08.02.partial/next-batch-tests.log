@@ -1,0 +1,108 @@
+✔ F10 T27: approvazione registrata con policy, worktree, revisione e senza evento (46.835598ms)
+✔ F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo (106.307715ms)
+✔ F10 T27: configurazione formale locale cambiata ferma l'autopilota (52.283043ms)
+✔ F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano (55.769677ms)
+✔ F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo (86.045312ms)
+✔ F10 T27: stato copiato in un altro worktree non autorizza (51.441231ms)
+✔ F10 T27: stato di una versione futura non continua (39.393301ms)
+✔ F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto (405.147953ms)
+✔ F10 T28: due Stop dello stesso evento danno una sola continuazione (33.546342ms)
+✔ F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo (52.675285ms)
+✔ F10 T28: prompt umano durante lo Stop vince sulla continuazione (42.423896ms)
+✔ F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione (92.604916ms)
+✔ F10 T32: commitIf con revisione o stopEpoch vecchi non scrive (49.995453ms)
+✔ F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1 (38.915429ms)
+✔ F10 T32: errore interno mette in pausa e non continua (30.953202ms)
+✔ F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma (123.327634ms)
+✔ F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile (43.454603ms)
+✔ F10 T32: la migrazione da v1 azzera revisione e fermate e non tocca il resto (0.166952ms)
+✔ F10 T27: cinque file non tracciati sono elencati tutti, senza «e altri» (12.494765ms)
+✔ F10 T27: un uuid che non è testo, o vuoto, vale come transcript ambiguo (57.865852ms)
+✔ F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo (54.635715ms)
+✔ F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta (77.072282ms)
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (41.118546ms)
+✔ F10 T29: righe ripetute dello stesso messaggio contate una volta (0.151418ms)
+✔ inventario indipendente copre ogni caso, modello e mutante del registro (7.16574ms)
+✔ B01 reale: verifica, modifica e mutante non riusano il vecchio risultato (404.78579ms)
+✔ evidenze duplicate o riutilizzate, verificatore ignoto e solver assente sono distinti (71.155719ms)
+✔ ogni riferimento e artefatto invalida deterministically; il riuso su un mutante è rifiutato (10.703541ms)
+✔ requirements remain per property and obligation; metadata never grants authority (12.101973ms)
+✔ refutations and inconclusive states block even alongside matching entries (4.019219ms)
+✔ actual file and artifact substitutions are detected on each diagnostic check (4.320894ms)
+✔ F07.03: riuso e revoca nella sola simulazione locale (3.419994ms)
+✔ F07.03: Z3 reale confronto intervallo e mutante sui bordi (146.441374ms)
+✔ F07.03: catalogo protetto su disco, approvazione separata e revoca persistente (85.915044ms)
+✔ F07.03: lock residuo fallisce chiuso e catalogo sostituito è rifiutato (61.037231ms)
+✔ F07.03: processi distinti serializzano uso e revoca; crash lascia lock chiuso (170.072145ms)
+✖ F07.03: isolamento Linux multi UID, approvazione admin e rifiuto worker (4.386613ms)
+✔ effetti noti e ignoti sono classificati per capacità (1.76151ms)
+✔ effetti protetti richiedono policy valida e verificatore; lettura resta disponibile (0.717474ms)
+✔ authorize si arresta prima della prenotazione quando la policy nega (15.701848ms)
+✔ worker in degrado non avvia modifiche o shell (1.056485ms)
+✔ off e observe non prenotano quote né iniziano effetti protetti (18.757903ms)
+✔ la diagnosi degradata ammette solo i tre strumenti di lettura verificati (0.256096ms)
+✔ un percorso host sotto il controllo dello stesso utente non è fidato (0.595288ms)
+✔ la catena non può eseguire setup o recovery amministrativi e il drain resta disponibile (9.962293ms)
+✔ letture worker non invocano la guardia revocante; gli effetti ignoti restano protetti (0.591813ms)
+✔ letture reali in degrado non creano stato di routing (23.896962ms)
+✔ F09 T01: nessun diniego della base diventa permesso (575.776032ms)
+✔ F09 T01: ogni permesso della base revocato ora è elencato con motivo (0.257449ms)
+✔ F09 T01: ogni voce di REVOCATI è osservata davvero (0.203738ms)
+✔ F09 T01: la fixture non è vuota e corrisponde alle righe (0.367465ms)
+✔ F09 T01: il comparatore segnala un diniego diventato permesso sintetico (0.798335ms)
+✔ trasporto lifecycle: credenziali kernel e framing (36.531063ms)
+﹣ trasporto lifecycle: runner, worker e orchestratore con UID reali distinti (1.565373ms) # Docker non installato
+ℹ tests 54
+ℹ suites 0
+ℹ pass 51
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1759.931655
+
+✖ failing tests:
+
+test at tests/autopilot-v2.test.cjs:560:1
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (41.118546ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unknown'
+  - 'cancelled'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/autopilot-v2.test.cjs:582:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'cancelled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/f0703-protected-docker.test.cjs:4:1
+✖ F07.03: isolamento Linux multi UID, approvazione admin e rifiuto worker (4.386613ms)
+  AssertionError [ERR_ASSERTION]: Error: spawnSync docker ENOENT
+  undefined
+  undefined
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/Integrated/tests/f0703-protected-docker.test.cjs:9:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

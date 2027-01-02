@@ -1,0 +1,63 @@
+✔ interprete controlla frontiera, input e getter (1.276057ms)
+✖ il file letto viene ricontrollato e la mutazione della soglia è rilevata (3.368317ms)
+✖ artefatto JS caricato e interprete concordano con reserve su stati concreti (1.232211ms)
+✔ projection tracks open quota, spent, suspension and compacted records (21.089329ms)
+✔ disk trace: process dies after reservation; retry, unknown, lower limit and overrun simulate abstract steps (103.071748ms)
+✔ seeded disk traces refine an independent bounded state machine after every step (2979.724415ms)
+✔ disk compaction preserves accounting and removes only oldest closed record (1625.802045ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4694.795512
+
+✖ failing tests:
+
+test at tests/f05-core.test.cjs:17:1
+✖ il file letto viene ricontrollato e la mutazione della soglia è rilevata (3.368317ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'equivalent-in-domain'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/LedgerNext/tests/f05-core.test.cjs:22:46)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'equivalent-in-domain',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/f05-core.test.cjs:27:1
+✖ artefatto JS caricato e interprete concordano con reserve su stati concreti (1.232211ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unavailable'
+  - 'equivalent-in-domain'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/LedgerNext/tests/f05-core.test.cjs:33:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unavailable',
+    expected: 'equivalent-in-domain',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

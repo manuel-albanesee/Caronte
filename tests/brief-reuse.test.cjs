@@ -72,7 +72,7 @@ function repo(t) {
   write(root, 'src.js', 'module.exports = 0;\n');
   write(root, 'tests/t.test.cjs', "require('node:test')('t', () => {});\n");
   write(root, '.icm/task/run.json', JSON.stringify({ version: 1, runId: 'test-w', stages: [
-    { id: 'a', contract: 'contract-a.md', inputs: ['input.txt'], outputs: ['src.js', 'tests/t.test.cjs'], dependsOn: [], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } },
+    { id: 'a', class: 'regressione', contract: 'contract-a.md', inputs: ['input.txt'], outputs: ['src.js', 'tests/t.test.cjs'], dependsOn: [], verify: { command: process.execPath, args: ['-e', 'process.exit(0)'] } },
   ] }));
   git('add', '.');
   git('commit', '-qm', 'base');
@@ -92,21 +92,33 @@ function reading() {
   return { tool_name: 'Agent', session_id: 's1', tool_input: { subagent_type: 'ricerca-haiku', prompt } };
 }
 
+// Fixture della sola policy di brief: nessuna esecuzione di tool protetti.
+function policyHost(t) {
+  const effects = require('../.claude/routing/formal/effects.cjs');
+  for (const method of ['ensureEffect', 'checkEffect']) {
+    const real = effects[method];
+    t.mock.method(effects, method, (root, name) => name === 'host.apply' ? undefined : real(root, name));
+  }
+}
 // ---------------------------------------------------------------- tramite validate / hookOutput
 test('T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita', (t) => {
+  policyHost(t);
   const r = repo(t);
   assert.throws(() => validate(delegate(r, 'LAVORO_LEGGERO: piccolo').event, r.root), { message: R1 + CITA });
 });
 test('T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima', (t) => {
+  policyHost(t);
   const r = repo(t);
   write(r.root, SEARCH, 'process.exit(0);\n');
   assert.throws(() => validate(delegate(r).event, r.root), { message: R1 + CERCA });
 });
 test('T3 RIUSO vuoto: R1', (t) => {
+  policyHost(t);
   const r = repo(t);
   assert.throws(() => validate(delegate(r, 'RIUSO:').event, r.root), { message: R1 + CITA });
 });
 test('T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput', (t) => {
+  policyHost(t);
   const r = repo(t);
   const out = hookOutput(JSON.stringify({ ...delegate(r, '```\nRIUSO: src/a.js#parseArgs\n```').event, cwd: r.root }), { ...process.env, CLAUDE_PROJECT_DIR: r.root });
   assert.ok(out && out.hookSpecificOutput && JSON.stringify(out).includes('Una delega di scrittura richiede RIUSO'));
@@ -117,10 +129,12 @@ test('T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null', (t) =>
   assert.equal(checkReuse({}, false, r.root), null);
 });
 test('T6 due righe RIUSO: duplicato', (t) => {
+  policyHost(t);
   const r = repo(t);
   assert.throws(() => validate(delegate(r, 'RIUSO: src/a.js\nRIUSO: tools/x.py').event, r.root), { message: 'Metadato duplicato: RIUSO' });
 });
 test('T21 registrazione di T18 in reuse.json accanto al piano', (t) => {
+  policyHost(t);
   const r = repo(t);
   const d = delegate(r, 'RIUSO: src/a.js#parseArgs');
   validate(d.event, r.root);
@@ -129,12 +143,14 @@ test('T21 registrazione di T18 in reuse.json accanto al piano', (t) => {
   assert.ok(fs.existsSync(path.join(r.state, d.id, 'plan.json')));
 });
 test('T21 registrazione di nessuno con motivo', (t) => {
+  policyHost(t);
   const r = repo(t);
   const d = delegate(r, 'RIUSO: nessuno: nessuna funzione nuova');
   validate(d.event, r.root);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(r.state, d.id, 'reuse.json'), 'utf8')), { scelta: 'nessuno', motivo: 'nessuna funzione nuova' });
 });
 test('T22 reuse-search.cjs non viene mai avviato dall\'hook', (t) => {
+  policyHost(t);
   const r = repo(t);
   const marker = path.join(r.root, 'marcatore.txt');
   write(r.root, SEARCH, `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'avviato');\n`);
@@ -280,4 +296,10 @@ test('recordReuse in Git: reviewId non valido o assente non scrive nulla', (t) =
 });
 test('parseReuseRef senza simbolo dà symbol null esatto', () => {
   assert.strictEqual(parseReuseRef('src/a.js').symbol, null);
+});
+
+test('guard reale rifiuta la delega scrivibile prima della registrazione RIUSO', t => {
+  const r = repo(t), d = delegate(r, 'RIUSO: src/a.js#parseArgs');
+  assert.throws(() => validate(d.event, r.root), { code: 'FV_WRITE_HOST_UNTRUSTED' });
+  assert.equal(fs.existsSync(path.join(r.state, d.id, 'reuse.json')), false);
 });

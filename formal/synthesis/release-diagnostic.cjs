@@ -40,4 +40,4 @@ function diagnose({ requirements, entries, current, historical } = {}) {
   return { allowed:false, code:'FV_RELEASE_UNATTESTED', historicalDiagnostic:decision.final,
     properties:rows, referencesAttested:false, effectsChecked:false };
 }
-module.exports = { diagnose };
+module.exports = { diagnose, diagnoseInventory: require('./release-inventory.cjs').diagnoseInventory };
