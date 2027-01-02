@@ -1,0 +1,149 @@
+{
+  "kind": "offline-local-only",
+  "rows": [
+    {
+      "caseId": "eval-budget-given",
+      "arm": "direct",
+      "family": "budget-admission",
+      "mode": "provided",
+      "requirement": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+      "budget": {
+        "attempts": 1,
+        "solverCalls": 1,
+        "solverTimeoutMs": 3000,
+        "tokenLimit": 1000,
+        "reviewLimitMs": 300000
+      },
+      "outcome": null,
+      "providerTokens": null,
+      "providerCost": null,
+      "reviewMs": null,
+      "attempts": null,
+      "solverCalls": null,
+      "proofMs": null,
+      "proofStatus": null,
+      "elapsedMs": null
+    },
+    {
+      "caseId": "eval-budget-given",
+      "arm": "hybrid",
+      "family": "budget-admission",
+      "mode": "provided",
+      "requirement": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+      "budget": {
+        "attempts": 1,
+        "solverCalls": 1,
+        "solverTimeoutMs": 3000,
+        "tokenLimit": 1000,
+        "reviewLimitMs": 300000
+      },
+      "outcome": null,
+      "providerTokens": null,
+      "providerCost": null,
+      "reviewMs": null,
+      "attempts": null,
+      "solverCalls": null,
+      "proofMs": null,
+      "proofStatus": null,
+      "elapsedMs": null
+    },
+    {
+      "caseId": "eval-budget-given",
+      "arm": "local",
+      "family": "budget-admission",
+      "mode": "provided",
+      "requirement": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+      "budget": {
+        "attempts": 1,
+        "solverCalls": 1,
+        "solverTimeoutMs": 3000,
+        "tokenLimit": 1000,
+        "reviewLimitMs": 300000
+      },
+      "outcome": "unsupported-contract",
+      "providerTokens": 0,
+      "providerCost": 0,
+      "reviewMs": null,
+      "attempts": 1,
+      "solverCalls": 0,
+      "proofMs": null,
+      "proofStatus": "not-run",
+      "elapsedMs": 0.23719800000000646
+    },
+    {
+      "caseId": "eval-budget-auto",
+      "arm": "direct",
+      "family": "budget-admission",
+      "mode": "auto",
+      "requirement": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+      "budget": {
+        "attempts": 1,
+        "solverCalls": 1,
+        "solverTimeoutMs": 3000,
+        "tokenLimit": 1000,
+        "reviewLimitMs": 300000
+      },
+      "outcome": null,
+      "providerTokens": null,
+      "providerCost": null,
+      "reviewMs": null,
+      "attempts": null,
+      "solverCalls": null,
+      "proofMs": null,
+      "proofStatus": null,
+      "elapsedMs": null
+    },
+    {
+      "caseId": "eval-budget-auto",
+      "arm": "hybrid",
+      "family": "budget-admission",
+      "mode": "auto",
+      "requirement": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+      "budget": {
+        "attempts": 1,
+        "solverCalls": 1,
+        "solverTimeoutMs": 3000,
+        "tokenLimit": 1000,
+        "reviewLimitMs": 300000
+      },
+      "outcome": null,
+      "providerTokens": null,
+      "providerCost": null,
+      "reviewMs": null,
+      "attempts": null,
+      "solverCalls": null,
+      "proofMs": null,
+      "proofStatus": null,
+      "elapsedMs": null
+    },
+    {
+      "caseId": "eval-budget-auto",
+      "arm": "local",
+      "family": "budget-admission",
+      "mode": "auto",
+      "requirement": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+      "budget": {
+        "attempts": 1,
+        "solverCalls": 1,
+        "solverTimeoutMs": 3000,
+        "tokenLimit": 1000,
+        "reviewLimitMs": 300000
+      },
+      "outcome": "unsupported-contract",
+      "providerTokens": 0,
+      "providerCost": 0,
+      "reviewMs": null,
+      "attempts": 1,
+      "solverCalls": 0,
+      "proofMs": null,
+      "proofStatus": "not-run",
+      "elapsedMs": 0.09786700000000792
+    }
+  ],
+  "limitations": [
+    "direct and hybrid provider unavailable",
+    "oracle is evaluator-side but not isolated from same-user code",
+    "solver equivalence is not a kernel-rechecked proof",
+    "human review not measured"
+  ]
+}

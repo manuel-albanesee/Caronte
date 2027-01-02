@@ -1,0 +1,7 @@
+# F07.03 — percorso strumenti nel test Docker CI
+
+Base `44a5fff`. Il job Ubuntu 24 CI `164852692128`, segnalato come fallito, arrestava `f0703-protected-docker.test.cjs` con `CARONTE_FORMAL_TOOLS richiesto`: il workflow installa invece gli strumenti nel percorso standard `~/.caronte/formal-tools`. Questa ricevuta registra la diagnosi riferita dal job; non include una nuova esecuzione CI.
+
+Il test sceglie ora la root tramite `toolsRoot`, rispetta l'override esplicito e verifica Z3 tramite `resolveZ3` e manifest prima di montare in sola lettura la stessa root su `/tools`. Lo script Docker multi-UID, le verifiche di approvazione, diniego e revoca e il confinamento restano invariati. In Linux CI Docker è obbligatorio; l'assenza fallisce anche se è impostato lo skip locale. Su Linux fuori CI, l'assenza del solo eseguibile Docker può essere saltata esclusivamente con `CARONTE_F0703_SKIP_NO_DOCKER=1`. Piattaforme non Linux saltano il test Linux.
+
+Con Z3 reale e skip locale esplicito, `node --test tests/f0703-tools-path.test.cjs tests/f0703-protected-docker.test.cjs tests/f0703-promotion.test.cjs` ha dato 7 pass e 1 skip. I controlli coprono percorso standard, override, file mancante o alterato, e fallimento in CI senza Docker; i test di promozione usano Z3 reale. Senza skip, il test Docker fallisce localmente con `spawnSync docker ENOENT`, come documentato in `no-docker.log`. Docker non è installato qui: la prova multi-UID reale non è stata eseguita e richiede un nuovo job Linux CI. Nessun risultato locale attesta l'isolamento host.

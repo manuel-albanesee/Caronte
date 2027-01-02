@@ -32,23 +32,10 @@ function local(c, proposal, oracle, z3, spawn) {
   if (!proposal || !valid(proposal.specification,['eq','le','lt']) || !valid(proposal.candidate,['eq','le','lt'])) return finish('invalid');
   if (!oracle || !valid(oracle.specification,['eq','le','lt'])) return finish('oracle-unavailable');
   if (digestOf(proposal.specification)!==digestOf(oracle.specification)) return finish('specification-mismatch');
-  if (z3.code || !z3.file) { row.proofStatus='unavailable'; return finish('inconclusive'); }
-  const names=['consumed','limit','quota','reserved'], symbols={eq:'=',le:'<=',lt:'<'};
-  const expr = c => {
-    const sum = xs => xs.length === 1 ? 'v_'+xs[0] : '(+ '+xs.map(x=>'v_'+x).join(' ')+')';
-    return '('+symbols[c.op]+' '+sum(c.left)+' '+sum(c.right)+')';
-  };
-  const declarations=names.map(n=>'(declare-const v_'+n+' Int)\n(assert (>= v_'+n+' 0))').join('\n');
-  const query='(set-logic QF_LIA)\n'+declarations+'\n(assert (xor '+expr(proposal.candidate)+' '+expr(oracle.specification)+'))\n(check-sat)\n';
-  const proofStart=performance.now(); row.solverCalls++;
-  const result=runZ3(z3.file,query,budget.solverTimeoutMs,spawn);
-  row.proofMs=performance.now()-proofStart;
-  if (result.error?.code==='ETIMEDOUT' || result.stdout?.trim()==='timeout') { row.proofStatus='timeout'; return finish('timeout'); }
-  if (result.error || result.signal || result.status!==0) { row.proofStatus='process-error'; return finish('inconclusive'); }
-  const answer=result.stdout?.trim(); row.proofStatus=answer;
-  if (answer==='unsat') return finish('solver-equivalent');
-  if (answer==='sat') return finish('counterexample-exists');
-  return finish('inconclusive');
+  // The evaluator contract is not expressible in this arithmetic-only grammar.
+  // In particular it cannot represent the Boolean active guard. Never turn
+  // equivalence to an incomplete arithmetic oracle into acceptance.
+  return finish('unsupported-contract');
 }
 function run({development,evaluation,oracleFile,z3=locateZ3(),proposals={}}) {
   validateSplit(development,evaluation);
