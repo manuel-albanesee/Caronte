@@ -2,6 +2,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const crypto = require('node:crypto');
 const { validateIntent } = require('./recipes.cjs');
+const { makeIntent, requireIntent } = require('./domain.cjs');
 const { canonicalize, digestOf } = require('../formal/config.cjs');
 const { validatePlan, indexStages } = require('../formal/plan.cjs');
 const { solvePlan } = require('../formal/planner.cjs');
@@ -56,12 +57,13 @@ function build(root, raw) {
   return result;
 }
 function compile(root, raw) {
+  requireIntent(raw);
   const result = build(root, raw);
   verifyCompilation(root, result);
   return result;
 }
 function materialize(root, result) {
-  const fresh = compile(root, result.intent);
+  const fresh = compile(root, makeIntent(result.intent));
   if (canonicalize(fresh) !== canonicalize(result)) throw Error('Anteprima non valida o input modificato');
   fs.mkdirSync(icm.filePath(root, '.icm'), { recursive: true });
   const dir = icm.filePath(root, result.base); fs.mkdirSync(dir); // riserva esclusiva

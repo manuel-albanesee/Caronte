@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), cp = require('node:child_process');
 const { compile, materialize } = require('../.claude/routing/factory/compile.cjs');
 const icm = require('../.claude/routing/icm.cjs');
+const { makeIntent } = require('../.claude/routing/factory/domain.cjs');
 const cli = path.resolve(__dirname, '../caronte.cjs');
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'm0503-'));
@@ -37,7 +38,7 @@ test('due processi materializzano simultaneamente: un solo vincitore senza sovra
   const name = results.find(x => !x.code).out.trim(); assert.equal(icm.loadRun(root, name).data.stages.length, 4);
 });
 test('handoff e catena manuale equivalente usano gate e check ICM identici', t => {
-  const { root, intent } = fixture(t); const built = compile(root, intent);
+  const { root, intent } = fixture(t); const built = compile(root, makeIntent(intent));
   const generated = icm.loadRun(root, materialize(root, built));
   const base = built.base, snapshotFile = base + '/inputs/0.snapshot';
   const reportVerify = output => ({ command: 'node', args: ['-e', "const fs=require('node:fs');if(!fs.readFileSync(process.argv[1]).length)process.exit(1)", output] });

@@ -1,0 +1,135 @@
+{
+  "purpose": "offline independent structured goals; not secret and not provider output",
+  "cases": [
+    {
+      "id": "read-index",
+      "objective": "Inspect index and report findings without writing project files",
+      "recipe": "analysis",
+      "file": "index.js",
+      "verify": "index.test.cjs",
+      "budget": 1000,
+      "requirements": {
+        "stages": [
+          {
+            "id": "analysis",
+            "access": "read",
+            "dependsOn": [],
+            "worktreeId": "main"
+          }
+        ],
+        "projectOutputs": [],
+        "tests": []
+      }
+    },
+    {
+      "id": "write-ledger",
+      "objective": "Update ledger, test the change and have it reviewed",
+      "recipe": "change",
+      "file": "ledger.js",
+      "verify": "ledger.test.cjs",
+      "output": "ledger.js",
+      "budget": 1000,
+      "requirements": {
+        "stages": [
+          {
+            "id": "analysis",
+            "access": "read",
+            "dependsOn": [],
+            "worktreeId": "main"
+          },
+          {
+            "id": "implementation",
+            "access": "write",
+            "dependsOn": [
+              "analysis"
+            ],
+            "worktreeId": "main"
+          },
+          {
+            "id": "test",
+            "access": "write",
+            "dependsOn": [
+              "implementation"
+            ],
+            "worktreeId": "main"
+          },
+          {
+            "id": "review",
+            "access": "read",
+            "dependsOn": [
+              "test"
+            ],
+            "worktreeId": "main"
+          }
+        ],
+        "projectOutputs": [
+          "ledger.js"
+        ],
+        "tests": [
+          {
+            "stage": "implementation",
+            "file": "ledger.test.cjs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "separate-readers",
+      "objective": "Inspect two inputs with two readers sharing scanner resource, then summarize",
+      "recipe": "analysis",
+      "file": "scan.js",
+      "verify": "scan.test.cjs",
+      "budget": 1000,
+      "requirements": {
+        "stages": [
+          {
+            "id": "left",
+            "access": "read",
+            "dependsOn": [],
+            "worktreeId": "main",
+            "reservation": "scanner"
+          },
+          {
+            "id": "right",
+            "access": "read",
+            "dependsOn": [],
+            "worktreeId": "main",
+            "reservation": "scanner"
+          },
+          {
+            "id": "summary",
+            "access": "read",
+            "dependsOn": [
+              "left",
+              "right"
+            ],
+            "worktreeId": "main"
+          }
+        ],
+        "projectOutputs": [],
+        "tests": []
+      }
+    },
+    {
+      "id": "read-with-resource",
+      "objective": "Inspect catalog under exclusive scanner reservation",
+      "recipe": "analysis",
+      "file": "catalog.js",
+      "verify": "catalog.test.cjs",
+      "budget": 1000,
+      "requirements": {
+        "stages": [
+          {
+            "id": "analysis",
+            "access": "read",
+            "dependsOn": [],
+            "worktreeId": "main",
+            "reservation": "scanner"
+          }
+        ],
+        "projectOutputs": [],
+        "tests": []
+      }
+    }
+  ]
+}

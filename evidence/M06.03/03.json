@@ -1,0 +1,33 @@
+{
+  "task": "M06.03.03",
+  "status": "partial",
+  "check": "Confronto accoppiato con adapter scriptato e Z3 reale; non generazione provider.",
+  "test": {
+    "command": "CARONTE_FORMAL_TOOLS=<verified-local-tools> node --test tests/m0603-benchmark.test.cjs",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files_sha256": {
+    "tools/factory/benchmark.cjs": "57dffa8c92b1a0801ace0cf3ba8fb50be2fd77619e0ce2e9cff19eaeac91758d",
+    "tools/factory/corpus/development.json": "57daf93375c105d2ed1caf3278f386443c8ba3b88a2f46aa511aeda72e5cf422",
+    "tools/factory/corpus/evaluation.json": "692d1f6f44f7e048f07ca16be89688e4b79ce63cd39398c869ac7d832d53cb19",
+    "tools/factory/corpus/adversarial.json": "32d3ff4c1b2f8a30913971da74aa84bc71bb23b6f25c009f0519bbbe72e38103",
+    "tests/m0603-benchmark.test.cjs": "a7166c789de8c6b41c4cce9221f30a18cef65ab6bc12cb6213e425886b98328e",
+    "evidence/M06.03/output.json": "a093a07e95adeca6989c1ea81e047e2b27fd36c51a67ba0279ace9914daf21cf",
+    "evidence/M06.03/test.log": "8b327ad7e9494020e3a799947979e454b098c3dfcd4e7392f06af902487db418",
+    "evidence/M06.03/LIMITI.md": "33b2ed4d0b4671199052c4496a1b2d49bf0204a33853b82cf1e34bbf4c113333",
+    "tools/factory/heldout.cjs": "0affb0ff1ad750557e8b79027bcd13bbd4ab6131acebb095dcd13ab7a247865a",
+    "tools/factory/corpus/heldout-dag.json": "69b2afee9d0b436a0feab01df9b3ef118011c2e1a42312f84d4f464195cad02d",
+    "tests/m0603-heldout.test.cjs": "61137d926d2b729b779f4d1393a08380696ba292689dc0bfc110aa7a5384cc3a",
+    "evidence/M06.03/heldout-tests.log": "06fdcfcc0e530c1c29bc062afd660823ae880246d007730a1f7cc00f72f1902f"
+  },
+  "limitations": "Vedi LIMITI.md; nessun client provider o attivazione produzione.",
+  "additional_test": {
+    "command": "CARONTE_FORMAL_TOOLS=<verified-local-tools> node --test --test-reporter=tap tests/m0603-benchmark.test.cjs tests/m0603-heldout.test.cjs",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "heldout_scope": "Quattro casi strutturati offline; controllo diretto informato dai requisiti 4/4, compilatore 2/4. ICM e Z3 effettivi; nessuna generazione o metrica provider."
+}

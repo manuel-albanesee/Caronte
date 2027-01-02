@@ -39,4 +39,4 @@ function validateIntent(intent) {
   }
   return recipe;
 }
-module.exports = { RECIPES, validateIntent, validateReviewPolicy };
+module.exports = { RECIPES, READ_DAG, validateIntent, validateReviewPolicy };
