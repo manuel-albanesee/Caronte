@@ -38,19 +38,46 @@ const HOST_DIR = '/etc/caronte/formal/evidence';
 function inspectHostEvidence() {
   const { trustedHostPath } = require('../../.claude/routing/formal/effects.cjs');
   const contractFile = path.join(HOST_DIR, 'contract.json');
-  const protectedPaths = [__filename, require.resolve('../../.claude/routing/formal/effects.cjs'), HOST_DIR, contractFile];
+  const protectedPaths = [__filename, require.resolve('./boolean-proof.cjs'), require.resolve('./b01-evidence.cjs'), require.resolve('./spec.cjs'), require.resolve('../../.claude/routing/formal/z3.cjs'), require.resolve('../../tools/formal-tools/formal-tools.cjs'), require.resolve('../../tools/formal-tools/zip.cjs'), require.resolve('../../.claude/routing/formal/effects.cjs'), require.resolve('../../.claude/routing/formal/config.cjs'), HOST_DIR, contractFile];
   if (!protectedPaths.every(trustedHostPath)) return { allowed: false, code: 'FV_EVIDENCE_HOST_UNAVAILABLE' };
   try {
     const c = JSON.parse(fs.readFileSync(contractFile, 'utf8'));
     if (!c || c.schemaVersion !== 1 || typeof c.inputRoot !== 'string' || !path.isAbsolute(c.inputRoot) || typeof c.report !== 'string') throw Error('contract');
     const reportFile = relativeFile(HOST_DIR, c.report);
-    if (!trustedHostPath(reportFile)) throw Error('report');
+    if (!trustedHostPath(path.join(HOST_DIR, c.report)) || !trustedHostPath(reportFile)) throw Error('report');
     const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
     const artifactFile = relativeFile(HOST_DIR, report.artifact);
-    if (!trustedHostPath(artifactFile)) throw Error('artifact');
+    if (!trustedHostPath(path.join(HOST_DIR, report.artifact)) || !trustedHostPath(artifactFile)) throw Error('artifact');
     if (!compare(report, { root: c.inputRoot, files: c.files, artifactRoot: HOST_DIR })) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
-    // Un report, anche protetto, non dimostra l'esecuzione di un verificatore.
-    return { allowed: false, code: 'FV_EVIDENCE_NOT_RECHECKED' };
+    if (report.state === 'solver-result' && report.verifier === 'b01-z3-v1' && report.property === 'B01.threshold') {
+      const toolsRoot = '/etc/caronte/formal/tools';
+      const manifestFile = path.join(toolsRoot, 'manifest.json');
+      if (!trustedHostPath(toolsRoot) || !trustedHostPath(manifestFile)) throw Error('toolchain non protetta');
+      const { locateZ3 } = require('../../.claude/routing/formal/z3.cjs');
+      const z = locateZ3({ root: toolsRoot });
+      const inside = z.file && path.relative(toolsRoot, z.file);
+      if (!inside || inside.startsWith('..' + path.sep) || path.isAbsolute(inside) || !trustedHostPath(z.file)) throw Error('solver non protetto');
+      if (sha(fs.readFileSync(manifestFile)) !== report.references.toolchain || report.references.source !== report.artifactHash) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
+      const specBytes = fs.readFileSync(relativeFile(c.inputRoot, c.files.specification), 'utf8');
+      const candidateBytes = fs.readFileSync(artifactFile, 'utf8');
+      if (sha(Buffer.from(candidateBytes)) !== report.artifactHash) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
+      const outcome = require('./b01-evidence.cjs').recheck(specBytes, candidateBytes, report.property, z.file);
+      if (!compare(report, { root: c.inputRoot, files: c.files, artifactRoot: HOST_DIR }) || sha(fs.readFileSync(manifestFile)) !== report.references.toolchain || sha(fs.readFileSync(z.file)) !== z.sha256) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
+      return { allowed: false, code: outcome.status === 'verified' ? 'FV_EVIDENCE_Z3_DIAGNOSTIC' : outcome.status === 'refuted' ? 'FV_EVIDENCE_REFUTED' : 'FV_EVIDENCE_INCONCLUSIVE' };
+    }
+    // Only the fixed, bounded Boolean checker is supported here. No host report
+    // or caller can select executable code, a command, or an arbitrary verifier.
+    if (report.state !== 'rechecked-proof' || report.verifier !== 'boolean-exhaustive-v1') return { allowed: false, code: 'FV_EVIDENCE_NOT_RECHECKED' };
+    const bytes = fs.readFileSync(artifactFile);
+    if (bytes.length > 262144 || sha(bytes) !== report.artifactHash) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
+    const { parseStrictJson } = require('../../.claude/routing/formal/config.cjs');
+    const parsed = parseStrictJson(bytes.toString('utf8'), { maxBytes: 262144, maxDepth: 70 });
+    if (!parsed.ok) throw Error('query non valida');
+    const result = require('./boolean-proof.cjs').recheckBooleanProof(parsed.value);
+    if (!result.valid) return { allowed: false, code: 'FV_EVIDENCE_REFUTED' };
+    if (!compare(report, { root: c.inputRoot, files: c.files, artifactRoot: HOST_DIR })) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
+    // Diagnostic outcome only; formula-to-spec binding and atomic use are absent.
+    return { allowed: false, code: 'FV_EVIDENCE_RECHECKED_DIAGNOSTIC', assignments: result.assignments };
   } catch { return { allowed: false, code: 'FV_EVIDENCE_INVALID' }; }
 }
 module.exports.inspectHostEvidence = inspectHostEvidence;
