@@ -73,6 +73,29 @@ if (process.argv[2] === 'host') {
     let service = start();
     try {
       const unchanged = snapshot();
+      const corrupt = (file, replacement, action) => {
+        const bytes = fs.readFileSync(file), stat = fs.statSync(file), mode = stat.mode & 0o777;
+        try {
+          if (replacement === null) fs.unlinkSync(file); else fs.writeFileSync(file, replacement);
+          action();
+          assert.equal(snapshot(), unchanged, 'grant/ledger changed during fault: ' + file);
+        } finally { fs.writeFileSync(file, bytes, { mode }); fs.chownSync(file, stat.uid, stat.gid); fs.chmodSync(file, mode); }
+      };
+      const schedule = root + '/.icm/run/.state-run/schedule-active.json';
+      const routingPolicy = root + '/.claude/routing/policy.json';
+      for (const [file, value] of [[schedule, null], [schedule, '{broken'], [routingPolicy, null], [routingPolicy, '{broken']]) {
+        corrupt(file, value, () => assert.equal(send(1002, event).ok, false, 'lifecycle fault: ' + file));
+      }
+      const effect = () => JSON.parse(as(1001, 'effect-inspect', env));
+      assert.equal(effect().allowed, true, 'host guard normal path');
+      const solverFile = path.join(base, 'tools', JSON.parse(fs.readFileSync(base + '/tools/manifest.json', 'utf8')).z3.path);
+      for (const [file, value] of [[base + '/policy.json', null], [base + '/policy.json', '{broken'], [solverFile, null], [solverFile, 'altered']]) {
+        corrupt(file, value, () => assert.equal(effect().allowed, false, 'guard fault: ' + file));
+      }
+      assert.equal(effect().allowed, true, 'host guard after restoration');
+      as(1001, 'audit-fault', env);
+      assert.equal(snapshot(), unchanged, 'grant/ledger changed during audit fault');
+      console.log('recovery-faults: ok');
       assert.equal(send(1000, event).ok, false); // Worker knows the complete event.
       assert.equal(send(1003, event).ok, false);
       for (const [field, value] of Object.entries({ registration: 'uid-1003', grant: 'other', generation: '999', revision: '999', operation: 'other', tool: 'Write', path: 'contract.md' })) {
@@ -148,7 +171,25 @@ if (process.argv[2] === 'host') {
   const state = require(runtime + '/.claude/routing/state.cjs');
   const dir = state.stateDir(root), planFile = path.join(dir, args.reviewId, 'plan.json');
   if (process.argv[2] === 'lifecycle-snapshot') {
-    process.stdout.write(JSON.stringify(state.readGrant(dir)));
+    const budget = require(runtime + '/.claude/routing/formal/budget.cjs');
+    const ledgerFile = path.join(budget.ledgerDir(root), budget.runKey(args.event.session_id) + '.json');
+    const crypto = require('node:crypto'), admissions = base + '/admissions';
+    const records = Object.fromEntries(fs.readdirSync(admissions).sort().map(name => [name, crypto.createHash('sha256').update(fs.readFileSync(path.join(admissions, name))).digest('hex')]));
+    process.stdout.write(JSON.stringify({ grant: fs.readFileSync(path.join(dir, 'active.json'), 'base64'), ledger: fs.readFileSync(ledgerFile, 'base64'), records, output: fs.readFileSync(root + '/src/a.js', 'base64') }));
+  } else if (process.argv[2] === 'effect-inspect') {
+    process.stdout.write(JSON.stringify(require(runtime + '/.claude/routing/formal/effects.cjs').inspectEffect(root, 'host.apply')));
+  } else if (process.argv[2] === 'audit-fault') {
+    const icm = require(runtime + '/.claude/routing/icm.cjs'), planner = require(runtime + '/.claude/routing/formal/planner.cjs');
+    const config = require(runtime + '/.claude/routing/formal/config.cjs'), project = icm.loadRun(root, context.manifest);
+    const policy = config.loadPolicy({ root }), auditPath = path.join(path.dirname(dir), 'caronte/formal/audit');
+    fs.mkdirSync(path.dirname(auditPath), { recursive: true }); fs.writeFileSync(auditPath, 'not a directory');
+    try {
+      const deps = { filePath: icm.filePath, passed: () => true, z3: { code: 'FV_Z3_MISSING' } };
+      const observe = planner.gateCheck(project, 'a', { ...deps, policy: { ...policy, effective: { ...policy.effective, mode: 'observe' } } });
+      assert.equal(observe.code, 'FV_Z3_MISSING');
+      assert.throws(() => planner.gateCheck(project, 'a', { ...deps, policy: { ...policy, effective: { ...policy.effective, mode: 'enforce' } } }), { code: 'FV_Z3_MISSING' });
+      assert.equal(fs.readFileSync(auditPath, 'utf8'), 'not a directory');
+    } finally { fs.unlinkSync(auditPath); }
   } else if (process.argv[2] === 'lifecycle-revoke') {
     state.revoke(dir);
   } else if (process.argv[2] === 'lifecycle-remove') {

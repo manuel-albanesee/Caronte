@@ -1,0 +1,2550 @@
+{
+  "version": 1,
+  "scope": "repository-formal-properties-and-bounded-b01",
+  "sources": {
+    "properties": "b4a054178a612966e00cc0117978cd3dde21e2ed793eb3b64010cb95df67a0d5",
+    "z3": "bb3b32ab6f82418801893f40c18f3732e41b61d861b01e9ec807845729dea9b9"
+  },
+  "properties": [
+    {
+      "property": "F01",
+      "obligations": [
+        {
+          "id": "test:T03:d5a32eff615859b51d68",
+          "kind": "test",
+          "file": "tests/formal-baseline-routing.test.cjs",
+          "test": "R1: due worker dello stesso profilo non ricevono entrambi il permesso"
+        },
+        {
+          "id": "test:T03:62d296a3e12d6ff9a26a",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F01 T03: arresto tra intent e scrittura, poi un solo permesso"
+        },
+        {
+          "id": "test:T03:73f19f809b1832ed14f5",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F01 T03: 50 giri a due processi"
+        },
+        {
+          "id": "test:T04:b958ead8419d8ad86dd6",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F01 T04: due piani nello stesso worktree, una sola delega"
+        },
+        {
+          "id": "test:T04:678dead107e47b738d5d",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F01 T04: worktree distinti hanno deleghe indipendenti"
+        },
+        {
+          "id": "test:T18:60a692af6a7d5f283d35",
+          "kind": "test",
+          "file": "tests/plan.test.cjs",
+          "test": "F01 T18: ogni campo del piano sbagliato è rifiutato con il suo nome"
+        },
+        {
+          "id": "test:T18:68d0707a113f3a8b4d65",
+          "kind": "test",
+          "file": "tests/plan.test.cjs",
+          "test": "F01 T18: duplicati, riferimenti mancanti e cicli sono rifiutati"
+        },
+        {
+          "id": "test:T18:1da8446ca071d42f4e83",
+          "kind": "test",
+          "file": "tests/plan.test.cjs",
+          "test": "F01 T18: il validatore spiega ogni testimone sbagliato"
+        },
+        {
+          "id": "test:T18:8de66fb98f7a1d661751",
+          "kind": "test",
+          "file": "tests/planner-z3.test.cjs",
+          "test": "F01 T18: scadenza impossibile, poi valida, con Z3 vero"
+        },
+        {
+          "id": "test:T18:4531abedb80703a05df1",
+          "kind": "test",
+          "file": "tests/planner-z3.test.cjs",
+          "test": "F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla"
+        },
+        {
+          "id": "test:T22:10fae2fd5022df2cea5c",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F01 T22: A aperta: un secondo piano è negato e un secondo worker non scrive"
+        },
+        {
+          "id": "tlc:NONE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:EXPANDED",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:SPLIT",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:PROBE_NeverSecondGen",
+          "kind": "reachability"
+        }
+      ]
+    },
+    {
+      "property": "F02",
+      "obligations": [
+        {
+          "id": "test:T02:bb26de0473ff6220336e",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R6b: con policy.json corrotta la Read del coordinatore e' negata"
+        },
+        {
+          "id": "test:T02:49343a4f8c4373be64e0",
+          "kind": "test",
+          "file": "tests/formal-config.test.cjs",
+          "test": "F02 T02: una policy host non valida lascia i valori predefiniti"
+        },
+        {
+          "id": "test:T02:2ac6aef547cb15956d64",
+          "kind": "test",
+          "file": "tests/formal-contracts.test.cjs",
+          "test": "F02 T02: identità mancante o vuota, richiesta assente o vuota"
+        },
+        {
+          "id": "test:T05:ea09674baa1151dda700",
+          "kind": "test",
+          "file": "tests/formal-baseline-routing.test.cjs",
+          "test": "R2a: evento tardivo del vecchio worker non si lega alla nuova delega"
+        },
+        {
+          "id": "test:T05:84e42599f8a093302073",
+          "kind": "test",
+          "file": "tests/formal-baseline-routing.test.cjs",
+          "test": "R2b: il vecchio hook non risalva la delega chiusa sopra la nuova"
+        },
+        {
+          "id": "test:T05:d07ea5db6c7f45f81230",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T05: evento tardivo dopo la review"
+        },
+        {
+          "id": "test:T05:040110a3eb0dad8d3ef0",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T05: evento tardivo dopo discard"
+        },
+        {
+          "id": "test:T05:152ff991c277b5f6aa42",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T05: review e nuova delega tra controllo e legame"
+        },
+        {
+          "id": "test:T06:452ea605131a9803412c",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T06: arresto prima e dopo la scrittura"
+        },
+        {
+          "id": "test:T06:65435144e2d50cb9262b",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T06: stessa richiesta ripetuta è idempotente"
+        },
+        {
+          "id": "test:T06:9fdd0999815448739b02",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T06: stesso id con contenuto diverso è un conflitto"
+        },
+        {
+          "id": "test:T06:74bf02ece468567f3244",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T06: seconda delega con lo stesso REVIEW_ID negata"
+        },
+        {
+          "id": "test:T06:b8c0a072b48485a5817a",
+          "kind": "test",
+          "file": "tests/grant-concurrency.test.cjs",
+          "test": "F02 T06: revisione manomessa"
+        },
+        {
+          "id": "test:T20:ed9fbc6b0c8feb5db687",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"
+        },
+        {
+          "id": "test:T20:61c5acd5afbc00d56824",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"
+        },
+        {
+          "id": "test:T20:1f8a5b9659b17edc621e",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F02 T20: la chiusura sopravvive al riavvio e la review la riprende"
+        },
+        {
+          "id": "test:T20:9681f615931496bfbc82",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F02 T20: processo registrato con pid riusato non viene fermato"
+        },
+        {
+          "id": "test:T22:de2634500d9e9f746099",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F02 T22: dopo la chiusura di A il suo worker e un'altra sessione restano fuori"
+        },
+        {
+          "id": "test:T25:f71d261c8ccb1d764022",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref"
+        },
+        {
+          "id": "test:T25:23d909e75e26ccd06c58",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F02 T25: authorize negato per delega attiva lascia il debito invariato"
+        },
+        {
+          "id": "test:T32:f1d9e559bc4f58a6a27c",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati"
+        },
+        {
+          "id": "test:T32:a69ad50f7af0bfea6973",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi"
+        },
+        {
+          "id": "test:T32:d6dd7706e5fdf7325dc8",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato"
+        },
+        {
+          "id": "test:M07_04:40d814d997f4f8f8c75b",
+          "kind": "test",
+          "file": "tests/dispatch-traces.test.cjs",
+          "test": "F02: due revisioni reali, avvio con digest superato negato"
+        },
+        {
+          "id": "test:M07_04:a7b99328ad621456dbbe",
+          "kind": "test",
+          "file": "tests/dispatch-traces.test.cjs",
+          "test": "Lifecycle: policy reale, revoca e stato persistente dopo riavvio del processo"
+        },
+        {
+          "id": "test:M07_04:9a2cb2213e40e670f4e7",
+          "kind": "test",
+          "file": "tests/dispatch-traces.test.cjs",
+          "test": "ScheduleLifecycle: prefissi e controesempio SafeRevision del mutante"
+        },
+        {
+          "id": "test:M07_04:91e396cdb391382aeeed",
+          "kind": "test",
+          "file": "tests/m02-dispatch.test.cjs",
+          "test": "gate ICM nega prima di concedere la fase quando è richiesta autorità"
+        },
+        {
+          "id": "test:M07_04:85b0b7551fb5a6524dfe",
+          "kind": "test",
+          "file": "tests/dispatch-traces.test.cjs",
+          "test": "F02: replay integrato con broker host e revisione superata"
+        },
+        {
+          "id": "tlc:NONE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:EXPANDED",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:SCHEDULE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:REPLAY",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:SESSION",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:REVOKE",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:POLICY",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:SCHEDULE_MUTANT",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "F03",
+      "obligations": [
+        {
+          "id": "test:T08:a93751050a3d5eaa454c",
+          "kind": "test",
+          "file": "tests/isolation-boundary.test.cjs",
+          "test": "F03 T08: flusso alternativo a.txt:segreto negato, copia e piano diretto"
+        },
+        {
+          "id": "test:T08:190d37119e12c81daede",
+          "kind": "test",
+          "file": "tests/isolation-boundary.test.cjs",
+          "test": "F03 T08: cartella della copia sostituita da un link esterno negata"
+        },
+        {
+          "id": "test:T08:22d914bda7299bdb8332",
+          "kind": "test",
+          "file": "tests/isolation-boundary.test.cjs",
+          "test": "F03 T08: file sostituito da un link esterno dopo il permesso, review rifiuta e la sentinella resta immutata"
+        },
+        {
+          "id": "test:T08:12e63bc3cadfc2974fe4",
+          "kind": "test",
+          "file": "tests/isolation-candidate.test.cjs",
+          "test": "perimetro: percorso con .. negato"
+        },
+        {
+          "id": "test:T08:465876fcb64fee57e869",
+          "kind": "test",
+          "file": "tests/isolation-candidate.test.cjs",
+          "test": "perimetro: symlink nella copia negato"
+        },
+        {
+          "id": "test:T08:110d2d82ad4206d57992",
+          "kind": "test",
+          "file": "tests/isolation-sandbox.test.cjs",
+          "test": "rifiuta link simbolici/giunzioni e non sovrascrive"
+        },
+        {
+          "id": "test:T08:8c218e73683b56046855",
+          "kind": "test",
+          "file": "tests/isolation-toctou.test.cjs",
+          "test": "(a) sostituzione dopo la verifica: gira il contenuto verificato"
+        },
+        {
+          "id": "test:T08:57a2b4fdd5fc0f557ae8",
+          "kind": "test",
+          "file": "tests/isolation-toctou.test.cjs",
+          "test": "(b) sostituzione prima della verifica: BLOCCATO, nessuna esecuzione"
+        },
+        {
+          "id": "test:T08:c5d7003abf94a81cc0da",
+          "kind": "test",
+          "file": "tests/isolation-enforce.test.cjs",
+          "test": "(REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi"
+        },
+        {
+          "id": "test:T09:aa9d9188751a3f834ed5",
+          "kind": "test",
+          "file": "tests/isolation-boundary.test.cjs",
+          "test": "F03 T09: modulo di isolamento sparito dopo l'ammissione, il comando non gira sull'host"
+        },
+        {
+          "id": "test:T09:377404c0c8694995ad17",
+          "kind": "test",
+          "file": "tests/isolation-boundary.test.cjs",
+          "test": "F03 T09: rete richiesta e non attestata negata senza ripiego"
+        },
+        {
+          "id": "test:T09:1386dd1b3c951304bd03",
+          "kind": "test",
+          "file": "tests/isolation-sandbox.test.cjs",
+          "test": "NON_VERIFICATO sempre, con motivo se Windows Sandbox assente"
+        },
+        {
+          "id": "test:T09:68702f0e0cb772e6c10c",
+          "kind": "test",
+          "file": "tests/isolation-sandbox.test.cjs",
+          "test": "NON_VERIFICATO anche con Sandbox presente (VM mai avviata)"
+        },
+        {
+          "id": "test:T09:eb5751705e2cd525925f",
+          "kind": "test",
+          "file": "tests/isolation-enforce.test.cjs",
+          "test": "(1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent"
+        },
+        {
+          "id": "test:T09:069e465995aee535dac9",
+          "kind": "test",
+          "file": "tests/isolation-enforce.test.cjs",
+          "test": "(5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti"
+        },
+        {
+          "id": "test:T22:46c6494017d0bab3e1c8",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F03 T22: il worker di A resta nel perimetro del suo piano"
+        },
+        {
+          "id": "tlc:NONE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:EXPANDED",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:SCOPE",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F03_effect_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F03_effect_mut_profile",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_plan",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_host",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_protected",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_executor",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_identity",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_backend",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_effect_mut_same_target",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F03_mut_precheck_only",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "F04",
+      "obligations": [
+        {
+          "id": "test:T10:a4fbfb8a4b04b352c747",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T10: link fuori root non cambia il conteggio e non espone segreti"
+        },
+        {
+          "id": "test:T10:66d15ee8106472d95280",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T10: read_file con riferimento dinamico a file .env e negato"
+        },
+        {
+          "id": "test:T10:ab6bbddf8ac66c9189e0",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T10: secure nega a.txt:s, CON.txt, docs/.env. e .ENV"
+        },
+        {
+          "id": "test:T11:460a7b56fcbbb5916062",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T11: cache calda, input sostituito da link verso .env, uscita come a freddo"
+        },
+        {
+          "id": "test:T11:881e7e70b92fd4997e6e",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T11: handle di un'altra sessione, release altrui, binding incompleto"
+        },
+        {
+          "id": "test:T11:e8a3435e370ede6fb996",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T11: perms diverso, nessun hit"
+        },
+        {
+          "id": "test:T12:225dc727b9b0c4413053",
+          "kind": "test",
+          "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+          "test": "F04 T12: piano in ambito, CLI e MCP ptc_run danno lo stesso stdout; ptc_validate non legge i dati"
+        },
+        {
+          "id": "test:T12:521729546fa6c6f647ba",
+          "kind": "test",
+          "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+          "test": "F04 T12: piano fuori ambito, il CLI lo esegue, MCP run e validate danno E_SCOPE"
+        },
+        {
+          "id": "test:T12:3befd5d772e10b42b305",
+          "kind": "test",
+          "file": "tests/formal-f04-t12-ptc-entrypoints.test.cjs",
+          "test": "F04 T12: in strict il diniego del worker è identico per ogni piano, per run e validate, in processo e via hook"
+        },
+        {
+          "id": "test:T12:9d5221efeefe743583e0",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T12: stesso piano da CLI e da MCP, stesso testo"
+        },
+        {
+          "id": "test:T22:5c45b31f2dded7f08557",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F04 T22: la PTC installata legge e non modifica il progetto; un worker che scrive non può usarla"
+        },
+        {
+          "id": "test:T30:6159f6baa395d033ad1b",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R4: un handle PTC non resta leggibile dopo che l'input diventa un link fuori root"
+        },
+        {
+          "id": "test:T30:5c4ae5fb1daca2237e5c",
+          "kind": "test",
+          "file": "tests/ptc-authorize.test.cjs",
+          "test": "F04 T30: file sostituito da link con contenuto identico, get e slice negati poi E_HANDLE"
+        },
+        {
+          "id": "z3:F04_fresh_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_fresh_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_fresh_mut_allowed_tool",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_current_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_strict_worker",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_trusted_context",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_schema",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_paths",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_read_only",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_fresh_mut_no_project_write",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_cache_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_cache_mut_allowed_tool",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_current_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_strict_worker",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_trusted_context",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_schema",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_binding",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_paths",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_coverage",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_fingerprints",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_enumeration",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_revision",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_cache_mut_no_project_write",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_handle_read_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_allowed_tool",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_current_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_strict_worker",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_trusted_context",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_owner",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_binding",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_paths",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_expiry",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_fingerprints",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_revision",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_read_mut_no_project_write",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_handle_release_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_allowed_tool",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_current_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_strict_worker",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_trusted_context",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_owner",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_binding",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_expiry",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_revision",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_handle_release_mut_no_project_write",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_validate_only_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_allowed_tool",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_current_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_strict_worker",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_trusted_context",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_schema",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_no_data_read",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F04_validate_only_mut_no_project_write",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "F05",
+      "obligations": [
+        {
+          "id": "test:T13:504d332fa05f6734457c",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R5: cambiare policy.json invalida la ricevuta ICM"
+        },
+        {
+          "id": "test:T13:7f5e442d8323e9cf92ec",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: contenuto della ricevuta v2 con stampVersion, rules e verifyFiles"
+        },
+        {
+          "id": "test:T13:821059d6faf33d250cb3",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: senza rules la ricevuta registra ids * e digest della policy"
+        },
+        {
+          "id": "test:T13:5a3f40ed2020db76d0ca",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: modifica dell'input dopo il pass invalida fase e discendente, il ramo indipendente resta valido"
+        },
+        {
+          "id": "test:T13:529d003b37aa60df0077",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: modifica del contratto invalida la fase e il discendente"
+        },
+        {
+          "id": "test:T13:13652f618934f47d2119",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: modifica dell'output invalida la fase"
+        },
+        {
+          "id": "test:T13:06701630240eeb619406",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: modifica del file citato dal verify invalida la fase"
+        },
+        {
+          "id": "test:T13:1661f420b37729527550",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: il comando del verify che è un file del progetto entra nella verifica"
+        },
+        {
+          "id": "test:T13:b4effd771b9b701b0a02",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: argomenti cartella, inesistenti, flag ed esterni al progetto non entrano in verifyFiles"
+        },
+        {
+          "id": "test:T13:4725d66dc5e3b29ea337",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: una regola dichiarata invalida solo il ramo che la dichiara"
+        },
+        {
+          "id": "test:T13:e445a37d8c3f3a02c781",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: una chiave di policy non dichiarata non invalida la fase con rules"
+        },
+        {
+          "id": "test:T13:d76d2bf0245b0578e36e",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: regola dichiarata ma assente vale null e poi aggiunta invalida la fase"
+        },
+        {
+          "id": "test:T13:b3b1e4361bd3c0f1580c",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: una regola esplicitamente null equivale a una assente"
+        },
+        {
+          "id": "test:T13:2210e2084ea66483ef5f",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: una chiave ereditata come constructor non viene risolta"
+        },
+        {
+          "id": "test:T13:cb05bbbf4f2f8215572d",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: policy.json assente con rules e senza"
+        },
+        {
+          "id": "test:T13:3532eb189f62320fee5f",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: senza rules policy.json invalida tutte le fasi"
+        },
+        {
+          "id": "test:T13:7668d8f5f77152c3f924",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: senza rules cambia anche la policy formale"
+        },
+        {
+          "id": "test:T13:af6eb18a80a70f9c6be4",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: status mostra la fase non valida dopo il cambio di una regola"
+        },
+        {
+          "id": "test:T13:40a62b9be5b18cd98985",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v2 manomessa nella signature è incoerente"
+        },
+        {
+          "id": "test:T13:f80b0184cbee5c4aeff2",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: la signature v2 senza stampVersion non è accettata"
+        },
+        {
+          "id": "test:T13:b686905a1ea40889c390",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: una ricevuta v2 è confrontata per intero anche in enforce"
+        },
+        {
+          "id": "test:T13:1796a412cd0eb1de6f1a",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v1 valida in osservazione con legacy e motivo esatto"
+        },
+        {
+          "id": "test:T13:5f8b9313547ccb0d48f9",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v1 rifiutata in enforce"
+        },
+        {
+          "id": "test:T13:bdf969385cc4bc01baaa",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v1 con input cambiato non è valida"
+        },
+        {
+          "id": "test:T13:041594b9be7d9ba5051a",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v1 con output cambiato non è valida"
+        },
+        {
+          "id": "test:T13:f42e76e90f55003fbdc3",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v1 con signature errata è incoerente"
+        },
+        {
+          "id": "test:T13:2e4612d312a94f3ad7dd",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: ricevuta v1 con inputStamp errato non è valida"
+        },
+        {
+          "id": "test:T13:7f5f2d84d14b2988f911",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: la ricevuta v1 del ramo di base fa partire la dipendenza legacy"
+        },
+        {
+          "id": "test:T13:c322156d42e1eb0b5e9f",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: dopo il check la ricevuta v1 viene riscritta come v2"
+        },
+        {
+          "id": "test:T13:5dd8da85b75929eca9da",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: rules non valide rifiutate con «rules di fase non valide»"
+        },
+        {
+          "id": "test:T13:84f3ae8e345635969c7c",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: rules valide ammesse, anche con trattino e più chiavi"
+        },
+        {
+          "id": "test:T13:83ac1d2bf339fbb76d4d",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: hook TaskCompleted con ricevuta v1 consente e passa a warn il testo esatto"
+        },
+        {
+          "id": "test:T13:c58712a6feb46bc80507",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: hook con ricevuta v2 non chiama warn"
+        },
+        {
+          "id": "test:T13:ef2ebdf96f7381385f3f",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: hook con ricevuta v1 in enforce blocca senza warn"
+        },
+        {
+          "id": "test:T13:7d41fe2e21fe2fd0a9fc",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: hook senza callback warn non fallisce con ricevuta v1"
+        },
+        {
+          "id": "test:T13:e7965c65dcefa278f720",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: hook come processo scrive l'avviso su stderr ed esce 0"
+        },
+        {
+          "id": "test:T13:de133ee6c75ef067929f",
+          "kind": "test",
+          "file": "tests/icm-stamp.test.cjs",
+          "test": "F05 T13: hook come processo blocca con codice 2 la fase con input cambiato e il discendente"
+        },
+        {
+          "id": "test:T22:ded960074f06bfaae6f5",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F05 T22: B sbagliata: la fase non si chiude e C resta ferma; corretta e verificata, C parte"
+        },
+        {
+          "id": "z3:F05_completion_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F05_completion_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F05_completion_mut_ancestors",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_pass",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_input",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_contract",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_output",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_signature",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_completion_mut_C_depstamp",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_mut_ancestor_input",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_mut_ancestor_policy",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_mut_depstamp_B",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_mut_ancestor_sig",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F05_independent_preserved",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F05_independent_witness",
+          "kind": "model"
+        }
+      ]
+    },
+    {
+      "property": "F06",
+      "obligations": [
+        {
+          "id": "test:T14:b774ba503915c7b4b57c",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: patch scambiata dopo il congelamento"
+        },
+        {
+          "id": "test:T14:f58fdcd86750ea7ef4ed",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: ricevuta di un altro tentativo"
+        },
+        {
+          "id": "test:T14:ae751bdabd5036aced03",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: report con receiptDigest o tentativo diverso"
+        },
+        {
+          "id": "test:T14:9888ad267934c839e5e8",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: criteri cambiati dopo la review"
+        },
+        {
+          "id": "test:T14:09f26986fd7b960a4791",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: policy cambiata durante l'attesa del lock"
+        },
+        {
+          "id": "test:T14:2450513d01af4cad4c37",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: policy invariata dopo il lock, apply riuscito"
+        },
+        {
+          "id": "test:T14:1968d61b37c94f31f3db",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T14: CLI apply con receiptDigest sbagliato nel report e bloccato"
+        },
+        {
+          "id": "test:T15:d0a047beb3adfd3d03bb",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T15: crash dopo started, il secondo apply applica una volta sola"
+        },
+        {
+          "id": "test:T15:702db9889c2c2db35342",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T15: crash dopo git apply, RECOVERED e poi NOOP storico che non soddisfa ICM"
+        },
+        {
+          "id": "test:T15:359098f5210e37143860",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T15: tree misto dopo il crash, stato-ambiguo"
+        },
+        {
+          "id": "test:T15:0b94f50ce709ef701a55",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T15: crash e poi prove diverse, stato-ambiguo"
+        },
+        {
+          "id": "test:T16:e336ff097e2adbfc6787",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T16: conferma omessa"
+        },
+        {
+          "id": "test:T16:30e0c9c0c1c2e7b53046",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T16: revisore uguale al produttore"
+        },
+        {
+          "id": "test:T16:898a347dd1c674a2e8d7",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T16: ricevuta simulata in enforce anche con allowSimulated"
+        },
+        {
+          "id": "test:T22:5b4d09ee64751b8c7933",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F06 T22: C in una copia isolata: si applica solo il candidato revisionato"
+        },
+        {
+          "id": "test:T31:9ea3c202b3d4d4016238",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: ricevuta con policyDigest precedente"
+        },
+        {
+          "id": "test:T31:c5c22bd7a394c2f674b5",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: ricevuta di un tentativo precedente"
+        },
+        {
+          "id": "test:T31:2b337e3b732cdb69e4e0",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: replay dopo una modifica successiva, stato-divergente"
+        },
+        {
+          "id": "test:T31:4bbced75af8cbff343d3",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: prove diverse con journal applicato, journal-evidenza-diversa"
+        },
+        {
+          "id": "test:T31:65b812465c427e340602",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: NOOP storico con la policy precedente nella ricevuta"
+        },
+        {
+          "id": "test:T31:87a2ae7e02840860d3ef",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: un journal vecchio senza criteriaDigest vale NOOP"
+        },
+        {
+          "id": "test:T31:6224f18748a86de66b3e",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: campi mancanti, avvisi in osservazione ed errori in enforce"
+        },
+        {
+          "id": "test:T31:e918c64fbba234633f83",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: apply con campi mancanti, osservazione con avvisi ed enforce negato"
+        },
+        {
+          "id": "test:T31:dda3b38923023175f0ff",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: ricevuta senza test con noTestsReason"
+        },
+        {
+          "id": "test:T31:eed8b2e082dce925837e",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: insieme dei test del piano"
+        },
+        {
+          "id": "test:T31:cbd55268fb89ccba93e6",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: criteriaDigestOf non dipende dall'ordine ne altera l'ingresso"
+        },
+        {
+          "id": "test:T31:d5905326c38b3b3138ce",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: le attese non fornite non vengono controllate"
+        },
+        {
+          "id": "test:T31:f38604869babfec65db9",
+          "kind": "test",
+          "file": "tests/apply-binding.test.cjs",
+          "test": "F06 T31: CLI review restituisce il binding a cinque campi e apply con report che lo riporta riesce"
+        },
+        {
+          "id": "tlc:NONE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:EXPANDED",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:AB_NONE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:FREEZE",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:EVIDENCE",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:RECOVERY",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:RECOVERY_ONCE",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:AB_BLIND",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:AB_PARTIAL",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:AB_ROLLBACK",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:AB_STALE",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:AB_FOREIGN",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:PROBE_NeverApplied",
+          "kind": "reachability"
+        },
+        {
+          "id": "tlc:PROBE_NeverRecovered",
+          "kind": "reachability"
+        },
+        {
+          "id": "tlc:AB_PROBE_NeverSuspendedPartial",
+          "kind": "reachability"
+        },
+        {
+          "id": "tlc:AB_PROBE_NeverSuspendedTarget",
+          "kind": "reachability"
+        },
+        {
+          "id": "z3:F06_apply_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F06_apply_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F06_apply_mut_lock",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_base_commit",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_preimages",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_private_patch_matches",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_candidate_digest",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_patch_scope",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_no_protected",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_receipt_signature",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_receipt_digest",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_receipt_run",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_receipt_attempt",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_policy_digest",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_tests_pass",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_test_set",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_real_not_simulated",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_review_signature",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_trusted_review_origin",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_review_approved",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_criteria_set",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_review_digest",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_confirmed",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_worker_drained",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_journal_consistent",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_worktree_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F06_apply_mut_no_active_writer",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "F07",
+      "obligations": [
+        {
+          "id": "test:T17:575f76fe37bb36e253d3",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R6a: due chiamate CLI PTC con lo stesso istante sono contate entrambe"
+        },
+        {
+          "id": "test:T17:57643bdf6844aa4d3e64",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000"
+        },
+        {
+          "id": "test:T17:3b3983128a6754c5c314",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata"
+        },
+        {
+          "id": "test:T17:f94e060213ec5cabce31",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: report registra a quota zero, avvisa e non nega mai"
+        },
+        {
+          "id": "test:T17:2ab34d3228bd02e5f24d",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto"
+        },
+        {
+          "id": "test:T17:35bb98a89c276436634a",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto"
+        },
+        {
+          "id": "test:T17:40f59c1ee50f8030c9db",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato"
+        },
+        {
+          "id": "test:T17:ca86a37cf594b979c786",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: annullamento solo con prova di mancato uso"
+        },
+        {
+          "id": "test:T17:6d633cae762f19007f57",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: consumo oltre quota registrato per intero e ammissioni sospese"
+        },
+        {
+          "id": "test:T17:8ffbcef14ff6db84fdbf",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati"
+        },
+        {
+          "id": "test:T17:a62dc22e502b9efe2e64",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: transcript incompleto addebita almeno la quota"
+        },
+        {
+          "id": "test:T17:6428eab0217bd5176cb6",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive"
+        },
+        {
+          "id": "test:T17:980d4d32450db5003905",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: il registro contiene solo hash e numeri"
+        },
+        {
+          "id": "test:T17:86f3d619aa3e959a7ede",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: la compattazione conserva totali, invarianti e messaggi contati"
+        },
+        {
+          "id": "test:T17:49f5e84bc8f845496555",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: due worktree dello stesso repository condividono il registro"
+        },
+        {
+          "id": "test:T17:e057e5a3b83162c36313",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: limite abbassato vale subito, limite alzato no"
+        },
+        {
+          "id": "test:T17:0623dc5e7a0aa1d38b15",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa"
+        },
+        {
+          "id": "test:T17:16b2f5004c0da38891a3",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: registri vecchi rimossi, quello corrente no"
+        },
+        {
+          "id": "test:T17:c5de13fcaf7da2ee49a8",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: quote e messaggi di diniego"
+        },
+        {
+          "id": "test:T17:0d7298321c75ea0f22c4",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no"
+        },
+        {
+          "id": "test:T17:c620267cccc08896593e",
+          "kind": "test",
+          "file": "tests/budget-model.test.cjs",
+          "test": "F07 T17: ogni stato raggiungibile del modello rispetta gli invarianti"
+        },
+        {
+          "id": "test:T17:1dfc332aa3acb375b18e",
+          "kind": "test",
+          "file": "tests/budget-model.test.cjs",
+          "test": "F07 T17: ogni mutante del modello viola un invariante"
+        },
+        {
+          "id": "test:T17:a5d540d48053c892f16a",
+          "kind": "test",
+          "file": "tests/budget-model.test.cjs",
+          "test": "F07 T17: budget.cjs e il modello danno lo stesso esito e gli stessi totali su ogni stato esplorato"
+        },
+        {
+          "id": "test:T17:45b462ebac2c695874b8",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: consumo senza prenotazione addebitato per intero, una volta sola"
+        },
+        {
+          "id": "test:T17:a3d79d8aa207ebdf8c5e",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano"
+        },
+        {
+          "id": "test:T17:149bc062aadda5adc871",
+          "kind": "test",
+          "file": "tests/budget.test.cjs",
+          "test": "F07 T17: fine di un worker senza messaggi trattiene la quota"
+        },
+        {
+          "id": "test:T17:daaffaf9a7cfa2ecc337",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T17: due deleghe oltre il limite: in reserve la seconda è negata e nessuna delega nasce"
+        },
+        {
+          "id": "test:T17:c6ac6e341690fafa06f0",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T17: in report la delega nasce e l'avviso è restituito"
+        },
+        {
+          "id": "test:T17:dd013f798da07693cefd",
+          "kind": "test",
+          "file": "tests/budget-lean.test.cjs",
+          "test": "F07 T17: il registro segue il modello provato in Lean, passo per passo"
+        },
+        {
+          "id": "test:T17:73c924e4cdd76e073a82",
+          "kind": "test",
+          "file": "tests/budget-lean.test.cjs",
+          "test": "F07 T17: fuori dagli interi esatti il registro si ferma invece di sbagliare i conti"
+        },
+        {
+          "id": "test:T18:f4f896a3bfafe84b725c",
+          "kind": "test",
+          "file": "tests/plan.test.cjs",
+          "test": "F07 T18: validatore ed enumerazione concordano (due scrittori)"
+        },
+        {
+          "id": "test:T18:aa1d662d956a6ae14a00",
+          "kind": "test",
+          "file": "tests/plan.test.cjs",
+          "test": "F07 T18: validatore ed enumerazione concordano (costo)"
+        },
+        {
+          "id": "test:T18:891c8682309d6f43cfdf",
+          "kind": "test",
+          "file": "tests/planner-z3.test.cjs",
+          "test": "F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli"
+        },
+        {
+          "id": "test:T18:4f4e4be0df6e72e08d27",
+          "kind": "test",
+          "file": "tests/planner-z3.test.cjs",
+          "test": "F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano"
+        },
+        {
+          "id": "test:T22:3115b171f7848422f297",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F07 T22: consumi e prenotazioni entro il limite; oltre, la delega non nasce"
+        },
+        {
+          "id": "test:T29:951b51c40a6f801c4d72",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: delega rifiutata per baseline superata annulla la prenotazione"
+        },
+        {
+          "id": "test:T29:e191ae3251003eecab8d",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: delega con stato incerto lascia la quota trattenuta"
+        },
+        {
+          "id": "test:T29:0527b1097bbc5e312dc8",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: la stessa delega ripetuta usa la stessa prenotazione"
+        },
+        {
+          "id": "test:T29:dfb09569c18ed5910d4f",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: fine del worker con delega presa: consumo misurato sulla prenotazione"
+        },
+        {
+          "id": "test:T29:653f580eed635224924e",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: worker che non ha preso la delega: il risultato dell'Agent sposta il consumo sulla prenotazione"
+        },
+        {
+          "id": "test:T29:d3a71df62213763f66fd",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: transcript incompleto stimato, transcript assente incerto"
+        },
+        {
+          "id": "test:T29:bc1575b9682daaf3eaf7",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: worker di sola lettura e coordinatore a fine sessione contati una volta"
+        },
+        {
+          "id": "test:T29:8956797903f137713482",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: prenotazione orfana diventa incerta a fine sessione"
+        },
+        {
+          "id": "test:T29:a4a7bd65b88c3bae7c45",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: registro budget e stato della delega mai bloccati insieme"
+        },
+        {
+          "id": "test:T29:a2f69ee3ee65ba1bbc52",
+          "kind": "test",
+          "file": "tests/budget-integration.test.cjs",
+          "test": "F07 T29: caronte formal budget mostra limite, consumo, impegni, scostamento e assenza di tetto del provider"
+        },
+        {
+          "id": "z3:F07_reserve_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F07_reserve_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F07_mut_nonatomic",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F07_atomic_two_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F07_settle_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F07_settle_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F07_cancel_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F07_provider_overshoot",
+          "kind": "model"
+        }
+      ]
+    },
+    {
+      "property": "F08",
+      "obligations": [
+        {
+          "id": "test:T07:a7a339ea7a6e91b5f369",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: Begin registra prima del permesso e la conclusione toglie una volta"
+        },
+        {
+          "id": "test:T07:583dfc990c0b39d22b6a",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: conclusione duplicata o fallimento tardivo non scrivono"
+        },
+        {
+          "id": "test:T07:cdb930700f2e70862a65",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: PermissionDenied chiude l'operazione"
+        },
+        {
+          "id": "test:T07:f7e34f8dee8f5bf1449f",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: due operazioni parallele concluse fuori ordine"
+        },
+        {
+          "id": "test:T07:199eef1480a641f5d62a",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia"
+        },
+        {
+          "id": "test:T07:289192b53684bfb4242c",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell"
+        },
+        {
+          "id": "test:T07:63bb374ffc7a2aa2b005",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F08 T07: costo di una registrazione"
+        },
+        {
+          "id": "test:T07:63ad740c53bb5c0724f3",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato"
+        },
+        {
+          "id": "test:T07:4ebb161610508a2bdb4f",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: conclusione tardiva dopo il drenaggio non riapre"
+        },
+        {
+          "id": "test:T07:57379ecdb16365d3c0b4",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio"
+        },
+        {
+          "id": "test:T07:1aec9cab9f8003ae4f27",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: cessazione non provata sospende la delega"
+        },
+        {
+          "id": "test:T07:2675e9e35b2aa7fdaf34",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso"
+        },
+        {
+          "id": "test:T07:0c3ba9525fc5e85fcf07",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti"
+        },
+        {
+          "id": "test:T07:804fb9ab038a70e87aeb",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: senza operazioni pendenti il campo drain è assente, anche in off"
+        },
+        {
+          "id": "test:T07:b73a586bd72b8385e312",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: in off non segnala nemmeno con operazioni pendenti"
+        },
+        {
+          "id": "test:T07:e853ecbb2f78da5e97ce",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F08 T07: nessuna nuova operazione durante la chiusura"
+        },
+        {
+          "id": "test:T20:ed9fbc6b0c8feb5db687",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame"
+        },
+        {
+          "id": "test:T20:61c5acd5afbc00d56824",
+          "kind": "test",
+          "file": "tests/inflight.test.cjs",
+          "test": "F02 T20: il vecchio worker resta negato dopo la chiusura"
+        },
+        {
+          "id": "test:T20:1f8a5b9659b17edc621e",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F02 T20: la chiusura sopravvive al riavvio e la review la riprende"
+        },
+        {
+          "id": "test:T20:9681f615931496bfbc82",
+          "kind": "test",
+          "file": "tests/drain.test.cjs",
+          "test": "F02 T20: processo registrato con pid riusato non viene fermato"
+        },
+        {
+          "id": "test:T22:2554958cdebc9f7311c0",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F08 T22: ogni delega del percorso è arrivata a un esito e non resta nulla di aperto"
+        },
+        {
+          "id": "test:T32:07c1e5701c03980b812e",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti"
+        },
+        {
+          "id": "test:T32:79b902c6893f5733431c",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte"
+        },
+        {
+          "id": "tlc:LIVE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:EXPANDED_LIVE",
+          "kind": "model"
+        },
+        {
+          "id": "tlc:UNFAIR",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:FREEZE",
+          "kind": "mutation"
+        },
+        {
+          "id": "tlc:PROBE_NeverSuspendedWithPending",
+          "kind": "reachability"
+        }
+      ]
+    },
+    {
+      "property": "F09",
+      "obligations": [
+        {
+          "id": "test:T01:4869c56472ec8d20be3e",
+          "kind": "test",
+          "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+          "test": "F09 T01: nessun diniego della base diventa permesso"
+        },
+        {
+          "id": "test:T01:1c8a906d9163b06dceb6",
+          "kind": "test",
+          "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+          "test": "F09 T01: ogni permesso della base revocato ora è elencato con motivo"
+        },
+        {
+          "id": "test:T01:0e74c39e624e562f0c87",
+          "kind": "test",
+          "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+          "test": "F09 T01: ogni voce di REVOCATI è osservata davvero"
+        },
+        {
+          "id": "test:T01:dc7af2b6a36a432721cc",
+          "kind": "test",
+          "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+          "test": "F09 T01: la fixture non è vuota e corrisponde alle righe"
+        },
+        {
+          "id": "test:T01:67d6022cda523b0b8d5a",
+          "kind": "test",
+          "file": "tests/formal-f09-t01-brief-matrix.test.cjs",
+          "test": "F09 T01: il comparatore segnala un diniego diventato permesso sintetico"
+        },
+        {
+          "id": "test:T01:abd8bad49aaacda2139f",
+          "kind": "test",
+          "file": "tests/formal-contracts.test.cjs",
+          "test": "F09 T01: un diniego storico resta un diniego in ogni combinazione"
+        },
+        {
+          "id": "test:T19:034155cfcc62bf634529",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: strumenti formali nel progetto consumatore, modelli di sviluppo no; seconda installazione senza modifiche"
+        },
+        {
+          "id": "test:T19:a031080663ce8bb3cba0",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: aggiornamento da una versione precedente: hook personali, server, file locali e PTC spenta restano"
+        },
+        {
+          "id": "test:T19:3a926a26ae1160422ba5",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: caronte rollback riporta il progetto a prima e si può ripetere"
+        },
+        {
+          "id": "test:T19:f476001bced89c985634",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: il ripristino rifiuta prima di scrivere: nessun backup, nome, formato vecchio, file cambiato, delega aperta"
+        },
+        {
+          "id": "test:T19:1cd88bce6e5d50d77c6b",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: rollback dalla riga di comando: uso errato 2, rifiuto 1, prova a vuoto 0"
+        },
+        {
+          "id": "test:T19:718b359d3814f6437746",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: senza nome vale l'ultimo backup con impronte; un manifest solo vecchio va ripristinato a mano"
+        },
+        {
+          "id": "test:T19:82aedb08e26e42f76861",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T19: TLA+ e Z3: già presenti, da scaricare, senza rete e senza Java"
+        },
+        {
+          "id": "test:T21:14648f53f90dc3a20d2c",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T21: la telemetria che non può scrivere non cambia nessuna decisione"
+        },
+        {
+          "id": "test:T21:465b538fbc807279619a",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T21: disco pieno mentre nasce la delega: nessun permesso, e resta così finché una persona non riprende"
+        },
+        {
+          "id": "test:T21:699d8b1512c245fde7cc",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T21: il testo di prompt, file e risposte non finisce nei registri"
+        },
+        {
+          "id": "test:T22:7e75f1a974f63754ece2",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F09 T22: l'osservazione non concede: una delega negata resta negata anche con i controlli nuovi in observe"
+        },
+        {
+          "id": "z3:F09_monotonic",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F09_enforce_no_unknown",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F09_observe_unchanged",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F09_allow_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F09_mut_replace",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F09_mut_unknown_open",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F09_mut_downgrade",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "F10",
+      "obligations": [
+        {
+          "id": "test:T22:a4da6d7cf2c10e139200",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F10 T22: senza prova di qualità o approvazione l'autopilota non continua; con l'impronta giusta sì"
+        },
+        {
+          "id": "test:T27:f2be9f71158e983c34ff",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R7a: cambiare policy.json cambia l'impronta e ferma la continuazione"
+        },
+        {
+          "id": "test:T27:9f4fa9791ba6543c7e27",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R7c: un file non tracciato rende l'impronta non pulita"
+        },
+        {
+          "id": "test:T27:9065f91544037220c068",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: approvazione registrata con policy, worktree, revisione e senza evento"
+        },
+        {
+          "id": "test:T27:cd9ccbe373096a2b33f6",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo"
+        },
+        {
+          "id": "test:T27:c21175cee1adbca45ca2",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: configurazione formale locale cambiata ferma l'autopilota"
+        },
+        {
+          "id": "test:T27:dbf3d1b74dd6d258fe15",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano"
+        },
+        {
+          "id": "test:T27:410834440c8101c13d1a",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo"
+        },
+        {
+          "id": "test:T27:9b09259bbde9cddcf230",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: stato copiato in un altro worktree non autorizza"
+        },
+        {
+          "id": "test:T27:747fb6a9ae7e2fd0d549",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T27: stato di una versione futura non continua"
+        },
+        {
+          "id": "test:T28:bbfbadebc29259250903",
+          "kind": "test",
+          "file": "tests/formal-baseline-tools.test.cjs",
+          "test": "R7b: un stop da CLI durante onStop non va perso"
+        },
+        {
+          "id": "test:T28:36f3418211346ba9f27a",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto"
+        },
+        {
+          "id": "test:T28:dab878a737820c98ab17",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T28: due Stop dello stesso evento danno una sola continuazione"
+        },
+        {
+          "id": "test:T28:3e397f20aef01c70a692",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo"
+        },
+        {
+          "id": "test:T28:ec6cdcd39c99e9dbdcd5",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T28: prompt umano durante lo Stop vince sulla continuazione"
+        },
+        {
+          "id": "test:T29:d740615cee47b18afcd8",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione"
+        },
+        {
+          "id": "test:T29:951dfc479f1741cf0495",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo"
+        },
+        {
+          "id": "test:T29:9e95261929f56f30eefb",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta"
+        },
+        {
+          "id": "test:T29:396f78e49d023800855d",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T29: uno stop durante la continuazione annulla la prenotazione"
+        },
+        {
+          "id": "test:T29:9f9ead8f6fd6747b9e14",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T29: righe ripetute dello stesso messaggio contate una volta"
+        },
+        {
+          "id": "test:T32:7a205e8f7e1ab4a4b2bc",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T32: commitIf con revisione o stopEpoch vecchi non scrive"
+        },
+        {
+          "id": "test:T32:f1db605c03f71838feed",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1"
+        },
+        {
+          "id": "test:T32:449bcfa924f2e906ee7a",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T32: errore interno mette in pausa e non continua"
+        },
+        {
+          "id": "test:T32:914fb445f8d36ef85a18",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma"
+        },
+        {
+          "id": "test:T32:87d1adf28d20e680930c",
+          "kind": "test",
+          "file": "tests/autopilot-v2.test.cjs",
+          "test": "F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile"
+        },
+        {
+          "id": "z3:F10_continue_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F10_continue_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F10_continue_mut_trusted_human",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_prompt_matches",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_active_state",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_not_revoked",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_session_match",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_manifest_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_contracts_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_policy_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_transcript_readable",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_no_background_pending",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_has_next",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_no_human_stage",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_attempts_remaining",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_not_stalled",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_continuations_remaining",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_not_expired",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_not_interrupted",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_reservation_ok",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_continue_mut_commit_atomic",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F10_count_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F10_mut_count_snapshot",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "F11",
+      "obligations": [
+        {
+          "id": "test:T22:7a32300268443945eebb",
+          "kind": "test",
+          "file": "tests/install-distribution.test.cjs",
+          "test": "F11 T22: un lavoro leggero senza prova di qualità resta un debito dopo il riavvio"
+        },
+        {
+          "id": "test:T23:06769ea4054e7a22df20",
+          "kind": "test",
+          "file": "tests/formal-baseline-routing.test.cjs",
+          "test": "R3a: settle rifiuta un verify che contiene solo il testo del controllo"
+        },
+        {
+          "id": "test:T23:cfa50be7b604162fb44c",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T23: verify che stampa quality-receipt.cjs check ed esce 0, con qr.check reale: settle rifiuta"
+        },
+        {
+          "id": "test:T24:9ea1c8f32c1de396f345",
+          "kind": "test",
+          "file": "tests/formal-baseline-routing.test.cjs",
+          "test": "R3b: un settled.json non JSON non fa sparire il debito"
+        },
+        {
+          "id": "test:T24:86f00b2993ae6e452331",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: marker malformati non chiudono il debito e status li segnala (quality-ok, void, superseded)"
+        },
+        {
+          "id": "test:T24:963c14730d70a809988b",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: marker malformati: settled v1 e v2, ogni campo, versione, scope e transferred"
+        },
+        {
+          "id": "test:T24:00563ad03b7abf2b92ae",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: un settled v1 ben formato resta una chiusura storica"
+        },
+        {
+          "id": "test:T24:04cc8933d8b4cbb61428",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: dopo il settle policy.json, quality.json o review.json cambiati non riaprono il debito, status lo segnala"
+        },
+        {
+          "id": "test:T24:de59c45c3eeb2c4b3de9",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: base diversa o assente rifiutata prima del controllo"
+        },
+        {
+          "id": "test:T24:6b9e4c098e6147bc93fc",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: file del debito fuori dagli output o da quality.json, test del piano passati al check"
+        },
+        {
+          "id": "test:T24:f043cb426115ab187508",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: fase assente dal manifest rifiutata"
+        },
+        {
+          "id": "test:T24:2d4adb20d3cff841c1b2",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: senza policy.json la prova è incompleta e settle rifiuta"
+        },
+        {
+          "id": "test:T24:a7328b522412a0c94ab4",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T24: proofCurrent senza settled o malformato non è mai attuale"
+        },
+        {
+          "id": "test:T25:f1ed4ae32715c00d27f5",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato"
+        },
+        {
+          "id": "test:T25:4b0d42128db2012bb22e",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato"
+        },
+        {
+          "id": "test:T25:6bd111bd8aaa937cfb9a",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F11 T25: la stessa richiesta ripetuta non cambia il debito"
+        },
+        {
+          "id": "test:T26:305d8a8ea5dab88729f3",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T26: rimedio leggero chiuso con close e ricevuta reale"
+        },
+        {
+          "id": "test:T26:8d210e36b3be92a019c2",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T26: rimedio ICM chiuso con settle e prova v2 completa (qualità reale)"
+        },
+        {
+          "id": "test:T26:2ddb4a935007808245a4",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T26: remedyOpen, un rimedio chiuso, già rivisto o di un altro debito non blocca un nuovo rimedio"
+        },
+        {
+          "id": "test:T26:30bba33109a9710da8ae",
+          "kind": "test",
+          "file": "tests/light-path-settle.test.cjs",
+          "test": "F11 T26: un debito con trasferimento già chiuso non ha più un proprietario del trasferimento"
+        },
+        {
+          "id": "test:T32:601a3b4cd85c55cd5688",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F11 T32: effetto cambiato da altri dopo l'arresto: il recupero non lo tocca"
+        },
+        {
+          "id": "test:T32:35277a3cec20cff13aa2",
+          "kind": "test",
+          "file": "tests/light-admission.test.cjs",
+          "test": "F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto"
+        },
+        {
+          "id": "z3:F11_close_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_close_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_close_mut_dirty",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_reviewed",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_tests_pass",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_tests_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_quality_pass",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_quality_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_correct_base",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_trusted_receipts",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_policy_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_close_mut_atomic_snapshot",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_settle_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_settle_mut_dirty",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_transferred",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_icm_valid",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_verify_executes_quality",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_quality_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_tests_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_trusted_receipts",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_transfer_scope_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_policy_current",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_settle_mut_atomic_snapshot",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_void_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_void_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_void_mut_reviewed",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_void_mut_baseline",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_void_mut_no_dirty",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_void_mut_atomic_snapshot",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_transfer_safe",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_transfer_reachable",
+          "kind": "model"
+        },
+        {
+          "id": "z3:F11_transfer_mut_dirty",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_transfer_mut_successor",
+          "kind": "mutation"
+        },
+        {
+          "id": "z3:F11_transfer_mut_scope",
+          "kind": "mutation"
+        }
+      ]
+    },
+    {
+      "property": "B01.threshold",
+      "obligations": [
+        {
+          "id": "threshold",
+          "kind": "bounded-b01"
+        }
+      ]
+    }
+  ]
+}
