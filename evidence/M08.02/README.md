@@ -40,3 +40,18 @@ SHA-256:
 4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711  /workspace/scratch/c50807a71934/formal-tools-dedicated/z3-4.13.3/bin/z3
 
 ```
+
+## Ripetizione appaiata e diagnosi
+
+Ripetizione su Linux, commit storico `b8fb09a2f1cb87aec39f6ba3dd5837d8bf5f8432` estratto con `git archive` e candidato `919f78bab38fcfc5cf598c73ee771c31002d25c4`, stessa versione di Node, stesso solver Z3 4.13.3 verificato mediante manifest, stessa fixture temporanea e policy/catalogo copiati dal candidato. In realtà i due checkout sono eseguiti in processi Node distinti, sequenzialmente; non è una misura randomizzata o con isolamento del carico della macchina. Il solver è `/workspace/scratch/c50807a71934/formal-tools-dedicated`, configurato esplicitamente. Script e campioni grezzi: `paired.cjs`, `baseline-paired.json`, `candidate-paired.json`. Tre warm-up esclusi e 30 invocazioni misurate per categoria; p50 e p95 nearest-rank in millisecondi.
+
+La fixture originale senza policy produce nello storico `FV_PLAN_SAT`; nel candidato `FV_PROFILE_CATALOG`, quindi nessuna chiamata a Z3. Copiando policy e agent ma lasciando assente la classe, il candidato risponde `FV_PROFILE_CLASS_REQUIRED`. In observe il gate conserva l'ammissione storica, ma registra la divergenza; lo zero solve non indica un'accelerazione. La fixture comune specifica classe `sviluppo` e profilo `implementazione-sonnet`.
+
+| Operazione | Storico p50 / p95 | Candidato p50 / p95 | Solve storico / candidato |
+| --- | --- | --- | --- |
+| gate | 40,732 / 76,139 | 42,639 / 69,286 | 30 / 30 |
+| check | 88,931 / 126,207 | 92,101 / 118,230 | 60 / 60 |
+
+Le impronte di tutte le query SMT misurate coincidono tra le due versioni per ogni operazione, e tutte le risposte osservate del planner sono `FV_PLAN_SAT`; tutti i check sono `pass`, nessuna divergenza negli esiti di queste 60 invocazioni per versione. Questo non prova equivalenza generale: il gate corrente pubblica uno schedule, lo storico no. I tempi comprendono questo lavoro diverso, processi e scritture; campioni sequenziali piccoli non supportano una dichiarazione di risparmio o il superamento della soglia di rilascio.
+
+La consultazione diagnostica `icm.consult` del candidato su progetto temporaneo con policy observe ha restituito `FV_PLAN_SAT` con un solve. Il confronto SHA-256 prima/dopo di tutti i file sotto la radice temporanea, inclusi i file di stato precedentemente creati, coincide. Questa è una prova circoscritta a una consultazione e allo snapshot del progetto, non una prova a livello syscall o su percorsi esterni. Le operazioni `gate` e `check` invece scrivono stato: non sono presentate come replay in sola lettura. Enforce host, carichi reali, riavvio e Windows restano non verificati; nessuna attivazione, Fase M08.02 aperta.
