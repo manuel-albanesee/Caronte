@@ -1,0 +1,14 @@
+{
+  "id": "M08.03.lint-fix",
+  "base": "4997622",
+  "status": "partial",
+  "change": "Rimosso import node:path inutilizzato dal fixture; comportamento invariato.",
+  "sha256": {
+    "tests/fixtures/m0803/child.cjs": "7d1a33840deac4e9116db20b6c86b21fc8321ada316ca1023601cecbc82e2991"
+  },
+  "checks": [
+    {"command": "node --test --test-reporter=tap tests/m0803-barrier.test.cjs tests/m0803-rollback-gap.test.cjs tests/m03-host-operation.test.cjs", "passed": 12, "failed": 0, "skipped": 0},
+    {"command": "node tools/static-analysis/lint.cjs check tests/fixtures/m0803/child.cjs", "new": 0, "old": 0}
+  ],
+  "limitation": "Le ricevute precedenti documentano versioni precedenti; M08.03 resta parziale e il rollback non viene attivato."
+}
