@@ -1,0 +1,7 @@
+# M08.01 — asset supplementari del kit
+
+Base `c047ae2`. Prima: `tests/kit-extra-assets.test.cjs` 6 pass e 1 fail; A10b confrontava sei vecchi asset con i 19 effettivi. La nuova lista del test enumera esplicitamente tutti i 19 percorsi previsti, senza ricavarli dall'export dell'installer; non modifica la distribuzione di produzione. La copia temporanea del kit aggiunge soltanto i 13 file formali/evidenze previsti.
+
+Il test confronta byte installati e contenuto degli snapshot Git, attraversa i require relativi a partire dalla lista indipendente e segnala anche i file iniziali mancanti. Una prova crea un repository temporaneo, installa una prima revisione, modifica un asset e usa `updateProject` sulla seconda: tutti i byte sono confrontati prima e dopo. File non ammessi di esperimento, configurazione e dati privati sono realmente presenti nel repository temporaneo e assenti sia dagli snapshot sia dal progetto installato. I controlli negativi coprono anche i percorsi formali e privati non distribuiti.
+
+Dopo, con `CARONTE_FORMAL_TOOLS=/workspace/scratch/c50807a71934/formal-tools-dedicated`, le suite `kit-extra-assets`, `synthesis-installed` e `auto-update` producono 9 pass, 0 fail, 4 skip: gli skip richiedono revisioni storiche assenti nel clone. La prova installata esegue generazione e confronto del mutante con Z3 reale. La prova di aggiornamento a due revisioni non dipende da tale storia e passa. Nessuna guardia host o esito di integrazione è stato modificato.
