@@ -111,7 +111,11 @@ if (process.argv[2] === 'host') {
   const file = base + '/admissions/' + record.digest + '.json';
   assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /fixture/);
   assert.throws(() => fs.writeFileSync(file, '{}'), { code: 'EACCES' });
-  assert.throws(() => admission.readAuthority({ ...certificate, runId: 'other-run' }, context), { code: 'FV_ADMISSION_UNTRUSTED' });
+  // Mutazioni singole interrogano il registro reale root-owned, non solo il comparatore.
+  for (const key of Object.keys(certificate).filter(name => name !== 'schemaVersion')) {
+    const value = key.endsWith('Digest') ? (certificate[key] === 'f'.repeat(64) ? 'e'.repeat(64) : 'f'.repeat(64)) : 'other';
+    assert.throws(() => admission.readAuthority({ ...certificate, [key]: value }, context), { code: 'FV_ADMISSION_UNTRUSTED' }, key);
+  }
   assert.throws(() => admission.readAuthority(certificate, { ...context, stageId: 'other' }), { code: 'FV_ADMISSION_MISMATCH' });
   assert.throws(() => admission.registerAuthority(certificate), { code: 'FV_ADMISSION_UNTRUSTED' });
 }
