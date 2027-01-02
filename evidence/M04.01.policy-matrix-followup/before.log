@@ -1,0 +1,115 @@
+✔ F10 T27: approvazione registrata con policy, worktree, revisione e senza evento (41.271864ms)
+✔ F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo (75.420202ms)
+✔ F10 T27: configurazione formale locale cambiata ferma l'autopilota (41.344463ms)
+✔ F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano (43.798297ms)
+✔ F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo (70.372541ms)
+✔ F10 T27: stato copiato in un altro worktree non autorizza (46.440145ms)
+✔ F10 T27: stato di una versione futura non continua (33.534697ms)
+✔ F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto (375.462278ms)
+✔ F10 T28: due Stop dello stesso evento danno una sola continuazione (29.00239ms)
+✔ F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo (49.014705ms)
+✔ F10 T28: prompt umano durante lo Stop vince sulla continuazione (38.629886ms)
+✔ F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione (84.572984ms)
+✔ F10 T32: commitIf con revisione o stopEpoch vecchi non scrive (46.365025ms)
+✔ F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1 (35.43319ms)
+✔ F10 T32: errore interno mette in pausa e non continua (25.385929ms)
+✔ F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma (121.052403ms)
+✔ F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile (40.881226ms)
+✔ F10 T32: la migrazione da v1 azzera revisione e fermate e non tocca il resto (0.17849ms)
+✔ F10 T27: cinque file non tracciati sono elencati tutti, senza «e altri» (11.577891ms)
+✔ F10 T27: un uuid che non è testo, o vuoto, vale come transcript ambiguo (46.01468ms)
+✔ F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo (45.259832ms)
+✖ F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta (45.077181ms)
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (36.148119ms)
+✔ F10 T29: righe ripetute dello stesso messaggio contate una volta (0.133391ms)
+✔ F09 T01: nessun diniego della base diventa permesso (517.522357ms)
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.257488ms)
+✔ F09 T01: ogni voce di REVOCATI è osservata davvero (0.208255ms)
+✔ F09 T01: la fixture non è vuota e corrisponde alle righe (0.398902ms)
+✔ F09 T01: il comparatore segnala un diniego diventato permesso sintetico (0.317009ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 26
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1510.051525
+
+✖ failing tests:
+
+test at tests/autopilot-v2.test.cjs:530:1
+✖ F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta (45.077181ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  125000 !== 10000
+  
+      at /workspace/scratch/c50807a71934/PolicyMatrixNext/tests/autopilot-v2.test.cjs:543:12
+      at withPolicy (/workspace/scratch/c50807a71934/PolicyMatrixNext/tests/autopilot-v2.test.cjs:501:16)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/PolicyMatrixNext/tests/autopilot-v2.test.cjs:531:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 125000,
+    expected: 10000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/autopilot-v2.test.cjs:560:1
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (36.148119ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unknown'
+  - 'cancelled'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/PolicyMatrixNext/tests/autopilot-v2.test.cjs:582:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'cancelled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/formal-f09-t01-brief-matrix.test.cjs:41:1
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.257488ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'E:ricerca-haiku:ptc_run',
+  +   'E:ricerca-haiku:ptc_validate',
+  +   'E:Explore:ptc_run',
+  +   'E:Explore:ptc_validate',
+  +   'E:decisione-opus:ptc_run',
+  +   'E:decisione-opus:ptc_validate'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/PolicyMatrixNext/tests/formal-f09-t01-brief-matrix.test.cjs:44:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'E:ricerca-haiku:ptc_run', 'E:ricerca-haiku:ptc_validate', 'E:Explore:ptc_run', 'E:Explore:ptc_validate', 'E:decisione-opus:ptc_run', 'E:decisione-opus:ptc_validate' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

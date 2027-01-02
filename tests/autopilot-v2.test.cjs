@@ -491,16 +491,16 @@ const B = require('../.claude/routing/formal/budget.cjs');
 const ledgerOf = (root) => JSON.parse(fs.readFileSync(path.join(B.ledgerDir(root), B.runKey('s1') + '.json'), 'utf8'));
 const counted = (id, input, output) => ({ type: 'assistant', uuid: id, sessionId: 's1', message: { id, role: 'assistant', content: [], usage: { input_tokens: input, output_tokens: output } } });
 
+// Il budget è testato come unità: il percorso host della policy è una fixture
+// isolata, senza simulare la guardia di effetti o un'autorizzazione host.
 function withPolicy(t, policy, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-autopilot2-pol-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const file = path.join(dir, 'policy.json');
+  const file = path.join(dir, '.caronte', 'formal', 'policy.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(policy));
-  const prev = process.env.CARONTE_FORMAL_POLICY;
-  process.env.CARONTE_FORMAL_POLICY = file;
-  try { return fn(); } finally {
-    if (prev === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = prev;
-  }
+  t.mock.method(os, 'userInfo', () => ({ homedir: dir }));
+  return fn();
 }
 
 test('F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo', (t) => {
