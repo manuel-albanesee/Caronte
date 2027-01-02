@@ -257,7 +257,9 @@ test('F11 T25: il percorso leggero valuta motivo, piano, interruttore, debiti, a
 
 test('F02 T25: checkRouting valuta la delega e restituisce la rivalutazione da ripetere sotto lock, senza effetti', () => {
   const rules = require(path.join(ROOT, '.claude', 'routing', 'policy.cjs'));
-  const r = repo(), plan = mkPlan(r), policy = rules.load(ROOT, {});
+  const r = repo(), plan = mkPlan(r);
+  put(r.root, '.claude/routing/policy.json', fs.readFileSync(path.join(ROOT, '.claude/routing/policy.json'), 'utf8'));
+  const policy = rules.load(r.root, {});
   const route = (meta, constraints = {}, over = {}) => rules.checkRouting(policy, r.root, { tool_input: { subagent_type: 'implementazione-sonnet', model: 'sonnet', prompt: 'p' } },
     { constraints: { ROUTING: 'sviluppo', ...constraints }, meta, stage: null, run: null, plan, objective: OBJ, activeRuns: [], fsrAgents: [], ...over }, { UB_TOOLS_DIR: r.tools });
   const write = { CAPABILITY: 'write', REVIEW_ID: plan.id }, light = { LAVORO_LEGGERO: 'correzione puntuale di un bug nel modulo' };
@@ -268,6 +270,14 @@ test('F02 T25: checkRouting valuta la delega e restituisce la rivalutazione da r
   assert.equal(route({}), undefined);
   const admission = route(light, write);
   assert.deepEqual([admission().mode, hasState(r, plan.id, 'light.json')], ['light', false]);
+  const policyFile = path.join(r.root, '.claude/routing/policy.json');
+  const original = fs.readFileSync(policyFile, 'utf8');
+  const changed = JSON.parse(original); changed.mode = changed.mode === 'strict' ? 'balanced' : 'strict';
+  fs.writeFileSync(policyFile, JSON.stringify(changed));
+  assert.throws(admission, { code: 'FV_POLICY_CHANGED' });
+  fs.rmSync(policyFile);
+  assert.throws(admission, (e) => e.reason === 'routing_policy');
+  fs.writeFileSync(policyFile, original);
   remedyFixture(r);
   assert.throws(admission, (e) => e.reason === 'icm_gate');
 });
@@ -322,8 +332,10 @@ test('F11 T25: una fase ICM passa solo se i debiti aperti sono trasferiti al suo
 });
 
 test('F02 T25: la chiusura dei debiti trasferiti si tenta alla prima valutazione e non si ripete sotto lock', (t) => {
-  const rules = require(path.join(ROOT, '.claude', 'routing', 'policy.cjs')), policy = rules.load(ROOT, {});
+  const rules = require(path.join(ROOT, '.claude', 'routing', 'policy.cjs'));
   const { r, plan, run, meta, ctx } = icmSetup();
+  put(r.root, '.claude/routing/policy.json', fs.readFileSync(path.join(ROOT, '.claude/routing/policy.json'), 'utf8'));
+  const policy = rules.load(r.root, {});
   auth(r, plan, meta, { ctx });
   const reads = t.mock.method(fs, 'readFileSync'), manifest = path.normalize(run.run);
   const looked = (fn) => { reads.mock.resetCalls(); const value = fn(); return [value, reads.mock.calls.some((c) => String(c.arguments[0]).endsWith(manifest))]; };

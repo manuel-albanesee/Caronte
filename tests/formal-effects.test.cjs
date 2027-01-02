@@ -98,3 +98,31 @@ test('la catena non può eseguire setup o recovery amministrativi e il drain res
   state.release(dir, id);
   assert.equal(state.readGrant(dir), null);
 });
+
+test('letture worker non invocano la guardia revocante; gli effetti ignoti restano protetti', t => {
+  const effects = require('../.claude/routing/formal/effects.cjs');
+  const { enforceWorker } = require('../.claude/routing/delivery.cjs');
+  let calls = 0;
+  t.mock.method(effects, 'ensureEffect', () => { calls++; throw Object.assign(Error('no host'), { code: 'FV_WRITE_HOST_UNTRUSTED' }); });
+  for (const tool_name of ['Read', 'Grep', 'Glob']) {
+    assert.doesNotThrow(() => enforceWorker('/inesistente', { agent_id: 'a', tool_name }));
+  }
+  assert.equal(calls, 0);
+  for (const tool_name of ['Write', 'Bash', 'mcp__unknown__run']) {
+    assert.throws(() => enforceWorker('/inesistente', { agent_id: 'a', tool_name }), { code: 'FV_WRITE_HOST_UNTRUSTED' });
+  }
+  assert.equal(calls, 3);
+});
+
+test('letture reali in degrado non creano stato di routing', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const { repo } = require('./helpers/light-lab.cjs');
+  const { enforceWorker } = require('../.claude/routing/delivery.cjs');
+  const { root } = repo();
+  const dir = path.join(root, '.git', 'claude-routing-work');
+  assert.equal(fs.existsSync(dir), false);
+  for (const tool_name of ['Read', 'Grep', 'Glob']) {
+    enforceWorker(root, { agent_id: 'a', agent_type: 'ricerca-haiku', tool_name });
+    assert.equal(fs.existsSync(dir), false);
+  }
+});

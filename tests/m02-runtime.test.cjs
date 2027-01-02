@@ -65,7 +65,37 @@ test('B attende il rilascio effettivo di A e C non riceve precedenze', t => {
   const built = delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a');
   // Snapshot locale: il broker resta obbligatorio per l'ammissione reale.
   const admissionSnapshot = delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64));
+  assert.equal(admissionSnapshot.baseline, JSON.parse(savedPlan).baseline);
   assert.doesNotThrow(() => delivery.checkAdmissionSnapshot(admissionSnapshot));
+  // The verifier must work even when Git genuinely cannot write its object
+  // database. New content is essential: existing objects can hide the bug.
+  if (process.platform !== 'win32' && process.geteuid?.() !== 0) {
+    const objects = path.join(r.root, '.git/objects'), dirs = [];
+    const protect = dir => {
+      dirs.push([dir, fs.statSync(dir).mode & 0o777]);
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true }))
+        if (entry.isDirectory()) protect(path.join(dir, entry.name));
+      fs.chmodSync(dir, 0o555);
+    };
+    const index = path.join(r.root, '.git/index');
+    const indexBefore = fs.existsSync(index) ? fs.readFileSync(index) : null;
+    const target = path.join(r.root, 'tests/a.test.cjs'), original = fs.readFileSync(target);
+    try {
+      protect(objects);
+      const denied = require('node:child_process').spawnSync('git', ['hash-object', '-w', '--stdin'],
+        { cwd: r.root, input: 'fresh object for read-only permission test ' + require('node:crypto').randomUUID(), encoding: 'utf8' });
+      assert.notEqual(denied.status, 0, 'object database must actually reject writes');
+      assert.deepEqual(delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), built);
+      fs.writeFileSync(target, 'fresh adversarial output ' + require('node:crypto').randomUUID());
+      assert.throws(() => delivery.buildHostAdmission(r.root, a.id, event('a'), '.icm/run/run.json', 'a'), /Baseline superata/);
+      assert.throws(() => delivery.checkAdmissionSnapshot(admissionSnapshot), { code: 'FV_ADMISSION_STALE' });
+      assert.equal(fs.existsSync(sentinel), false);
+      assert.deepEqual(fs.existsSync(index) ? fs.readFileSync(index) : null, indexBefore);
+    } finally {
+      fs.writeFileSync(target, original);
+      for (const [dir, mode] of dirs) fs.chmodSync(dir, mode);
+    }
+  }
   put(r.root, 'contract.md', 'mutazione dopo preparazione');
   assert.throws(() => delivery.checkAdmissionSnapshot(admissionSnapshot), { code: 'FV_ADMISSION_STALE' });
   const changedSnapshot = delivery.prepareAdmissionSnapshot(r.root, a.id, '.icm/run/run.json', 'a', 'f'.repeat(64));

@@ -1,0 +1,316 @@
+TAP version 13
+# Subtest: concurrent processes share one session ledger and only one reservation succeeds
+ok 1 - concurrent processes share one session ledger and only one reservation succeeds
+  ---
+  duration_ms: 132.375751
+  type: 'test'
+  ...
+# Subtest: uncertain failure survives restart and cannot be reclaimed by retention
+ok 2 - uncertain failure survives restart and cannot be reclaimed by retention
+  ---
+  duration_ms: 116.43129
+  type: 'test'
+  ...
+# Subtest: decision change conflicts; proven refusal compensates and closed identity cannot be replayed
+ok 3 - decision change conflicts; proven refusal compensates and closed identity cannot be replayed
+  ---
+  duration_ms: 19.691245
+  type: 'test'
+  ...
+# Subtest: isolated certified publication binds host identity and actual certificate, and compensates only proven precommit failure
+ok 4 - isolated certified publication binds host identity and actual certificate, and compensates only proven precommit failure
+  ---
+  duration_ms: 82.985395
+  type: 'test'
+  ...
+# Subtest: F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000
+ok 5 - F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000
+  ---
+  duration_ms: 3.215435
+  type: 'test'
+  ...
+# Subtest: F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata
+ok 6 - F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata
+  ---
+  duration_ms: 1.418562
+  type: 'test'
+  ...
+# Subtest: F07 T17: report registra a quota zero, avvisa e non nega mai
+ok 7 - F07 T17: report registra a quota zero, avvisa e non nega mai
+  ---
+  duration_ms: 28.649041
+  type: 'test'
+  ...
+# Subtest: F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto
+ok 8 - F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto
+  ---
+  duration_ms: 26.858006
+  type: 'test'
+  ...
+# Subtest: F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto
+ok 9 - F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto
+  ---
+  duration_ms: 0.762572
+  type: 'test'
+  ...
+# Subtest: F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato
+ok 10 - F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato
+  ---
+  duration_ms: 0.541297
+  type: 'test'
+  ...
+# Subtest: F07 T17: annullamento solo con prova di mancato uso
+ok 11 - F07 T17: annullamento solo con prova di mancato uso
+  ---
+  duration_ms: 0.50965
+  type: 'test'
+  ...
+# Subtest: F07 T17: consumo oltre quota registrato per intero e ammissioni sospese
+ok 12 - F07 T17: consumo oltre quota registrato per intero e ammissioni sospese
+  ---
+  duration_ms: 16.029856
+  type: 'test'
+  ...
+# Subtest: F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati
+ok 13 - F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati
+  ---
+  duration_ms: 0.77456
+  type: 'test'
+  ...
+# Subtest: F07 T17: transcript incompleto addebita almeno la quota
+ok 14 - F07 T17: transcript incompleto addebita almeno la quota
+  ---
+  duration_ms: 0.56293
+  type: 'test'
+  ...
+# Subtest: F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive
+ok 15 - F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive
+  ---
+  duration_ms: 59.657154
+  type: 'test'
+  ...
+# Subtest: F07 T17: il registro contiene solo hash e numeri
+ok 16 - F07 T17: il registro contiene solo hash e numeri
+  ---
+  duration_ms: 18.418878
+  type: 'test'
+  ...
+# Subtest: F07 T17: la compattazione conserva totali, invarianti e messaggi contati
+ok 17 - F07 T17: la compattazione conserva totali, invarianti e messaggi contati
+  ---
+  duration_ms: 30.975664
+  type: 'test'
+  ...
+# Subtest: F07 T17: due worktree dello stesso repository condividono il registro
+ok 18 - F07 T17: due worktree dello stesso repository condividono il registro
+  ---
+  duration_ms: 30.837811
+  type: 'test'
+  ...
+# Subtest: F07 T17: limite abbassato vale subito, limite alzato no
+ok 19 - F07 T17: limite abbassato vale subito, limite alzato no
+  ---
+  duration_ms: 34.145305
+  type: 'test'
+  ...
+# Subtest: F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
+ok 20 - F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa
+  ---
+  duration_ms: 2533.556696
+  type: 'test'
+  ...
+# Subtest: F07 T17: i registri vecchi restano disponibili per conservare gli impegni
+ok 21 - F07 T17: i registri vecchi restano disponibili per conservare gli impegni
+  ---
+  duration_ms: 18.422924
+  type: 'test'
+  ...
+# Subtest: F07 T17: quote e messaggi di diniego
+ok 22 - F07 T17: quote e messaggi di diniego
+  ---
+  duration_ms: 14.492679
+  type: 'test'
+  ...
+# Subtest: F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no
+ok 23 - F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no
+  ---
+  duration_ms: 0.548458
+  type: 'test'
+  ...
+# Subtest: F07 T17: consumo senza prenotazione addebitato per intero, una volta sola
+ok 24 - F07 T17: consumo senza prenotazione addebitato per intero, una volta sola
+  ---
+  duration_ms: 0.417911
+  type: 'test'
+  ...
+# Subtest: F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano
+ok 25 - F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano
+  ---
+  duration_ms: 0.550861
+  type: 'test'
+  ...
+# Subtest: F07 T17: fine di un worker senza messaggi trattiene la quota
+ok 26 - F07 T17: fine di un worker senza messaggi trattiene la quota
+  ---
+  duration_ms: 0.208484
+  type: 'test'
+  ...
+# Subtest: F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni
+ok 27 - F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni
+  ---
+  duration_ms: 0.314765
+  type: 'test'
+  ...
+# Subtest: F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale
+ok 28 - F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale
+  ---
+  duration_ms: 0.151669
+  type: 'test'
+  ...
+# Subtest: F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo
+ok 29 - F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo
+  ---
+  duration_ms: 12.20161
+  type: 'test'
+  ...
+# Subtest: F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione
+ok 30 - F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione
+  ---
+  duration_ms: 14.167838
+  type: 'test'
+  ...
+# Subtest: traccia runtime sotto lock rispetta ogni prefisso e rileva una mutazione
+ok 31 - traccia runtime sotto lock rispetta ogni prefisso e rileva una mutazione
+  ---
+  duration_ms: 11.793859
+  type: 'test'
+  ...
+# Subtest: pseudonimi stabili e distinti nel singolo test
+ok 32 - pseudonimi stabili e distinti nel singolo test
+  ---
+  duration_ms: 0.258801
+  type: 'test'
+  ...
+# Subtest: ScheduleLifecycle: prefissi e controesempio SafeRevision del mutante
+ok 33 - ScheduleLifecycle: prefissi e controesempio SafeRevision del mutante
+  ---
+  duration_ms: 0.86103
+  type: 'test'
+  ...
+# Subtest: F02: due revisioni reali, avvio con digest superato negato
+ok 34 - F02: due revisioni reali, avvio con digest superato negato
+  ---
+  duration_ms: 14.398622
+  type: 'test'
+  ...
+# Subtest: F02: replay integrato con broker host e revisione superata
+ok 35 - F02: replay integrato con broker host e revisione superata # SKIP broker host integrato non disponibile; nessuna attestazione di ammissione runtime
+  ---
+  duration_ms: 0.302006
+  type: 'test'
+  ...
+# Subtest: interprete controlla frontiera, input e getter
+ok 36 - interprete controlla frontiera, input e getter
+  ---
+  duration_ms: 2.010456
+  type: 'test'
+  ...
+# Subtest: il file letto viene ricontrollato e la mutazione della soglia è rilevata
+ok 37 - il file letto viene ricontrollato e la mutazione della soglia è rilevata
+  ---
+  duration_ms: 325.470515
+  type: 'test'
+  ...
+# Subtest: artefatto JS caricato e interprete concordano con reserve su stati concreti
+ok 38 - artefatto JS caricato e interprete concordano con reserve su stati concreti
+  ---
+  duration_ms: 98.529978
+  type: 'test'
+  ...
+# Subtest: Node agrees with the independent arithmetic reference at boundaries and detects mutants
+ok 39 - Node agrees with the independent arithmetic reference at boundaries and detects mutants
+  ---
+  duration_ms: 18.814029
+  type: 'test'
+  ...
+# Subtest: out of domain, invalid types, excessive depth and accessors are rejected
+ok 40 - out of domain, invalid types, excessive depth and accessors are rejected
+  ---
+  duration_ms: 1.23872
+  type: 'test'
+  ...
+# Subtest: validation produces a deeply frozen copy before execution
+ok 41 - validation produces a deeply frozen copy before execution
+  ---
+  duration_ms: 0.288075
+  type: 'test'
+  ...
+# Subtest: real Z3 checks reconstructed relation and detects mutation in final artifact
+ok 42 - real Z3 checks reconstructed relation and detects mutation in final artifact
+  ---
+  duration_ms: 369.174955
+  type: 'test'
+  ...
+# Subtest: outside grammar rejects calls, effects, coercions, getters, arithmetic and aliases without execution
+ok 43 - outside grammar rejects calls, effects, coercions, getters, arithmetic and aliases without execution
+  ---
+  duration_ms: 0.950736
+  type: 'test'
+  ...
+# Subtest: missing solver never proves the target and equal bytes cannot approve a rejected report
+ok 44 - missing solver never proves the target and equal bytes cannot approve a rejected report
+  ---
+  duration_ms: 0.434296
+  type: 'test'
+  ...
+# Subtest: projection tracks open quota, spent, suspension and compacted records
+ok 45 - projection tracks open quota, spent, suspension and compacted records
+  ---
+  duration_ms: 38.549641
+  type: 'test'
+  ...
+# Subtest: disk trace: process dies after reservation; retry, unknown, lower limit and overrun simulate abstract steps
+ok 46 - disk trace: process dies after reservation; retry, unknown, lower limit and overrun simulate abstract steps
+  ---
+  duration_ms: 99.335029
+  type: 'test'
+  ...
+# Subtest: conflitti orientati e rilascio reale, nessun arco indipendente
+ok 47 - conflitti orientati e rilascio reale, nessun arco indipendente
+  ---
+  duration_ms: 6.680187
+  type: 'test'
+  ...
+# Subtest: testimone invalido non genera precedenze
+ok 48 - testimone invalido non genera precedenze
+  ---
+  duration_ms: 1.35096
+  type: 'test'
+  ...
+# Subtest: consultazione senza autorità blocca senza creare stato
+ok 49 - consultazione senza autorità blocca senza creare stato
+  ---
+  duration_ms: 7.090997
+  type: 'test'
+  ...
+# Subtest: gate ICM nega prima di concedere la fase quando è richiesta autorità
+ok 50 - gate ICM nega prima di concedere la fase quando è richiesta autorità
+  ---
+  duration_ms: 1.486595
+  type: 'test'
+  ...
+# Subtest: fine dello slot e conflitto della stessa risorsa senza arco per task indipendente
+ok 51 - fine dello slot e conflitto della stessa risorsa senza arco per task indipendente
+  ---
+  duration_ms: 0.862532
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 2992.611201

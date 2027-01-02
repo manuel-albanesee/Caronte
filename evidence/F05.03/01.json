@@ -1,0 +1,42 @@
+{
+  "task": "F05.03.01",
+  "status": "partial_scoped",
+  "scope": "Proiezione limitata snapshot e aggregati",
+  "focused_tests": {
+    "log": "evidence/F05.03/focused-tests.log",
+    "passed": 4,
+    "failed": 0
+  },
+  "additional_tests": {
+    "log": "evidence/F05.03/tests.log",
+    "passed": 5,
+    "failed": 2,
+    "reason": "primo tentativo senza configurazione solver; superato nella successiva riesecuzione z3_rerun"
+  },
+  "prerequisites": [
+    "F05.02 parziale",
+    "replay broker M07.04 integrato assente"
+  ],
+  "lean_ci": "F05.01 riferita riuscita sul commit relativo; non rieseguita in questa fase",
+  "files_sha256": {
+    "tests/f0503-sequences.test.cjs": "645beb02bcdb70608a60327c1aee38330d2f24f0ae717bc4a3af39fcf05a084d",
+    "tests/f0503-projection.test.cjs": "c73d7cdf232689d3bda078bb3f60e187b47d3ce916672e3aea94148b58d525aa",
+    "formal/synthesis/projection.cjs": "f9559953aa11a468b273aef2a51518da80a26ba35d7aaf90a33686626fa2fc2c",
+    "evidence/F05.03/focused-tests.log": "58f8eb8ba13c354ddbc988b474630ff46e62f24799bf0e5f9f5abf63dd33b985",
+    "evidence/F05.03/tests.log": "f1610de3c28c897c925fbf1657d4e029ceaa1be10e06304f03076f96fcb93754",
+    "evidence/F05.03/LIMITI.md": "8dd9982f790659d1e2ea62de5de90b9a51692a58e14c05b8126ad744dbfacceb",
+    "evidence/F05.03/z3-tests.log": "eb1a43440087184ea4ee5eb9f56caf50345fd1a30eb396d5611a9c3a9bcf42d9"
+  },
+  "end_to_end_proved": false,
+  "production_allowed": false,
+  "limits": "evidence/F05.03/LIMITI.md",
+  "z3_rerun": {
+    "log": "evidence/F05.03/z3-tests.log",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "version": "4.13.3",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711",
+    "configuration": "CARONTE_FORMAL_TOOLS=/workspace/scratch/c50807a71934/formal-tools-dedicated"
+  }
+}
