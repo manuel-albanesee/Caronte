@@ -1,0 +1,40 @@
+✔ F07 T17: con limite 100000, consumo 20000 e prenotato 50000 passa una sola di due richieste da 20000 (4.179652ms)
+✔ F07 T17: dopo il saldo a 12000 il totale è 82000 e una nuova quota da 20000 resta negata (1.127402ms)
+✔ F07 T17: report registra a quota zero, avvisa e non nega mai (42.709729ms)
+✔ F07 T17: stessa richiesta ripetuta non addebita; contenuto diverso è conflitto (40.672682ms)
+✔ F07 T17: saldo ripetuto uguale è idempotente, diverso è conflitto (0.748147ms)
+✔ F07 T17: tempo scaduto trattiene la quota; saldo senza consumo osservato negato (0.535433ms)
+✔ F07 T17: annullamento solo con prova di mancato uso (0.368489ms)
+✔ F07 T17: consumo oltre quota registrato per intero e ammissioni sospese (18.539734ms)
+✔ F07 T17: messaggi già contati da un'altra prenotazione esclusi e contati come duplicati (0.971514ms)
+✔ F07 T17: transcript incompleto addebita almeno la quota (1.174156ms)
+✔ F07 T17: registro corrotto, incoerente o di un'altra sessione: reserve nega, report avvisa e non lo riscrive (59.039859ms)
+✔ F07 T17: il registro contiene solo hash e numeri (22.627056ms)
+✔ F07 T17: la compattazione conserva totali, invarianti e messaggi contati (37.312977ms)
+✔ F07 T17: due worktree dello stesso repository condividono il registro (49.303441ms)
+✔ F07 T17: limite abbassato vale subito, limite alzato no (45.494853ms)
+✔ F07 T17: due processi concorrenti: una sola prenotazione eccedente ammessa (2606.067375ms)
+✔ F07 T17: registri vecchi rimossi, quello corrente no (73.087189ms)
+✔ F07 T17: quote e messaggi di diniego (26.61019ms)
+✔ F07 T17: una prenotazione orfana diventa incerta, quelle con delega, worker o recenti no (1.862884ms)
+✔ F07 T17: consumo senza prenotazione addebitato per intero, una volta sola (0.593214ms)
+✔ F07 T17: il consumo libero di un worker passa alla sua prenotazione e gli invarianti restano (1.801467ms)
+✔ F07 T17: fine di un worker senza messaggi trattiene la quota (0.39719ms)
+✔ F07 T29: il consumo passa alla sua prenotazione ma altri consumi tengono sospese le ammissioni (0.397105ms)
+✔ F07 T17: un consumo senza prenotazione sfora solo oltre il limite totale (0.164445ms)
+✔ F07 T17: la compattazione toglie i record chiusi più vecchi per data, non per ordine di arrivo (20.607896ms)
+✔ F07 T17: riepilogo per fase, capacità dichiarate, impronte e revisione (21.59414ms)
+✔ la revisione di budget è quella dichiarata dal piano (1.078948ms)
+✔ 908 coppie sequenziali esaustive con limiti dichiarati (29.573408ms)
+✔ riproduce il log del pacchetto, incluso overrun e sospensione (1.551742ms)
+✔ stesso id e digest diverso è conflitto anche con quota uguale (0.314735ms)
+✔ limite abbassato sotto gli impegni sospende le ammissioni (23.466018ms)
+✔ il corpus pubblico rileva la mutazione della soglia (1.471369ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3258.293521
