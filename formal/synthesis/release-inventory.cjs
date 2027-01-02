@@ -48,7 +48,9 @@ function diagnoseInventory({ entries, current } = {}) {
           const candidate = fs.readFileSync(path.join(ctx.artifactRoot, e.artifact), 'utf8');
           const result = recheck(spec, candidate, p.property, z.file);
           if (!compare(e, ctx) || digest(fs.readFileSync(z.file)) !== z.sha256 || digest(fs.readFileSync(path.join(toolsRoot(process.env, require('node:os').homedir()), 'manifest.json'))) !== e.references.toolchain) status = 'stale';
-          else status = result.status === 'verified' ? 'verified-bounded' : result.status === 'refuted' ? 'refuted' : 'solver-failure';
+          else if (result.status === 'verified') status = 'verified-bounded';
+          else if (result.status === 'refuted') status = 'refuted';
+          else status = 'solver-failure';
         }
       } catch { status = 'unsupported'; }
     }

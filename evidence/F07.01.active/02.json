@@ -1,0 +1,25 @@
+{
+  "id": "F07.01.02",
+  "base": "b24b2ed",
+  "status": "partial",
+  "result": "Entrambi i casi locali ora sono unsupported-contract; bracci provider non eseguiti.",
+  "commands": [
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node tools/caronte-bench/synthesis/active-recheck.cjs > evidence/F07.01.active/recheck.json",
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0701-paired.test.cjs tests/f0702-offline-quality.test.cjs tests/synthesis-benchmark.test.cjs"
+  ],
+  "observed": "13 passati, 0 falliti, 0 saltati; Z3 4.13.3 SHA-256 4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711.",
+  "sha256": {
+    "tools/caronte-bench/synthesis/paired.cjs": "8f62929a01bdc93a285bd40fe2c1a9dfb810c7fb606a43c29be8f39354d04909",
+    "tools/caronte-bench/synthesis/metrics.cjs": "10eb3e6f16ad49abc8abe48d1dca154a4a7637739069c8d44b894e18d3cdd2d9",
+    "tools/caronte-bench/synthesis/offline-measure.cjs": "cbf4c161dad9a299da87eb13494d43dd18e538323729483266556fa5e6e81754",
+    "tools/caronte-bench/synthesis/offline-report.cjs": "54cde6581d319ce2bf89a282c7cec94f4d55776611b20d8b83764881143ebee9",
+    "tools/caronte-bench/synthesis/active-recheck.cjs": "bbb7324af9d823f75b6ad6bd8c0dffd3b4375491f5b751f9ca6f0a1e1578f00d",
+    "tools/caronte-bench/synthesis/corpus/evaluation.json": "575b10631e6e1f9851b4c2ce797153273296248bd581e1ecc34fa5d2af611c96",
+    "tests/f0701-paired.test.cjs": "d82a2c16eefe6b391519444da8d5555cacb186435dd08fd182d9e118c1039755",
+    "tests/f0702-offline-quality.test.cjs": "2258a7e1e5e1d0caf7b08a881ee4f812f9a6abc35415b93adc950ed7d967b692",
+    "evidence/F07.01.active/tests.log": "e519ace5f941087b49104ba1bf41d45711989456739001c2bd01040ee50db550",
+    "evidence/F07.01.active/recheck.json": "62ffeb8cec80ae99b8559253905a566030a71833caeb4aa5782ebd4aa05e886a",
+    "evidence/F07.01.active/README.md": "49d5a2482a715de4f919e6dcd292e5ce07089bb4792e2b9dc545255da4865985",
+    "evidence/F07.02.offline/results.json": "0cacaacb2c0a807905d9d5e6c0f0a50c91d417ec03e767a26dac1890024c8077"
+  }
+}

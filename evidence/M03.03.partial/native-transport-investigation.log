@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: protocollo broker: credenziali kernel, framing e replay
+ok 1 - protocollo broker: credenziali kernel, framing e replay
+  ---
+  duration_ms: 151.026671
+  type: 'test'
+  ...
+# Subtest: registro host e worker separati in container
+ok 2 - registro host e worker separati in container # SKIP Docker non installato
+  ---
+  duration_ms: 2.943525
+  type: 'test'
+  ...
+# Subtest: certificato canonico esige campi esatti e identifica ogni input
+ok 3 - certificato canonico esige campi esatti e identifica ogni input
+  ---
+  duration_ms: 4.113913
+  type: 'test'
+  ...
+# Subtest: una copia locale non è autorità e un host non protetto nega
+ok 4 - una copia locale non è autorità e un host non protetto nega
+  ---
+  duration_ms: 0.84086
+  type: 'test'
+  ...
+# Subtest: la registrazione e il grant certificato negano su host non affidabile
+ok 5 - la registrazione e il grant certificato negano su host non affidabile
+  ---
+  duration_ms: 5.713068
+  type: 'test'
+  ...
+# Subtest: parser nega campi mancanti, identificatori invalidi e limiti
+ok 6 - parser nega campi mancanti, identificatori invalidi e limiti
+  ---
+  duration_ms: 8.482566
+  type: 'test'
+  ...
+# Subtest: una copia invariata non apre un grant su un altro run o per richiesta diversa
+ok 7 - una copia invariata non apre un grant su un altro run o per richiesta diversa
+  ---
+  duration_ms: 14.242254
+  type: 'test'
+  ...
+# Subtest: pubblicazione v3 e binding con autorità host simulata
+ok 8 - pubblicazione v3 e binding con autorità host simulata
+  ---
+  duration_ms: 42.354123
+  type: 'test'
+  ...
+# Subtest: il controllo host fallisce chiuso senza registro protetto
+ok 9 - il controllo host fallisce chiuso senza registro protetto
+  ---
+  duration_ms: 0.634609
+  type: 'test'
+  ...
+# Subtest: trasporto lifecycle: credenziali kernel e framing
+ok 10 - trasporto lifecycle: credenziali kernel e framing
+  ---
+  duration_ms: 60.826264
+  type: 'test'
+  ...
+# Subtest: trasporto lifecycle: runner, worker e orchestratore con UID reali distinti
+ok 11 - trasporto lifecycle: runner, worker e orchestratore con UID reali distinti # SKIP Docker non installato
+  ---
+  duration_ms: 1.942589
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 291.004219

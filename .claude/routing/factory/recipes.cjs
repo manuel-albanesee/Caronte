@@ -14,6 +14,10 @@ function validateIntent(intent) {
   const recipe = typeof intent.recipe === 'string' && Object.hasOwn(RECIPES, intent.recipe) && RECIPES[intent.recipe];
   if (!recipe || !Number.isSafeInteger(intent.version) || intent.version !== recipe.version) throw Error('Ricetta o versione sconosciuta');
   if (intent.recipe === 'change') validateReviewPolicy(recipe);
+  // Version 1 has no structured DAG or resource reservation semantics.
+  for (const key of ['requirements', 'stages', 'dependsOn', 'reservation']) {
+    if (Object.hasOwn(intent, key)) throw Error('Intenzione non supportata: ' + key + ' non è rappresentabile nella ricetta versione 1');
+  }
   const allowed = new Set(['recipe', 'version', ...recipe.required]);
   if (Object.keys(intent).some(k => !allowed.has(k))) throw Error('Campo non consentito');
   for (const key of recipe.required) {

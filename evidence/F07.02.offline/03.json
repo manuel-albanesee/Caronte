@@ -1,0 +1,24 @@
+{
+  "id": "F07.02.03",
+  "base": "44a5fff82ad41f5ffc823c93caf34676d9d3f674",
+  "status": "partial",
+  "result": "Bootstrap appaiato per famiglia: 120 coppie ripetute, seed 20261223 e 1000 repliche; un solo requisito, non generalizzabile.",
+  "commands": [
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node tools/caronte-bench/synthesis/offline-measure.cjs > evidence/F07.02.offline/results.json",
+    "node tools/caronte-bench/synthesis/offline-report.cjs evidence/F07.02.offline/results.json > evidence/F07.02.offline/analysis.json",
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0701-paired.test.cjs tests/synthesis-benchmark.test.cjs tests/f0702-offline-quality.test.cjs"
+  ],
+  "observed": "11 test passati; 0 falliti, 0 saltati. Z3 4.13.3 SHA-256 4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711.",
+  "sha256": {
+    "tools/caronte-bench/synthesis/offline-measure.cjs": "cf493f41c48a344dac696095c600fa1bc0953c0164ad7ab64ba47562e92c722a",
+    "tools/caronte-bench/synthesis/offline-report.cjs": "a1f6b56cdf73b4a93549bb7d50856f65ccb1f10b2fd0e5366fa988b912c2c378",
+    "tools/caronte-bench/synthesis/paired.cjs": "bd597118f0b842967ae5cfcf0bb93804148f3bd75fcf1aa10b2c20c88a8e134d",
+    "tools/caronte-bench/synthesis/corpus/development.json": "7e5a036ea693e38ca9f8daa97582e110c2ce8076c5fdc892f55643912bfe66e2",
+    "tools/caronte-bench/synthesis/corpus/evaluation.json": "575b10631e6e1f9851b4c2ce797153273296248bd581e1ecc34fa5d2af611c96",
+    "tests/f0702-offline-quality.test.cjs": "6eba992b1839bce8e1d6b527f40ce4c48fc2364081069ee759ed20d6af902d12",
+    "evidence/F07.02.offline/results.json": "0cacaacb2c0a807905d9d5e6c0f0a50c91d417ec03e767a26dac1890024c8077",
+    "evidence/F07.02.offline/analysis.json": "6c6296bf61367568c2e2a8a5eefa026b3340f061688d9ed2211192f3b3c5cd1b",
+    "evidence/F07.02.offline/quality-tests.log": "bb3a691864d3ea36cc0c01206b7f9370bfa071bc2812767707c4ea37f5d7a7f9",
+    "evidence/F07.02.offline/README.md": "a6b16477e38b71792198fa49f58fa95f81c98e2a00207eeeb858979f75261975"
+  }
+}

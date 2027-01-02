@@ -1,6 +1,6 @@
 'use strict';
 // Metriche su osservazioni già raccolte. Non inventa dati mancanti né promuove strategie.
-const outcomes = new Set(['accepted','rejected','timeout','inconclusive','false-positive','false-rejection','equivalent-mutant']);
+const outcomes = new Set(['accepted','rejected','timeout','inconclusive','false-positive','false-rejection','equivalent-mutant','unsupported-contract']);
 function quantile(values, q) { if (!values.length) return null; const a=[...values].sort((x,y)=>x-y); return a[Math.ceil(q*a.length)-1]; }
 function summarize(rows) {
  if (!Array.isArray(rows) || rows.some(r => !r || !outcomes.has(r.outcome) || !['cold','warm'].includes(r.temperature) || (r.cost !== null && (!Number.isFinite(r.cost) || r.cost < 0)) || (r.ms !== null && (!Number.isFinite(r.ms) || r.ms < 0)))) throw Error('Osservazioni non valide');

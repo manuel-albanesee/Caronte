@@ -63,7 +63,10 @@ function inspectHostEvidence() {
       if (sha(Buffer.from(candidateBytes)) !== report.artifactHash) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
       const outcome = require('./b01-evidence.cjs').recheck(specBytes, candidateBytes, report.property, z.file);
       if (!compare(report, { root: c.inputRoot, files: c.files, artifactRoot: HOST_DIR }) || sha(fs.readFileSync(manifestFile)) !== report.references.toolchain || sha(fs.readFileSync(z.file)) !== z.sha256) return { allowed: false, code: 'FV_EVIDENCE_STALE' };
-      return { allowed: false, code: outcome.status === 'verified' ? 'FV_EVIDENCE_Z3_DIAGNOSTIC' : outcome.status === 'refuted' ? 'FV_EVIDENCE_REFUTED' : 'FV_EVIDENCE_INCONCLUSIVE' };
+      let code = 'FV_EVIDENCE_INCONCLUSIVE';
+      if (outcome.status === 'verified') code = 'FV_EVIDENCE_Z3_DIAGNOSTIC';
+      else if (outcome.status === 'refuted') code = 'FV_EVIDENCE_REFUTED';
+      return { allowed: false, code };
     }
     // Only the fixed, bounded Boolean checker is supported here. No host report
     // or caller can select executable code, a command, or an arbitrary verifier.

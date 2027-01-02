@@ -24,3 +24,13 @@ test('catalogo statico, IR, caricamento ICM e Z3 con testimone indipendente', t 
     const altered = structuredClone(a); mutate(altered); assert.throws(() => verifyCompilation(root, altered));
   }
 });
+
+test('la versione 1 rifiuta requisiti strutturati di DAG e risorse non rappresentabili', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'm0502-unsupported-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'a.js'), 'x'); fs.writeFileSync(path.join(root, 'a.test.cjs'), '');
+  const intent = { recipe: 'analysis', version: 1, files: ['a.js'], expected: 'inspect', verify: 'a.test.cjs' };
+  for (const [key, value] of Object.entries({ requirements: { stages: [{ id: 'left', reservation: 'scanner' }] }, stages: [], dependsOn: [], reservation: 'scanner' })) {
+    assert.throws(() => compile(root, { ...intent, [key]: value }), new RegExp('Intenzione non supportata: ' + key));
+  }
+});

@@ -16,14 +16,14 @@ test('development and evaluation reject overlap in family or template, not just 
  assert.throws(()=>B.validateSplit(dev,[{...evaluation[0],family:dev[0].family}]),/Sovrapposizione/);
  assert.throws(()=>B.validateSplit(dev,[{...evaluation[0],template:dev[0].template}]),/Sovrapposizione/);
 });
-test('same requirements and budgets for all arms; providers unavailable, local Z3 real',t=>{
+test('same requirements and budgets for all arms; unsupported contract fails closed',t=>{
  const z3=locateZ3(); assert.ok(z3.file,JSON.stringify(z3));
  const r=B.run({development:dev,evaluation,oracleFile:fixture(t),z3}); assert.equal(r.rows.length,6);
  for (const c of evaluation) {
   const rows=r.rows.filter(x=>x.caseId===c.id); assert.deepEqual(rows.map(x=>x.arm),['direct','hybrid','local']);
   assert.ok(rows.every(x=>x.requirement===c.requirement)); assert.ok(rows.every(x=>JSON.stringify(x.budget)===JSON.stringify(B.budget)));
   for (const row of rows.slice(0,2)) { assert.equal(row.outcome,null); assert.equal(row.elapsedMs,null); assert.equal(row.reviewMs,null); }
-  assert.equal(rows[2].outcome,'solver-equivalent'); assert.equal(rows[2].proofStatus,'unsat'); assert.equal(rows[2].solverCalls,1); assert.equal(rows[2].reviewMs,null);
+  assert.equal(rows[2].outcome,'unsupported-contract'); assert.equal(rows[2].proofStatus,'not-run'); assert.equal(rows[2].solverCalls,0); assert.equal(rows[2].reviewMs,null);
  }
 });
 test('candidate proving its altered specification is rejected by evaluator oracle',t=>{
@@ -33,17 +33,17 @@ test('candidate proving its altered specification is rejected by evaluator oracl
  const r=B.run({development:dev,evaluation,oracleFile:fixture(t),z3,proposals:{[c.id]:{specification:strict,candidate:strict}}});
  const row=r.rows.find(x=>x.caseId===c.id && x.arm==='local'); assert.equal(row.outcome,'specification-mismatch'); assert.equal(row.solverCalls,0); assert.equal(row.proofStatus,'not-run');
 });
-test('missing solver is inconclusive, and candidate counterexamples remain counted',t=>{
+test('unsupported contract prevents solver use; arithmetic verifier detects counterexample',t=>{
  const f=fixture(t), z3=locateZ3(); assert.ok(z3.file); const strict={...correct,op:'lt'}, c=evaluation[0];
  const missing=B.run({development:dev,evaluation,oracleFile:f,z3:{code:'FV_Z3_MISSING'}}).rows.find(x=>x.arm==='local');
- assert.equal(missing.outcome,'inconclusive'); assert.equal(missing.solverCalls,0);
+ assert.equal(missing.outcome,'unsupported-contract'); assert.equal(missing.solverCalls,0);
  const bad=B.run({development:dev,evaluation,oracleFile:f,z3,proposals:{[c.id]:{specification:correct,candidate:strict}}}).rows.find(x=>x.caseId===c.id && x.arm==='local');
- assert.equal(bad.outcome,'counterexample-exists'); assert.equal(bad.proofStatus,'sat'); assert.equal(bad.solverCalls,1);
+ assert.equal(bad.outcome,'unsupported-contract'); assert.equal(bad.proofStatus,'not-run'); assert.equal(bad.solverCalls,0); assert.equal(verifyCandidate(strict,correct,['lt'],{z3}).status,'rejected');
 });
 
-test('simulated solver timeout is reported and counted as a failed attempt',()=>{
+test('unsupported contract is rejected before solver invocation',()=>{
  const row=B.local(evaluation[0],{specification:correct,candidate:correct},{specification:correct},{file:'/simulated/z3'},()=>({status:null,error:{code:'ETIMEDOUT'},stdout:''}));
- assert.equal(row.outcome,'timeout'); assert.equal(row.proofStatus,'timeout'); assert.equal(row.attempts,1); assert.equal(row.solverCalls,1); assert.equal(row.reviewMs,null);
+ assert.equal(row.outcome,'unsupported-contract'); assert.equal(row.proofStatus,'not-run'); assert.equal(row.attempts,1); assert.equal(row.solverCalls,0); assert.equal(row.reviewMs,null);
 });
 test('missing evaluator oracle fails closed and remains recorded',()=>{
  const result=B.run({development:dev,evaluation,oracleFile:'/unavailable/oracle.json',z3:{code:'FV_Z3_MISSING'}});
