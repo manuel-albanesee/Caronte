@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "sourceCommit": "21f2731",
+  "sourceFile": ".claude/routing/formal/budget.cjs",
+  "sourceSha256": "3b9d61a2d1a64c40c078fa25c5f7726ef845e90090c50af18a7aa50f5588fcc6",
+  "historicalScope": "formal/synthesis/scope.json",
+  "historicalSource": "formal/synthesis/archive/budget-e01.cjs",
+  "candidate": "reserve: nuova richiesta valida in enforce",
+  "assumptions": "Come scope.json: ID nuovo, snapshot valido, quote e somme interi sicuri non negativi; enforce=true",
+  "expected": "suspended se sospeso; altrimenti denied se consumed + reserved + quota > limit, accepted negli altri casi",
+  "limitations": "Verifica del modello e casi finiti sul codice; nessuna prova di raffinamento generale Lean/JS, concorrenza, IO o provider."
+}

@@ -1,0 +1,135 @@
+✔ (a) profilo: costante e file agent (1.442539ms)
+✔ (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi) (104.68796ms)
+✔ (b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili (17.838109ms)
+✔ (b) scritture negate tramite symlink verso l'esterno (12.921514ms)
+✔ (b) scrittura negata su run non registrato (37.082803ms)
+✔ (b) scrittura negata dopo la scadenza della registrazione (31.444011ms)
+✔ (b) maiuscole: output e .state- negati anche con run registrato (12.384472ms)
+✔ (b) symlink pendente in .icm negato (16.074666ms)
+✔ (c) Bash: solo icm.cjs status|gate in primo piano (1.306713ms)
+✔ (c) web e strumenti non previsti negati (6.80054ms)
+✔ (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse (21.489022ms)
+✔ (e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste (8.586047ms)
+✔ (e) validatore: registra il run del brief per le scritture (30.221255ms)
+✔ (e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json (4.633998ms)
+✔ (e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria (2.343189ms)
+✔ (e) validatore: CAPABILITY: icm rifiutata per gli altri profili (2.564813ms)
+✔ (f) policy: classe catena-architettura con profilo Opus, classe catena invariata (0.937756ms)
+✔ (f) routing: la classe nuova accetta il profilo Opus, la classe catena no (0.891837ms)
+✔ guard reale nega scrittura e shell dell’architetto senza host attendibile (16.853943ms)
+✔ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (239.035411ms)
+✔ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (144.138473ms)
+✔ T3 RIUSO vuoto: R1 (121.557917ms)
+✔ T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput (142.883893ms)
+✔ T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null (18.923338ms)
+✔ T6 due righe RIUSO: duplicato (34.566412ms)
+✖ T21 registrazione di T18 in reuse.json accanto al piano (143.330588ms)
+✖ T21 registrazione di nessuno con motivo (136.697681ms)
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (202.935018ms)
+✔ negati: T3 R1 valore vuoto (0.552855ms)
+✔ negati: T7 R3 nessuno senza motivo (0.265211ms)
+✔ negati: T8 R3 motivo breve (0.21848ms)
+✔ negati: R3 motivo di 2 parole (0.226332ms)
+✔ negati: R3 due punti senza motivo (0.182706ms)
+✔ negati: T10 R4 simbolo vuoto (0.164058ms)
+✔ negati: T11 R4 percorso vuoto (0.157538ms)
+✔ negati: R4 componente vuoto (0.19175ms)
+✔ negati: R4 simbolo con cifra iniziale (0.212831ms)
+✔ negati: R4 doppio cancelletto (0.183597ms)
+✔ negati: R4 spazio nel percorso (0.17201ms)
+✔ negati: T12 R5 quattro componenti (0.262236ms)
+✔ negati: T14 R6 percorso che esce (0.200593ms)
+✔ negati: T15 R6 percorso assoluto (0.587216ms)
+✔ negati: R6 unità Windows (0.177127ms)
+✔ negati: R6 radice Windows (0.331611ms)
+✔ negati: R6 unità con barra (0.173392ms)
+✔ negati: R6 esce e rientra (0.201253ms)
+✔ negati: R6 esce dopo una cartella (0.170537ms)
+✔ negati: T16 R7 file inesistente (0.178369ms)
+✔ negati: R7 cartella (0.22494ms)
+✔ negati: T17 R8 simbolo prefisso di una parola (0.228204ms)
+✔ negati: R8 simbolo suffisso di una parola (0.206782ms)
+✔ negati: R8 simbolo con punto non è jolly (0.207483ms)
+✔ negati: R8 simbolo dopo il dollaro (0.233393ms)
+✔ negati: R8 secondo componente (0.217719ms)
+✔ ammessi: T9 NESSUNO maiuscolo (0.800839ms)
+✔ ammessi: nessuno con motivo di 3 parole (0.23815ms)
+✔ ammessi: nessuno senza due punti (0.184188ms)
+✔ ammessi: T13 tre componenti (0.374606ms)
+✔ ammessi: T18 percorso e simbolo (0.270478ms)
+✔ ammessi: T19 solo percorso (0.220032ms)
+✔ ammessi: T20 file python (0.223107ms)
+✔ ammessi: simbolo con dollaro (0.250158ms)
+✔ ammessi: simbolo con punto (0.220123ms)
+✔ ammessi: percorso che esce e rientra nella radice (0.184669ms)
+✔ inputMetadata riconosce RIUSO, duplicato e blocchi di codice (0.133692ms)
+✔ reuseHint segue la presenza dello strumento (0.16525ms)
+✔ parseReuseRef separa percorso e simbolo (0.102926ms)
+✔ parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso (0.17168ms)
+✔ insideRoot: confini del percorso (0.090026ms)
+✔ checkReuseRef usa la lettura iniettata (0.261485ms)
+✔ checkReuse: sola lettura non legge nulla (0.0595ms)
+✔ recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia (3.567538ms)
+✔ recordReuse in Git crea la cartella e scrive reuse.json (17.012987ms)
+✔ recordReuse in Git: riuso nullo non crea nulla (14.134285ms)
+✔ recordReuse in Git: reviewId non valido o assente non scrive nulla (13.566238ms)
+✔ parseReuseRef senza simbolo dà symbol null esatto (0.089105ms)
+✔ guard reale rifiuta la delega scrivibile prima della registrazione RIUSO (32.607693ms)
+ℹ tests 77
+ℹ suites 0
+ℹ pass 74
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1425.989999
+
+✖ failing tests:
+
+test at tests/brief-reuse.test.cjs:136:1
+✖ T21 registrazione di T18 in reuse.json accanto al piano (143.330588ms)
+  Error: Broker host non disponibile.
+      at unavailable (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:145:43)
+      at requestBroker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:163:19)
+      at Object.requireGrantReady (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:168:18)
+      at authorize (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:534:39)
+      at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:296:27)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:140:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  }
+
+test at tests/brief-reuse.test.cjs:145:1
+✖ T21 registrazione di nessuno con motivo (136.697681ms)
+  Error: Broker host non disponibile.
+      at unavailable (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:145:43)
+      at requestBroker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:163:19)
+      at Object.requireGrantReady (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:168:18)
+      at authorize (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:534:39)
+      at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:296:27)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:149:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  }
+
+test at tests/brief-reuse.test.cjs:152:1
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (202.935018ms)
+  Error: Broker host non disponibile.
+      at unavailable (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:145:43)
+      at requestBroker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:163:19)
+      at Object.requireGrantReady (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/admission.cjs:168:18)
+      at authorize (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:534:39)
+      at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:296:27)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:158:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  }

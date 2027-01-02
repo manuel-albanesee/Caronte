@@ -1,0 +1,67 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 33 and seed 462203827421077674 with 1 worker on 9 cores with 2215MB heap and 64MB offheap memory [pid: 34] (Linux 6.18.64 amd64, Debian 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /workspace/scratch/c50807a71934/RuntimeModel/formal/tla/ScheduleLifecycle.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/FiniteSets.tla
+Parsing file /tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ScheduleLifecycle
+Starting... (2027-01-01 20:50:07)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2027-01-01 20:50:07.
+Error: Invariant SafeRevision is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = FALSE
+/\ revision = 0
+/\ badRevision = FALSE
+/\ revoked = FALSE
+/\ owner = 0
+/\ grantRevision = 0
+/\ started = FALSE
+/\ grantProfile = 0
+/\ badBegin = FALSE
+/\ chosenProfile = 0
+
+State 2: <Publish line 13, col 18 to line 15, col 102 of module ScheduleLifecycle>
+/\ pending = FALSE
+/\ revision = 1
+/\ badRevision = FALSE
+/\ revoked = FALSE
+/\ owner = 0
+/\ grantRevision = 0
+/\ started = FALSE
+/\ grantProfile = 0
+/\ badBegin = FALSE
+/\ chosenProfile = 1
+
+State 3: <Publish line 13, col 18 to line 15, col 102 of module ScheduleLifecycle>
+/\ pending = FALSE
+/\ revision = 2
+/\ badRevision = FALSE
+/\ revoked = FALSE
+/\ owner = 0
+/\ grantRevision = 0
+/\ started = FALSE
+/\ grantProfile = 0
+/\ badBegin = FALSE
+/\ chosenProfile = 1
+
+State 4: <Admit line 16, col 19 to line 20, col 60 of module ScheduleLifecycle>
+/\ pending = FALSE
+/\ revision = 2
+/\ badRevision = TRUE
+/\ revoked = FALSE
+/\ owner = 1
+/\ grantRevision = 1
+/\ started = TRUE
+/\ grantProfile = 1
+/\ badBegin = FALSE
+/\ chosenProfile = 1
+
+16 states generated, 10 distinct states found, 5 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 2, the maximum 4 and the 95th percentile is 4).
+Finished in 00s at (2027-01-01 20:50:07)

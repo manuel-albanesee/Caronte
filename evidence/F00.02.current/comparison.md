@@ -1,0 +1,9 @@
+# Ricertificazione F00.02: perimetro v2
+
+Il perimetro storico `formal/synthesis/scope.json` e le ricevute F00.02 restano invariati. I byte storici riprodotti da `d75f0f5374c9220a0d428f91d8334aeb57971a57:.claude/routing/formal/budget.cjs` sono archiviati in `formal/synthesis/archive/budget-e01.cjs` e verificati contro l'impronta storica. La sorgente attuale e la sua impronta sono identificati separatamente in `formal/synthesis/scope-v2.json`.
+
+La decisione `refusalOf` mantiene priorità alla sospensione e confronto stretto `consumed + reserved + quota > limit`. Per un ID nuovo, quota valida, enforce e snapshot coerente, la sequenza di `reserve` applica ancora quella decisione e registra la quota accettata. `isCount` richiede un intero sicuro non negativo; il codice non verifica separatamente che le somme siano sicure: tale requisito resta un'ipotesi esterna. `audit` controlla invarianti contabili, non sostituisce la validazione completa dello schema né prova l'ipotesi aritmetica.
+
+Le differenze includono `rejectClosed` per ID noti, digest di decisione in `admit`, conservazione dei registri senza cancellazione temporale o compattazione automatica e criteri diversi per dimostrare l'azione non avviata. Sono fuori dal caso di nuova richiesta del modello B01; la loro correttezza generale non segue da questa ricertificazione.
+
+I test della sorgente attuale coprono 908 coppie finite da registro vuoto, casi aggiuntivi e la mutazione effettiva `>` a `>=` nel codice, rilevata dal corpus. Gli obblighi Z3 verificano il modello B01; il replay usa anche `reserve` reale su un controesempio generato dal solver in un dominio limitato. Queste evidenze non dimostrano una relazione di raffinamento generale modello–JavaScript, né concorrenza, IO o provider. Lean non è stato ricompilato: `lake` non è disponibile nell'ambiente. Nessuna evidenza storica viene attribuita automaticamente alla nuova sorgente.

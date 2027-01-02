@@ -10,13 +10,16 @@ const crypto = require('node:crypto');
 const source = path.resolve(__dirname, '../.claude/routing/formal/budget.cjs');
 const b = require(source);
 const scope = require('../formal/synthesis/scope.json');
+const currentScope = require('../formal/synthesis/scope-v2.json');
 const corpus = require('./fixtures/synthesis/reserve-public.json');
 const run = b.runKey('fixture');
 const req = (name, quota) => ({ id: b.idOf(run, name), digest: b.hash('test', name, String(quota)), quota, kind: 'delega', at: 10 });
 const reserve = (ledger, name, quota, enforce = true) => b.reserve(ledger, req(name, quota), { enforce });
 
-test('la revisione di budget è quella dichiarata dal piano', () => {
-  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex'), scope.sourceSha256);
+test('le revisioni storica e corrente corrispondono ai rispettivi perimetri', () => {
+  const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  assert.equal(sha(path.join(__dirname, '../formal/synthesis/archive/budget-e01.cjs')), scope.sourceSha256);
+  assert.equal(sha(source), currentScope.sourceSha256);
 });
 test('908 coppie sequenziali esaustive con limiti dichiarati', () => {
   let count = 0;

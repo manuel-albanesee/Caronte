@@ -125,9 +125,10 @@ test('worker lettore non riceve capability write',t=>{const r=temporary(t);const
 test('stdin malformato negato con JSON valido',()=>{const p=spawnSync(process.execPath,[path.join(kit,'.claude/hooks/validate-agent-brief.cjs')],{input:'{broken',encoding:'utf8'});assert.equal(JSON.parse(p.stdout).hookSpecificOutput.permissionDecision,'deny');});
 test('SubagentStart propaga la procedura',()=>{const p=spawnSync(process.execPath,[path.join(kit,'.claude/hooks/delegation-context.cjs')],{input:JSON.stringify({hook_event_name:'SubagentStart'}),encoding:'utf8'});assert.match(JSON.parse(p.stdout).hookSpecificOutput.additionalContext,/OBIETTIVO/);});
 
-function fullEccHook(root, script, payload) {
+function fullEccHook(root, script, payload, simulatedPolicy = false) {
+  const policyEnv = simulatedPolicy ? { NODE_OPTIONS: '--require=' + path.join(kit, 'tests/helpers/route-policy-preload.cjs'), CARONTE_TEST_POLICY_EFFECTS: 'host.apply,Bash,Skill,Edit' } : {};
   const result = spawnSync(process.execPath, [path.join(kit, '.claude/hooks', script + '.cjs')], {
-    cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root, CARONTE_ECC_FULL: '1' },
+    cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root, CARONTE_ECC_FULL: '1', ...policyEnv },
     input: JSON.stringify(payload), encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr);
@@ -136,57 +137,67 @@ function fullEccHook(root, script, payload) {
 
 const eccBrief = (extra = '', constraints = '') => brief.replace('INPUT: nessuno', 'INPUT: nessuno\nECC_QUERY: zzqq wwvv' + extra).replace('VINCOLI: sola lettura', 'VINCOLI: sola lettura\nROUTING: ricerca' + constraints);
 test('ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill', t => {
+  // Solo policy: host simulato; nessun tool viene eseguito.
+  const policyHook = (root, script, payload) => fullEccHook(root, script, payload, true);
   const root = project(t);
   assert.equal(spawnSync('git', ['init', '-q', root]).status, 0);
   const native = { agent_id: 'native', agent_type: 'ecc:tdd-guide', session_id: 'session' };
   const task = { tool_name: 'Agent', tool_input: { subagent_type: native.agent_type, prompt: 'Review the failing test.' } };
   // Il thread principale non può aggirare il validatore con un prompt libero verso un profilo non del kit.
-  assert.match(fullEccHook(root, 'validate-agent-brief', task).permissionDecisionReason, /Inizia con OBIETTIVO:/);
-  assert.match(fullEccHook(root, 'validate-agent-brief', {
+  assert.match(policyHook(root, 'validate-agent-brief', task).permissionDecisionReason, /Inizia con OBIETTIVO:/);
+  assert.match(policyHook(root, 'validate-agent-brief', {
     ...task, tool_input: { ...task.tool_input, prompt: eccBrief() },
   }).permissionDecisionReason, /ECC_TOOLS/);
-  assert.match(fullEccHook(root, 'validate-agent-brief', {
+  assert.match(policyHook(root, 'validate-agent-brief', {
     ...task, tool_input: { ...task.tool_input, prompt: eccBrief('\nECC_TOOLS: ecc:tdd-workflow') },
   }).permissionDecisionReason, /array JSON/);
   // Un agent ECC nativo può delegare con prompt libero.
-  assert.equal(fullEccHook(root, 'validate-agent-brief', {
+  assert.equal(policyHook(root, 'validate-agent-brief', {
     ...native, ...task, tool_input: { subagent_type: 'general-purpose', prompt: 'Read the test output.' },
   }), '');
-  assert.equal(fullEccHook(root, 'validate-agent-brief', {
+  assert.equal(policyHook(root, 'validate-agent-brief', {
     ...native, ...task, tool_input: { subagent_type: 'ecc:code-reviewer', prompt: 'Read the test output.' },
   }), '');
-  assert.equal(fullEccHook(root, 'delegation-context', { ...native, hook_event_name: 'SubagentStart' }), '');
-  assert.equal(fullEccHook(root, 'enforce-worker', {
+  assert.equal(policyHook(root, 'delegation-context', { ...native, hook_event_name: 'SubagentStart' }), '');
+  assert.equal(policyHook(root, 'enforce-worker', {
     ...native, tool_name: 'Bash', tool_input: { command: 'npm test' },
   }), '');
-  assert.equal(fullEccHook(root, 'enforce-worker', {
+  assert.equal(policyHook(root, 'enforce-worker', {
     ...native, tool_name: 'Skill', tool_input: { skill: 'ecc:tdd-workflow' },
   }), '');
   const kitTask = { ...task, tool_input: { ...task.tool_input, subagent_type: 'ecc-tdd-guide' } };
-  assert.equal(fullEccHook(root, 'validate-agent-brief', kitTask).permissionDecision, 'deny');
-  assert.match(fullEccHook(root, 'validate-agent-brief', { ...kitTask, ...native, agent_type: 'ecc-tdd-guide' }).permissionDecisionReason, /OBIETTIVO|profilo Caronte/);
-  assert.equal(fullEccHook(root, 'enforce-worker', {
+  assert.equal(policyHook(root, 'validate-agent-brief', kitTask).permissionDecision, 'deny');
+  assert.match(policyHook(root, 'validate-agent-brief', { ...kitTask, ...native, agent_type: 'ecc-tdd-guide' }).permissionDecisionReason, /OBIETTIVO|profilo Caronte/);
+  assert.equal(policyHook(root, 'enforce-worker', {
     ...native, agent_type: 'ecc-tdd-guide', tool_name: 'Bash', tool_input: { command: 'npm test' },
   }).permissionDecision, 'deny');
 });
 
 test('ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin', t => {
+  // La fixture simula l'host e non effettua Edit o esecuzione di tool.
+  const policyHook = (root, script, payload) => fullEccHook(root, script, payload, true);
   const { root } = gitRepo(t);
   icmFiles(root, ['app.txt']);
+  const manifest = path.join(root, '.icm/task/run.json');
+  const run = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  run.stages[0].class = 'regressione';
+  // Il task formale deve vincolare lo stesso profilo ECC richiesto dal worker.
+  run.stages[0].profile = 'ecc:tdd-guide';
+  fs.writeFileSync(manifest, JSON.stringify(run));
   write(root, 'app.txt', 'hello');
   const { plan } = require('../.claude/routing/delivery.cjs');
   const type = 'ecc:tdd-guide';
   const planned = plan(root, { profile: type, files: ['app.txt'], tests: [], noTestsReason: 'Modifica di testo.' });
   const prompt = brief.replace('INPUT: nessuno', 'INPUT: nessuno\nECC_QUERY: zzqq wwvv\nECC_TOOLS: []\nRIUSO: nessuno: nessuna funzione nuova' + icmInput).replace('VINCOLI: sola lettura', 'VINCOLI: solo app.txt\nROUTING: regressione\nCAPABILITY: write\nREVIEW_ID: ' + planned.id);
-  const decision = fullEccHook(root, 'validate-agent-brief', {
+  const decision = policyHook(root, 'validate-agent-brief', {
     tool_name: 'Agent', tool_input: { subagent_type: type, model: 'sonnet', prompt }, session_id: 'session',
   });
   assert.equal(decision, '', decision && decision.permissionDecisionReason);
   const agent = { agent_id: 'managed', agent_type: type, session_id: 'session' };
-  assert.match(fullEccHook(root, 'delegation-context', { ...agent, hook_event_name: 'SubagentStart' }).additionalContext, /REVIEW_ID/);
-  assert.equal(fullEccHook(root, 'enforce-worker', { ...agent, tool_name: 'Edit', tool_input: { file_path: 'app.txt' } }), '');
-  assert.equal(fullEccHook(root, 'enforce-worker', { ...agent, tool_name: 'Edit', tool_input: { file_path: 'other.txt' } }).permissionDecision, 'deny');
-  const sub = fullEccHook(root, 'validate-agent-brief', {
+  assert.match(policyHook(root, 'delegation-context', { ...agent, hook_event_name: 'SubagentStart' }).additionalContext, /REVIEW_ID/);
+  assert.equal(policyHook(root, 'enforce-worker', { ...agent, tool_name: 'Edit', tool_input: { file_path: 'app.txt' } }), '');
+  assert.equal(policyHook(root, 'enforce-worker', { ...agent, tool_name: 'Edit', tool_input: { file_path: 'other.txt' } }).permissionDecision, 'deny');
+  const sub = policyHook(root, 'validate-agent-brief', {
     ...agent, tool_name: 'Agent', tool_input: { subagent_type: 'general-purpose', prompt: 'Edit the file.' },
   });
   assert.equal(sub.permissionDecision, 'deny');
@@ -735,6 +746,9 @@ test('recezione senza match e test divenuti obsoleti non validano il diff', t =>
 });
 
 test('piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti', t => {
+  // Soltanto i controlli di policy: non viene eseguito alcun comando.
+  const effects = require('../.claude/routing/formal/effects.cjs'), original = effects.ensureEffect;
+  t.mock.method(effects, 'ensureEffect', (root, name) => ['host.apply', 'Bash'].includes(name) ? undefined : original(root, name));
   const { plan, enforceWorker } = require('../.claude/routing/delivery.cjs');
   const { root } = gitRepo(t);
   assert.throws(() => plan(root, { profile: 'ecc-tdd-guide', files: ['x.cs'], tests: [
@@ -866,4 +880,25 @@ test('la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto
   const short = spawnSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }).stdout.trim();
   if (!short || short.toLowerCase() === root.toLowerCase()) return t.skip('I nomi 8.3 non sono attivi su questo volume.');
   assert.doesNotThrow(() => plan(short, { profile: 'ecc-tdd-guide', files: ['app.txt'], tests: [], noTestsReason: 'Modifica di testo.' }));
+});
+
+test('ECC nativo: il guard reale nega Bash e Skill senza host attendibile', t => {
+  const root = project(t);
+  assert.equal(spawnSync('git', ['init', '-q', root]).status, 0);
+  const native = { agent_id: 'native', agent_type: 'ecc:tdd-guide', session_id: 'session' };
+  for (const [tool_name, tool_input] of [['Bash', { command: 'npm test' }], ['Skill', { skill: 'ecc:tdd-workflow' }]]) {
+    const result = fullEccHook(root, 'enforce-worker', { ...native, tool_name, tool_input });
+    assert.equal(result.permissionDecision, 'deny');
+    assert.match(result.permissionDecisionReason, /host e verificatore non separati/);
+  }
+});
+
+test('esecuzione test protetta: senza host attendibile la delega è negata e il test non parte', t => {
+  const { plan, authorize } = require('../.claude/routing/delivery.cjs');
+  const { root } = gitRepo(t);
+  write(root, 'x.test.js', "require('node:fs').writeFileSync('executed-marker', 'ran');\n");
+  const profile = 'implementazione-sonnet';
+  const planned = plan(root, { profile, files: ['x.js'], tests: [{ runner: 'node', file: 'x.test.js', selector: 'case', because: 'prova' }] });
+  assert.throws(() => authorize(root, planned.id, { session_id: 's', tool_input: { subagent_type: profile } }), { code: 'FV_WRITE_HOST_UNTRUSTED' });
+  assert.equal(fs.existsSync(path.join(root, 'executed-marker')), false);
 });

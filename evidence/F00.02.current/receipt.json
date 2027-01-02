@@ -1,0 +1,22 @@
+{
+  "id": "F00.02.current",
+  "base": "21f27310cd54a1abce6256f2281f5a6bad293aa3",
+  "commands": [
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/synthesis-budget.test.cjs tests/budget.test.cjs tests/f01-obligations.test.cjs tests/f01-intent.test.cjs tests/f01-spec.test.cjs",
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f04-reservation.test.cjs tests/f0402-replay.test.cjs tests/f0502-boundaries.test.cjs",
+    "node formal/lean/check.cjs"
+  ],
+  "results": "46 e 6 test superati, nessuno saltato; Lean non disponibile (lake ENOENT). Z3 4.13.3 da manifest dedicato; replay e mutazione della soglia rilevati.",
+  "limitations": "Verifica limitata al modello e ai casi indicati; raffinamento generale JS/Lean non dimostrato.",
+  "sha256": {
+    "formal/synthesis/scope.json": "52834fde96ca8579e2c07e5d1fbc0fc2b9898154a97fdff031bcfb52d78348a9",
+    "formal/synthesis/archive/budget-e01.cjs": "85c745cc4b770e078a1344afd53ae3416fa0f3bee0e3c3a0bd097cdf14fe5271",
+    "formal/synthesis/scope-v2.json": "666c5377749ee76f2a749a6550d4c8656c7fa0b54536b399c324d1e8f958b84c",
+    ".claude/routing/formal/budget.cjs": "3b9d61a2d1a64c40c078fa25c5f7726ef845e90090c50af18a7aa50f5588fcc6",
+    "tests/synthesis-budget.test.cjs": "df5eb3c917687ec5ccf54bdaeda759de3f0d2dcd0f410e3480b54cad367e7f62",
+    "evidence/F00.02.current/comparison.md": "4ca99a283dc637981561f453d5f228db3cb004bfd79872a30ed7e952e60c7571",
+    "evidence/F00.02.current/test.log": "32cb44ba7293af0fca27f2b2007f73bd5689a23ccd901184b2b325daaa95ae74",
+    "evidence/F00.02.current/replay.log": "614c88beda2d18bab4c113783486317e6c5022c52a5a6e494675f49145f99cb4",
+    "evidence/F00.02.current/lean.log": "b05d068fee20e7bc5a3938ffd0b6b19850db741a9e059962acaf82882de3f3cc"
+  }
+}

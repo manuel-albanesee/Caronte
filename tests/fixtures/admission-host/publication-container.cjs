@@ -25,6 +25,7 @@ if (process.argv[2] === 'host') {
   fs.mkdirSync(runtime + '/.claude', { recursive: true });
   for (const name of ['routing', 'hooks']) fs.cpSync('/source/.claude/' + name, runtime + '/.claude/' + name, { recursive: true });
   for (const name of fs.readdirSync('/source').filter(name => name.endsWith('.cjs'))) fs.copyFileSync('/source/' + name, runtime + '/' + name);
+  for (const [source, dest] of [['lifecycle-endpoint.py', 'fixture-lifecycle-endpoint.py'], ['lifecycle-client.py', 'fixture-lifecycle-client.py'], ['lifecycle-transition.cjs', 'fixture-lifecycle-transition.cjs']]) fs.copyFileSync('/source/tests/fixtures/admission-host/' + source, runtime + '/' + dest);
   fs.cpSync('/tools', base + '/tools', { recursive: true });
   fs.cpSync('/source/tools/formal-tools', runtime + '/tools/formal-tools', { recursive: true });
   rootTree(runtime); rootTree(base + '/tools');
@@ -60,6 +61,55 @@ if (process.argv[2] === 'host') {
     assert.ok(fs.existsSync(base + '/admission.sock'));
     as(1000, 'worker-denied', env);
     as(1001, 'publish', env);
+    const event = JSON.parse(fs.readFileSync('/work/host/lifecycle-event.json', 'utf8'));
+    const send = (uid, value) => JSON.parse(run('/usr/bin/setpriv', ['--reuid', String(uid), '--regid', '2000', '--clear-groups', '/usr/bin/python3', '-I', runtime + '/fixture-lifecycle-client.py', JSON.stringify(value)]));
+    const snapshot = () => as(1001, 'lifecycle-snapshot', env);
+    const start = () => {
+      const service = spawn('/usr/bin/setpriv', ['--reuid', '1001', '--regid', '2000', '--clear-groups', '/usr/bin/python3', '-I', runtime + '/fixture-lifecycle-endpoint.py'], { stdio: 'inherit' });
+      for (let n = 0; n < 100 && !fs.existsSync('/work/host/lifecycle.ready'); n++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      assert.ok(fs.existsSync('/work/host/lifecycle.ready'));
+      return service;
+    };
+    let service = start();
+    try {
+      const unchanged = snapshot();
+      assert.equal(send(1000, event).ok, false); // Worker knows the complete event.
+      assert.equal(send(1003, event).ok, false);
+      for (const [field, value] of Object.entries({ registration: 'uid-1003', grant: 'other', generation: '999', revision: '999', operation: 'other', tool: 'Write', path: 'contract.md' })) {
+        assert.equal(send(1002, { ...event, [field]: value }).ok, false, field);
+      }
+      assert.equal(snapshot(), unchanged);
+      assert.equal(send(1002, event).ok, true);
+      const active = snapshot();
+      assert.notEqual(active, unchanged);
+      assert.equal(send(1002, event).ok, false); // replay
+      assert.equal(snapshot(), active);
+      service.kill('SIGTERM');
+      // Wait until the endpoint process has actually exited before retrying.
+      let stopped = false;
+      for (let n = 0; n < 100; n++) {
+        try { stopped = /^\d+ \(.+\) Z /.test(fs.readFileSync(`/proc/${service.pid}/stat`, 'utf8')); }
+        catch (error) { if (error.code === 'ENOENT') stopped = true; else throw error; }
+        if (stopped) break;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
+      assert.ok(stopped, 'endpoint did not stop');
+      assert.equal(send(1002, { ...event, phase: 'complete' }).ok, false);
+      assert.equal(snapshot(), active);
+      as(1001, 'lifecycle-remove', env);
+      service = start();
+      assert.equal(send(1002, event).ok, false); // replay survives service restart
+      assert.equal(snapshot(), active);
+      assert.equal(send(1002, { ...event, phase: 'complete' }).ok, true);
+      const completed = snapshot();
+      assert.equal(send(1002, { ...event, phase: 'complete' }).ok, false);
+      assert.equal(snapshot(), completed);
+      as(1001, 'lifecycle-revoke', env);
+      const revoked = snapshot();
+      assert.equal(send(1002, event).code, 'FV_STALE');
+      assert.equal(snapshot(), revoked);
+      console.log('lifecycle-host-transition: ok');
+    } finally { service.kill('SIGTERM'); }
     assert.equal(fs.existsSync('/work/shared/filter.uid'), false);
     as(1000, 'worker-after', env);
     console.log('protected-publication: ok');
@@ -97,7 +147,14 @@ if (process.argv[2] === 'host') {
   const admission = require(runtime + '/.claude/routing/formal/admission.cjs');
   const state = require(runtime + '/.claude/routing/state.cjs');
   const dir = state.stateDir(root), planFile = path.join(dir, args.reviewId, 'plan.json');
-  if (process.argv[2] === 'worker-denied' || process.argv[2] === 'worker-after') {
+  if (process.argv[2] === 'lifecycle-snapshot') {
+    process.stdout.write(JSON.stringify(state.readGrant(dir)));
+  } else if (process.argv[2] === 'lifecycle-revoke') {
+    state.revoke(dir);
+  } else if (process.argv[2] === 'lifecycle-remove') {
+    fs.unlinkSync('/work/host/lifecycle.sock');
+    fs.unlinkSync('/work/host/lifecycle.ready');
+  } else if (process.argv[2] === 'worker-denied' || process.argv[2] === 'worker-after') {
     assert.equal(process.geteuid(), 1000); assert.equal(process.getegid(), 2000);
     assert.ok(fs.readFileSync(planFile, 'utf8').length > 0);
     assert.throws(() => fs.writeFileSync('/work/host/request.json', '{}'), error => ['EACCES', 'EPERM'].includes(error.code));
@@ -184,6 +241,14 @@ if (process.argv[2] === 'host') {
     state.hostOperation(dir, expected, 'begin', op);
     state.hostOperation(dir, expected, 'complete', { id: op.id });
     assert.throws(() => state.hostOperation(dir, expected, 'begin', op), { code: 'FV_MEDIATION_REPLAY' });
+    fs.mkdirSync('/work/host/assignments', { mode: 0o700 });
+    const assignments = require(runtime + '/.claude/routing/formal/host-assignment-registry.cjs');
+    assignments.reserve('/work/host/assignments', { admissionDigest: digest, agent: bound.agent, generation: bound.generation,
+      grantId: bound.id, orchestratorUid: 1001, workerUid: 1000 });
+    const reference = { revision: bound.revision, requestId: bound.requestId, operation: 'transport-op', tool: 'Edit', path: 'src/a.js' };
+    put('/work/host/lifecycle-reference.json', JSON.stringify(reference));
+    put('/work/host/lifecycle-event.json', JSON.stringify({ registration: 'uid-1000', grant: bound.id, generation: bound.generation,
+      revision: String(bound.revision), operation: reference.operation, phase: 'begin', tool: reference.tool, path: reference.path }));
     put('/work/host/certificate.json', JSON.stringify(record.admission));
   }
 }

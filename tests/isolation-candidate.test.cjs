@@ -606,3 +606,12 @@ test('D4 enforce-worker: remove con nome file a;b.txt negato (caratteri non amme
 test('nessuna cartella residua nella radice temporanea (D4)', () => {
   assert.deepEqual(fs.readdirSync(TEST_TMP_ROOT), []);
 });
+
+test('grant legacy e host non attendibile negano Edit e lasciano invariati i file', t => {
+  const { fx, env, cand } = isolatedReady(t);
+  const candidate = path.join(cand, 'src.txt'), original = fs.readFileSync(candidate);
+  const reason = denied(runHook(fx, env, asWorker('Edit', { file_path: candidate, old_string: 'src', new_string: 'changed' })));
+  assert.match(reason, /FV_UNCERTAIN/);
+  assert.deepEqual(fs.readFileSync(candidate), original);
+  assert.equal(fs.readFileSync(path.join(fx.repo, 'src.txt'), 'utf8'), 'src\n');
+});

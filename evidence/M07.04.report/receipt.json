@@ -1,0 +1,21 @@
+{
+  "id": "M07.04.report",
+  "base": "0e807f30dfa958fbd705a569cf8593d70ac6cc8f",
+  "change": "Allineato il conteggio M07_04 del rapporto e del test al registro F02: 5, senza rimuovere casi o modificare la classificazione del replay broker.",
+  "command": "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/formal-report.test.cjs tests/formal-coverage.test.cjs tests/dispatch-traces.test.cjs tests/m02-dispatch.test.cjs tests/formal-models.test.cjs tests/formal-revocation.test.cjs tests/formal-real-solver-recovery.test.cjs",
+  "result": "43 test: 42 passati, 0 falliti, 1 saltato (replay integrato broker host non disponibile). La traccia policy/revoca e il recovery Z3 reale sono passati.",
+  "solver": {
+    "version": "4.13.3",
+    "sha256": "4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711",
+    "manifest": "../formal-tools-dedicated/manifest.json"
+  },
+  "limitations": "Il replay broker rimane non eseguito; gate formale completo e CI non rieseguiti.",
+  "sha256": {
+    "formal/properties.json": "b4a054178a612966e00cc0117978cd3dde21e2ed793eb3b64010cb95df67a0d5",
+    "docs/Caronte_Verifica_formale_Rapporto.md": "a506d763007840ff8a01d3f0b39a520f50ff09236901bac886a40f10bdabede0",
+    "tests/formal-report.test.cjs": "bb018e94ac4c109f031b0318e543cc452ef1bbfb9aedb14d29aca76e9345f472",
+    "tests/dispatch-traces.test.cjs": "bc3f43ae13edb0f12e0b84bfbaf71a918c4c863c3b534987c4d34b92c40decb0",
+    "tests/formal-coverage.test.cjs": "ae7032f05e874cc43601de60ea745750967f3d7fec99fcd09b3ff1cb64b335f6",
+    "evidence/M07.04.report/test.log": "dc1ed6c1a702d9d8bedbdc78f1a0190fe6f6aaffdd8cba00a17cefcee09b37a9"
+  }
+}

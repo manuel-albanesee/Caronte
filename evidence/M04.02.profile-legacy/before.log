@@ -1,0 +1,434 @@
+✔ (a) profilo: costante e file agent (1.507366ms)
+✖ (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi) (28.262819ms)
+✔ (b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili (93.52357ms)
+✔ (b) scritture negate tramite symlink verso l'esterno (18.242969ms)
+✖ (b) scrittura negata su run non registrato (13.591674ms)
+✖ (b) scrittura negata dopo la scadenza della registrazione (14.585666ms)
+✔ (b) maiuscole: output e .state- negati anche con run registrato (26.187781ms)
+✔ (b) symlink pendente in .icm negato (15.798106ms)
+✖ (c) Bash: solo icm.cjs status|gate in primo piano (2.46342ms)
+✔ (c) web e strumenti non previsti negati (5.452054ms)
+✖ (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse (15.385684ms)
+✔ (e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste (10.109567ms)
+✖ (e) validatore: registra il run del brief per le scritture (4.827941ms)
+✔ (e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json (12.974082ms)
+✔ (e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria (10.302799ms)
+✔ (e) validatore: CAPABILITY: icm rifiutata per gli altri profili (9.700959ms)
+✔ (f) policy: classe catena-architettura con profilo Opus, classe catena invariata (1.222977ms)
+✔ (f) routing: la classe nuova accetta il profilo Opus, la classe catena no (0.903494ms)
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (48.114518ms)
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (35.603976ms)
+✖ T3 RIUSO vuoto: R1 (30.015867ms)
+✔ T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput (40.826728ms)
+✔ T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null (16.686383ms)
+✔ T6 due righe RIUSO: duplicato (31.009748ms)
+✖ T21 registrazione di T18 in reuse.json accanto al piano (32.115753ms)
+✖ T21 registrazione di nessuno con motivo (29.517315ms)
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (32.567781ms)
+✔ negati: T3 R1 valore vuoto (0.600176ms)
+✔ negati: T7 R3 nessuno senza motivo (0.64231ms)
+✔ negati: T8 R3 motivo breve (0.349157ms)
+✔ negati: R3 motivo di 2 parole (0.268185ms)
+✔ negati: R3 due punti senza motivo (0.216507ms)
+✔ negati: T10 R4 simbolo vuoto (0.326113ms)
+✔ negati: T11 R4 percorso vuoto (0.279512ms)
+✔ negati: R4 componente vuoto (0.240083ms)
+✔ negati: R4 simbolo con cifra iniziale (0.21867ms)
+✔ negati: R4 doppio cancelletto (0.184889ms)
+✔ negati: R4 spazio nel percorso (0.217538ms)
+✔ negati: T12 R5 quattro componenti (0.21187ms)
+✔ negati: T14 R6 percorso che esce (0.419614ms)
+✔ negati: T15 R6 percorso assoluto (0.231629ms)
+✔ negati: R6 unità Windows (0.192892ms)
+✔ negati: R6 radice Windows (0.174793ms)
+✔ negati: R6 unità con barra (0.167834ms)
+✔ negati: R6 esce e rientra (0.17238ms)
+✔ negati: R6 esce dopo una cartella (0.199321ms)
+✔ negati: T16 R7 file inesistente (0.199151ms)
+✔ negati: R7 cartella (0.647999ms)
+✔ negati: T17 R8 simbolo prefisso di una parola (0.363439ms)
+✔ negati: R8 simbolo suffisso di una parola (0.255336ms)
+✔ negati: R8 simbolo con punto non è jolly (0.222817ms)
+✔ negati: R8 simbolo dopo il dollaro (0.381836ms)
+✔ negati: R8 secondo componente (0.289147ms)
+✔ ammessi: T9 NESSUNO maiuscolo (0.644604ms)
+✔ ammessi: nessuno con motivo di 3 parole (0.168805ms)
+✔ ammessi: nessuno senza due punti (0.183076ms)
+✔ ammessi: T13 tre componenti (0.275877ms)
+✔ ammessi: T18 percorso e simbolo (0.265972ms)
+✔ ammessi: T19 solo percorso (0.187042ms)
+✔ ammessi: T20 file python (0.215636ms)
+✔ ammessi: simbolo con dollaro (0.203757ms)
+✔ ammessi: simbolo con punto (0.270819ms)
+✔ ammessi: percorso che esce e rientra nella radice (0.22527ms)
+✔ inputMetadata riconosce RIUSO, duplicato e blocchi di codice (0.124178ms)
+✔ reuseHint segue la presenza dello strumento (0.159371ms)
+✔ parseReuseRef separa percorso e simbolo (0.067132ms)
+✔ parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso (0.129976ms)
+✔ insideRoot: confini del percorso (0.144479ms)
+✔ checkReuseRef usa la lettura iniettata (0.233733ms)
+✔ checkReuse: sola lettura non legge nulla (0.044648ms)
+✔ recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia (2.858236ms)
+✔ recordReuse in Git crea la cartella e scrive reuse.json (15.9726ms)
+✔ recordReuse in Git: riuso nullo non crea nulla (16.067103ms)
+✔ recordReuse in Git: reviewId non valido o assente non scrive nulla (14.66167ms)
+✔ parseReuseRef senza simbolo dà symbol null esatto (0.107342ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 63
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 472.661303
+
+✖ failing tests:
+
+test at tests/architect-profile.test.cjs:58:1
+✖ (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi) (28.262819ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: Write .icm/x/run.json
+  Actual message: "Operazione protetta negata: host e verificatore non separati dal worker."
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:63:63)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:863:68)
+        at /workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:63:82
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:63:63)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:96:1
+✖ (b) scrittura negata su run non registrato (13.591674ms)
+  AssertionError [ERR_ASSERTION]: Write
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:100:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:863:68)
+        at /workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:100:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:100:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /run del brief|registrat/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:105:1
+✖ (b) scrittura negata dopo la scadenza della registrazione (14.585666ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /run del brief|registrat/i. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:109:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:863:68)
+        at /workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:109:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:109:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /run del brief|registrat/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:133:1
+✖ (c) Bash: solo icm.cjs status|gate in primo piano (2.46342ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: Bash node .claude/routing/icm.cjs status .icm/x/run.json
+  Actual message: "Operazione protetta negata: host e verificatore non separati dal worker."
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:139:56)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:863:68)
+        at /workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:139:75
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:139:56)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:156:1
+✖ (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse (15.385684ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /isolat|strict/i. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:163:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:863:68)
+        at /workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:163:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:163:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /isolat|strict/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:181:1
+✖ (e) validatore: registra il run del brief per le scritture (4.827941ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /run del brief|registrat/i. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:184:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/delivery.cjs:863:68)
+        at /workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:184:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/architect-profile.test.cjs:184:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /run del brief|registrat/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:96:1
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (48.114518ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:98:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:98:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:98:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.start (node:internal/test_runner/test:1292:17),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:100:1
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (35.603976ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:103:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:103:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:103:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:105:1
+✖ T3 RIUSO vuoto: R1 (30.015867ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:107:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:107:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:107:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:123:1
+✖ T21 registrazione di T18 in reuse.json accanto al piano (32.115753ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:126:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:131:1
+✖ T21 registrazione di nessuno con motivo (29.517315ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:134:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:137:1
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (32.567781ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:141:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/ProfileLegacy/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:141:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/ProfileLegacy/tests/brief-reuse.test.cjs:141:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }

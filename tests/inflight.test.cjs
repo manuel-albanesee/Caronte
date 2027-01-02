@@ -222,7 +222,6 @@ test('validateGrant: inFlight valido accettato, forme errate rifiutate su inFlig
 const PROFILE = 'implementazione-haiku';
 const stateDir = root => path.join(root, '.git', 'claude-routing-work');
 function setup(t, env = {}) {
-  require('./helpers/protected-host.cjs').protectedHost(t);
   const saved = {};
   for (const [k, v] of Object.entries(env)) { saved[k] = process.env[k]; process.env[k] = v; }
   t.after(() => { for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } });
@@ -231,6 +230,8 @@ function setup(t, env = {}) {
   delivery.authorize(root, p.id, { session_id: 'sess', tool_input: { subagent_type: PROFILE } });
   return { root, id: p.id, dir: stateDir(root) };
 }
+// Policy storica nella HOME simulata, senza affidarsi alla variabile host ignorata.
+const legacyMode = (home, mode) => fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode }));
 const policy = (t, mode) => {
   const dir = tempDir(t); const file = path.join(dir, 'policy.json');
   fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, mode }));
@@ -248,6 +249,8 @@ const hook = (root, event) => {
 };
 
 test('F08 T07: Begin registra prima del permesso e la conclusione toglie una volta', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root));
   const grant = active(dir);
@@ -266,6 +269,8 @@ test('F08 T07: Begin registra prima del permesso e la conclusione toglie una vol
 });
 
 test('F08 T07: conclusione duplicata o fallimento tardivo non scrivono', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root));
   assert.equal(delivery.completeOperation(root, ev(root)), true);
@@ -279,6 +284,8 @@ test('F08 T07: conclusione duplicata o fallimento tardivo non scrivono', t => {
 });
 
 test('F08 T07: PermissionDenied chiude l\'operazione', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root));
   assert.deepEqual(ids(dir), ['tu1']);
@@ -288,6 +295,8 @@ test('F08 T07: PermissionDenied chiude l\'operazione', t => {
 });
 
 test('F08 T07: due operazioni parallele concluse fuori ordine', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'tu1' }));
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'tu2', tool_input: { file_path: 'b.txt' } }));
@@ -299,6 +308,8 @@ test('F08 T07: due operazioni parallele concluse fuori ordine', t => {
 });
 
 test('F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'tu1' }));
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'tu2' }));
@@ -385,6 +396,8 @@ test('F08 T07: costo di una registrazione', () => {
 });
 
 test('uno strumento negato dai controlli non registra nulla', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   const before = snapshot(dir);
   assert.throws(() => delivery.enforceWorker(root, ev(root, { tool_input: { file_path: 'fuori.txt' } })), { message: /File fuori dal perimetro scrivibile/ });
@@ -393,6 +406,8 @@ test('uno strumento negato dai controlli non registra nulla', t => {
 });
 
 test('Read non registra', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   const before = snapshot(dir);
   delivery.enforceWorker(root, ev(root, { tool_name: 'Read', tool_input: { file_path: 'a.txt' } }));
@@ -400,12 +415,18 @@ test('Read non registra', t => {
 });
 
 test('modalità off non registra', t => {
+  // Solo test legacy della macchina di stato: confine host simulato.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  legacyMode(home, 'off');
   const { root, dir } = setup(t, { CARONTE_FORMAL_POLICY: policy(t, 'off') });
   delivery.enforceWorker(root, ev(root));
   assert.equal(active(dir).inFlight, undefined);
 });
 
 test('FV_LIMIT su worker legato: consentito in observe, negato in enforce', t => {
+  // Solo test legacy della macchina di stato: confine host simulato.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  legacyMode(home, 'observe');
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'p0' }));
   let seen = active(dir);
@@ -413,26 +434,29 @@ test('FV_LIMIT su worker legato: consentito in observe, negato in enforce', t =>
   const before = snapshot(dir);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'extra' }));
   assert.deepEqual(snapshot(dir), before);
-  process.env.CARONTE_FORMAL_POLICY = policy(t, 'enforce');
-  t.after(() => { delete process.env.CARONTE_FORMAL_POLICY; });
+  legacyMode(home, 'enforce');
   assert.throws(() => delivery.enforceWorker(root, ev(root, { tool_use_id: 'extra' })), { code: 'FV_LIMIT' });
   assert.deepEqual(snapshot(dir), before);
 });
 
 test('FV_BUSY su worker legato: consentito in observe, negato in enforce', t => {
+  // Solo test legacy della macchina di stato: confine host simulato.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  legacyMode(home, 'observe');
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'p0' }));
   busy(dir);
   const before = snapshot(dir);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'p1' }));
   assert.deepEqual(snapshot(dir), before);
-  process.env.CARONTE_FORMAL_POLICY = policy(t, 'enforce');
-  t.after(() => { delete process.env.CARONTE_FORMAL_POLICY; });
+  legacyMode(home, 'enforce');
   assert.throws(() => delivery.enforceWorker(root, ev(root, { tool_use_id: 'p2' })), { code: 'FV_BUSY' });
   assert.deepEqual(snapshot(dir), before);
 });
 
 test('un worker non ancora legato con lock occupato è sempre negato', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   busy(dir);
   assert.throws(() => delivery.enforceWorker(root, ev(root)), { code: 'FV_BUSY' });
@@ -441,6 +465,8 @@ test('un worker non ancora legato con lock occupato è sempre negato', t => {
 });
 
 test('F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame', t => {
+  // Fixture della macchina di stato legacy: confine host simulato.
+  require('./helpers/protected-host.cjs').protectedHost(t);
   const { root, dir } = setup(t);
   delivery.enforceWorker(root, ev(root, { tool_use_id: 'tu1' }));
   const bindsBefore = journal(dir).filter(r => r.kind === 'bind');
@@ -458,6 +484,9 @@ test('F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame
 });
 
 test('F02 T20: il vecchio worker resta negato dopo la chiusura', t => {
+  // Solo test legacy della macchina di stato: confine host simulato.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  legacyMode(home, 'observe');
   const { root, id, dir } = setup(t);
   delivery.enforceWorker(root, ev(root));
   delivery.review(root, id);

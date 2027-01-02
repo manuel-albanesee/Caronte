@@ -1,0 +1,7 @@
+# M03.03 — trasporto sperimentale, risultato parziale
+
+Il modulo `lifecycle-transport.py` legge un singolo frame limitato e autentica via `SO_PEERCRED` un UID runner distinto dagli UID worker e orchestratore, tutti non-root. Rifiuta JSON con chiavi duplicate, campi inattesi, frame troncati e dimensioni eccedenti. Il chiamante deve usare un endpoint protetto, una configurazione affidabile e un timeout: il modulo non crea né installa servizi.
+
+La fixture Linux verifica localmente credenziali del socket e framing. La prova in container avvia processi con UID 2001, 2002 e 2003 e verifica che solo il primo possa presentare lo stesso evento; la CI Linux richiede Docker ed esegue esplicitamente il test. Nel presente ambiente il test locale è passato, mentre il test multi-UID è stato saltato perché Docker non è installato; nessun esito CI è affermato.
+
+Il messaggio trasporta riferimenti ma non li verifica: non è legato al registro host, al grant o alla reale operazione. L'UID runner non dimostra che il worker non possa controllarlo, né che l'evento corrisponda a un hook nativo. Il registro `host-assignment-registry.cjs` dichiara di non essere un launcher; gli hook configurati in `.claude/settings.routing.example.json` non provano un processo runner isolato. Non è stato individuato un canale nativo con le proprietà richieste. Replay, lifecycle dei processi, perimetro filesystem e integrazione reale restano aperti. Il trasporto non è collegato a `hostOperation` o `delivery.authorize`; `requireGrantReady` resta chiuso.
