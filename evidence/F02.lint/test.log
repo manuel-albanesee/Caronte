@@ -1,0 +1,368 @@
+✔ process exits after reservation; three retries reuse the same grant and quota (712.323902ms)
+✔ process exits after grant commit and before binding; retries fail closed and retain quota (493.509937ms)
+✔ certified grant persists a strict schedule binding and rejects tampering (194.875276ms)
+✔ T1 un solo errore: testo identico a quello di oggi (69.768929ms)
+✔ T2 caso reale: ECC_QUERY, INPUT_FILES non JSON, ROUTING e modello ereditato in un solo diniego (36.089908ms)
+✔ T3 dopo una sola correzione la delega passa; con la classe senza model resta solo l errore del modello (31.30502ms)
+✔ T4 classe mancante: nota solo se un tetto è superato, raggruppata per modello ed effort (25.796061ms)
+✔ T5 sezioni finali mancanti, sezioni vuote o segnaposto, struttura illeggibile (31.461807ms)
+✔ T5b blocchi di codice con marcatori ``` e ~~~, chiusura più corta, blocco non chiuso (31.534377ms)
+✔ T6 metadato duplicato in INPUT: un solo problema e nessuna nota; in VINCOLI restano i problemi di INPUT (23.388479ms)
+✔ T6b ICM_RUN o ICM_STAGE da soli, INPUT_FILES non valido o assente, fase sconosciuta e ICM_SKIP senza ROUTING (22.431657ms)
+✔ T6c hookOutput: successo con radice da cwd o da CLAUDE_PROJECT_DIR, profilo di sola lettura, avviso di isolamento, testo non JSON (31.427966ms)
+✔ T7 nessuna raccolta: evento, radice, strumento, profilo web, worker gestito, indice FSR, policy, eccezioni (26.814316ms)
+✔ T8 la raccolta non scrive: l albero intero, .icm e .git compresi, è identico prima e dopo (29.683635ms)
+✔ T9 scrittura senza RIUSO con altri errori, fase di un altro profilo, ICM_SKIP, specialista obbligatorio, limiti di scrittura (36.467147ms)
+✔ T11 readStage: fase sconosciuta, dipendenza non valida, fase pronta (14.311898ms)
+✔ T12 catena-icm, architetto, limiti di file haiku e specialista saltato se FSR fallisce (31.915432ms)
+✔ T10 denyText e denyOutput: zero, uno e due extra, sola nota, deduplica (0.238129ms)
+✔ T13 caso reale: INPUT cita prova.py senza INPUT_FILES, nota dopo quella sulle classi (21.940335ms)
+✔ T14 INPUT_FILES non a inizio riga non conta; primo file citato, blocchi chiusi, punteggiatura, estensioni (24.367215ms)
+✔ T15 nota da sola con percorso relativo; percorso Windows esterno senza nota (18.278776ms)
+✔ T16 nessuna nota: blocchi, metadati, prosa, duplicato, raccolta non partita (18.869804ms)
+✔ T17a nessuna nota se il percorso non è valido: inesistente, esterno, fuori radice (18.457581ms)
+✔ T17b percorso normalizzato accettato; assoluto nativo reso relativo (16.271133ms)
+✔ T17c il valore suggerito dalla nota passa validate (22.855546ms)
+✔ T17d relativeCandidate con path di Windows e POSIX (0.233632ms)
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (91.250172ms)
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (64.649738ms)
+✖ T3 RIUSO vuoto: R1 (53.289501ms)
+✔ T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput (56.076611ms)
+✔ T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null (26.23325ms)
+✔ T6 due righe RIUSO: duplicato (46.851841ms)
+✖ T21 registrazione di T18 in reuse.json accanto al piano (59.654628ms)
+✖ T21 registrazione di nessuno con motivo (50.390399ms)
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (52.666001ms)
+✔ negati: T3 R1 valore vuoto (0.640066ms)
+✔ negati: T7 R3 nessuno senza motivo (0.686966ms)
+✔ negati: T8 R3 motivo breve (0.394856ms)
+✔ negati: R3 motivo di 2 parole (0.266993ms)
+✔ negati: R3 due punti senza motivo (0.239831ms)
+✔ negati: T10 R4 simbolo vuoto (0.366883ms)
+✔ negati: T11 R4 percorso vuoto (0.310979ms)
+✔ negati: R4 componente vuoto (0.332452ms)
+✔ negati: R4 simbolo con cifra iniziale (0.322346ms)
+✔ negati: R4 doppio cancelletto (0.208485ms)
+✔ negati: R4 spazio nel percorso (0.182155ms)
+✔ negati: T12 R5 quattro componenti (0.194894ms)
+✔ negati: T14 R6 percorso che esce (0.329618ms)
+✔ negati: T15 R6 percorso assoluto (0.194364ms)
+✔ negati: R6 unità Windows (0.187072ms)
+✔ negati: R6 radice Windows (0.186902ms)
+✔ negati: R6 unità con barra (0.200532ms)
+✔ negati: R6 esce e rientra (0.188415ms)
+✔ negati: R6 esce dopo una cartella (0.171699ms)
+✔ negati: T16 R7 file inesistente (0.201334ms)
+✔ negati: R7 cartella (0.195905ms)
+✔ negati: T17 R8 simbolo prefisso di una parola (0.375626ms)
+✔ negati: R8 simbolo suffisso di una parola (5.025842ms)
+✔ negati: R8 simbolo con punto non è jolly (0.383629ms)
+✔ negati: R8 simbolo dopo il dollaro (0.373673ms)
+✔ negati: R8 secondo componente (0.333433ms)
+✔ ammessi: T9 NESSUNO maiuscolo (0.918165ms)
+✔ ammessi: nessuno con motivo di 3 parole (0.270828ms)
+✔ ammessi: nessuno senza due punti (0.345512ms)
+✔ ammessi: T13 tre componenti (0.413724ms)
+✔ ammessi: T18 percorso e simbolo (4.531627ms)
+✔ ammessi: T19 solo percorso (0.32477ms)
+✔ ammessi: T20 file python (0.30529ms)
+✔ ammessi: simbolo con dollaro (0.314585ms)
+✔ ammessi: simbolo con punto (0.305741ms)
+✔ ammessi: percorso che esce e rientra nella radice (0.281995ms)
+✔ inputMetadata riconosce RIUSO, duplicato e blocchi di codice (0.211649ms)
+✔ reuseHint segue la presenza dello strumento (0.207683ms)
+✔ parseReuseRef separa percorso e simbolo (0.083445ms)
+✔ parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso (0.163016ms)
+✔ insideRoot: confini del percorso (0.09951ms)
+✔ checkReuseRef usa la lettura iniettata (0.330088ms)
+✔ checkReuse: sola lettura non legge nulla (0.075244ms)
+✔ recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia (4.360077ms)
+✔ recordReuse in Git crea la cartella e scrive reuse.json (16.945771ms)
+✔ recordReuse in Git: riuso nullo non crea nulla (15.649239ms)
+✔ recordReuse in Git: reviewId non valido o assente non scrive nulla (17.444623ms)
+✔ parseReuseRef senza simbolo dà symbol null esatto (0.106951ms)
+✔ dominio, guardie, ammissione, rifiuto, totalità e unicità con Z3 reale (485.995277ms)
+✔ diagnostiche distinte per vuoto, rifiuto totale e relazione sottodeterminata (656.620494ms)
+✔ output mancante e guardia irraggiungibile impediscono avanzamento (329.362813ms)
+✔ snapshot incompleto e riferimenti a output nel dominio rifiutati prima del solver (1.77669ms)
+✔ B01: modello tracciato, tutti gli obblighi e testimoni con Z3 reale (1726.3639ms)
+✔ B01: ogni fonte alterata viene rifiutata (2.135231ms)
+✔ budget: copertura, piano schedulabile e revisione (671.18565ms)
+✔ budget: foglia mancante, ipotesi incompatibili e giustificazione ciclica negano (154.146525ms)
+✔ la compilazione è deterministica e usa il validatore DAG reale (19.591812ms)
+✔ duplicati e ruoli ignoti sono rifiutati (0.436659ms)
+✔ Z3 verifica copertura e precondizioni, senza vacuità (731.641086ms)
+✔ DAG compilato viene risolto e pubblicato stabilmente con Z3 reale (165.949038ms)
+✔ identity binds canonical formula and observables and freezes nested data (3.629745ms)
+✔ four rule categories prove coverage with real solver; removing a necessary child fails (1110.174683ms)
+✔ incompatible and insufficient preconditions cannot compose (118.27051ms)
+✔ reject cycles, missing or identical producer and verifier, and substituted claims (4.14995ms)
+✔ solver absence cannot produce a positive result (0.302897ms)
+✔ exported implication includes shared assumptions and every child claim (0.240282ms)
+✔ canonical side map, derived data and proof edges and schema (342.015689ms)
+✔ missing proof, duplicate identities, data cycle and invalid refinement fail closed (139.606513ms)
+✔ real planner applies profile constraints and binds solution to contract revision (422.22757ms)
+✔ F09 T01: nessun diniego della base diventa permesso (652.695563ms)
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.052087ms)
+✔ F09 T01: ogni voce di REVOCATI è osservata davvero (0.184518ms)
+✔ F09 T01: la fixture non è vuota e corrisponde alle righe (0.581727ms)
+✔ F09 T01: il comparatore segnala un diniego diventato permesso sintetico (0.223267ms)
+✔ la soluzione ricontrolla il testimone e si separa dai dati mutabili (5.458663ms)
+✔ identità canonica sensibile a revisione, profilo, costo e durata (2.065015ms)
+✔ intersezione dei profili non inventa scelte e segnala la fase (1.163305ms)
+✔ pubblicazione verifica il vincitore e conserva la revisione sotto lock (8.663097ms)
+✔ processi concorrenti convergono sul primo testimone pubblicato (115.925002ms)
+✔ la ripianificazione congela accesso, worktree, fase e risorsa (0.879106ms)
+✔ una richiesta di scrittura non modifica il permesso read del task (1.271759ms)
+✔ rifiuta piano dichiarato e vincoli host invalidi (1.442906ms)
+✔ copie indipendenti e digest separati (0.568879ms)
+✔ una soluzione di un altro run non viene riutilizzata (1.249986ms)
+✔ binding e rilascio confermato sopravvivono al riavvio (88.59084ms)
+✔ errore o mismatch del binding non autorizza e assenza grant non prova rilascio (6.068604ms)
+✔ guasto nella scrittura del binding non concede il permesso e non produce prova di rilascio (3.213267ms)
+✔ una ripetizione non ricrea un binding mancante (2.124574ms)
+✔ conflitti orientati e rilascio reale, nessun arco indipendente (5.303669ms)
+✔ testimone invalido non genera precedenze (0.895831ms)
+✔ consultazione senza autorità blocca senza creare stato (5.501229ms)
+✔ gate ICM nega prima di concedere la fase quando è richiesta autorità (1.005797ms)
+✔ fine dello slot e conflitto della stessa risorsa senza arco per task indipendente (0.62977ms)
+✔ F07 T18: Z3 parte senza shell, con ambiente vuoto e limiti di tempo, memoria e output (2.195502ms)
+✔ F07 T18: su Windows passa solo SystemRoot (0.827318ms)
+✔ F07 T18: Z3 si trova solo dal manifest e con l'impronta giusta (2.75108ms)
+✔ F07 T18: ogni guasto del processo ha il suo codice e nessuno ammette il piano (2.799092ms)
+✔ F07 T18: solvePlan riporta solver e impronta; un testimone sbagliato è bloccato (0.929893ms)
+✔ F01 T18: scadenza impossibile, poi valida, con Z3 vero (108.565971ms)
+✔ F07 T18: Z3 ed enumerazione esaustiva concordano su 60 piani piccoli (2736.436718ms)
+✔ F01 T18: gate con piano ricavato dal manifest, senza sporcare lo stato a ogni controllo (15.729146ms)
+✔ F01 T18: enforce nega, observe avvisa e registra, off non chiede nulla (8.151876ms)
+✔ F01 T18: piano dichiarato: fase, profilo e dipendenze reali ricontrollati prima del via (15.917971ms)
+✔ F01 T18: piano illeggibile, non valido, troppo grande o assente è bloccato senza chiamare Z3 (13.706524ms)
+✔ M01.01: errori di corrispondenza distinti prima del solver (18.314055ms)
+✔ F07 T18: con le prenotazioni attive il limite di token entra nel piano (3.821674ms)
+✔ F07 T18: ripianificazione limitata, senza cambiare ciò che è fisso (11.963706ms)
+✔ F07 T18: ogni campo fisso è riconosciuto; l'ordine non conta (0.950063ms)
+✔ F01 T18: ogni esito ha una spiegazione (0.219671ms)
+✔ F01 T18: gate vero di icm.cjs e comando caronte formal plan (139.066108ms)
+✔ F01 T18: inspect su file assente, JSON errato o piano non valido (2.543177ms)
+✔ F01 T18: ogni piano non dimostrato lascia una riga nel registro di osservazione, senza nomi né percorsi (14.671591ms)
+✔ F07 T18: un solo vincolo nel core basta come prova; un piano illeggibile nomina il campo ripetuto (3.298316ms)
+✔ F01 T18: comando icm: stato, via libera con esito del planner, check e rifiuti con uscita 1 (768.83852ms)
+✔ M01.04: gate ripetuto non consuma tentativi anche con testimoni diversi (3.161288ms)
+✔ M01.04: migra il contatore storico solo dopo un solve valido (6.638875ms)
+✔ M01.04: due gate concorrenti pubblicano un unico testimone (83.655176ms)
+✔ M04.03: audit di osservazione irraggiungibile non rimuove il diniego enforce (8.621164ms)
+✔ M04.03: audit osservativo non disponibile non è autorità del planner o del grant (28.300689ms)
+✔ F02.03.01 budget: four stages and equality obligation compiled canonically (315.832894ms)
+✔ F02.03.02 schedulable DAG without equality proof fails functional coverage (265.87708ms)
+✔ F02.03.03 satisfiable contract with insufficient resources fails planner (215.506175ms)
+✔ F02.03.04 current contract revision binds solution reference (487.675722ms)
+ℹ tests 158
+ℹ suites 0
+ℹ pass 151
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5190.381986
+
+✖ failing tests:
+
+test at tests/brief-reuse.test.cjs:96:1
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (91.250172ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:98:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:98:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:98:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.start (node:internal/test_runner/test:1292:17),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:100:1
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (64.649738ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:103:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:103:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:103:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:105:1
+✖ T3 RIUSO vuoto: R1 (53.289501ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:107:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:107:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:107:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:123:1
+✖ T21 registrazione di T18 in reuse.json accanto al piano (59.654628ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:126:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:131:1
+✖ T21 registrazione di nessuno con motivo (50.390399ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+      at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:134:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:137:1
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (52.666001ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:141:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (<repo>/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (<repo>/.claude/routing/formal/effects.cjs:74:9)
+        at validate (<repo>/.claude/hooks/validate-agent-brief.cjs:274:50)
+        at assert.throws.message (<repo>/tests/brief-reuse.test.cjs:141:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (<repo>/tests/brief-reuse.test.cjs:141:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/formal-f09-t01-brief-matrix.test.cjs:41:1
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.052087ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'E:ricerca-haiku:ptc_run',
+  +   'E:ricerca-haiku:ptc_validate',
+  +   'E:Explore:ptc_run',
+  +   'E:Explore:ptc_validate',
+  +   'E:decisione-opus:ptc_run',
+  +   'E:decisione-opus:ptc_validate'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo>/tests/formal-f09-t01-brief-matrix.test.cjs:44:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'E:ricerca-haiku:ptc_run', 'E:ricerca-haiku:ptc_validate', 'E:Explore:ptc_run', 'E:Explore:ptc_validate', 'E:decisione-opus:ptc_run', 'E:decisione-opus:ptc_validate' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,5 @@
+Command: node --test tests/budget.test.cjs tests/budget-model.test.cjs tests/budget-integration.test.cjs tests/admission-budget-safety.test.cjs tests/budget-lean.test.cjs
+Observed: 59 tests, 59 pass, 0 fail, 0 skipped.
+Two independent Node processes, same session and quota: one accepted, one BUDGET_DENIED.
+After unknown failure and restart: quota retained, another request denied.
+Lean comparison: existing default pure model path passed; the new admission-only closed-record restriction is not proved in Lean.

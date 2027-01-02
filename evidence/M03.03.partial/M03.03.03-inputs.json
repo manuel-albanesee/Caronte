@@ -1,0 +1,35 @@
+{
+  "task": "M03.03.03",
+  "status": "pending",
+  "baseRevision": "da52b96",
+  "outputs": {
+    ".claude/routing/delivery.cjs": "3d505604c0dfd3f08d6b01ed572f9073ae3ae03010159a626ec4b301e52396cf",
+    ".claude/routing/state.cjs": "d9208b8d4f9303f54fa2e98e6c6e22e7655de060b7d82c35e5386cc1edb4dccf",
+    ".claude/routing/formal/admission.cjs": "506d7d96e7b0ba392d012143f6ba3c03f239d2f423c421caadaf1d6708d169f2",
+    "tests/m02-runtime.test.cjs": "8468c9a707d941e887ac45f616a84c9d92ec8817d5ea1bc75f70445e9cf4cd7a",
+    "tests/m03-grant-migration.test.cjs": "4769cc1cef61334fdb6afe39db789b0e4a76aeac0c67cc4c2fc05d71191c4df2",
+    "evidence/M03.03.partial/inputs-tests.log": "9c932379165cff63974e0e2d0b24b4cd0475d4284a08bbd6453c8c38f7c567c9",
+    "evidence/M03.03.partial/attempts-tests.log": "88bcb19ec71e1650ac84ab4a8a504d6498331f0ba8b4367beb8d8ffd188f7146"
+  },
+  "tests": [
+    {
+      "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test tests/m02-runtime.test.cjs tests/m03-admission.test.cjs tests/m03-grant-migration.test.cjs tests/dispatch-baseline.test.cjs tests/m03-admission-docker.test.cjs",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 1,
+      "log": "evidence/M03.03.partial/inputs-tests.log"
+    },
+    {
+      "command": "HOME=<dedicated-home> PATH=<z3-bin>:<local-bin>:$PATH node --test --test-reporter=dot tests/attempts-hook.test.cjs",
+      "passed": 10,
+      "failed": 3,
+      "skipped": 0,
+      "log": "evidence/M03.03.partial/attempts-tests.log"
+    }
+  ],
+  "limitations": [
+    "Non completato: delivery non trasmette ancora il certificato al grant e il broker mantiene il blocco temporaneo.",
+    "Docker assente. I tre test attempts-hook hanno fixture che dichiara il file di test anche come output; non sono stati aggirati i controlli.",
+    "Il replay del broker e il percorso di pubblicazione certificato restano incompleti."
+  ]
+}

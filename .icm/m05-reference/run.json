@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "runId": "m05-reference",
+  "stages": [
+    {
+      "id": "analisi",
+      "contract": ".icm/m05-reference/contract.md",
+      "inputs": [
+        ".icm/m05-reference/input.md"
+      ],
+      "outputs": [
+        ".icm/m05-reference/analysis.md"
+      ],
+      "dependsOn": [],
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const f=require('fs');for(const p of [\".icm/m05-reference/analysis.md\"])if(!f.readFileSync(p,'utf8').trim())process.exit(1)"
+        ]
+      }
+    },
+    {
+      "id": "verifica",
+      "contract": ".icm/m05-reference/contract.md",
+      "inputs": [
+        ".icm/m05-reference/analysis.md"
+      ],
+      "outputs": [
+        ".icm/m05-reference/result.md"
+      ],
+      "dependsOn": [
+        "analisi"
+      ],
+      "verify": {
+        "command": "node",
+        "args": [
+          "-e",
+          "const f=require('fs');for(const p of [\".icm/m05-reference/result.md\"])if(!f.readFileSync(p,'utf8').trim())process.exit(1)"
+        ]
+      }
+    }
+  ]
+}

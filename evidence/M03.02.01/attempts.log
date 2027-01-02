@@ -1,0 +1,150 @@
+TAP version 13
+# Subtest: inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+ok 1 - inputMetadata riconosce PREMESSA e ne rifiuta il duplicato
+  ---
+  duration_ms: 3.424435
+  type: 'test'
+  ...
+# Subtest: inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+ok 2 - inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~
+  ---
+  duration_ms: 0.286473
+  type: 'test'
+  ...
+# Subtest: inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+ok 3 - inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate
+  ---
+  duration_ms: 0.406514
+  type: 'test'
+  ...
+# Subtest: validate ignora tool diversi da Agent e Task e accetta Task
+ok 4 - validate ignora tool diversi da Agent e Task e accetta Task
+  ---
+  duration_ms: 48.047401
+  type: 'test'
+  ...
+# Subtest: delega di sola lettura ammessa senza guardia, anche con catena fallita
+ok 5 - delega di sola lettura ammessa senza guardia, anche con catena fallita
+  ---
+  duration_ms: 36.555124
+  type: 'test'
+  ...
+# Subtest: delega di scrittura con una sola correzione fallita passa e apre active.json
+not ok 6 - delega di scrittura con una sola correzione fallita passa e apre active.json
+  ---
+  duration_ms: 370.049003
+  type: 'test'
+  location: './tests/attempts-hook.test.cjs:144:1'
+  failureType: 'testCodeFailure'
+  error: 'Broker host non disponibile.'
+  code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  stack: |-
+    unavailable (./.claude/routing/formal/admission.cjs:114:43)
+    requestBroker (./.claude/routing/formal/admission.cjs:132:19)
+    Object.requireGrantReady (./.claude/routing/formal/admission.cjs:137:18)
+    authorize (./.claude/routing/delivery.cjs:410:39)
+    validate (./.claude/hooks/validate-agent-brief.cjs:295:27)
+    TestContext.<anonymous> (./tests/attempts-hook.test.cjs:148:3)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+  ...
+# Subtest: due correzioni fallite: delega negata con Blocco e senza active.json
+ok 7 - due correzioni fallite: delega negata con Blocco e senza active.json
+  ---
+  duration_ms: 274.561118
+  type: 'test'
+  ...
+# Subtest: PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+not ok 8 - PREMESSA valida con prova di soli test sblocca la delega e crea active.json
+  ---
+  duration_ms: 175.064335
+  type: 'test'
+  location: './tests/attempts-hook.test.cjs:166:1'
+  failureType: 'testCodeFailure'
+  error: 'Broker host non disponibile.'
+  code: 'FV_ADMISSION_BROKER_UNAVAILABLE'
+  stack: |-
+    unavailable (./.claude/routing/formal/admission.cjs:114:43)
+    requestBroker (./.claude/routing/formal/admission.cjs:132:19)
+    Object.requireGrantReady (./.claude/routing/formal/admission.cjs:137:18)
+    authorize (./.claude/routing/delivery.cjs:410:39)
+    validate (./.claude/hooks/validate-agent-brief.cjs:295:27)
+    TestContext.<anonymous> (./tests/attempts-hook.test.cjs:171:3)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+  ...
+# Subtest: PREMESSA non valida, incerta o con prova inadatta resta negata
+ok 9 - PREMESSA non valida, incerta o con prova inadatta resta negata
+  ---
+  duration_ms: 565.487693
+  type: 'test'
+  ...
+# Subtest: coesistenza ECC completo: la delega nativa salta il brief Caronte
+ok 10 - coesistenza ECC completo: la delega nativa salta il brief Caronte
+  ---
+  duration_ms: 35.354175
+  type: 'test'
+  ...
+# Subtest: lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+ok 11 - lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura
+  ---
+  duration_ms: 118.090749
+  type: 'test'
+  ...
+# Subtest: hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido
+ok 12 - hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido
+  ---
+  duration_ms: 25.788446
+  type: 'test'
+  ...
+# Subtest: hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa
+not ok 13 - hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa
+  ---
+  duration_ms: 175.808251
+  type: 'test'
+  location: './tests/attempts-hook.test.cjs:231:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   hookSpecificOutput: {
+    +     hookEventName: 'PreToolUse',
+    +     permissionDecision: 'deny',
+    +     permissionDecisionReason: 'Broker host non disponibile. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+    +   }
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    hookSpecificOutput:
+      hookEventName: 'PreToolUse'
+      permissionDecision: 'deny'
+      permissionDecisionReason: 'Broker host non disponibile. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (./tests/attempts-hook.test.cjs:238:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 10
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2005.574051

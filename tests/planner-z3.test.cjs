@@ -392,3 +392,26 @@ test('M01.04: due gate concorrenti pubblicano un unico testimone', async t => {
   assert.deepEqual(a, b);
   assert.equal(stored(run, 'schedule-active.json').record.replans, 0);
 });
+
+test('M04.03: audit di osservazione irraggiungibile non rimuove il diniego enforce', t => {
+  const run = runOf(t, [stageOf('01')]);
+  assert.equal(require('node:child_process').spawnSync('git', ['init', '-q'], { cwd: run.root }).status, 0);
+  const parent = path.join(run.root, '.git', 'caronte', 'formal');
+  fs.mkdirSync(parent, { recursive: true }); fs.writeFileSync(path.join(parent, 'audit'), 'not a directory');
+  assert.throws(() => gateWith(run, '01', 'enforce', { z3: { code: 'FV_Z3_MISSING' } }), { code: 'FV_Z3_MISSING' });
+  assert.equal(fs.existsSync(path.join(run.root, '.git', 'claude-routing-work', 'active.json')), false);
+});
+
+test('M04.03: audit osservativo non disponibile non è autorità del planner o del grant', real, t => {
+  const run = runOf(t, [stageOf('01')]);
+  assert.equal(require('node:child_process').spawnSync('git', ['init', '-q'], { cwd: run.root }).status, 0);
+  const auditDir = path.join(run.root, '.git', 'caronte', 'formal', 'audit');
+  const check = () => gateWith(run, '01', 'enforce', { z3: REAL, spawn: undefined });
+  assert.equal(fs.existsSync(auditDir), false);
+  assert.equal(check().code, SAT, 'il gate planner non crea audit per SAT');
+  fs.mkdirSync(path.dirname(auditDir), { recursive: true }); fs.writeFileSync(auditDir, 'registro non disponibile');
+  assert.equal(check().code, SAT, 'il registro di osservazione non è una premessa del planner');
+  assert.throws(() => require('../.claude/routing/formal/admission.cjs').requireGrantReady({ root: run.root }),
+    { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
+  assert.equal(fs.existsSync(path.join(run.root, '.git', 'claude-routing-work', 'active.json')), false);
+});

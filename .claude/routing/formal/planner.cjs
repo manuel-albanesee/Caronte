@@ -64,16 +64,26 @@ function readPlan(run, filePath, profiles = {}) {
   } catch { return { ok: false, field: 'formalPlan' }; }
 }
 // Una richiesta di consegna non può ampliare l'accesso del task dichiarato.
-function assertWriteAccess(run, stageId, filePath) {
-  if (!run?.data?.formalPlan) return;
+function assertTaskAccess(run, stageId, profile, write, filePath, solution) {
+  if (!run?.data?.formalPlan) {
+    if (!write && solution && solution.schedule?.witness?.[stageId]?.profile !== profile) throw Object.assign(Error('Profilo diverso dalla soluzione della fase.'), { code: 'FV_PROFILE_DENIED' });
+    return;
+  }
   const source = readPlan(run, filePath);
   if (!source.ok) throw Object.assign(Error('Piano formale non leggibile.'), { code: 'FV_PLAN_INVALID' });
   const checked = validatePlan(source.value, { maxTasks: 256 });
   if (!checked.ok) throw Object.assign(Error('Piano formale non valido.'), { code: 'FV_PLAN_INVALID' });
   const indexed = indexStages(checked.plan, run.data);
   if (!indexed.ok) throw Object.assign(Error('Fasi del piano non valide.'), { code: 'FV_PLAN_INVALID' });
-  if (indexed.byStage.get(stageId)?.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
+  const task = indexed.byStage.get(stageId);
+  if (!task) throw Object.assign(Error('Fase assente dal piano.'), { code: 'FV_PLAN_INVALID' });
+  if (profile !== null && !task.allowedProfiles.includes(profile)) throw Object.assign(Error('Profilo non ammesso dal piano.'), { code: 'FV_PROFILE_DENIED' });
+  if (!write && solution && solution.schedule?.witness?.[task.taskId]?.profile !== profile) throw Object.assign(Error('Profilo diverso dalla soluzione della fase.'), { code: 'FV_PROFILE_DENIED' });
+  if (write && task.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
 }
+const assertWriteAccess = (run, stageId, filePath) => assertTaskAccess(run, stageId, null, true, filePath);
+// Forecast dell’intero piano: non è il residuo del ledger di una sessione.
+// La disponibilità alla singola richiesta è verificata dal registro sotto il suo lock.
 function hostOf(plan, config) {
   const cost = quotaFor(config, 'delega'), profiles = new Set(plan.tasks.flatMap(task => task.allowedProfiles));
   return {
@@ -155,12 +165,13 @@ function prepare(run, config, filePath) {
   if (!constrained.ok) return constrained;
   return { plan: constrained.plan, declaredPlan: checked.plan, declared: source.declared, catalogVersion: catalog.version };
 }
-function judge(run, id, config, { filePath, passed, ...solver }) {
+function judge(run, id, config, { filePath, passed, diagnostic = false, ...solver }) {
   const prepared = prepare(run, config, filePath);
   if (prepared.code) return prepared;
   const { plan, declaredPlan, declared, catalogVersion } = prepared;
   const problem = dispatchProblem(run, id, plan, passed);
   if (problem) return problem;
+  if (diagnostic) return solveWith(plan, config, solver);
   const active = readState(stateFile(run, 'schedule-active.json'));
   const expectedRevision = active?.solution?.schedule?.revision ?? -1;
   const answer = solveWith(plan, config, solver);
@@ -177,6 +188,35 @@ function judge(run, id, config, { filePath, passed, ...solver }) {
     if (error.code === 'FV_PLAN_FROZEN' || error.code === 'FV_PLAN_REPLAN_LIMIT') return error.code === 'FV_PLAN_FROZEN' ? { code: error.code, field: error.field } : { code: error.code, limit: error.limit };
     throw error;
   }
+}
+
+// Consultazione senza pubblicazione, grant, quota o ripianificazione.
+function consultPlan(run, id, deps, { requireAuthority = false } = {}) {
+  if (requireAuthority) {
+    const unavailable = code => ({ stage: id, outcome: 'blocked', code, solutionRef: null });
+    const file = path.join(run.stateDir, 'schedule-active.json');
+    if (!fs.existsSync(file)) return unavailable('FV_SCHEDULE_AUTHORITY_UNAVAILABLE');
+    try {
+      return require('../state.cjs').withLock(path.join(run.stateDir, 'schedule.lock'), () => {
+        const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+        const fresh = checkSchedulePremises(run, id, current);
+        const tasks = current.input.effectivePlan.tasks;
+        const task = tasks.find(item => item.stage === id);
+        if (!task || tasks.filter(item => item.stage === id).length !== 1) return unavailable('FV_SCHEDULE_INVALID');
+        const binding = { runId: current.solution.schedule.runId, revision: current.solution.schedule.revision, solutionDigest: current.solution.digest };
+        const icm = require('../icm.cjs');
+        const result = require('./dispatch.cjs').readiness(current.input, task.taskId, {
+          passed: predecessor => { const dep = tasks.find(item => item.taskId === predecessor); return !!dep && icm.valid(fresh, dep.stage).ok; },
+          released: predecessor => require('./dispatch-state.cjs').isReleased(require('../state.cjs').stateDir(run.root), binding, predecessor),
+        });
+        return { stage: id, outcome: result.code === 'FV_DISPATCH_READY' ? 'ready' : 'waiting', solutionRef: current.solution, ...result, semanticStages: (result.semantic || []).map(dep => tasks.find(item => item.taskId === dep)?.stage).filter(Boolean) };
+      });
+    } catch (error) { return unavailable(error.code === 'FV_BUSY' ? 'FV_BUSY' : 'FV_SCHEDULE_STALE'); }
+  }
+  const policy = deps.policy ?? loadPolicy({ root: run.root });
+  if (policy.effective.mode === 'off') return { stage: id, outcome: 'off', code: null, solutionRef: null };
+  const verdict = judge(run, id, policy.effective, { ...deps, diagnostic: true });
+  return { stage: id, outcome: verdict.code === SAT ? 'feasible' : 'blocked', code: verdict.code, solutionRef: null };
 }
 
 const MESSAGES = {
@@ -240,7 +280,7 @@ function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
-module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess };
+module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, assertTaskAccess, consultPlan };
 
 // Rilegge le premesse correnti senza solver; il chiamante mantiene schedule.lock.
 function checkSchedulePremises(run, id, current) {
@@ -255,6 +295,7 @@ function checkSchedulePremises(run, id, current) {
     effectivePlan: prepared.plan, manifest: fresh.data, policy: { ...config, routingCatalogVersion: prepared.catalogVersion }, hostConstraints: hostOf(prepared.plan, config), maxTasks: config.maxTasks };
   let verified;
   try { verified = require('./schedule.cjs').makeSchedule(input); } catch { throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' }); }
-  if (problem || canonicalize(verified) !== canonicalize(current.solution)) throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' });
+  if ((problem && problem.code !== 'FV_DISPATCH_STALE') || canonicalize(verified) !== canonicalize(current.solution)) throw Object.assign(Error('Premesse della soluzione cambiate.'), { code: 'FV_SCHEDULE_STALE' });
+  return fresh;
 }
 module.exports.checkSchedulePremises = checkSchedulePremises;

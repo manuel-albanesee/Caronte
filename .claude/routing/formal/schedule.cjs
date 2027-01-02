@@ -82,13 +82,23 @@ function publishSchedule(dir, input, expectedRevision, { maxReplans = 0, timeout
 }
 module.exports.publishSchedule = publishSchedule;
 
+function readActive(file) {
+  try {
+    const fs = require('node:fs');
+    const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!current.input || !current.record || !current.solution || !Array.isArray(current.started) ||
+        canonicalize(makeSchedule(current.input)) !== canonicalize(current.solution)) throw Error('invalid');
+    return current;
+  } catch { throw Object.assign(Error('Soluzione non disponibile o non valida.'), { code: 'FV_SCHEDULE_INVALID' }); }
+}
+
 // Il segno di avvio e la pubblicazione condividono lo stesso lock.
 function markStarted(dir, digest, taskId, { timeoutMs } = {}) {
-  const fs = require('node:fs'), path = require('node:path');
+  const path = require('node:path');
   const { withLock, writeAtomic } = require('../state.cjs');
   const file = path.join(dir, 'schedule-active.json');
   return withLock(path.join(dir, 'schedule.lock'), stillMine => {
-    const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const current = readActive(file);
     if (!current.input || !current.record || !current.solution || !Array.isArray(current.started) ||
         canonicalize(makeSchedule(current.input)) !== canonicalize(current.solution) || current.solution.digest !== digest ||
         !current.input.effectivePlan.tasks.some(task => task.taskId === taskId)) {
@@ -106,11 +116,11 @@ module.exports.markStarted = markStarted;
 // Il lock della soluzione precede sempre quello dello stato della delega.
 // Il congelamento precede il grant: in caso di errore rimane prudenzialmente registrato.
 function withStarted(dir, digest, taskId, check, action) {
-  const fs = require('node:fs'), path = require('node:path');
+  const path = require('node:path');
   const { withLock, writeAtomic } = require('../state.cjs');
   const file = path.join(dir, 'schedule-active.json');
   return withLock(path.join(dir, 'schedule.lock'), stillMine => {
-    const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const current = readActive(file);
     if (!current.input || !current.record || !current.solution || !Array.isArray(current.started) ||
         canonicalize(makeSchedule(current.input)) !== canonicalize(current.solution) || current.solution.digest !== digest ||
         !current.input.effectivePlan.tasks.some(task => task.taskId === taskId)) {
