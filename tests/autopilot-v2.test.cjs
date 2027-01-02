@@ -588,3 +588,48 @@ test('F10 T29: righe ripetute dello stesso messaggio contate una volta', () => {
   assert.equal(A.tokenUsage([rec('m1', 10, 5), rec('m1', 10, 40)]), 50);
   assert.equal(A.tokenUsage([rec('m1', 10, 5), rec('m1', 10, 40), rec(null, 7, 3), rec(null, 1, 1)]), 62);
 });
+
+test('F10 T29: errori I/O prima e dopo il CAS mantengono la quota incerta anche con un flag non attendibile', t => {
+  for (const phase of ['prima', 'dopo']) {
+    const root = repo(t); seed2(root);
+    const target = A.statePath(root, 's1'), original = fs.renameSync;
+    let fired = false;
+    fs.renameSync = function (from, to, ...args) {
+      if (!fired && to === target) {
+        fired = true;
+        if (phase === 'dopo') original.call(this, from, to, ...args);
+        throw Object.assign(Error('I/O incerto'), { budgetNotStarted: true });
+      }
+      return original.call(this, from, to, ...args);
+    };
+    let out;
+    try { out = stopOf(t, root, [asst('u1')], T0 + 1000); } finally { fs.renameSync = original; }
+    assert.equal(fired, true, phase);
+    assert.notEqual(out?.decision, 'block', phase);
+    const ledger = ledgerOf(root), records = Object.values(ledger.records);
+    assert.equal(records.length, 1, phase);
+    assert.equal(records[0].phase, 'unknown', phase);
+    assert.equal(ledger.reserved, records[0].quota, phase);
+    assert.ok(ledger.reserved > 0, phase);
+    assert.deepEqual(B.audit(ledger), [], phase);
+  }
+});
+
+test('F10 T29: crash del processo prima o dopo il CAS conserva la prenotazione', { skip: process.platform === 'win32' }, t => {
+  for (const phase of ['prima', 'dopo']) {
+    const root = repo(t); seed2(root);
+    const transcript = trans(t, [asst('u1')]);
+    const script = `const fs=require('node:fs');
+      const A=require(process.argv[1]), root=process.argv[2], target=A.statePath(root,'s1'), orig=fs.renameSync;
+      fs.renameSync=function(from,to,...args){ if(to===target){ if(process.argv[4]==='dopo') orig.call(this,from,to,...args); process.kill(process.pid,'SIGKILL'); } return orig.call(this,from,to,...args); };
+      A.onStop(root,{session_id:'s1',transcript_path:process.argv[3]},${T0 + 1000});`;
+    const child = spawnSync(process.execPath, ['-e', script, require.resolve('../.claude/routing/autopilot.cjs'), root, transcript, phase], { encoding:'utf8' });
+    assert.equal(child.signal, 'SIGKILL', phase + ': ' + child.stderr);
+    const ledger = ledgerOf(root), records = Object.values(ledger.records);
+    assert.equal(records.length, 1, phase);
+    assert.equal(records[0].phase, 'held', phase);
+    assert.equal(ledger.reserved, records[0].quota, phase);
+    assert.ok(ledger.reserved > 0, phase);
+    assert.deepEqual(B.audit(ledger), [], phase);
+  }
+});

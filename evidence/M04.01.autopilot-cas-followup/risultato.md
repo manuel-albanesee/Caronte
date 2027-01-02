@@ -1,0 +1,7 @@
+# M04.01 — compensazione del budget autopilot
+
+Base `c4d6baa`. Prima, il test F10 T29 dello stop concorrente falliva: fase `unknown` anziché `cancelled` (`before.log`).
+
+Il percorso prenota, aggiorna lo stato con CAS sotto lock, costruisce e restituisce la risposta. Quando il CAS ritorna senza scrivere perché revisione o stopEpoch sono cambiati, nessuna risposta di continuazione è stata costruita o restituita: soltanto quel ramo crea un tipo di errore privato con l'indicazione di mancato avvio richiesta dal contratto preesistente del budget. Gli altri errori del percorso di emissione vengono inoltrati come esito incerto senza trasportare flag dichiarati da dipendenze; anche errori I/O dopo il salvataggio rimangono incerti. `budget.cjs`, la regola di compensazione e la guardia host non sono stati modificati.
+
+Dopo: `node --test tests/autopilot-v2.test.cjs tests/formal-effects.test.cjs tests/admission-budget-safety.test.cjs` ha dato 40 pass, 0 fail, 0 skip (`after.log`). La prova originale verifica lo stop concorrente e la cancellazione; nuove prove iniettano errori prima e dopo rename, anche con un flag non attendibile, e verificano fase `unknown` e quota conservata. Due processi di prova vengono effettivamente terminati con SIGKILL prima e dopo rename: in entrambi i casi la prenotazione rimane `held` e la quota conservata. Il crash non può eseguire compensazione e richiede riconciliazione. Le suite includono controlli reali di diniego host e protezione degli effetti; non è una dimostrazione di host fidato o di rilascio.
