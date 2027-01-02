@@ -1,0 +1,435 @@
+✖ F01 T03: due processi, stesso profilo, un solo permesso (ordine normale) (39.732474ms)
+✖ F01 T03: due processi, stesso profilo, un solo permesso (ordine invertito) (35.105763ms)
+✖ F01 T03: arresto tra intent e scrittura, poi un solo permesso (31.651376ms)
+✖ F01 T04: due piani nello stesso worktree, una sola delega (191.062658ms)
+✖ F01 T04: worktree distinti hanno deleghe indipendenti (149.071548ms)
+✖ F02 T05: evento tardivo dopo la review (30.423597ms)
+✖ F02 T05: evento tardivo dopo discard (29.49881ms)
+✖ F02 T05: review e nuova delega tra controllo e legame (28.369584ms)
+✖ F02 T06: arresto prima e dopo la scrittura (100.518816ms)
+✖ F02 T06: stessa richiesta ripetuta è idempotente (27.409655ms)
+✖ F02 T06: stesso id con contenuto diverso è un conflitto (26.119021ms)
+✖ F02 T06: seconda delega con lo stesso REVIEW_ID negata (30.620113ms)
+✖ F02 T06: revisione manomessa (29.357416ms)
+(node:12) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [ChildProcess]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [ChildProcess]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+✔ F01 T03: 50 giri a due processi (2914.684701ms)
+✔ regole ask: apply, isolate enable e isolate disable per Bash e PowerShell, senza duplicati (2.003757ms)
+✔ brief corretto e CRLF (0.82784ms)
+✔ rifiuta placeholder TODO (0.302006ms)
+✔ rifiuta placeholder TBD (0.090877ms)
+✔ rifiuta placeholder ... (0.068353ms)
+✔ rifiuta placeholder <da compilare> (0.067772ms)
+✔ rifiuta placeholder N/A (0.089445ms)
+✔ rifiuta campo mancante (0.249927ms)
+✔ rifiuta duplicato reale (0.202456ms)
+✔ rifiuta ordine errato (0.265782ms)
+✔ rifiuta vuoto e nessuno obbligatorio (0.267484ms)
+✔ etichette dentro fence conservate (0.255807ms)
+✔ fence annidati con lunghezza diversa (0.088113ms)
+✔ fence tilde e righe indentate (0.190548ms)
+✔ fence aperto rifiutato (0.075254ms)
+✔ metadata citati non attivi (0.650562ms)
+✔ metadata duplicati rifiutati (0.481548ms)
+✔ file esistente con spazi e unicode (13.672139ms)
+✔ file assente e path esterno rifiutati (5.744706ms)
+✔ INPUT_FILES schema errato rifiutato (2.769157ms)
+✔ stesso controllo ogni modello e depth (15.131101ms)
+✔ Task validato, altri tool fuori scope (5.420606ms)
+✔ worker lettore non riceve capability write (2.891046ms)
+✔ stdin malformato negato con JSON valido (133.725876ms)
+✔ SubagentStart propaga la procedura (97.724645ms)
+✖ ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill (654.287754ms)
+✖ ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin (121.105652ms)
+✔ l’installer mantiene plugin, hook e preferenza fork quando si sceglie ECC completo (70.001574ms)
+✔ install-project plans the full ECC and Headroom checkouts and preserves an existing ECC registration (344.905686ms)
+✔ a working Headroom environment is reused even if its version differs from the fresh install (4.546507ms)
+✔ install-project skips the Headroom checkout when the CLI is already on PATH (370.177331ms)
+✔ Headroom in the user bin is selected automatically, and a blocked copy does not trigger another download (134.844867ms)
+✔ caronte start launches Headroom directly and forwards Claude options (1449.124397ms)
+✔ l’aggiornamento ignora i settings locali del clone di Caronte (32.250329ms)
+✔ la copia del kit non segue i symlink annidati verso il file reale (0.612555ms)
+✔ fase successiva bloccata prima del check (1.285732ms)
+✔ ripresa ICM mostra evidenza, cambiamento e prossimo passo senza attribuire la causa (60.891346ms)
+✔ due fasi e ripresa in nuovo processo (186.890692ms)
+✔ invalida input/contratto/output input.txt (122.855695ms)
+✔ invalida input/contratto/output contract-a.md (126.327407ms)
+✔ invalida input/contratto/output out-a.txt (134.172952ms)
+✔ invalida input/contratto/output verify.cjs (125.388935ms)
+✔ cambio comando invalida (73.951925ms)
+✔ test fallito elimina vecchio pass (131.997076ms)
+✔ output mancante non puo passare (65.142229ms)
+✔ input assente blocca gate (3.69402ms)
+✔ input cambiato dal verificatore rifiutato (65.926689ms)
+✔ timeout registrato come fallimento (35.271929ms)
+✔ dipendenze cicliche rifiutate (0.507546ms)
+✔ ricevuta corrotta non accettata (61.370558ms)
+✔ hook ICM blocca dipendenza obsoleta (75.781198ms)
+✔ metadata ICM incompleti rifiutati (3.702561ms)
+✔ installazione conserva proxy e hook, ripetibile (22.483915ms)
+✔ startup distingue configurazione GateGuard, opt-out, hook RTK autonomo e stato indeterminato (1.353124ms)
+✔ dry run senza modifiche (4.898738ms)
+✔ conflitto personalizzato non sovrascritto (1.458172ms)
+✔ comandi utente restano nel coordinatore (0.235786ms)
+✔ worker di sviluppo ha scrittura e test (0.204899ms)
+✔ CAPABILITY citata in codice non cambia il tipo (4.836293ms)
+✔ upgrade kit precedente e deduplica scope hook (23.686883ms)
+✔ an enabled ECC plugin registered for this project is reused without another checkout (194.206771ms)
+✔ ECC prepara le dipendenze dal lockfile, ripara una copia esistente e conserva la precedente se npm fallisce (3.902424ms)
+﹣ installer migra i file gestiti della versione precedente (3.121605ms) # Revisione di partenza assente dal clone
+✔ lock impedisce verifiche concorrenti (0.809533ms)
+✔ routing CLAUDE personalizzato non duplicato (4.535199ms)
+✔ installer imposta finestra orchestratore e mantiene le altre impostazioni dei modelli (19.657086ms)
+✔ installer aggiorna matcher enforce-worker a .* e unisce permissions.ask senza duplicati (19.879472ms)
+✔ installer segnala un override del wrapper senza cancellarlo (12.899561ms)
+✔ install non dry scrive caronteEnv in settings.local.json e crea .caronte/.gitignore (16.455171ms)
+✔ un hook RTK autonomo del progetto viene tolto e l’installazione riesce con GateGuard (11.81286ms)
+✖ delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging (49.988594ms)
+✖ recezione senza match e test divenuti obsoleti non validano il diff (31.784742ms)
+✖ piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti (25.984192ms)
+✔ handoff associa prova e vincoli ai criteri e blocca criteri mancanti o non soddisfatti (93.844367ms)
+✔ avvio aggiorna i profili ECC validati senza cambiare le regole locali (36.857533ms)
+✔ GateGuard conserva il diniego originale, propaga gli errori e rispetta l’opt-out (0.743853ms)
+✔ la registrazione ordinata sostituisce il vecchio hook locale e sopravvive a una reinstallazione (34.634415ms)
+﹣ la root del progetto è riconosciuta anche con un percorso 8.3 (nome corto di Windows) (0.038268ms) # Solo Windows.
+ℹ tests 92
+ℹ suites 0
+ℹ pass 72
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 15726.065406
+
+✖ failing tests:
+
+test at tests/grant-concurrency.test.cjs:131:3
+✖ F01 T03: due processi, stesso profilo, un solo permesso (ordine normale) (39.732474ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:133:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:131:3
+✖ F01 T03: due processi, stesso profilo, un solo permesso (ordine invertito) (35.105763ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:133:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:148:1
+✖ F01 T03: arresto tra intent e scrittura, poi un solo permesso (31.651376ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:150:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:164:1
+✖ F01 T04: due piani nello stesso worktree, una sola delega (191.062658ms)
+  AssertionError [ERR_ASSERTION]: deleghe aperte: [{"ok":false,"code":"FV_WRITE_HOST_UNTRUSTED","message":"Operazione protetta negata: host e verificatore non separati dal worker."},{"ok":false,"code":"FV_WRITE_HOST_UNTRUSTED","message":"Operazione protetta negata: host e verificatore non separati dal worker."}]
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:172:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/grant-concurrency.test.cjs:179:1
+✖ F01 T04: worktree distinti hanno deleghe indipendenti (149.071548ms)
+  AssertionError [ERR_ASSERTION]: Operazione protetta negata: host e verificatore non separati dal worker.
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:191:99)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/grant-concurrency.test.cjs:217:1
+✖ F02 T05: evento tardivo dopo la review (30.423597ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at lateEvent (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:202:3)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:217:53)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:219:1
+✖ F02 T05: evento tardivo dopo discard (29.49881ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at lateEvent (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:202:3)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:219:51)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:221:1
+✖ F02 T05: review e nuova delega tra controllo e legame (28.369584ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:224:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:241:1
+✖ F02 T06: arresto prima e dopo la scrittura (100.518816ms)
+  AssertionError [ERR_ASSERTION]: prima: 
+  
+  0 !== 77
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:246:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 77,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/grant-concurrency.test.cjs:261:1
+✖ F02 T06: stessa richiesta ripetuta è idempotente (27.409655ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:263:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:273:1
+✖ F02 T06: stesso id con contenuto diverso è un conflitto (26.119021ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:275:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:284:1
+✖ F02 T06: seconda delega con lo stesso REVIEW_ID negata (30.620113ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:286:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/grant-concurrency.test.cjs:295:1
+✖ F02 T06: revisione manomessa (29.357416ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at authorizeP (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:123:76)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/grant-concurrency.test.cjs:298:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/routing.test.cjs:138:1
+✖ ECC completo lascia funzionare i profili nativi, le loro sotto-deleghe generiche e il tool Skill (654.287754ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - ''
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:159:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing.test.cjs:173:1
+✖ ECC completo conserva i limiti di un piano Caronte anche con un profilo del plugin (121.105652ms)
+  AssertionError [ERR_ASSERTION]: Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  + }
+  - ''
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:184:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.' },
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing.test.cjs:670:1
+✖ delegato esegue un solo test impattato, orchestratore verifica il delta Git e mantiene lo staging (49.988594ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/hooks/validate-agent-brief.cjs:272:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:692:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/routing.test.cjs:719:1
+✖ recezione senza match e test divenuti obsoleti non validano il diff (31.784742ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+      at authorize (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/delivery.cjs:333:35)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:725:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/routing.test.cjs:737:1
+✖ piano senza filtro applicativo e delega scrivibile senza REVIEW_ID vengono respinti (25.984192ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /REVIEW_ID/. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:745:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/DispatchLegacy/.claude/hooks/validate-agent-brief.cjs:272:50)
+        at /workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:745:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DispatchLegacy/tests/routing.test.cjs:745:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /REVIEW_ID/,
+    operator: 'throws',
+    diff: 'simple'
+  }
