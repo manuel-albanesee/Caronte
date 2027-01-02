@@ -1,0 +1,19 @@
+{
+  "id": "F07.03.lock",
+  "base": "77eb488",
+  "commands": [
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0703-promotion.test.cjs",
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0703-protected-docker.test.cjs"
+  ],
+  "result": "5 test passati incluso concorrenza due processi e SIGKILL, Z3 reale. Test Docker fallito perché eseguibile assente (ENOENT); multi-UID non verificato.",
+  "limitations": "Ambiente sperimentale, nessuna integrazione FSR; attendibilità antenati e ACL non verificata; solo uso sincrono tramite API protetta; nessuna prova di power loss.",
+  "sha256": {
+    "formal/experiments/strategy/protected-catalog.cjs": "9ae6fd4614e08212181851f0f8518db032fc162ee8aa1d137d29617db937b415",
+    "tests/f0703-promotion.test.cjs": "f44c5ef350817dcf4f6fd4e17b4a950bf015f1145d2a6ded513da3bf914c261e",
+    "tests/fixtures/f0703/hold-evaluate.cjs": "8560293ad42a8371a2d484be866e3e958a81768b96bdf69660cf2ce3f0f9ac42",
+    "tests/f0703-protected-docker.test.cjs": "224e690f1ae65c2f7ddd3c573ceb278b30a6afaeb76392258f18cbe9ae0ce246",
+    "evidence/F07.03.lock/README.md": "44e68a3741aeddb27e1f6646f72d6e1d898e0eb0322bc8dec5a457077f187a4c",
+    "evidence/F07.03.lock/test.log": "2ebdb1f40780867898c3600a2af5d15066c0fca8745b07180944c5b036affbd5",
+    "evidence/F07.03.lock/docker.log": "b2f157ffc220e510cf1719e055809c1855cf232d759c107a3096b4475344708e"
+  }
+}

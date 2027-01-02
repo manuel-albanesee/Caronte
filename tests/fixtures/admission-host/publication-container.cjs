@@ -28,10 +28,17 @@ if (process.argv[2] === 'host') {
   fs.cpSync('/tools', base + '/tools', { recursive: true });
   fs.cpSync('/source/tools/formal-tools', runtime + '/tools/formal-tools', { recursive: true });
   rootTree(runtime); rootTree(base + '/tools');
-  fs.writeFileSync(base + '/policy.json', JSON.stringify(require(runtime + '/.claude/routing/formal/config.cjs').installPolicy()), { mode: 0o644 });
+  const hostPolicy = { ...require(runtime + '/.claude/routing/formal/config.cjs').installPolicy(), budgetMode: 'reserve', budgetLimitTokens: 10000, budgetSlots: 1 };
+  fs.writeFileSync(base + '/policy.json', JSON.stringify(hostPolicy), { mode: 0o644 });
   fs.mkdirSync(base + '/admissions', { mode: 0o755 }); fs.mkdirSync(base + '/admission-replay', { mode: 0o700 });
   for (const [dir, uid] of [['project', 1001], ['other', 1001], ['home-worker', 1000], ['home-orchestrator', 1001]]) {
     fs.mkdirSync('/work/' + dir, { mode: 0o700 }); fs.chownSync('/work/' + dir, uid, 2000);
+  }
+  // Both Unix accounts must observe the same host-controlled budget policy.
+  for (const home of ['/work/home-worker', '/work/home-orchestrator']) {
+    fs.chownSync(home, 0, 0); fs.chmodSync(home, 0o755);
+    fs.mkdirSync(home + '/.caronte/formal', { recursive: true, mode: 0o755 });
+    fs.writeFileSync(home + '/.caronte/formal/policy.json', JSON.stringify(hostPolicy), { mode: 0o644 });
   }
   fs.chmodSync('/work/other', 0o755);
   fs.mkdirSync('/work/host', { mode: 0o750 }); fs.chownSync('/work/host', 1001, 2000); fs.chmodSync('/work/host', 0o750);
@@ -116,6 +123,11 @@ if (process.argv[2] === 'host') {
       assert.equal(built.status, 0, `Unprivileged builder diagnostic: ${built.stderr || built.error?.message || built.signal}`);
     } else {
       assert.throws(() => fs.renameSync(path.join(dir, 'active.json'), path.join(dir, 'active.moved')), error => ['EACCES', 'EPERM'].includes(error.code));
+      const budget = require(runtime + '/.claude/routing/formal/budget.cjs');
+      const ledgerDir = budget.ledgerDir(root), ledger = path.join(ledgerDir, budget.runKey('s') + '.json');
+      for (const action of [() => fs.readFileSync(ledger), () => fs.writeFileSync(ledger, '{}'),
+        () => fs.renameSync(ledger, ledger + '.moved'), () => fs.writeFileSync(path.join(ledgerDir, 'worker-write'), 'x')])
+        assert.throws(action, error => ['EACCES', 'EPERM'].includes(error.code));
       const cert = JSON.parse(fs.readFileSync('/work/host/certificate.json', 'utf8'));
       for (const value of ['first', 'second']) { fs.writeFileSync(root + '/tests/a.test.cjs', value); admission.revalidateProtectedReference(cert); }
     }
@@ -132,7 +144,22 @@ if (process.argv[2] === 'host') {
     const current = JSON.parse(fs.readFileSync(root + '/.icm/run/.state-run/schedule-active.json', 'utf8'));
     const binding = { runId: record.admission.runId, taskId: 'a', revision: current.solution.schedule.revision, solutionDigest: record.admission.solutionDigest };
     const effects = require(runtime + '/.claude/routing/formal/effects.cjs');
-    const grant = delivery.publishCertifiedGrant(dir, request, context, record.admission, () => { delivery.checkAdmissionSnapshot(snapshot); return []; }, () => effects.checkEffect(root, 'host.apply'), binding);
+    const budget = require(runtime + '/.claude/routing/formal/budget.cjs');
+    const publish = () => delivery.publishBudgetedCertifiedGrant(dir, request, context, record.admission, () => { delivery.checkAdmissionSnapshot(snapshot); return []; }, () => effects.checkEffect(root, 'host.apply'), binding);
+    const grant = publish();
+    const ledgerFile = path.join(budget.ledgerDir(root), budget.runKey(request.session) + '.json');
+    const ledger = JSON.parse(fs.readFileSync(ledgerFile, 'utf8'));
+    const budgetConfig = budget.configOf(root);
+    assert.equal(budgetConfig.budgetMode, 'reserve');
+    assert.equal(ledger.reserved, 10000); assert.equal(Object.keys(ledger.records).length, 1);
+    const row = ledger.records[budget.idOf(budget.runKey(request.session), request.requestId)];
+    assert.equal(row.digest, budget.hash('contenuto-v2', request.requestDigest, digest, 'delega'));
+    assert.equal(publish().generation, grant.generation);
+    assert.equal(fs.readFileSync(ledgerFile, 'utf8'), JSON.stringify(ledger));
+    assert.throws(() => budget.admit(root, { session: request.session, requestId: request.requestId, requestDigest: request.requestDigest, decisionDigest: 'b'.repeat(64), kind: 'delega' }, budgetConfig), { code: 'BUDGET_CONFLICT' });
+    assert.throws(() => budget.admit(root, { session: request.session, requestId: 'other', requestDigest: request.requestDigest, decisionDigest: digest, kind: 'delega' }, budgetConfig), { code: 'BUDGET_DENIED' });
+    const ledgerDir = fs.statSync(budget.ledgerDir(root));
+    assert.equal(ledgerDir.uid, 1001); assert.equal(ledgerDir.mode & 0o077, 0);
     assert.equal(grant.schemaVersion, 3); assert.deepEqual(grant.admission, record.admission);
     assert.equal(require(runtime + '/.claude/routing/formal/dispatch-state.cjs').read(dir, grant.generation).solutionDigest, record.admission.solutionDigest);
     for (const file of [root + '/contract.md', root + '/.claude/routing/policy.json']) {

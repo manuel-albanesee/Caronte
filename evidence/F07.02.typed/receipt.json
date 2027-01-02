@@ -1,0 +1,23 @@
+{
+  "id":"F07.02.typed",
+  "base":"0db87f8",
+  "status":"partial-bounded-measurement",
+  "requirementSha256":"3c2a6950c49402c32403df23e7c3906a060252abf2f0f9d52d5ed005956a82b5",
+  "design":"Five repetitions of two scripted modes, two temperatures and two candidate variants: 40 rows, one fixed requirement and one strict-boundary mutant. Repetitions and modes are not independent scenarios.",
+  "domain":"Boolean active and four unbounded nonnegative mathematical integers; independently encoded evaluator contract in typed-contract.cjs.",
+  "results":{"correctAccepted":"20/20","mutantAcceptedFalsePositive":"0/20","mutantCounterexample":"20/20","inconclusive":0},
+  "commands":[
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node tools/caronte-bench/synthesis/typed-measure.cjs > evidence/F07.02.typed/results.json",
+    "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0702-typed-measure.test.cjs tests/f0701-typed-contract.test.cjs tests/f0701-paired.test.cjs tests/f0702-offline-quality.test.cjs tests/synthesis-benchmark.test.cjs > evidence/F07.02.typed/tests.log",
+    "node tools/static-analysis/lint.cjs check --base 44a5fff82ad41f5ffc823c93caf34676d9d3f674 --json tools/caronte-bench/synthesis/typed-measure.cjs tests/f0702-typed-measure.test.cjs"
+  ],
+  "checks":{"testsPassed":18,"testsFailed":0,"testsSkipped":0,"lintNew":0,"lintOld":0},
+  "solver":{"version":"4.13.3","sha256":"4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711"},
+  "sha256":{
+    "tools/caronte-bench/synthesis/typed-measure.cjs":"0bf8235f3c68fe39531f8c133af37cf56126e7dd77197662ca6480869f6faaca",
+    "tests/f0702-typed-measure.test.cjs":"241e7f7342bc9e618dab027a54c96f3c2cc01151a533630c29b47674d61f1a09",
+    "evidence/F07.02.typed/results.json":"0b1fb84cd66bcb1df36d30f94e7be0435052ed2e74472f76aa1abe551972950b",
+    "evidence/F07.02.typed/tests.log":"d84fdef08af318223d757c0d36ac9e71dfbb3992ded21f91c6066f917bc81316"
+  },
+  "limitations":["Cold uses a fresh Node process, warm reuses the benchmark process; OS caches are not cleared. Node CPU includes startup only for cold, excludes Z3 CPU; wall time includes solver. Solver CPU is null.","No provider called, token and cost fields null. Both proposal modes are scripted.","One requirement and one mutant cannot establish general quality or effectiveness; no natural-language or JavaScript runtime proof. Oracle is not isolated from same-user code.","Prior false-positive dataset and historical evidence are unchanged. Timings are observations, not reproducible constants."]
+}

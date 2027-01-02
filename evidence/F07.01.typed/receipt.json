@@ -1,0 +1,23 @@
+{
+  "id": "F07.01.typed",
+  "base": "36f009d",
+  "status": "bounded-experiment",
+  "requirementUtf8": "Admit active requests exactly when consumed plus reserved plus quota is at most the limit.",
+  "requirementSha256": "3c2a6950c49402c32403df23e7c3906a060252abf2f0f9d52d5ed005956a82b5",
+  "domain": "QF_LIA; active Boolean; consumed, quota, reserved and limit unbounded nonnegative mathematical integers. Candidates have exactly active AND one comparison, with sorted distinct nonempty subsets of those four integer variables and eq/le/lt.",
+  "oracle": "Evaluator formula independently encoded as active AND consumed + reserved + quota <= limit. Contract and candidate coexist in the same process; no isolation from same-user code.",
+  "solver": {"version":"4.13.3","sha256":"4c13bd5b2526453ba7f88ffd852bbaec80a8132638cbe60ed3463dbc98952711","timeoutMs":3000},
+  "checks": [
+    {"command":"CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0701-typed-contract.test.cjs tests/f0701-paired.test.cjs tests/f0702-offline-quality.test.cjs tests/synthesis-benchmark.test.cjs", "passed":16,"failed":0,"skipped":0,"observed":"Z3 UNSAT for equivalent candidate and SAT for strict-boundary mutant; missing and invalid contracts, hashes, candidates and solver fail closed."},
+    {"command":"CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node tools/caronte-bench/synthesis/typed-benchmark.cjs", "observed":"provided and auto scripted cases both UNSAT; see results.json"},
+    {"command":"node tools/static-analysis/lint.cjs check --base 44a5fff82ad41f5ffc823c93caf34676d9d3f674 --json tools/caronte-bench/synthesis/typed-contract.cjs tools/caronte-bench/synthesis/typed-benchmark.cjs tests/f0701-typed-contract.test.cjs", "new":0,"old":0}
+  ],
+  "sha256": {
+    "tools/caronte-bench/synthesis/typed-contract.cjs":"f5b5f7d7357b85ce388d8bb5a8b9896bd3bfc285b29bca6c4d1a1b9028923763",
+    "tools/caronte-bench/synthesis/typed-benchmark.cjs":"f6bc37e70f074910d5b4d0a9d4b23170ae952185202ca3d93329d139d13ac110",
+    "tests/f0701-typed-contract.test.cjs":"118c11eb8960d987bf6e5f3e40b926983a4334403461b27f861886198f25a39a",
+    "evidence/F07.01.typed/results.json":"4a44e4346d35f11b8a935613b49e6f8ce2a17bfd9696d7b4804e07ef51bab762",
+    "evidence/F07.01.typed/tests.log":"57346e93f683856c8b2e9ae504040696a75aa186fb81de8b1d93d0169fe2cfe6"
+  },
+  "limitations": ["One fixed exact English requirement; no general natural-language formalization.","Both candidate modes scripted; no provider, tokens, cost or human-review measurement.","Mathematical integer equivalence is not a proof of JavaScript runtime behavior or of the natural-language-to-formula mapping.","Existing arithmetic-only pathway remains fail-closed; historical measurements are unchanged."]
+}

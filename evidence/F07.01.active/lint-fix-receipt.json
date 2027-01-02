@@ -1,0 +1,18 @@
+{
+  "id": "F07.01-F07.02.lint-fix",
+  "base": "42569c5",
+  "lintBase": "44a5fff82ad41f5ffc823c93caf34676d9d3f674",
+  "status": "partial",
+  "sha256": {
+    "tools/caronte-bench/synthesis/offline-measure.cjs": "82102960fd4a9187a739a583691121d1a709f84ec29155e582308b328022e621",
+    "tools/caronte-bench/synthesis/offline-report.cjs": "f6d6eee9af44ea668fee23535248b790485bea23090e5cd1de53837796d565b2",
+    "tools/caronte-bench/synthesis/paired.cjs": "6772710edb72444f61cf4305d1308c4a6fb41a5b78e2ad221d9db57d6b85007e"
+  },
+  "checks": [
+    {"command": "node tools/static-analysis/lint.cjs check --base 44a5fff82ad41f5ffc823c93caf34676d9d3f674 --json tools/caronte-bench/synthesis/offline-measure.cjs tools/caronte-bench/synthesis/offline-report.cjs tools/caronte-bench/synthesis/paired.cjs", "new": 0, "old": 0},
+    {"command": "CARONTE_FORMAL_TOOLS=\"$PWD/../formal-tools-dedicated\" node --test --test-reporter=tap tests/f0701-paired.test.cjs tests/f0702-offline-quality.test.cjs tests/synthesis-benchmark.test.cjs", "passed": 13, "failed": 0, "skipped": 0},
+    {"check": "Report vecchio e nuovo confrontati byte per byte sugli stessi risultati storici", "result": "identici"},
+    {"check": "Misura offline cold baseline per eval-budget-given", "result": "unsupported-contract, proofStatus not-run"}
+  ],
+  "limitation": "I risultati storici e le ricevute precedenti non sono stati rigenerati; il contratto incompleto rimane non supportato e il solver non viene invocato per quella misura."
+}
