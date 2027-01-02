@@ -66,9 +66,14 @@ else:
                     os.setuid(uid)
                     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
                         conn.connect(endpoint)
-                        conn.sendall(frame(event))
+                        conn.settimeout(3)
+                        if uid == 2001:
+                            conn.sendall(frame(event))
+                        elif conn.recv(1) != b'':
+                            raise ValueError('denied peer received unexpected data')
                     os._exit(0)
-                except Exception:
+                except (OSError, ValueError) as error:
+                    print(f'child uid {uid}: {type(error).__name__}: {error}', file=sys.stderr, flush=True)
                     os._exit(1)
             conn, _ = server.accept()
             with conn:
@@ -76,8 +81,14 @@ else:
                 if uid == 2001:
                     assert transport.receive_event(conn, 2001, 2002, 2003) == event
                 else:
-                    denied(lambda: transport.receive_event(conn, 2001, 2002, 2003), PermissionError)
+                    try:
+                        transport.receive_event(conn, 2001, 2002, 2003)
+                    except PermissionError:
+                        pass
+                    else:
+                        raise AssertionError(f'uid {uid} unexpectedly accepted')
             _, status = os.waitpid(child, 0)
-            assert os.waitstatus_to_exitcode(status) == 0
+            exit_code = os.waitstatus_to_exitcode(status)
+            assert exit_code == 0, f'child uid {uid} exited {exit_code} (wait status {status})'
         server.close()
     print('separate-uid: ok')
