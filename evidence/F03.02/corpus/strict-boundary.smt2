@@ -1,0 +1,8 @@
+(set-logic QF_LIA)
+(declare-const consumed Int)
+(declare-const quota Int)
+(declare-const reserved Int)
+(declare-const limit Int)
+(assert (and (>= consumed 0) (>= quota 0) (>= reserved 0) (>= limit 0)))
+(assert (xor (<= (+ consumed quota reserved) limit) (< (+ consumed quota reserved) limit)))
+(check-sat)

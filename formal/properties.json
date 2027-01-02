@@ -78,13 +78,15 @@
       "tlc": {
         "regge": [
           "NONE",
-          "EXPANDED"
+          "EXPANDED",
+          "SCHEDULE"
         ],
         "mutanti": [
           "REPLAY",
           "SESSION",
           "REVOKE",
-          "POLICY"
+          "POLICY",
+          "SCHEDULE_MUTANT"
         ],
         "raggiungibilita": []
       },
@@ -197,6 +199,28 @@
           {
             "file": "tests/light-admission.test.cjs",
             "test": "F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato"
+          }
+        ],
+        "M07_04": [
+          {
+            "file": "tests/dispatch-traces.test.cjs",
+            "test": "F02: due revisioni reali, avvio con digest superato negato"
+          },
+          {
+            "file": "tests/dispatch-traces.test.cjs",
+            "test": "Lifecycle: policy reale, revoca e stato persistente dopo riavvio del processo"
+          },
+          {
+            "file": "tests/dispatch-traces.test.cjs",
+            "test": "ScheduleLifecycle: prefissi e controesempio SafeRevision del mutante"
+          },
+          {
+            "file": "tests/m02-dispatch.test.cjs",
+            "test": "gate ICM nega prima di concedere la fase quando è richiesta autorità"
+          },
+          {
+            "file": "tests/dispatch-traces.test.cjs",
+            "test": "F02: replay integrato con broker host e revisione superata"
           }
         ]
       }

@@ -1,0 +1,20 @@
+{
+  "task": "M03.04",
+  "status": "partial",
+  "baseRevision": "a47bbc6",
+  "evidence": "Due processi reali sincronizzati competono sulla stessa sessione e ledger su filesystem: una sola prenotazione; processo riavviato rifiuta la stessa richiesta con decisione diversa. I test esistenti verificano compensazione precommit e mantenimento quota incerta dopo riavvio. Pubblicazione certificata usa autorità host simulata; ledger e transizioni sono reali.",
+  "outputs": {
+    "tests/admission-budget-safety.test.cjs": "699facd4dc34e4cf6f0750239a266b4a4279c700261adb96c2c9e80c3cd2dbdc",
+    "evidence/M03.04.partial/contention-restart.log": "735fa48d630447592d093b94e80cb4dc927345061300c35ae6f537bf0fcf0f8f"
+  },
+  "test": {
+    "command": "node --test tests/admission-budget-safety.test.cjs",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limits": [
+    "Nessuna autorità host reale o integrazione broker dimostrata da questo test.",
+    "CI Docker M03.03 ancora pendente; prerequisiti M03.04 non attestati, nessuna attivazione produzione."
+  ]
+}

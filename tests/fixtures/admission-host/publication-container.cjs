@@ -99,8 +99,22 @@ if (process.argv[2] === 'host') {
     assert.notEqual(other.status, 0); assert.match(other.stderr, /dubious ownership/i);
     for (const action of [() => fs.writeFileSync(planFile, '{}'), () => fs.renameSync(planFile, planFile + '.moved'), () => fs.writeFileSync(path.join(dir, 'worker-write'), 'x')])
       assert.throws(action, error => ['EACCES', 'EPERM'].includes(error.code));
-    if (process.argv[2] === 'worker-denied') assert.throws(() => admission.requestBroker(context), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
-    else {
+    if (process.argv[2] === 'worker-denied') {
+      assert.throws(() => admission.requestBroker(context), { code: 'FV_ADMISSION_BROKER_UNAVAILABLE' });
+      // Diagnostic only: this computes no authority and exercises the same
+      // builder with the same UID and sanitized environment as the registrar.
+      const built = spawnSync(process.execPath, ['-e', String.raw`
+        const fs = require('node:fs');
+        const request = JSON.parse(fs.readFileSync(0, 'utf8'));
+        try {
+          require(${JSON.stringify(runtime + '/.claude/routing/delivery.cjs')}).buildHostAdmission(request.root, request.reviewId, request.event, request.manifest, request.stageId);
+        } catch (error) {
+          process.stderr.write((error.code || 'ERROR') + ': ' + error.message + '\n');
+          process.exitCode = 1;
+        }
+      `], { input: JSON.stringify(context), encoding: 'utf8', env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent' }, timeout: 30000 });
+      assert.equal(built.status, 0, `Unprivileged builder diagnostic: ${built.stderr || built.error?.message || built.signal}`);
+    } else {
       assert.throws(() => fs.renameSync(path.join(dir, 'active.json'), path.join(dir, 'active.moved')), error => ['EACCES', 'EPERM'].includes(error.code));
       const cert = JSON.parse(fs.readFileSync('/work/host/certificate.json', 'utf8'));
       for (const value of ['first', 'second']) { fs.writeFileSync(root + '/tests/a.test.cjs', value); admission.revalidateProtectedReference(cert); }
@@ -129,6 +143,20 @@ if (process.argv[2] === 'host') {
       assert.equal(state.readGrant(dir).agent, undefined);
       fs.writeFileSync(file, original);
     }
+    // Isolated state primitive: real protected authority, not the production hook transport.
+    const bound = state.bind(dir, grant, 'worker');
+    const expected = { grantId: bound.id, generation: bound.generation, revision: bound.revision,
+      requestId: bound.requestId, decisionDigest: digest, agent: bound.agent };
+    const op = { id: 'host-op', tool: 'Edit', kind: 'edit', path: 'src/a.js' };
+    assert.throws(() => state.hostOperation(dir, expected, 'begin', { ...op, path: 'contract.md' }), { code: 'FV_MEDIATION_SCOPE' });
+    const originalContract = fs.readFileSync(root + '/contract.md');
+    fs.writeFileSync(root + '/contract.md', 'changed');
+    assert.throws(() => state.hostOperation(dir, expected, 'begin', op));
+    assert.equal(state.readGrant(dir).hostOperations, undefined);
+    fs.writeFileSync(root + '/contract.md', originalContract);
+    state.hostOperation(dir, expected, 'begin', op);
+    state.hostOperation(dir, expected, 'complete', { id: op.id });
+    assert.throws(() => state.hostOperation(dir, expected, 'begin', op), { code: 'FV_MEDIATION_REPLAY' });
     put('/work/host/certificate.json', JSON.stringify(record.admission));
   }
 }
