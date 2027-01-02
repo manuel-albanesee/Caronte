@@ -31,6 +31,7 @@ const localPolicy = (root, value) => writeJson(path.join(root, '.claude', 'forma
 function workspace(t) {
   const root = temporary(t, 'formal-root-'), home = temporary(t, 'formal-home-');
   fs.cpSync(path.join(real, '.claude', 'routing', 'formal'), path.join(root, '.claude', 'routing', 'formal'), { recursive: true, dereference: true });
+  fs.copyFileSync(path.join(real, '.claude', 'routing', 'state.cjs'), path.join(root, '.claude', 'routing', 'state.cjs'));
   return { root, home };
 }
 function run(args, options) {

@@ -1,0 +1,1879 @@
+✔ (a) profilo: costante e file agent (1.434958ms)
+✖ (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi) (44.890997ms)
+✔ (b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili (144.602148ms)
+✔ (b) scritture negate tramite symlink verso l'esterno (26.703672ms)
+✖ (b) scrittura negata su run non registrato (22.275512ms)
+✖ (b) scrittura negata dopo la scadenza della registrazione (23.198315ms)
+✔ (b) maiuscole: output e .state- negati anche con run registrato (45.830491ms)
+✔ (b) symlink pendente in .icm negato (22.984993ms)
+✖ (c) Bash: solo icm.cjs status|gate in primo piano (2.980744ms)
+✔ (c) web e strumenti non previsti negati (7.092337ms)
+✖ (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse (16.904526ms)
+✔ (e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste (10.755784ms)
+✖ (e) validatore: registra il run del brief per le scritture (7.004464ms)
+✔ (e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json (17.059107ms)
+✔ (e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria (12.512848ms)
+✔ (e) validatore: CAPABILITY: icm rifiutata per gli altri profili (13.503777ms)
+✔ (f) policy: classe catena-architettura con profilo Opus, classe catena invariata (1.188977ms)
+✔ (f) routing: la classe nuova accetta il profilo Opus, la classe catena no (1.154515ms)
+✔ inputMetadata riconosce PREMESSA e ne rifiuta il duplicato (2.352014ms)
+✔ inputMetadata: chiavi nei blocchi di codice ignorate, recinzioni ``` e ~~~ (0.397741ms)
+✔ inputMetadata: duplicato, valore vuoto, spazi e chiavi personalizzate (0.723809ms)
+✔ validate ignora tool diversi da Agent e Task e accetta Task (49.257069ms)
+✔ delega di sola lettura ammessa senza guardia, anche con catena fallita (27.05281ms)
+✖ delega di scrittura con una sola correzione fallita passa e apre active.json (44.922089ms)
+✖ due correzioni fallite: delega negata con Blocco e senza active.json (51.318699ms)
+✖ PREMESSA valida con prova di soli test sblocca la delega e crea active.json (45.857938ms)
+✖ PREMESSA non valida, incerta o con prova inadatta resta negata (38.996928ms)
+✔ coesistenza ECC completo: la delega nativa salta il brief Caronte (33.117125ms)
+✖ lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura (32.502685ms)
+✔ hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSON rotto e brief non valido (22.306109ms)
+✖ hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa (42.7466ms)
+✔ F10 T27: approvazione registrata con policy, worktree, revisione e senza evento (59.046919ms)
+✔ F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo (112.126953ms)
+✔ F10 T27: configurazione formale locale cambiata ferma l'autopilota (54.790931ms)
+✔ F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano (57.065659ms)
+✔ F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo (97.19811ms)
+✔ F10 T27: stato copiato in un altro worktree non autorizza (69.968882ms)
+✔ F10 T27: stato di una versione futura non continua (49.284406ms)
+✔ F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto (546.141061ms)
+✔ F10 T28: due Stop dello stesso evento danno una sola continuazione (46.031464ms)
+✔ F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo (66.084082ms)
+✔ F10 T28: prompt umano durante lo Stop vince sulla continuazione (50.723555ms)
+✔ F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione (133.167063ms)
+✔ F10 T32: commitIf con revisione o stopEpoch vecchi non scrive (66.105861ms)
+✔ F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1 (53.732802ms)
+✔ F10 T32: errore interno mette in pausa e non continua (34.654714ms)
+✔ F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma (180.401751ms)
+✔ F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile (56.849477ms)
+✔ F10 T32: la migrazione da v1 azzera revisione e fermate e non tocca il resto (0.277429ms)
+✔ F10 T27: cinque file non tracciati sono elencati tutti, senza «e altri» (20.679965ms)
+✔ F10 T27: un uuid che non è testo, o vuoto, vale come transcript ambiguo (79.266427ms)
+✔ F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo (70.476312ms)
+✖ F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta (56.06273ms)
+✔ F10 T29: uno stop durante la continuazione annulla la prenotazione (58.405695ms)
+✔ F10 T29: righe ripetute dello stesso messaggio contate una volta (0.223387ms)
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (64.652439ms)
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (54.481023ms)
+✖ T3 RIUSO vuoto: R1 (45.291281ms)
+✔ T4 RIUSO solo dentro un blocco di codice: R1 anche da hookOutput (57.099269ms)
+✔ T5 sola lettura senza RIUSO: ammessa, checkReuse restituisce null (22.929941ms)
+✔ T6 due righe RIUSO: duplicato (33.969572ms)
+✖ T21 registrazione di T18 in reuse.json accanto al piano (30.57272ms)
+✖ T21 registrazione di nessuno con motivo (34.722799ms)
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (34.357059ms)
+✔ negati: T3 R1 valore vuoto (0.517111ms)
+✔ negati: T7 R3 nessuno senza motivo (0.604774ms)
+✔ negati: T8 R3 motivo breve (0.509049ms)
+✔ negati: R3 motivo di 2 parole (0.286173ms)
+✔ negati: R3 due punti senza motivo (0.37686ms)
+✔ negati: T10 R4 simbolo vuoto (0.408097ms)
+✔ negati: T11 R4 percorso vuoto (0.357901ms)
+✔ negati: R4 componente vuoto (0.325462ms)
+✔ negati: R4 simbolo con cifra iniziale (0.543842ms)
+✔ negati: R4 doppio cancelletto (0.276939ms)
+✔ negati: R4 spazio nel percorso (0.272432ms)
+✔ negati: T12 R5 quattro componenti (0.3439ms)
+✔ negati: T14 R6 percorso che esce (0.414997ms)
+✔ negati: T15 R6 percorso assoluto (0.292552ms)
+✔ negati: R6 unità Windows (0.531813ms)
+✔ negati: R6 radice Windows (0.276948ms)
+✔ negati: R6 unità con barra (0.315737ms)
+✔ negati: R6 esce e rientra (0.2908ms)
+✔ negati: R6 esce dopo una cartella (0.268356ms)
+✔ negati: T16 R7 file inesistente (0.385182ms)
+✔ negati: R7 cartella (0.256998ms)
+✔ negati: T17 R8 simbolo prefisso di una parola (0.398692ms)
+✔ negati: R8 simbolo suffisso di una parola (0.402668ms)
+✔ negati: R8 simbolo con punto non è jolly (0.364801ms)
+✔ negati: R8 simbolo dopo il dollaro (0.364451ms)
+✔ negati: R8 secondo componente (0.389158ms)
+✔ ammessi: T9 NESSUNO maiuscolo (0.710704ms)
+✔ ammessi: nessuno con motivo di 3 parole (0.187924ms)
+✔ ammessi: nessuno senza due punti (0.221906ms)
+✔ ammessi: T13 tre componenti (0.35121ms)
+✔ ammessi: T18 percorso e simbolo (0.295817ms)
+✔ ammessi: T19 solo percorso (0.330049ms)
+✔ ammessi: T20 file python (0.337781ms)
+✔ ammessi: simbolo con dollaro (0.345722ms)
+✔ ammessi: simbolo con punto (0.39051ms)
+✔ ammessi: percorso che esce e rientra nella radice (0.490481ms)
+✔ inputMetadata riconosce RIUSO, duplicato e blocchi di codice (0.202716ms)
+✔ reuseHint segue la presenza dello strumento (0.303178ms)
+✔ parseReuseRef separa percorso e simbolo (0.11947ms)
+✔ parseReuse: due parole di motivo rifiutate, tre accettate, scelta riuso (0.206612ms)
+✔ insideRoot: confini del percorso (0.163998ms)
+✔ checkReuseRef usa la lettura iniettata (0.383179ms)
+✔ checkReuse: sola lettura non legge nulla (0.087472ms)
+✔ recordReuse fuori da Git, senza reviewId o con riuso nullo non lancia (3.460659ms)
+✔ recordReuse in Git crea la cartella e scrive reuse.json (19.189199ms)
+✔ recordReuse in Git: riuso nullo non crea nulla (17.46722ms)
+✔ recordReuse in Git: reviewId non valido o assente non scrive nulla (16.735389ms)
+✔ parseReuseRef senza simbolo dà symbol null esatto (0.117798ms)
+✖ isolato: cancellazione, tutti i rami di checkRemoveCommand (52.01746ms)
+✖ isolato: cwd assente nel comando remove con processo in altra cartella (29.047795ms)
+✖ isolato: Bash senza tool_input, mai TypeError (26.682636ms)
+✖ isolato: comando di test mirato, rami cwd e background (22.393069ms)
+✖ isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path (21.168508ms)
+✖ isolato: checkIsolatedEdit, messaggi con percorso e cwd assente (22.948779ms)
+✖ isolato: symlink nella copia verso un altro file del piano (21.504636ms)
+✖ isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato (19.43604ms)
+✖ isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato (24.031035ms)
+✖ diretto: cwd assente = radice del piano, tool_input assente (22.057436ms)
+✔ la fixture copre esattamente la matrice, senza righe doppie (1.831367ms)
+✖ enforce: esito, messaggio e stato invariati (37.159929ms)
+✔ review: esito, messaggio e stato invariati (1804.722761ms)
+✔ DRAINING rifiuta retry e bind anche con grant visto prima della chiusura (12.322881ms)
+✔ trackProcess e untrackProcess: oggetto esatto, begin e release conservano (9.883846ms)
+✔ trackProcess: begin conserva i processi registrati su delega aperta (1.509481ms)
+✔ trackProcess e untrackProcess: delega di altro id o di versione 1 non cambia nulla (3.000645ms)
+✔ sameProcess: stesso processo, startId diverso o nullo, altro host (1.753811ms)
+✔ pendingOf: operazioni e processi, delega assente (2.02481ms)
+✔ drain: delega di altro id non scrive nulla (1.63495ms)
+✔ drain senza operazioni: fase DRAINING e journal con drain committed (2.644156ms)
+✔ drain: operazione conclusa durante l'attesa, nessun arresto (613.707978ms)
+✔ drain: stop una volta per processo solo dopo timeoutMs; cessato toglie il processo (607.539192ms)
+✔ drain: cessazione non provata sospende con reason drain e messaggio esatto (806.741089ms)
+✔ drain: processo fermato ma operazione ancora aperta sospende; settleMs è rispettato (1209.796339ms)
+✔ drain: delega di versione 1 viene rifiutata come incerta (0.4503ms)
+✔ begin in DRAINING è negato con messaggio esatto; complete, untrackProcess e release sono ammessi (270.94631ms)
+✔ resume dopo la sospensione toglie inFlight e procs e riporta BOUND (406.729344ms)
+✔ resume di una delega aperta (senza agent) riporta OPEN (403.778165ms)
+✔ validateGrant: procs validi e ogni campo errato (0.517131ms)
+✔ validateGrant: DRAINING con e senza agent, agent non valido (0.166712ms)
+✖ F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato (34.334245ms)
+✖ F08 T07: conclusione tardiva dopo il drenaggio non riapre (36.052201ms)
+✖ F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio (28.972304ms)
+✖ F08 T07: cessazione non provata sospende la delega (28.311496ms)
+✖ F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso (33.67539ms)
+✖ F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti (27.596174ms)
+✖ F08 T07: senza operazioni pendenti il campo drain è assente, anche in off (29.534543ms)
+✖ F08 T07: in off non segnala nemmeno con operazioni pendenti (28.208199ms)
+✖ F08 T07: nessuna nuova operazione durante la chiusura (26.228728ms)
+✖ F02 T20: la chiusura sopravvive al riavvio e la review la riprende (25.478856ms)
+✖ F02 T20: processo registrato con pid riusato non viene fermato (28.627583ms)
+✔ F08 T07: il processo con pid 1 è valido, perché in un container può essere quello dei test (0.30502ms)
+✖ R1: due worker dello stesso profilo non ricevono entrambi il permesso (53.252727ms)
+✖ R2a: evento tardivo del vecchio worker non si lega alla nuova delega (42.698584ms)
+✖ R2b: il vecchio hook non risalva la delega chiusa sopra la nuova (40.949213ms)
+✔ R3a: settle rifiuta un verify che contiene solo il testo del controllo (254.29564ms)
+✔ R3b: un settled.json non JSON non fa sparire il debito (96.246976ms)
+✔ F09 T01: nessun diniego della base diventa permesso (694.455498ms)
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.318883ms)
+✔ F09 T01: ogni voce di REVOCATI è osservata davvero (0.345963ms)
+✔ F09 T01: la fixture non è vuota e corrisponde alle righe (0.467086ms)
+✔ F09 T01: il comparatore segnala un diniego diventato permesso sintetico (0.23845ms)
+✔ F05 T13: contenuto della ricevuta v2 con stampVersion, rules e verifyFiles (113.184627ms)
+✔ F05 T13: senza rules la ricevuta registra ids * e digest della policy (103.497589ms)
+✔ F05 T13: modifica dell'input dopo il pass invalida fase e discendente, il ramo indipendente resta valido (287.882724ms)
+✔ F05 T13: modifica del contratto invalida la fase e il discendente (213.259358ms)
+✔ F05 T13: modifica dell'output invalida la fase (214.045892ms)
+✔ F05 T13: modifica del file citato dal verify invalida la fase (77.140559ms)
+✔ F05 T13: il comando del verify che è un file del progetto entra nella verifica (7.558467ms)
+✔ F05 T13: argomenti cartella, inesistenti, flag ed esterni al progetto non entrano in verifyFiles (91.750337ms)
+✔ F05 T13: una regola dichiarata invalida solo il ramo che la dichiara (215.465636ms)
+✔ F05 T13: una chiave di policy non dichiarata non invalida la fase con rules (195.012349ms)
+✔ F05 T13: regola dichiarata ma assente vale null e poi aggiunta invalida la fase (73.836279ms)
+✔ F05 T13: una regola esplicitamente null equivale a una assente (56.533246ms)
+✔ F05 T13: una chiave ereditata come constructor non viene risolta (57.372268ms)
+✔ F05 T13: policy.json assente con rules e senza (111.889302ms)
+✔ F05 T13: senza rules policy.json invalida tutte le fasi (222.950489ms)
+✖ F05 T13: senza rules cambia anche la policy formale (63.503106ms)
+✔ F05 T13: status mostra la fase non valida dopo il cambio di una regola (200.858234ms)
+✔ F05 T13: ricevuta v2 manomessa nella signature è incoerente (64.449716ms)
+✔ F05 T13: la signature v2 senza stampVersion non è accettata (78.553086ms)
+✔ F05 T13: una ricevuta v2 è confrontata per intero anche in enforce (218.437265ms)
+✔ F05 T13: ricevuta v1 valida in osservazione con legacy e motivo esatto (1.196437ms)
+✖ F05 T13: ricevuta v1 rifiutata in enforce (1.635901ms)
+✔ F05 T13: ricevuta v1 con input cambiato non è valida (0.731315ms)
+✔ F05 T13: ricevuta v1 con output cambiato non è valida (1.30431ms)
+✔ F05 T13: ricevuta v1 con signature errata è incoerente (1.631094ms)
+✔ F05 T13: ricevuta v1 con inputStamp errato non è valida (0.691605ms)
+✔ F05 T13: la ricevuta v1 del ramo di base fa partire la dipendenza legacy (1.731025ms)
+✔ F05 T13: dopo il check la ricevuta v1 viene riscritta come v2 (60.585578ms)
+✔ F05 T13: rules non valide rifiutate con «rules di fase non valide» (7.536246ms)
+✔ F05 T13: rules valide ammesse, anche con trattino e più chiavi (3.417303ms)
+✔ F05 T13: hook TaskCompleted con ricevuta v1 consente e passa a warn il testo esatto (2.278232ms)
+✔ F05 T13: hook con ricevuta v2 non chiama warn (70.622593ms)
+✖ F05 T13: hook con ricevuta v1 in enforce blocca senza warn (1.093903ms)
+✔ F05 T13: hook senza callback warn non fallisce con ricevuta v1 (0.777986ms)
+✔ F05 T13: hook come processo scrive l'avviso su stderr ed esce 0 (58.040372ms)
+✔ F05 T13: hook come processo blocca con codice 2 la fase con input cambiato e il discendente (377.122555ms)
+✔ F05 T13: manifest non valido (1.683073ms)
+✔ F05 T13: ogni campo di fase non valido ha il messaggio con il suo ID (5.398447ms)
+✔ F05 T13: un verify fallito, assente o troppo lento registra il motivo (233.363276ms)
+✔ F05 T13: con il runner confinato l'output restituito finisce nel log e l'esito simulato resta segnato (6.181979ms)
+✔ F05 T13: ricevuta senza motivo o con uscita sparita (61.595528ms)
+✔ F05 T13: hook: creazione e completamento, con run, fase o evento sconosciuti (1.327686ms)
+✔ F05 T13: hook come processo: cartella da cwd dell'evento o del processo, stdin illeggibile consente (188.49729ms)
+✔ F05 T13: un valore di regola falso, zero o vuoto è diverso da un altro e da una regola assente (262.60077ms)
+✔ begin con op su delega aperta lega e registra insieme (8.525824ms)
+✔ begin successivo aggiunge un'operazione senza toccare journal, registro, generazione e revisione (3.886022ms)
+✔ begin con lo stesso id due volte non cambia nulla (7.240641ms)
+✔ begin senza op su delega già legata richiede il lock (1004.691219ms)
+✔ begin con op: altro worker, delega assente, worker ritirato (5.452339ms)
+✔ begin: al massimo 64 operazioni, un id già presente passa (78.81479ms)
+✔ complete toglie solo il proprio id e l'ultimo toglie il campo (3.179805ms)
+✔ complete ripetuta, id ignoto, agente diverso, delega assente: false, file identico, nessun lock (3.392727ms)
+✔ reconcile per agente, per sessione e per estraneo; la delega resta BOUND (5.078785ms)
+✔ dopo release una complete tardiva non riapre nulla (1.652957ms)
+✔ validateGrant: inFlight valido accettato, forme errate rifiutate su inFlight (0.315417ms)
+✖ F08 T07: Begin registra prima del permesso e la conclusione toglie una volta (47.686101ms)
+✖ F08 T07: conclusione duplicata o fallimento tardivo non scrivono (34.802616ms)
+✖ F08 T07: PermissionDenied chiude l'operazione (35.424486ms)
+✖ F08 T07: due operazioni parallele concluse fuori ordine (36.315082ms)
+✖ F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia (36.523005ms)
+✔ F08 T07: i matcher degli hook successivi coprono gli strumenti di modifica e shell (0.5626ms)
+✔ F08 T07: costo di una registrazione (1037.20664ms)
+✖ uno strumento negato dai controlli non registra nulla (34.929885ms)
+✖ Read non registra (37.862877ms)
+✖ modalità off non registra (37.19708ms)
+✖ FV_LIMIT su worker legato: consentito in observe, negato in enforce (32.373954ms)
+✖ FV_BUSY su worker legato: consentito in observe, negato in enforce (30.635462ms)
+✖ un worker non ancora legato con lock occupato è sempre negato (30.917118ms)
+✖ F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame (26.956263ms)
+✖ F02 T20: il vecchio worker resta negato dopo la chiusura (35.756645ms)
+✔ (1) Bash e PowerShell: corpus di bypass negato per ogni tipo di agent (7009.026343ms)
+✔ (1b) hook: non worker passa con stdout vuoto, worker in errore e stdin illeggibile negati (316.868ms)
+✔ (2) strumenti di scrittura MCP, WebFetch e WebSearch negati (902.915285ms)
+✖ (3) mcp__fsr__* consentito (75.393178ms)
+✔ (4) Read/Grep/Glob: segreti negati, file normali e .env.example consentiti (6771.309549ms)
+✔ (5) fail-closed: isolamento richiesto ma modulo non valido nega anche strumenti altrimenti leciti (1428.08552ms)
+✖ (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato (203.504132ms)
+✔ (7) nessuna cartella residua in os.tmpdir() (70.02935ms)
+✔ (D2) Read di file di credenziali negato, file normale ammesso (4.276993ms)
+✔ (D3) Grep e Glob verso .git negati, pattern legittimi ammessi (7.239018ms)
+✔ (REV) Read/Grep/Glob su cartelle private della home negati, skill e sorgenti ammessi (7.65022ms)
+✔ F02 T25: authorize negato per baseline superata dopo evaluate non lascia light.json, transferred.json né ref (252.193793ms)
+✔ F02 T25: authorize negato per delega attiva lascia il debito invariato (124.435885ms)
+✔ F11 T25: due RIMEDIO leggeri sullo stesso debito: il secondo è negato (161.992131ms)
+✔ F11 T25: due RIMEDIO ICM verso fasi diverse: una sola transferred.json, il secondo negato (169.42312ms)
+✔ F11 T25: la stessa richiesta ripetuta non cambia il debito (204.897553ms)
+✔ F02 T32: arresto dopo admission.json e prima della delega: gli effetti sono annullati (138.633148ms)
+✔ F02 T32: arresto dopo active.json e prima della fine: gli effetti restano completi (188.361211ms)
+✔ F08 T32: active illeggibile con intenzione pendente: stato sospeso, poi ripresa annulla gli effetti (97.678922ms)
+✔ F08 T32: admission.json troncato: stato sospeso, poi ripresa lo mette da parte (95.960076ms)
+✔ F11 T32: effetto cambiato da altri dopo l'arresto: il recupero non lo tocca (98.787517ms)
+✔ F11 T32: RIMEDIO trasferito e mai eseguito: il debito resta aperto (167.060339ms)
+✔ F02 T32: un'intenzione con nome di file o ref estraneo è rifiutata e non scrive fuori dallo stato (38.711659ms)
+✔ F11 T25: il percorso leggero valuta motivo, piano, interruttore, debiti, ambito e strumenti senza scrivere (161.382066ms)
+✔ F02 T25: checkRouting valuta la delega e restituisce la rivalutazione da ripetere sotto lock, senza effetti (66.372066ms)
+✔ F08 T32: la ripresa chiede una sospensione aperta e la sua generazione, poi conserva la delega leggibile (39.17545ms)
+✔ F11 T25: ogni via ammessa dichiara esito, modo ed effetti esatti (169.332944ms)
+✔ F11 T25: gate scrive light.json con un file temporaneo accanto alla destinazione (19.836841ms)
+✔ F11 T25: una fase ICM passa solo se i debiti aperti sono trasferiti al suo run (174.938783ms)
+✔ F02 T25: la chiusura dei debiti trasferiti si tenta alla prima valutazione e non si ripete sotto lock (210.997534ms)
+✔ F08 T32: un'intenzione vuota o con un effetto nullo sospende lo stato (3.418424ms)
+✔ F08 T32: la ripresa toglie dalla delega le operazioni rimaste in corso (32.681258ms)
+✔ (1) ptc_run del coordinatore e sempre negato con ptc_scope, anche con reads 0, in nativeFlow e senza stato (40.320424ms)
+✔ (2) ptc_validate non e mai negato dal budget e non costa (32.319179ms)
+✔ (3) i record di calls.jsonl valgono 1 lettura ciascuno, anche con 30 chiamate interne (CLI via Bash e Read) (75.812377ms)
+✖ (4) worker non isolati ricerca-haiku ed Explore: ptc_run e ptc_validate ammessi (102.451703ms)
+✔ (5) con isolamento strict ptc_run e ptc_validate sono negati ai worker (330.382947ms)
+✔ (6) mcp__ptc__altro e negato con e senza strict (369.511079ms)
+✔ (7) il hook non emette mai additionalContext ne deny sotto soglia (nessun suggerimento) (40.362378ms)
+✔ (8) il matcher del sample intercetta ptc_run, Read, Bash e non ptc_validate; install lo propaga identico (50.121648ms)
+✔ (9) il messaggio di readBudgetError dice che il coordinatore non usa ptc_run (28.538894ms)
+✖ (10) tabella agent x tool: ammessi i lettori senza Bash, negati gli altri con il testo esatto (87.22644ms)
+✔ (11) in strict ptc_run e ptc_validate sono negati a tutti i tipi (2674.321355ms)
+✔ (12) nessun agent con Bash dichiara mcp__ptc__ nel frontmatter (0.796153ms)
+✔ (13) il confine del budget e esatto: con reads 24 la Read che porta a 25 e ammessa, la successiva e negata (29.753875ms)
+✖ (14) enforceWorker in-process: testi esatti dei dinieghi PTC e ricaduta sui controlli successivi (10.456855ms)
+✖ (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti (79.269778ms)
+✖ (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato (74.648376ms)
+✔ (c) ogni altro agent e negato per WebFetch/WebSearch, con e senza isolamento (2098.80894ms)
+✖ (d) limiti di input per ricerca-web-haiku in isolamento (1526.296389ms)
+✖ (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento (1632.160999ms)
+✔ (f) il coordinatore (senza agent_id) non e toccato dalla regola web (244.751048ms)
+✖ (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura (246.226057ms)
+✔ (h) il profilo e il solo agent con strumenti web, con tools esatti (0.771827ms)
+✔ (i) nessuna cartella residua in os.tmpdir() (71.289077ms)
+ℹ tests 290
+ℹ suites 0
+ℹ pass 219
+ℹ fail 71
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17500.492027
+
+✖ failing tests:
+
+test at tests/architect-profile.test.cjs:58:1
+✖ (b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi) (44.890997ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: Write .icm/x/run.json
+  Actual message: "Operazione protetta negata: host e verificatore non separati dal worker."
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:63:63)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:63:82
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:63:63)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:96:1
+✖ (b) scrittura negata su run non registrato (22.275512ms)
+  AssertionError [ERR_ASSERTION]: Write
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:100:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:100:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:100:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /run del brief|registrat/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:105:1
+✖ (b) scrittura negata dopo la scadenza della registrazione (23.198315ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /run del brief|registrat/i. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:109:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:109:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:109:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /run del brief|registrat/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:133:1
+✖ (c) Bash: solo icm.cjs status|gate in primo piano (2.980744ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: Bash node .claude/routing/icm.cjs status .icm/x/run.json
+  Actual message: "Operazione protetta negata: host e verificatore non separati dal worker."
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:139:56)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:139:75
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:139:56)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:156:1
+✖ (d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse (16.904526ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /isolat|strict/i. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:163:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:163:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:163:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /isolat|strict/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/architect-profile.test.cjs:181:1
+✖ (e) validatore: registra il run del brief per le scritture (7.004464ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /run del brief|registrat/i. Input:
+  
+  'Error: Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:184:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:184:23
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/architect-profile.test.cjs:184:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: /run del brief|registrat/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/attempts-hook.test.cjs:141:1
+✖ delega di scrittura con una sola correzione fallita passa e apre active.json (44.922089ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:145:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/attempts-hook.test.cjs:148:1
+✖ due correzioni fallite: delega negata con Blocco e senza active.json (51.318699ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Stop correzioni: il test tests\/t\.test.cjs \(node\) è fallito in 2 correzioni consecutive \(8845b235-eb89-4524-8d6d-b24d44f186c9, caaaa767-0cd4-4f02-b82d-34e9e0e6dd1f\) senza un pass in mezzo\./. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at Object.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:153:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.throws (node:assert:759:3)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:152:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker.',
+    expected: /^Stop correzioni: il test tests\/t\.test.cjs \(node\) è fallito in 2 correzioni consecutive \(8845b235-eb89-4524-8d6d-b24d44f186c9, caaaa767-0cd4-4f02-b82d-34e9e0e6dd1f\) senza un pass in mezzo\./,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/attempts-hook.test.cjs:163:1
+✖ PREMESSA valida con prova di soli test sblocca la delega e crea active.json (45.857938ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:168:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/attempts-hook.test.cjs:172:1
+✖ PREMESSA non valida, incerta o con prova inadatta resta negata (38.996928ms)
+  AssertionError [ERR_ASSERTION]: PREMESSA: boh
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:186:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:186:25)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:186:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: /^PREMESSA non valida: usa PREMESSA: confermata\|falsa\|incerta/ },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/attempts-hook.test.cjs:199:1
+✖ lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura (32.502685ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /problema di lint/. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at Object.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:211:12)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.throws (node:assert:759:3)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:210:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker.',
+    expected: /problema di lint/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/attempts-hook.test.cjs:228:1
+✖ hookOutput: l'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa (42.7466ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookSpecificOutput: {
+  +     hookEventName: 'PreToolUse',
+  +     permissionDecision: 'deny',
+  +     permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/attempts-hook.test.cjs:235:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.' } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/autopilot-v2.test.cjs:530:1
+✖ F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta (56.06273ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  125000 !== 10000
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/autopilot-v2.test.cjs:543:12
+      at withPolicy (/workspace/scratch/c50807a71934/BaseFix/tests/autopilot-v2.test.cjs:501:16)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/autopilot-v2.test.cjs:531:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 125000,
+    expected: 10000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:96:1
+✖ T1 scrittura leggera senza RIUSO, radice senza strumento: R1 con suggerimento Cita (64.652439ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:98:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:98:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:98:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.start (node:internal/test_runner/test:1292:17),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:100:1
+✖ T2 scrittura senza RIUSO, radice con strumento: R1 con suggerimento Cerca prima (54.481023ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:103:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:103:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:103:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:105:1
+✖ T3 RIUSO vuoto: R1 (45.291281ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:107:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:107:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:107:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cita un componente del progetto oppure il motivo per cui nessuno va bene.' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/brief-reuse.test.cjs:123:1
+✖ T21 registrazione di T18 in reuse.json accanto al piano (30.57272ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:126:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:131:1
+✖ T21 registrazione di nessuno con motivo (34.722799ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:134:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/brief-reuse.test.cjs:137:1
+✖ T22 reuse-search.cjs non viene mai avviato dall'hook (34.357059ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:141:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at validate (/workspace/scratch/c50807a71934/BaseFix/.claude/hooks/validate-agent-brief.cjs:272:50)
+        at assert.throws.message (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:141:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/brief-reuse.test.cjs:141:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Una delega di scrittura richiede RIUSO: <percorso>#<simbolo> oppure RIUSO: nessuno: <motivo>. Cerca prima con: node tools/ptc-local/reuse-search.cjs "<obiettivo>".' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:86:1
+✖ isolato: cancellazione, tutti i rami di checkRemoveCommand (52.01746ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - 'Cancellazione fuori dal perimetro del piano: c.txt'
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:89:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:86:74)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: 'Cancellazione fuori dal perimetro del piano: c.txt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:100:1
+✖ isolato: cwd assente nel comando remove con processo in altra cartella (29.047795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - null
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:106:12
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:100:86)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:110:1
+✖ isolato: Bash senza tool_input, mai TypeError (26.682636ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - 'Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.'
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:113:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:110:61)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: 'Il worker può eseguire solo il comando di test mirato del brief. La suite completa spetta all’orchestratore.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:118:1
+✖ isolato: comando di test mirato, rami cwd e background (22.393069ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - null
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:121:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:118:70)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:127:1
+✖ isolato: checkIsolatedEdit, percorso mancante e ?? tra file_path e notebook_path (21.168508ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - 'Percorso di modifica mancante.'
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:129:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:127:96)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: 'Percorso di modifica mancante.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:139:1
+✖ isolato: checkIsolatedEdit, messaggi con percorso e cwd assente (22.948779ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - 'Modalità isolata: si scrive solo nella copia candidata (/tmp/dg-iso-Xc5IWN/cand): /tmp/dg-iso-Xc5IWN/progetto/a.txt'
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:142:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:139:79)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: 'Modalità isolata: si scrive solo nella copia candidata (/tmp/dg-iso-Xc5IWN/cand): /tmp/dg-iso-Xc5IWN/progetto/a.txt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:159:1
+✖ isolato: symlink nella copia verso un altro file del piano (21.504636ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - 'Modalità isolata: symlink non ammesso: a.txt'
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:165:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:159:73)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: 'Modalità isolata: symlink non ammesso: a.txt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:168:1
+✖ isolato: copia modificata prima del primo permesso, ammessa se il worker e gia legato (19.43604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - null
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:171:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:168:101)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:182:1
+✖ isolato: isolamento disattivato a meta consegna e modalita isolata con piano non isolato (24.031035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - 'Isolamento disattivato a metà consegna: il piano è isolato, ricrealo.'
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:185:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:182:104)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: 'Isolamento disattivato a metà consegna: il piano è isolato, ricrealo.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:192:1
+✖ diretto: cwd assente = radice del piano, tool_input assente (22.057436ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)'
+  - null
+  
+      at /workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:194:10
+      at withEnv (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:46:5)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:192:75)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Delega precedente: revoca non verificabile. (FV_UNCERTAIN)',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-equivalence.test.cjs:209:3
+✖ enforce: esito, messaggio e stato invariati (37.159929ms)
+  AssertionError [ERR_ASSERTION]: E:implementazione-haiku:write-in:base:none
+  + actual - expected
+  
+    {
+      active: null,
+      esito: 'deny',
+  +   messaggio: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   messaggio: 'Nessun piano scrivibile attivo per questo worker.'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/delivery-equivalence.test.cjs:212:37)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { esito: 'deny', messaggio: 'Operazione protetta negata: host e verificatore non separati dal worker.', active: null },
+    expected: { esito: 'deny', messaggio: 'Nessun piano scrivibile attivo per questo worker.', active: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/drain.test.cjs:385:1
+✖ F08 T07: stop con test pendente e nipote vivo, nessun rilascio anticipato (34.334245ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:386:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:406:1
+✖ F08 T07: conclusione tardiva dopo il drenaggio non riapre (36.052201ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:407:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:425:1
+✖ F08 T07: alla scadenza il gruppo è fermato, poi review.json e rilascio (28.972304ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:426:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:442:1
+✖ F08 T07: cessazione non provata sospende la delega (28.311496ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:443:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:453:1
+✖ F08 T07: cessazione non provata con pid non verificabile lascia DRAINING e registro sospeso (33.67539ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:454:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:470:1
+✖ F08 T07: in osservazione il rilascio avviene e segnala le operazioni pendenti (27.596174ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:471:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:483:1
+✖ F08 T07: senza operazioni pendenti il campo drain è assente, anche in off (29.534543ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:485:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:493:1
+✖ F08 T07: in off non segnala nemmeno con operazioni pendenti (28.208199ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:494:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:502:1
+✖ F08 T07: nessuna nuova operazione durante la chiusura (26.228728ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:503:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:516:1
+✖ F02 T20: la chiusura sopravvive al riavvio e la review la riprende (25.478856ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:517:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/drain.test.cjs:538:1
+✖ F02 T20: processo registrato con pid riusato non viene fermato (28.627583ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:348:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/drain.test.cjs:539:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/formal-baseline-routing.test.cjs:54:1
+✖ R1: due worker dello stesso profilo non ricevono entrambi il permesso (53.252727ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at auth (/workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:23:36)
+      at /workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:58:5
+      at knownDefect (/workspace/scratch/c50807a71934/BaseFix/tests/helpers/formal-lab.cjs:59:11)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:55:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/formal-baseline-routing.test.cjs:74:1
+✖ R2a: evento tardivo del vecchio worker non si lega alla nuova delega (42.698584ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at auth (/workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:23:36)
+      at /workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:78:5
+      at knownDefect (/workspace/scratch/c50807a71934/BaseFix/tests/helpers/formal-lab.cjs:59:11)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:75:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/formal-baseline-routing.test.cjs:95:1
+✖ R2b: il vecchio hook non risalva la delega chiusa sopra la nuova (40.949213ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at auth (/workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:23:36)
+      at /workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:99:5
+      at knownDefect (/workspace/scratch/c50807a71934/BaseFix/tests/helpers/formal-lab.cjs:59:11)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/formal-baseline-routing.test.cjs:96:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/formal-f09-t01-brief-matrix.test.cjs:41:1
+✖ F09 T01: ogni permesso della base revocato ora è elencato con motivo (1.318883ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'E:ricerca-haiku:ptc_run',
+  +   'E:ricerca-haiku:ptc_validate',
+  +   'E:Explore:ptc_run',
+  +   'E:Explore:ptc_validate',
+  +   'E:decisione-opus:ptc_run',
+  +   'E:decisione-opus:ptc_validate'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/formal-f09-t01-brief-matrix.test.cjs:44:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'E:ricerca-haiku:ptc_run', 'E:ricerca-haiku:ptc_validate', 'E:Explore:ptc_run', 'E:Explore:ptc_validate', 'E:decisione-opus:ptc_run', 'E:decisione-opus:ptc_validate' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/icm-stamp.test.cjs:196:1
+✖ F05 T13: senza rules cambia anche la policy formale (63.503106ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/icm-stamp.test.cjs:202:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/icm-stamp.test.cjs:241:1
+✖ F05 T13: ricevuta v1 rifiutata in enforce (1.635901ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   legacy: true,
+  +   ok: true,
+  +   reason: 'pass attuale (ricevuta v1, regole non verificate)'
+  -   ok: false,
+  -   reason: 'ricevuta ICM v1 senza regole: ripetere il check'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/icm-stamp.test.cjs:245:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, legacy: true, reason: 'pass attuale (ricevuta v1, regole non verificate)' },
+    expected: { ok: false, reason: 'ricevuta ICM v1 senza regole: ripetere il check' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/icm-stamp.test.cjs:322:1
+✖ F05 T13: hook con ricevuta v1 in enforce blocca senza warn (1.093903ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/icm-stamp.test.cjs:328:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /ricevuta ICM v1 senza regole/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/inflight.test.cjs:249:1
+✖ F08 T07: Begin registra prima del permesso e la conclusione toglie una volta (47.686101ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:250:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:267:1
+✖ F08 T07: conclusione duplicata o fallimento tardivo non scrivono (34.802616ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:268:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:280:1
+✖ F08 T07: PermissionDenied chiude l'operazione (35.424486ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:281:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:289:1
+✖ F08 T07: due operazioni parallele concluse fuori ordine (36.315082ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:290:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:300:1
+✖ F08 T07: conclusione persa, il worker continua e SubagentStop riconcilia (36.523005ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:301:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:386:1
+✖ uno strumento negato dai controlli non registra nulla (34.929885ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:387:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:394:1
+✖ Read non registra (37.862877ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:395:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:401:1
+✖ modalità off non registra (37.19708ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:402:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:407:1
+✖ FV_LIMIT su worker legato: consentito in observe, negato in enforce (32.373954ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:408:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:421:1
+✖ FV_BUSY su worker legato: consentito in observe, negato in enforce (30.635462ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:422:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:434:1
+✖ un worker non ancora legato con lock occupato è sempre negato (30.917118ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:435:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:442:1
+✖ F02 T20: riavvio con delega legata e journal troncato, nessun nuovo legame (26.956263ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:443:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/inflight.test.cjs:459:1
+✖ F02 T20: il vecchio worker resta negato dopo la chiusura (35.756645ms)
+  Error: Operazione protetta negata: host e verificatore non separati dal worker.
+      at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+      at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+      at Object.authorize (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:333:35)
+      at setup (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:230:12)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/inflight.test.cjs:460:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12) {
+    code: 'FV_WRITE_HOST_UNTRUSTED'
+  }
+
+test at tests/isolation-enforce.test.cjs:82:1
+✖ (3) mcp__fsr__* consentito (75.393178ms)
+  AssertionError [ERR_ASSERTION]: search_capabilities
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/isolation-enforce.test.cjs:86:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/isolation-enforce.test.cjs:143:1
+✖ (6) agent ECC nativo con strumento mcp__x non consentito in isolamento; senza isolamento il resto resta lecito ma il web e negato (203.504132ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/isolation-enforce.test.cjs:149:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/ptc-mcp-policy.test.cjs:141:1
+✖ (4) worker non isolati ricerca-haiku ed Explore: ptc_run e ptc_validate ammessi (102.451703ms)
+  AssertionError [ERR_ASSERTION]: ricerca-haiku mcp__ptc__ptc_run
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/ptc-mcp-policy.test.cjs:143:74)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/ptc-mcp-policy.test.cjs:211:1
+✖ (10) tabella agent x tool: ammessi i lettori senza Bash, negati gli altri con il testo esatto (87.22644ms)
+  AssertionError [ERR_ASSERTION]: ricerca-haiku mcp__ptc__ptc_run
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/ptc-mcp-policy.test.cjs:214:45)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/ptc-mcp-policy.test.cjs:258:1
+✖ (14) enforceWorker in-process: testi esatti dei dinieghi PTC e ricaduta sui controlli successivi (10.456855ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  -   message: 'Strumento ptc non riconosciuto negato al worker (mcp__ptc__altro).'
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/ptc-mcp-policy.test.cjs:260:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Operazione protetta negata: host e verificatore non separati dal worker.
+        at checkEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:59:25)
+        at Object.ensureEffect (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/formal/effects.cjs:74:9)
+        at enforceWorker (/workspace/scratch/c50807a71934/BaseFix/.claude/routing/delivery.cjs:639:68)
+        at /workspace/scratch/c50807a71934/BaseFix/tests/ptc-mcp-policy.test.cjs:242:52
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/ptc-mcp-policy.test.cjs:260:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+        at Test.run (node:internal/test_runner/test:1432:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1004:18),
+    expected: { message: 'Strumento ptc non riconosciuto negato al worker (mcp__ptc__altro).' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/web-rule.test.cjs:55:1
+✖ (a) ricerca-web-haiku con isolamento attivo: WebSearch e WebFetch validi consentiti (79.269778ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:57:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/web-rule.test.cjs:61:1
+✖ (b) senza isolamento (anche fail-closed) ricerca-web-haiku e negato (74.648376ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /modalità isolata/. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker.'
+  
+      at denied (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:51:23)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:63:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker.',
+    expected: /modalità isolata/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/web-rule.test.cjs:82:1
+✖ (d) limiti di input per ricerca-web-haiku in isolamento (1526.296389ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:93:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/web-rule.test.cjs:99:1
+✖ (e) ricerca-web-haiku di sola lettura: strumenti di scrittura/esecuzione negati anche con isolamento (1632.160999ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   hookEventName: 'PreToolUse',
+  +   permissionDecision: 'deny',
+  +   permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:110:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Operazione protetta negata: host e verificatore non separati dal worker.' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/web-rule.test.cjs:121:1
+✖ (g) validatore dei brief: ricerca-web-haiku richiede isolamento e sola lettura (246.226057ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /sola lettura/. Input:
+  
+  'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.'
+  
+      at denied (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:51:23)
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/BaseFix/tests/web-rule.test.cjs:133:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Operazione protetta negata: host e verificatore non separati dal worker. Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA. Conserva i letterali in blocchi di codice.',
+    expected: /sola lettura/,
+    operator: 'match',
+    diff: 'simple'
+  }

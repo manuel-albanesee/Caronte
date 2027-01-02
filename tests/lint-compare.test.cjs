@@ -132,13 +132,17 @@ test('readExceptions caso 4: voce senza campi e motivo di 19 caratteri rifiutati
   assert.deepEqual(cmp.readExceptions(root), { entries: [ok], errors: [] });
 });
 
-test('le cinque eccezioni del repository sono valide e corrispondono all elenco', () => {
+test('le eccezioni del repository sono valide e corrispondono a baseline o snapshot fissati', () => {
   const root = path.join(__dirname, '..');
   const { entries, errors } = cmp.readExceptions(root);
   assert.deepEqual(errors, []);
-  assert.equal(entries.length, 5);
+  assert.equal(entries.length, 22);
   const baseline = JSON.parse(fs.readFileSync(path.join(root, '.caronte/lint/eslint-baseline.json'), 'utf8')).entries;
   for (const ex of entries) {
+    if (ex.sha256) {
+      assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root, ex.path))).digest('hex'), ex.sha256);
+      continue;
+    }
     const found = baseline.find(b => b.id === ex.id);
     assert.ok(found, ex.id);
     assert.deepEqual([found.rule, found.path], [ex.rule, ex.path], ex.id);
@@ -296,4 +300,28 @@ test('compare: eccezioni lette da un altro file (ruff-exceptions.json)', () => {
   const short = run(root, ['a.py'], base, { exceptions: other });
   assert.equal(short.status, 'non eseguito');
   assert.match(short.reason, /ruff-exceptions\.json: motivo sotto 20 caratteri: a/);
+});
+
+
+test('eccezione vincolata ai byte: mutazioni e fatal non sono eccepiti', () => {
+  const { root, base } = repo({ 'a.js': 'ok\n' });
+  const original = 'BAD\nunchanged\n';
+  put(root, 'a.js', original);
+  const [e] = fakeAnalyze(root, [{ path: 'a.js', text: original }]).findings;
+  const hash = require('node:crypto').createHash('sha256').update(original).digest('hex');
+  const ex = { id: e.id, rule: e.rule, path: e.path, reason: REASON, sha256: hash };
+  putExceptions(root, [ex]);
+  assert.equal(run(root, ['a.js'], base).result.excepted.length, 1);
+  put(root, 'a.js', original + 'other\n');
+  assert.equal(run(root, ['a.js'], base).result.new.length, 1);
+  fs.writeFileSync(path.join(root, 'a.js'), Buffer.concat([Buffer.from(original), Buffer.from([255])]));
+  assert.equal(run(root, ['a.js'], base).result.new.length, 1);
+  put(root, 'a.js', original + 'FATAL\n');
+  const r = run(root, ['a.js'], base).result;
+  assert.equal(r.excepted.length, 0);
+  assert.ok(r.new.some(f => f.rule === 'fatal'));
+  for (const invalid of ['', 'a'.repeat(63), 'G'.repeat(64), null, 4]) {
+    putExceptions(root, [{ ...ex, sha256: invalid }]);
+    assert.match(run(root, ['a.js'], base).reason, /sha256 non valido/);
+  }
 });

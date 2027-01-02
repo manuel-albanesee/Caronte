@@ -14,7 +14,7 @@ const kit = path.resolve(__dirname, '..');
 const created = [];
 const config = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-architect-config-'));
 const fsrDir = makeIndex();
-for (const key of Object.keys(process.env)) if (key.startsWith('CARONTE_') && key !== 'CARONTE_SKILL_INDEX') delete process.env[key];
+for (const key of Object.keys(process.env)) if (key.startsWith('CARONTE_') && !['CARONTE_SKILL_INDEX', 'CARONTE_FORMAL_TOOLS'].includes(key)) delete process.env[key];
 process.env.CLAUDE_CONFIG_DIR = config;
 process.env.CARONTE_SKILL_INDEX = fsrDir;
 
@@ -43,6 +43,15 @@ const ev = (root, tool_name, tool_input, extra = {}) => ({ agent_id: 'a1', agent
 const bash = (root, command, extra, input) => ev(root, 'Bash', { command, ...(input || {}) }, extra);
 const writeTo = (root, file_path, tool = 'Write') => ev(root, tool, { file_path, content: 'x' });
 
+// Fixture locale solo per valutare la policy: non esegue strumenti o scritture.
+function policyHost(t) {
+  const effects = require('../.claude/routing/formal/effects.cjs');
+  const names = new Set(['Write', 'Edit', 'MultiEdit', 'Bash', 'PowerShell', 'mcp__fsr__search_capabilities', 'host.apply']);
+  for (const method of ['ensureEffect', 'checkEffect']) {
+    const real = effects[method];
+    t.mock.method(effects, method, (root, name) => names.has(name) ? undefined : real(root, name));
+  }
+}
 test.after(() => {
   for (const d of [...created, config, fsrDir]) fs.rmSync(d, { recursive: true, force: true });
 });
@@ -55,7 +64,8 @@ test('(a) profilo: costante e file agent', () => {
   assert.match(text, /^effort: high$/m);
 });
 
-test('(b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi)', () => {
+test('(b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi)', t => {
+  policyHost(t);
   const root = gitRoot();
   register(root, 'x', 'nuovo');
   fs.mkdirSync(path.join(root, '.icm', 'x', '01_a'), { recursive: true });
@@ -67,7 +77,8 @@ test('(b) scritture ammesse in .icm (run.json, CONTEXT.md, file nuovi)', () => {
   }
 });
 
-test('(b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili', () => {
+test('(b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simili', t => {
+  policyHost(t);
   const root = gitRoot();
   register(root, 'x');
   fs.mkdirSync(path.join(root, '.icm', 'x'), { recursive: true });
@@ -82,6 +93,7 @@ test('(b) scritture negate: fuori da .icm, .state-*, output, .. e prefissi simil
 });
 
 test('(b) scritture negate tramite symlink verso l\'esterno', t => {
+  policyHost(t);
   const root = gitRoot(), outside = temporary();
   fs.mkdirSync(path.join(root, '.icm'), { recursive: true });
   register(root, 'esterno');
@@ -93,7 +105,8 @@ test('(b) scritture negate tramite symlink verso l\'esterno', t => {
   assert.throws(() => enforceWorker(root, writeTo(root, '.icm/esterno/nuova/CONTEXT.md')));
 });
 
-test('(b) scrittura negata su run non registrato', () => {
+test('(b) scrittura negata su run non registrato', t => {
+  policyHost(t);
   const root = gitRoot();
   register(root, 'x');
   for (const tool of ['Write', 'Edit', 'MultiEdit']) {
@@ -102,7 +115,8 @@ test('(b) scrittura negata su run non registrato', () => {
   assert.throws(() => enforceWorker(gitRoot(), writeTo(root, '.icm/x/run.json')), /run del brief|registrat/i);
 });
 
-test('(b) scrittura negata dopo la scadenza della registrazione', () => {
+test('(b) scrittura negata dopo la scadenza della registrazione', t => {
+  policyHost(t);
   const root = gitRoot();
   assert.equal(typeof delivery.ARCHITECT_TTL_MS, 'number');
   delivery.registerArchitectRun(root, '.icm/x/run.json', Date.now() - delivery.ARCHITECT_TTL_MS - 1000);
@@ -111,7 +125,8 @@ test('(b) scrittura negata dopo la scadenza della registrazione', () => {
   assert.doesNotThrow(() => enforceWorker(root, writeTo(root, '.icm/y/run.json')));
 });
 
-test('(b) maiuscole: output e .state- negati anche con run registrato', () => {
+test('(b) maiuscole: output e .state- negati anche con run registrato', t => {
+  policyHost(t);
   const root = gitRoot();
   register(root, 'x');
   for (const f of ['.icm/x/OUTPUT/f.md', '.icm/x/.STATE-a/r.json', '.icm/x/01_a/Output/a.md']) {
@@ -120,6 +135,7 @@ test('(b) maiuscole: output e .state- negati anche con run registrato', () => {
 });
 
 test('(b) symlink pendente in .icm negato', t => {
+  policyHost(t);
   const root = gitRoot(), outside = temporary();
   fs.mkdirSync(path.join(root, '.icm', 'x'), { recursive: true });
   register(root, 'x');
@@ -130,7 +146,8 @@ test('(b) symlink pendente in .icm negato', t => {
   for (const tool of ['Write', 'Edit', 'MultiEdit']) assert.throws(() => enforceWorker(root, writeTo(root, '.icm/x/link.md', tool)), undefined, tool);
 });
 
-test('(c) Bash: solo icm.cjs status|gate in primo piano', () => {
+test('(c) Bash: solo icm.cjs status|gate in primo piano', t => {
+  policyHost(t);
   const root = temporary();
   for (const c of [
     'node .claude/routing/icm.cjs status .icm/x/run.json',
@@ -146,14 +163,16 @@ test('(c) Bash: solo icm.cjs status|gate in primo piano', () => {
   assert.throws(() => enforceWorker(root, bash(root, ok, { cwd: path.join(root, '..') })));
 });
 
-test('(c) web e strumenti non previsti negati', () => {
+test('(c) web e strumenti non previsti negati', t => {
+  policyHost(t);
   const root = temporary();
   assert.throws(() => enforceWorker(root, ev(root, 'WebFetch', { url: 'https://example.com', prompt: 'x' })));
   assert.throws(() => enforceWorker(root, ev(root, 'WebSearch', { query: 'x' })));
   assert.throws(() => enforceWorker(root, ev(root, 'NotebookEdit', { notebook_path: '.icm/x/a.ipynb' })));
 });
 
-test('(d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse', () => {
+test('(d) isolamento strict: scritture negate con messaggio esplicito, letture ammesse', t => {
+  policyHost(t);
   const root = gitRoot();
   register(root, 'x');
   const saved = {};
@@ -173,12 +192,14 @@ const brief = ({ icm = '\nICM_RUN: .icm/nuovo/run.json', constraints = 'CAPABILI
   '\nFATTI: nuovo run da creare\nVINCOLI: solo manifest e contratti\n' + constraints + '\nUSCITA: elenco fasi\nVERIFICA: status del run e fermati';
 const agentEvent = (type, prompt) => ({ tool_name: 'Agent', session_id: 's-architect', tool_input: { subagent_type: type, prompt } });
 
-test('(e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste', () => {
+test('(e) validatore: architetto-icm con ICM_RUN sotto .icm anche se run.json non esiste', t => {
+  policyHost(t);
   const root = project();
   assert.doesNotThrow(() => validate(agentEvent(ARCHITECT_PROFILE, brief()), root));
 });
 
-test('(e) validatore: registra il run del brief per le scritture', () => {
+test('(e) validatore: registra il run del brief per le scritture', t => {
+  policyHost(t);
   const root = project();
   gitInit(root);
   assert.throws(() => enforceWorker(root, writeTo(root, '.icm/nuovo/run.json')), /run del brief|registrat/i);
@@ -187,14 +208,16 @@ test('(e) validatore: registra il run del brief per le scritture', () => {
   assert.throws(() => enforceWorker(root, writeTo(root, '.icm/altro/run.json')), /run del brief|registrat/i);
 });
 
-test('(e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json', () => {
+test('(e) validatore: ICM_RUN obbligatorio, sotto .icm e che termina con run.json', t => {
+  policyHost(t);
   const root = project();
   for (const icm of ['', '\nICM_RUN: src/run.json', '\nICM_RUN: .icm/x/manifest.json', '\nICM_RUN: ../.icm/x/run.json', '\nICM_RUN: .icm/../src/run.json']) {
     assert.throws(() => validate(agentEvent(ARCHITECT_PROFILE, brief({ icm })), root), undefined, icm || 'senza ICM_RUN');
   }
 });
 
-test('(e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria', () => {
+test('(e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatoria', t => {
+  policyHost(t);
   const root = project();
   assert.throws(() => validate(agentEvent(ARCHITECT_PROFILE, brief({ icm: '\nICM_RUN: .icm/x/run.json\nICM_STAGE: a' })), root));
   assert.throws(() => validate(agentEvent(ARCHITECT_PROFILE, brief({ constraints: 'CAPABILITY: icm\nREVIEW_ID: 5b29e0d9-58c8-464f-9b32-98b1f8aaeb2f\nROUTING: catena-architettura' })), root));
@@ -202,7 +225,8 @@ test('(e) validatore: ICM_STAGE e REVIEW_ID vietati, CAPABILITY: icm obbligatori
   assert.throws(() => validate(agentEvent(ARCHITECT_PROFILE, brief({ constraints: 'CAPABILITY: write\nROUTING: catena-architettura' })), root));
 });
 
-test('(e) validatore: CAPABILITY: icm rifiutata per gli altri profili', () => {
+test('(e) validatore: CAPABILITY: icm rifiutata per gli altri profili', t => {
+  policyHost(t);
   const root = project();
   for (const type of ['ricerca-haiku', 'decisione-opus', 'implementazione-sonnet', 'catena-icm']) {
     const routing = type === 'catena-icm' ? 'catena' : type.startsWith('ricerca') ? 'ricerca' : type.startsWith('decisione') ? 'decisione' : 'sviluppo';
@@ -232,4 +256,12 @@ test('(f) routing: la classe nuova accetta il profilo Opus, la classe catena no'
   const event = agentEvent(ARCHITECT_PROFILE, brief());
   assert.doesNotThrow(() => policyRules.checkRouting(policy, root, event, parsed('catena-architettura'), {}));
   assert.throws(() => policyRules.checkRouting(policy, root, event, parsed('catena'), {}), /opus|tetto/i);
+});
+
+test('guard reale nega scrittura e shell dell’architetto senza host attendibile', () => {
+  const root = gitRoot();
+  register(root, 'x');
+  for (const evnt of [writeTo(root, '.icm/x/run.json'), bash(root, 'node .claude/routing/icm.cjs status .icm/x/run.json')])
+    assert.throws(() => enforceWorker(root, evnt), { code: 'FV_WRITE_HOST_UNTRUSTED' });
+  assert.equal(fs.existsSync(path.join(root, '.icm/x/run.json')), false);
 });

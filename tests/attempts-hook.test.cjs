@@ -139,6 +139,9 @@ test('delega di sola lettura ammessa senza guardia, anche con catena fallita', (
   assert.equal(active(r), false);
 });
 test('delega di scrittura con una sola correzione fallita passa e apre active.json', (t) => {
+  // Fixture della policy storica: guardia host simulata solo in questo test.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
   const r = repo(t);
   failed(r, 1000);
   const d = delegate(r);
@@ -146,6 +149,9 @@ test('delega di scrittura con una sola correzione fallita passa e apre active.js
   assert.equal(active(r), true);
 });
 test('due correzioni fallite: delega negata con Blocco e senza active.json', (t) => {
+  // Fixture della policy storica: guardia host simulata solo in questo test.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
   const r = repo(t);
   const a = failed(r, 1000), b = failed(r, 2000);
   const d = delegate(r);
@@ -161,6 +167,9 @@ test('due correzioni fallite: delega negata con Blocco e senza active.json', (t)
   assert.equal(active(r), false);
 });
 test('PREMESSA valida con prova di soli test sblocca la delega e crea active.json', (t) => {
+  // Fixture della policy storica: guardia host simulata solo in questo test.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
   const r = repo(t);
   failed(r, 1000); failed(r, 2000);
   const p = proof(r, 3000);
@@ -170,6 +179,9 @@ test('PREMESSA valida con prova di soli test sblocca la delega e crea active.jso
   assert.equal(JSON.parse(fs.readFileSync(path.join(r.state, 'active.json'), 'utf8')).id, d.id);
 });
 test('PREMESSA non valida, incerta o con prova inadatta resta negata', (t) => {
+  // Fixture della policy storica: guardia host simulata solo in questo test.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
   const r = repo(t);
   failed(r, 1000); failed(r, 2000);
   const p = proof(r, 3000);
@@ -197,6 +209,9 @@ test('coesistenza ECC completo: la delega nativa salta il brief Caronte', (t) =>
 });
 
 test('lint: stessa chiave di lint in due piani revisionati nega la delega di scrittura', (t) => {
+  // Fixture della policy storica: guardia host simulata solo in questo test.
+  const home = require('./helpers/protected-host.cjs').protectedHost(t);
+  fs.writeFileSync(path.join(home, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe' }));
   const r = repo(t);
   const K = 'lint:src.js:no-unused-vars';
   for (const at of [1000, 2000]) {
@@ -226,8 +241,11 @@ test('hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSO
   assert.match(negato.permissionDecisionReason, /Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA\. Conserva i letterali/);
 });
 test('hookOutput: l\'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa', (t) => {
+  // Fixture della policy storica: guardia host simulata solo in questo test.
+  const protectedHome = require('./helpers/protected-host.cjs').protectedHost(t);
   const r = repo(t), policy = path.join(temporary(t), 'policy.json'), saved = process.env.CARONTE_FORMAL_POLICY;
   t.after(() => { if (saved === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = saved; });
+  fs.writeFileSync(path.join(protectedHome, '.caronte/formal/policy.json'), JSON.stringify({ schemaVersion: 1, mode: 'observe', budgetMode: 'report', budgetLimitTokens: 10000, budgetSlots: 1 }));
   fs.writeFileSync(policy, JSON.stringify({ schemaVersion: 1, budgetMode: 'report', budgetLimitTokens: 10000, budgetSlots: 1 }));
   process.env.CARONTE_FORMAL_POLICY = policy;
   const run = (n) => { const d = delegate(r); return { id: d.id, out: hookOutput(JSON.stringify({ ...d.event, tool_use_id: 'u' + n, cwd: r.root }), {}) }; };
