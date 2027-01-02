@@ -195,3 +195,14 @@ test('F03 T09: con un backend che restituisce i testi il log del check contiene 
   assert.equal(result.simulated, true);
   assert.deepEqual(fs.readFileSync(result.log, 'utf8').trim().split(/\r?\n/), ['uscita', 'errore']);
 });
+
+test('grant legacy e host non attendibile negano la scrittura candidata', t => {
+  const fx = fixture(t), env = envFor(fx, { isolated: true });
+  const p = plan(fx, env), candidate = path.join(p.candidateDir, 'src.txt');
+  grant(fx, p.id);
+  const before = fs.readFileSync(candidate);
+  const reason = denied(runHook(fx, env, asWorker('Write', { file_path: candidate, content: 'changed' })));
+  assert.match(reason, /FV_UNCERTAIN/);
+  assert.deepEqual(fs.readFileSync(candidate), before);
+  assert.equal(fs.readFileSync(path.join(fx.repo, 'src.txt'), 'utf8'), 'src\n');
+});

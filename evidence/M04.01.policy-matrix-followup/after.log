@@ -1,0 +1,72 @@
+✔ F10 T27: approvazione registrata con policy, worktree, revisione e senza evento (43.158701ms)
+✔ F10 T27: policy.json cambiata annulla la conferma e ferma chi è attivo (78.439327ms)
+✔ F10 T27: configurazione formale locale cambiata ferma l'autopilota (36.768451ms)
+✔ F10 T27: file non tracciati elencati per nome, al massimo cinque; quelli ignorati e le ricevute non contano (44.486846ms)
+✔ F10 T27: transcript senza uuid annulla la conferma e mette in pausa chi è attivo (77.682373ms)
+✔ F10 T27: stato copiato in un altro worktree non autorizza (58.129543ms)
+✔ F10 T27: stato di una versione futura non continua (31.815385ms)
+✔ F10 T28: uno stop a ogni lettura di onStop non è mai sovrascritto (420.180719ms)
+✔ F10 T28: due Stop dello stesso evento danno una sola continuazione (33.132592ms)
+✔ F10 T28: uno stop dopo l'approvazione resta anche se lo Stop arriva in ritardo (58.261347ms)
+✔ F10 T28: prompt umano durante lo Stop vince sulla continuazione (45.271331ms)
+✔ F10 T29: scadenza, limite di continuazioni e di token fermano senza continuazione (93.664232ms)
+✔ F10 T32: commitIf con revisione o stopEpoch vecchi non scrive (49.972599ms)
+✔ F10 T32: stato occupato: nessuna continuazione, comando rifiutato con messaggio, CLI esce 1 (38.971929ms)
+✔ F10 T32: errore interno mette in pausa e non continua (26.203742ms)
+✔ F10 T32: stato v1 pending annullato, on e waiting in pausa, serve nuova conferma (122.122173ms)
+✔ F10 T32: arresto durante la scrittura lascia lo stato precedente leggibile (45.615539ms)
+✔ F10 T32: la migrazione da v1 azzera revisione e fermate e non tocca il resto (0.165409ms)
+✔ F10 T27: cinque file non tracciati sono elencati tutti, senza «e altri» (13.832284ms)
+✔ F10 T27: un uuid che non è testo, o vuoto, vale come transcript ambiguo (59.638911ms)
+✔ F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo (59.488875ms)
+✔ F10 T29: quota esaurita in reserve: pausa, nessuna continuazione e nessuna prenotazione ripetuta (82.556483ms)
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (41.673238ms)
+✔ F10 T29: righe ripetute dello stesso messaggio contate una volta (0.122455ms)
+✔ effetti noti e ignoti sono classificati per capacità (1.862332ms)
+✔ effetti protetti richiedono policy valida e verificatore; lettura resta disponibile (0.837485ms)
+✔ authorize si arresta prima della prenotazione quando la policy nega (10.520304ms)
+✔ worker in degrado non avvia modifiche o shell (1.203227ms)
+✔ off e observe non prenotano quote né iniziano effetti protetti (15.738541ms)
+✔ la diagnosi degradata ammette solo i tre strumenti di lettura verificati (3.488147ms)
+✔ un percorso host sotto il controllo dello stesso utente non è fidato (0.720067ms)
+✔ la catena non può eseguire setup o recovery amministrativi e il drain resta disponibile (8.156565ms)
+✔ letture worker non invocano la guardia revocante; gli effetti ignoti restano protetti (0.869543ms)
+✔ letture reali in degrado non creano stato di routing (21.627112ms)
+✔ F09 T01: nessun diniego della base diventa permesso (533.457417ms)
+✔ F09 T01: ogni permesso della base revocato ora è elencato con motivo (0.150567ms)
+✔ F09 T01: ogni voce di REVOCATI è osservata davvero (0.192661ms)
+✔ F09 T01: la fixture non è vuota e corrisponde alle righe (0.38364ms)
+✔ F09 T01: il comparatore segnala un diniego diventato permesso sintetico (0.933199ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 38
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1662.469539
+
+✖ failing tests:
+
+test at tests/autopilot-v2.test.cjs:560:1
+✖ F10 T29: uno stop durante la continuazione annulla la prenotazione (41.673238ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unknown'
+  - 'cancelled'
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/PolicyMatrixNext/tests/autopilot-v2.test.cjs:582:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'cancelled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

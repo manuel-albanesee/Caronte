@@ -450,8 +450,27 @@ function codeLines(root, dir) {
 // Passi dell'hook Stop. Ogni passo ritorna undefined (continua) oppure { out }.
 // Se lo stato è cambiato durante i controlli, vale quello nuovo: nessuna scrittura e nessuna continuazione.
 class Superseded extends Error {}
+// Istanza privata creata esclusivamente quando il CAS della continuazione non scrive.
+class ContinuationSuperseded extends Superseded {
+  constructor() { super(); Object.defineProperty(this, 'budgetNotStarted', { value: true }); }
+}
+function commitContext(ctx) {
+  return commitIf(ctx.root, ctx.event.session_id, ctx.st, { ...ctx.st, lastEventId: ctx.eventId || ctx.st.lastEventId });
+}
 function save(ctx) {
-  if (!commitIf(ctx.root, ctx.event.session_id, ctx.st, { ...ctx.st, lastEventId: ctx.eventId || ctx.st.lastEventId })) throw new Superseded();
+  if (!commitContext(ctx)) throw new Superseded();
+}
+function saveContinuation(ctx) {
+  if (!commitContext(ctx)) throw new ContinuationSuperseded();
+}
+function guardedEmission(ctx, requestId) {
+  try { return emit(ctx, requestId); } catch (error) {
+    if (error instanceof ContinuationSuperseded) throw error;
+    // Non propagare attestazioni di mancato avvio da errori I/O o dipendenze.
+    const uncertain = new Error('Esito della continuazione incerto.', { cause: error });
+    if (error?.code === 'FV_BUSY') uncertain.code = 'FV_BUSY';
+    throw uncertain;
+  }
 }
 
 function end(ctx, status, reason, message) {
@@ -595,7 +614,7 @@ function block(ctx) {
   settleContinuation(ctx);
   const requestId = `continuazione:${ctx.st.stopEpoch}:${ctx.st.revision}`;
   const request = { session: ctx.event.session_id, requestId, requestDigest: ctx.eventId, kind: 'continuazione' };
-  try { return budget.guarded(ctx.root, request, () => emit(ctx, requestId)).value; } catch (error) {
+  try { return budget.guarded(ctx.root, request, () => guardedEmission(ctx, requestId)).value; } catch (error) {
     if (!(error instanceof budget.BudgetError)) throw error;
     return pause(ctx, 'limite budget', `Autopilota in pausa: ${error.message}`).out;
   }
@@ -608,7 +627,7 @@ function emit(ctx, request) {
   st.lastNext = ctx.next;
   st.lastAt = ev ? ev.at : null;
   st.lastBlock = { at: iso(ctx.now), assistantCount: ctx.assistantCount, request };
-  save(ctx);
+  saveContinuation(ctx);
   return { decision: 'block', reason: continuationReason(ctx.run, ctx.next, ctx.root, st.manifest, ctx.profile) };
 }
 

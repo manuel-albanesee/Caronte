@@ -121,7 +121,7 @@ function checkFsr(meta, sections, root, env = process.env) {
 function checkArchitectRun(meta) {
   const target = String(meta.ICM_RUN || '');
   const parts = target.split('/');
-  const valid = parts[0] === '.icm' && parts.length >= 3 && parts.at(-1) === 'run.json'
+  const valid = parts[0] === '.icm' && parts.length === 3 && parts.at(-1) === 'run.json'
     && !parts.some(p => ['', '.', '..'].includes(p)) && !/[\\\x00-\x1f]/.test(target);
   if (!valid) throw Error(ARCHITECT_PROFILE + ' richiede ICM_RUN: .icm/<run>/run.json (il file può non esistere).');
   if (meta.ICM_STAGE !== undefined) throw Error(ARCHITECT_PROFILE + ' scrive la catena intera: ICM_STAGE non è ammesso.');
@@ -288,9 +288,10 @@ function validate(event, root, env = process.env) {
   const { stage, run, plan: schedulePlan } = stageContext(meta, profile, root);
   checkArchitectCapability(profile === ARCHITECT_PROFILE, constraints);
   const { write, plan } = writeContext(constraints, meta, profile, root);
+  if (profile === 'catena-icm' && write) throw Error('catena-icm è limitata alla coordinazione in sola lettura.');
   const riuso = checkReuse(meta, write, root);
   // Prima di authorize, che registra la delega attiva: classe, specialista, modello, limiti e fase ICM.
-  const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
+  const admission = policyRules.checkRouting(policy, root, event, { constraints, meta, stage, run, plan, schedulePlan, objective: sections.OBIETTIVO, activeRuns: write ? policyRules.activeRuns(root) : [], fsrAgents }, env);
   if (write) attempts.guard(root, plan, meta.PREMESSA);
   const warning = write ? authorize(root, constraints.REVIEW_ID, event, admission, schedulePlan?.schedule ? { run, stage, solution: schedulePlan.schedule, requestedInputs: meta.INPUT_FILES ? JSON.parse(meta.INPUT_FILES) : [], requestedCapabilities: JSON.parse(meta.ECC_TOOLS) } : null) : undefined;
   recordReuse(root, constraints.REVIEW_ID, riuso);

@@ -64,16 +64,24 @@ function readPlan(run, filePath, profiles = {}) {
   } catch { return { ok: false, field: 'formalPlan' }; }
 }
 // Una richiesta di consegna non può ampliare l'accesso del task dichiarato.
-function assertWriteAccess(run, stageId, filePath) {
-  if (!run?.data?.formalPlan) return;
+function assertTaskAccess(run, stageId, profile, write, filePath, solution) {
+  if (!run?.data?.formalPlan) {
+    if (!write && solution && solution.schedule?.witness?.[stageId]?.profile !== profile) throw Object.assign(Error('Profilo diverso dalla soluzione della fase.'), { code: 'FV_PROFILE_DENIED' });
+    return;
+  }
   const source = readPlan(run, filePath);
   if (!source.ok) throw Object.assign(Error('Piano formale non leggibile.'), { code: 'FV_PLAN_INVALID' });
   const checked = validatePlan(source.value, { maxTasks: 256 });
   if (!checked.ok) throw Object.assign(Error('Piano formale non valido.'), { code: 'FV_PLAN_INVALID' });
   const indexed = indexStages(checked.plan, run.data);
   if (!indexed.ok) throw Object.assign(Error('Fasi del piano non valide.'), { code: 'FV_PLAN_INVALID' });
-  if (indexed.byStage.get(stageId)?.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
+  const task = indexed.byStage.get(stageId);
+  if (!task) throw Object.assign(Error('Fase assente dal piano.'), { code: 'FV_PLAN_INVALID' });
+  if (profile !== null && !task.allowedProfiles.includes(profile)) throw Object.assign(Error('Profilo non ammesso dal piano.'), { code: 'FV_PROFILE_DENIED' });
+  if (!write && solution && solution.schedule?.witness?.[task.taskId]?.profile !== profile) throw Object.assign(Error('Profilo diverso dalla soluzione della fase.'), { code: 'FV_PROFILE_DENIED' });
+  if (write && task.access !== 'write') throw Object.assign(Error('La fase formale è in sola lettura.'), { code: 'FV_PLAN_READ_ONLY' });
 }
+const assertWriteAccess = (run, stageId, filePath) => assertTaskAccess(run, stageId, null, true, filePath);
 // Forecast dell’intero piano: non è il residuo del ledger di una sessione.
 // La disponibilità alla singola richiesta è verificata dal registro sotto il suo lock.
 function hostOf(plan, config) {
@@ -272,7 +280,7 @@ function render(verdict) {
   const slots = Object.entries(verdict.witness ?? {}).sort(([, a], [, b]) => a.start - b.start);
   return [explain(verdict), ...slots.map(([id, slot]) => `  ${slot.start}: ${id} (${slot.profile})`)].join('\n');
 }
-module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, consultPlan };
+module.exports = { SAT, readAnswer, solvePlan, replan, gateCheck, explain, inspect, render, assertWriteAccess, assertTaskAccess, consultPlan };
 
 // Rilegge le premesse correnti senza solver; il chiamante mantiene schedule.lock.
 function checkSchedulePremises(run, id, current) {

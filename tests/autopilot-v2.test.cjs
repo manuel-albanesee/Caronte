@@ -491,16 +491,16 @@ const B = require('../.claude/routing/formal/budget.cjs');
 const ledgerOf = (root) => JSON.parse(fs.readFileSync(path.join(B.ledgerDir(root), B.runKey('s1') + '.json'), 'utf8'));
 const counted = (id, input, output) => ({ type: 'assistant', uuid: id, sessionId: 's1', message: { id, role: 'assistant', content: [], usage: { input_tokens: input, output_tokens: output } } });
 
+// Il budget è testato come unità: il percorso host della policy è una fixture
+// isolata, senza simulare la guardia di effetti o un'autorizzazione host.
 function withPolicy(t, policy, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caronte-autopilot2-pol-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const file = path.join(dir, 'policy.json');
+  const file = path.join(dir, '.caronte', 'formal', 'policy.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(policy));
-  const prev = process.env.CARONTE_FORMAL_POLICY;
-  process.env.CARONTE_FORMAL_POLICY = file;
-  try { return fn(); } finally {
-    if (prev === undefined) delete process.env.CARONTE_FORMAL_POLICY; else process.env.CARONTE_FORMAL_POLICY = prev;
-  }
+  t.mock.method(os, 'userInfo', () => ({ homedir: dir }));
+  return fn();
 }
 
 test('F10 T29: la continuazione è prenotata prima di essere emessa e saldata allo Stop successivo', (t) => {
@@ -587,4 +587,49 @@ test('F10 T29: righe ripetute dello stesso messaggio contate una volta', () => {
   const rec = (id, input, output) => ({ type: 'assistant', message: { ...(id ? { id } : {}), usage: { input_tokens: input, output_tokens: output } } });
   assert.equal(A.tokenUsage([rec('m1', 10, 5), rec('m1', 10, 40)]), 50);
   assert.equal(A.tokenUsage([rec('m1', 10, 5), rec('m1', 10, 40), rec(null, 7, 3), rec(null, 1, 1)]), 62);
+});
+
+test('F10 T29: errori I/O prima e dopo il CAS mantengono la quota incerta anche con un flag non attendibile', t => {
+  for (const phase of ['prima', 'dopo']) {
+    const root = repo(t); seed2(root);
+    const target = A.statePath(root, 's1'), original = fs.renameSync;
+    let fired = false;
+    fs.renameSync = function (from, to, ...args) {
+      if (!fired && to === target) {
+        fired = true;
+        if (phase === 'dopo') original.call(this, from, to, ...args);
+        throw Object.assign(Error('I/O incerto'), { budgetNotStarted: true });
+      }
+      return original.call(this, from, to, ...args);
+    };
+    let out;
+    try { out = stopOf(t, root, [asst('u1')], T0 + 1000); } finally { fs.renameSync = original; }
+    assert.equal(fired, true, phase);
+    assert.notEqual(out?.decision, 'block', phase);
+    const ledger = ledgerOf(root), records = Object.values(ledger.records);
+    assert.equal(records.length, 1, phase);
+    assert.equal(records[0].phase, 'unknown', phase);
+    assert.equal(ledger.reserved, records[0].quota, phase);
+    assert.ok(ledger.reserved > 0, phase);
+    assert.deepEqual(B.audit(ledger), [], phase);
+  }
+});
+
+test('F10 T29: crash del processo prima o dopo il CAS conserva la prenotazione', { skip: process.platform === 'win32' }, t => {
+  for (const phase of ['prima', 'dopo']) {
+    const root = repo(t); seed2(root);
+    const transcript = trans(t, [asst('u1')]);
+    const script = `const fs=require('node:fs');
+      const A=require(process.argv[1]), root=process.argv[2], target=A.statePath(root,'s1'), orig=fs.renameSync;
+      fs.renameSync=function(from,to,...args){ if(to===target){ if(process.argv[4]==='dopo') orig.call(this,from,to,...args); process.kill(process.pid,'SIGKILL'); } return orig.call(this,from,to,...args); };
+      A.onStop(root,{session_id:'s1',transcript_path:process.argv[3]},${T0 + 1000});`;
+    const child = spawnSync(process.execPath, ['-e', script, require.resolve('../.claude/routing/autopilot.cjs'), root, transcript, phase], { encoding:'utf8' });
+    assert.equal(child.signal, 'SIGKILL', phase + ': ' + child.stderr);
+    const ledger = ledgerOf(root), records = Object.values(ledger.records);
+    assert.equal(records.length, 1, phase);
+    assert.equal(records[0].phase, 'held', phase);
+    assert.equal(ledger.reserved, records[0].quota, phase);
+    assert.ok(ledger.reserved > 0, phase);
+    assert.deepEqual(B.audit(ledger), [], phase);
+  }
 });

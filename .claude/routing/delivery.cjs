@@ -715,7 +715,7 @@ function architectRuns(root, now = Date.now()) {
 }
 function registerArchitectRun(root, runPath, now = Date.now()) {
   const parts = String(runPath).split('/');
-  if (parts[0] !== '.icm' || parts.length < 3 || parts.at(-1) !== 'run.json' || parts.some(p => ['', '.', '..'].includes(p))) {
+  if (parts[0] !== '.icm' || parts.length !== 3 || parts.at(-1) !== 'run.json' || parts.some(p => ['', '.', '..'].includes(p))) {
     throw Error('Percorso del run non valido: ' + runPath);
   }
   const file = architectRunsFile(root);
@@ -725,7 +725,7 @@ function registerArchitectRun(root, runPath, now = Date.now()) {
 function enforceArchitectWrite(root, event) {
   if (isolationStrict(root)) throw Error('Isolamento strict attivo: il profilo ' + ARCHITECT_PROFILE + ' non scrive; la catena ICM la scrive il coordinatore.');
   const parts = architectParts(root, event.tool_input?.file_path);
-  if (!parts) throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo run.json, CONTEXT.md e input sotto .icm/<run>/, mai in output o .state-*.');
+  if (!parts || (parts.at(-1) === 'run.json' && parts.length !== 3)) throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo run.json, CONTEXT.md e input sotto .icm/<run>/, mai in output o .state-*.');
   if (!(parts[0] + '/' + parts[1] in architectRuns(root))) {
     throw Error('Il profilo ' + ARCHITECT_PROFILE + ' scrive solo nel run del brief: ' + parts[0] + '/' + parts[1] + ' non è registrato o è scaduto.');
   }
@@ -864,8 +864,9 @@ function stopOperations(root, event) {
 function enforceWorker(root, event) {
   if (event.agent_id) {
     const effects = require('./formal/effects.cjs');
-    try { effects.ensureEffect(root, event.tool_name); }
-    catch (error) { if (effects.classifyEffect(event.tool_name).protected) throw error; }
+    // Le letture non devono interrogare la guardia che revoca i grant in caso
+    // di degrado: la revoca è essa stessa una modifica dello stato.
+    if (effects.classifyEffect(event.tool_name).protected) effects.ensureEffect(root, event.tool_name);
   }
   if (!event.agent_id || routeSpecialProfile(root, event)) return;
   const strict = isolationStrict(root);

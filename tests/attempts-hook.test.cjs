@@ -142,6 +142,8 @@ test('delega di sola lettura ammessa senza guardia, anche con catena fallita', (
   assert.equal(active(r), false);
 });
 test('delega di scrittura con una sola correzione fallita passa e apre active.json', (t) => {
+  // Solo composizione storica: ammissione host simulata, non prova end-to-end.
+  t.mock.method(require('../.claude/routing/formal/admission.cjs'), 'requireGrantReady', () => {});
   const r = repo(t);
   failed(r, 1000);
   const d = delegate(r);
@@ -164,6 +166,8 @@ test('due correzioni fallite: delega negata con Blocco e senza active.json', (t)
   assert.equal(active(r), false);
 });
 test('PREMESSA valida con prova di soli test sblocca la delega e crea active.json', (t) => {
+  // Solo composizione storica: ammissione host simulata, non prova end-to-end.
+  t.mock.method(require('../.claude/routing/formal/admission.cjs'), 'requireGrantReady', () => {});
   const r = repo(t);
   failed(r, 1000); failed(r, 2000);
   const p = proof(r, 3000);
@@ -229,6 +233,8 @@ test('hookOutput: nessuna uscita per altri strumenti, diniego con motivo per JSO
   assert.match(negato.permissionDecisionReason, /Brief: OBIETTIVO, INPUT, FATTI, VINCOLI, USCITA, VERIFICA\. Conserva i letterali/);
 });
 test('hookOutput: l\'avviso di budget della seconda delega arriva come messaggio, la prima resta silenziosa', (t) => {
+  // Solo composizione storica: ammissione host simulata, non prova end-to-end.
+  t.mock.method(require('../.claude/routing/formal/admission.cjs'), 'requireGrantReady', () => {});
   const r = repo(t);
   const hostFile = path.join(r.protectedHome, '.caronte/formal/policy.json');
   const hostPolicy = JSON.parse(fs.readFileSync(hostFile));
