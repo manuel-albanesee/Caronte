@@ -13,8 +13,9 @@ const FIELDS = ['id', 'rule', 'path', 'reason'];
 
 const sha256 = text => crypto.createHash('sha256').update(text).digest('hex');
 
-function findException(entry, exceptions) {
-  return exceptions.find(x => x.id === entry.id && x.rule === entry.rule && x.path === entry.path);
+function findException(entry, exceptions, hashes) {
+  return exceptions.find(x => x.id === entry.id && x.rule === entry.rule && x.path === entry.path
+    && (x.sha256 === undefined || (hashes && hashes[entry.path] === x.sha256)));
 }
 
 function countIds(list) {
@@ -24,9 +25,9 @@ function countIds(list) {
 }
 
 // Una voce corrente non fatale e non eccepita consuma una unita' della base con lo stesso id.
-function bucketOf(entry, left, exceptions) {
+function bucketOf(entry, left, exceptions, hashes) {
   if (entry.rule === 'fatal') return 'new';
-  if (findException(entry, exceptions)) return 'excepted';
+  if (findException(entry, exceptions, hashes)) return 'excepted';
   const n = left.get(entry.id) || 0;
   if (n <= 0) return 'new';
   left.set(entry.id, n - 1);
@@ -44,12 +45,12 @@ function fixedOf(current, base) {
   });
 }
 
-function classify(current, base, exceptions = []) {
+function classify(current, base, exceptions = [], hashes) {
   const left = countIds(base);
   const out = { new: [], old: [], fixed: fixedOf(current, base), excepted: [] };
   for (const e of current) {
-    const bucket = bucketOf(e, left, exceptions);
-    out[bucket].push(bucket === 'excepted' ? { ...e, reason: findException(e, exceptions).reason } : e);
+    const bucket = bucketOf(e, left, exceptions, hashes);
+    out[bucket].push(bucket === 'excepted' ? { ...e, reason: findException(e, exceptions, hashes).reason } : e);
   }
   return out;
 }
@@ -59,6 +60,7 @@ function entryProblem(v, n, file) {
   if (!FIELDS.every(k => typeof v[k] === 'string' && v[k].trim() !== '')) {
     return `${file}: voce ${n} senza id, rule, path o reason`;
   }
+  if (v.sha256 !== undefined && (typeof v.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(v.sha256))) return `${file}: sha256 non valido: ${v.id}`;
   if (v.reason.trim().length < MIN_REASON) return `${file}: motivo sotto ${MIN_REASON} caratteri: ${v.id}`;
   return null;
 }
@@ -69,7 +71,7 @@ function validateEntries(list, file) {
   list.forEach((v, i) => {
     const problem = entryProblem(v, i + 1, file);
     if (problem) errors.push(problem);
-    else entries.push({ id: v.id, rule: v.rule, path: v.path, reason: v.reason.trim() });
+    else entries.push({ id: v.id, rule: v.rule, path: v.path, reason: v.reason.trim(), ...(v.sha256 === undefined ? {} : { sha256: v.sha256 }) });
   });
   return { entries, errors };
 }
@@ -190,7 +192,8 @@ function compare(root, files, base, opts) {
   const old = oldFindings(root, before, opts);
   if (old.reason) return notRun(old.reason);
   const texts = Object.fromEntries(now.sent.map(s => [s.path, sha256(s.text)]));
-  return { status: 'ok', result: { files, texts, ...classify(current.findings, old.findings, exceptions.entries) } };
+  const hashes = Object.fromEntries(now.sent.map(s => [s.path, s.sha256]));
+  return { status: 'ok', result: { files, texts, ...classify(current.findings, old.findings, exceptions.entries, hashes) } };
 }
 
 module.exports = { classify, readExceptions, baseTexts, compare };

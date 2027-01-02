@@ -99,7 +99,8 @@ function readFiles(root, files) {
   const fatal = [];
   for (const rel of files) {
     try {
-      sent.push({ path: toPosix(rel), text: fs.readFileSync(path.join(root, rel), 'utf8') });
+      const bytes = fs.readFileSync(path.join(root, rel));
+      sent.push({ path: toPosix(rel), text: bytes.toString('utf8'), sha256: sha256(bytes) });
     } catch (e) {
       fatal.push({ path: rel, ruleId: 'fatal', line: 1, column: 1, message: `file non leggibile: ${e.code || e.message}` });
     }
@@ -133,7 +134,7 @@ function analyzeSent(root, sent, opts = {}) {
   const { env = process.env, home = os.homedir(), spawn = spawnSync, analyzer = eslint, check = analyzer.check, timeoutMs = analyzer.timeoutMs || 120000, fatal = [] } = opts;
   const tool = check({ env, home });
   if (!tool.ok) return notRun(tool.errors.join('\n'));
-  const input = JSON.stringify({ toolsDir: tool.dir, root, files: sent });
+  const input = JSON.stringify({ toolsDir: tool.dir, root, files: sent.map(({ path, text }) => ({ path, text })) });
   const r = spawn(process.execPath, [analyzer.runner], { input, encoding: 'utf8', timeout: timeoutMs, maxBuffer: MAX_BUFFER });
   const out = parseOutput(r, analyzer);
   if (out.reason) return notRun(out.reason);
