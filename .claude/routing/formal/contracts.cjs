@@ -45,7 +45,8 @@ const validScheduleBinding = value => plain(value) && Object.keys(value).sort().
   typeof value.solutionDigest === 'string' && /^[a-f0-9]{64}$/.test(value.solutionDigest);
 const mapOf = valid => value => plain(value) && Object.values(value).every(valid);
 // Campi facoltativi: operazioni ammesse e non ancora concluse (per tool_use_id) e processi di test avviati (per esecuzione).
-const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord), revoked: value => value === true };
+const hostOperations = value => plain(value) && Object.keys(value).length <= 512 && Object.entries(value).every(([key, status]) => /^[A-Za-z0-9_:.-]{1,128}$/.test(key) && ['active', 'done'].includes(status));
+const OPTIONAL_FIELDS = { inFlight: mapOf(operation), procs: mapOf(processRecord), revoked: value => value === true, hostOperations };
 // agent è presente se la delega è legata, assente se è aperta; in chiusura valgono entrambi i casi.
 function agentFits(value) {
   const present = Object.hasOwn(value, 'agent');
@@ -62,6 +63,7 @@ function validateGrant(value) {
   if (unknown !== undefined) return { ok: false, field: unknown };
   if (value.schemaVersion === 3 && (!require('./admission.cjs').validateAdmission(value.admission).ok || value.admission.session !== value.session || value.admission.reviewId !== value.id || value.admission.requestId !== value.requestId)) return { ok: false, field: 'admission' };
   if (value.scheduleBinding && (value.scheduleBinding.runId !== value.admission.runId || value.scheduleBinding.solutionDigest !== value.admission.solutionDigest)) return { ok: false, field: 'scheduleBinding' };
+  if (value.hostOperations && value.schemaVersion !== 3) return { ok: false, field: 'hostOperations' };
   if (value.revoked && value.phase !== 'DRAINING') return { ok: false, field: 'revoked' };
   if (!agentFits(value)) return { ok: false, field: 'agent' };
   return { ok: true, grant: value };

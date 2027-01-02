@@ -1,0 +1,19 @@
+{
+  "id": "M08.03.lock-gap",
+  "base": "842a183",
+  "status": "partial",
+  "command": "node --test --test-reporter=tap tests/m0803-barrier.test.cjs tests/m0803-rollback-gap.test.cjs tests/m03-host-operation.test.cjs",
+  "result": "12 passati, 0 falliti, 0 saltati. Corsa riprodotta tra barriera sperimentale e lock del ledger reale; rollback v2 rifiutato.",
+  "limits": "Nessuna integrazione in produzione, snapshot dei ledger reali o verifica multi-UID; il test pianifica il callback di budget ma mantiene il lock e la transizione reali.",
+  "sha256": {
+    "tests/m0803-barrier.test.cjs": "3d77a5e58f249adbfe398f26682d4fa6587effbafb56b0348533f73c5777d66d",
+    "tests/fixtures/m0803/budget-race-child.cjs": "f878340d576ffea37360b3db3411a3c5f52b4712dda0e8c6938365c61809a762",
+    "formal/experiments/maintenance/barrier.cjs": "d513ff174dda62e43e65b8729ff1ca4c03c9e4733ca3324bee4b540160e9d6e5",
+    ".claude/routing/state.cjs": "42d12c4b98e9b593ecaf5cb6952de68845a5873b849071630f2ab4c7f39b4e21",
+    ".claude/routing/formal/budget.cjs": "3b9d61a2d1a64c40c078fa25c5f7726ef845e90090c50af18a7aa50f5588fcc6",
+    ".claude/routing/delivery.cjs": "51eb1523ae52eab0d1aa9169e0ebcea9c81d98cda76f6fd40e600508776ca5e1",
+    "rollback.cjs": "eb8167964d33ead36217f920de78c2571f9347869343c48dfeaa3cf8992b4396",
+    "evidence/M08.03.lock-gap/README.md": "6436ec59c30b43b56055390bf240b73180684d58e3c20f02069a71f17f59c6b5",
+    "evidence/M08.03.lock-gap/test.log": "c8a48dc461bb437317985508457e0d4290995107088cd67cc61692dc0deb06d9"
+  }
+}

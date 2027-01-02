@@ -33,6 +33,11 @@ test('setup esplicito in user namespace verifica gli archivi e non sovrascrive',
   const formalTools = require('../tools/formal-tools/formal-tools.cjs');
   assert.equal(formalTools.check({ root: path.join(target, 'tools') }).ok, true);
   assert.ok(fs.existsSync(path.join(target, 'runtime/.claude/hooks/validate-agent-brief.cjs')));
+  const runtime = path.join(target, 'runtime'), probe = path.join(runtime, 'installed-probe.cjs');
+  fs.copyFileSync(path.join(__dirname, 'fixtures/m0801-installed-probe.cjs'), probe);
+  const tested = spawnSync(process.execPath, [probe], { cwd:runtime, encoding:'utf8', env:{...process.env,CARONTE_FORMAL_TOOLS:path.join(target,'tools')} });
+  assert.equal(tested.status, 0, tested.stderr);
+  assert.deepEqual(JSON.parse(tested.stdout), {repair:'found-in-domain',cegis:'proved-in-b01-domain',denial:'FV_PROFILE_EMPTY',local:true});
   const settings = JSON.parse(fs.readFileSync(path.join(target, 'settings.host.json')));
   assert.equal(settings.env.CARONTE_ISOLATION, '1');
   assert.equal(settings.env.CARONTE_ISOLATION_MODULE, path.join(target, 'runtime/isolated-delivery.cjs'));

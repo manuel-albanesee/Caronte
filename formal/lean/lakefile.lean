@@ -5,7 +5,7 @@ package caronte
 
 @[default_target]
 lean_lib Caronte where
-  roots := #[`Caronte.Budget, `Caronte.Vectors, `Caronte.Admission, `Caronte.AdmissionVectors]
+  roots := #[`Caronte.Budget, `Caronte.Vectors, `Caronte.PureCore, `Caronte.Admission, `Caronte.AdmissionVectors]
 
 /-- Stampa i vettori che `tests/budget-lean.test.cjs` ripete su `budget.cjs`. -/
 lean_exe vettori where

@@ -18,14 +18,23 @@ test('concurrent processes share one session ledger and only one reservation suc
   const root = setup(); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const script = `const B = require(${JSON.stringify(require.resolve('../.claude/routing/formal/budget.cjs'))});
     const request = ${JSON.stringify(req('placeholder'))}; request.requestId = process.argv[2];
-    try { B.guarded(process.argv[1], request, () => {}, ${JSON.stringify(config)}); console.log('accepted'); }
-    catch (e) { console.log(e.code); }`;
-  const child = id => new Promise((resolve, reject) => {
-    const p = spawn(process.execPath, ['-e', script, root, id]); let out = '';
-    p.stdout.on('data', x => { out += x; }); p.on('error', reject); p.on('close', code => code ? reject(Error('child failed')) : resolve(out.trim()));
-  });
-  const results = await Promise.all([child('request-a'), child('request-b')]);
-  assert.deepEqual(results.sort(), ['BUDGET_DENIED', 'accepted'].sort());
+    process.on('message', () => {
+      try { B.guarded(process.argv[1], request, () => {}, ${JSON.stringify(config)}); process.send('accepted'); }
+      catch (e) { process.send(e.code); }
+    }); process.send('ready');`;
+  const children = ['request-a', 'request-b'].map(id => spawn(process.execPath, ['-e', script, root, id], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'] }));
+  t.after(() => children.forEach(p => p.kill()));
+  const message = p => new Promise((resolve, reject) => { p.once('message', resolve); p.once('error', reject); p.once('exit', code => reject(Error('child exited: ' + code))); });
+  await Promise.all(children.map(message));
+  const pending = children.map(message);
+  children.forEach(p => p.send('start'));
+  const results = await Promise.all(pending);
+  assert.deepEqual([...results].sort(), ['BUDGET_DENIED', 'accepted'].sort());
+  const winner = ['request-a', 'request-b'][results.indexOf('accepted')];
+  const restart = spawnSync(process.execPath, ['-e', `const B=require(${JSON.stringify(require.resolve('../.claude/routing/formal/budget.cjs'))});
+    try { B.admit(process.argv[1], {...${JSON.stringify(req('placeholder', 'decision-2'))}, requestId:process.argv[2]}, ${JSON.stringify(config)}); process.exit(2); }
+    catch(e) { console.log(e.code); }`, root, winner], { encoding: 'utf8' });
+  assert.equal(restart.status, 0); assert.equal(restart.stdout.trim(), 'BUDGET_CONFLICT');
   assert.equal(B.read(root, 'same-session').reserved, 100);
 });
 

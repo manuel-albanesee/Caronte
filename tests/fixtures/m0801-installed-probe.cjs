@@ -1,0 +1,11 @@
+'use strict';
+const path = require('node:path');
+const {repair,cegis} = require('./.claude/routing/factory/repair.cjs');
+const {constrainProfiles} = require('./.claude/routing/formal/plan.cjs');
+const r=repair({candidates:[{op:'lt'},{op:'le'}],maxCandidates:3,maxSolverCalls:5});
+const candidate={op:'le',left:['consumed','quota','reserved'],right:['limit']};
+const b=cegis({candidates:[candidate],limits:{candidates:2,solverCalls:2,tokens:1000,timeMs:10000}});
+const denied=constrainProfiles({tasks:[{taskId:'t',stage:'analysis',dependsOn:[],allowedProfiles:['writer']}]},{stages:[{id:'analysis',profile:'reader'}]},['writer']);
+const root=process.cwd()+path.sep;
+const local=Object.keys(require.cache).every(file=>file.startsWith(root));
+console.log(JSON.stringify({repair:r.status,cegis:b.status,denial:denied.code,local}));

@@ -128,3 +128,7 @@ Le soglie del percorso leggero misurano l'estensione del piano (file, percorsi s
 Per ripetere la misura vecchia (bench-kit-001) usa il commit `38772e6`.
 
 Il benchmark non è stato rieseguito con i bracci nuovi: i risultati qui sopra restano quelli dei bracci vecchi.
+
+## Stato delle misure formali M08
+
+La ricevuta `evidence/M08.02/README.md` registra le prove Linux preparatorie: 30 iterazioni dopo warm-up per gate e check, ma zero solve rispetto ai 20 e 40 solve della baseline M00. I p95 non sono comparabili e non sostengono una riduzione. Il confronto observe è limitato alla composizione pura; il pilota enforce, la misurazione di avvii non ammessi e prenotazioni residue e le prove Windows rimangono aperti. Il criterio proposto di indagare aumenti p95 superiori al 15% sul percorso caldo richiede prima percorsi equivalenti e misure comparabili.

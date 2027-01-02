@@ -1,0 +1,59 @@
+✔ A10 asset extra installati identici al kit e ub-quality si avvia nel progetto (243.987127ms)
+✖ A10b extraAssets esportato con i soli asset previsti (1.210968ms)
+✔ A11 snapshotAt include gli asset extra dalla revisione git (206.072385ms)
+✔ A12 hash noti: la versione precedente degli asset del banco non genera conflitto (37.031474ms)
+✔ A13 require relativi degli asset extra risolti in file distribuiti (16.410698ms)
+✔ D1 modelli formali fuori dalla distribuzione del kit, strumenti dentro (0.152039ms)
+✔ D2 configurazione formale locale fuori dalla distribuzione (0.073401ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 601.639719
+
+✖ failing tests:
+
+test at tests/kit-extra-assets.test.cjs:53:1
+✖ A10b extraAssets esportato con i soli asset previsti (1.210968ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'docs/Caronte_Autopilota.md',
+      'docs/Caronte_Formale.md',
+  +   'evidence/F01.02.04/snapshot.json',
+  +   'formal/synthesis/b01-source.json',
+  +   'formal/synthesis/b01.cjs',
+  +   'formal/synthesis/budget-enumerate.cjs',
+  +   'formal/synthesis/check.cjs',
+  +   'formal/synthesis/core.cjs',
+  +   'formal/synthesis/obligations.cjs',
+  +   'formal/synthesis/replay.cjs',
+  +   'formal/synthesis/reservation-check.cjs',
+  +   'formal/synthesis/reservation.cjs',
+  +   'formal/synthesis/scope.json',
+  +   'formal/synthesis/spec.cjs',
+  +   'formal/synthesis/translation.cjs',
+      'tools/formal-tools/formal-tools.cjs',
+      'tools/formal-tools/zip.cjs',
+      'tools/ub-quality/bail-runner.cjs',
+      'tools/ub-quality/ub-quality.cjs'
+    ]
+  
+      at TestContext.<anonymous> (/workspace/scratch/c50807a71934/DistributionNext/tests/kit-extra-assets.test.cjs:55:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'docs/Caronte_Autopilota.md', 'docs/Caronte_Formale.md', 'evidence/F01.02.04/snapshot.json', 'formal/synthesis/b01-source.json', 'formal/synthesis/b01.cjs', 'formal/synthesis/budget-enumerate.cjs', 'formal/synthesis/check.cjs', 'formal/synthesis/core.cjs', 'formal/synthesis/obligations.cjs', 'formal/synthesis/replay.cjs', 'formal/synthesis/reservation-check.cjs', 'formal/synthesis/reservation.cjs', 'formal/synthesis/scope.json', 'formal/synthesis/spec.cjs', 'formal/synthesis/translation.cjs', 'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'tools/ub-quality/bail-runner.cjs', 'tools/ub-quality/ub-quality.cjs' ],
+    expected: [ 'docs/Caronte_Autopilota.md', 'docs/Caronte_Formale.md', 'tools/formal-tools/formal-tools.cjs', 'tools/formal-tools/zip.cjs', 'tools/ub-quality/bail-runner.cjs', 'tools/ub-quality/ub-quality.cjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
